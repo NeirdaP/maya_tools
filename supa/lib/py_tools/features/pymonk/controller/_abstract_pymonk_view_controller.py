@@ -1,6 +1,8 @@
 import warnings
 import pprint
 
+from abc import abstractmethod
+
 from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
     prepare_directory, get_task_guides_file_path
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater \
@@ -27,13 +29,10 @@ from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingGuidesError
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
+from supa.lib.py_tools.features.pymonk.controller.exceptions import \
+    MoreThaOneLimbError
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller import \
     PymonkBaseController
-
-from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menu \
-    import AssetContextMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menu  \
-    import LimbContextMenu
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
     MirrorLimbsDialog
@@ -675,6 +674,19 @@ class _AbstractPymonkViewController(PymonkBaseController):
         return self.model.limbs.get_hovered_limb_models()
 
     @property
+    def hovered_limbs(self):
+        return list(map(MayaLimb, self.hovered_limb_models))
+
+    @property
+    def hovered_limb(self):
+        hovered_limbs = self.hovered_limbs
+        amount = len(hovered_limbs)
+        if amount > 1:
+            raise MoreThaOneLimbError(f'Expected ony one hovered limb, got: '
+                                      f'{amount}.')
+        return hovered_limbs[0]
+
+    @property
     def guides_root_grp(self):
         return self.root_limb_model.get_connected_element('guides_root_grp')
 
@@ -695,23 +707,9 @@ class _AbstractPymonkViewController(PymonkBaseController):
     def current_asset(self):
         return Asset(self.current_root_limb_model)
 
+    @abstractmethod
     def _get_context_menu(self):
-        """
-        :return: Either a LimbContextMenu instance, or a AssetContextMenu
-        depending on the fact that some graph nodes are hovered or not.
-        :rtype: LimbContextMenu or CharacterContextMenu (ContextMenu)
-        """
-        graph = self.view.current_graph
-        model = graph.model
-
-        if model.hovered_graph_nodes:
-            context_menu = LimbContextMenu()
-            context_menu.set_model(model)
-        else:
-            context_menu = AssetContextMenu()
-
-        context_menu.set_controller(self)
-        return context_menu
+        raise NotImplementedError('Please implement first.')
 
     @staticmethod
     def get_edge_color(limb):

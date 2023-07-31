@@ -5,10 +5,19 @@ from qtpy.QtWidgets import QComboBox
 from qtpy.QtCore import Qt
 
 from smks_core.utils.python.properties import ctrl_property
-from supa.lib.py_tools.features.pymonk.view.body.asset_combo_box import \
-    AssetComboBox
 from supa.lib.py_tools.features.pymonk.view.body.buttons import GreenButton, \
     YellowButton
+
+
+class AssetComboBox(QComboBox):
+    def __init__(self, *args, **kwargs):
+        super(AssetComboBox, self).__init__(*args, **kwargs)
+        self.setEditable(True)
+        self.lineEdit().setReadOnly(True)
+        self.lineEdit().setEnabled(False)
+        self.lineEdit().setAlignment(Qt.AlignCenter)
+
+        self.setStyleSheet("font-size: 12pt; font-weight: bold; color: lime")
 
 
 class _AbstractHeader(QWidget):

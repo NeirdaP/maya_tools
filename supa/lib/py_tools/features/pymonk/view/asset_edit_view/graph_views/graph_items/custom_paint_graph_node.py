@@ -251,6 +251,7 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         LOGGER.debug(f'change: {change}')
         LOGGER.debug(f'value: {value}')
         if change == QtWidgets.QGraphicsItem.ItemPositionChange:
+            original_pos = self.pos()
             self.update_edges()
 
             # store position change
@@ -260,11 +261,16 @@ class CustomPaintGraphNode(_AbstractGraphNode):
 
             if self.position_callback:
                 self.model.add_position_to_update(self, position)
-                self.position_callback()
+                try:
+                    self.position_callback()
+                    # self.model.add_size_to_update(self, node_size)
+                    # self.controller.set_pymel_graph_size()
 
-            # self.model.add_size_to_update(self, node_size)
-            # self.controller.set_pymel_graph_size()
-        return super(_AbstractGraphNode, self).itemChange(change, value)
+                except RuntimeError as e:
+                    LOGGER.error(str(e))
+                    pass
+        return super(_AbstractGraphNode, self).itemChange(change,
+                                                          value)
 
     def paint(self, painter, option, widget):
         ind = Indent(0)

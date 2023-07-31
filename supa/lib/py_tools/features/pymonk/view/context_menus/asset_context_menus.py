@@ -1,12 +1,20 @@
 from ._base_context_menu import BaseContextMenu
 
 
-class AssetContextMenu(BaseContextMenu):
+class _AbstractAssetContextMenu(BaseContextMenu):
     def __init__(self, *args, **kwargs):
-        super(AssetContextMenu, self).__init__(*args, **kwargs)
+        super(_AbstractAssetContextMenu, self).__init__(*args, **kwargs)
+
+    def set_model(self):
+        pass
+
+
+class AssetEditMenu(_AbstractAssetContextMenu):
+    def __init__(self, *args, **kwargs):
+        super(AssetEditMenu, self).__init__(*args, **kwargs)
 
     def set_controller(self, controller):
-        super(AssetContextMenu, self).set_controller(controller)
+        super(AssetEditMenu, self).set_controller(controller)
         action_settings = (
             (self.controller.rename_asset, 'set_value'),
             (self.controller.select_and_apply_preset, 'preset'),
@@ -26,5 +34,16 @@ class AssetContextMenu(BaseContextMenu):
         )
         self._add_actions(action_settings)
 
-    def set_model(self):
-        pass
+
+class AssetAnimateMenu(_AbstractAssetContextMenu):
+    def __init__(self, *args, **kwargs):
+        super(AssetAnimateMenu, self).__init__(*args, **kwargs)
+
+    def set_controller(self, controller):
+        super(AssetAnimateMenu, self).set_controller(controller)
+        assert self.controller, f'Expected a self.controller, got: ' \
+                                f'{self.controller}.'
+
+        action_settings = ((controller.select_all, 'select'),
+                           (controller.reset_all, 'reset'))
+        self._add_actions(action_settings)

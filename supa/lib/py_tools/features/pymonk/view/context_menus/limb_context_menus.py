@@ -3,9 +3,9 @@ from smks_core.logging import LOGGER
 from ._base_context_menu import BaseContextMenu
 
 
-class LimbContextMenu(BaseContextMenu):
+class _AbstractLimbMenu(BaseContextMenu):
     def __init__(self, *args, **kwargs):
-        super(LimbContextMenu, self).__init__(*args, **kwargs)
+        super(_AbstractLimbMenu, self).__init__(*args, **kwargs)
         self._model = None
 
     @property
@@ -15,8 +15,13 @@ class LimbContextMenu(BaseContextMenu):
     def set_model(self, model):
         self._model = model
 
+
+class LimbEditMenu(_AbstractLimbMenu):
+    def __init__(self, *args, **kwargs):
+        super(LimbEditMenu, self).__init__(*args, **kwargs)
+
     def set_controller(self, controller):
-        super(LimbContextMenu, self).set_controller(controller)
+        super(LimbEditMenu, self).set_controller(controller)
         assert self.model, 'Please set a model using set_model() method first.'
 
         # hovered_limb_models = self.model.get_hovered_limb_models()
@@ -44,4 +49,23 @@ class LimbContextMenu(BaseContextMenu):
             (self.controller.build_limb_rig, 'add'),
             (self.controller.delete_hovered_limb_rig, 'delete'),
         )
+        self._add_actions(action_settings)
+
+
+class LimbAnimateMenu(_AbstractLimbMenu):
+    def __init__(self, *args, **kwargs):
+        super(LimbAnimateMenu, self).__init__(*args, **kwargs)
+
+    def set_controller(self, controller):
+        super(LimbAnimateMenu, self).set_controller(controller)
+        assert self.controller, f'Expected a self.controller, got: ' \
+                                f'{self.controller}.'
+        assert self.model, 'Please set a model using set_model() method first.'
+
+        self.model.set_hovered_as_target()
+
+        action_settings = ((controller.select_all, 'select'),
+                           (controller.ik, 'ik'),
+                           (controller.fk, 'fk'),
+                           (controller.reset, 'reset'))
         self._add_actions(action_settings)
