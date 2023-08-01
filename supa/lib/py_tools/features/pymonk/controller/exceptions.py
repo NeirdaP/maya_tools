@@ -8,3 +8,6 @@ class MoreThaOneLimbError(PymonkException):
 
 class MoreThaOneAnimError(PymonkException):
     pass
+
+class GraphFocusError(PymonkException):
+    pass

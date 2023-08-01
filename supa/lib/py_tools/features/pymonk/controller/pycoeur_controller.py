@@ -6,6 +6,10 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _abstract_pymonk_view_controller import _AbstractPymonkViewController
+from supa.lib.py_tools.features.pymonk.controller.exceptions import \
+    GraphFocusError
+from supa.lib.py_tools.features.pymonk.view.context_menus.anim_context_menu import \
+    AnimAnimateMenu
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
     import AssetAnimateMenu
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
@@ -46,31 +50,85 @@ class PycoeurController(_AbstractPymonkViewController):
         """
         graph = self.view.current_graph
         model = graph.model
-        target_limbs = self.target_limbs
 
         hovered_graph_nodes = model.hovered_graph_nodes
         LOGGER.info(f'hovered_graph_nodes: {hovered_graph_nodes}')
-        if self.hovered_limb:
+        anim = self.hovered_anim
+        limb = self.hovered_limb
+        asset = self.current_asset
+
+        if anim:
+            LOGGER.info(f'anim: {anim}')
+            context_menu = AnimAnimateMenu()
+            context_menu.set_model(model)
+            controller = PycoeurAnimController(anim, self.model, self.view)
+        elif limb:
+            LOGGER.info(f'limb: {limb}')
             context_menu = LimbAnimateMenu()
             context_menu.set_model(model)
-            limb = self.hovered_limb
-            # limb = self.hovered_limb_models
-            LOGGER.info(f'limb: {limb}')
-            context_menu.set_controller(PycoeurLimbController(limb,
-                                                              self.model,
-                                                              self.view))
-        elif self.hovered_anim:
-            hovered_anims = self.hovered_anims
-            LOGGER.info(f'hovered_anims: {hovered_anims}')
-            context_menu = AnimAnimateMenu()
-        else:
-            context_menu = AssetAnimateMenu()
-            asset = self.current_asset
+            controller = PycoeurLimbController(limb, self.model, self.view)
+        elif asset:
             LOGGER.info(f'asset: {asset}')
-            context_menu.set_controller(PycoeurAssetController(asset,
-                                                               self.model,
-                                                               self.view))
+            context_menu = AssetAnimateMenu()
+            controller = PycoeurAssetController(asset, self.model, self.view)
+        else:
+            LOGGER.info(f'anim: {anim}')
+            LOGGER.info(f'limb: {limb}')
+            LOGGER.info(f'asset: {asset}')
+            raise GraphFocusError('Expected either an anim controller, a limb '
+                                  'or an asset focus.')
+        context_menu.set_controller(controller)
         return context_menu
+
+
+class PycoeurAnimController(PycoeurController):
+    """
+    Anim actions
+    """
+    def __init__(self, anim, model, view):
+        import pymel.core as pm
+        super(PycoeurAnimController, self).__init__(model, view)
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.info(f'target_limb_models: {target_limb_models}')
+        assert isinstance(anim, pm.nt.Transform), f'Expected a transform, '\
+                                                  f'got : {anim}.'
+        self._anim = anim
+
+    @property
+    def anim(self):
+        return self._anim
+
+    def select_all(self):
+        """
+        Select all limb's controllers
+        """
+        all_limb_controllers = self.limb.anims
+        self.maya_controller.select_items(all_limb_controllers)
+        self.message(f'Selected {len(all_limb_controllers)} animation '
+                     f'controllers.')
+
+    def ik(self):
+        """
+        Set limb to ik mode
+        """
+        message = 'Not implemented yet.'
+        self.message(message)
+        raise NotImplementedError(message)
+
+    def fk(self):
+        """
+        Set limb to fk mode
+        """
+        message = 'Not implemented yet.'
+        self.message(message)
+        raise NotImplementedError(message)
+
+    def reset(self):
+        """
+        Reset the limb's controllers
+        """
+        self.maya_controller.reset_anim_controller(self.anim)
+        self.message(f'Reset controller: {self.anim}.')
 
 
 class PycoeurLimbController(PycoeurController):
@@ -92,25 +150,34 @@ class PycoeurLimbController(PycoeurController):
         """
         Select all limb's controllers
         """
-        self.maya_controller.select_items(self.limb.anims)
+        all_limb_controllers = self.limb.anims
+        self.maya_controller.select_items(all_limb_controllers)
+        self.message(f'Selected {len(all_limb_controllers)} animation '
+                     f'controllers.')
 
     def ik(self):
         """
         Set limb to ik mode
         """
-        raise NotImplementedError('Not implemented yet.')
+        message = 'Not implemented yet.'
+        self.message(message)
+        raise NotImplementedError(message)
 
     def fk(self):
         """
         Set limb to fk mode
         """
-        raise NotImplementedError('Not implemented yet.')
+        message = 'Not implemented yet.'
+        self.message(message)
+        raise NotImplementedError(message)
 
     def reset(self):
         """
         Reset the limb's controllers
         """
-        raise NotImplementedError('Not implemented yet.')
+        message = 'Not implemented yet.'
+        self.message(message)
+        raise NotImplementedError(message)
 
 
 class PycoeurAssetController(PycoeurController):
@@ -131,12 +198,16 @@ class PycoeurAssetController(PycoeurController):
         Select all asset's controllers
         """
         assert self.asset, f'Expected an asset, got: {self.asset}'
-        self.maya_controller.select_items(self.asset.recursive_child_anims)
-        raise NotImplementedError('Not implemented yet.')
+        all_asset_controllers = self.asset.recursive_child_anims
+        self.maya_controller.select_items(all_asset_controllers)
+        self.message(f'Selected {len(all_asset_controllers)} animation '
+                     f'controllers.')
 
     def reset_all(self):
         """
         Reset all asset's controllers
         """
         assert self.asset, f'Expected an asset, got: {self.asset}'
-        raise NotImplementedError('Not implemented yet.')
+        message = 'Not implemented yet.'
+        self.message(message)
+        raise NotImplementedError(message)

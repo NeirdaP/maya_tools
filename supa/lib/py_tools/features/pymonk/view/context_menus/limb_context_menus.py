@@ -29,26 +29,26 @@ class LimbEditMenu(_AbstractLimbMenu):
         # LOGGER.debug(f'hovered_limb_models: {hovered_limb_models}')
         # self.model.set_target_limb_models(hovered_limb_models)
 
-        self.model.set_hovered_as_target()
+        controller.set_hovered_as_target()
 
         action_settings = (
-            (self.controller.add_child_limb_on_hovered, 'add'),
-            (self.controller.parent_selected_limbs, 'parent'),
-            (self.controller.set_follower_limbs, 'follower'),
+            (controller.add_child_limb_on_hovered, 'add'),
+            (controller.parent_selected_limbs, 'parent'),
+            (controller.set_follower_limbs, 'follower'),
             # (self.controller.mirror_limb, 'mirror_limb'),
-            (self.controller.delete_hovered_limb, 'delete'),
+            (controller.delete_hovered_limb, 'delete'),
             ('Guides', 'asset_guides'),
-            (self.controller.create_or_rebuild_guides_on_hovered,
+            (controller.create_or_rebuild_guides_on_hovered,
              'add'),
-            (self.controller.mirror_limb_guides, 'mirror_limb_guides'),
-            (self.controller.mirror_limb_guides_with_custom_shapes,
+            (controller.mirror_limb_guides, 'mirror_limb_guides'),
+            (controller.mirror_limb_guides_with_custom_shapes,
              'mirror_limb_guides_with_custom_shapes'),
-            (self.controller.delete_target_limbs_guides, 'delete'),
+            (controller.delete_target_limbs_guides, 'delete'),
             ('Mod', 'eye'),
-            (self.controller.create_limb_mod, 'eye'),
+            (controller.create_limb_mod, 'eye'),
             ('Rig', 'rig'),
-            (self.controller.build_limb_rig, 'add'),
-            (self.controller.delete_hovered_limb_rig, 'delete'),
+            (controller.build_limb_rig, 'add'),
+            (controller.delete_hovered_limb_rig, 'delete'),
         )
         self._add_actions(action_settings)
 
@@ -63,7 +63,7 @@ class LimbAnimateMenu(_AbstractLimbMenu):
                                 f'{self.controller}.'
         assert self.model, 'Please set a model using set_model() method first.'
 
-        self.model.set_hovered_as_target()
+        controller.set_hovered_as_target()
 
         # Menu title ----------------------------------------------------------
         title = controller.limb.label

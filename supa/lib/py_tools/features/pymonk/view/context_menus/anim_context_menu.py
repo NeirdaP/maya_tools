@@ -1,4 +1,4 @@
-from qtpy import QAction
+from qtpy.QtWidgets import QAction
 
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus import \
     _AbstractLimbMenu
@@ -14,7 +14,7 @@ class AnimAnimateMenu(_AbstractLimbMenu):
                                 f'{self.controller}.'
         assert self.model, 'Please set a model using set_model() method first.'
 
-        self.model.set_hovered_as_target()
+        self.controller.set_hovered_as_target()
 
         # Menu title ----------------------------------------------------------
         title = controller.limb.label

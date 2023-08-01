@@ -1,8 +1,12 @@
 from smks_core.logging import LOGGER
 from smks_core.logging import Indent
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.exceptions import \
-    UnregisteredNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node_sub_part import \
+    _AbstractAnim
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.exceptions import UnregisteredNodeError
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.limb_graph_node import \
+    LimbNode
 
 
 class BasePymonkModel(object):
@@ -53,63 +57,13 @@ class BasePymonkModel(object):
         return self._hovered_graph_nodes
 
     def add_hovered_graph_node(self, node):
-        LOGGER.info(f'Adding node {node.label} to hovered_graph_nodes...')
-        # self._hovered_graph_nodes = set()
         self._hovered_graph_nodes.add(node)
-        LOGGER.info(f'self._hovered_graph_nodes '
-                    f'({len(self._hovered_graph_nodes)}):')
-        for node in self._hovered_graph_nodes:
-            LOGGER.info(f'    - {node.label}')
 
     def remove_hovered_graph_node(self, node):
-        LOGGER.info(f'Removing node {node.label} from hovered_graph_nodes...')
         self._hovered_graph_nodes.remove(node)
-        LOGGER.info(f'self._hovered_graph_nodes '
-                    f'({len(self._hovered_graph_nodes)}):')
-        for node in self._hovered_graph_nodes:
-            LOGGER.info(f'    - {node.label}')
 
     def clear_nodes(self):
         self._nodes = {}
-
-    def get_limb_models_from_nodes(self, nodes):
-        return [self.get_limb_model_from_node(node) for node in nodes]
-
-    def get_selected_limb_models(self):
-        return self.get_limb_models_from_nodes(self.selected_graph_nodes)
-
-    def get_anim_from_nodes(self, nodes):
-        return [self.get_anim_from_node(node) for node in nodes]
-
-    def get_last_selected_limb_model(self):
-        try:
-            return self.get_selected_limb_models()[-1]
-        except IndexError:
-            return None
-
-    def get_hovered_limb_models(self):
-        """
-        Return a list of LimbLoc instances associated with hovered graph_node
-        from the graphics view
-        :return: list of LimbLoc instances associated with hovered graph nodes
-        :rtype: list
-        """
-        hovered_graph_nodes = self.hovered_graph_nodes
-
-        LOGGER.info(f'hovered_graph_nodes ({len(hovered_graph_nodes)})')
-        for graph_node in hovered_graph_nodes:
-            LOGGER.info(f'    - {graph_node}')
-
-        return self.get_limb_models_from_nodes(hovered_graph_nodes)
-
-    def get_hovered_anims(self):
-        hovered_graph_nodes = self.hovered_graph_nodes
-
-        LOGGER.info(f'hovered_graph_nodes ({len(hovered_graph_nodes)})')
-        for graph_node in hovered_graph_nodes:
-            LOGGER.info(f'    - {graph_node}')
-
-        return self.get_anim_from_nodes(hovered_graph_nodes)
 
     def _check_node(self, node, limb_model, indent=0):
         """
@@ -141,16 +95,7 @@ class BasePymonkModel(object):
         # Verify that node has been correctly registered
         self._check_node(node, limb_model)
 
-    def add_position_to_update(self, node, position):
-        """
-        Add a tuple of PymelLimb and position based on given node and position,
-        in self._positions_to_update list attribute.
-        :param node: node instance
-        :type node: Node
-        :param position: 2D position (x, y)
-        :type position: tuple, list
-        """
-        limb_model = self.get_limb_model_from_node(node)
+    def add_position_to_update(self, limb_model, position):
         self._positions_to_update.append((limb_model, position))
 
     def clear_positions_to_update(self):
@@ -182,20 +127,6 @@ class BasePymonkModel(object):
     #     # limb_models = self.hovered_limb_models
     #     self.target_limb_models = set(limb_models)
 
-    def set_hovered_as_target(self):
-        """
-        Set currently hovered limb_models as target_limb_models
-        :return:
-        :rtype:
-        """
-        hovered_limb_models = self.get_hovered_limb_models()
-        LOGGER.info(f'hovered_limb_models ({len(hovered_limb_models)}): '
-                    f'{hovered_limb_models}')
-        self.target_limb_models = set(hovered_limb_models)
-        LOGGER.info(f'self.target_limb_models ({len(self.target_limb_models)})')
-        for limb_model in self.target_limb_models:
-            LOGGER.info(f'    - {limb_model}')
-
     def clear_target_limb_models(self):
         """
         Clear the self.target_limb_models attribute
@@ -206,67 +137,3 @@ class BasePymonkModel(object):
         LOGGER.info(f'target_limb_models ({len(self.target_limb_models)})')
         for limb_model in self.target_limb_models:
             LOGGER.info(f'    - {limb_model}')
-
-    # get methods
-    def get_node_from_limb_model(self, limb_model):
-        """
-        Return the graph node instance associated with given limb_model in
-        self._nodes dict.
-        :param limb_model: PymelLimb instance
-        :type limb_model: PymelLimb
-        :return: graph node
-        :rtype: QGraphicsItem
-        """
-        if limb_model is None:
-            return None
-        # limb_model_controller = PymelLimbController()
-        # limb_model_controller.check_limb_model(limb_model)
-        return self.nodes.get(limb_model)
-
-    def get_nodes_from_limb_models(self, limb_models):
-        return [self.get_node_from_limb_model(limb_model) for limb_model in
-                limb_models]
-
-    def get_limb_model_from_node(self, node):
-        """
-        Return the ModelLimb associated with given graph node instance in
-        self._nodes dict.
-        :param node: graph node.
-        :type node: Node
-        :return: LimbModel instance.
-        :rtype: LimbModel
-        """
-        if node is None:
-            return None
-        try:
-            limb_model = get_dict_key_from_value(self.nodes, node)
-        except StopIteration as e:
-            raise UnregisteredNode(f'Unable to get limb_model from node {node}.'
-                                   f' Please register.'
-                  f'node with the register_node() method.')
-        if limb_model is None:
-            raise RuntimeError(f'Expected a limb_model from node {node}, got '
-                               f'{limb_model}.')
-        return limb_model
-
-    def get_anim_from_node(self, node):
-        """
-        Return the Maya Anim Controller associated with given graph node
-        instance in self._nodes dict.
-        :param node: graph node.
-        :type node: Node
-        :return: LimbModel instance.
-        :rtype: LimbModel
-        """
-        if node is None:
-            return None
-        try:
-            limb_model = get_dict_key_from_value(self.nodes, node)
-        except StopIteration as e:
-            raise UnregisteredNode(f'Unable to get limb_model from node {node}.'
-                                   f' Please register.'
-                                   f'node with the register_node() method.')
-        if limb_model is None:
-            raise RuntimeError(f'Expected a limb_model from node {node}, got '
-                               f'{limb_model}.')
-        return limb_model

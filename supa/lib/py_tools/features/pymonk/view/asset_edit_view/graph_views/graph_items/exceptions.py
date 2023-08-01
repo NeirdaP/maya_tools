@@ -9,5 +9,5 @@ class NodeDirectionError(PymonkGraphError):
     pass
 
 
-class UnregisteredNode(PymonkGraphError):
+class UnregisteredNodeError(PymonkGraphError):
     pass
