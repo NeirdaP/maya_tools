@@ -5,6 +5,7 @@ from abc import abstractmethod
 
 from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
     prepare_directory, get_task_guides_file_path
+from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater \
     import PymelLimbUpdater
 
@@ -16,7 +17,6 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.utils.python.json_tools import write_file
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.rigging.pymonk.assets.asset import Asset
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
     MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
@@ -30,7 +30,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingGuidesError
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 from supa.lib.py_tools.features.pymonk.controller.exceptions import \
-    MoreThaOneLimbError
+    MoreThaOneLimbError, MoreThaOneAnimError
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller import \
     PymonkBaseController
 
@@ -671,20 +671,45 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Note: if a contextMenu is cast, this property returns an empty list.
         To act on hovered_limb_models when a contextMenu is active, please
         use target_limb_models property instead."""
-        return self.model.limbs.get_hovered_limb_models()
+        return self.current_model.get_hovered_limb_models()
 
     @property
     def hovered_limbs(self):
         return list(map(MayaLimb, self.hovered_limb_models))
 
     @property
+    def hovered_anims(self):
+        return self.current_model.get_hovered_anims()
+
+    @property
     def hovered_limb(self):
         hovered_limbs = self.hovered_limbs
+        if not hovered_limbs:
+            return None
         amount = len(hovered_limbs)
         if amount > 1:
             raise MoreThaOneLimbError(f'Expected ony one hovered limb, got: '
                                       f'{amount}.')
         return hovered_limbs[0]
+
+    @property
+    def hovered_anim(self):
+        hovered_anims = self.hovered_anims
+        if not hovered_anims:
+            return None
+        amount = len(hovered_anims)
+        if amount > 1:
+            raise MoreThaOneAnimError(f'Expected ony one hovered anim, got: '
+                                      f'{amount}.')
+        return hovered_anims[0]
+
+    @property
+    def target_limb_models(self):
+        return self.view.current_graph.model.target_limb_models
+
+    @property
+    def target_limbs(self):
+        return list(map(MayaLimb, self.target_limb_models))
 
     @property
     def guides_root_grp(self):
@@ -705,7 +730,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     @property
     def current_asset(self):
-        return Asset(self.current_root_limb_model)
+        return MayaAsset(self.current_root_limb_model)
 
     @abstractmethod
     def _get_context_menu(self):
@@ -798,6 +823,11 @@ class _AbstractPymonkViewController(PymonkBaseController):
     #     for k, v in kwargs.items():
     #         LOGGER.info(f'{k}: {v}')
     #     return kwargs
+
+    @property
+    def current_model(self):
+        graph = self.view.current_graph
+        return graph.model
 
     def draw_asset(self, asset):
         """

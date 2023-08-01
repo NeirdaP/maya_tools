@@ -1,4 +1,5 @@
-from smks_core.logging import LOGGER
+from qtpy.QtGui import QFont
+from qtpy.QtWidgets import QAction
 
 from ._base_context_menu import BaseContextMenu
 
@@ -64,8 +65,23 @@ class LimbAnimateMenu(_AbstractLimbMenu):
 
         self.model.set_hovered_as_target()
 
+        # Menu title ----------------------------------------------------------
+        title = controller.limb.label
+
+        title_action = QAction(title.capitalize(), self)
+        title_action.setEnabled(False)  # To make it non-selectable
+        font = title_action.font()
+        font.setBold(True)
+        font.setPointSize(14)
+        title_action.setFont(font)
+        self.addAction(title_action)
+        self.addSection('')
+        # ---------------------------------------------------------------------
+
+        # Menu content
         action_settings = ((controller.select_all, 'select'),
                            (controller.ik, 'ik'),
                            (controller.fk, 'fk'),
                            (controller.reset, 'reset'))
         self._add_actions(action_settings)
+        # ---------------------------------------------------------------------

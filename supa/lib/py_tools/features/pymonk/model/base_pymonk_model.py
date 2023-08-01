@@ -19,7 +19,7 @@ class BasePymonkModel(object):
         self._positions_to_update = []
         self._sizes_to_update = []
 
-        self.hovered_graph_nodes = set()
+        self._hovered_graph_nodes = set()
         self.target_limb_models = set()
 
     @property
@@ -48,6 +48,27 @@ class BasePymonkModel(object):
     def sizes_to_update(self):
         return self._sizes_to_update
 
+    @property
+    def hovered_graph_nodes(self):
+        return self._hovered_graph_nodes
+
+    def add_hovered_graph_node(self, node):
+        LOGGER.info(f'Adding node {node.label} to hovered_graph_nodes...')
+        # self._hovered_graph_nodes = set()
+        self._hovered_graph_nodes.add(node)
+        LOGGER.info(f'self._hovered_graph_nodes '
+                    f'({len(self._hovered_graph_nodes)}):')
+        for node in self._hovered_graph_nodes:
+            LOGGER.info(f'    - {node.label}')
+
+    def remove_hovered_graph_node(self, node):
+        LOGGER.info(f'Removing node {node.label} from hovered_graph_nodes...')
+        self._hovered_graph_nodes.remove(node)
+        LOGGER.info(f'self._hovered_graph_nodes '
+                    f'({len(self._hovered_graph_nodes)}):')
+        for node in self._hovered_graph_nodes:
+            LOGGER.info(f'    - {node.label}')
+
     def clear_nodes(self):
         self._nodes = {}
 
@@ -56,6 +77,9 @@ class BasePymonkModel(object):
 
     def get_selected_limb_models(self):
         return self.get_limb_models_from_nodes(self.selected_graph_nodes)
+
+    def get_anim_from_nodes(self, nodes):
+        return [self.get_anim_from_node(node) for node in nodes]
 
     def get_last_selected_limb_model(self):
         try:
@@ -77,6 +101,15 @@ class BasePymonkModel(object):
             LOGGER.info(f'    - {graph_node}')
 
         return self.get_limb_models_from_nodes(hovered_graph_nodes)
+
+    def get_hovered_anims(self):
+        hovered_graph_nodes = self.hovered_graph_nodes
+
+        LOGGER.info(f'hovered_graph_nodes ({len(hovered_graph_nodes)})')
+        for graph_node in hovered_graph_nodes:
+            LOGGER.info(f'    - {graph_node}')
+
+        return self.get_anim_from_nodes(hovered_graph_nodes)
 
     def _check_node(self, node, limb_model, indent=0):
         """
@@ -211,6 +244,28 @@ class BasePymonkModel(object):
             raise UnregisteredNode(f'Unable to get limb_model from node {node}.'
                                    f' Please register.'
                   f'node with the register_node() method.')
+        if limb_model is None:
+            raise RuntimeError(f'Expected a limb_model from node {node}, got '
+                               f'{limb_model}.')
+        return limb_model
+
+    def get_anim_from_node(self, node):
+        """
+        Return the Maya Anim Controller associated with given graph node
+        instance in self._nodes dict.
+        :param node: graph node.
+        :type node: Node
+        :return: LimbModel instance.
+        :rtype: LimbModel
+        """
+        if node is None:
+            return None
+        try:
+            limb_model = get_dict_key_from_value(self.nodes, node)
+        except StopIteration as e:
+            raise UnregisteredNode(f'Unable to get limb_model from node {node}.'
+                                   f' Please register.'
+                                   f'node with the register_node() method.')
         if limb_model is None:
             raise RuntimeError(f'Expected a limb_model from node {node}, got '
                                f'{limb_model}.')

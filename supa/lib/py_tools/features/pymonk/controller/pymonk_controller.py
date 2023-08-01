@@ -1,5 +1,7 @@
 import warnings
 
+from smks_core.logging import LOGGER
+
 from supa.lib.py_tools.features.pymonk.controller.\
     _abstract_pymonk_view_controller import _AbstractPymonkViewController
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus import \
@@ -25,8 +27,9 @@ class PymonkController(_AbstractPymonkViewController):
         """
         graph = self.view.current_graph
         model = graph.model
-
-        if model.hovered_graph_nodes:
+        hovered_graph_nodes = model.hovered_graph_nodes
+        LOGGER.info(f'hovered_graph_nodes: {hovered_graph_nodes}')
+        if hovered_graph_nodes:
             context_menu = LimbEditMenu()
             context_menu.set_model(model)
         else:

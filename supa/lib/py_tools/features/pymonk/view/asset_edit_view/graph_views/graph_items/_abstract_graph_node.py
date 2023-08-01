@@ -206,10 +206,31 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         self.update()
         QGraphicsItem.mouseReleaseEvent(self, event)
 
+    # def hoverEnterEvent(self, event):
+    #     # QGraphicsItem.hoverEnterEvent(self, event)
+    #     # self.model.hovered_graph_nodes.add(self)
+    #     # self.model.add_hovered_graph_node(self)
+    #     # super().hoverLeaveEvent(event)
+    #     print(f'enter: {self.label}')
+    #
+    # def hoverLeaveEvent(self, event):
+    #     # QGraphicsItem.hoverLeaveEvent(self, event)
+    #     # self.model.hovered_graph_nodes.remove(self)
+    #     # self.model.remove_hovered_graph_node(self)
+    #     # super().hoverLeaveEvent(event)
+    #     print(f'leave: {self.label}')
+
     def hoverEnterEvent(self, event):
+        if self.isUnderMouse():
+            self.model.add_hovered_graph_node(self)
+
+        # Call the base class implementation to enable default behavior
         QGraphicsItem.hoverEnterEvent(self, event)
-        self.model.hovered_graph_nodes.add(self)
 
     def hoverLeaveEvent(self, event):
+        try:
+            self.model.remove_hovered_graph_node(self)
+        except KeyError as e:
+            pass
+        # Call the base class implementation to enable default behavior
         QGraphicsItem.hoverLeaveEvent(self, event)
-        self.model.hovered_graph_nodes.remove(self)

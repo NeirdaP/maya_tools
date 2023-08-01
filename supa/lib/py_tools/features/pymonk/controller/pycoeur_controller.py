@@ -1,5 +1,9 @@
 import warnings
 
+from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+
 from supa.lib.py_tools.features.pymonk.controller.\
     _abstract_pymonk_view_controller import _AbstractPymonkViewController
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
@@ -42,18 +46,27 @@ class PycoeurController(_AbstractPymonkViewController):
         """
         graph = self.view.current_graph
         model = graph.model
+        target_limbs = self.target_limbs
 
-        if model.hovered_graph_nodes:
+        hovered_graph_nodes = model.hovered_graph_nodes
+        LOGGER.info(f'hovered_graph_nodes: {hovered_graph_nodes}')
+        if self.hovered_limb:
             context_menu = LimbAnimateMenu()
             context_menu.set_model(model)
             limb = self.hovered_limb
-            limb = self.hovered_limb_models
+            # limb = self.hovered_limb_models
+            LOGGER.info(f'limb: {limb}')
             context_menu.set_controller(PycoeurLimbController(limb,
                                                               self.model,
                                                               self.view))
+        elif self.hovered_anim:
+            hovered_anims = self.hovered_anims
+            LOGGER.info(f'hovered_anims: {hovered_anims}')
+            context_menu = AnimAnimateMenu()
         else:
             context_menu = AssetAnimateMenu()
             asset = self.current_asset
+            LOGGER.info(f'asset: {asset}')
             context_menu.set_controller(PycoeurAssetController(asset,
                                                                self.model,
                                                                self.view))
@@ -66,6 +79,9 @@ class PycoeurLimbController(PycoeurController):
     """
     def __init__(self, limb, model, view):
         super(PycoeurLimbController, self).__init__(model, view)
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.info(f'target_limb_models: {target_limb_models}')
+        assert isinstance(limb, MayaLimb), f'Expected a limb, got {limb}.'
         self._limb = limb
 
     @property
@@ -76,7 +92,7 @@ class PycoeurLimbController(PycoeurController):
         """
         Select all limb's controllers
         """
-        raise NotImplementedError('Not implemented yet.')
+        self.maya_controller.select_items(self.limb.anims)
 
     def ik(self):
         """
@@ -103,6 +119,7 @@ class PycoeurAssetController(PycoeurController):
     """
     def __init__(self, asset, model, view):
         super(PycoeurAssetController, self).__init__(model, view)
+        assert isinstance(asset, MayaAsset), f'Expected an asset, got {asset}.'
         self._asset = asset
 
     @property
@@ -113,10 +130,13 @@ class PycoeurAssetController(PycoeurController):
         """
         Select all asset's controllers
         """
+        assert self.asset, f'Expected an asset, got: {self.asset}'
+        self.maya_controller.select_items(self.asset.recursive_child_anims)
         raise NotImplementedError('Not implemented yet.')
 
     def reset_all(self):
         """
         Reset all asset's controllers
         """
+        assert self.asset, f'Expected an asset, got: {self.asset}'
         raise NotImplementedError('Not implemented yet.')
