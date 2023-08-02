@@ -709,8 +709,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
         """
         assert isinstance(node, GraphNode), f'Expected a GraphNode, got: ' \
                                             f'{node} of type: {type(node)}.'
-        limb_model = self.get_limb_model_from_node(node)
-        self.current_model.add_position_to_update.append((limb_model, position))
+        # limb_model = self.get_limb_model_from_node(node)
+        self.current_model.add_position_to_update(node, position)
 
     @property
     def hovered_limb_nodes(self):
@@ -1040,14 +1040,18 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     def store_graph_position(self):
         """
-        Set the graph_position attribute of any pymel_limb that is declared
+        Set the graph_position attribute of any graph_node that is declared
         in the positions_to_update list of the model.
         """
         positions_to_update = self.model.positions_to_update
         LOGGER.debug(f'positions_to_update: {positions_to_update}')
-        for limb_model, position in positions_to_update:
+        for node, position in positions_to_update:
             LOGGER.debug('Setting graph_position...')
-            LOGGER.debug(f'limb_model: {limb_model}')
+            limb_model = self.get_limb_model_from_node(node)
+            LOGGER.info(f'limb_model: {limb_model}')
+            assert isinstance(limb_model, MayaLimbModel), \
+                f'Expected a MayaLimbModel, got : {limb_model} of type: ' \
+                f'{type(limb_model)}.'
             LOGGER.debug(f'position: {position}')
 
             limb = MayaLimb(limb_model)

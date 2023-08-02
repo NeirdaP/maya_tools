@@ -260,7 +260,7 @@ class CustomPaintGraphNode(_AbstractGraphNode):
                          self.boundingRect().height())
 
             if self.position_callback:
-                self.model.add_position_to_update(self, position)
+                self.controller.add_position_to_update(self, position)
                 try:
                     self.position_callback()
                     # self.model.add_size_to_update(self, node_size)

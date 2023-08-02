@@ -5,6 +5,8 @@ from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_it
     _AbstractAnim
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.exceptions import UnregisteredNodeError
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import \
+    GraphNode
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.limb_graph_node import \
     LimbNode
 
@@ -95,8 +97,11 @@ class BasePymonkModel(object):
         # Verify that node has been correctly registered
         self._check_node(node, limb_model)
 
-    def add_position_to_update(self, limb_model, position):
-        self._positions_to_update.append((limb_model, position))
+    def add_position_to_update(self, graph_node, position):
+        assert isinstance(graph_node, GraphNode), \
+            f'Expected a graph_node, got: {graph_node} of type ' \
+            f'{type(graph_node)}.'
+        self._positions_to_update.append((graph_node, position))
 
     def clear_positions_to_update(self):
         self._positions_to_update = []
