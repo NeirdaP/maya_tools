@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QAction
 
-from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus import \
-    _AbstractLimbMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
+    import _AbstractLimbMenu
 
 
 class AnimAnimateMenu(_AbstractLimbMenu):
@@ -17,7 +17,7 @@ class AnimAnimateMenu(_AbstractLimbMenu):
         self.controller.set_hovered_as_target()
 
         # Menu title ----------------------------------------------------------
-        title = controller.limb.label
+        title = controller.anim.nodeName()
 
         title_action = QAction(title.capitalize(), self)
         title_action.setEnabled(False)  # To make it non-selectable

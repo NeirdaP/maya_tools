@@ -104,7 +104,7 @@ class AbstractGraphWidget(sw.GridGraphicsView):
 
     def _selection_changed(self):
         self.model.set_selected_graph_nodes(self.sorted_selected_items)
-        self.controller.select_limb_from_graph_node()
+        self.controller.select_limb_models_from_graph_nodes()
 
     def _draw_icon(self):
         self.scene().addItem(PymonkIcon())

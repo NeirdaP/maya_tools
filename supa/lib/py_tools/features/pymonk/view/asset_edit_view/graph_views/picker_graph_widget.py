@@ -65,24 +65,9 @@ class PickerGraphWidget(GraphWidget):
         self.add_badges(node, limb)
         return node
 
-    # def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
-    #     label = limb.label
-    #     color = limb.color
-    #     if not label:
-    #         raise ValueError('Expected a label, got {}'.format(label))
-    #     if not color:
-    #         raise ValueError('Expected a color, got {}'.format(color))
-    #     # Create node
-    #     node = LimbNode(self, label=label)
-    #     node.set_controller(self.controller)
-    #     node.set_model(self.model)
-    #     self.scene().addItem(node)
-    #
-    #     node.set_node_color(color)
-    #     if parent_node:
-    #         self.scene().addItem(Edge(parent_node, node, edge_color))
-    #     return node
-    #
+    def _selection_changed(self):
+        self.model.set_selected_graph_nodes(self.sorted_selected_items)
+        self.controller.select_anims_from_graph_nodes()
 
     def draw_controllers(self, label, color, parent_node=None):
         if not label:

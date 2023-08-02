@@ -646,8 +646,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
             updater.add_missing_guide_attributes()
 
     def get_selected_limb_models(self):
-        return self.get_limb_models_from_nodes(
-            self.current_model.selected_graph_nodes)
+        selected_graph_nodes = self.current_model.selected_graph_nodes
+        return self.get_limb_models_from_nodes(selected_graph_nodes)
+
+    def get_selected_anims(self):
+        selected_graph_nodes = self.current_model.selected_graph_nodes
+        return self.get_anim_from_nodes(selected_graph_nodes)
 
     def get_last_selected_limb_model(self):
         try:
@@ -810,7 +814,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
         return limb_model
 
     def get_limb_models_from_nodes(self, nodes):
-        return [self.get_limb_model_from_node(node) for node in nodes]
+        return [self.get_limb_model_from_node(node) for node in nodes
+                if isinstance(node, LimbNode)]
 
     def get_hovered_limb_models(self):
         """
@@ -820,11 +825,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :rtype: list
         """
         hovered_graph_nodes = self.current_model.hovered_graph_nodes
-        LOGGER.info(f'hovered_graph_nodes ({len(hovered_graph_nodes)})')
-
-        for graph_node in hovered_graph_nodes:
-            LOGGER.info(f'    - {graph_node}')
-
         return self.get_limb_models_from_nodes(hovered_graph_nodes)
 
     def get_anim_from_node(self, node):
@@ -1050,12 +1050,15 @@ class _AbstractPymonkViewController(PymonkBaseController):
             LOGGER.debug(f'limb_model: {limb_model}')
             LOGGER.debug(f'position: {position}')
 
-            parent_limb_model = limb_model.get_parent()
-            LOGGER.debug(f'parent_pymel_limb: {parent_limb_model}')
+            limb = MayaLimb(limb_model)
+            parent_limb = limb.parent
+            parent_limb_model = limb.parent.model
+            LOGGER.debug(f'parent_limb_model: {parent_limb_model}')
             if parent_limb_model is None:
                 parent_position = (0, 0)
             else:
-                parent_position = parent_limb_model.graph_position.get()
+                # parent_position = parent_limb_model.graph_position.get()
+                parent_position = parent_limb.graph_position
             offset = [p - pp for p, pp in zip(position, parent_position)]
 
             limb_model.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
@@ -1084,12 +1087,23 @@ class _AbstractPymonkViewController(PymonkBaseController):
         self.view.current_graph.fit_view()
         # self.set_mode(self.model.current_root_limb_model_index)
 
-    def select_limb_from_graph_node(self):
+    def select_limb_models_from_graph_nodes(self):
         """
-        Select pymel_limbs base on currently selected graph_nodes in the view
+        Select limb_models based on graph_nodes currently selected in the view.
         """
         selected_limb_models = self.get_selected_limb_models()
-        self.asset_controller.select_maya_nodes(selected_limb_models)
+        LOGGER.info(f'{len(selected_limb_models)} selected_limb_models: '
+                    f'{selected_limb_models}')
+        self.maya_controller.select_items(selected_limb_models)
+
+    def select_anims_from_graph_nodes(self):
+        """
+        Select animation controllers based on graph_nodes currently selected in
+        the view.
+        """
+        selected_anims = self.get_selected_anims()
+        LOGGER.info(f'{len(selected_anims)} selected_anims: {selected_anims}.')
+        self.maya_controller.select_items(selected_anims)
 
     # create methods
     def create_asset(self):
