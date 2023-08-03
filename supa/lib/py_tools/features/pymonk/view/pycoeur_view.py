@@ -30,7 +30,7 @@ class PycoeurView(_AbstractViewDialog):
         visibility_icon = SmartIcon('display')
 
         label = QLabel()
-        pixmap = visibility_icon.pixmap(32, 32, Qt.AA_UseHighDpiPixmaps)
+        pixmap = visibility_icon.pixmap(24, 24)
         label.setPixmap(pixmap)
 
         self.lod_slider = LodSlider()
