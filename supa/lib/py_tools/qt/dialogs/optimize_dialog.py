@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, qt_tools as qtl
+from supa.lib.py_tools.qt.dialogs import qt_tools as qtl
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import lib
 from smks_core.utils.maya import selection
 from smks_core.rigging import optimize

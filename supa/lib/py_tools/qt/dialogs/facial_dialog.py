@@ -5,7 +5,7 @@ from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.check_widget i
     CheckWidget
 from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.clean_tab import \
     CleanTab
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.features.facial_panel.facial_panel_widgets import \
     facial_create_ui
 

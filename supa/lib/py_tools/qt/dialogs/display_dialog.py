@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     import \
     display_widget

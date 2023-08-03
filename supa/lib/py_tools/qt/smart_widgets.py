@@ -135,18 +135,27 @@ class SmartButton(QPushButton):
         else:
             raise ValueError('Expected an icon, got {}'.format(self._icon))
 
+    def enable_icon(self):
+        if self._icon:
+            self.setIcon(self.valid_icon)
+
+    def enable_label(self):
+        if self._label:
+            self.setText(self.valid_text)
+
+    def enable_tooltip(self):
+        if self.valid_tooltip:
+            self.setToolTip(self.valid_tooltip)
+
     def subscribe(self, callback):
         if not callable(callback):
             raise ValueError(f'Expected a callable function, got {callback}')
         LOGGER.debug(f'Subscribing to {self} with callback {callback}...')
         self._callback = callback
 
-        if self._icon:
-            self.setIcon(self.valid_icon)
-        if self._label:
-            self.setText(self.valid_text)
-        if self.valid_tooltip:
-            self.setToolTip(self.valid_tooltip)
+        self.enable_icon()
+        self.enable_label()
+        self.enable_tooltip()
 
         self.clicked.connect(self.callback)
 

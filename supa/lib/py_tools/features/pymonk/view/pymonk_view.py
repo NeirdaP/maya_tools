@@ -14,6 +14,7 @@ warnings.filterwarnings("ignore", category=UserCancelledWarning)
 class PymonkView(_AbstractViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'PyMonk - Supamonks Python Auto rigging System (beta)'
+    keep_unique = True
 
     def __init__(self, *args, **kwargs):
         super(PymonkView, self).__init__(*args, **kwargs)

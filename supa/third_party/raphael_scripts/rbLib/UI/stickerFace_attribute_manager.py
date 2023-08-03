@@ -9,8 +9,7 @@ from . import window
 from . import list_widget
 from .. utils import file
 from .. utils import mesh as utils_mesh
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 
 SMKS_ATTR = 'smks_asset_name'
 

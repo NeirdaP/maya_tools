@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QHBoxLayout, QVBoxLayout
 from qtpy.QtGui import QCursor
 
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
@@ -33,7 +33,7 @@ class _AbstractViewDialog(MayaDockableDialog):
     """
 
     # Make this unique enough if using it to clear previous instance!
-    ui_name = '_AbstractPyMonkDialog'
+    ui_name = '_abstract_view_dialog'
 
     def __init__(self, *args, **kwargs):
         super(_AbstractViewDialog, self).__init__(*args, **kwargs)

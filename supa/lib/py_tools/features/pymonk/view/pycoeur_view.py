@@ -1,12 +1,16 @@
 import warnings
 
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from qtpy.QtWidgets import QLabel
+from qtpy.QtCore import Qt
+
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.features.pymonk.view.headers import PycoeurHeader
 
 from ._abstract_view_dialog import _AbstractViewDialog
 
 from .asset_edit_view.asset_picker_widget import AssetPickerWidget
+from .body.lod_slider import LodSlider
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
@@ -14,6 +18,7 @@ warnings.filterwarnings("ignore", category=UserCancelledWarning)
 class PycoeurView(_AbstractViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'PyCoeur - Supamonks Python Animation Picker (beta)'
+    keep_unique = False
 
     def __init__(self, *args, **kwargs):
         super(PycoeurView, self).__init__(*args, **kwargs)
@@ -22,6 +27,16 @@ class PycoeurView(_AbstractViewDialog):
         self.header = PycoeurHeader()
         self.asset_edit_widget = AssetPickerWidget()
 
+        visibility_icon = SmartIcon('display')
+
+        label = QLabel()
+        pixmap = visibility_icon.pixmap(32, 32, Qt.AA_UseHighDpiPixmaps)
+        label.setPixmap(pixmap)
+
+        self.lod_slider = LodSlider()
+
+        self.buttons_layout.addWidget(label)
+        self.buttons_layout.addWidget(self.lod_slider)
         self.buttons_layout.addStretch(1)
         for widget in (self.fit_view_button, self.refresh_button):
             self.buttons_layout.addWidget(widget)

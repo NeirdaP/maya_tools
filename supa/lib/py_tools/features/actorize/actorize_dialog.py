@@ -29,7 +29,7 @@ class ActorizeDialog(AbstractMVCDialog):
         ADD_FLY = 'add_fly'
         ADD_MSH_GRP = 'add_msh_grp'
         ADD_RIG_ROOT_GRP = 'add_rig_root_grp'
-        ADD_BKSN = 'add_bksn'
+        ADD_BAKE_OUTPUT_SET = 'add_bake_output_set'
         ADD_VRAY_ATTR = 'add_vray_attr'
         ADD_ANIM_GRP = 'add_anim_grp'
         RAISE_ERROR = 'raise_error'
@@ -49,8 +49,7 @@ class ActorizeDialog(AbstractMVCDialog):
             (self.Options.ADD_FLY, True),
             (self.Options.ADD_MSH_GRP, True),
             (self.Options.ADD_RIG_ROOT_GRP, True),
-            (self.Options.ADD_BKSN, False),
-            (self.Options.ADD_VRAY_ATTR, False),
+            (self.Options.ADD_BAKE_OUTPUT_SET, False),
             (self.Options.ADD_ANIM_GRP, True),
             (self.Options.RAISE_ERROR, True),
         )
@@ -62,12 +61,9 @@ class ActorizeDialog(AbstractMVCDialog):
                                                    'the top level parent of '
                                                    'every other nodes ('
                                                    'recommended).',
-                    self.Options.ADD_BKSN: 'Add a selection set named after '
-                                           'the current asset (deprecated).',
-                    self.Options.ADD_VRAY_ATTR: 'Add a user defined '
-                                                '\'vrayUserAttr\' attribute on '
-                                                'msh_grp for VRAK and VRay '
-                                                'rendering (deprecated).',
+                    self.Options.ADD_BAKE_OUTPUT_SET: 'Add a selection set '
+                                                      'named after the current '
+                                                      'asset.',
                     self.Options.ADD_ANIM_GRP: 'Add a group named \'anim_grp\' '
                                                'to be the direct parent of the '
                                                'higher controller in the '
@@ -121,12 +117,8 @@ class ActorizeDialog(AbstractMVCDialog):
         return self.check_boxes.get(self.Options.ADD_RIG_ROOT_GRP).isChecked()
 
     @property
-    def add_bksn(self):
-        return self.check_boxes.get(self.Options.ADD_BKSN).isChecked()
-
-    @property
-    def add_vray_attr(self):
-        return self.check_boxes.get(self.Options.ADD_VRAY_ATTR).isChecked()
+    def add_bake_output_set(self):
+        return self.check_boxes.get(self.Options.ADD_BAKE_OUTPUT_SET).isChecked()
 
     @property
     def add_anim_grp(self):
@@ -148,9 +140,8 @@ class ActorizeDialog(AbstractMVCDialog):
                  asset=None,
                  add_fly=self.add_fly,
                  add_msh_grp=self.add_msh_grp,
-                 add_setup_root_grp=self.add_rig_root_grp,
-                 add_bksn=self.add_bksn,
-                 add_vray_attr=self.add_vray_attr,
+                 add_rig_root_grp=self.add_rig_root_grp,
+                 add_bake_output_set=self.add_bake_output_set,
                  add_anim_grp=self.add_anim_grp,
                  raise_error=self.raise_error,
                  naming_convention=self.naming_convention)

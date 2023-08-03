@@ -35,7 +35,8 @@ class ActorizeToolDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super(ActorizeToolDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.actorize import ActorizeDialog
+        from supa.lib.py_tools.features.actorize.actorize_dialog import \
+            ActorizeDialog
         self._dialog = ActorizeDialog()
         self._dialog.show()
 

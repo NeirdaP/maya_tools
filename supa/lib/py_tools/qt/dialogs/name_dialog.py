@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import naming
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 
 
 class NameDialog(MayaDockableDialog):

@@ -1,5 +1,5 @@
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from ...qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.utils import get_tool_tip
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import smart_widgets as sw
