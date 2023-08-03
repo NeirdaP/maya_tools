@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER, Indent
 
-from .graph_items.graph_node_sub_parts import FkAnim, IkAnim, LeaderAnim, \
+from .graph_items.anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, \
     FollowerAnim
 from .graph_widget import GraphWidget
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\

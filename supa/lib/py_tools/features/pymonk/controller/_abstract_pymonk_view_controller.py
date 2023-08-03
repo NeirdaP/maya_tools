@@ -3,53 +3,51 @@ import pprint
 
 from abc import abstractmethod
 
+from smks_core.logging import LOGGER
+
 from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
     prepare_directory, get_task_guides_file_path
+
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater \
     import PymelLimbUpdater
-
 from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingModError, \
     NoGuidesError, ParentingError, ExistingRigError
-from smks_core.utils.python.dict_tools import get_dict_key_from_value
-from smks_core.utils.python.json_tools import write_file
-
-from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
     MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.decorators import undoable
-
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingGuidesError
-from smks_core.utils.python.json_tools import get_ordered_dict_from_file
-from supa.lib.py_tools.features.pymonk.controller.exceptions import \
-    MoreThaOneLimbError, MoreThaOneAnimError
-from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller import \
-    PymonkBaseController
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node_sub_part import \
-    _AbstractAnim
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.exceptions import \
-    UnregisteredNodeError
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import \
-    GraphNode
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node_sub_parts import \
-    FkAnim, IkAnim, LeaderAnim, FollowerAnim
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.limb_graph_node import \
-    LimbNode
 
-from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
-    MirrorLimbsDialog
+from smks_core.utils.python.dict_tools import get_dict_key_from_value
+from smks_core.utils.python.json_tools import write_file
+from smks_core.utils.python.json_tools import get_ordered_dict_from_file
+from smks_core.utils.maya.decorators import undoable
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+
+from supa.lib.py_tools.features.pymonk.controller.exceptions import \
+    MoreThaOneLimbError, MoreThaOneAnimError
+from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
+    import PymonkBaseController
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.exceptions import UnregisteredNodeError
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, \
+    FollowerAnim, AnimGraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.limb_graph_node import LimbNode
+from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
+    MirrorLimbsDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \
     import ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
@@ -72,6 +70,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     def __init__(self, model, view):
         super(_AbstractPymonkViewController, self).__init__(model, view)
+        self.read_only = False
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
 
@@ -120,8 +119,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :rtype: str
         """
         limb_names = LimbSettingsManager.get_names()
-        for name in limb_names:
-            LOGGER.debug(f'name: {name}')
         limb_type_menu = SelectContextMenu(limb_names)
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
@@ -136,7 +133,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         dialog = MirrorLimbsDialog('Would you like to mirror custom shapes or '
                                    'keep circle with radius attribute instead?')
         result = dialog.exec_()
-        LOGGER.info(f'result: {result}')
         if result:
             return result
 
@@ -147,8 +143,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :rtype: AssetStructure
         """
         asset_structures = AssetStructures()
-        # dialog = SelectListDialog(asset_structures.names())
-        # dialog.exec_()
         asset_structure_menu = SelectContextMenu(
             asset_structures.names(), color=PymonkEnum.YELLOW)
         asset_structure_menu.set_controller(self)
@@ -163,7 +157,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         default_path = get_task_asset_structure_file_path()
         if default_path is None:
             raise UserCancelledWarning('No path selected.')
-        LOGGER.info(f'default_path: {default_path}')
         prepare_directory(default_path)
         return self.maya_controller.get_json_file_path(load, default_path)
 
@@ -171,7 +164,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         default_path = get_task_guides_file_path()
         if default_path is None:
             raise UserCancelledWarning('No path selected.')
-        LOGGER.info(f'default_path: {default_path}')
         prepare_directory(default_path)
         return self.maya_controller.get_json_file_path(load, default_path)
 
@@ -205,7 +197,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Export asset structure
         """
         user_file_path = self._get_asset_structure_export_file_path(load=False)
-        LOGGER.info(f'user_file_path: {user_file_path}')
         write_file(self.asset_controller.get_asset_structure(extended=True),
                    user_file_path)
 
@@ -214,7 +205,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Export a new preset from current asset structure.
         """
         user_file_path = self._get_asset_structure_export_file_path(load=False)
-        LOGGER.info(f'user_file_path: {user_file_path}')
         write_file(self.asset_controller.get_asset_structure(extended=False),
                    user_file_path)
 
@@ -223,7 +213,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Export guides position
         """
         user_file_path = self._get_guides_export_file_path(load=False)
-        LOGGER.info(f'user_file_path: {user_file_path}')
         write_file(self.asset_controller.get_guides_matrix(), user_file_path)
 
     def print_asset_structure(self):
@@ -245,7 +234,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Import guides placement
         """
         user_file_path = self._get_guides_export_file_path(load=True)
-        LOGGER.info(f'user_file_path: {user_file_path}')
         guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
 
         try:
@@ -256,8 +244,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
                                 f'importing a guides placement.')
         self.message('Guides placements have been successfully imported.')
 
-    @undoable
-    @notify_user
+    # create methods
     def create_asset(self):
         """
         Check if no asset_root already exists in the scene. If not,
@@ -265,46 +252,32 @@ class _AbstractPymonkViewController(PymonkBaseController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        self.asset_controller.create_asset(
-            asset_name=self._get_user_name_input(),
-            naming_convention_name=self.ui_naming_convention_name)
+        super(_AbstractPymonkViewController, self).create_asset()
+        self.update_current_asset_display()
 
-        # info_dialog = smart_dialogs.InfoDialog(
-        #     'Facial AutoRig performed successfully.')
-        # info_dialog.exec_()
-
-    @undoable
-    @notify_user
     def rename_asset(self):
         """
         Rename existing asset by setting a new name in the
         'asset_name' attribute of the 'root' LimbLoc instance in the scene.
         """
-        self.asset_controller.asset_name = self._get_user_name_input()
+        super(_AbstractPymonkViewController, self).rename_asset()
+        self.update_current_asset_display()
 
     def add_child_limb_on_hovered(self):
         """
         Ask user for a limb type, create a new limb of this type and add it as
         a child of hovered limb.
         """
-        LOGGER.debug('Asking user for new child\'s limb type...')
         user_limb_type = self._get_user_limb_type()
-        LOGGER.debug(f'child type: {user_limb_type}')
-
         if user_limb_type == PymonkEnum.CUSTOM:
             user_custom_limb_type = self._get_user_limb_type_input()
-            LOGGER.info(f'user_custom_limb_type: {user_custom_limb_type}')
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_custom_limb_type)
         else:
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_limb_type)
-        LOGGER.info(f'child_limb_settings: {child_limb_settings}')
-        LOGGER.info(f'child_limb_settings.limb_type:'
-                    f' {child_limb_settings.limb_type}')
 
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug(f'target_limb_models: {target_limb_models}')
         for parent_pymel_limb in target_limb_models:
             self.asset_controller.add_child_limb_of_type(
                 parent_pymel_limb, child_limb_settings)
@@ -339,7 +312,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     def mirror_limb(self):
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug(f'target_limb_models: {target_limb_models}')
         for pymel_limb in target_limb_models:
             self.asset_controller.mirror_limb(pymel_limb)
 
@@ -378,17 +350,17 @@ class _AbstractPymonkViewController(PymonkBaseController):
         LOGGER.info(message)
         return message
 
-    @undoable
-    @notify_user
-    def reparent_limb(self, limb, parent_limb):
+    def reparent_limb(self, *args, **kwargs):
         """
-        parent given limb to new given parent_limb
-        :param limb: limb to parent
-        :type limb: PymelLimb
-        :param parent_limb: new parent of limb
-        :type parent_limb: PymelLimb
+        Run reparent_limb method and then update graph view asset display
+        :param args:
+        :type args:
+        :param kwargs:
+        :type kwargs:
         """
-        self.asset_controller.parent_limb(limb, parent_limb)
+        super(_AbstractPymonkViewController, self).reparent_limb(*args,
+                                                                 **kwargs)
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -488,7 +460,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Build the mod of target PymelLimb
         """
         target_limb_model = self.model.limbs.target_limb_model
-        LOGGER.debug('target_limb_model: {}'.format(target_limb_model))
         self.asset_controller.build_limb_mod(target_limb_model)
 
     @undoable
@@ -498,7 +469,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Delete all targeted pymel limbs
         """
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug(f'target_limb_models: {target_limb_models}')
         for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb(pymel_limb)
 
@@ -509,7 +479,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Delete given limb's guide
         """
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug(f'target_limb_models: {target_limb_models}')
         for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb_guides(pymel_limb)
 
@@ -517,7 +486,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @notify_user
     def build_limb_rig(self):
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
         for pymel_limb in target_limb_models:
             try:
                 self.asset_controller.build_limb_rig(pymel_limb)
@@ -544,7 +512,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Delete hovered limb's rig
         """
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
         for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb_rig(pymel_limb)
 
@@ -555,7 +522,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Create given limb's guide
         """
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
         for limb in target_limb_models:
             limb.rebuild()
 
@@ -606,7 +572,9 @@ class _AbstractPymonkViewController(PymonkBaseController):
         return message
 
     def set_controller(self):
-        self.view.set_controller(self)
+        super(_AbstractPymonkViewController, self).set_controller()
+        if self.assets:
+            self.update_current_asset_display()
 
     def show_view(self):
         self.view_controller.show_view()
@@ -618,7 +586,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Lock selected guides
         """
         selected_guides = self.maya_controller.selected_guides
-        LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
             self.asset_controller.lock_limb_guide(guide)
 
@@ -633,7 +600,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         selected_guides.extend(self.maya_controller.get_guides_from_locks(
             selected_guide_locks))
         selected_guides = set(selected_guides)
-        LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
             self.asset_controller.unlock_limb_guide(guide)
 
@@ -804,7 +770,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
             f'{type(node)}.'
         try:
             limb_model = get_dict_key_from_value(model.nodes, node)
-        except StopIteration as e:
+        except StopIteration:
             raise UnregisteredNodeError(f'Unable to get limb_model from node '
                                         f'{node}. Please register node with '
                                         f'the register_node() method.')
@@ -841,12 +807,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
         assert self.current_model, f'Expected a current_model, got: ' \
                                    f'{self.current_model}'
         model = self.current_model
-        assert isinstance(node, _AbstractAnim), \
-            f'Expected a node of type {_AbstractAnim}, got: {node} (type: ' \
+        assert isinstance(node, AnimGraphNode), \
+            f'Expected a node of type {AnimGraphNode}, got: {node} (type: ' \
             f'{type(node)}.'
         try:
             limb_model = get_dict_key_from_value(model.nodes, node)
-        except StopIteration as e:
+        except StopIteration:
             raise UnregisteredNodeError(f'Unable to get limb_model from node '
                                         f'{node}. Please register node with '
                                         f'the register_node() method.')
@@ -857,7 +823,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     def get_anim_from_nodes(self, nodes):
         return [self.get_anim_from_node(node) for node in nodes
-                if isinstance(node, _AbstractAnim)]
+                if isinstance(node, AnimGraphNode)]
 
     @property
     def hovered_anims(self):
@@ -957,8 +923,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         limb = MayaLimb(limb_model)
 
         edge_color = self.get_edge_color(limb)
-        node = graph.draw_limb(limb_model, limb, edge_color,
-                               parent_node=parent_node)
+        graph.draw_limb(limb_model, limb, edge_color, parent_node=parent_node)
 
         # Get limb's children
         children = limb_model.get_children()
@@ -1044,20 +1009,15 @@ class _AbstractPymonkViewController(PymonkBaseController):
         in the positions_to_update list of the model.
         """
         positions_to_update = self.model.positions_to_update
-        LOGGER.debug(f'positions_to_update: {positions_to_update}')
         for node, position in positions_to_update:
-            LOGGER.debug('Setting graph_position...')
             limb_model = self.get_limb_model_from_node(node)
-            LOGGER.info(f'limb_model: {limb_model}')
             assert isinstance(limb_model, MayaLimbModel), \
                 f'Expected a MayaLimbModel, got : {limb_model} of type: ' \
                 f'{type(limb_model)}.'
-            LOGGER.debug(f'position: {position}')
 
             limb = MayaLimb(limb_model)
             parent_limb = limb.parent
             parent_limb_model = limb.parent.model
-            LOGGER.debug(f'parent_limb_model: {parent_limb_model}')
             if parent_limb_model is None:
                 parent_position = (0, 0)
             else:
@@ -1080,7 +1040,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         """
         self.view.initialize()
         asset = self.current_asset
-        LOGGER.info(f'Current asset is now: {asset.name}')
         # self.view.set_asset_name(asset.name)
         self.draw_asset(asset)
 
@@ -1096,8 +1055,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Select limb_models based on graph_nodes currently selected in the view.
         """
         selected_limb_models = self.get_selected_limb_models()
-        LOGGER.info(f'{len(selected_limb_models)} selected_limb_models: '
-                    f'{selected_limb_models}')
         self.maya_controller.select_items(selected_limb_models)
 
     def select_anims_from_graph_nodes(self):
@@ -1106,29 +1063,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         the view.
         """
         selected_anims = self.get_selected_anims()
-        LOGGER.info(f'{len(selected_anims)} selected_anims: {selected_anims}.')
         self.maya_controller.select_items(selected_anims)
-
-    # create methods
-    def create_asset(self):
-        """
-        Check if no asset_root already exists in the scene. If not,
-        ask user to input a new original character name and order model to
-        create a new character instance named accordingly.
-        Triggers character representation in the graph view as well.
-        """
-        super(_AbstractPymonkViewController, self).create_asset()
-        self.update_current_asset_display()
-
-    def rename_asset(self):
-        """
-        Rename existing asset by setting a new name in the
-        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
-        :return:
-        :rtype:
-        """
-        super(_AbstractPymonkViewController, self).rename_asset()
-        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -1195,35 +1130,21 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_limb_guides(self):
-        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_limb_models)} '
-                     f'target limb guides...')
-        # custom_shapes = self._get_user_custom_shapes()
-        custom_shapes = False
-        LOGGER.info(f'custom_shapes: {custom_shapes}')
         for target_limb in self.model.limbs.target_limb_models:
-            LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
-            self.asset_controller.mirror_limb_guides(
-                target_limb, custom_shapes=custom_shapes)
+            self.asset_controller.mirror_limb_guides(target_limb,
+                                                     custom_shapes=False)
 
     @undoable
     @notify_user
     def mirror_limb_guides_with_custom_shapes(self):
-        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_limb_models)} '
-                     f'target limb guides...')
-        # custom_shapes = self._get_user_custom_shapes()
-        custom_shapes = True
-        LOGGER.info(f'custom_shapes: {custom_shapes}')
         for target_limb in self.model.limbs.target_limb_models:
-            LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
-            self.asset_controller.mirror_limb_guides(
-                target_limb, custom_shapes=custom_shapes)
+            self.asset_controller.mirror_limb_guides(target_limb,
+                                                     custom_shapes=True)
 
     @undoable
     @notify_user
     def mirror_asset_guides(self):
         root = self.root_limb_model
-        asset_depth = self.asset_controller.recursive_get_depth(root)
-        LOGGER.debug(f'Mirroring {asset_depth} limbs...')
         self.asset_controller.recursive_mirror_limb_guides(
             root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
             custom_shapes=False)
@@ -1232,8 +1153,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @notify_user
     def mirror_asset_guides_with_custom_shapes(self):
         root = self.root_limb_model
-        asset_depth = self.asset_controller.recursive_get_depth(root)
-        LOGGER.debug(f'Mirroring {asset_depth} limbs...')
         self.asset_controller.recursive_mirror_limb_guides(
             root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
             custom_shapes=True)
@@ -1243,11 +1162,9 @@ class _AbstractPymonkViewController(PymonkBaseController):
     def import_asset_structure(self):
         """
         Import Asset Structure from a json file that will replace current
-        limbs configuration.
+        limbs' configuration.
         """
         user_file_path = self._get_asset_structure_export_file_path(load=True)
-        LOGGER.info(f'user_file_path: {user_file_path}')
-        # write_file(self.get_guides_matrix(), user_file_path)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
         self.asset_controller.apply_preset(asset_structure_dict)
         self.update_current_asset_display()
@@ -1255,16 +1172,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
     #               __   __
     # |    |  |\/| |__) /__`
     # |___ |  |  | |__) .__/
-    def reparent_limb(self, *args, **kwargs):
-        """
-        Run reparent_limb method and then update graph view asset display
-        :param args:
-        :type args:
-        :param kwargs:
-        :type kwargs:
-        """
-        super(_AbstractPymonkViewController, self).reparent_limb(*args, **kwargs)
-        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -1310,15 +1217,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         if not limb_type_dialog.exec_():
             raise UserCancelledWarning()
 
-        # pymel_limb.segments.set(self.model_controller.model.user_segments)
-        # pymel_limb.ik_fk.set(self.model_controller.model.user_ik_fk)
-        # pymel_limb.orient_switch.set(
-        #     self.model_controller.model.user_orient_switch)
-
         limb_model.set_attributes_from_dict(model.user_attributes_dict)
-        global_index = limb_model.get_attribute(
-            AttributesEnum.GLOBAL_INDEX).get()
-
         self.asset_controller.rename_existing_pymel_limbs_of_same_type(
             limb_type=limb_model.otherType.get(),
             side=limb_model.get_side_name())
@@ -1327,15 +1226,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     def set_mode(self, index):
         mode_label = self.modes[index]
-        LOGGER.info(f'Getting {mode_label} mode callback...')
         callback = self.mode_callbacks.get(mode_label)
-        LOGGER.info(f'callback: {callback}')
         callback()
-
-    def set_controller(self):
-        super(_AbstractPymonkViewController, self).set_controller()
-        if self.assets:
-            self.update_current_asset_display()
 
     def hide_item(self, *args, **kwargs):
         try:
@@ -1355,9 +1247,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     def set_limbs_mode(self):
         self.message('Limbs mode')
-        LOGGER.info(f'self.root_limb_model: {self.root_limb_model}')
-        LOGGER.info(f'self.guides_root_grp: {self.guides_root_grp}')
-        LOGGER.info(f'self.system_grp: {self.system_grp}')
         self.hide_items((self.guides_root_grp, self.system_grp))
         self.show_item(self.root_limb_model)
         self.maya_controller.set_maya_to_limbs_mode()

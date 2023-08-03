@@ -8,7 +8,7 @@ from qtpy.QtWidgets import QGraphicsView, QGraphicsItem
 from smks_core.logging import LOGGER
 
 from supa.lib.py_tools.qt import smart_widgets as sw
-from .graph_items._abstract_graph_node_sub_part import _AbstractAnim
+from .graph_items.anim_graph_nodes import AnimGraphNode
 from .graph_items.custom_paint_graph_node import CustomPaintGraphNode
 from .graph_items.limb_graph_node import LimbNode
 

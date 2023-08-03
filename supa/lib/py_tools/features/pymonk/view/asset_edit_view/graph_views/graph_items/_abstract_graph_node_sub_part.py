@@ -109,26 +109,3 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         text_option.setAlignment(Qt.AlignCenter)
         text_option.setWrapMode(QTextOption.WrapAnywhere)
         painter.drawText(label_rect, self.label, text_option)
-
-
-class _AbstractBadge(_AbstractGraphNodeSubPart):
-
-    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super(_AbstractBadge, self).__init__(graph_widget, limb, color, *args,
-                                             **kwargs)
-        self.pen.setStyle(Qt.DotLine)
-
-        # self.setFocusPolicy(Qt.NoFocus)
-        self.setAcceptedMouseButtons(Qt.NoButton)
-        self.setFlag(QGraphicsItem.ItemIsSelectable, False)
-        self.setFlag(QGraphicsItem.ItemIsFocusable, False)
-        # item->setFlag(QGraphicsItem::ItemFlag::NoMousePropagation);
-
-
-class _AbstractAnim(_AbstractGraphNodeSubPart):
-
-    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super(_AbstractAnim, self).__init__(graph_widget, limb, color, *args,
-                                            **kwargs)
-        self.pen.setStyle(Qt.SolidLine)
-        self.color = Qt.darkGray

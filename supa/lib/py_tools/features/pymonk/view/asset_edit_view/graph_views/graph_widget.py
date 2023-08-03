@@ -1,7 +1,7 @@
 from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtCore import QRectF, QPointF
 
-from .graph_items.graph_node_sub_parts import FkBadge, IkBadge, RibbonBadge, \
+from .graph_items.badge_graph_nodes import FkBadge, IkBadge, RibbonBadge, \
     IkSplineBadge, LeaderBadge, FollowerBadge
 from .abstract_graph_widget import AbstractGraphWidget
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
