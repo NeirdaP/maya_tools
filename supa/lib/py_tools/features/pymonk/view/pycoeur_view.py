@@ -44,3 +44,7 @@ class PycoeurView(_AbstractViewDialog):
         self.layout().addWidget(self.header)
         self.layout().addWidget(self.asset_edit_widget)
         self.layout().addLayout(self.buttons_layout)
+
+    def set_controller(self, controller):
+        super(PycoeurView, self).set_controller(controller)
+        self.lod_slider.valueChanged.connect(self.controller.set_level_of_detail)

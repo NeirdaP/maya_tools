@@ -1043,6 +1043,29 @@ class _AbstractPymonkViewController(PymonkBaseController):
         # self.view.set_asset_name(asset.name)
         self.draw_asset(asset)
 
+    def set_level_of_detail(self, level):
+        """
+        Set the level of detail for the nodes in the current model.
+
+        Args:
+            level: The level of detail.
+
+        Returns:
+            None.
+        """
+        self.message(f'level of detail: {level}')
+        visible_types = [(LimbNode, FkAnim, IkAnim),
+                         (LimbNode, FkAnim, IkAnim, LeaderAnim,),
+                         (LimbNode, FkAnim, IkAnim, LeaderAnim, FollowerAnim,)]
+        for maya_node, node in self.current_model.nodes.items():
+            state = any([isinstance(node, _type)
+                         for _type in visible_types[level]])
+            LOGGER.info(f'node ({type(node)}): state: {state} (level: {level})')
+            node.setVisible(state)
+            if isinstance(maya_node, MayaLimbModel):
+                limb = MayaLimb(maya_node)
+                limb.set_level_of_detail(level)
+
     def fit_view(self):
         """
         Fit the view so that the entire graph is visible.
