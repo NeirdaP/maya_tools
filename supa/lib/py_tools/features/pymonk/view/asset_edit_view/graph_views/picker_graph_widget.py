@@ -1,15 +1,13 @@
-from smks_core.logging import LOGGER, Indent
-
 from .graph_items.anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, \
     FollowerAnim
-from .graph_widget import GraphWidget
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.controller_graph_node import ControllerNode
+from .square_selection_graph_widget import SquareSelectionGraphWidget
 
 
-class PickerGraphWidget(GraphWidget):
+class PickerGraphWidget(SquareSelectionGraphWidget):
     tab_label = 'Picker'
 
     def __init__(self, asset_name=None, *args, **kwargs):

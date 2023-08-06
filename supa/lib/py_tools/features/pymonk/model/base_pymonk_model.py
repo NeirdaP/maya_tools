@@ -35,11 +35,6 @@ class BasePymonkModel(object):
     @property
     def selected_graph_nodes(self):
         selected_graph_nodes = self._selected_graph_nodes
-
-        LOGGER.info(f'selected_graph_nodes ({len(selected_graph_nodes)})')
-        for limb_model in selected_graph_nodes:
-            LOGGER.info(f'    - {limb_model}')
-
         return selected_graph_nodes
 
     @selected_graph_nodes.setter
