@@ -1,18 +1,16 @@
 from qtpy.QtCore import Qt
 
-from supa.lib.py_tools.qt.smart_widgets import GridGraphicsView
 from .maya_like_graph_widget import MayaLikeGraphWidget
 
 from .pymonk_icon import PymonkIcon
 
 
-class AbstractGraphWidget(GridGraphicsView):
+class AbstractGraphWidget(MayaLikeGraphWidget):
     """
     AbstractGraphWidget is an abstract class that provides a basic
     implementation of a graph widget.
 
-    It inherits from `sw.GridGraphicsView` and provides methods for drawing
-    landmarks, scaling the view, and handling mouse events.
+    It inherits from `sw.GridGraphicsView` and provides methods for .
 
     **Attributes:**
 
@@ -20,14 +18,11 @@ class AbstractGraphWidget(GridGraphicsView):
     * `_model` (Model): The model for the graph widget.
     * `asset_name` (str): The name of the asset that the graph widget is
     displaying.
-    * `landmark_items` (list): A list of the landmark items that are displayed
-    in the graph widget.
 
     **Methods:**
 
     * `initialize()`: Initializes the graph widget by clearing every displayed
     node.
-    * `fit_view()`: Fits the view to the current graph.
 
     **Events:**
 
@@ -77,40 +72,6 @@ class AbstractGraphWidget(GridGraphicsView):
 
     def _draw_icon(self):
         self.scene().addItem(PymonkIcon())
-
-    # def _scale_view(self, scale_factor):
-    #     factor = self.matrix().scale(scale_factor, scale_factor).mapRect(
-    #         QtCore.QRectF(0, 0, 1, 1)).width()
-    #
-    #     if factor < 0.07 or factor > 100:
-    #         return
-    #
-    #     self.scale(scale_factor, scale_factor)
-
-    # def keyPressEvent(self, event):
-    #     key = event.key()
-    #
-    #     if key == QtCore.Qt.Key_Up:
-    #         # self.move(0, -20)
-    #         self.verticalScrollBar().setValue(
-    #             self.verticalScrollBar().value() - 10)
-    #     elif key == QtCore.Qt.Key_Down:
-    #         self.verticalScrollBar().setValue(
-    #             self.verticalScrollBar().value() + 10)
-    #     elif key == QtCore.Qt.Key_Left:
-    #         self.horizontalScrollBar().setValue(
-    #             self.horizontalScrollBar().value() - 10)
-    #     elif key == QtCore.Qt.Key_Right:
-    #         self.horizontalScrollBar().setValue(
-    #             self.horizontalScrollBar().value() + 10)
-    #     elif key == QtCore.Qt.Key_Plus:
-    #         self._scale_view(1.2)
-    #     elif key == QtCore.Qt.Key_Minus:
-    #         self._scale_view(1 / 1.2)
-    #     elif key == QtCore.Qt.Key_F:
-    #         self.controller.fit_view()
-    #     else:
-    #         QtWidgets.QGraphicsView.keyPressEvent(self, event)
 
     def initialize(self):
         """

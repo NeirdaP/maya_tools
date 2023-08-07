@@ -11,7 +11,7 @@ class MayaLikeGraphWidget(GridGraphicsView):
 
         self.setDragMode(QGraphicsView.NoDrag)
         self.alt_middle_pressed = False
-        self.last_mouse_pos = QPointF()
+        self.last_mouse_pos = None  # Store the last mouse position
 
         # Scene
         self.scene().setItemIndexMethod(QGraphicsScene.NoIndex)
@@ -23,7 +23,6 @@ class MayaLikeGraphWidget(GridGraphicsView):
         self.setResizeAnchor(QGraphicsView.AnchorViewCenter)
 
         self.scale(0.8, 0.8)
-        self.setMinimumSize(400, 400)
 
         # self._draw_icon()
         self.landmark_items = self.draw_landmarks()
@@ -32,7 +31,8 @@ class MayaLikeGraphWidget(GridGraphicsView):
         if event.button() == Qt.MiddleButton \
                 and event.modifiers() & Qt.AltModifier:
             self.alt_middle_pressed = True
-            self.last_mouse_pos = self.mapToScene(event.pos())
+            # self.last_mouse_pos = self.mapToScene(event.pos())
+            self.last_mouse_pos = event.pos()
         else:
             super().mousePressEvent(event)
 
@@ -40,25 +40,87 @@ class MayaLikeGraphWidget(GridGraphicsView):
         if event.button() == Qt.MiddleButton \
                 and event.modifiers() & Qt.AltModifier:
             self.alt_middle_pressed = False
+            self.last_mouse_pos = None
         else:
             super().mouseReleaseEvent(event)
 
     def mouseMoveEvent(self, event):
+        """Reimplemented mouse move event handler with custom panning behavior.
+
+            If the Alt key and middle mouse button are pressed, the view will
+            pan smoothly based on the mouse movement.
+
+            Parameters:
+            - event (QMouseEvent): The mouse move event object.
+
+            Note:
+            - Press and hold the Alt key while dragging the middle mouse button
+            to enable panning.
+            - If the Alt key and middle mouse button are not pressed, the
+            default behavior of the parent class (QGraphicsView) will be
+            executed.
+
+            Example:
+            ```
+            def mouseMoveEvent(self, event):
+                # Your additional custom behavior here, if needed.
+
+                # Call the base class implementation to handle other mouse move
+                events.
+                super().mouseMoveEvent(event)
+            ```
+            """
         if self.alt_middle_pressed:
-            new_pos = self.mapToScene(event.pos())
-            delta = self.last_mouse_pos - new_pos
+            current_scene_pos = self.mapToScene(event.pos())
+            last_scene_pos = self.mapToScene(self.last_mouse_pos)
+            delta_scene = current_scene_pos - last_scene_pos
             self.horizontalScrollBar().setValue(
-                self.horizontalScrollBar().value() + delta.x())
+                self.horizontalScrollBar().value() - delta_scene.x())
             self.verticalScrollBar().setValue(
-                self.verticalScrollBar().value() + delta.y())
-            self.last_mouse_pos = new_pos
+                self.verticalScrollBar().value() - delta_scene.y())
+            self.last_mouse_pos = event.pos()
         else:
             super().mouseMoveEvent(event)
 
     def keyPressEvent(self, event):
+        """
+        Reimplemented key press event handler with custom navigation and
+        scaling.
+
+        This method handles key press events to enable custom navigation and
+        scaling functionality for the QGraphicsView.
+
+        Supported Navigation:
+        - Arrow keys: Move the view 10 pixels in the corresponding direction
+        (Up, Down, Left, Right).
+        - Key F: Fit the view to show all scene contents, maintaining aspect
+        ratio.
+
+        Supported Scaling:
+        - Key Plus (+): Scale up the view by a factor of 1.2.
+        - Key Minus (-): Scale down the view by a factor of 1 / 1.2.
+
+        Parameters:
+        - event (QKeyEvent): The key press event object.
+
+        Note:
+        - For navigation, use the arrow keys or the letter F (for fit view).
+        - For scaling, use the Plus (+) and Minus (-) keys.
+        - If the pressed key does not match any of the supported actions, the
+        base class implementation will be called.
+
+        Example:
+        ```
+        def keyPressEvent(self, event):
+            # Your additional custom behavior here, if needed.
+
+            # Call the base class implementation to handle other key press
+            events.
+            super().keyPressEvent(event)
+        ```
+        """
         key = event.key()
         if key == Qt.Key_Up:
-            # self.move(0, -20)
             self.verticalScrollBar().setValue(
                 self.verticalScrollBar().value() - 10)
         elif key == Qt.Key_Down:

@@ -301,6 +301,9 @@ class GridGraphicsView(SortedGraphicsView):
 
     def __init__(self, *args, **kwargs):
         super(GridGraphicsView, self).__init__(*args, **kwargs)
+        self.grid_width = self.GRID_SIZE * self.GRID_STEP
+        self.grid_height = self.GRID_SIZE * self.GRID_STEP
+        self.setMinimumSize(self.grid_width, self.grid_height)
 
     def draw_landmarks(self, grid_size=GRID_SIZE, grid_step=GRID_STEP):
         grid_size = grid_size * grid_step
@@ -308,8 +311,7 @@ class GridGraphicsView(SortedGraphicsView):
         landmark_items = []
 
         # Draw Grid
-        grid_range = list(range(grid_step, grid_size + grid_step, grid_step))
-        for i in grid_range:
+        for i in range(grid_step, grid_size + grid_step, grid_step):
             for axis in [(1, 0), (0, 1)]:
                 for direction in (1, -1):
                     value = i * direction
