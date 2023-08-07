@@ -168,7 +168,6 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
 
     def set_node_color(self, color):
         self.color = self.graph.get_q_color(color)
-        LOGGER.debug(f'self.color: {self.color}')
 
     def add_edge(self, edge):
         self._edges.append(weakref.ref(edge))

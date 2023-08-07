@@ -1,15 +1,29 @@
+import time
+
 from qtpy.QtWidgets import QGraphicsView, QGraphicsRectItem
-from qtpy.QtGui import QPainter, QColor, QBrush
+from qtpy.QtGui import QPainter, QColor, QBrush, QPen
 from qtpy.QtCore import QRectF, Qt, QPointF
 
 from smks_core.logging import LOGGER
+from smks_core.utils.python.decorators import measure_elapsed_time
 
 from .graph_widget import GraphWidget
 
 
-class SelectionRect(QGraphicsRectItem):
+class SelectionSquare(QGraphicsRectItem):
     def __init__(self, *args, **kwargs):
-        super(SelectionRect, self).__init__(*args, **kwargs)
+        super(SelectionSquare, self).__init__(*args, **kwargs)
+
+        white = (255, 255, 0)
+        alpha = 100
+        pen = QPen(QColor(*white, alpha))
+        pen.setStyle(Qt.DashLine)
+        self.setPen(pen)
+
+        yellow = (255, 255, 0)
+        alpha = 50
+        brush = QBrush(QColor(*yellow, alpha))
+        self.setBrush(brush)
 
 
 class SquareSelectionGraphWidget(GraphWidget):
@@ -18,51 +32,64 @@ class SquareSelectionGraphWidget(GraphWidget):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(SquareSelectionGraphWidget, self).__init__(asset_name, *args,
                                                          **kwargs)
-        self.selection_rect = None
-        self.setDragMode(QGraphicsView.RubberBandDrag)
-        self.setRenderHint(QPainter.Antialiasing)
-
-    def get_cursor_position(self):
-        cursor = self.cursor()
-        cursor_pos = cursor.pos()
-        widget_pos = self.mapFromGlobal(cursor_pos)
-        return widget_pos
-
-    def highlight_items(self):
-        for item in self.scene().items():
-            if isinstance(item, SelectionRect):
-                continue  # Skip the selection rectangle itself
-            if item.boundingRect().intersects(self.selection_rect.rect().toRect()):
-                item.setSelected(True)
-            else:
-                item.setSelected(False)
-
-    def mousePressEvent(self, event):
-        if event.button() == Qt.LeftButton:
-            self.origin = self.mapToScene(event.pos())
-            LOGGER.info(f'self.origin: {self.origin}')
-            if self.selection_rect:
-                self.scene().removeItem(self.selection_rect)
-            self.selection_rect = SelectionRect()
-
-            color = (255, 255, 0)  # yellow
-            alpha = 100
-            self.selection_rect.setPen(QColor(*color, alpha))
-            alpha = 50
-            self.selection_rect.setBrush(QBrush(QColor(*color, alpha)))
-
-    def mouseMoveEvent(self, event):
-        if self.selection_rect:
-            LOGGER.info(f'self.origin: {self.origin}')
-
-            end = self.mapToScene(event.pos())
-            LOGGER.info(f'end: {end}')
-            rect = QRectF(self.origin, end).normalized()
-            self.selection_rect.setRect(rect)
-            self.scene().addItem(self.selection_rect)
-
-    def mouseReleaseEvent(self, event):
-        if self.selection_rect:
-            self.highlight_items()
-            self.scene().removeItem(self.selection_rect)
-            self.selection_rect = None
+    #     self.selection_square = None
+    #
+    #     self.alt_pressed = False
+    #     self.horizontal_value = 0
+    #     self.vertical_value = 0
+    #
+    #     self.origin = (0, 0)
+    #     self.setDragMode(QGraphicsView.RubberBandDrag)
+    #     self.setRenderHint(QPainter.Antialiasing)
+    #
+    # # def get_cursor_position(self):
+    # #     cursor = self.cursor()
+    # #     cursor_pos = cursor.pos()
+    # #     widget_pos = self.mapFromGlobal(cursor_pos)
+    # #     return widget_pos
+    #
+    # def highlight_items(self):
+    #     items = self.scene().items()
+    #     for item in items:
+    #         if isinstance(item, SelectionSquare):
+    #             continue  # Skip the selection rectangle itself
+    #         _selection_rect = self.selection_square.rect().toRect()
+    #         if item.boundingRect().intersects(_selection_rect):
+    #             item.setSelected(True)
+    #         else:
+    #             item.setSelected(False)
+    #
+    # def mousePressEvent(self, event):
+    #     if event.button() == Qt.LeftButton:
+    #         self.origin = self.mapToScene(event.pos())
+    #         LOGGER.info(f'self.origin: {self.origin}')
+    #         if self.selection_square:
+    #             self.scene().removeItem(self.selection_square)
+    #         self.selection_square = SelectionSquare()
+    #         self.selection_square.setZValue(1000)
+    #     else:
+    #         super().mousePressEvent(event)
+    #
+    # def mouseMoveEvent(self, event):
+    #     if self.selection_square:
+    #         end = self.mapToScene(event.pos())
+    #         rect = QRectF(self.origin, end).normalized()
+    #         self.selection_square.setRect(rect)
+    #         self.scene().addItem(self.selection_square)
+    #         self.highlight_items()
+    #     else:
+    #         super().mouseMoveEvent(event)
+    #
+    # @measure_elapsed_time
+    # def mouseReleaseEvent(self, event):
+    #     super().mouseReleaseEvent(event)
+    #     if self.selection_square:
+    #         self.scene().removeItem(self.selection_square)
+    #         self.selection_square = None
+    #
+    # def keyPressEvent(self, event):
+    #     if event.key() == Qt.Key_Alt:
+    #         # self.setDragMode(QGraphicsView.ScrollHandDrag)
+    #         self.alt_pressed = True
+    #     else:
+    #         return super().keyPressEvent(event)

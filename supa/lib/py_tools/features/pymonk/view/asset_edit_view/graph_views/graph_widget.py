@@ -1,6 +1,3 @@
-from qtpy import QtGui, QtCore, QtWidgets
-from qtpy.QtCore import QRectF, QPointF
-
 from .graph_items.badge_graph_nodes import FkBadge, IkBadge, RibbonBadge, \
     IkSplineBadge, LeaderBadge, FollowerBadge
 from .abstract_graph_widget import AbstractGraphWidget
@@ -16,10 +13,6 @@ class GraphWidget(AbstractGraphWidget):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GraphWidget, self).__init__(asset_name, *args, **kwargs)
         self._read_only = False
-        # self.add_fk = kwargs.get('add_fk')
-        # self.add_ik = kwargs.get('add_ik')
-        # self.add_ribbon = kwargs.get('add_ribbon')
-        # self.add_ik_spline = kwargs.get('add_ik_spline')
 
     @property
     def read_only(self):
@@ -191,22 +184,3 @@ class GraphWidget(AbstractGraphWidget):
             parent_z_value = node.zValue()
             edge.setZValue(-1)
         return node
-
-    def drawBackground(self, painter, rect):
-        # Text.
-        text_rect = QRectF(self.sceneRect().left() + 4,
-                           self.sceneRect().top() + 4,
-                           self.sceneRect().width() - 4,
-                           self.sceneRect().height() - 4)
-        message = self.tr(self.asset_name)
-
-        font = painter.font()
-        font.setBold(True)
-        font.setPointSize(14)
-        painter.setFont(font)
-        painter.setPen(QtCore.Qt.green)
-        painter.drawText(text_rect, message)
-
-    def mapRectFromScene(self, *args, **kwargs):
-        pass
-        # return super(LimbsGraphWidget, self).mapRectFromScene(*args, **kwargs)

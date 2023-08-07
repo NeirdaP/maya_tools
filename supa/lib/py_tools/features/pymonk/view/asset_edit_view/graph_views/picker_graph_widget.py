@@ -64,8 +64,9 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
         return node
 
     def _selection_changed(self):
-        self.model.set_selected_graph_nodes(self.sorted_selected_items)
-        self.controller.select_anims_from_graph_nodes()
+        # self.model.set_selected_graph_nodes(self.sorted_selected_items)
+        # self.controller.select_anims_from_graph_nodes()
+        pass
 
     def draw_controllers(self, label, color, parent_node=None):
         if not label:

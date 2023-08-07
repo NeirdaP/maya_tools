@@ -1,62 +1,44 @@
-from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtWidgets import QGraphicsView
+from qtpy.QtWidgets import QGraphicsScene
+from qtpy.QtCore import Qt, QPointF
 
-from smks_core.logging import LOGGER
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    abstract_graph_widget import AbstractGraphWidget
+from supa.lib.py_tools.qt.smart_widgets import GridGraphicsView
 
 
-class MayaLikeGraphWidget(AbstractGraphWidget):
-
-    @staticmethod
-    def get_q_color(color):
-        color_dict = {'green': QtCore.Qt.darkGreen,
-                      'blue': QtCore.Qt.darkCyan,
-                      'red': '#a14107'}
-        return color_dict.get(color, QtCore.Qt.darkYellow)
-
+class MayaLikeGraphWidget(GridGraphicsView):
     def __init__(self, asset_name=None, *args, **kwargs):
-        super(MayaLikeGraphWidget, self).__init__(asset_name, *args, **kwargs)
+        super().__init__(asset_name, *args, **kwargs)
 
         self.setDragMode(QGraphicsView.NoDrag)
         self.alt_middle_pressed = False
-        self.last_mouse_pos = QtCore.QPointF()
-
-        # Context Menu
-        self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.last_mouse_pos = QPointF()
 
         # Scene
-        self.setScene(QtWidgets.QGraphicsScene())
-        self.scene().setItemIndexMethod(QtWidgets.QGraphicsScene.NoIndex)
-        self.scene().selectionChanged.connect(self._selection_changed)
-        # scene.setSceneRect(-200, -200, 400, 400)
+        self.scene().setItemIndexMethod(QGraphicsScene.NoIndex)
+        # self.scene().selectionChanged.connect(self._selection_changed)
 
-        self.setCacheMode(QtWidgets.QGraphicsView.CacheBackground)
-        self.setRenderHint(QtGui.QPainter.Antialiasing)
-        self.setTransformationAnchor(QtWidgets.QGraphicsView.AnchorUnderMouse)
-        self.setResizeAnchor(QtWidgets.QGraphicsView.AnchorViewCenter)
-        # self.setDragMode(self.ScrollHandDrag)
+        self.setCacheMode(QGraphicsView.CacheBackground)
+
+        self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
+        self.setResizeAnchor(QGraphicsView.AnchorViewCenter)
 
         self.scale(0.8, 0.8)
         self.setMinimumSize(400, 400)
-        # self.setWindowTitle(self.tr("Pymonk"))
 
         # self._draw_icon()
-        self.landmark_items = self.draw_landmarks(
-            grid_size=self.Settings.GRID_SIZE,
-            grid_step=self.Settings.GRID_STEP)
+        self.landmark_items = self.draw_landmarks()
 
     def mousePressEvent(self, event):
-        if event.button() == QtCore.Qt.MiddleButton \
-                and event.modifiers() & QtCore.Qt.AltModifier:
+        if event.button() == Qt.MiddleButton \
+                and event.modifiers() & Qt.AltModifier:
             self.alt_middle_pressed = True
             self.last_mouse_pos = self.mapToScene(event.pos())
         else:
             super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event):
-        if event.button() == QtCore.Qt.MiddleButton \
-                and event.modifiers() & QtCore.Qt.AltModifier:
+        if event.button() == Qt.MiddleButton \
+                and event.modifiers() & Qt.AltModifier:
             self.alt_middle_pressed = False
         else:
             super().mouseReleaseEvent(event)
@@ -69,26 +51,30 @@ class MayaLikeGraphWidget(AbstractGraphWidget):
                 self.horizontalScrollBar().value() + delta.x())
             self.verticalScrollBar().setValue(
                 self.verticalScrollBar().value() + delta.y())
-
-            # self.ensureVisible(
-            #     self.scene().mapRectFromScene(self.sceneRect()).boundingRect())
-            rect = self.mapRectFromScene(self.scene().sceneRect())
-            self.ensureVisible(rect.boundingRect())
             self.last_mouse_pos = new_pos
         else:
             super().mouseMoveEvent(event)
 
-    def mouseDoubleClickEvent(self, event):
-        selected_items = self.scene().selectedItems()
-        LOGGER.debug('selected_items: {}'.format(selected_items))
-
-        sorted_selected_items = self.sorted_selected_items
-        LOGGER.debug('sorted_selected_items: {}'.format(sorted_selected_items))
-        self.model.set_selected_graph_nodes(sorted_selected_items)
-
-        self.update()
-
-        QtWidgets.QGraphicsView.mouseDoubleClickEvent(self, event)
-
-    # def wheelEvent(self, event):
-    #     self._scale_view(math.pow(2.0, event.delta() / 240.0))
+    def keyPressEvent(self, event):
+        key = event.key()
+        if key == Qt.Key_Up:
+            # self.move(0, -20)
+            self.verticalScrollBar().setValue(
+                self.verticalScrollBar().value() - 10)
+        elif key == Qt.Key_Down:
+            self.verticalScrollBar().setValue(
+                self.verticalScrollBar().value() + 10)
+        elif key == Qt.Key_Left:
+            self.horizontalScrollBar().setValue(
+                self.horizontalScrollBar().value() - 10)
+        elif key == Qt.Key_Right:
+            self.horizontalScrollBar().setValue(
+                self.horizontalScrollBar().value() + 10)
+        elif key == Qt.Key_Plus:
+            self._scale_view(1.2)
+        elif key == Qt.Key_Minus:
+            self._scale_view(1 / 1.2)
+        elif key == Qt.Key_F:
+            self.fit_view()
+        else:
+            QGraphicsView.keyPressEvent(self, event)

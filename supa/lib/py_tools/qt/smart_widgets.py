@@ -1,83 +1,58 @@
 """Smart Widgets."""
-from smks_core.logging import LOGGER, SPACE
 from datetime import datetime
-from qtpy import QtCore, QtGui
-from qtpy.QtWidgets import \
-    QGraphicsItem, \
-    QPushButton, \
-    QSizePolicy, \
-    QStyleOptionButton, \
-    QStyle, \
-    QGraphicsView, \
-    QGraphicsLineItem
-from . import utils
-from six import string_types
-from supa import resources
-from supa.resources import MissingResourceError
+
+from qtpy.QtCore import Qt, QSize, QPoint
+from qtpy.QtGui import QPainter, QColor, QIcon, QPixmap
+from qtpy.QtWidgets import QGraphicsView, QGraphicsScene, QGraphicsItem, \
+    QGraphicsLineItem, QPushButton, QStyle, QStyleOptionButton, QSizePolicy
+
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
 
+from supa import resources
+from supa.resources import MissingResourceError
 
-class SmartIcon(QtGui.QIcon):
+from . import utils
+
+
+class SmartIcon(QIcon):
     """Smart Icon."""
     @staticmethod
     def get_icon_path(icon_name):
         """Get Icon File Path from given Name."""
-        LOGGER.debug(f'icon_name: {icon_name} (type: {type(icon_name)})')
-        if not icon_name:
-            raise RuntimeError(
-                'Cannot create a SmartIcon with an empty icon_name.')
+        assert icon_name, f'Expected an icon name, got: {icon_name}.'
         if icon_name[0] == '_':
             icon_name = icon_name[1:]
         icon_path = resources.get_icon_path_from_name(icon_name)
         return icon_path
 
-    # def set_color(self, color):
-    #     painter = QtGui.QPainter(self.base_pixmap)
-    #     painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
-    #     painter.fillRect(self.base_pixmap.rect(), color)
-    #     painter.end()
-    #     self.paint(painter, self.base_pixmap.rect())
-
-    # def set_color(self, color):
-    #     pixmap = QPixmap(self.path)
-    #     mask = pixmap.createMaskFromColor(QColor('transparent'), Qt.MaskInColor)
-    #     pixmap.fill(QColor(color))
-    #     pixmap.setMask(mask)
-    #     self.swap(QIcon(pixmap))
-
     def set_color(self, q_color=None, color_name=None):
         pixmap = self.base_pixmap
-        mask = pixmap.createMaskFromColor(
-            QtGui.QColor('transparent'), QtCore.Qt.MaskInColor)
+        mask = pixmap.createMaskFromColor(QColor('transparent'), Qt.MaskInColor)
 
         if q_color is None:
-            q_color = QtGui.QColor(color_name)
+            q_color = QColor(color_name)
 
         pixmap.fill(q_color)
         pixmap.setMask(mask)
-        self.swap(QtGui.QIcon(pixmap))
+        self.swap(QIcon(pixmap))
 
     def __init__(self, icon_name, color=None, parent=None):
         """Constructor."""
         try:
-            self.base_pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
+            self.base_pixmap = QPixmap(self.get_icon_path(icon_name))
             if not isinstance(icon_name, str):
                 raise TypeError(f'Expected an icon_name of type str, '
                                 f'got {type(icon_name)}.')
             path = self.get_icon_path(icon_name)
         except MissingResourceError:
-            LOGGER.warning('Missing resource: {}'.format(icon_name))
+            LOGGER.warning(f'Missing resource: {icon_name}')
             self.base_pixmap = None
             path = None
 
         super(SmartIcon, self).__init__(path, parent=parent)
         if color and self.base_pixmap:
-            # painter = QtGui.QPainter(self.base_pixmap)
-            # painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
-            # painter.fillRect(self.base_pixmap.rect(), color)
-            # painter.end()
             self.set_color(color_name=color)
-        # self.pixmap(QtCore.QSize())
 
 
 class SmartButton(QPushButton):
@@ -90,7 +65,6 @@ class SmartButton(QPushButton):
         self._label = label
 
         super(SmartButton, self).__init__(*args, **kwargs)
-        LOGGER.debug('self: {}'.format(self))
 
         if callback:
             self.subscribe(callback)
@@ -98,8 +72,7 @@ class SmartButton(QPushButton):
     @property
     def callback(self):
         if not self._callback:
-            raise ValueError('Expected a callback, got {}'.format(
-                self._callback))
+            raise ValueError(f'Expected a callback, got {self._callback}')
         return self._callback
 
     @property
@@ -109,12 +82,11 @@ class SmartButton(QPushButton):
     @property
     def valid_text(self):
         if self._label == -1:
-            LOGGER.debug('label is set to auto (-1)')
             return self.nice_name
-        elif isinstance(self._label, string_types):
+        elif isinstance(self._label, str):
             return self._label
         else:
-            raise ValueError('Expected a label, got {}'.format(self._label))
+            raise ValueError(f'Expected a label, got {self._label}')
 
     @property
     def valid_tooltip(self):
@@ -122,18 +94,15 @@ class SmartButton(QPushButton):
 
     @property
     def valid_icon(self):
-        if isinstance(self._icon, QtGui.QIcon):
+        if isinstance(self._icon, QIcon):
             return self._icon
         elif self._icon == -1:
-            LOGGER.debug('icon is set to auto (-1)')
             callback_name = self.callback.__name__
             if callback_name[0] == '_':
                 callback_name = callback_name[1:]
-            LOGGER.debug('Getting icon name from callback_name: {}'.format(
-                callback_name))
             return SmartIcon(callback_name)
         else:
-            raise ValueError('Expected an icon, got {}'.format(self._icon))
+            raise ValueError(f'Expected an icon, got {self._icon}')
 
     def enable_icon(self):
         if self._icon:
@@ -150,7 +119,6 @@ class SmartButton(QPushButton):
     def subscribe(self, callback):
         if not callable(callback):
             raise ValueError(f'Expected a callable function, got {callback}')
-        LOGGER.debug(f'Subscribing to {self} with callback {callback}...')
         self._callback = callback
 
         self.enable_icon()
@@ -165,8 +133,8 @@ class ExpandingButton(SmartButton):
 
     def __init__(self, callback=None, icon=None, label=-1, parent=None):
         """Constructor."""
-        super(ExpandingButton, self).__init__(
-            callback=callback, icon=icon, label=label, parent=parent)
+        super(ExpandingButton, self).__init__(callback=callback, icon=icon,
+                                              label=label, parent=parent)
 
         self.pad = 4     # padding between the icon and the button frame
         self.minSize = 8  # minimum size of the icon
@@ -177,7 +145,7 @@ class ExpandingButton(SmartButton):
 
     def paintEvent(self, event):
         """Redefine SubClassed event."""
-        painter = QtGui.QPainter()
+        painter = QPainter()
         painter.begin(self)
 
         # ---- get default style ----
@@ -191,7 +159,7 @@ class ExpandingButton(SmartButton):
         w = Rect.width()
         iconSize = max(min(h, w) - 2 * self.pad, self.minSize)
 
-        opt.iconSize = QtCore.QSize(iconSize, iconSize)
+        opt.iconSize = QSize(iconSize, iconSize)
 
         # ---- draw button ----
         self.style().drawControl(QStyle.CE_PushButton, opt, painter, self)
@@ -212,7 +180,6 @@ class SortableGraphicsItem(QGraphicsItem):
 
     @property
     def timestamp(self):
-        LOGGER.debug('self._timestamp: {}'.format(self._timestamp))
         return self._timestamp
 
     def itemChange(self, change, value):
@@ -221,23 +188,66 @@ class SortableGraphicsItem(QGraphicsItem):
         a timestamp integer composed by current:
         year-month-day-hour-minute-second-millisecond
         """
-        LOGGER.debug("change '{}' value: {}".format(change, value))
         if change == QGraphicsItem.ItemSelectedHasChanged:
-            LOGGER.debug("self '{}' has been selected {}".format(self, value))
             if value:
                 now = datetime.now()
                 current_time = int(now.strftime("%Y%m%H%M%S%f"))
-                LOGGER.debug(current_time)
                 if current_time > self._timestamp:
                     self._timestamp = current_time
-                    LOGGER.debug('self.timestamp is now: {}'.format(
-                        self._timestamp))
             else:
                 self._timestamp = 0
         return QGraphicsItem.itemChange(self, change, value)
 
 
-class SortedGraphicsView(QGraphicsView):
+class SmartGraphicsView(QGraphicsView):
+    """
+    A custom QGraphicsView with smart features.
+
+    This class extends the QGraphicsView to provide additional functionality:
+
+    - It automatically sets the `QPainter.Antialiasing` render hint to enable
+    antialiasing, resulting in smoother graphics.
+    - It sets a new QGraphicsScene upon initialization to enable easy addition
+    of QGraphicsItems.
+    - It provides a convenient method, `fit_view()`, to automatically adjust the
+    view to fit the scene contents with the aspect ratio maintained.
+    - It handles the `wheelEvent()` to enable smooth zooming in and out with the
+    mouse wheel.
+
+    Usage:
+    1. Create an instance of SmartGraphicsView.
+    2. Add QGraphicsItems to the scene using `self.scene().addItem(item)`.
+    3. Call `fit_view()` to adjust the view to fit the scene contents.
+    4. Zoom in and out using the mouse wheel.
+
+    Example:
+    ```
+    view = SmartGraphicsView()
+    view.scene().addItem(item)
+    view.fit_view()
+    ```
+
+    Methods:
+    - fit_view(): Adjusts the view to fit the scene contents while maintaining
+    the aspect ratio.
+    - wheelEvent(event): Handles the mouse wheel event for smooth zooming.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setRenderHint(QPainter.Antialiasing)
+        self.setScene(QGraphicsScene())
+
+    def fit_view(self):
+        self.fitInView(self.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
+
+    def wheelEvent(self, event):
+        delta = event.angleDelta().y() / 120
+        factor = 1.1 ** delta
+        self.scale(factor, factor)
+
+
+class SortedGraphicsView(SmartGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
     def __init__(self, *args, **kwargs):
@@ -252,9 +262,8 @@ class SortedGraphicsView(QGraphicsView):
             if issubclass(item_type, SortableGraphicsItem):
                 sorted_items_dict[item.timestamp] = item
             else:
-                raise TypeError(
-                    'type(item) {} is not a sub type of SortableGraphicsItem '
-                    'and cannot be ordered.'.format(item_type))
+                raise TypeError(f'type(item) {item_type} is not a sub type of '
+                                f'SortableGraphicsItem and cannot be ordered.')
 
         last_item = None
         sorted_selected_items = []
@@ -273,10 +282,27 @@ class SortedGraphicsView(QGraphicsView):
 class GridGraphicsView(SortedGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
+    GRID_SIZE = 10
+    GRID_STEP = 10
+
+    class ColorNames:
+        GREEN = 'green'
+        BLUE = 'blue'
+        RED = 'red'
+        YELLOW = 'yellow'
+        GREY = 'grey'
+
+    COLORS = {ColorNames.GREEN: Qt.darkGreen,
+              ColorNames.BLUE: Qt.darkCyan,
+              ColorNames.RED: '#a14107',
+              ColorNames.GREY: 'dimgrey',
+              ColorNames.YELLOW: Qt.darkYellow}
+    DEFAULT_COLOR = COLORS.get(ColorNames.YELLOW)
+
     def __init__(self, *args, **kwargs):
         super(GridGraphicsView, self).__init__(*args, **kwargs)
 
-    def draw_landmarks(self, grid_size=10, grid_step=10):
+    def draw_landmarks(self, grid_size=GRID_SIZE, grid_step=GRID_STEP):
         grid_size = grid_size * grid_step
 
         landmark_items = []
@@ -291,33 +317,24 @@ class GridGraphicsView(SortedGraphicsView):
                     x_coordinate = value * x_factor
                     y_coordinate = value * y_factor
 
-                    for limit, color in \
-                            [
-                                (grid_size, 'dimgrey'),
-                            ]:
-                        line_p1 = QtCore.QPoint(
-                            x_coordinate - limit * y_factor,
-                            y_coordinate - limit * x_factor)
-                        line_p2 = QtCore.QPoint(
-                            x_coordinate + limit * y_factor,
-                            y_coordinate + limit * x_factor)
-                        line = QGraphicsLineItem(
-                            line_p1.x(), line_p1.y(), line_p2.x(), line_p2.y())
-                        line.setPen(QtGui.QColor(color))
-                        self.scene().addItem(line)
-                        landmark_items.append(line)
+                    limit = grid_size
+                    color = self.COLORS.get(self.ColorNames.GREY)
+                    line_p1 = QPoint(x_coordinate - limit * y_factor,
+                                     y_coordinate - limit * x_factor)
+                    line_p2 = QPoint(x_coordinate + limit * y_factor,
+                                     y_coordinate + limit * x_factor)
+                    line = QGraphicsLineItem(line_p1.x(), line_p1.y(),
+                                             line_p2.x(), line_p2.y())
+                    line.setPen(QColor(color))
+                    self.scene().addItem(line)
+                    landmark_items.append(line)
 
-        # Draw Landmark
-        # pen = QtGui.QPen(QtGui.QColor('black'))
-        line_x = QGraphicsLineItem(-1 * grid_size, 0, grid_size, 0)
-        line_y = QGraphicsLineItem(0, -1 * grid_size, 0, grid_size)
-
-        self.scene().addItem(line_x)
-        self.scene().addItem(line_y)
-
-        landmark_items.append(line_x)
-        landmark_items.append(line_y)
-
+        # Draw Landmarks
+        for args in ((-1 * grid_size, 0, grid_size, 0),
+                     (0, -1 * grid_size, 0, grid_size)):
+            line = QGraphicsLineItem(*args)
+            self.scene().addItem(line)
+            landmark_items.append(line)
         return landmark_items
 
 
@@ -329,4 +346,4 @@ class IconWidget(QPushButton):
         display.message(str(self.toolTip()), time=1.0)
 
     def enterEvent(self, event):
-        self.setAttribute(QtCore.Qt.WA_UnderMouse, False)
+        self.setAttribute(Qt.WA_UnderMouse, False)
