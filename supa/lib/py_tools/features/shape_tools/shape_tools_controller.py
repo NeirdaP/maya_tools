@@ -10,7 +10,7 @@ from smks_core.shared_controllers.maya_scene_controller import \
     MayaSceneController
 from smks_core.utils.python.properties import model_property
 
-from smks_core.utils.maya.exceptions import SelectionError
+from smks_core.exceptions import SelectionError
 
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog

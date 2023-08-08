@@ -39,12 +39,12 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
 
     def __init__(self, graph_widget, limb, color=Qt.yellow, *args,
                  **kwargs):
-        super(_AbstractGraphNode, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
         self._model = None
 
-        self.graph = graph_widget
-        self.label = limb.label.capitalize()
+        self._graph = graph_widget
+        self._label = limb.label.capitalize()
 
         self.pen = QPen()
 
@@ -69,6 +69,18 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
+
+    @property
+    def label(self):
+        return self._label
+
+    @label.setter
+    def label(self, new_label):
+        self._label = new_label
+
+    @property
+    def graph(self):
+        return self._graph
 
     def get_width(self):
         """
@@ -204,20 +216,6 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
     def mouseReleaseEvent(self, event):
         self.update()
         QGraphicsItem.mouseReleaseEvent(self, event)
-
-    # def hoverEnterEvent(self, event):
-    #     # QGraphicsItem.hoverEnterEvent(self, event)
-    #     # self.model.hovered_graph_nodes.add(self)
-    #     # self.model.add_hovered_graph_node(self)
-    #     # super().hoverLeaveEvent(event)
-    #     print(f'enter: {self.label}')
-    #
-    # def hoverLeaveEvent(self, event):
-    #     # QGraphicsItem.hoverLeaveEvent(self, event)
-    #     # self.model.hovered_graph_nodes.remove(self)
-    #     # self.model.remove_hovered_graph_node(self)
-    #     # super().hoverLeaveEvent(event)
-    #     print(f'leave: {self.label}')
 
     def hoverEnterEvent(self, event):
         if self.isUnderMouse():

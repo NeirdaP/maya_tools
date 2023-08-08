@@ -31,7 +31,7 @@ class Ribbon(AMTool):
             pymonk_maya_controller import PymonkMayaController
         from smks_core.rigging.pymonk.builders.rig_builders.ribbon_rig_builder \
             import RibbonRigBuilder
-        from smks_core.utils.maya.exceptions import SelectionError
+        from smks_core.exceptions import SelectionError
 
         pymonk_controller = PymonkMayaController()
         selected_limb_models = pymonk_controller.selected_limb_models

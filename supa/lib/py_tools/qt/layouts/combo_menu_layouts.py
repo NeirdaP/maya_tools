@@ -1,19 +1,25 @@
 """Combo Menu Layouts."""
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QMenuBar, QLabel, QLineEdit
+
 from smks_core.logging import LOGGER, SPACE
-from qtpy import QtWidgets, QtCore
-from smks_core.utils.maya import TRANSFORM_TYPES
-from smks_core.utils.maya import SHAPE_TYPES
-from smks_core.utils.maya import ALL_AXES
-from smks_core.utils.maya import ALL_AXES_VEC
-from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
-from smks_core.rigging import shapes_lib
-from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core import naming_conventions
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME, \
+    get_convention_names
+
+from smks_core.utils.maya.xforms import TRANSFORM_TYPES
+from smks_core.utils.maya.shapes import SHAPE_TYPES
+from smks_core.utils.maya.axes import ALL_AXES, ALL_AXES_VEC
+
 from smks_core.utils.python.properties import ctrl_property
 
+from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
+from smks_core.rigging import shapes_lib
 
-class ComboMenuLayout(QtWidgets.QVBoxLayout):
+from supa.lib.py_tools.qt import smart_widgets as sw
+
+
+class ComboMenuLayout(QVBoxLayout):
     @staticmethod
     def get_icon(_type):
         return sw.SmartIcon(_type)
@@ -22,8 +28,8 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
         super(ComboMenuLayout, self).__init__(*args, **kwargs)
         self._controller = None
         self.setSpacing(0)
-        menu_layout = QtWidgets.QHBoxLayout()
-        self.menu_bar = QtWidgets.QMenuBar()
+        menu_layout = QHBoxLayout()
+        self.menu_bar = QMenuBar()
         self.menu = self.menu_bar.addMenu(menu_name)
         if tooltip:
             self.menu_bar.setToolTip(tooltip)
@@ -32,16 +38,16 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
         menu_layout.addWidget(self.menu_bar)
         menu_layout.addStretch()
 
-        label_layout = QtWidgets.QHBoxLayout()
+        label_layout = QHBoxLayout()
 
         self.use_label = False
         if self.use_label:
-            self.icon_widget = QtWidgets.QLabel()
-            self.icon_widget.setAlignment(QtCore.Qt.AlignCenter)
+            self.icon_widget = QLabel()
+            self.icon_widget.setAlignment(Qt.AlignCenter)
         else:
             self.icon_widget = sw.IconWidget()
             self.icon_widget.isFlat()
-        self.label = QtWidgets.QLineEdit()
+        self.label = QLineEdit()
         self.label.setReadOnly(True)
         label_layout.addWidget(self.icon_widget)
         if label:
@@ -490,7 +496,7 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         super(NamingConventionComboMenuLayout, self).__init__(
             menu_name='Naming', tooltip='Choose naming convention',  *args,
             **kwargs)
-        self._items = naming_conventions.get_convention_names()
+        self._items = get_convention_names()
         self.set_items()
         self.initialize(0)
 

@@ -1,15 +1,17 @@
 import weakref
 import math
-from smks_core.logging import LOGGER
-from qtpy import QtCore, QtGui, QtWidgets
 
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from qtpy.QtCore import Qt, QPointF, QLineF, QRectF, QSizeF
+from qtpy.QtGui import QPen, QPolygonF
+from qtpy.QtWidgets import QGraphicsItem
+
 
 from smks_core.utils.python.math_tools import PI
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
-class Edge(QtWidgets.QGraphicsItem):
-    Type = QtWidgets.QGraphicsItem.UserType + 2
+class Edge(QGraphicsItem):
+    Type = QGraphicsItem.UserType + 2
 
     def __init__(self, source_node, destination_node, color, *args, **kwargs):
         """
@@ -28,9 +30,9 @@ class Edge(QtWidgets.QGraphicsItem):
         super(Edge, self).__init__(*args, **kwargs)
 
         self.arrowSize = 8.0
-        self.sourcePoint = QtCore.QPointF()
-        self.destination_point = QtCore.QPointF()
-        self.setAcceptedMouseButtons(QtCore.Qt.NoButton)
+        self.sourcePoint = QPointF()
+        self.destination_point = QPointF()
+        self.setAcceptedMouseButtons(Qt.NoButton)
         self.source = weakref.ref(source_node)
         self.destination = weakref.ref(destination_node)
         self._color_name = color
@@ -41,17 +43,14 @@ class Edge(QtWidgets.QGraphicsItem):
     @property
     def pen_color(self):
         if self._color_name == PymonkEnum.YELLOW:
-            return QtCore.Qt.yellow
-        return QtCore.Qt.lightGray
+            return Qt.yellow
+        return Qt.lightGray
 
     @property
     def brush_color(self):
         if self._color_name == PymonkEnum.YELLOW:
-            return QtCore.Qt.darkYellow
-        return QtCore.Qt.darkGray
-
-    def type(self):
-        return Edge.Type
+            return Qt.darkYellow
+        return Qt.darkGray
 
     def sourceNode(self):
         return self.source()
@@ -70,42 +69,34 @@ class Edge(QtWidgets.QGraphicsItem):
     def adjust(self):
         if not self.source() or not self.destination():
             return
-        LOGGER.debug('self.source(): {}'.format(self.source()))
-        LOGGER.debug('self.dest(): {}'.format(self.destination()))
 
-        line = QtCore.QLineF(
-            self.mapFromItem(self.source(), 0, 0),
-            self.mapFromItem(self.destination(), 0, 0))
+        line = QLineF(self.mapFromItem(self.source(), 0, 0),
+                      self.mapFromItem(self.destination(), 0, 0))
         length = line.length()
 
         if length == 0.0:
             return
 
-        # edgeOffset = QtCore.QPointF(
+        # edge_offset = QtCore.QPointF(
         #     (line.dx() * 10) / length, (line.dy() * 10) / length)
-        edgeOffset = QtCore.QPointF(0, 0)
+        edge_offset = QPointF(0, 0)
 
         self.prepareGeometryChange()
-        self.sourcePoint = line.p1() + edgeOffset
-        self.destination_point = line.p2() - edgeOffset
+        self.sourcePoint = line.p1() + edge_offset
+        self.destination_point = line.p2() - edge_offset
 
     def boundingRect(self):
         if not self.source() or not self.destination():
-            return QtCore.QRectF()
+            return QRectF()
+        size = QSizeF(self.destination_point.x() - self.sourcePoint.x(),
+                      self.destination_point.y() - self.sourcePoint.y())
 
-        LOGGER.debug('self.sourcePoint: {}'.format(self.sourcePoint))
-        LOGGER.debug('self.destPoint: {}'.format(self.destination_point))
+        rect = QRectF(self.sourcePoint, size)
 
-        size = QtCore.QSizeF(
-            self.destination_point.x() - self.sourcePoint.x(),
-            self.destination_point.y() - self.sourcePoint.y())
-        LOGGER.debug('size: {}'.format(size))
-
-        rect = QtCore.QRectF(self.sourcePoint, size)
-
-        output_rect = rect.normalized().adjusted(
-            -self.arrowSize, -self.arrowSize, self.arrowSize, self.arrowSize)
-        LOGGER.debug('output_rect: {}'.format(output_rect))
+        output_rect = rect.normalized().adjusted(-self.arrowSize,
+                                                 -self.arrowSize,
+                                                 self.arrowSize,
+                                                 self.arrowSize)
 
         return output_rect
 
@@ -116,16 +107,14 @@ class Edge(QtWidgets.QGraphicsItem):
         # add_source_arrow = False
         add_dest_arrow = True
         # Draw the line itself.
-        line = QtCore.QLineF(self.sourcePoint, self.destination_point)
+        line = QLineF(self.sourcePoint, self.destination_point)
 
         if line.length() == 0.0:
             return
 
         pen_width = 1
-        painter.setPen(
-            QtGui.QPen(
-                self.pen_color, pen_width, QtCore.Qt.SolidLine,
-                QtCore.Qt.RoundCap, QtCore.Qt.RoundJoin))
+        painter.setPen(QPen(self.pen_color, pen_width,
+                            Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
         painter.drawLine(line)
 
         # Draw the arrows if there's enough room.
@@ -144,12 +133,12 @@ class Edge(QtWidgets.QGraphicsItem):
         #     painter.drawPolygon(
         #         QtGui.QPolygonF([line.p1(), sourceArrowP1, sourceArrowP2]))
 
-        size = self.arrowSize
         if add_dest_arrow:
-            point1 = self.sourcePoint + QtCore.QPointF(
-                math.sin(angle - PI / 3) * size,
-                math.cos(angle - PI / 3) * size)
-            point2 = self.sourcePoint + QtCore.QPointF(
-                math.sin(angle - PI + PI / 3) * size,
-                math.cos(angle - PI + PI / 3) * size)
-            painter.drawPolygon(QtGui.QPolygonF([line.p2(), point1, point2]))
+            size = self.arrowSize
+            angle1 = angle - PI / 3
+            point1 = self.sourcePoint + QPointF(math.sin(angle1) * size,
+                                                math.cos(angle1) * size)
+            angle2 = angle - PI + PI / 3
+            point2 = self.sourcePoint + QPointF(math.sin(angle2) * size,
+                                                math.cos(angle2) * size)
+            painter.drawPolygon(QPolygonF([line.p2(), point1, point2]))

@@ -1,13 +1,9 @@
-from smks_core import naming_conventions
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import exceptions as maya_exceptions
 
 from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog import \
     EyeModDialog
 from supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
 from supa.lib.py_tools.features.rig_eye.view.dev_view import EyeDevDialog
-
-# from supa.lib.py_tools.qt.decorators import notify_user
 
 
 class ViewController(object):

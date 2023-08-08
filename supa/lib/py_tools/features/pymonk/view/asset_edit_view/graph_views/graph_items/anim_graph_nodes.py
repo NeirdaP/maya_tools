@@ -1,9 +1,8 @@
-from qtpy.QtWidgets import QGraphicsItem, QStyle
+from qtpy.QtWidgets import QStyle
 from qtpy.QtGui import QColor, QBrush, QFont, QTextOption, QPainter
 from qtpy.QtCore import QRectF, Qt
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items._abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
 
 
 class AnimGraphNode(_AbstractGraphNodeSubPart):

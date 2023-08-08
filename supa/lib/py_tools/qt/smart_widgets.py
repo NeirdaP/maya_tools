@@ -175,7 +175,7 @@ class SortableGraphicsItem(QGraphicsItem):
     Type = QGraphicsItem.UserType + 1
 
     def __init__(self, *args, **kwargs):
-        super(SortableGraphicsItem, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._timestamp = 0
 
     @property

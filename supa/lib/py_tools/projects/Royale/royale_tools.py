@@ -1,23 +1,33 @@
 import os
 
-import smks_core.utils.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE
 from maya import cmds as mc
 from maya import mel
 import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.exceptions import GlobalScaleError, NoSkinClusterError
+
 from smks_core.utils.python import math_tools
-from smks_core.utils.maya import attributes
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import exceptions as maya_err
-from smks_core.utils.maya import hierarchy
-from smks_core.utils.maya import joints
-from smks_core.utils.maya import skinning as maya_skin
+
+from smks_core.utils.maya.skinning.create import create_skin_cluster
+from smks_core.utils.maya.skinning.get import get_skin_cluster, \
+    get_skin_influences
+from smks_core.utils.maya.skinning.influences import remove_unused_influences
+from smks_core.utils.maya.skinning.skin_weights import normalize_weights
+
+from smks_core.utils.maya.attributes import add_attr, lock_attributes
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.shapes import is_mesh
+from smks_core.utils.maya.hierarchy import get_all_parents
+from smks_core.utils.maya.joints import set_draw_style
+
 from smks_core.pipe import GLM_SUFFIX
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.pipe import kabaret_tools as kbt
-from smks_core.rigging import connections
-from smks_core.rigging import exceptions as rig_err
-from smks_core.rigging import naming
+
+from smks_core.rigging.connections import get_out_msh
+from smks_core.rigging.naming import get_parent_name_from_digits
 from smks_core.rigging import safe_duplicate
 from smks_core.rigging import skinning as rig_skin
 
@@ -42,7 +52,7 @@ class GmlGeoError(Exception):
 
 def add_color_attr(controller):
     alpha_switch_attr = pm.Attribute(SWITCH_ATTR)
-    color_attr = smks_core.utils.maya.attributes.add.add_attr(
+    color_attr = add_attr(
         controller, 'enum', ln=COLOR_ATTR_NAME, en=ENUM_LIST)
     pm.connectAttr(color_attr, alpha_switch_attr)
     return color_attr
@@ -271,28 +281,20 @@ def get_single_identical_value_from_list(input_list, tolerance=0.0):
 
 def get_global_scale(items, tolerance=0.001):
     global_scales = []
-    LOGGER.info('Getting global_scale from {} items...'.format(len(items)))
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
         scale = pm.xform(item, q=True, ws=True, s=True)
-        LOGGER.debug('{}- {} (scale: {})'.format(SPACE, item, scale))
-        global_scales.append(
-            get_single_identical_value_from_list(scale, tolerance=tolerance))
+        global_scales.append(get_single_identical_value_from_list(
+            scale, tolerance=tolerance))
 
-    LOGGER.debug('global_scales: {}'.format(global_scales))
-    global_scale = get_single_identical_value_from_list(
-        global_scales, tolerance=tolerance)
-    LOGGER.debug('global_scale: {}'.format(global_scale))
+    global_scale = get_single_identical_value_from_list(global_scales,
+                                                        tolerance=tolerance)
     if isinstance(global_scale, list) and len(global_scale) > 1:
-        raise rig_err.GlobalScaleError(
-            'More than one global scale has been found')
+        raise GlobalScaleError('More than one global scale has been found')
     else:
-        LOGGER.info('{}global_scale: {}'.format(SPACE, global_scale))
         return global_scale
 
 
 def set_global_scale(skin_grp, global_scale):
-    LOGGER.info('Setting global_scale to skin_grp \'{}\'...'.format(skin_grp))
     for value in pm.xform(skin_grp, q=True, ws=True, s=True):
         if not math_tools.is_close(value, global_scale):
             pm.xform(skin_grp, ws=True, s=(global_scale,) * 3)
@@ -303,34 +305,13 @@ def get_best_parent(item, reference_list, indentation=0):
     :return: item's first maya relative that appears in reference_list
     :rtype: pm.nt.Transform
     """
-    LOGGER.info('{}Looking for item {}\'s relatives...'.format(
-        SPACE * (1 + indentation), item))
-    # relatives = pm.listRelatives(item, allParents=True)
-    all_parents = hierarchy.get_all_parents(item)
-
-    LOGGER.debug('reference_list:')
-    for ref_item in reference_list:
-        LOGGER.debug('{}- {} ({})'.format(
-            SPACE * (1 + indentation), ref_item, get_item_type(ref_item)))
-
-    LOGGER.info('all_parents: ')
+    all_parents = get_all_parents(item)
     for degree, relative in enumerate(all_parents):
-        LOGGER.info('{}- [{}] {} ({})'.format(
-            SPACE * (2 + indentation), degree, relative,
-            get_item_type(relative)))
         if relative.name() == item.name():
-            LOGGER.info(
-                '{}relative {} is the same as item {} and will be ignored'
-                .format(SPACE * (3 + indentation), relative, item))
+            continue
         else:
             if relative in reference_list:
-                LOGGER.info(
-                    '{}relative {} is the closest relative ({}) to item {}'
-                    .format(SPACE * (3 + indentation), relative, degree, item))
                 return relative
-
-    LOGGER.info('{}No relative appear in the reference_list'.format(
-        SPACE * (1 + indentation)))
     return None
 
 
@@ -340,28 +321,19 @@ def smart_parent(glm_influences, all_influences):
     """
     parented_influences = []
     for influence in all_influences:
-        LOGGER.debug('{}- {}'.format(SPACE, influence))
-
         best_parent = get_best_parent(influence, all_influences)
-        LOGGER.debug('{}best_parent: {}'.format(SPACE * 2, best_parent))
 
         if best_parent is not None:
             glm_influence = glm_influences.get(influence)
-            LOGGER.debug('{}glm_influence: {}'.format(
-                SPACE * 2, glm_influence))
             glm_parent = glm_influences.get(best_parent)
-            LOGGER.debug('{}glm_parent: {}'.format(SPACE * 2, glm_parent))
             if glm_parent is None:
                 raise RuntimeError(
                     'best_parent {} does not seem to have a corresponding '
                     'glm_parent')
             pm.parent(glm_influence, glm_parent)
             parented_influences.append(glm_influence)
-
-    LOGGER.info(
-        '{}/{} influence joints are parented to another influence joint.'
-        .format(len(parented_influences), len(all_influences)))
-
+    LOGGER.warning(f'{len(parented_influences)}/{len(all_influences)} '
+                   f'influence joints are parented to another influence joint.')
     return parented_influences
 
 
@@ -370,19 +342,15 @@ def get_all_influences(skinned_geometry, remove_unused=True):
     :return: joints that influence given geometries
     :rtype: list
     """
-    LOGGER.info('Getting influences from {}...'.format(skinned_geometry))
     all_influences = []
     # Get shapes
     # shapes = skin.get_shapes(geo)
-    if maya_skin.get_skin_cluster(skinned_geometry):
-        maya_skin.remove_unused_influences(skinned_geometry)
-        all_influences = maya_skin.get_skin_influences(skinned_geometry)
+    if get_skin_cluster(skinned_geometry):
+        remove_unused_influences(skinned_geometry)
+        all_influences = get_skin_influences(skinned_geometry)
     else:
-        raise maya_err.NoSkinClusterError(
-            'Given geometry \'{}\' has no skin cluster. Ignoring it.'
-            .format(skinned_geometry))
-    LOGGER.info('{}Found {} influences on geometry {}'.format(
-        SPACE, len(all_influences), skinned_geometry))
+        raise NoSkinClusterError(f'Given geometry \'{skinned_geometry}\' has '
+                                 f'no skin cluster. Ignoring it.')
     return all_influences
 
 
@@ -392,31 +360,24 @@ def create_glm_influences(all_influences):
     :return: list of duplicate skin influences (joints)
     :rtype: list
     """
-    LOGGER.info('Creating glm_influences from {} influences...'.format(
-        len(all_influences)))
     glm_influences = {}
     for influence in all_influences:
-        glm_influence_name = '{}_{}'.format(influence, GLM_SUFFIX)
+        glm_influence_name = f'{influence}_{GLM_SUFFIX}'
         if not pm.objExists(glm_influence_name):
-            glm_influence = pm.duplicate(
-                influence, po=True, n=glm_influence_name)[0]
+            glm_influence = pm.duplicate(influence, po=True,
+                                         n=glm_influence_name)[0]
             attrs = []
             for channel in 'trs':
                 for axis in 'xyz':
-                    attrs.append('{}.{}{}'.format(
-                        glm_influence, channel, axis))
-            attributes.lock_attributes(
-                attrs, lock=False, keyable=True, channel_box=True)
-            attributes.lock_attributes(
-                [glm_influence.radius], lock=False, keyable=False,
-                channel_box=True)
+                    attrs.append(f'{glm_influence}.{channel}{axis}')
+            lock_attributes(attrs, lock=False, keyable=True, channel_box=True)
+            lock_attributes([glm_influence.radius], lock=False, keyable=False,
+                            channel_box=True)
         else:
             glm_influence = pm.PyNode(glm_influence_name)
-        joints.set_draw_style([glm_influence], 0)
+        set_draw_style([glm_influence], 0)
         glm_influences[influence] = glm_influence
 
-    LOGGER.info('Sucessfully created {} glm_influences'.format(
-        len(glm_influences)))
     return glm_influences
 
 
@@ -426,74 +387,48 @@ def get_glm_geometry(geometry, use_out_msh=True):
     :rtype: pm.nt.Transform
     """
     if use_out_msh:
-        LOGGER.info('Getting glm_geometry from out_msh...')
-        out_msh = connections.get_out_msh(geometry)
-        LOGGER.info('{}out_msh: {}'.format(SPACE, out_msh))
+        out_msh = get_out_msh(geometry)
         if out_msh is None:
             raise GmlGeoError('out_msh is None!')
-        elif not connections.is_mesh(out_msh):
+        elif not is_mesh(out_msh):
             raise GmlGeoError('out_msh is not a mesh!')
         return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
     else:
-        LOGGER.info('Getting glm_geometry from \'{}\'...'.format(
-            geometry))
         return safe_duplicate.safe_duplicate(
             geometry, suffix=GLM_SUFFIX, disable_deformers=False)
 
 
 def create_constraints(glm_influences):
-    LOGGER.info('Creating_constraints...')
     for src, dest in glm_influences.items():
         pm.parentConstraint(src, dest)
         pm.scaleConstraint(src, dest)
 
 
 def create_grp(name, parent=None):
-    LOGGER.info('Creating a group named \'{}\''.format(name))
-    group_name = '{}_{}'.format(name, GRP_SUFFIX)
-    LOGGER.debug('{}Looking for a group already named {}...'.format(
-        SPACE, group_name))
-    LOGGER.debug('{}'.format(SPACE * 2, pm.objExists(group_name)))
+    group_name = f'{name}_{GRP_SUFFIX}'
     if not pm.objExists(group_name):
-        LOGGER.info('{}Creating group \'{}\'...'.format(
-            SPACE * 3, group_name))
         return pm.createNode('transform', p=parent, n=group_name)
     else:
-        LOGGER.info('{}Group {} already exists.'.format(
-            SPACE * 3, group_name))
         return pm.PyNode(group_name)
 
 
-@decorators.undoable
+@undoable
 def reparent(joints=[]):
     if not joints:
         joints = pm.ls('*_glm', type='joint')
-    LOGGER.info('Reparenting {} joints...'.format(len(joints)))
     for jnt in joints:
-        LOGGER.info('{}- {}'.format(SPACE, jnt))
         name = jnt.shortName()
 
-        parent_name = naming.get_parent_name_from_digits(name)
+        parent_name = get_parent_name_from_digits(name)
         if parent_name:
-            LOGGER.debug('{}looking for parent named {}...'.format(
-                SPACE * 2, parent_name))
             parents = pm.ls(parent_name, type='joint')
-            LOGGER.debug('{}parents: \'{}\''.format(SPACE * 2, parents))
-            if not parents:
-                LOGGER.debug(
-                    'No existing parent could be found from digits for \'{}\''
-                    .format(jnt))
-            if len(parents) > 1:
-                raise IndexError(
-                    'More than one parent has been found for jnt \'{}\''
-                    .format(jnt))
+            assert len(parents) == 1, f'More than one parent has been found ' \
+                                      f'for jnt \'{jnt}\'.'
             if parents:
-                LOGGER.debug('{}Parenting \'{}\' to \'{}\'...'.format(
-                    SPACE * 2, jnt, parents[0]))
                 pm.parent(jnt, parents[0])
 
 
-@decorators.undoable
+@undoable
 def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
     """
     Create a new version of the given skinned geometry with an alternate set of
@@ -504,8 +439,8 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
 
     # Create new groups
     glm_grp = create_grp(suffix)
-    glm_skin_grp = create_grp('{}_skin'.format(suffix), parent=glm_grp)
-    glm_geo_grp = create_grp('{}_geo'.format(suffix), parent=glm_grp)
+    glm_skin_grp = create_grp(f'{suffix}_skin', parent=glm_grp)
+    glm_geo_grp = create_grp(f'{suffix}_geo', parent=glm_grp)
 
     all_glm_geometries = {}
     all_glm_influences = {}
@@ -529,27 +464,23 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
             pm.parent(list(glm_influences.values()), glm_skin_grp)
 
             skin_influences = list(glm_influences.values())
-            LOGGER.info('skin_influences {}: {}'.format(
-                len(skin_influences), skin_influences))
 
-            skin_cluster = maya_skin.create_skin_cluster(
+            skin_cluster = create_skin_cluster(
                 glm_geo, skin_influences)
-            LOGGER.info('skin_cluster: {}'.format(skin_cluster))
 
             rig_skin.transfer_skin(geo, glm_geo)
             # raise RuntimeError('transferred skin')
 
-            maya_skin.normalize_weights(glm_geo, skin_cluster)
+            normalize_weights(glm_geo, skin_cluster)
 
             all_glm_geometries[geo] = glm_geo
 
             create_constraints(glm_influences)
             reparent(list(glm_influences.values()))
 
-        except (GmlGeoError, maya_err.NoSkinClusterError) as e:
-            LOGGER.info(
-                'geometry: {} has been ignored because: {}.'.format(
-                    geo, e.message))
+        except (GmlGeoError, NoSkinClusterError) as e:
+            LOGGER.warning(f'geometry: {geo} has been ignored because: '
+                           f'{e.message}.')
 
     pm.select(skinned_geometries, replace=True)
 

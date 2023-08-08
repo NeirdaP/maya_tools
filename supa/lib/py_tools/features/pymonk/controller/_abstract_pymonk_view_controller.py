@@ -39,8 +39,7 @@ from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
     import PymonkBaseController
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.exceptions import UnregisteredNodeError
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, \
     FollowerAnim, AnimGraphNode

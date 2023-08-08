@@ -1,15 +1,20 @@
 """Holders Module."""
+from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QSizePolicy, QLabel
+
 from smks_core.logging import LOGGER, SPACE
-# import traceback
-from qtpy import QtWidgets
-from . import smart_widgets, decorators
+
 from smks_core.utils.maya import animation
 from smks_core.utils.maya import display
-from smks_core.utils.maya import PM_TRANSFORM_TYPES
-from smks_core.utils.maya import selection
+from smks_core.utils.maya.selection import get_selected_deformers, \
+    get_selected_transforms, get_selected_sets, get_selected_meshes, \
+    get_selected_non_linears, get_selected_non_linear_handles, \
+    get_selected_deformables, get_selected_attributes, get_selected_edges, \
+    get_selected_components, get_selected_items
+from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
+from . import smart_widgets, decorators
 
 
-class SmartHolder(QtWidgets.QWidget):
+class SmartHolder(QWidget):
     """
     SmartHolder.
 
@@ -35,7 +40,7 @@ class SmartHolder(QtWidgets.QWidget):
 
         self.multi = multi
 
-        self.setLayout(QtWidgets.QGridLayout())
+        self.setLayout(QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 3)
 
         # Button
@@ -51,10 +56,9 @@ class SmartHolder(QtWidgets.QWidget):
         self.button.setToolTip(f'Get selected item{plural} of {self.item_type} '
                                f'type')
         # Line
-        self.line = QtWidgets.QLineEdit()
+        self.line = QLineEdit()
         self.line.setMinimumWidth(100)
-        self.line.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
-                                QtWidgets.QSizePolicy.Expanding)
+        self.line.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         btn_col = 0 if button_left else 2
         label_col = 2 if button_left else 0
@@ -63,7 +67,7 @@ class SmartHolder(QtWidgets.QWidget):
         self.layout().addWidget(self.line, 0, 1)
         # Label
         if label:
-            self._label = QtWidgets.QLabel(label)
+            self._label = QLabel(label)
             self.layout().addWidget(self._label, 0, label_col)
 
         if self.item_type:
@@ -156,26 +160,19 @@ class SmartHolder(QtWidgets.QWidget):
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
     def _get_items_of_type(self):
         LOGGER.info('Getting items of type: {}'.format(self.item_type))
-        callback_dict = {
-            'deformer': selection.get_selected_deformers,
-            'transform': selection.get_selected_transforms,
-            'objectSet': selection.get_selected_sets,
-            'mesh': selection.get_selected_meshes,
-            'nonLinear': selection.get_selected_non_linears,
-            'non_linear_handles': selection.get_selected_non_linear_handles,
-            'deformable': selection.get_selected_deformables,
-            'attribute': selection.get_selected_attributes,
-            'edge': selection.get_selected_edges,
-            'frame': animation.get_selected_time_range,
-            'component': selection.get_selected_components,
-        }
-        LOGGER.info(f'item_type: {self.item_type}')
-        callback = callback_dict.get(
-            self.item_type, selection.get_selected_items)
+        callback_dict = {'deformer': get_selected_deformers,
+                         'transform': get_selected_transforms,
+                         'objectSet': get_selected_sets,
+                         'mesh': get_selected_meshes,
+                         'nonLinear': get_selected_non_linears,
+                         'non_linear_handles': get_selected_non_linear_handles,
+                         'deformable': get_selected_deformables,
+                         'attribute': get_selected_attributes,
+                         'edge': get_selected_edges,
+                         'frame': animation.get_selected_time_range,
+                         'component': get_selected_components}
+        callback = callback_dict.get(self.item_type, get_selected_items)
         items = callback()
-        LOGGER.info(f'{SPACE}items: {items}')
-        for item in items:
-            LOGGER.info(f'{SPACE}- {item} ({type(item)})')
         return items
 
     def _set_tool_tip(self):
@@ -190,22 +187,13 @@ class SmartHolder(QtWidgets.QWidget):
     @decorators.notify_user
     def _clicked(self):
         """Load selected item."""
-        LOGGER.debug('_clicked')
         try:
             items = self._get_items_of_type()
             self.set(items)
-
-            # selected_items = selection.get_selected_items()
             if not self.instances:
                 display.message(f"No item of type '{self.item_type}' found from"
                                 f" selection.")
-            else:
-                LOGGER.debug('self.instances:')
-                for instance in self.instances:
-                    LOGGER.debug(f'{SPACE}-{str(instance)} ({type(instance)})')
-
             if self.callback:
-                LOGGER.debug(f"Running self._callback '{self.callback}'...")
                 self.callback(items)
         except Exception as e:
             raise e
@@ -227,18 +215,7 @@ class SmartHolder(QtWidgets.QWidget):
 
     def set(self, instances):
         """Set single long_name data item and then run optional callback."""
-        LOGGER.debug(f'set {instances} ({type(instances)})')
         self.instances = instances
-        if self.item_type in ('frame', ):
-            LOGGER.debug(f'self.instances: {self.instances}...')
-        else:
-            if self.instances:
-                if type(self.instances) in (tuple, list):
-                    LOGGER.debug(f'self.instances ({len(self.instances)}): '
-                                 f'{self.instances}...')
-                else:
-                    LOGGER.debug(f'self.instances: {self.instances}...')
-
         self._update_display()
 
     def get(self):
@@ -250,8 +227,6 @@ class SmartHolder(QtWidgets.QWidget):
             return float(self.instances)
         else:
             if self.multi:
-                LOGGER.debug(f'Returning self.instances {self.instances}...')
                 return self.instances
             else:
-                LOGGER.debug('Returning self.instance {self.instance}...')
                 return self.instance

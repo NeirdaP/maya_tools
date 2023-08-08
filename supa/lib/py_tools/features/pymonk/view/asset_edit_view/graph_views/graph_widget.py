@@ -1,8 +1,7 @@
 from .graph_items.badge_graph_nodes import FkBadge, IkBadge, RibbonBadge, \
     IkSplineBadge, LeaderBadge, FollowerBadge
 from .abstract_graph_widget import AbstractGraphWidget
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.graph_edge import Edge
 from .graph_items.limb_graph_node import LimbNode

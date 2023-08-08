@@ -5,8 +5,7 @@ from qtpy.QtCore import QRectF, Qt
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items._abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
 
 
 class _AbstractGraphNodeSubPart(_AbstractGraphNode):
@@ -81,8 +80,6 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         painter.setBrush(self.brush)
 
         # Text ----------------------------------------------------------------
-        # painter.setPen(QPen(Qt.black, 0))
-        # painter.setPen(self.pen)
         font = QFont()
         font.setWeight(400)
         font.setPointSize(5)
@@ -103,8 +100,6 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         # Paint Label Text
         label_rect = QRectF(*self._get_label_center(),
                             *self._get_label_dimensions())
-        # label_rect = QRectF(*self._get_center(),
-        #                     *self._get_dimensions())
         text_option = QTextOption()
         text_option.setAlignment(Qt.AlignCenter)
         text_option.setWrapMode(QTextOption.WrapAnywhere)

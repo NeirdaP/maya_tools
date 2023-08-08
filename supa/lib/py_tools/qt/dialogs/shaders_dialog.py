@@ -1,16 +1,19 @@
-from smks_core.logging import LOGGER, SPACE
-from qtpy import QtWidgets, QtCore
+from qtpy import QtCore
+from qtpy.QtWidgets import QDialog, QVBoxLayout, QLabel, QListWidget, QWidget, \
+    QHBoxLayout, QPushButton, QListWidgetItem, QGridLayout
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import smart_dialogs
-from smks_core.utils.maya import exceptions, shaders, shapes
+from smks_core.utils.maya import shaders, shapes
+from smks_core.exceptions import ReferencedShadingError
 from smks_core.utils.maya import pymel_tools
 from smks_core.rigging import shaders as rig_shaders
 
 
-class Dialog(QtWidgets.QDialog):
+class Dialog(QDialog):
     def __init__(self, shaders, message='', *args, **kwargs):
         super(Dialog, self).__init__(*args, **kwargs)
 
@@ -20,13 +23,13 @@ class Dialog(QtWidgets.QDialog):
 
         # self.setStyleSheet(Style.get_style(font='bold'))
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
         # Label
-        label = QtWidgets.QLabel(message)
+        label = QLabel(message)
         self.layout().addWidget(label)
 
-        self.shaders_list_wid = QtWidgets.QListWidget()
+        self.shaders_list_wid = QListWidget()
         # self.shaders_list_wid.addItems(shaders)
         if type(shaders) in (list, tuple):
             for shader in shaders:
@@ -39,17 +42,17 @@ class Dialog(QtWidgets.QDialog):
         self.layout().addWidget(self.shaders_list_wid)
 
         # Buttons
-        buttons_widget = QtWidgets.QWidget()
-        buttons_widget.setLayout(QtWidgets.QHBoxLayout())
+        buttons_widget = QWidget()
+        buttons_widget.setLayout(QHBoxLayout())
         self.layout().addWidget(buttons_widget)
 
-        self.accept_button = QtWidgets.QPushButton('Ok')
+        self.accept_button = QPushButton('Ok')
         self.accept_button.clicked.connect(self.ok_button_clicked)
         # self.accept_button.setStyleSheet(
         #     Style.get_style(
         #         bg_color='green', text_color='dark grey', font='bold'))
 
-        self.reject_button = QtWidgets.QPushButton('Cancel')
+        self.reject_button = QPushButton('Cancel')
         self.reject_button.clicked.connect(self.reject)
         # self.reject_button.setStyleSheet(
         #     Style.get_style(
@@ -66,12 +69,11 @@ class Dialog(QtWidgets.QDialog):
         self.close()
 
     def closeEvent(self, event):
-        LOGGER.info('Setting self.done to -1')
         self.done(-1)
         super(Dialog, self).closeEvent(event)
 
 
-class ShapeItem(QtWidgets.QListWidgetItem):
+class ShapeItem(QListWidgetItem):
     """QListWidgetITem that represents a Maya Shape node"""
 
     @property
@@ -83,10 +85,7 @@ class ShapeItem(QtWidgets.QListWidgetItem):
             icon = self.mesh_icon
 
         for _ in self.assigned_shaders:
-            LOGGER.info('{}looking if {} is {}...'.format(
-                SPACE, _, self.shader))
             if _ is self.shader:
-                LOGGER.info('{}Yes. Using yellow Icon.'.format(SPACE * 2))
                 if shapes.get_intermediate_state(self.shape):
                     icon = self.ghost_shape_icon_y if self.ghost \
                         else self.intermediate_shape_icon_y
@@ -121,15 +120,12 @@ class ShapeItem(QtWidgets.QListWidgetItem):
         self.setIcon(self.icon)
 
 
-class ShaderItem(QtWidgets.QListWidgetItem):
+class ShaderItem(QListWidgetItem):
     """QListWidgetITem that represents a Maya Shader node"""
 
     @property
     def icon(self):
         icon = self.shader_icon
-        LOGGER.info('ShaderItem: {}'.format(self.shader))
-        LOGGER.info('{}shape: {}'.format(SPACE, self.shape))
-        LOGGER.info('{}shaded_shapes: {}'.format(SPACE, self.shaded_shapes))
         for _ in self.shaded_shapes:
             if _ is self.shape:
                 icon = self.shader_icon_y
@@ -170,7 +166,7 @@ class ShadersDialog(MayaDockableDialog):
         self.warning_icon = sw.SmartIcon('warning')
 
         self.setWindowIcon(self.shader_icon)
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
         self.shaded_geometry_holder = holders.SmartHolder(
             label=None,
@@ -181,45 +177,43 @@ class ShadersDialog(MayaDockableDialog):
             callback=self._updates_lists,
         )
 
-        list_layout = QtWidgets.QGridLayout()
+        list_layout = QGridLayout()
 
-        self.shapes_list_wid = QtWidgets.QListWidget()
+        self.shapes_list_wid = QListWidget()
         self.shapes_list_wid.currentItemChanged.connect(
             self._selected_shape_changed)
 
-        self.shaders_list_wid = QtWidgets.QListWidget()
+        self.shaders_list_wid = QListWidget()
         self.shaders_list_wid.currentItemChanged.connect(
             self._selected_shader_changed)
 
         for i, label in enumerate(['Shapes', 'Shaders']):
-            label_wid = QtWidgets.QLabel(label)
+            label_wid = QLabel(label)
             label_wid.setAlignment(QtCore.Qt.AlignCenter)
             list_layout.addWidget(label_wid, 0, i)
         list_layout.addWidget(self.shapes_list_wid, 1, 0)
         list_layout.addWidget(self.shaders_list_wid, 1, 1)
 
-        diagnosis_layout = QtWidgets.QGridLayout()
-        diagnosis_icon_layout = QtWidgets.QVBoxLayout()
+        diagnosis_layout = QGridLayout()
+        diagnosis_icon_layout = QVBoxLayout()
         self.diagnosis_icon = sw.IconWidget()
         diagnosis_icon_layout.addWidget(self.diagnosis_icon)
         diagnosis_icon_layout.addStretch()
-        self.diagnosis_label = QtWidgets.QLabel()
+        self.diagnosis_label = QLabel()
         self.diagnosis_label.setWordWrap(True)
         diagnosis_layout.addLayout(diagnosis_icon_layout, 0, 0)
         diagnosis_layout.addWidget(self.diagnosis_label, 0, 1)
         diagnosis_layout.setColumnStretch(1, 1)
 
-        self.layout().addWidget(QtWidgets.QLabel('Shaded Geometry'))
+        self.layout().addWidget(QLabel('Shaded Geometry'))
         self.layout().addWidget(self.shaded_geometry_holder)
         self.layout().addLayout(list_layout)
         self.layout().addLayout(diagnosis_layout)
-        buttons_layout = QtWidgets.QHBoxLayout()
-        for callback in (
-                self._delete_ghost_shape,
-                self._assign_shader,
-                self._unassign_shader,
-                self._restore_shaders,
-        ):
+        buttons_layout = QHBoxLayout()
+        for callback in (self._delete_ghost_shape,
+                         self._assign_shader,
+                         self._unassign_shader,
+                         self._restore_shaders):
             buttons_layout.addWidget(sw.SmartButton(
                 callback, icon=sw.SmartIcon(callback.__name__[1:])))
         self.layout().addLayout(buttons_layout)
@@ -251,9 +245,6 @@ class ShadersDialog(MayaDockableDialog):
         self.diagnosis_label.setText(message)
 
     def _updates_lists(self):
-        LOGGER.info("Listing {}'s shapes...".format(
-            self.selected_shaded_geometry))
-        LOGGER.info('self.selection_shapes: {}'.format(self.selection_shapes))
         self.shapes_list_wid.clear()
         self.shaders_list_wid.clear()
         self.shader_items = []
@@ -303,10 +294,6 @@ class ShadersDialog(MayaDockableDialog):
 
             self._update_diagnosis(message)
 
-        LOGGER.info('shaders and shaded_shapes:')
-        for shader, shaded_shapes in zip(self.shaders, self.shaded_shapes):
-            LOGGER.info('{}- {}: {}'.format(SPACE, shader, shaded_shapes))
-
     def _selected_shape_changed(self, shape_item):
         self.shaders_list_wid.clearSelection()
         self._set_shader(None)
@@ -314,8 +301,6 @@ class ShadersDialog(MayaDockableDialog):
 
     def _set_shape(self, shape_item):
         for shader_item in self.shader_items:
-            LOGGER.info('setting shape to shader_item {}'.format(
-                str(shader_item.shader)))
             if shape_item:
                 shader_item.set_shape(shape_item.shape)
             else:
@@ -328,8 +313,6 @@ class ShadersDialog(MayaDockableDialog):
 
     def _set_shader(self, shader_item):
         for shape_item in self.shape_items:
-            LOGGER.info('setting shader to shape_item {}'.format(
-                str(shape_item.shape)))
             if shader_item:
                 shape_item.set_shader(shader_item.shader)
             else:
@@ -337,31 +320,27 @@ class ShadersDialog(MayaDockableDialog):
 
     @decorators.notify_user
     def _assign_shader(self):
-        LOGGER.info('Assigning shader to {}...'.format(self.selected_shape))
-
-        dialog = Dialog(
-            shaders=self.shaders, message='please select shader to assign')
+        dialog = Dialog(shaders=self.shaders,
+                        message='please select shader to assign')
         shader_index = dialog.exec_()
-        LOGGER.info('shader_index: {}'.format(shader_index))
         shader_to_assign = None
         if shader_index < 0:
             # display.message('Aborted by user')
             raise RuntimeError('Aborted by user')
         try:
             shader_to_assign = str(self.shaders[shader_index])
-            shaders.assignObjectListToShader(
-                objList=[self.selected_shape],
-                shader=self.shaders[shader_index])
+            shaders.assignObjectListToShader(objList=[self.selected_shape],
+                                             shader=self.shaders[shader_index])
 
-        except exceptions.ReferencedShadingError as e:
+        except ReferencedShadingError as e:
             dialog = smart_dialogs.ConfirmDialog(
-                message='Selected geometry "{}" is assigned to a shader, which'
-                ' does not longer exist, from a previous version of the '
-                'reference "{}".'
-                '\nThis reference needs to be unloaded in order to '
-                'automatically remove the irrelevant referenceEdits.'
-                '\nDo you want to continue ? (This is not undoable)'.format(
-                    e.shape, e.reference))
+                message=f'Selected geometry "{e.shape}" is assigned to a shader'
+                        f', which does not longer exist, from a previous '
+                        f'version of the reference "{e.reference}".\nThis '
+                        f'reference needs to be unloaded in order to '
+                        f'automatically remove the irrelevant referenceEdits.'
+                        f'\nThis action is not undoable.\nDo you want to '
+                        f'continue ?')
             if dialog.exec_():
                 rig_shaders.remove_reference_shader_edits(e.reference, e.shape)
 
@@ -371,12 +350,10 @@ class ShadersDialog(MayaDockableDialog):
 
     @decorators.notify_user
     def _unassign_shader(self):
-        LOGGER.info('Unassigning shader from {}...'.format(
-            self.selected_shape))
-
-        dialog = smart_dialogs.ConfirmDialog(
-            message='Are you sure you want to unassign shader from shape {}'
-            .format(self.selected_shape))
+        dialog = smart_dialogs.ConfirmDialog(message='Are you sure you want to '
+                                                     'unassign shader from '
+                                                     f'shape '
+                                                     f'{self.selected_shape}?')
         if not dialog.exec_():
             raise RuntimeError('Aborted by user')
         shaders.unassign_shader(self.selected_shape)
@@ -384,9 +361,9 @@ class ShadersDialog(MayaDockableDialog):
     @decorators.notify_user
     def _delete_ghost_shape(self):
         """Delete selected shape (only if it's a real ghost shape)"""
-        dialog = smart_dialogs.ConfirmDialog(
-            message='Are you sure you want to delete shape {} ?'.format(
-                self.selected_shape))
+        dialog = smart_dialogs.ConfirmDialog(message=f'Are you sure you want '
+                                                     f'to delete shape '
+                                                     f'{self.selected_shape} ?')
         if not dialog.exec_():
             raise RuntimeError('Aborted by user')
 
@@ -405,10 +382,6 @@ class ShadersDialog(MayaDockableDialog):
         #         '\nDelete aborted.'
         #         .format(self.selected_shape))
 
-        LOGGER.info('Deleting selected ghost shape: {}...'.format(
-            self.selected_shape))
-
     @decorators.notify_user
     def _restore_shaders(self):
-        LOGGER.info('Restoring shaders...')
         raise RuntimeError('Not implemented yet.')

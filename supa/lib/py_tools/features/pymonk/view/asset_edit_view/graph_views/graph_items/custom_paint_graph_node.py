@@ -6,8 +6,7 @@ from qtpy.QtCore import QPointF, Qt
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items._abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.exceptions import NodeDirectionError
 
@@ -27,20 +26,43 @@ class CustomPaintGraphNode(_AbstractGraphNode):
     def __init__(self, graph_widget, limb, *args, **kwargs):
         super(CustomPaintGraphNode, self).__init__(graph_widget, limb, *args,
                                                    **kwargs)
+        # limb settings
+        self._direction_x = limb.graph_direction[0]
+        self._direction_y = limb.graph_direction[1]
+        self._segments = limb.segments
+        self._x_units = limb.get_x_units()
+        self._y_units = limb.get_y_units()
+        self._sub_parts = limb.sub_parts
+
+        # dimensions property's private attribute
         self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
+
+        # optional callback for position update
         self._position_callback = None
-        self._limb = limb
-        self.direction_x = self.limb.graph_direction[0]
-        self.direction_y = self.limb.graph_direction[1]
-        self.segments = self.limb.segments
-        self.x_units = self.limb.get_x_units()
-        self.y_units = self.limb.get_y_units()
-        self.label = self.limb.label
-        self.segments = self.limb.segments
 
     @property
-    def limb(self):
-        return self._limb
+    def direction_x(self):
+        return self._direction_x
+
+    @property
+    def direction_y(self):
+        return self._direction_y
+
+    @property
+    def segments(self):
+        return self._segments
+
+    @property
+    def x_units(self):
+        return self._x_units
+
+    @property
+    def y_units(self):
+        return self._y_units
+
+    @property
+    def sub_parts(self):
+        return self._sub_parts
 
     @property
     def dimensions(self):
@@ -77,7 +99,6 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         unit = self.unit
         x_units = self.x_units
         assert isinstance(unit, int), f'Expected int, got {type(unit)}.'
-        # assert isinstance(x_units, int), f'Expected int, got {type(x_units)}.'
         assert(int(x_units) == x_units), f'Expected int, got {type(x_units)}.'
         return unit * x_units
 
@@ -90,7 +111,6 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         unit = GraphSettings.GRID_UNIT
         y_units = self.y_units
         assert isinstance(unit, int), f'Expected int, got {type(unit)}.'
-        # assert isinstance(y_units, int), f'Expected int, got {type(y_units)}.'
         assert (int(y_units) == y_units), f'Expected int, got {type(y_units)}.'
         return unit * y_units
 
@@ -117,31 +137,26 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         """
         width = GraphSettings.GRID_UNIT
         height = GraphSettings.GRID_UNIT
-        LOGGER.debug(f'Returning badge dimensions: {width}, {height}')
         return width, height
 
     @property
     def min_x(self):
         min_x = self.get_width() * -.5
-        LOGGER.debug(f'min_x: {min_x}')
         return min_x
 
     @property
     def max_x(self):
         max_x = self.get_width() * .5
-        LOGGER.debug(f'max_x: {max_x}')
         return max_x
 
     @property
     def min_y(self):
         min_y = self.get_height() * -.5
-        LOGGER.debug(f'min_y: {min_y}')
         return min_y
 
     @property
     def max_y(self):
         max_y = self.get_height() * .5
-        LOGGER.debug(f'max_y: {max_y}')
         return max_y
 
     def get_splits(self):
@@ -219,8 +234,7 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         """
         x_centers = self.get_x_centers()
         y_centers = self.get_y_centers()
-        # true_options = self.limb.true_options.keys()
-        sub_parts = self.limb.sub_parts.keys()
+        sub_parts = self.sub_parts.keys()
         direction_x = self.direction_x
         direction_y = self.direction_y
 
@@ -248,10 +262,7 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         :return: inherited return value from mother class.itemChange method
         :rtype: Unknown
         """
-        LOGGER.debug(f'change: {change}')
-        LOGGER.debug(f'value: {value}')
         if change == QtWidgets.QGraphicsItem.ItemPositionChange:
-            original_pos = self.pos()
             self.update_edges()
 
             # store position change
