@@ -37,14 +37,11 @@ from supa.lib.py_tools.features.pymonk.controller.exceptions import \
     MoreThaOneLimbError, MoreThaOneAnimError
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
     import PymonkBaseController
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items.exceptions import UnregisteredNodeError
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import GraphNode
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items.anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, \
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.exceptions import UnregisteredNodeError
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, \
     FollowerAnim, AnimGraphNode
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items.limb_graph_node import LimbNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.limb_graph_node import LimbNode
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
     MirrorLimbsDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \

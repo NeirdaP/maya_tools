@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.logging import Indent
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import \
-    GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    graph_node import GraphNode
 
 
 class BasePymonkModel(object):
@@ -11,7 +11,7 @@ class BasePymonkModel(object):
     """
 
     def __init__(self):
-        super(BasePymonkModel, self).__init__()
+        super().__init__()
         self._nodes = {}
 
         self._selected_graph_nodes = []

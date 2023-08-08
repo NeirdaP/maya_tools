@@ -1,15 +1,15 @@
 import warnings
 
 from qtpy.QtWidgets import QLabel
-from qtpy.QtCore import Qt
 
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-from supa.lib.py_tools.features.pymonk.view.headers import PycoeurHeader
+from supa.lib.py_tools.features.pymonk.view._headers import PycoeurHeader
 
 from ._abstract_view_dialog import _AbstractViewDialog
 
-from .asset_edit_view.asset_picker_widget import AssetPickerWidget
+from supa.lib.py_tools.features.pymonk.view.body.asset_picker_widget \
+    import AssetPickerWidget
 from .body.lod_slider import LodSlider
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)

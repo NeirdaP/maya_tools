@@ -1,4 +1,4 @@
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.custom_paint_graph_node import CustomPaintGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.custom_paint_graph_node import CustomPaintGraphNode
 
 
 class GraphNode(CustomPaintGraphNode):

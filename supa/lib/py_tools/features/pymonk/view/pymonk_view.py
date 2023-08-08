@@ -4,9 +4,11 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from ._abstract_view_dialog import _AbstractViewDialog
 
-from supa.lib.py_tools.features.pymonk.view.headers import PymonkHeader
-from .asset_edit_view.asset_edit_widget import AssetEditWidget
-from .asset_edit_view.limb_editor.dev_layout import DevLayout
+from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
+from supa.lib.py_tools.features.pymonk.view.body.asset_edit_widget \
+    import AssetEditWidget
+from supa.lib.py_tools.features.pymonk.view.body.limb_editor.dev_layout \
+    import DevLayout
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 

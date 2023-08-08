@@ -5,7 +5,7 @@ from qtpy.QtCore import QRectF, Qt
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
 
 
 class _AbstractGraphNodeSubPart(_AbstractGraphNode):

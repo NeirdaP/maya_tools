@@ -3,6 +3,4 @@ from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import \
 
 
 class PickerGraphModel(BasePymonkModel):
-
-    def __init__(self):
-        super(PickerGraphModel, self).__init__()
+    pass

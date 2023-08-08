@@ -1,8 +1,11 @@
 from qtpy import QtWidgets
 
-from ._abstract_asset_edit_widget import _AbstractAssetEditWidget
-from .graph_views.guides_graph_widget import GuidesGraphWidget
-from .graph_views.limbs_graph_widget import LimbsGraphWidget
+from supa.lib.py_tools.features.pymonk.view.body._abstract_asset_edit_widget \
+    import _AbstractAssetEditWidget
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
+    guides_graph_widget import GuidesGraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
+    limbs_graph_widget import LimbsGraphWidget
 
 
 class AssetEditWidget(_AbstractAssetEditWidget):

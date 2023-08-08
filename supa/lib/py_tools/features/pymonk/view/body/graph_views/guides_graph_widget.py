@@ -1,8 +1,5 @@
-from smks_core.logging import LOGGER
-
 from .graph_widget import GraphWidget
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items.guide_graph_node import GuideNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.guide_graph_node import GuideNode
 
 
 class GuidesGraphWidget(GraphWidget):

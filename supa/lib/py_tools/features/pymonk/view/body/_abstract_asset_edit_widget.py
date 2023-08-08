@@ -2,7 +2,8 @@ from abc import abstractmethod
 
 from qtpy import QtWidgets
 
-from .graph_views.picker_graph_widget import PickerGraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
+    picker_graph_widget import PickerGraphWidget
 
 
 class _AbstractAssetEditWidget(QtWidgets.QWidget):
