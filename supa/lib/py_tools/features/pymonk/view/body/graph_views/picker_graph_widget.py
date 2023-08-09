@@ -1,10 +1,9 @@
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
+from smks_core.utils.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     controller_graph_node import ControllerNode
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_widget \
-    import GraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
     square_selection_graph_widget import SquareSelectionGraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
@@ -68,16 +67,16 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
         self.add_badges(node, limb)
         return node
 
+    @measure_elapsed_time
     def _selection_changed(self):
-        # self.model.set_selected_graph_nodes(self.sorted_selected_items)
-        # self.controller.select_anims_from_graph_nodes()
-        pass
+        self.model.set_selected_graph_nodes(self.sorted_selected_items)
+        self.controller.select_anims_from_graph_nodes()
 
     def draw_controllers(self, label, color, parent_node=None):
         if not label:
-            raise ValueError('Expected a label, got {}'.format(label))
+            raise ValueError(f'Expected a label, got {label}')
         if not color:
-            raise ValueError('Expected a color, got {}'.format(color))
+            raise ValueError(f'Expected a color, got {color}')
         # Create node
         node = ControllerNode(self, label=label)
         node.set_controller(self.controller)

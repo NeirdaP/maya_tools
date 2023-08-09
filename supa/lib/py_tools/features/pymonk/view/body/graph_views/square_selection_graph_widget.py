@@ -1,13 +1,9 @@
-import time
-
 from qtpy.QtWidgets import QGraphicsView, QGraphicsRectItem
 from qtpy.QtGui import QPainter, QColor, QBrush, QPen
 from qtpy.QtCore import QRectF, Qt, QPointF
 
-from smks_core.logging import LOGGER
 from smks_core.utils.python.decorators import measure_elapsed_time
 from .graph_items.anim_graph_nodes import AnimGraphNode
-from .graph_items.graph_node import GraphNode
 
 from .graph_widget import GraphWidget
 
@@ -70,7 +66,6 @@ class SquareSelectionGraphWidget(GraphWidget):
         else:
             super().mouseMoveEvent(event)
 
-    @measure_elapsed_time
     def mouseReleaseEvent(self, event):
         super().mouseReleaseEvent(event)
         if self.selection_square:
