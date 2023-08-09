@@ -2,7 +2,6 @@ from qtpy.QtWidgets import QGraphicsView, QGraphicsRectItem
 from qtpy.QtGui import QPainter, QColor, QBrush, QPen
 from qtpy.QtCore import QRectF, Qt, QPointF
 
-from smks_core.utils.python.decorators import measure_elapsed_time
 from .graph_items.anim_graph_nodes import AnimGraphNode
 
 from .graph_widget import GraphWidget
@@ -84,7 +83,6 @@ class SquareSelectionGraphWidget(GraphWidget):
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key_Alt:
-            # self.setDragMode(QGraphicsView.ScrollHandDrag)
             self.alt_pressed = True
         else:
             return super().keyPressEvent(event)

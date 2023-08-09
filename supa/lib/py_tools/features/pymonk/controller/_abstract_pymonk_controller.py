@@ -2,6 +2,14 @@ import warnings
 
 from smks_core.logging import LOGGER
 
+from smks_core.utils.python.decorators import measure_elapsed_time
+from smks_core.utils.maya.progress_window_controller \
+    import ProgressWindowController
+
+from smks_core.shared_controllers.pipe_controller import PipeController
+from smks_core.shared_controllers.naming_convention_controller \
+    import NamingConventionController
+
 from smks_core.rigging.pymonk.assets.asset_properties import AssetProperties
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -9,14 +17,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymonk_maya_controller import PymonkMayaController
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-
-from smks_core.utils.maya.progress_window_controller \
-    import ProgressWindowController
-
 from smks_core.rigging.pymonk.assets.asset_controller import AssetController
-from smks_core.shared_controllers.pipe_controller import PipeController
-from smks_core.shared_controllers.naming_convention_controller \
-    import NamingConventionController
+
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.features.pymonk.controller._view_controller \
@@ -91,6 +93,7 @@ class AbstractPymonkController(object):
         return self.view_controller.view
 
     @property
+    @measure_elapsed_time
     def root_limb_models(self):
         return self.asset_properties.get_pymel_limbs_of_type(PymonkEnum.ROOT)
 

@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER
+from smks_core.utils.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import \
     BasePymonkModel
@@ -62,6 +63,7 @@ class PymonkModel(object):
             model.clear_sizes_to_update()
 
     @property
+    @measure_elapsed_time
     def current_root_limb_model_index(self):
         return self._current_root_limb_model_index
 

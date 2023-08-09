@@ -1,5 +1,6 @@
 from qtpy.QtWidgets import QAction
 
+from smks_core.utils.python.decorators import measure_elapsed_time
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
     import _AbstractLimbMenu
 
@@ -8,6 +9,7 @@ class AnimAnimateMenu(_AbstractLimbMenu):
     def __init__(self, *args, **kwargs):
         super(AnimAnimateMenu, self).__init__(*args, **kwargs)
 
+    @measure_elapsed_time
     def set_controller(self, controller):
         super(AnimAnimateMenu, self).set_controller(controller)
         assert self.controller, f'Expected a self.controller, got: ' \

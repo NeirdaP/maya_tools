@@ -3,6 +3,7 @@ import warnings
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from smks_core.utils.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _abstract_pymonk_view_controller import _AbstractPymonkViewController
@@ -41,6 +42,7 @@ class PycoeurController(_AbstractPymonkViewController):
 
         self.read_only = True
 
+    @measure_elapsed_time
     def _get_context_menu(self):
         """
         Gets the context menu for the view.
@@ -53,8 +55,9 @@ class PycoeurController(_AbstractPymonkViewController):
 
         anim = self.hovered_anim
         limb = self.hovered_limb
-        asset = self.current_asset
 
+        context_menu = None
+        controller = None
         if anim:
             context_menu = AnimAnimateMenu()
             context_menu.set_model(model)
@@ -63,14 +66,20 @@ class PycoeurController(_AbstractPymonkViewController):
             context_menu = LimbAnimateMenu()
             context_menu.set_model(model)
             controller = PycoeurLimbController(limb, self.model, self.view)
-        elif asset:
+
+        if context_menu and controller:
+            context_menu.set_controller(controller)
+            return context_menu
+
+        asset = self.current_asset
+        if asset:
             context_menu = AssetAnimateMenu()
             controller = PycoeurAssetController(asset, self.model, self.view)
-        else:
-            raise GraphFocusError('Expected either an anim controller, a limb '
-                                  'or an asset focus.')
-        context_menu.set_controller(controller)
-        return context_menu
+            context_menu.set_controller(controller)
+            return context_menu
+
+        raise GraphFocusError('Expected either an anim controller, a limb '
+                              'or an asset focus.')
 
 
 class PycoeurAnimController(PycoeurController):

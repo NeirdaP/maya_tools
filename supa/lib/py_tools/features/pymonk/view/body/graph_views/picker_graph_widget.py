@@ -1,6 +1,5 @@
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
-from smks_core.utils.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     controller_graph_node import ControllerNode
@@ -67,7 +66,6 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
         self.add_badges(node, limb)
         return node
 
-    @measure_elapsed_time
     def _selection_changed(self):
         self.model.set_selected_graph_nodes(self.sorted_selected_items)
         self.controller.select_anims_from_graph_nodes()

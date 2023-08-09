@@ -24,6 +24,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingGuidesError
+from smks_core.utils.python.decorators import measure_elapsed_time
 
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
 from smks_core.utils.python.json_tools import write_file
@@ -864,11 +865,13 @@ class _AbstractPymonkViewController(PymonkBaseController):
         return self.root_limb_model.get_connected_element('system_grp')
 
     @property
+    @measure_elapsed_time
     def current_root_limb_model(self):
         current_index = self.model.current_root_limb_model_index
         return self.root_limb_models[current_index]
 
     @property
+    @measure_elapsed_time
     def current_asset(self):
         return MayaAsset(self.current_root_limb_model)
 

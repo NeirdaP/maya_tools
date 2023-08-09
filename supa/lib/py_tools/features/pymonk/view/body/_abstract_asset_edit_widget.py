@@ -2,6 +2,7 @@ from abc import abstractmethod
 
 from qtpy import QtWidgets
 
+from smks_core.utils.python.decorators import measure_elapsed_time
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
     picker_graph_widget import PickerGraphWidget
 
