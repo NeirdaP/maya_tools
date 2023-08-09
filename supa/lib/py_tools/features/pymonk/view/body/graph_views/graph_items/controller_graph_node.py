@@ -1,4 +1,5 @@
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    graph_node import GraphNode
 
 
 class ControllerNode(GraphNode):

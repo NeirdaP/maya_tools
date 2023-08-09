@@ -6,6 +6,8 @@ from qtpy.QtCore import QRectF, Qt, QPointF
 
 from smks_core.logging import LOGGER
 from smks_core.utils.python.decorators import measure_elapsed_time
+from .graph_items.anim_graph_nodes import AnimGraphNode
+from .graph_items.graph_node import GraphNode
 
 from .graph_widget import GraphWidget
 
@@ -42,27 +44,15 @@ class SquareSelectionGraphWidget(GraphWidget):
         self.setDragMode(QGraphicsView.RubberBandDrag)
         self.setRenderHint(QPainter.Antialiasing)
 
-    # def get_cursor_position(self):
-    #     cursor = self.cursor()
-    #     cursor_pos = cursor.pos()
-    #     widget_pos = self.mapFromGlobal(cursor_pos)
-    #     return widget_pos
-
     def highlight_items(self):
-        items = self.scene().items()
-        for item in items:
-            if isinstance(item, SelectionSquare):
-                continue  # Skip the selection rectangle itself
-            _selection_rect = self.selection_square.rect().toRect()
-            if item.boundingRect().intersects(_selection_rect):
-                item.setSelected(True)
-            else:
-                item.setSelected(False)
+        self.scene().clearSelection()
+        [item.setSelected(True)
+         for item in self.scene().items(self.selection_square.rect().toRect())
+         if isinstance(item, AnimGraphNode)]
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
             self.origin = self.mapToScene(event.pos())
-            LOGGER.info(f'self.origin: {self.origin}')
             if self.selection_square:
                 self.scene().removeItem(self.selection_square)
             self.selection_square = SelectionSquare()
@@ -85,6 +75,16 @@ class SquareSelectionGraphWidget(GraphWidget):
         super().mouseReleaseEvent(event)
         if self.selection_square:
             self.scene().removeItem(self.selection_square)
+            width = self.selection_square.rect().width()
+            height = self.selection_square.rect().height()
+            if not width or not height:
+                self.scene().clearSelection()
+                # Get the item underneath the cursor
+                item_under_cursor = self.scene().itemAt(self.origin,
+                                                        self.transform())
+                # Do something with the item_under_cursor
+                if isinstance(item_under_cursor, AnimGraphNode):
+                    item_under_cursor.setSelected(True)  # Select the item
             self.selection_square = None
 
     def keyPressEvent(self, event):

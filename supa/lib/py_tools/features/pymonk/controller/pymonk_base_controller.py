@@ -250,24 +250,17 @@ class PymonkBaseController(AbstractPymonkController):
         Ask user for a limb type, create a new limb of this type and add it as
         a child of hovered limb.
         """
-        LOGGER.debug('Asking user for new child\'s limb type...')
         user_limb_type = self._get_user_limb_type()
-        LOGGER.debug(f'child type: {user_limb_type}')
 
         if user_limb_type == PymonkEnum.CUSTOM:
             user_custom_limb_type = self._get_user_limb_type_input()
-            LOGGER.info(f'user_custom_limb_type: {user_custom_limb_type}')
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_custom_limb_type)
         else:
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_limb_type)
-        LOGGER.info(f'child_limb_settings: {child_limb_settings}')
-        LOGGER.info(f'child_limb_settings.limb_type:'
-                    f' {child_limb_settings.limb_type}')
 
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug(f'target_limb_models: {target_limb_models}')
         for parent_pymel_limb in target_limb_models:
             self.asset_controller.add_child_limb_of_type(
                 parent_pymel_limb, child_limb_settings)
@@ -302,7 +295,6 @@ class PymonkBaseController(AbstractPymonkController):
 
     def mirror_limb(self):
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug(f'target_limb_models: {target_limb_models}')
         for pymel_limb in target_limb_models:
             self.asset_controller.mirror_limb(pymel_limb)
 
@@ -461,7 +453,6 @@ class PymonkBaseController(AbstractPymonkController):
         Delete all targeted pymel limbs
         """
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug(f'target_limb_models: {target_limb_models}')
         for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb(pymel_limb)
 
@@ -472,7 +463,6 @@ class PymonkBaseController(AbstractPymonkController):
         Delete given limb's guide
         """
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug(f'target_limb_models: {target_limb_models}')
         for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb_guides(pymel_limb)
 
@@ -480,7 +470,6 @@ class PymonkBaseController(AbstractPymonkController):
     @notify_user
     def build_limb_rig(self):
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
         for pymel_limb in target_limb_models:
             try:
                 self.asset_controller.build_limb_rig(pymel_limb)
@@ -488,8 +477,7 @@ class PymonkBaseController(AbstractPymonkController):
             except ExistingGuidesError as e:
                 # If an ExistingGuidesError occurs, ask user if rebuild is
                 # required
-                dialog = ConfirmDialog(
-                    '{}.\nWould you like to rebuild them?'.format(e))
+                dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
                 if dialog.exec_():
                     # If yes, delete guides then run create function
                     self.asset_controller.delete_limb_rig(pymel_limb)
@@ -507,7 +495,6 @@ class PymonkBaseController(AbstractPymonkController):
         Delete hovered limb's rig
         """
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
         for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb_rig(pymel_limb)
 
@@ -518,7 +505,6 @@ class PymonkBaseController(AbstractPymonkController):
         Create given limb's guide
         """
         target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
         for limb in target_limb_models:
             limb.rebuild()
 

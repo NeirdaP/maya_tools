@@ -51,30 +51,22 @@ class PycoeurController(_AbstractPymonkViewController):
         graph = self.view.current_graph
         model = graph.model
 
-        hovered_graph_nodes = model.hovered_graph_nodes
-        LOGGER.info(f'hovered_graph_nodes: {hovered_graph_nodes}')
         anim = self.hovered_anim
         limb = self.hovered_limb
         asset = self.current_asset
 
         if anim:
-            LOGGER.info(f'anim: {anim}')
             context_menu = AnimAnimateMenu()
             context_menu.set_model(model)
             controller = PycoeurAnimController(anim, self.model, self.view)
         elif limb:
-            LOGGER.info(f'limb: {limb}')
             context_menu = LimbAnimateMenu()
             context_menu.set_model(model)
             controller = PycoeurLimbController(limb, self.model, self.view)
         elif asset:
-            LOGGER.info(f'asset: {asset}')
             context_menu = AssetAnimateMenu()
             controller = PycoeurAssetController(asset, self.model, self.view)
         else:
-            LOGGER.info(f'anim: {anim}')
-            LOGGER.info(f'limb: {limb}')
-            LOGGER.info(f'asset: {asset}')
             raise GraphFocusError('Expected either an anim controller, a limb '
                                   'or an asset focus.')
         context_menu.set_controller(controller)
@@ -88,8 +80,6 @@ class PycoeurAnimController(PycoeurController):
     def __init__(self, anim, model, view):
         import pymel.core as pm
         super(PycoeurAnimController, self).__init__(model, view)
-        target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.info(f'target_limb_models: {target_limb_models}')
         assert isinstance(anim, pm.nt.Transform), f'Expected a transform, '\
                                                   f'got : {anim}.'
         self._anim = anim
@@ -126,8 +116,6 @@ class PycoeurLimbController(PycoeurController):
     """
     def __init__(self, limb, model, view):
         super(PycoeurLimbController, self).__init__(model, view)
-        target_limb_models = self.model.limbs.target_limb_models
-        LOGGER.info(f'target_limb_models: {target_limb_models}')
         assert isinstance(limb, MayaLimb), f'Expected a limb, got {limb}.'
         self._limb = limb
 

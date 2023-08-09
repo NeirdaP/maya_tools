@@ -701,13 +701,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :rtype:
         """
         hovered_limb_models = self.get_hovered_limb_models()
-        LOGGER.info(f'hovered_limb_models ({len(hovered_limb_models)}): '
-                    f'{hovered_limb_models}')
         self.current_model.target_limb_models = set(hovered_limb_models)
         target_limb_models = self.current_model.target_limb_models
-        LOGGER.info(f'target_limb_models ({len(target_limb_models)})')
-        for limb_model in target_limb_models:
-            LOGGER.info(f'    - {limb_model}')
 
     def get_nodes_from_limb_models(self, limb_models):
         return [self.get_node_from_limb_model(limb_model) for limb_model in
@@ -824,11 +819,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @property
     def hovered_anims(self):
         hovered_graph_nodes = self.current_model.hovered_graph_nodes
-
-        LOGGER.info(f'hovered_graph_nodes ({len(hovered_graph_nodes)})')
-        for graph_node in hovered_graph_nodes:
-            LOGGER.info(f'    - {graph_node}')
-
         return self.get_anim_from_nodes(hovered_graph_nodes)
 
     @property

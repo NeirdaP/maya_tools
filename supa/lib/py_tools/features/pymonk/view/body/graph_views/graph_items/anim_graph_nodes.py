@@ -32,7 +32,7 @@ class FkAnim(AnimGraphNode):
 
         # Alternative Color when selected -------------------------------------
         if option.state & QStyle.State_Selected:
-            color = QColor(self.color).lighter(200)
+            color = QColor(self.color).lighter(150)
         else:
             color = QColor(self.color)
         self.brush.setColor(color)
@@ -42,8 +42,6 @@ class FkAnim(AnimGraphNode):
         painter.setBrush(self.brush)
 
         # Text ----------------------------------------------------------------
-        # painter.setPen(QPen(Qt.black, 0))
-        # painter.setPen(self.pen)
         font = QFont()
         font.setWeight(400)
         font.setPointSize(5)
@@ -54,15 +52,11 @@ class FkAnim(AnimGraphNode):
         center = self._get_center()
         dimensions = self._get_dimensions()
         corner_radii = self.corner_radii
-        # painter.drawRoundedRect(*center, *dimensions, *corner_radii)
-        # painter.drawArc(*center, *dimensions, )
         painter.drawEllipse(*center, *dimensions)
 
         # Paint Label Text
         label_rect = QRectF(*self._get_label_center(),
                             *self._get_label_dimensions())
-        # label_rect = QRectF(*self._get_center(),
-        #                     *self._get_dimensions())
         text_option = QTextOption()
         text_option.setAlignment(Qt.AlignCenter)
         text_option.setWrapMode(QTextOption.WrapAnywhere)
