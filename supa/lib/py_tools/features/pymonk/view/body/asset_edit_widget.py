@@ -1,4 +1,4 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QTabWidget
 
 from supa.lib.py_tools.features.pymonk.view.body._abstract_asset_edit_widget \
     import _AbstractAssetEditWidget
@@ -18,7 +18,7 @@ class AssetEditWidget(_AbstractAssetEditWidget):
                        self.anim_picker_graph)
 
         # Tabs ----------------------------------------------------------------
-        self.tab_widget = QtWidgets.QTabWidget()
+        self.tab_widget = QTabWidget()
         for graph in self.graphs:
             self.tab_widget.addTab(graph, graph.tab_label)
 
