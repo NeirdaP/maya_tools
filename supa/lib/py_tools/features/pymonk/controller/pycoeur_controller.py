@@ -1,8 +1,9 @@
 import warnings
 
-from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymonk_switch_kinematics import SwitchKinematics
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller.\
@@ -24,7 +25,8 @@ class PycoeurController(_AbstractPymonkViewController):
     """
     PycoeurController class.
 
-    This class is a controller for the Pycoeur view. It provides methods for handling user input and interacting with the model.
+    This class is a controller for the Pycoeur view. It provides methods for
+    handling user input and interacting with the model.
 
     Attributes:
         model: The model for the view.
@@ -50,24 +52,19 @@ class PycoeurController(_AbstractPymonkViewController):
         Returns:
             A context menu for the view.
         """
-        graph = self.view.current_graph
-        model = graph.model
-
         anim = self.hovered_anim
-        limb = self.hovered_limb
-
-        context_menu = None
-        controller = None
         if anim:
             context_menu = AnimAnimateMenu()
-            context_menu.set_model(model)
+            context_menu.set_model(self.view.current_graph.model)
             controller = PycoeurAnimController(anim, self.model, self.view)
-        elif limb:
-            context_menu = LimbAnimateMenu()
-            context_menu.set_model(model)
-            controller = PycoeurLimbController(limb, self.model, self.view)
+            context_menu.set_controller(controller)
+            return context_menu
 
-        if context_menu and controller:
+        limb = self.hovered_limb
+        if limb:
+            context_menu = LimbAnimateMenu()
+            context_menu.set_model(self.view.current_graph.model)
+            controller = PycoeurLimbController(limb, self.model, self.view)
             context_menu.set_controller(controller)
             return context_menu
 
@@ -79,7 +76,8 @@ class PycoeurController(_AbstractPymonkViewController):
             return context_menu
 
         raise GraphFocusError('Expected either an anim controller, a limb '
-                              'or an asset focus.')
+                              'or an asset focus. '
+                              'Where the fuck did you click?!')
 
 
 class PycoeurAnimController(PycoeurController):
@@ -145,17 +143,17 @@ class PycoeurLimbController(PycoeurController):
         """
         Set limb to ik mode
         """
-        message = 'Not implemented yet.'
+        switcher = SwitchKinematics(self.limb)
+        message = switcher.set_ik_mode()
         self.message(message)
-        raise NotImplementedError(message)
 
     def fk(self):
         """
         Set limb to fk mode
         """
-        message = 'Not implemented yet.'
+        switcher = SwitchKinematics(self.limb)
+        message = switcher.set_fk_mode()
         self.message(message)
-        raise NotImplementedError(message)
 
     def reset(self):
         """

@@ -63,10 +63,16 @@ class LimbAnimateMenu(_AbstractLimbMenu):
                                 f'{self.controller}.'
         assert self.model, 'Please set a model using set_model() method first.'
 
+        assert controller.limb, f'Expected a limb from controller, got: ' \
+                                f'{controller.limb}.'
+
         controller.set_hovered_as_target()
 
         # Menu title ----------------------------------------------------------
         title = controller.limb.label
+        add_ik = controller.limb.add_ik
+        ik = controller.limb.ik
+        fk = controller.limb.fk
 
         title_action = QAction(title.capitalize(), self)
         title_action.setEnabled(False)  # To make it non-selectable
@@ -79,9 +85,12 @@ class LimbAnimateMenu(_AbstractLimbMenu):
         # ---------------------------------------------------------------------
 
         # Menu content
-        action_settings = ((controller.select_all, 'select'),
-                           (controller.ik, 'ik'),
-                           (controller.fk, 'fk'),
-                           (controller.reset, 'reset'))
+        action_settings = [(controller.select_all, 'select'), ]
+        if add_ik:
+            if ik:
+                action_settings.append((controller.fk, 'fk'))
+            if fk:
+                action_settings.append((controller.ik, 'ik'))
+        action_settings.append((controller.reset, 'reset'))
         self._add_actions(action_settings)
         # ---------------------------------------------------------------------
