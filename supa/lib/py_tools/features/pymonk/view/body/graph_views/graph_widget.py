@@ -1,8 +1,9 @@
 from .graph_items.badge_graph_nodes import FkBadge, IkBadge, RibbonBadge, \
     IkSplineBadge, LeaderBadge, FollowerBadge
 from .abstract_graph_widget import AbstractGraphWidget
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.graph_edge import Edge
-from .graph_items.limb_graph_node import LimbNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    graph_edge import Edge
+from .graph_items.limb_graph_nodes import LimbNode
 
 
 class GraphWidget(AbstractGraphWidget):
@@ -10,6 +11,7 @@ class GraphWidget(AbstractGraphWidget):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GraphWidget, self).__init__(asset_name, *args, **kwargs)
         self._read_only = False
+        self.limb_node_class = LimbNode
 
     @property
     def read_only(self):
@@ -153,7 +155,7 @@ class GraphWidget(AbstractGraphWidget):
         if not limb.color:
             raise ValueError(f'Expected a color, got {limb.color}')
         # Create node
-        node = LimbNode(self, limb, parent=parent_node)
+        node = self.limb_node_class(self, limb, parent=parent_node)
         node.set_controller(self.controller)
         if not self.read_only:
             node.set_position_callback(self.controller.store_graph_position)

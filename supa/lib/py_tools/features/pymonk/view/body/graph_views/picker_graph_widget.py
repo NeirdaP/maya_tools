@@ -3,6 +3,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     controller_graph_node import ControllerNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    limb_graph_nodes import PycoeurLimbNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
     square_selection_graph_widget import SquareSelectionGraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
@@ -15,6 +17,7 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(PickerGraphWidget, self).__init__(asset_name, *args, **kwargs)
         self.setMinimumSize(400, 400)
+        self.limb_node_class = PycoeurLimbNode
 
     def add_badges(self, node, limb):
         """

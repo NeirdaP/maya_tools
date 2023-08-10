@@ -1,30 +1,33 @@
 from collections import OrderedDict
 
-from qtpy import QtCore, QtGui, QtWidgets
-from qtpy.QtCore import QPointF, Qt
+from qtpy.QtWidgets import QGraphicsItem, QStyle
+from qtpy.QtCore import QPointF, Qt, QRectF
+from qtpy.QtGui import QBrush, QColor, QPen, QFont, QTextOption
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.exceptions import NodeDirectionError
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    _abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    exceptions import NodeDirectionError
 
 
-class CustomPaintGraphNode(_AbstractGraphNode):
+class _AbstractOrientedGraphNode(_AbstractGraphNode):
     """
-    Extended AbstractGraphNode that have variable width an height based on it's
-    attribute's value.
+    Extended AbstractGraphNode that has a direction and variable width a height
+    based on its attributes' value.
     for each attribute in add_fk, add_ik, add_ribbon, add_ik_spline
     """
-    Type = QtWidgets.QGraphicsItem.UserType + 1
+    Type = QGraphicsItem.UserType + 1
 
     @staticmethod
     def type():
-        return CustomPaintGraphNode.Type
+        return _AbstractOrientedGraphNode.Type
 
     def __init__(self, graph_widget, limb, *args, **kwargs):
-        super(CustomPaintGraphNode, self).__init__(graph_widget, limb, *args,
-                                                   **kwargs)
+        super(_AbstractOrientedGraphNode, self).__init__(graph_widget, limb,
+                                                         *args, **kwargs)
         # limb settings
         self._direction_x = limb.graph_direction[0]
         self._direction_y = limb.graph_direction[1]
@@ -125,7 +128,7 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         return width, height
 
     def boundingRect(self):
-        return QtCore.QRectF(*self._get_center(), *self._get_dimensions())
+        return QRectF(*self._get_center(), *self._get_dimensions())
 
     @staticmethod
     def _get_badge_dimensions():
@@ -261,7 +264,7 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         :return: inherited return value from mother class.itemChange method
         :rtype: Unknown
         """
-        if change == QtWidgets.QGraphicsItem.ItemPositionChange:
+        if change == QGraphicsItem.ItemPositionChange:
             self.update_edges()
 
             # store position change
@@ -284,19 +287,17 @@ class CustomPaintGraphNode(_AbstractGraphNode):
 
     def paint(self, painter, option, widget):
         ind = Indent(0)
-        painter.setPen(QtCore.Qt.NoPen)
-        painter.setBrush(QtCore.Qt.darkGray)
+        painter.setPen(Qt.NoPen)
 
         # Alternative Color when selected -------------------------------------
-        q_color = QtGui.QColor(self.color)
-        if option.state & QtWidgets.QStyle.State_Selected:
-            q_color = q_color.lighter(200)
-
-        painter.setBrush(QtGui.QBrush(q_color))
+        self.color = QColor(self.color)
+        if option.state & QStyle.State_Selected:
+            self.color = self.color.lighter(200)
+        painter.setBrush(self.brush)
 
         # Text ----------------------------------------------------------------
-        painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
-        font = QtGui.QFont()
+        painter.setPen(QPen(Qt.black, 0))
+        font = QFont()
         font.setWeight(400)
         font.setPointSize(5)
         font.setBold(True)
@@ -304,12 +305,12 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
                                 *self.corner_radii)
 
-        label_rect = QtCore.QRectF(*self._get_label_center(),
-                                   *self._get_label_dimensions())
-        text_option = QtGui.QTextOption()
+        label_rect = QRectF(*self._get_label_center(),
+                            *self._get_label_dimensions())
+        text_option = QTextOption()
         text_option.setAlignment(Qt.AlignTop | Qt.AlignLeft)
 
-        text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)
+        text_option.setWrapMode(QTextOption.WrapAnywhere)
         painter.drawText(label_rect, self.label, text_option)
 
         # Splits --------------------------------------------------------------
@@ -317,8 +318,8 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         if not splits:
             return
         # Draw split lines across the node to represent the limb's segments.
-        splits_line_color = QtGui.QColor(QtCore.Qt.black)
+        splits_line_color = QColor(Qt.black)
         splits_line_color.setAlpha(128)
         for p1, p2 in splits:
-            painter.setPen(QtGui.QPen(splits_line_color, 0))
+            painter.setPen(QPen(splits_line_color, 0))
             painter.drawLine(QPointF(*p1), QPointF(*p2))

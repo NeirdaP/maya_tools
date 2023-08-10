@@ -2,7 +2,6 @@ from abc import abstractmethod
 
 from qtpy import QtWidgets
 
-from smks_core.utils.python.decorators import measure_elapsed_time
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
     picker_graph_widget import PickerGraphWidget
 
@@ -43,19 +42,6 @@ class _AbstractAssetEditWidget(QtWidgets.QWidget):
     @property
     def current_graph(self):
         return self.graphs[self._current_graph_index]
-
-    # @property
-    # def hovered_graph_nodes(self):
-    #     """
-    #     Return the matching property from self.asset_structure_graph
-    #     :return: list of LimbLoc instances associated with hovered graph nodes
-    #     :rtype: list
-    #     """
-    #     return self.current_graph.hovered_graph_nodes
-
-    # @property
-    # def selected_graph_nodes(self):
-    #     return self.current_graph.selected_graph_nodes
 
     @abstractmethod
     def set_controller(self, controller):
