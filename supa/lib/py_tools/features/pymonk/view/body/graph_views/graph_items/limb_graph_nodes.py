@@ -18,7 +18,8 @@ class LimbNode(GraphNode):
 class PycoeurLimbNode(LimbNode):
     def __init__(self, graph_widget, limb, *args, **kwargs):
         super().__init__(graph_widget, limb, *args, **kwargs)
-        self.brush = QBrush(Qt.NoBrush)
+        # self.brush = QBrush(Qt.NoBrush)
+        self._alpha = 50
 
     def mouseDoubleClickEvent(self, event):
         # QGraphicsItem.mouseDoubleClickEvent(event)

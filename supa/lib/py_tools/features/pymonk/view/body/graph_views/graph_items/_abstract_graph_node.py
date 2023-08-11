@@ -1,10 +1,10 @@
 import weakref
 
-from qtpy.QtWidgets import QGraphicsItem
-from qtpy.QtGui import QPen, QBrush
 from qtpy.QtCore import Qt, QPointF, QRect
+from qtpy.QtWidgets import QGraphicsItem, QStyle
+from qtpy.QtCore import QPointF, Qt, QRectF
+from qtpy.QtGui import QBrush, QColor, QPen, QFont, QTextOption, QPainter
 
-from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -49,9 +49,7 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         self.pen = QPen()
 
         # Color
-        self.color = color
-
-        self.brush = QBrush(self.color)
+        self._color = color
 
         self.corner_radii = (GraphSettings.CORNER_RADIUS,
                              GraphSettings.CORNER_RADIUS)
@@ -69,6 +67,30 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
+
+    @property
+    def font(self):
+        font = QFont()
+        font.setWeight(400)
+        font.setPointSize(5)
+        font.setBold(True)
+        return font
+
+    @property
+    def color(self):
+        return QColor(self._color)
+
+    @property
+    def brush(self):
+        return QBrush(self.color)
+
+    @property
+    def highlighted_color(self):
+        return self.color.lighter(150)
+
+    @property
+    def highlighted_brush(self):
+        return QBrush(self.highlighted_color)
 
     @property
     def label(self):
@@ -104,9 +126,7 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         :return: width subtracted by twice the margin value
         :rtype: int
         """
-        LOGGER.debug(f'Using self.margin: {self.margin}')
         label_width = self.get_width() - (self.margin * 2)
-        LOGGER.debug(f'label_width: {label_width}')
         return label_width
 
     def _get_label_height(self):
@@ -116,8 +136,11 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         :rtype: int
         """
         label_height = self.get_height()
-        LOGGER.debug(f'label_height: {label_height}')
         return label_height
+
+    @property
+    def label_rect(self):
+        return QRectF(*self._get_label_center(), *self._get_label_dimensions())
 
     def _get_dimensions(self):
         """
@@ -126,10 +149,8 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         :rtype: (int, int)
         """
         unit = self.unit
-        LOGGER.debug(f'unit: {unit}')
         width = unit
         height = unit
-        LOGGER.debug(f'Returning dimensions: {width}, {height}')
         return width, height
 
     def _get_label_dimensions(self):
@@ -179,7 +200,7 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         self._model = model
 
     def set_node_color(self, color):
-        self.color = self.graph.get_q_color(color)
+        self._color = self.graph.get_q_color(color)
 
     def add_edge(self, edge):
         self._edges.append(weakref.ref(edge))
@@ -231,3 +252,15 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
             pass
         # Call the base class implementation to enable default behavior
         QGraphicsItem.hoverLeaveEvent(self, event)
+
+    def paint(self, painter, option, widget):
+        painter.setRenderHint(QPainter.Antialiasing)
+        # Alternative Color when selected -------------------------------------
+        if option.state & QStyle.State_Selected:
+            painter.setBrush(self.highlighted_brush)
+        else:
+            painter.setBrush(self.brush)
+
+        # Text ----------------------------------------------------------------
+        painter.setPen(self.pen)
+        painter.setFont(self.font)

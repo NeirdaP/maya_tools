@@ -6,4 +6,4 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.graph_n
 class GuideNode(GraphNode):
     def __init__(self, graph_widget, limb, *args, **kwargs):
         super(GuideNode, self).__init__(graph_widget, limb, *args, **kwargs)
-        self.color = Qt.magenta
+        self._color = Qt.magenta

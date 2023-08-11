@@ -1,11 +1,11 @@
 from qtpy.QtWidgets import QGraphicsItem, QStyle
-from qtpy.QtGui import QColor, QBrush, QFont, QTextOption, QPainter
+from qtpy.QtGui import QColor, QBrush, QFont, QTextOption
 from qtpy.QtCore import QRectF, Qt
 
-from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    _abstract_graph_node import _AbstractGraphNode
 
 
 class _AbstractGraphNodeSubPart(_AbstractGraphNode):
@@ -14,12 +14,18 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         super(_AbstractGraphNodeSubPart, self).__init__(graph_widget, limb,
                                                         color, *args, **kwargs)
         self.margin = 1
-        self.brush = QBrush(Qt.NoBrush)
         self.setFlag(QGraphicsItem.ItemIsMovable, False)
         self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, False)
         self.corner_radii = (GraphSettings.CORNER_RADIUS // 2,
                              GraphSettings.CORNER_RADIUS // 2)
         self.unit = GraphSettings.GRID_UNIT // 2
+
+    @property
+    def text_option(self):
+        text_option = QTextOption()
+        text_option.setAlignment(Qt.AlignCenter)
+        text_option.setWrapMode(QTextOption.WrapAnywhere)
+        return text_option
 
     def itemChange(self, change, value):
         """
@@ -33,8 +39,6 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         :return: inherited return value from mother class.itemChange method
         :rtype: Unknown
         """
-        LOGGER.debug(f'change: {change}')
-        LOGGER.debug(f'value: {value}')
         return super(_AbstractGraphNodeSubPart, self).itemChange(change, value)
 
     def _get_label_width(self):
@@ -43,9 +47,7 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         :return: width subtracted by twice the margin value
         :rtype: int
         """
-        LOGGER.debug(f'Using self.margin: {self.margin}')
         label_width = self.get_width() - (self.margin * 2)
-        LOGGER.debug(f'label_width: {label_width}')
         return label_width
 
     def _get_label_height(self):
@@ -54,9 +56,7 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         :return: height subtracted by twice the margin value
         :rtype: int
         """
-        LOGGER.debug(f'Using self.margin: {self.margin}')
         label_height = self.get_height() - (self.margin * 2)
-        LOGGER.debug(f'label_height: {label_height}')
         return label_height
 
     def _get_label_center(self):
@@ -65,42 +65,3 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
 
     def _get_label_dimensions(self):
         return self._get_label_width(), self._get_label_height()
-
-    def paint(self, painter, option, widget):
-
-        # Alternative Color when selected -------------------------------------
-        if option.state & QStyle.State_Selected:
-            color = QColor(self.color).lighter(200)
-        else:
-            color = QColor(self.color)
-        self.brush.setColor(color)
-
-        painter.setRenderHint(QPainter.Antialiasing)
-        painter.setPen(self.pen)
-        painter.setBrush(self.brush)
-
-        # Text ----------------------------------------------------------------
-        font = QFont()
-        font.setWeight(400)
-        font.setPointSize(5)
-        font.setBold(True)
-        painter.setFont(font)
-
-        # Paint main rounded rectangle
-        center = self._get_center()
-        LOGGER.debug(f'center: {center}')
-        dimensions = self._get_dimensions()
-        LOGGER.debug(f'dimensions: {dimensions}')
-        corner_radii = self.corner_radii
-        LOGGER.debug(f'corner_radii: {corner_radii}')
-        painter.drawRoundedRect(*center, *dimensions, *corner_radii)
-
-        LOGGER.debug('')
-
-        # Paint Label Text
-        label_rect = QRectF(*self._get_label_center(),
-                            *self._get_label_dimensions())
-        text_option = QTextOption()
-        text_option.setAlignment(Qt.AlignCenter)
-        text_option.setWrapMode(QTextOption.WrapAnywhere)
-        painter.drawText(label_rect, self.label, text_option)

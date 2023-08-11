@@ -170,7 +170,7 @@ class ExpandingButton(SmartButton):
 class SortableGraphicsItem(QGraphicsItem):
     """
     Subclassed QGraphicsItem with additional time stamp to help sorting a
-    collection of them more conveniently.
+    collection of them by creation time, more conveniently.
     """
     Type = QGraphicsItem.UserType + 1
 

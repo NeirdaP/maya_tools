@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QGraphicsItem, QStyle
 from qtpy.QtCore import QPointF, Qt, QRectF
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QTextOption
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
@@ -82,6 +82,14 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         """
         return self._position_callback
 
+    @property
+    def text_option(self):
+        text_option = QTextOption()
+        text_option.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+
+        text_option.setWrapMode(QTextOption.WrapAnywhere)
+        return text_option
+
     def set_position_callback(self, callback):
         """
         Set a position callback that will be executed every time the item's
@@ -124,7 +132,6 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         """
         width = self.get_width()
         height = self.get_height()
-        LOGGER.debug(f'Returning dimensions: {width}, {height}')
         return width, height
 
     def boundingRect(self):
@@ -286,34 +293,16 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
                                                           value)
 
     def paint(self, painter, option, widget):
-        ind = Indent(0)
-        painter.setPen(Qt.NoPen)
+        super().paint(painter, option, widget)
 
-        # Alternative Color when selected -------------------------------------
-        self.color = QColor(self.color)
-        if option.state & QStyle.State_Selected:
-            self.color = self.color.lighter(200)
-        painter.setBrush(self.brush)
-
-        # Text ----------------------------------------------------------------
-        painter.setPen(QPen(Qt.black, 0))
-        font = QFont()
-        font.setWeight(400)
-        font.setPointSize(5)
-        font.setBold(True)
-        painter.setFont(font)
+        # Paint Main Shape ----------------------------------------------------
         painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
                                 *self.corner_radii)
 
-        label_rect = QRectF(*self._get_label_center(),
-                            *self._get_label_dimensions())
-        text_option = QTextOption()
-        text_option.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        # Paint Text Label ----------------------------------------------------
+        painter.drawText(self.label_rect, self.label, self.text_option)
 
-        text_option.setWrapMode(QTextOption.WrapAnywhere)
-        painter.drawText(label_rect, self.label, text_option)
-
-        # Splits --------------------------------------------------------------
+        # Paint Split Lines ---------------------------------------------------
         splits = self.get_splits()
         if not splits:
             return
