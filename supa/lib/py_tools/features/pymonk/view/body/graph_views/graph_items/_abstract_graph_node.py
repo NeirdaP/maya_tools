@@ -1,16 +1,19 @@
 import weakref
 
-from qtpy.QtCore import Qt, QPointF, QRect
-from qtpy.QtWidgets import QGraphicsItem, QStyle
-from qtpy.QtCore import QPointF, Qt, QRectF
+from qtpy.QtCore import QRect
+from qtpy.QtWidgets import QGraphicsItem
+from qtpy.QtWidgets import QStyle
+from qtpy.QtCore import QPointF
+from qtpy.QtCore import Qt
+from qtpy.QtCore import QRectF
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QTextOption, QPainter
 
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.smart_widgets import SortableGraphicsItem
 
 
-class _AbstractGraphNode(sw.SortableGraphicsItem):
+class _AbstractGraphNode(SortableGraphicsItem):
     """
     Abstract Graph Node used in Pymonk Graph view. Can have Edges linking
     toward children nodes and updates some model attributes when selected by
@@ -46,8 +49,6 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         self._graph = graph_widget
         self._label = limb.label.capitalize()
 
-        self.pen = QPen()
-
         # Color
         self._color = color
 
@@ -77,20 +78,30 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
         return font
 
     @property
-    def color(self):
+    def pen(self):
+        pen = QPen(self.outline_color)
+        pen.setWidth(1)
+        return pen
+
+    @property
+    def fill_color(self):
         return QColor(self._color)
 
     @property
-    def brush(self):
-        return QBrush(self.color)
+    def outline_color(self):
+        return QColor(Qt.black)
 
     @property
-    def highlighted_color(self):
-        return self.color.lighter(150)
+    def brush(self):
+        return QBrush(self.fill_color)
+
+    @property
+    def highlighted_fill_color(self):
+        return self.fill_color.lighter(150)
 
     @property
     def highlighted_brush(self):
-        return QBrush(self.highlighted_color)
+        return QBrush(self.highlighted_fill_color)
 
     @property
     def label(self):

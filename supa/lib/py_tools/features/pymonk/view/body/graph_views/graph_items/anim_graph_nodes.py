@@ -1,9 +1,6 @@
 
-from qtpy.QtWidgets import QStyle
-from qtpy.QtGui import QColor, QBrush, QFont, QTextOption, QPainter
-from qtpy.QtCore import QRectF, Qt
-
-from smks_core.logging import LOGGER
+from qtpy.QtCore import Qt
+from qtpy.QtGui import QPainter
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     _abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
@@ -16,18 +13,6 @@ class AnimGraphNode(_AbstractGraphNodeSubPart):
                                             **kwargs)
         self.pen.setStyle(Qt.SolidLine)
         self._color = Qt.darkGray
-
-    def paint(self, painter, option, widget):
-        """
-        """
-        super().paint(painter, option, widget)
-
-        # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
-                                *self.corner_radii)
-
-        # Paint Text Label ----------------------------------------------------
-        painter.drawText(self.label_rect, self.label, self.text_option)
 
 
 class FkAnim(AnimGraphNode):
@@ -52,14 +37,74 @@ class IkAnim(AnimGraphNode):
         super(IkAnim, self).__init__(*args, **kwargs)
         self._color = Qt.cyan
 
+    def paint(self, painter, option, widget):
+        """
+        """
+        super().paint(painter, option, widget)
+        painter.setRenderHint(QPainter.Antialiasing)
+
+        # Paint Main Shape ----------------------------------------------------
+        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+                                *self.corner_radii)
+
+        # Paint Text Label ----------------------------------------------------
+        painter.drawText(self.label_rect, self.label, self.text_option)
+
+
+class IkPvAnim(IkAnim):
+    def __init__(self, *args, **kwargs):
+        super(IkPvAnim, self).__init__(*args, **kwargs)
+        self._color = Qt.cyan
+
+    def paint(self, painter, option, widget):
+        """
+        """
+        super().paint(painter, option, widget)
+
+        # Draw horizontal line of the cross
+        width, height = self._get_dimensions()
+        half_width = width // 2
+        half_height = height // 2
+
+        painter.drawLine(-half_width, 0, half_width, 0)
+        # Draw vertical line of the cross
+        painter.drawLine(0, -half_height, 0, half_height)
+
+        # Paint Text Label ----------------------------------------------------
+        painter.drawText(self.label_rect, self.label, self.text_option)
+
 
 class LeaderAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
         super(LeaderAnim, self).__init__(*args, **kwargs)
         self._color = Qt.magenta
 
+    def paint(self, painter, option, widget):
+        """
+        """
+        super().paint(painter, option, widget)
+
+        # Paint Main Shape ----------------------------------------------------
+        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+                                *self.corner_radii)
+
+        # Paint Text Label ----------------------------------------------------
+        painter.drawText(self.label_rect, self.label, self.text_option)
+
 
 class FollowerAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
         super(FollowerAnim, self).__init__(*args, **kwargs)
         self._color = Qt.darkCyan
+
+    def paint(self, painter, option, widget):
+        """
+        """
+        super().paint(painter, option, widget)
+
+        # Paint Main Shape ----------------------------------------------------
+        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+                                *self.corner_radii)
+
+        # Paint Text Label ----------------------------------------------------
+        painter.drawText(self.label_rect, self.label, self.text_option)

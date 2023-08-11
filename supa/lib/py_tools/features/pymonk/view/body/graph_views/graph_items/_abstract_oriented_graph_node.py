@@ -2,7 +2,7 @@ from collections import OrderedDict
 
 from qtpy.QtWidgets import QGraphicsItem, QStyle
 from qtpy.QtCore import QPointF, Qt, QRectF
-from qtpy.QtGui import QBrush, QColor, QPen, QFont, QTextOption
+from qtpy.QtGui import QBrush, QColor, QPen, QFont, QTextOption, QPainter
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
@@ -307,7 +307,7 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         if not splits:
             return
         # Draw split lines across the node to represent the limb's segments.
-        splits_line_color = QColor(Qt.black)
+        splits_line_color = self.outline_color
         splits_line_color.setAlpha(128)
         for p1, p2 in splits:
             painter.setPen(QPen(splits_line_color, 0))

@@ -1,5 +1,4 @@
-from qtpy.QtGui import QBrush
-from qtpy.QtCore import Qt
+from qtpy.QtGui import QColor
 
 from smks_core.logging import LOGGER
 
@@ -13,13 +12,30 @@ class LimbNode(GraphNode):
 
     def mouseDoubleClickEvent(self, event):
         self.controller.set_limb_model_attributes(self)
+        
+    def paint(self, painter, option, widget):
+        super().paint(painter, option, widget)
 
 
 class PycoeurLimbNode(LimbNode):
     def __init__(self, graph_widget, limb, *args, **kwargs):
         super().__init__(graph_widget, limb, *args, **kwargs)
-        # self.brush = QBrush(Qt.NoBrush)
-        self._alpha = 50
+        self._alpha = 0
+
+    @property
+    def alpha(self):
+        return self._alpha
+
+    @property
+    def outline_color(self):
+        # return QColor(Qt.black)
+        return QColor(self._color)
+
+    @property
+    def fill_color(self):
+        color = QColor(self._color)
+        color.setAlpha(self.alpha)
+        return color
 
     def mouseDoubleClickEvent(self, event):
         # QGraphicsItem.mouseDoubleClickEvent(event)

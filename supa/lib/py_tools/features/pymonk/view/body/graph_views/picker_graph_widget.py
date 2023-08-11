@@ -47,8 +47,10 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
             if not anims:
                 continue
             i = 0
-            for anim, slot in zip(anims, slots):
+            step = len(slots) // len(anims)
+            for anim in anims:
                 # label = f'{sub_type}{i + 1}'
+                slot = slots[step * i]
                 label = str(i + 1)
                 # self.draw_controllers(label=label, color=limb.color,
                 #                       parent_node=node)

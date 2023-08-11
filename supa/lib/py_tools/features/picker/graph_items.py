@@ -1,59 +1,43 @@
-from smks_core.logging import LOGGER
-from qtpy import QtCore, QtGui, QtWidgets
+from qtpy.QtCore import Qt, QRectF
+from qtpy.QtGui import QPen, QTextCursor, QTextCharFormat, QColor, QBrush, \
+    QTextOption
+from qtpy.QtWidgets import QGraphicsTextItem, QGraphicsRectItem, QGraphicsItem,\
+    QStyle
 
 
-class ControllerLabel(QtWidgets.QGraphicsTextItem):
+class ControllerLabel(QGraphicsTextItem):
     def __init__(self, text, parent=None):
         super(ControllerLabel, self).__init__(text, parent=parent)
 
     def paint(self, painter, option, widget):
-        char_format = QtGui.QTextCharFormat()
-        char_format.setTextOutline(
-            QtGui.QPen(
-                QtCore.Qt.black, 3,
-                QtCore.Qt.SolidLine,
-                QtCore.Qt.RoundCap,
-                QtCore.Qt.RoundJoin))
+        char_format = QTextCharFormat()
+        char_format.setTextOutline(QPen(Qt.black, 3,
+                                        Qt.SolidLine,
+                                        Qt.RoundCap,
+                                        Qt.RoundJoin))
         # Color and width of outline
-        cursor = QtGui.QTextCursor(self.document())
-        cursor.select(QtGui.QTextCursor.Document)
+        cursor = QTextCursor(self.document())
+        cursor.select(QTextCursor.Document)
         cursor.mergeCharFormat(char_format)
-        super(ControllerLabel, self).paint(painter, option, widget)
-        char_format.setTextOutline(QtGui.QPen(QtCore.Qt.transparent))
+        char_format.setTextOutline(QPen(Qt.transparent))
         cursor.mergeCharFormat(char_format)
-        super(ControllerLabel, self).paint(painter, option, widget)
 
 
-class ControllerNode(QtWidgets.QGraphicsRectItem):
-    def __init__(
-            self,
-            coordinates,
-            grid_step=1,
-            label=None,
-            color=None,
-            parent=None):
+class ControllerNode(QGraphicsRectItem):
+    def __init__(self, coordinates, grid_step=1, label=None, color=None,
+                 parent=None):
 
-        super(ControllerNode, self).__init__(
-            QtCore.QRectF(
-                grid_step * coordinates[0],
-                grid_step * coordinates[1],
-                grid_step,
-                grid_step),
-            parent=parent)
-
-        LOGGER.debug('self.rect().x(): {}'.format(self.rect().x()))
-        LOGGER.debug('self.rect().y(): {}'.format(self.rect().y()))
-        LOGGER.debug('self.rect().width(): {}'.format(self.rect().width()))
-        LOGGER.debug('self.rect().height(): {}'.format(self.rect().height()))
+        super().__init__(QRectF(grid_step * coordinates[0],
+                                grid_step * coordinates[1],
+                                grid_step,
+                                grid_step),
+                         parent=parent)
 
         self.label = label
-        LOGGER.debug('label: {}'.format(label))
         self.color = color
 
-        self.setFlags(
-            QtWidgets.QGraphicsItem.ItemIsFocusable |
-            QtWidgets.QGraphicsItem.ItemIsSelectable
-        )
+        self.setFlags(QGraphicsItem.ItemIsFocusable
+                      | QGraphicsItem.ItemIsSelectable)
         if self.label:
             self.setToolTip(self.label)
         # self.custom_label = True
@@ -74,50 +58,45 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
     #     return label_item
 
     def paint(self, painter, option, widget):
-        LOGGER.debug('painting...')
-
         # Draw Node Rect ######################################################
         # Node Shape ----------------------------------------------------------
         corner_radius_x = self.rect().width() * .25
         corner_radius_y = self.rect().height() * .25
 
         # Node Color ----------------------------------------------------------
-        color = QtGui.QColor(self.color)
-        LOGGER.debug('using color: {}'.format(self.color))
-        if option.state & QtWidgets.QStyle.State_Selected:
-            color = QtGui.QColor(self.color).lighter(180)
+        color = QColor(self.color)
+        if option.state & QStyle.State_Selected:
+            color = QColor(self.color).lighter(180)
         else:
-            color = QtGui.QColor(self.color)
-        painter.setPen(QtCore.Qt.NoPen)
-        painter.setBrush(QtGui.QBrush(color))
+            color = QColor(self.color)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QBrush(color))
         painter.drawRoundedRect(self.rect(), corner_radius_x, corner_radius_y)
         #######################################################################
 
         if self.label:
             # Draw Node Label #################################################
             # Options ---------------------------------------------------------
-            option = QtGui.QTextOption()
-            option.setAlignment(QtCore.Qt.AlignCenter)
-            option.setWrapMode(QtGui.QTextOption.WrapAnywhere)
+            option = QTextOption()
+            option.setAlignment(Qt.AlignCenter)
+            option.setWrapMode(QTextOption.WrapAnywhere)
 
             # Label Rect (minus margins) --------------------------------------
             margin = self.rect().width() * .1
-            text_rect = QtCore.QRectF(
-                self.rect().x() + margin,
-                self.rect().y() + margin,
-                self.rect().width() - margin * 2,
-                self.rect().height() - margin * 2)
+            text_rect = QRectF(self.rect().x() + margin,
+                               self.rect().y() + margin,
+                               self.rect().width() - margin * 2,
+                               self.rect().height() - margin * 2)
 
             # Label Pen -------------------------------------------------------
-            painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
+            painter.setPen(QPen(Qt.black, 0))
 
             # Label Font ------------------------------------------------------
             change_font = True
             if change_font:
                 font = painter.font()
-                LOGGER.debug('current pointSize: {}'.format(font.pointSize()))
                 pixel_size = font.pixelSize()
-                LOGGER.debug('current pixel_size: {}'.format(pixel_size))
+                # font.setPixelSize(pixel_size * 2)
                 # font.setPixelSize(pixel_size * 2)
                 # LOGGER.debug('new pixel_size: {}'.format(font.pixelSize()))
                 font.setBold(True)

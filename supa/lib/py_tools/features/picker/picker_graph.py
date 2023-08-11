@@ -1,10 +1,8 @@
 import math
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 from . import model, graph_items
 
-# reload(model)
-# reload(graph_items)
 
 SETTINGS = model.Model.SETTINGS
 
@@ -13,7 +11,6 @@ class PickerGraph(QtWidgets.QGraphicsView):
     @staticmethod
     def _get_controller_color(controllers_dict, controller):
         default_color = SETTINGS.get('default_color')
-        LOGGER.debug('default_color: {}'.format(default_color))
         return controllers_dict.get(controller, default_color)
 
     def __init__(self, control_center, parent=None):
@@ -64,14 +61,10 @@ class PickerGraph(QtWidgets.QGraphicsView):
 
         # Get new scale
         new_scale = self.transform().m11()
-        LOGGER.debug('{}new_scale: {}'.format(SPACE, new_scale))
 
     def resizeEvent(self, event):
-        LOGGER.debug('event: {}'.format(event))
         transform = self.transform()
-        LOGGER.debug('transform: {}'.format(transform))
         bbox = self.scene().itemsBoundingRect()
-        LOGGER.debug('bbox: {}'.format(bbox))
 
     def eventFilter(self, source, event):
         if event.type() == QtCore.QEvent.MouseButtonPress:
@@ -94,44 +87,34 @@ class PickerGraph(QtWidgets.QGraphicsView):
 
     def _scene_selection_changed(self):
         selected_items = self.scene().selectedItems()
-        LOGGER.debug('selected_items: {}'.format(selected_items))
         controllers_to_select = []
         for item in selected_items:
             controllers_to_select.append(self.rect_items.get(item))
         self.control_center.select_controllers(controllers_to_select)
 
     def _draw_controller(self, coordinates, controller, q_color):
-        LOGGER.debug('controller: {}'.format(controller))
 
         new_node = graph_items.ControllerNode(
             coordinates,
             grid_step=self.grid_step,
             label=controller,
             color=q_color)
-        LOGGER.debug('Created new_node {}'.format(new_node))
         self.scene().addItem(new_node)
 
         if False:
             new_label = graph_items.ControllerLabel(controller)
             self.scene().addItem(new_label)
 
-        LOGGER.debug('Added new_node and new_label to the scene.')
         return new_node
 
     def draw_landmarks(self):
         grid_size = SETTINGS.get('grid_size') * self.grid_step
-
-        LOGGER.debug("SETTINGS: {}".format(SETTINGS))
-
-        LOGGER.debug("Grid Step is set to: {}".format(self.grid_step))
-        LOGGER.debug("Grid Size is set to: {}".format(grid_size))
 
         self.landmark_items = []
 
         # Draw Grid
         grid_range = list(range(
             self.grid_step, grid_size + self.grid_step, self.grid_step))
-        LOGGER.debug("Drawing scene grid...")
         for i in grid_range:
             for axis in [(1, 0), (0, 1)]:
                 for direction in (1, -1):
@@ -157,7 +140,6 @@ class PickerGraph(QtWidgets.QGraphicsView):
                         self.landmark_items.append(line)
 
         # Draw Landmark
-        LOGGER.debug("Drawing scene landmark...")
         # pen = QtGui.QPen(QtGui.QColor('black'))
         line_x = QtWidgets.QGraphicsLineItem(-1 * grid_size, 0, grid_size, 0)
         line_y = QtWidgets.QGraphicsLineItem(0, -1 * grid_size, 0, grid_size)
@@ -176,84 +158,33 @@ class PickerGraph(QtWidgets.QGraphicsView):
         margin_ratio = .05
 
         # Get View Size
-        LOGGER.debug("Get View Size...")
-        LOGGER.debug(
-            '{}view_size().width(): {}'.format(SPACE, self.size().width()))
-        LOGGER.debug(
-            '{}view_size().height(): {}'.format(SPACE, self.size().height()))
 
         # Get Item's boundingRect's width and height
-        LOGGER.debug("Get Item's boundingRect's width and height...")
         bbox_width = self.scene().itemsBoundingRect().width()
         bbox_height = self.scene().itemsBoundingRect().height()
-        LOGGER.debug('{}bbox_width: {}'.format(SPACE, bbox_width))
-        LOGGER.debug('{}bbox_height: {}'.format(SPACE, bbox_height))
 
         # Get prev scale value (assuming it's homothetic)
-        LOGGER.debug("Get previous scale value...")
         prev_scale = self.transform().m11()
-        LOGGER.debug('{}prev_scale: {}'.format(SPACE, prev_scale))
 
         # Calculate scaled bbox's width and height
-        LOGGER.debug("Calculate scaled bbox's width and height...")
         scaled_bbox_width = bbox_width * prev_scale
         scaled_bbox_height = bbox_height * prev_scale
-        LOGGER.debug(
-            '{}bbox_width (scaled by {}): {}'.format(
-                SPACE, prev_scale, scaled_bbox_width))
-        LOGGER.debug(
-            '{}bbox_height (scaled by {}): {}'.format(
-                SPACE, prev_scale, scaled_bbox_height))
 
         # Calculate margin
-        LOGGER.debug('Calculate margin...')
-        margin = math.sqrt(
-            scaled_bbox_width * scaled_bbox_height) * margin_ratio
-        LOGGER.debug('{}margin: {}'.format(SPACE, margin))
+        margin = math.sqrt(scaled_bbox_width
+                           * scaled_bbox_height) * margin_ratio
 
         # Calculate new scale_factor
-        LOGGER.debug('Calculate new scale_factor...')
         wanted_width = scaled_bbox_width + 2 * margin
         wanted_height = scaled_bbox_height + 2 * margin
         width_scale_factor = self.size().width() / wanted_width
         height_scale_factor = self.size().height() / wanted_height
-        LOGGER.debug(
-            '{}width_scale_factor: {}'.format(SPACE, width_scale_factor))
-        LOGGER.debug(
-            '{}height_scale_factor): {}'.format(SPACE, height_scale_factor))
-
-        LOGGER.debug('{}Using smaller value as scale_factor...'.format(SPACE))
         scale_factor = min([width_scale_factor, height_scale_factor])
         # scale_factor /= 2
         # scale_factor /= previous_scale
-        LOGGER.debug('{}scale_factor: {}'.format(SPACE * 2, scale_factor))
 
         # Apply scale_factor
-        LOGGER.debug('Applying scale_factor...')
         self.scale(scale_factor, scale_factor)
-
-        # Get Item's boundingRect's width and height
-        LOGGER.debug("Getting Item's boundingRect's width and height...")
-        bbox_width = self.scene().itemsBoundingRect().width()
-        bbox_height = self.scene().itemsBoundingRect().height()
-        LOGGER.debug('{}bbox_width: {}'.format(SPACE, bbox_width))
-        LOGGER.debug('{}bbox_height: {}'.format(SPACE, bbox_height))
-
-        # Get new_scale
-        LOGGER.debug("Getting new_scale...")
-        new_scale = self.transform().m11()
-        LOGGER.debug('{}new_scale: {}'.format(SPACE, new_scale))
-
-        # Calculate scaled bbox's width and height
-        LOGGER.debug("Calculating scaled bbox's width and height...")
-        scaled_bbox_width = bbox_width * new_scale
-        scaled_bbox_height = bbox_height * new_scale
-        LOGGER.debug(
-            '{}bbox_width (scaled by {}): {}'.format(
-                SPACE, new_scale, scaled_bbox_width))
-        LOGGER.debug(
-            '{}bbox_height (scaled by {}): {}'.format(
-                SPACE, new_scale, scaled_bbox_height))
 
     def initialize(self):
         self.draw_landmarks()
@@ -264,23 +195,15 @@ class PickerGraph(QtWidgets.QGraphicsView):
         if ignore_empty_rows and ignore_empty_columns:
             self.update_row_column_simplified_grid()
             instances = self.row_column_simplified_grid_instances
-            LOGGER.debug('using row_column_simplified_grid_instances...')
         elif ignore_empty_rows and not ignore_empty_columns:
             self.update_row_simplified_grid()
             instances = self.row_simplified_grid_instances
-            LOGGER.debug('using row_simplified_grid_instances...')
         elif ignore_empty_columns and not ignore_empty_rows:
             self.update_column_simplified_grid()
             instances = self.column_simplified_grid_instances
-            LOGGER.debug('using column_simplified_grid_instances...')
         else:
             instances = self.grid_instances
-            LOGGER.debug('using grid_instances...')
 
-        LOGGER.debug('using instances:')
-        for instance in instances:
-            LOGGER.debug(
-                '{}- {}:{}'.format(SPACE, instance, len(instance.cells)))
         return instances
 
     def draw_controllers(
@@ -296,8 +219,6 @@ class PickerGraph(QtWidgets.QGraphicsView):
             return False
 
         if grid_instances:
-            LOGGER.debug(
-                'Using input grid_instances as new self.grid_instances.')
             self.grid_instances = list(grid_instances)
 
         grid_instances = self.get_grid_instances(
@@ -311,68 +232,34 @@ class PickerGraph(QtWidgets.QGraphicsView):
         pixel_offset_y = 0
         self.rect_items = {}
         for g, grid_instance in enumerate(grid_instances):
-
-            LOGGER.debug('grid_instance: {}'.format(grid_instance))
-            LOGGER.debug(
-                '{}cells ({}): {}'.format(
-                    SPACE, grid_instance.cells, len(grid_instance.cells)))
-            LOGGER.debug('{}columns: {}'.format(SPACE, grid_instance.columns))
-            LOGGER.debug('{}rows: {}'.format(SPACE, grid_instance.rows))
-            LOGGER.debug('{}controllers: {}'.format(
-                SPACE, grid_instance.controllers))
-            LOGGER.debug('{}color_dict: {}'.format(
-                SPACE, grid_instance.color_dict))
-            LOGGER.debug('{}offset: {}'.format(SPACE, grid_instance.offset))
-
             grid_offset_x, grid_offset_y = grid_instance.offset
-            pixel_offset_x += (
-                grid_offset_x * grid_instances[g - 1].columns)
+            pixel_offset_x += (grid_offset_x * grid_instances[g - 1].columns)
             pixel_offset_y += grid_offset_y * grid_instances[g - 1].rows
             pixel_offset = (pixel_offset_x, pixel_offset_y)
-            LOGGER.debug('{}pixel_offset: {}'.format(SPACE * 2, pixel_offset))
-
-            LOGGER.debug(
-                "Drawing {}*{} grid ({} cells)...".format(
-                    grid_instance.width(),
-                    grid_instance.height(),
-                    len(grid_instance.cells)))
 
             for i, cell_index in enumerate(grid_instance.cells):
                 if cell_index > -1:
-                    LOGGER.debug(
-                        '{}controller {}: cell_index: {}'
-                        .format(SPACE, i, cell_index))
 
                     # Get controller name
                     controller = grid_instance.controllers[cell_index]
-                    LOGGER.debug(
-                        "{}controller name: '{}'".format(
-                            SPACE * 2, controller))
 
                     # Get controller color
-                    color = grid_instance.color_dict.get(
-                        controller, (128, 128, 128))
-                    LOGGER.debug("{}color: '{}'".format(SPACE * 2, color))
+                    color = grid_instance.color_dict.get(controller,
+                                                         (128, 128, 128))
                     if color:
                         q_color = QtGui.QColor(*color)
 
                     # Get Coordinates
                     coordinates = grid_instance.get_coordinates(i)
                     x, y = coordinates
-                    LOGGER.debug(
-                        "{}coordinates: {}".format(SPACE * 2, coordinates))
 
-                    LOGGER.debug('offsetting coordinates...')
                     new_x = x + pixel_offset_x
                     new_y = -y + pixel_offset_y
                     coordinates = (new_x, new_y)
-                    LOGGER.debug(
-                        "{}offseted coordinates: {}".format(
-                            SPACE * 2, coordinates))
 
                     # Draw controller node
-                    new_node = self._draw_controller(
-                        coordinates, controller, q_color)
+                    new_node = self._draw_controller(coordinates, controller,
+                                                     q_color)
 
                     self.rect_items[new_node] = controller
                     self.grid_items[new_node] = grid_instance
@@ -387,12 +274,7 @@ class PickerGraph(QtWidgets.QGraphicsView):
                 self.control_center.duplicate_grids(self.grid_instances)
 
         for grid_instance in self.row_simplified_grid_instances:
-            LOGGER.debug('{}'.format(grid_instance))
-            LOGGER.debug(
-                '{}grid_instance.cells: {}'.format(
-                    SPACE, grid_instance.cells))
             for row in grid_instance.get_empty_rows():
-                LOGGER.debug('{}deleting empty_row {}...'.format(SPACE, row))
                 grid_instance.remove_row(row)
 
     def update_column_simplified_grid(self):
@@ -402,12 +284,7 @@ class PickerGraph(QtWidgets.QGraphicsView):
                 self.control_center.duplicate_grids(self.grid_instances)
 
         for grid_instance in self.column_simplified_grid_instances:
-            LOGGER.debug('{}'.format(grid_instance))
-            LOGGER.debug(
-                '{}grid_instance.cells: {}'.format(SPACE, grid_instance.cells))
             for column in grid_instance.get_empty_columns():
-                LOGGER.debug(
-                    '{}deleting empty_column {}...'.format(SPACE, column))
                 grid_instance.remove_column(column)
 
     def update_row_column_simplified_grid(self):
@@ -417,24 +294,17 @@ class PickerGraph(QtWidgets.QGraphicsView):
                 self.control_center.duplicate_grids(self.grid_instances)
 
         for grid_instance in self.row_column_simplified_grid_instances:
-            LOGGER.debug('{}'.format(grid_instance))
-            LOGGER.debug(
-                '{}grid_instance.cells: {}'.format(
-                    SPACE, grid_instance.cells))
             for row in grid_instance.get_empty_rows():
-                LOGGER.debug('{}deleting empty_row {}...'.format(SPACE, row))
                 grid_instance.remove_row(row)
 
-            LOGGER.debug(
-                '{}grid_instance.cells: {}'.format(SPACE, grid_instance.cells))
             for column in grid_instance.get_empty_columns():
-                LOGGER.debug(
-                    '{}deleting empty_column {}...'.format(SPACE, column))
                 grid_instance.remove_column(column)
 
     def select_loaded_controllers(self):
-        '''
+        """
         Selects every controller node that's loaded in the picker graph
-        '''
+        :return:
+        :rtype:
+        """
         for node in self.rect_items.keys():
             node.setSelected(True)
