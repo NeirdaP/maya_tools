@@ -31,6 +31,8 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         # limb settings
         self._direction_x = limb.graph_direction[0]
         self._direction_y = limb.graph_direction[1]
+        self._secondary_direction_x = limb.secondary_graph_direction[0]
+        self._secondary_direction_y = limb.secondary_graph_direction[1]
         self._segments = limb.segments
         self._x_units = limb.get_x_units()
         self._y_units = limb.get_y_units()
@@ -49,6 +51,14 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
     @property
     def direction_y(self):
         return self._direction_y
+
+    @property
+    def secondary_direction_x(self):
+        return self._secondary_direction_x
+
+    @property
+    def secondary_direction_y(self):
+        return self._secondary_direction_y
 
     @property
     def segments(self):
@@ -199,6 +209,7 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
                         raise ValueError('x cannot be superior to width.')
                     x_split_points.append((x, y))
                 splits.append(x_split_points)
+
         if self.y_units > 1:
             first_split = min_y + self.unit
             for i in range(self.y_units - 1):
@@ -246,12 +257,21 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         sub_parts = self.sub_parts.keys()
         direction_x = self.direction_x
         direction_y = self.direction_y
-
+        secondary_direction_x = self.secondary_direction_x
+        secondary_direction_y = self.secondary_direction_y
         slots = OrderedDict()
         if direction_x and not direction_y:
+            if direction_x < 0:
+                x_centers.reverse()
+            if secondary_direction_y < 0:
+                y_centers.reverse()
             for y, sub_type in zip(y_centers, sub_parts):
                 slots[sub_type] = [(x, y) for x in x_centers]
         elif direction_y and not direction_x:
+            if direction_y < 0:
+                y_centers.reverse()
+            if secondary_direction_x < 0:
+                x_centers.reverse()
             for x, sub_type in zip(x_centers, sub_parts):
                 slots[sub_type] = [(x, y) for y in y_centers]
         else:
@@ -309,6 +329,7 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         # Draw split lines across the node to represent the limb's segments.
         splits_line_color = self.outline_color
         splits_line_color.setAlpha(128)
+
         for p1, p2 in splits:
             painter.setPen(QPen(splits_line_color, 0))
             painter.drawLine(QPointF(*p1), QPointF(*p2))
