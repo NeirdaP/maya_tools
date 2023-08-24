@@ -9,7 +9,7 @@ class GuidesGraphWidget(GraphWidget):
         super(GuidesGraphWidget, self).__init__(asset_name, *args, **kwargs)
 
     def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
-        node = super(GuidesGraphWidget, self).draw_limb(limb_model, limb,
+        node = super().draw_limb(limb_model, limb,
                                                         edge_color,
                                                         parent_node=parent_node)
         color = limb.color

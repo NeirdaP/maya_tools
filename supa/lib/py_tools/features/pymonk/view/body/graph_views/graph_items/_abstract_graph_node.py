@@ -97,7 +97,8 @@ class _AbstractGraphNode(SortableGraphicsItem):
 
     @property
     def highlighted_fill_color(self):
-        return self.fill_color.lighter(150)
+        # return self.fill_color.lighter(150)
+        return QColor(Qt.white)
 
     @property
     def highlighted_brush(self):
@@ -211,7 +212,9 @@ class _AbstractGraphNode(SortableGraphicsItem):
         self._model = model
 
     def set_node_color(self, color):
-        self._color = self.graph.get_q_color(color)
+        assert isinstance(color, (QColor, Qt.GlobalColor)), (
+            f'Expected a QColor, got: {color} of type: {type(color)}.')
+        self._color = color
 
     def add_edge(self, edge):
         self._edges.append(weakref.ref(edge))

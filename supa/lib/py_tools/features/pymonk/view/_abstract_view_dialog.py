@@ -46,14 +46,16 @@ class _AbstractViewDialog(MayaDockableDialog):
 
         refresh_icon = sw.SmartIcon('refresh')
         fit_icon = sw.SmartIcon('fit_view', color='yellow')
+        image_icon = sw.SmartIcon('image', color='yellow')
         update_pymel_limbs_icon = sw.SmartIcon('update2', color='yellow')
 
         self.refresh_button = sw.SmartButton(icon=refresh_icon, label=None)
         self.fit_view_button = sw.SmartButton(icon=fit_icon, label=None)
+        self.set_background_button = sw.SmartButton(icon=image_icon, label=None)
         self.update_pymel_limbs_button = sw.SmartButton(
             icon=update_pymel_limbs_icon, label=None)
 
-        self.buttons_layout = QHBoxLayout()
+        self.footer_layout = QHBoxLayout()
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -91,6 +93,9 @@ class _AbstractViewDialog(MayaDockableDialog):
         self.refresh_button.subscribe(
             self.controller.update_current_asset_display)
         self.fit_view_button.subscribe(self.controller.fit_view)
+
+        self.set_background_button.subscribe(
+            self.controller.set_background_path)
 
         self.update_pymel_limbs_button.subscribe(
             self.controller.update_pymel_limbs)

@@ -1,18 +1,25 @@
 """Smart Widgets."""
+import os
 from datetime import datetime
 
 from qtpy.QtCore import Qt, QSize, QPoint
 from qtpy.QtGui import QPainter, QColor, QIcon, QPixmap
-from qtpy.QtWidgets import QGraphicsView, QGraphicsScene, QGraphicsItem, \
-    QGraphicsLineItem, QPushButton, QStyle, QStyleOptionButton, QSizePolicy
-
+from qtpy.QtWidgets import QGraphicsView
+from qtpy.QtWidgets import QGraphicsScene
+from qtpy.QtWidgets import QGraphicsItem
+from qtpy.QtWidgets import QGraphicsLineItem
+from qtpy.QtWidgets import QPushButton
+from qtpy.QtWidgets import QStyle
+from qtpy.QtWidgets import QStyleOptionButton
+from qtpy.QtWidgets import QSizePolicy
+from qtpy.QtWidgets import QGraphicsPixmapItem
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import display
+from smks_core.utils.maya.display import display_hud_message
 
-from supa import resources
+from supa.resources import get_icon_path_from_name
 from supa.resources import MissingResourceError
 
-from . import utils
+from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
 
 
 class SmartIcon(QIcon):
@@ -23,7 +30,7 @@ class SmartIcon(QIcon):
         assert icon_name, f'Expected an icon name, got: {icon_name}.'
         if icon_name[0] == '_':
             icon_name = icon_name[1:]
-        icon_path = resources.get_icon_path_from_name(icon_name)
+        icon_path = get_icon_path_from_name(icon_name)
         return icon_path
 
     def set_color(self, q_color=None, color_name=None):
@@ -50,7 +57,7 @@ class SmartIcon(QIcon):
             self.base_pixmap = None
             path = None
 
-        super(SmartIcon, self).__init__(path, parent=parent)
+        super().__init__(path, parent=parent)
         if color and self.base_pixmap:
             self.set_color(color_name=color)
 
@@ -64,7 +71,7 @@ class SmartButton(QPushButton):
         self._icon = icon
         self._label = label
 
-        super(SmartButton, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         if callback:
             self.subscribe(callback)
@@ -77,7 +84,7 @@ class SmartButton(QPushButton):
 
     @property
     def nice_name(self):
-        return utils.get_nice_name(self.callback)
+        return get_nice_name(self.callback)
 
     @property
     def valid_text(self):
@@ -90,7 +97,7 @@ class SmartButton(QPushButton):
 
     @property
     def valid_tooltip(self):
-        return utils.get_tool_tip(self.callback)
+        return get_tool_tip(self.callback)
 
     @property
     def valid_icon(self):
@@ -133,7 +140,7 @@ class ExpandingButton(SmartButton):
 
     def __init__(self, callback=None, icon=None, label=-1, parent=None):
         """Constructor."""
-        super(ExpandingButton, self).__init__(callback=callback, icon=icon,
+        super().__init__(callback=callback, icon=icon,
                                               label=label, parent=parent)
 
         self.pad = 4     # padding between the icon and the button frame
@@ -251,7 +258,7 @@ class SortedGraphicsView(SmartGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
     def __init__(self, *args, **kwargs):
-        super(SortedGraphicsView, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     @property
     def sorted_selected_items(self):
@@ -279,6 +286,66 @@ class SortedGraphicsView(SmartGraphicsView):
         return sorted_selected_items
 
 
+class MovablePixmapItem(QGraphicsPixmapItem):
+    def __init__(self, pixmap):
+        super().__init__(pixmap)
+        self.setFlag(QGraphicsPixmapItem.ItemIsMovable)
+
+    # Override the mousePressEvent to customize behavior
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.setFlag(QGraphicsPixmapItem.ItemIsMovable,
+                         True)  # Disable moving temporarily
+            super().mousePressEvent(event)
+
+    # Override the mouseReleaseEvent to reset behavior
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.setFlag(QGraphicsPixmapItem.ItemIsMovable,
+                         False)  # Enable moving
+            super().mouseReleaseEvent(event)
+
+
+# class MovableScalablePixmapItem(MovablePixmapItem):
+#     def __init__(self, pixmap):
+#         super().__init__(pixmap)
+#         self.setFlag(QGraphicsPixmapItem.ItemIsMovable)
+#         self.setFlag(QGraphicsPixmapItem.ItemIsSelectable)
+#         self.setFlag(QGraphicsPixmapItem.ItemSendsGeometryChanges)
+#
+#     # Override itemChange to handle scaling
+#     def itemChange(self, change, value):
+#         if change == QGraphicsPixmapItem.ItemScaleChange and self.isSelected():
+#             return value * 1.01  # Increase scale by 1% when selected
+#         return super().itemChange(change, value)
+
+
+class MovableScalablePixmapItem(MovablePixmapItem):
+    def __init__(self, pixmap):
+        super().__init__(pixmap)
+        self.setFlag(QGraphicsPixmapItem.ItemIsMovable)
+        self.setFlag(QGraphicsPixmapItem.ItemIsSelectable)
+        self.setFlag(QGraphicsPixmapItem.ItemSendsGeometryChanges)
+
+        # Store the original size for scaling calculations
+        self.original_size = self.boundingRect().size()
+
+    # Override itemChange to handle scaling and resizing
+    def itemChange(self, change, value):
+        if change == QGraphicsPixmapItem.ItemScaleChange and self.isSelected():
+            return value * 1.01  # Increase scale by 1% when selected
+
+        if change == QGraphicsPixmapItem.ItemPositionChange and self.isSelected():
+            # Calculate the new size based on the position change
+            new_size = self.original_size * self.scale()
+            self.prepareGeometryChange()  # Notify the scene of the change
+            self.setRect(self.sceneBoundingRect().x(),
+                         self.sceneBoundingRect().y(),
+                         new_size.width(), new_size.height())
+
+        return super().itemChange(change, value)
+
+
 class GridGraphicsView(SortedGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
@@ -300,7 +367,7 @@ class GridGraphicsView(SortedGraphicsView):
     DEFAULT_COLOR = COLORS.get(ColorNames.YELLOW)
 
     def __init__(self, *args, **kwargs):
-        super(GridGraphicsView, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.grid_width = self.GRID_SIZE * self.GRID_STEP
         self.grid_height = self.GRID_SIZE * self.GRID_STEP
         self.setMinimumSize(self.grid_width, self.grid_height)
@@ -342,10 +409,10 @@ class GridGraphicsView(SortedGraphicsView):
 
 class IconWidget(QPushButton):
     def __init__(self, *args, **kwargs):
-        super(IconWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def mousePressEvent(self, event):
-        display.message(str(self.toolTip()), time=1.0)
+        display_hud_message(str(self.toolTip()), time=1.0)
 
     def enterEvent(self, event):
         self.setAttribute(Qt.WA_UnderMouse, False)

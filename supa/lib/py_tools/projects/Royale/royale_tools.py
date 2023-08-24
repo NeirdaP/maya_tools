@@ -480,7 +480,7 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
 
         except (GmlGeoError, NoSkinClusterError) as e:
             LOGGER.warning(f'geometry: {geo} has been ignored because: '
-                           f'{e.message}.')
+                           f'{e.display_hud_message}.')
 
     pm.select(skinned_geometries, replace=True)
 

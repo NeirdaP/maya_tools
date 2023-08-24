@@ -35,19 +35,21 @@ class PymonkView(_AbstractViewDialog):
         for widget in (self.lock_guides_button,
                        self.unlock_guides_button,
                        None,
+                       # self.hierarchy_check_box,
+                       self.set_background_button,
                        self.update_pymel_limbs_button,
                        self.fit_view_button,
                        self.refresh_button):
             if widget is None:
-                self.buttons_layout.addStretch(1)
+                self.footer_layout.addStretch(1)
             else:
-                self.buttons_layout.addWidget(widget)
+                self.footer_layout.addWidget(widget)
 
         self.dev_layout = DevLayout()
 
         self.layout().addWidget(self.header)
         self.layout().addWidget(self.asset_edit_widget)
-        self.layout().addLayout(self.buttons_layout)
+        self.layout().addLayout(self.footer_layout)
         self.layout().addLayout(self.dev_layout)
 
     def set_controller(self, controller):

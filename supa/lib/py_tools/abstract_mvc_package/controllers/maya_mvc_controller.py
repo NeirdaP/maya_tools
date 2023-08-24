@@ -64,7 +64,7 @@ class MayaMVCController(BaseMVCController):
         selected_ffd = get_selected_items_of_shape_type('lattice')
         if selected_ffd:
             if len(selected_ffd) > 1:
-                display.message('Using only the last selected ffd')
+                display.display_hud_message('Using only the last selected ffd')
             return selected_ffd[-1]
         else:
             raise RuntimeError('Please select a ffd first.')

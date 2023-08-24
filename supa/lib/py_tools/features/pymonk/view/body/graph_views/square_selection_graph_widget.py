@@ -11,14 +11,15 @@ class SelectionSquare(QGraphicsRectItem):
     def __init__(self, *args, **kwargs):
         super(SelectionSquare, self).__init__(*args, **kwargs)
 
-        white = (255, 255, 0)
-        alpha = 100
+        white = (255, 255, 255)
+        alpha = 255
         pen = QPen(QColor(*white, alpha))
         pen.setStyle(Qt.DashLine)
+        pen.setWidth(1)
         self.setPen(pen)
 
         yellow = (255, 255, 0)
-        alpha = 50
+        alpha = 0
         brush = QBrush(QColor(*yellow, alpha))
         self.setBrush(brush)
 

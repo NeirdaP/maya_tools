@@ -191,7 +191,7 @@ class SmartHolder(QWidget):
             items = self._get_items_of_type()
             self.set(items)
             if not self.instances:
-                display.message(f"No item of type '{self.item_type}' found from"
+                display.display_hud_message(f"No item of type '{self.item_type}' found from"
                                 f" selection.")
             if self.callback:
                 self.callback(items)

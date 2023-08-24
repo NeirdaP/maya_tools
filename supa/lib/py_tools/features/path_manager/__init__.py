@@ -15,19 +15,12 @@ class PaletteController(object):
     def get_color_from_path(path, enabled, indent=0):
         ind = Indent(indent)
         if enabled:
-            LOGGER.debug('Checking if path exists...')
-            LOGGER.debug('{}path: {}'.format(ind.nt(1), path))
-
             exists = path_tools.check_file_exists(path)
-            LOGGER.debug('{}exists: {}'.format(ind.nt(1), exists))
             if exists:
-                LOGGER.debug('Returning Green Palette')
                 return lib.GREEN
             else:
-                LOGGER.debug('Returning Red Palette')
                 return lib.RED
         else:
-            LOGGER.debug('Returning Grey Palette')
             return lib.GREY
 
 
@@ -176,9 +169,8 @@ class XportPathController(PathController):
         Browse directory
         """
         file_filter = '*{}'.format(SKIN_DATA_EXT)
-        user_choice = mc.fileDialog2(
-            startingDirectory=self.default_dirname, fileFilter=file_filter,
-            fileMode=1)
+        user_choice = mc.fileDialog2(startingDirectory=self.default_dirname,
+                                     fileFilter=file_filter, fileMode=1)
         if user_choice:
             self._user_file_path = user_choice[0]
             self._set_user_file_path()

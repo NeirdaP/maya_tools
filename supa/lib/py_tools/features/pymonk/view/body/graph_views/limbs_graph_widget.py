@@ -11,9 +11,7 @@ class LimbsGraphWidget(GraphWidget):
         self.setDragMode(QGraphicsView.ScrollHandDrag)
 
     def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
-        node = super(LimbsGraphWidget, self).draw_limb(limb_model, limb,
-                                                       edge_color,
-                                                       parent_node=parent_node)
-
+        node = super().draw_limb(limb_model, limb, edge_color,
+                                 parent_node=parent_node)
         badges = self.add_badges(node, limb)
         return node

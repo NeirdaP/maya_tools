@@ -25,6 +25,7 @@ class MayaLikeGraphWidget(GridGraphicsView):
         self.scale(0.8, 0.8)
 
         # self._draw_icon()
+
         self.landmark_items = self.draw_landmarks()
 
     def mousePressEvent(self, event):

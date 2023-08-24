@@ -1,8 +1,8 @@
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
 
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    controller_graph_node import ControllerNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     limb_graph_nodes import PycoeurLimbNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
@@ -15,7 +15,7 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
     tab_label = 'Picker'
 
     def __init__(self, asset_name=None, *args, **kwargs):
-        super(PickerGraphWidget, self).__init__(asset_name, *args, **kwargs)
+        super().__init__(asset_name, *args, **kwargs)
         self.setMinimumSize(400, 400)
         self.limb_node_class = PycoeurLimbNode
 
@@ -48,24 +48,37 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
                 continue
             i = 0
             step = len(slots) // len(anims)
+
+            sub_name = sub_type.upper()
+            if sub_type in ('leader', ):
+                sub_name = 'SUB'
+            elif sub_type in ('follower', ):
+                sub_name = 'SUB'
+
             for anim in anims:
-                # label = f'{sub_type}{i + 1}'
+                label = f'{sub_name}{i + 1}'
                 slot = slots[step * i]
-                label = str(i + 1)
-                # self.draw_controllers(label=label, color=limb.color,
-                #                       parent_node=node)
+                # label = str(i + 1)
                 badge_class = badge_classes.get(sub_type)
+
                 badge = self.add_badge(badge_class, limb, position=slot,
                                        parent=node, override_label=label)
                 badge.set_controller(controller)
                 badge.set_model(model)
                 badge.setToolTip(anim.nodeName())
+
+                color_name = self.controller.get_item_color(anim)
+                # LOGGER.info(f'color {color_name} detected from anim {anim}')
+
+                q_color = self.get_q_color(color_name)
+                badge.set_node_color(q_color)
+
                 model.register_node(badge, anim)
                 badges[sub_type] = badge
                 i += 1
 
     def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
-        node = super(PickerGraphWidget, self).draw_limb(limb_model, limb,
+        node = super().draw_limb(limb_model, limb,
                                                         edge_color,
                                                         parent_node=parent_node)
         self.add_badges(node, limb)
@@ -75,18 +88,18 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
         self.model.set_selected_graph_nodes(self.sorted_selected_items)
         self.controller.select_anims_from_graph_nodes()
 
-    def draw_controllers(self, label, color, parent_node=None):
-        if not label:
-            raise ValueError(f'Expected a label, got {label}')
-        if not color:
-            raise ValueError(f'Expected a color, got {color}')
-        # Create node
-        node = ControllerNode(self, label=label)
-        node.set_controller(self.controller)
-        node.set_model(self.model)
-        self.scene().addItem(node)
-
-        node.set_node_color(color)
-        if parent_node:
-            node.setParentItem(parent_node)
-        return node
+    # def draw_controllers(self, label, color, parent_node=None):
+    #     if not label:
+    #         raise ValueError(f'Expected a label, got {label}')
+    #     if not color:
+    #         raise ValueError(f'Expected a color, got {color}')
+    #     # Create node
+    #     node = ControllerNode(self, label=label)
+    #     node.set_controller(self.controller)
+    #     node.set_model(self.model)
+    #     self.scene().addItem(node)
+    #
+    #     node.set_node_color(color)
+    #     if parent_node:
+    #         node.setParentItem(parent_node)
+    #     return node

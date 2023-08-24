@@ -2,6 +2,7 @@
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPainter
 
+from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     _abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
 
@@ -19,6 +20,7 @@ class FkAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
         super(FkAnim, self).__init__(*args, **kwargs)
         self._color = Qt.blue
+        self.unit = GraphSettings.GRID_UNIT
 
     def paint(self, painter, option, widget):
         """
@@ -36,6 +38,7 @@ class IkAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
         super(IkAnim, self).__init__(*args, **kwargs)
         self._color = Qt.cyan
+        self.unit = GraphSettings.GRID_UNIT
 
     def paint(self, painter, option, widget):
         """
@@ -78,6 +81,8 @@ class LeaderAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
         super(LeaderAnim, self).__init__(*args, **kwargs)
         self._color = Qt.magenta
+        self.unit = GraphSettings.GRID_UNIT
+        self.unit = GraphSettings.GRID_UNIT * .75
 
     def paint(self, painter, option, widget):
         """
@@ -96,6 +101,7 @@ class FollowerAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
         super(FollowerAnim, self).__init__(*args, **kwargs)
         self._color = Qt.darkCyan
+        self.unit = GraphSettings.GRID_UNIT // 2
 
     def paint(self, painter, option, widget):
         """

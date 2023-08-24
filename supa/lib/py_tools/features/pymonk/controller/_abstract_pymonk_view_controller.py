@@ -1,3 +1,4 @@
+import os
 import warnings
 import pprint
 
@@ -38,11 +39,15 @@ from supa.lib.py_tools.features.pymonk.controller.exceptions import \
     MoreThaOneLimbError, MoreThaOneAnimError
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
     import PymonkBaseController
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.exceptions import UnregisteredNodeError
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.graph_node import GraphNode
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, \
-    FollowerAnim, AnimGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.limb_graph_nodes import LimbNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    exceptions import UnregisteredNodeError
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, FollowerAnim, \
+    AnimGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    limb_graph_nodes import LimbNode
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
     MirrorLimbsDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \
@@ -187,7 +192,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :param message: text message to display
         :type message: str
         """
-        self.maya_controller.message(message)
+        self.maya_controller.display_hud_message(message)
 
     def export_asset_structure(self):
         """
@@ -971,6 +976,11 @@ class _AbstractPymonkViewController(PymonkBaseController):
         graph = self.view.current_graph
         return graph.model
 
+    def set_background_path(self):
+        path = self.maya_controller.get_file_path()
+        self.current_asset.background_path = path
+        self.update_current_asset_display()
+
     def draw_asset(self, asset):
         """
         Initiates the drawing of given asset limbs starting from its
@@ -978,7 +988,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         """
         graph = self.view.current_graph
         graph.set_read_only(self.read_only)
-        graph.initialize()
+        graph.initialize(asset=asset)
         self._recursive_draw_limb(graph, asset.model, parent_limb_model=None)
 
     # Set methods

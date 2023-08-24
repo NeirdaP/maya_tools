@@ -1,4 +1,8 @@
 from qtpy.QtCore import Qt
+from qtpy.QtGui import QColor, QPixmap
+
+from smks_core.logging import LOGGER
+from .graph_items.background_pixmap import BackgroundGraphicsPixmapItem
 
 from .maya_like_graph_widget import MayaLikeGraphWidget
 
@@ -32,7 +36,22 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
 
     @classmethod
     def get_q_color(cls, color):
-        return cls.COLORS.get(color, cls.DEFAULT_COLOR)
+        q_color = None
+        try:
+            q_color = QColor(color)
+        except Exception:
+            pass
+
+        if q_color is None:
+            try:
+                q_color = QColor(*color)
+                q_color.setRgbF(*color)
+            except Exception:
+                pass
+
+        if q_color is None:
+            q_color = cls.COLORS.get(color, cls.DEFAULT_COLOR)
+        return q_color
 
     def __init__(self, asset_name=None, *args, **kwargs):
         super(AbstractGraphWidget, self).__init__(*args, **kwargs)
@@ -73,11 +92,41 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     def _draw_icon(self):
         self.scene().addItem(PymonkIcon())
 
-    def initialize(self):
+    def draw_background(self, path: str, pos=(0, 0), scale=1.0):
+        """
+        Draw a background image in the QGraphicsScene of the QGraphicsView.
+        :param path: Path to the background image.
+        :type path:
+        :param pos:
+        :type pos:
+        :param scale:
+        :type scale:
+        :return:
+        :rtype:
+        """
+        assert isinstance(path, str), f'Expected a path of type str, got: ' \
+                                      f'{path} of type: {type(path)}.'
+        scene = self.scene()  # Assuming self is a QGraphicsView instance
+        LOGGER.info(f'Creating pixmap from path \'{path}\'...')
+        image = QPixmap(path)
+
+        pixmap_item = BackgroundGraphicsPixmapItem(image)
+        # pixmap_item.setZValue(-1)  # Move to the back
+
+        scene.addItem(pixmap_item)
+        # scene.setSceneRect(image.rect())
+
+    def initialize(self, asset=None):
         """
         Initialize the graph by clearing every displayed node
         """
         self.scene().clear()
         self.model.clear_nodes()
         # self._draw_icon()
+        background_path = asset.background_path
+        if background_path:
+            self.draw_background(background_path,
+                                 pos=asset.background_pos,
+                                 scale=asset.background_scale)
+
         self.draw_landmarks()

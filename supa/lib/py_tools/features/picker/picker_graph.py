@@ -206,11 +206,10 @@ class PickerGraph(QtWidgets.QGraphicsView):
 
         return instances
 
-    def draw_controllers(
-            self,
-            grid_instances=None,
-            ignore_empty_rows=False,
-            ignore_empty_columns=False):
+    def draw_controllers(self,
+                         grid_instances=None,
+                         ignore_empty_rows=False,
+                         ignore_empty_columns=False):
         self.scene().clear()
         self.landmark_items = []
 

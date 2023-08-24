@@ -161,7 +161,7 @@ class PymonkBaseController(AbstractPymonkController):
         :param message: text message to display
         :type message: str
         """
-        self.maya_controller.message(message)
+        self.maya_controller.display_hud_message(message)
 
     def export_asset_structure(self):
         """
@@ -593,3 +593,13 @@ class PymonkBaseController(AbstractPymonkController):
             updater.check_missing_attributes()
             updater.run()
             updater.add_missing_guide_attributes()
+
+    def get_item_color(self, item):
+        """
+        Get the color name based on the shape's overrideColor of given item.
+        :param item: Maya transform
+        :type item: pm.nt.Transform, pm.nt.Joint
+        :return: color name
+        :rtype: str
+        """
+        return self.maya_controller.get_item_color(item)

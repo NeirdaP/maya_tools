@@ -79,7 +79,7 @@ class SceneDialog(MayaDockableDialog):
             LOGGER.debug('{}- callback: {}'.format(SPACE, callback))
             amount = callback()
             if amount is not None:
-                display.message('{}d {} {}{}'.format(
+                display.display_hud_message('{}d {} {}{}'.format(
                     action, amount, targets[:-2], 's' * (amount > 1)))
         return True
 

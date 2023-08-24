@@ -62,7 +62,7 @@ class ShapeToolsController(MayaSceneController):
 
             if update:
                 shapes_lib.update_shapes_lib(shape_name, self.curve_scripts)
-                self.message(f'A New curve scripts named {shape_name} has been '
+                self.display_hud_message(f'A New curve scripts named {shape_name} has been '
                              f'added to she ShapePresets.')
 
     def create_curve_from_script(self):

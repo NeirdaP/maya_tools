@@ -11,11 +11,17 @@ class GraphWidget(AbstractGraphWidget):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GraphWidget, self).__init__(asset_name, *args, **kwargs)
         self._read_only = False
+        self._edges = set()
         self.limb_node_class = LimbNode
 
     @property
     def read_only(self):
         return self._read_only
+
+    @property
+    def edges(self):
+        return self._edges
+        # return [_ for _ in self.scene().items() if isinstance(_, Edge)]
 
     def set_read_only(self, state):
         self._read_only = state
@@ -41,6 +47,9 @@ class GraphWidget(AbstractGraphWidget):
         assert badge_class, f'Expected a badge_class, got: {badge_class}'
         badge = badge_class(self, limb, parent=parent)
         badge.label = override_label
+
+        q_color = self.get_q_color(limb.color)
+        badge.set_node_color(q_color)
 
         self.scene().addItem(badge)
         badge.set_position(position)
@@ -175,11 +184,19 @@ class GraphWidget(AbstractGraphWidget):
             parent_node=parent_node)
         node.set_position(limb.graph_offset)
 
-        node.set_node_color(limb.color)
+        q_color = self.get_q_color(limb.color)
+        node.set_node_color(q_color)
         if parent_node:
             # self.scene().addItem(Edge(parent_node, node, edge_color,
             #                           parent=parent_node))
             edge = Edge(parent_node, node, edge_color, parent=parent_node)
             parent_z_value = node.zValue()
             edge.setZValue(-1)
+            self.edges.add(edge)
         return node
+
+    def set_edges_display(self, state):
+        edges = self.edges
+        for edge in edges:
+            edge.setVisible(state)
+
