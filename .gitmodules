@@ -3,7 +3,7 @@
 	url = https://github.com/krathjen/studiolibrary.git
 [submodule "supa/third_party/stickerface"]
 	path = supa/third_party/stickerface
-	url = https://gitlab.com/smks/stickerface.git
+	url = https://gitlab.com/SReyn/stickerface.git
 [submodule "supa/third_party/dwpicker"]
 	path = supa/third_party/dwpicker
 	url = https://github.com/DreamWall-Animation/dwpicker.git
