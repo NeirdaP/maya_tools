@@ -123,8 +123,8 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         self.scene().clear()
         self.model.clear_nodes()
         # self._draw_icon()
-        background_path = asset.background_path
-        if background_path:
+        if asset:
+            background_path = asset.background_path
             self.draw_background(background_path,
                                  pos=asset.background_pos,
                                  scale=asset.background_scale)
