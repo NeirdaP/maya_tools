@@ -40,7 +40,7 @@ class PymonkBaseController(AbstractPymonkController):
     Class that
     """
     def __init__(self, model, view):
-        super(PymonkBaseController, self).__init__(model, view)
+        super().__init__(model, view)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`

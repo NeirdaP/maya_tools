@@ -25,6 +25,17 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
     def type():
         return _AbstractOrientedGraphNode.Type
 
+    @staticmethod
+    def _get_badge_dimensions():
+        """
+        Return a couple of pixel values for both width and height.
+        :return: return a tuple with (width, height)
+        :rtype: (int, int)
+        """
+        width = GraphSettings.GRID_UNIT
+        height = GraphSettings.GRID_UNIT
+        return width, height
+
     def __init__(self, graph_widget, limb, *args, **kwargs):
         super(_AbstractOrientedGraphNode, self).__init__(graph_widget, limb,
                                                          *args, **kwargs)
@@ -100,6 +111,60 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         text_option.setWrapMode(QTextOption.WrapAnywhere)
         return text_option
 
+    @property
+    def min_x(self):
+        min_x = self.get_width() * -.5
+        return min_x
+
+    @property
+    def max_x(self):
+        max_x = self.get_width() * .5
+        return max_x
+
+    @property
+    def min_y(self):
+        min_y = self.get_height() * -.5
+        return min_y
+
+    @property
+    def max_y(self):
+        max_y = self.get_height() * .5
+        return max_y
+
+    @property
+    def slots(self):
+        """
+        Return a list of slots centers in node's direction order
+        :return: slot centers
+        :rtype: [QpointF, QPointF, etc...]
+        """
+        x_centers = self.get_x_centers()
+        y_centers = self.get_y_centers()
+        sub_parts = self.sub_parts.keys()
+        direction_x = self.direction_x
+        direction_y = self.direction_y
+        secondary_direction_x = self.secondary_direction_x
+        secondary_direction_y = self.secondary_direction_y
+        slots = OrderedDict()
+        if direction_x and not direction_y:
+            if direction_x < 0:
+                x_centers.reverse()
+            if secondary_direction_y < 0:
+                y_centers.reverse()
+            for y, sub_type in zip(y_centers, sub_parts):
+                slots[sub_type] = [(x, y) for x in x_centers]
+        elif direction_y and not direction_x:
+            if direction_y < 0:
+                y_centers.reverse()
+            if secondary_direction_x < 0:
+                x_centers.reverse()
+            for x, sub_type in zip(x_centers, sub_parts):
+                slots[sub_type] = [(x, y) for y in y_centers]
+        else:
+            NodeDirectionError(f'Expected one direction x or y, got: '
+                               f'{direction_x}, {direction_y}.')
+        return slots
+
     def set_position_callback(self, callback):
         """
         Set a position callback that will be executed every time the item's
@@ -143,40 +208,6 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         width = self.get_width()
         height = self.get_height()
         return width, height
-
-    def boundingRect(self):
-        return QRectF(*self._get_center(), *self._get_dimensions())
-
-    @staticmethod
-    def _get_badge_dimensions():
-        """
-        Return a couple of pixel values for both width and height.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
-        """
-        width = GraphSettings.GRID_UNIT
-        height = GraphSettings.GRID_UNIT
-        return width, height
-
-    @property
-    def min_x(self):
-        min_x = self.get_width() * -.5
-        return min_x
-
-    @property
-    def max_x(self):
-        max_x = self.get_width() * .5
-        return max_x
-
-    @property
-    def min_y(self):
-        min_y = self.get_height() * -.5
-        return min_y
-
-    @property
-    def max_y(self):
-        max_y = self.get_height() * .5
-        return max_y
 
     def get_splits(self):
         """
@@ -245,39 +276,8 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
     def get_y_centers(self):
         return self.get_axis_centers(1)
 
-    @property
-    def slots(self):
-        """
-        Return a list of slots centers in node's direction order
-        :return: slot centers
-        :rtype: [QpointF, QPointF, etc...]
-        """
-        x_centers = self.get_x_centers()
-        y_centers = self.get_y_centers()
-        sub_parts = self.sub_parts.keys()
-        direction_x = self.direction_x
-        direction_y = self.direction_y
-        secondary_direction_x = self.secondary_direction_x
-        secondary_direction_y = self.secondary_direction_y
-        slots = OrderedDict()
-        if direction_x and not direction_y:
-            if direction_x < 0:
-                x_centers.reverse()
-            if secondary_direction_y < 0:
-                y_centers.reverse()
-            for y, sub_type in zip(y_centers, sub_parts):
-                slots[sub_type] = [(x, y) for x in x_centers]
-        elif direction_y and not direction_x:
-            if direction_y < 0:
-                y_centers.reverse()
-            if secondary_direction_x < 0:
-                x_centers.reverse()
-            for x, sub_type in zip(x_centers, sub_parts):
-                slots[sub_type] = [(x, y) for y in y_centers]
-        else:
-            NodeDirectionError(f'Expected one direction x or y, got: '
-                               f'{direction_x}, {direction_y}.')
-        return slots
+    def boundingRect(self):
+        return QRectF(*self._get_center(), *self._get_dimensions())
 
     def itemChange(self, change, value):
         """

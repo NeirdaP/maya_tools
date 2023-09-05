@@ -31,6 +31,10 @@ from smks_core.utils.python.dict_tools import get_dict_key_from_value
 from smks_core.utils.python.json_tools import write_file
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 from smks_core.utils.maya.decorators import undoable
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.background_pixmap import \
+    BackgroundGraphicsPixmapItem
+from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog import \
+    BackgroundScaleDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -71,7 +75,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         ANIMS = 'Anims'
 
     def __init__(self, model, view):
-        super(_AbstractPymonkViewController, self).__init__(model, view)
+        super().__init__(model, view)
         self.read_only = False
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
@@ -254,7 +258,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        super(_AbstractPymonkViewController, self).create_asset()
+        super().create_asset()
         self.update_current_asset_display()
 
     def rename_asset(self):
@@ -262,7 +266,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Rename existing asset by setting a new name in the
         'asset_name' attribute of the 'root' LimbLoc instance in the scene.
         """
-        super(_AbstractPymonkViewController, self).rename_asset()
+        super().rename_asset()
         self.update_current_asset_display()
 
     def add_child_limb_on_hovered(self):
@@ -360,7 +364,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :param kwargs:
         :type kwargs:
         """
-        super(_AbstractPymonkViewController, self).reparent_limb(*args,
+        super().reparent_limb(*args,
                                                                  **kwargs)
         self.update_current_asset_display()
 
@@ -574,7 +578,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         return message
 
     def set_controller(self):
-        super(_AbstractPymonkViewController, self).set_controller()
+        super().set_controller()
         if self.assets:
             self.update_current_asset_display()
 
@@ -675,8 +679,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :param position: 2D position (x, y)
         :type position: tuple, list
         """
-        assert isinstance(node, GraphNode), f'Expected a GraphNode, got: ' \
-                                            f'{node} of type: {type(node)}.'
         # limb_model = self.get_limb_model_from_node(node)
         self.current_model.add_position_to_update(node, position)
 
@@ -698,7 +700,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
             return None
         # limb_model_controller = PymelLimbController()
         # limb_model_controller.check_limb_model(limb_model)
-        return self.current_model.nodes.get(limb_model)
+        return get_dict_key_from_value(self.current_model.nodes, limb_model)
+        # return self.current_model.nodes.get(limb_model)
 
     def set_hovered_as_target(self):
         """
@@ -762,15 +765,28 @@ class _AbstractPymonkViewController(PymonkBaseController):
         assert self.current_model, f'Expected a current_model, got: ' \
                                    f'{self.current_model}'
         model = self.current_model
-        assert isinstance(node, LimbNode), \
-            f'Expected a node of type {LimbNode}, got: {node} (type: ' \
-            f'{type(node)}.'
-        try:
-            limb_model = get_dict_key_from_value(model.nodes, node)
-        except StopIteration:
-            raise UnregisteredNodeError(f'Unable to get limb_model from node '
-                                        f'{node}. Please register node with '
-                                        f'the register_node() method.')
+
+        if isinstance(node, LimbNode):
+            try:
+                limb_model = model.nodes.get(node)
+            except StopIteration:
+                raise UnregisteredNodeError(
+                    f'Unable to get limb_model from node '
+                    f'{node}. Please register node with '
+                    f'the register_node() method.')
+        elif isinstance(node, BackgroundGraphicsPixmapItem):
+            try:
+                limb_model = model.pixmaps.get(node)
+            except StopIteration:
+                raise UnregisteredNodeError(
+                    f'Unable to get limb_model from node '
+                    f'{node}. Please register node with '
+                    f'the register_node() method.')
+        else:
+            raise TypeError(f'Expected a node of type: {LimbNode} or '
+                            f'{BackgroundGraphicsPixmapItem}, got: '
+                            f'{type(node)}.')
+
         if limb_model is None:
             raise RuntimeError(f'Expected a limb_model from node {node}, got '
                                f'{limb_model}.')
@@ -1010,24 +1026,51 @@ class _AbstractPymonkViewController(PymonkBaseController):
         positions_to_update = self.model.positions_to_update
         for node, position in positions_to_update:
             limb_model = self.get_limb_model_from_node(node)
+            if isinstance(node, GraphNode):
+                limb = MayaLimb(limb_model)
+                parent_limb = limb.parent
+                parent_limb_model = limb.parent.model
+                if parent_limb_model is None:
+                    parent_position = (0, 0)
+                else:
+                    parent_position = parent_limb.graph_position
+                offset = [p - pp for p, pp in zip(position, parent_position)]
+
+                # limb_model.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
+                #                                 (0, 0))
+                # limb_model.set_locked_attribute(AttributesEnum.GRAPH_OFFSET,
+                #                                 offset)
+                limb.graph_position = (0, 0)
+                limb.graph_offset = offset
+            elif isinstance(node, BackgroundGraphicsPixmapItem):
+                asset = MayaAsset(limb_model)
+                asset.background_pos = position
+            else:
+                raise TypeError(f'Expected a node of type {GraphNode} or '
+                                f'{BackgroundGraphicsPixmapItem}, got: '
+                                f'{type(node)}.')
+
+            assert isinstance(limb_model, (MayaLimbModel, MayaAsset)), \
+                f'Expected a MayaLimbModel, got : {limb_model} of type: ' \
+                f'{type(limb_model)}.'
+
+        self.model.clear_positions_to_update()
+
+    def store_graph_background_position(self):
+        """
+        Set the background graph_position attribute of any graph_node that is declared
+        in the positions_to_update list of the model.
+        """
+        positions_to_update = self.model.positions_to_update
+        for node, position in positions_to_update:
+            limb_model = self.get_limb_model_from_node(node)
             assert isinstance(limb_model, MayaLimbModel), \
                 f'Expected a MayaLimbModel, got : {limb_model} of type: ' \
                 f'{type(limb_model)}.'
 
-            limb = MayaLimb(limb_model)
-            parent_limb = limb.parent
-            parent_limb_model = limb.parent.model
-            if parent_limb_model is None:
-                parent_position = (0, 0)
-            else:
-                # parent_position = parent_limb_model.graph_position.get()
-                parent_position = parent_limb.graph_position
-            offset = [p - pp for p, pp in zip(position, parent_position)]
-
-            limb_model.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
+            asset = MayaAsset(limb_model)
+            limb_model.set_locked_attribute(AttributesEnum.BACKGROUND_POS,
                                             (0, 0))
-            limb_model.set_locked_attribute(AttributesEnum.GRAPH_OFFSET,
-                                            offset)
 
         self.model.clear_positions_to_update()
 
@@ -1094,7 +1137,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Apply an asset preset like biped, quadruped insect or arachnid to the
         current asset.
         """
-        super(_AbstractPymonkViewController, self).select_and_apply_preset()
+        super().select_and_apply_preset()
         self.update_current_asset_display()
 
     @undoable
@@ -1123,7 +1166,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_limb(self):
-        super(_AbstractPymonkViewController, self).mirror_limb()
+        super().mirror_limb()
         self.update_current_asset_display()
 
     @undoable
@@ -1134,19 +1177,19 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :return:
         :rtype:
         """
-        super(_AbstractPymonkViewController, self).mirror_asset_limbs()
+        super().mirror_asset_limbs()
         self.update_current_asset_display()
 
     @undoable
     @notify_user
     def delete_asset_limbs(self):
-        super(_AbstractPymonkViewController, self).delete_asset_limbs()
+        super().delete_asset_limbs()
         self.update_current_asset_display()
 
     @undoable
     @notify_user
     def set_follower_limbs(self):
-        super(_AbstractPymonkViewController, self).set_follower_limbs()
+        super().set_follower_limbs()
         self.update_current_asset_display()
 
     @undoable
@@ -1202,7 +1245,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Create a new limb and add it as a child of hovered limb, then update
         graph view asset display.
         """
-        super(_AbstractPymonkViewController, self).add_child_limb_on_hovered()
+        super().add_child_limb_on_hovered()
         self.update_current_asset_display()
 
     @undoable
@@ -1211,7 +1254,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         """
         Parent every selected limb to the last limb selected.
         """
-        super(_AbstractPymonkViewController, self).parent_selected_limbs()
+        super().parent_selected_limbs()
         self.update_current_asset_display()
 
     def delete_hovered_limb(self):
@@ -1220,7 +1263,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :return:
         :rtype:
         """
-        super(_AbstractPymonkViewController, self).delete_target_limb_model()
+        super().delete_target_limb_model()
         self.update_current_asset_display()
 
     @undoable
@@ -1288,3 +1331,10 @@ class _AbstractPymonkViewController(PymonkBaseController):
     def set_root_limb_model_index(self, index):
         self.model.set_root_limb_model_index(index)
         self.update_current_asset_display()
+
+    def set_background_scale(self, pixmap_item):
+        limb_model = self.get_limb_model_from_node(pixmap_item)
+        asset = MayaAsset(limb_model)
+        background_scale_dialog = BackgroundScaleDialog(asset, pixmap_item,
+                                                        self.view)
+        background_scale_dialog.exec_()

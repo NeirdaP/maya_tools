@@ -10,21 +10,14 @@ class GraphWidget(AbstractGraphWidget):
 
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GraphWidget, self).__init__(asset_name, *args, **kwargs)
-        self._read_only = False
+
         self._edges = set()
         self.limb_node_class = LimbNode
-
-    @property
-    def read_only(self):
-        return self._read_only
 
     @property
     def edges(self):
         return self._edges
         # return [_ for _ in self.scene().items() if isinstance(_, Edge)]
-
-    def set_read_only(self, state):
-        self._read_only = state
 
     def add_badge(self, badge_class, limb, position, parent=None,
                   override_label=''):

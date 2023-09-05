@@ -1,5 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.logging import Indent
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.background_pixmap import \
+    BackgroundGraphicsPixmapItem
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     graph_node import GraphNode
 
@@ -13,6 +15,7 @@ class BasePymonkModel(object):
     def __init__(self):
         super().__init__()
         self._nodes = {}
+        self._pixmaps = {}
 
         self._selected_graph_nodes = []
         self._positions_to_update = []
@@ -24,6 +27,10 @@ class BasePymonkModel(object):
     @property
     def nodes(self):
         return self._nodes
+
+    @property
+    def pixmaps(self):
+        return self._pixmaps
 
     @property
     def selected_graph_nodes(self):
@@ -68,25 +75,56 @@ class BasePymonkModel(object):
         :raise RuntimeError: if node is False (Empty or None)
         :raise ValueError: if registered node is not given node
         """
-        ind = Indent(indent)
         if not node:
             raise RuntimeError(f'Expected a node, got {node}')
-        registered_node = self.nodes.get(limb_model)
-        if node != registered_node:
-            raise ValueError(f'Expected node {node}, got {registered_node}')
+        registered_limb_model = self.nodes.get(node)
+        if limb_model != registered_limb_model:
+            raise ValueError(f'Expected limb_model {limb_model}, got '
+                             f'{registered_limb_model}')
+
+    def _check_pixmap(self, pixmap, limb_model, indent=0):
+        """
+        check that given node is well registered in the model nodes with
+        pymel_lim key
+        :param node: graph_node
+        :type node: Node (QGraphicsItem)
+        :param limb_model: limb_model instance used for node registration
+        :type limb_model: PymelLimb
+        :param indent: logging only indentation level (optional)
+        :type indent: int
+        :raise RuntimeError: if node is False (Empty or None)
+        :raise ValueError: if registered node is not given node
+        """
+        if not pixmap:
+            raise RuntimeError(f'Expected a pixmap, got {pixmap}')
+        registered_limb_model = self.pixmaps.get(pixmap)
+        if limb_model != registered_limb_model:
+            raise ValueError(f'Expected limb_model {limb_model}, got '
+                             f'{registered_limb_model}')
 
     def register_node(self, node, limb_model):
         """
         Register a node with an associated limb_model to allow selection from
         one to another
         """
-        self._nodes[limb_model] = node
+        self._nodes[node] = limb_model
 
         # Verify that node has been correctly registered
         self._check_node(node, limb_model)
 
+    def register_pixmap(self, pixmap_item, limb_model):
+        """
+        Register a node with an associated limb_model to allow selection from
+        one to another
+        """
+        self._pixmaps[pixmap_item] = limb_model
+
+        # Verify that pixmap_item has been correctly registered
+        self._check_pixmap(pixmap_item, limb_model)
+
     def add_position_to_update(self, graph_node, position):
-        assert isinstance(graph_node, GraphNode), \
+        assert isinstance(graph_node, (GraphNode,
+                                       BackgroundGraphicsPixmapItem)), \
             f'Expected a graph_node, got: {graph_node} of type ' \
             f'{type(graph_node)}.'
         self._positions_to_update.append((graph_node, position))

@@ -57,6 +57,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         super(AbstractGraphWidget, self).__init__(*args, **kwargs)
         self._controller = None
         self._model = None
+        self._read_only = False
 
         self.asset_name = asset_name
 
@@ -76,6 +77,13 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     @property
     def model(self):
         return self._model
+
+    @property
+    def read_only(self):
+        return self._read_only
+
+    def set_read_only(self, state):
+        self._read_only = state
 
     def set_controller(self, controller):
         self._controller = controller
@@ -111,10 +119,22 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         image = QPixmap(path)
 
         pixmap_item = BackgroundGraphicsPixmapItem(image)
+        LOGGER.info(f'pixmap_item: \'{pixmap_item}\'.')
+
+        LOGGER.info(f'pos: \'{pos}\'.')
+        LOGGER.info(f'scale: \'{scale}\'.')
+        pixmap_item.setPos(*pos)
+        pixmap_item.setScale(scale)
+
+        if not self.read_only:
+            pixmap_item.set_controller(self.controller)
+            pixmap_item.set_position_callback(
+                self.controller.store_graph_position)
         # pixmap_item.setZValue(-1)  # Move to the back
 
         scene.addItem(pixmap_item)
         # scene.setSceneRect(image.rect())
+        return pixmap_item
 
     def initialize(self, asset=None):
         """
@@ -125,8 +145,17 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         # self._draw_icon()
         if asset:
             background_path = asset.background_path
-            self.draw_background(background_path,
-                                 pos=asset.background_pos,
-                                 scale=asset.background_scale)
+            if background_path:
+                position = asset.background_pos
+                if position is None:
+                    asset.background_pos = (0, 0)
+                scale = asset.background_scale
+                if scale is None:
+                    asset.background_scale = 1
+
+                pixmap_item = self.draw_background(background_path,
+                                                   pos=asset.background_pos,
+                                                   scale=asset.background_scale)
+                self.model.register_pixmap(pixmap_item, asset.model)
 
         self.draw_landmarks()

@@ -116,6 +116,18 @@ class _AbstractGraphNode(SortableGraphicsItem):
     def graph(self):
         return self._graph
 
+    @property
+    def label_rect(self):
+        return QRectF(*self._get_label_center(), *self._get_label_dimensions())
+
+    @property
+    def controller(self):
+        return self._controller
+
+    @property
+    def model(self):
+        return self._model
+
     def get_width(self):
         """
         Return node width in pixel base on GRID_UNIT and the amount of x_units.
@@ -149,10 +161,6 @@ class _AbstractGraphNode(SortableGraphicsItem):
         """
         label_height = self.get_height()
         return label_height
-
-    @property
-    def label_rect(self):
-        return QRectF(*self._get_label_center(), *self._get_label_dimensions())
 
     def _get_dimensions(self):
         """
@@ -196,14 +204,6 @@ class _AbstractGraphNode(SortableGraphicsItem):
         :rtype: (int, int)
         """
         return [_ * -.5 for _ in self._get_bounding_dimensions()]
-
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self):
-        return self._model
 
     def set_controller(self, controller):
         self._controller = controller

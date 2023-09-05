@@ -39,7 +39,7 @@ class AbstractPymonkController(object):
         - progress_window_controller
     """
     def __init__(self, model, view):
-        super(AbstractPymonkController, self).__init__()
+        super().__init__()
         self._naming_convention_controller = NamingConventionController(model)
         self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
@@ -163,3 +163,4 @@ class AbstractPymonkController(object):
     @property
     def root_limb_model(self):
         return self.asset.model
+
