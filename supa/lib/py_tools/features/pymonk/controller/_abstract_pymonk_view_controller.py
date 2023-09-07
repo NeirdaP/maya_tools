@@ -288,6 +288,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
             self.asset_controller.add_child_limb_of_type(
                 parent_pymel_limb, child_limb_settings)
 
+    @undoable
+    @notify_user
     def parent_selected_limbs(self):
         """
         Parent every selected limb to the last limb selected.
@@ -301,6 +303,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
         children = selected_limb_models[:-1]
         for child in children:
             child.set_parent(new_parent)
+
+        self.update_current_asset_display()
 
     def set_follower_limbs(self):
         """
@@ -1246,15 +1250,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         graph view asset display.
         """
         super().add_child_limb_on_hovered()
-        self.update_current_asset_display()
-
-    @undoable
-    @notify_user
-    def parent_selected_limbs(self):
-        """
-        Parent every selected limb to the last limb selected.
-        """
-        super().parent_selected_limbs()
         self.update_current_asset_display()
 
     def delete_hovered_limb(self):

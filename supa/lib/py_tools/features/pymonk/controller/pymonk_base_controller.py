@@ -265,20 +265,6 @@ class PymonkBaseController(AbstractPymonkController):
             self.asset_controller.add_child_limb_of_type(
                 parent_pymel_limb, child_limb_settings)
 
-    def parent_selected_limbs(self):
-        """
-        Parent every selected limb to the last limb selected.
-        """
-        selected_limb_models = self.model.limbs.get_selected_limb_models()
-        if len(selected_limb_models) < 2:
-            raise ParentingError(f'Expected at least two limbs selected to '
-                                 f'perform parenting, got '
-                                 f'{selected_limb_models}.')
-        new_parent = selected_limb_models[-1]
-        children = selected_limb_models[:-1]
-        for child in children:
-            child.set_parent(new_parent)
-
     def set_follower_limbs(self):
         """
         Set each selected limb as a follower of the last limb selected.
