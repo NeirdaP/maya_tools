@@ -41,7 +41,7 @@ class AbxPicker(RunMELTool):
 
     def run(self, session, environment, context_oid):
         import maya.mel as mel
-        super(AbxPicker, self).run(session, environment, context_oid)
+        self.source_mel_file()
         mel.eval('abxPicker();')
 
 

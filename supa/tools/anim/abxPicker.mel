@@ -21,134 +21,134 @@
 
 // modding for zoom bugs its fixed but hardcoded for namespaces so i need to address this at some point
 
+// Updated and refactored in 2023 by Simon reynaud
+// simon@supamonks.com
+
+
 global proc abxPicker(){
+
 	if (`window -q -ex abxPickerWindow`){
 		showWindow abxPickerWindow;
 	}
 	else{
-	string $parent = `window -t abxPicker -tlb true abxPickerWindow`;
-	$panelName = "abxPickerLyt";
-	setParent $parent;
-	formLayout abxPickerWindowLyt;
-	$panelName = `formLayout $panelName`;
-	formLayout -e -af $panelName "left" 0 -af  $panelName "right"0 -af $panelName "top" 0 -af $panelName "bottom" 0 abxPickerWindowLyt;
-	//tabLayout -e -tabLabel $panelName "Picker" $parent;
-	
-	//--------------Toolbar Layout-----------------------
-	rowLayout -nc 6 -adj 3 -co6 0 0 2 0 0 0 -cw6 23 23 67 23 23 23 -ct6 "both" "both" "both" "both" "both" "both" -cl6 "center" "center" "right" "center" "center" "center" abxPickerToolbar;
-		iconTextButton -ann "New Picker Sheet" -image "fileNew.xpm" -w 23 -h 23 -command "layout -e -visible false abxPickerCharTabs;layout -e -visible true abxPickerNewForm";
-		iconTextButton -ann "Save Picker Sheet" -di "fileNew.xpm" -image "fileSave.xpm" -vis false -w 23 -h 23 -command "abxPickerWriteNode `tabLayout -q -st (eval(\"tabLayout -q -st abxPickerCharTabs\"))`;iconTextButton -e -vis false abxPickerSave;" abxPickerSave;
-		textField -ann "Character Menu" -editable false -text "None" abxPickerCharText;
-			popupMenu -b 1 abxPickerCharMenu;
-		iconTextButton -ann "Redraw Picker Sheet" -image "autoload.xpm" -w 23 -h 23 -command "abxPickerRefresh 0";
-		iconTextButton -ann "Dock Toggle" -image "channelLayers.png" -w 23 -h 23 -command "abxPickerDockToggle";
-		iconTextButton -ann "Help" -style "iconOnly" -w 23 -h 23 -image "pickOtherComp.xpm" -label "?" -command "abxPickerHelp";
+		string $parent = `window -t abxPicker -tlb true abxPickerWindow`;
+		$panelName = "abxPickerLyt";
+		setParent $parent;
+		formLayout abxPickerWindowLyt;
+		$panelName = `formLayout $panelName`;
+		formLayout -e -af $panelName "left" 0 -af  $panelName "right"0 -af $panelName "top" 0 -af $panelName "bottom" 0 abxPickerWindowLyt;
+		//tabLayout -e -tabLabel $panelName "Picker" $parent;
 		
+		//--------------Toolbar Layout-----------------------
+		rowLayout -nc 6 -adj 3 -co6 0 0 2 0 0 0 -cw6 23 23 67 23 23 23 -ct6 "both" "both" "both" "both" "both" "both" -cl6 "center" "center" "right" "center" "center" "center" abxPickerToolbar;
+			iconTextButton -ann "New Picker Sheet" -image "fileNew.xpm" -w 23 -h 23 -command "layout -e -visible false abxPickerCharTabs;layout -e -visible true abxPickerNewForm";
+			iconTextButton -ann "Save Picker Sheet" -di "fileNew.xpm" -image "fileSave.xpm" -vis false -w 23 -h 23 -command "abxPickerWriteNode `tabLayout -q -st (eval(\"tabLayout -q -st abxPickerCharTabs\"))`;iconTextButton -e -vis false abxPickerSave;" abxPickerSave;
+			textField -ann "Character Menu" -editable false -text "None" abxPickerCharText;
+				popupMenu -b 1 abxPickerCharMenu;
+			iconTextButton -ann "Redraw Picker Sheet" -image "autoload.xpm" -w 23 -h 23 -command "abxPickerRefresh 0";
+			iconTextButton -ann "Dock Toggle" -image "channelLayers.png" -w 23 -h 23 -command "abxPickerDockToggle";
+			iconTextButton -ann "Help" -style "iconOnly" -w 23 -h 23 -image "pickOtherComp.xpm" -label "?" -command "abxPickerHelp";
+			setParent..;
+
+		//--------------Picker Tab Layout--------------------
+		tabLayout -tabsVisible false -imw 0 -imh 0 abxPickerCharTabs;
+			abxPickerRefresh 0;
+		setParent..;
 		
-		setParent..;
+		//--------------Bottom Toolbar Layout-----------------
+		columnLayout -parent $panelName -cal "center" -cat "both" 0 -adj true abxPickerColLyt;
+		rowLayout  -cw 1 17 -cw 2 17 -cw 3 17 -cw 4 17 -cw 5 20 -cw 6 20 -cw 7 20 -cw 8 20 -cw 9 40 -nc 9 -adj 8;
 
-	//--------------Picker Tab Layout--------------------
-	tabLayout -tabsVisible false -imw 0 -imh 0 abxPickerCharTabs;
-		abxPickerRefresh 0;
-	setParent..;
-	
-	//--------------Bottom Toolbar Layout-----------------
-	columnLayout -parent $panelName -cal "center" -cat "both" 0 -adj true abxPickerColLyt;
-	rowLayout  -cw 1 17 -cw 2 17 -cw 3 17 -cw 4 17 -cw 5 20 -cw 6 20 -cw 7 20 -cw 8 20 -cw 9 40 -nc 9 -adj 8;
-
-	iconTextButton -style "iconOnly" -ann "Drag and Drop: Red" -dtg "0:0:.7:.4:.4" -w 16 -h 16 -bgc .7 .4 .4 -dgc "abxPickerCtrlNew";
-	//iconTextButton -style "textOnly" -l "+" -ann "Zoom In" -w 16 -h 16 -c "abxPickerZoom \"in\";abxPickerRefresh;";
-	//iconTextButton -style "textOnly" -l "-" -ann "Zoom In" -w 16 -h 16 -c "abxPickerZoom \"out\";abxPickerRefresh;";
-	iconTextButton -style "iconOnly" -ann "Drag and Drop: Green" -dtg "0:0:.4:.7:.4" -w 16 -h 16 -bgc .4 .7 .4 -dgc "abxPickerCtrlNew";
-	iconTextButton -style "iconOnly" -ann "Drag and Drop: Blue" -dtg "0:0:.4:.5:.7" -w 16 -h 16 -bgc .4 .5 .7 -dgc "abxPickerCtrlNew";
-	iconTextButton -style "iconOnly" -ann "Drag and Drop: Yellow" -dtg "0:0:.7:.7:.4" -w 16 -h 16 -bgc .7 .7 .4 -dgc "abxPickerCtrlNew";
-	iconTextButton -style "textOnly" -ann "Command: Select Current" -label "Sl" -w 19 -h 16 -bgc .5 .5 .5 -dgc "abxPickerCtrlCommand" -c "/*select*/";
-	iconTextButton -style "textOnly" -ann "Command: Select Current and Translate" -label "T" -w 19 -h 16 -bgc .5 .5 .5 -dgc "abxPickerCtrlCommand" -c "/*selectT*/";
-	iconTextButton -style "textOnly" -ann "Command: Select Current and Rotate" -label "R" -w 19 -h 16 -bgc .5 .5 .5 -dgc "abxPickerCtrlCommand" -c "/*selectR*/";
-	iconTextButton -style "textOnly" -l "More..." -w 16 -h 16 -c "abxPickerBuildToolbox" ;
-	columnLayout -w 40 -dpc "abxPickerCtrlTrash";
-		iconTextButton -mw 0 -mh 0 -ann "Trash: Drag ctrls here to Delete" -style "iconOnly" -image "smallTrash.xpm" -w 40 -h 17 -dpc "abxPickerCtrlTrash" abxPickerTrashBtn;
+		iconTextButton -style "iconOnly" -ann "Drag and Drop: Red" -dtg "0:0:.7:.4:.4" -w 16 -h 16 -bgc .7 .4 .4 -dgc "abxPickerCtrlNew";
+		//iconTextButton -style "textOnly" -l "+" -ann "Zoom In" -w 16 -h 16 -c "abxPickerZoom \"in\";abxPickerRefresh;";
+		//iconTextButton -style "textOnly" -l "-" -ann "Zoom In" -w 16 -h 16 -c "abxPickerZoom \"out\";abxPickerRefresh;";
+		iconTextButton -style "iconOnly" -ann "Drag and Drop: Green" -dtg "0:0:.4:.7:.4" -w 16 -h 16 -bgc .4 .7 .4 -dgc "abxPickerCtrlNew";
+		iconTextButton -style "iconOnly" -ann "Drag and Drop: Blue" -dtg "0:0:.4:.5:.7" -w 16 -h 16 -bgc .4 .5 .7 -dgc "abxPickerCtrlNew";
+		iconTextButton -style "iconOnly" -ann "Drag and Drop: Yellow" -dtg "0:0:.7:.7:.4" -w 16 -h 16 -bgc .7 .7 .4 -dgc "abxPickerCtrlNew";
+		iconTextButton -style "textOnly" -ann "Command: Select Current" -label "Sl" -w 19 -h 16 -bgc .5 .5 .5 -dgc "abxPickerCtrlCommand" -c "/*select*/";
+		iconTextButton -style "textOnly" -ann "Command: Select Current and Translate" -label "T" -w 19 -h 16 -bgc .5 .5 .5 -dgc "abxPickerCtrlCommand" -c "/*selectT*/";
+		iconTextButton -style "textOnly" -ann "Command: Select Current and Rotate" -label "R" -w 19 -h 16 -bgc .5 .5 .5 -dgc "abxPickerCtrlCommand" -c "/*selectR*/";
+		iconTextButton -style "textOnly" -l "More..." -w 16 -h 16 -c "abxPickerBuildToolbox" ;
+		columnLayout -w 40 -dpc "abxPickerCtrlTrash";
+			iconTextButton -mw 0 -mh 0 -ann "Trash: Drag ctrls here to Delete" -style "iconOnly" -image "smallTrash.xpm" -w 40 -h 17 -dpc "abxPickerCtrlTrash" abxPickerTrashBtn;
+			setParent..;
 		setParent..;
-	setParent..;
-	
-	//--------------New Picker Layout -------------------
-	columnLayout -visible false -rs 2 -cat "both" 3 -adj true -parent $panelName abxPickerNewForm;
-		radioCollection;
-		rowLayout -adj 1 -nc 1 -cw 1 50 -cat 1 "both" 1 -cal 1 "center";
-		radioButton -l "Use Reference Prefix or Namespace" -onc "textField -e -en 0 -text \"\" abxPickerCharNameTxt;" abxPickerUsePrefixRB;
-		setParent..;
-		rowLayout -adj 2 -nc 2 -cw2 50 50 -ct2 "both" "both" -cl2 "center" "center" -co2 1 1;
-		radioButton -sl -l "Name" -onc "textField -e -en 1 abxPickerCharNameTxt;"  abxPickerUseNameRB;
-		textField -w 10 -text "Character" abxPickerCharNameTxt;
-		setParent..;
-		//textFieldGrp -adj 2 -cw 1 50 -cw 2 10 -label "Name" -text "Character" abxPickerCharNameTxt;
-		textFieldGrp -adj 2 -cw 1 50 -cw 2 10 -label "Tab" -text  "Main" abxPickerSubNameTxt;
-		textFieldButtonGrp -adj 2 -cw 1 50 -cw 2 10 -cw 3 60 -label "Image" -text "" -buttonLabel "B.." -bc "abxPickerBrowsePath `fileDialog2 -ds 2 -cap \"Choose Background Image\" -fm 1` \"\";" abxPickerImagePath;
-		colorSliderGrp -adj 3 -cw 1 50 -cw 2 30 -cw 3 30 -label "Color" -rgb .4 .4 .4 abxPickerBGColor;
 		
+		//--------------New Picker Layout -------------------
+		columnLayout -visible false -rs 2 -cat "both" 3 -adj true -parent $panelName abxPickerNewForm;
+			radioCollection;
+			rowLayout -adj 1 -nc 1 -cw 1 50 -cat 1 "both" 1 -cal 1 "center";
+			radioButton -l "Use Reference Prefix or Namespace" -onc "textField -e -en 0 -text \"\" abxPickerCharNameTxt;" abxPickerUsePrefixRB;
+			setParent..;
+			rowLayout -adj 2 -nc 2 -cw2 50 50 -ct2 "both" "both" -cl2 "center" "center" -co2 1 1;
+			radioButton -sl -l "Name" -onc "textField -e -en 1 abxPickerCharNameTxt;"  abxPickerUseNameRB;
+			textField -w 10 -text "Character" abxPickerCharNameTxt;
+			setParent..;
+			//textFieldGrp -adj 2 -cw 1 50 -cw 2 10 -label "Name" -text "Character" abxPickerCharNameTxt;
+			textFieldGrp -adj 2 -cw 1 50 -cw 2 10 -label "Tab" -text  "Main" abxPickerSubNameTxt;
+			textFieldButtonGrp -adj 2 -cw 1 50 -cw 2 10 -cw 3 60 -label "Image" -text "" -buttonLabel "B.." -bc "abxPickerBrowsePath `fileDialog2 -ds 2 -cap \"Choose Background Image\" -fm 1` \"\";" abxPickerImagePath;
+			colorSliderGrp -adj 3 -cw 1 50 -cw 2 30 -cw 3 30 -label "Color" -rgb .4 .4 .4 abxPickerBGColor;
+			
 
-		rowLayout -adj 1 -nc 3 -cw3 10 50 50 -ct3 "both" "both" "both" -cl3 "center" "center" "center" -co3 5 5 5;
-			button -visible false;
-			button -label "OK" -c "abxPickerNewSheet;layout -e -visible true abxPickerCharTabs;layout -e -visible false abxPickerNewForm" ;
-			button -label "Cancel" -c "layout -e -visible true abxPickerCharTabs;layout -e -visible false abxPickerNewForm";
-		setParent..;
-		//text -al "center" -label "Tip: Leave \"Name\" field blank\n when using referencing with\n rename prefixes or namespaces"; 
+			rowLayout -adj 1 -nc 3 -cw3 10 50 50 -ct3 "both" "both" "both" -cl3 "center" "center" "center" -co3 5 5 5;
+				button -visible false;
+				button -label "OK" -c "abxPickerNewSheet;layout -e -visible true abxPickerCharTabs;layout -e -visible false abxPickerNewForm" ;
+				button -label "Cancel" -c "layout -e -visible true abxPickerCharTabs;layout -e -visible false abxPickerNewForm";
+			setParent..;
+			//text -al "center" -label "Tip: Leave \"Name\" field blank\n when using referencing with\n rename prefixes or namespaces"; 
 
 
-	formLayout -e 
-		-af abxPickerToolbar "top" 0
-		-af abxPickerToolbar "left" 0
-		-af abxPickerToolbar "right" 0
-		-aof abxPickerToolbar "bottom" -24
+		formLayout -e 
+			-af abxPickerToolbar "top" 0
+			-af abxPickerToolbar "left" 0
+			-af abxPickerToolbar "right" 0
+			-aof abxPickerToolbar "bottom" -24
 
-		-af abxPickerCharTabs "top" 24
-		-af abxPickerCharTabs "left" 0
-		-af abxPickerCharTabs "right" 0
-		-ap abxPickerCharTabs "bottom" 18 100
+			-af abxPickerCharTabs "top" 24
+			-af abxPickerCharTabs "left" 0
+			-af abxPickerCharTabs "right" 0
+			-ap abxPickerCharTabs "bottom" 18 100
 
-		-af abxPickerNewForm "top" 24
-		-af abxPickerNewForm "left" 0
-		-af abxPickerNewForm "right" 0
-		-ap abxPickerNewForm "bottom" 20 100
+			-af abxPickerNewForm "top" 24
+			-af abxPickerNewForm "left" 0
+			-af abxPickerNewForm "right" 0
+			-ap abxPickerNewForm "bottom" 20 100
 
-		-aof abxPickerColLyt "top" -17
-		-af abxPickerColLyt "left" 1
-		-af abxPickerColLyt "right" 1
-		-ap abxPickerColLyt "bottom" 1 100
+			-aof abxPickerColLyt "top" -17
+			-af abxPickerColLyt "left" 1
+			-af abxPickerColLyt "right" 1
+			-ap abxPickerColLyt "bottom" 1 100
 
-		$panelName;
+			$panelName;
+			
+		// create script job to refresh picker window on scene loads
+		string $listArray[] = `scriptJob -lj`;
+		string $tokenBuffer[];
+		int $foundJob = 0;
+		int $jobNum =0;
 		
-	// create script job to refresh picker window on scene loads
-	string $listArray[] = `scriptJob -lj`;
-	string $tokenBuffer[];
-	int $foundJob = 0;
-	int $jobNum =0;
-	
-	for ($i=0;$i<size($listArray);$i++){
-		// if the script jobs are found Kill them
-		if (`gmatch $listArray[$i] "*abxPickerScriptJob*"`){
-			tokenize $listArray[$i] ":" $tokenBuffer;
-			$JobNum = $tokenBuffer[0];
-			//scriptJob -k (int($JobNum));
-			$foundJob = 1;
+		for ($i=0;$i<size($listArray);$i++){
+			// if the script jobs are found Kill them
+			if (`gmatch $listArray[$i] "*abxPickerScriptJob*"`){
+				tokenize $listArray[$i] ":" $tokenBuffer;
+				$JobNum = $tokenBuffer[0];
+				//scriptJob -k (int($JobNum));
+				$foundJob = 1;
+			}
 		}
-	}
-	// if no script jobs were found then start new ones
-	if ($foundJob == 0) {
-		int $jobNum = `scriptJob -e "SceneOpened" "abxPickerScriptJob"`;
-	}
-	
-	//return $panelName;
-	//dockControl -label "abxToybox" -fl 1 -area "left" -epo true
-	//        -content $parent
-	//        -allowedArea "left"
-	//        -allowedArea "right" abxToyboxDock;
-	showWindow $parent;
-	// mac loses the drag-drop events if the buttons aren't
-	if (`about -os` == "mac")
-		abxPickerRefresh 1;
-	}
+		
+		if ($foundJob == 0){int $jobNum = `scriptJob -e "SceneOpened" "abxPickerScriptJob"`;}  // if no script jobs were found then start new ones
+		
+		//return $panelName;
+		//dockControl -label "abxToybox" -fl 1 -area "left" -epo true
+		//        -content $parent
+		//        -allowedArea "left"
+		//        -allowedArea "right" abxToyboxDock;
+		showWindow $parent;
 
+		// mac loses the drag-drop events if the buttons aren't
+		if (`about -os` == "mac") {abxPickerRefresh 1;}
+    }
 }
 
 global proc abxPickerDockToggle () {
@@ -182,15 +182,11 @@ global proc abxPickerDockToggle () {
 				abxPickerWindowLyt;
 			deleteUI abxPickerTabLyt;
 			showWindow abxPickerWindow;
-			if (`about -os` == "mac")
-				abxPickerRefresh 1;
-		}
-	}
+			if (`about -os` == "mac"){abxPickerRefresh 1;}
+	    }
 	// get window children layouts
 	// parent children window layout to the DisplayLayerUITabLayout
-	
-
-
+    }
 }
 
 global proc abxPickerZoom (string $mode){
@@ -231,8 +227,8 @@ global proc abxPickerZoom (string $mode){
 	else {
 		warning ("abxPicker Version 1.0 Node detected. Please update or re-save PIKR layout\n");
 	}
-
 }
+
 
 global proc string[] abxPickerCtrlDrag(string $dragControl, int $x, int $y, int $mods){
 
@@ -240,27 +236,35 @@ global proc string[] abxPickerCtrlDrag(string $dragControl, int $x, int $y, int 
 	return $msg;
 }
 
+
 global proc string[] abxPickerCtrlNew(string $dragControl, int $x, int $y, int $mods){
 
 	string $msg[] = {"new", $x, $y, $mods};
 	return $msg;
 }
 
+
 global proc string[] abxPickerCtrlColor(string $dragControl, int $x, int $y, int $mods){
 	string $msg[] = {"color", $x, $y, $mods};
 	return $msg;
 
 }
+
+
 global proc string[] abxPickerCtrlImage(string $dragControl, int $x, int $y, int $mods){
 
 	string $msg[] = {"image", $x, $y, $mods};
 	return $msg;
 }
+
+
 global proc string[] abxPickerCtrlCommand(string $dragControl, int $x, int $y, int $mods){
 
 	string $msg[] = {"command", $x, $y, $mods};
 	return $msg;
 }
+
+
 global proc string[] abxPickerCtrlScript(string $dragControl, int $x, int $y, int $mods){
 	
 	$textControl = `iconTextButton -q -dtg $dragControl`;
@@ -268,11 +272,15 @@ global proc string[] abxPickerCtrlScript(string $dragControl, int $x, int $y, in
 	string $msg[] = {"command", $x, $y, $mods};
 	return $msg;
 }
+
+
 global proc string[] abxPickerCtrlLabel(string $dragControl, int $x, int $y, int $mods){
 
 	string $msg[] = {"label", $x, $y, $mods};
 	return $msg;
 }
+
+
 global proc int abxPickerCtrlTrash(string $dragControl, string $dropControl, string $msgs[], int $x, int $y, int $type){
 	print ("drag="+$dragControl+" drop="+$dropControl+" xy="+$x+":"+$y+" type="+$type+"\n");
 	if ($msgs[0] == "move")
@@ -288,10 +296,9 @@ global proc int abxPickerCtrlTrash(string $dragControl, string $dropControl, str
 		return 2;
 }
 
-//-----------------------------------------------------------------------
-// form layout drop callback: handles various objects drop events
 
 global proc abxPickerCtrlDrop(string $dragControl, string $dropControl, string $msgs[], int $x, int $y, int $type){
+    // form layout drop callback: handles various objects drop events
 
 	iconTextButton -e -vis true abxPickerSave;
 
@@ -319,6 +326,10 @@ global proc abxPickerCtrlDrop(string $dragControl, string $dropControl, string $
 	//if (`about -os` == "mac"){
 	//	if ($mods == 1) $mods = 2;
 	//}
+	int $ctrlLeftPos;
+	int $ctrlTopPos;
+	int $ctrlRightPos;
+	int $ctrlBottomPos;
 	
 	if ($op == "move"){
 
@@ -328,10 +339,10 @@ global proc abxPickerCtrlDrop(string $dragControl, string $dropControl, string $
 			int $ctrlWidth = `control -q -w $dragControl`;
 			int $ctrlHeight = `control -q -h $dragControl`;
 
-			int $ctrlLeftPos = ($x-$startX);
-			int $ctrlTopPos = ($y-$startY);
-			int $ctrlRightPos = (-1*(($x-$startX)+$ctrlWidth));
-			int $ctrlBottomPos = (-1*(($y-$startY)+$ctrlHeight));
+			$ctrlLeftPos = ($x-$startX);
+			$ctrlTopPos = ($y-$startY);
+			$ctrlRightPos = (-1*(($x-$startX)+$ctrlWidth));
+			$ctrlBottomPos = (-1*(($y-$startY)+$ctrlHeight));
 			iconTextButton -e -dtg ($ctrlLeftPos+":"+$ctrlTopPos+":"+$tokenBuffer[2]+":"+$tokenBuffer[3]+":"+$tokenBuffer[4]) $dragControl;
 			
 			//print ("Button "+$dragControl+" Pos:"+$ctrlLeftPos+":"+$ctrlTopPos+":"+$ctrlRightPos+":"+$ctrlBottomPos+"\n");
@@ -351,10 +362,10 @@ global proc abxPickerCtrlDrop(string $dragControl, string $dropControl, string $
 		//resize bottom right corner
 		case 2:
 			//print ("XPos="+$x+" YPos="+$y+"\n");
-			int $ctrlLeftPos = $tokenBuffer[0];
-			int $ctrlTopPos = $tokenBuffer[1];
-			int $ctrlRightPos = (-1*$x);
-			int $ctrlBottomPos = (-1*$y);
+			$ctrlLeftPos = $tokenBuffer[0];
+			$ctrlTopPos = $tokenBuffer[1];
+			$ctrlRightPos = (-1*$x);
+			$ctrlBottomPos = (-1*$y);
 			//print ($x+" "+$ctrlLeftPos+" "+$y+" "+$ctrlTopPos+"\n");
 			if ($x < $ctrlLeftPos+8)
 				$ctrlRightPos = (-1*($ctrlLeftPos+8));
@@ -535,12 +546,11 @@ global proc abxPickerCtrlDrop(string $dragControl, string $dropControl, string $
 			-ap $newCtrl "bottom" (-1*(($y-($ctrlHeight/2))+$ctrlHeight)) 0
 			$dropControl;
 	}
-
-
 }
-//------------------------------------------------------------------------
-// returns the name of the button if any the drop was over
+
+
 global proc string abxDropOnButton(string $picker, int $x, int $y) {
+    // returns the name of the button if any the drop was over
 	int $buttonCount = `layout -q -nch $picker`;
 	string $uiName[] = `layout -q -ca $picker`;
 	string $pickerData = `layout -q -dtg $picker`;
@@ -569,13 +579,11 @@ global proc string abxDropOnButton(string $picker, int $x, int $y) {
 		}
 	}
 	return "";
-
 }
-//------------------------------------------------------------------------
-//sets the position of the button using attach position commands to the form layout
+
 
 global proc abxPickerSetPos(string $parent, string $control, int $x, int $y,int $width, int $height){
-
+    //sets the position of the button using attach position commands to the form layout
 	int $rightPos = ($x + $width)*-1;
 	int $bottomPos = ($y + $height)*-1;
 	int $parentWidth = `layout -q -w $parent`;
@@ -590,11 +598,9 @@ global proc abxPickerSetPos(string $parent, string $control, int $x, int $y,int 
 	$parent;
 }
 
-//--------------------------------------------------------------------------
-// creates a new button and encodes the position/color data into the label
 
 global proc string abxPickerNewButton(int $ctrlX, int $ctrlY, int $ctrlWidth, int $ctrlHeight, float $bgr, float $bgg, float $bgb, string $image,string $command, string $label){
-	
+	// creates a new button and encodes the position/color data into the label
 
 	// stores position and color data so it can be queried
 	$data = ($ctrlX+":"+$ctrlY+":"+$bgr+":"+$bgg+":"+$bgb);	
@@ -626,13 +632,11 @@ global proc string abxPickerNewButton(int $ctrlX, int $ctrlY, int $ctrlWidth, in
 	//menuItem -label "Delete";
 
 	return $newCtrl;
-
 }
 
 
-// because image controls don't auto detect their dimensions in 2011 this will get the image size by creating a symbol button
-
 global proc int[] abxPickerGetImageSize (string $imagePath){
+    // because image controls don't auto detect their dimensions in 2011 this will get the image size by creating a symbol button
 	window abxImageTempWindow;
 	
 	columnLayout;
@@ -644,17 +648,23 @@ global proc int[] abxPickerGetImageSize (string $imagePath){
 	deleteUI -window abxImageTempWindow;
 	//print ("Height:"+$ih+" Width:"+$iw+"\n");
 	return {$iw,$ih};
+}
+
+
+global proc string get_label(string $charName){
+	string $label = "*Prefix*";
+    if ($charName != "") $label = $charName;
+    print("Returning $label: " + $label);
+    return $label;
 
 }
 
-//########################////
 
-//-------------------------------------------------------------------------
-// shows the new form and creates a blank layout and node
-
-global proc abxPickerNewSheet () {
+global proc abxPickerNewSheet(){
+	// shows the new form and creates a blank layout and node
 
 	global string $pickrPrefix;
+
 	string $characterName = `textField -q -text abxPickerCharNameTxt`;
 	string $characterName2 = "";
 	if ($characterName != "")
@@ -665,68 +675,114 @@ global proc abxPickerNewSheet () {
 	float  $bgColor[] = `colorSliderGrp -q -rgb abxPickerBGColor`;	
 	string $bgPic;
 
-	if (!`tabLayout -q -ex ($characterName+"PkrLyt")`){
-		tabLayout -parent abxPickerCharTabs ($characterName+"PkrLyt");
+	string $char_layout_name = get_char_layout($characterName);
+	print("$char_layout_name: " + $char_layout_name + "\n");
+
+	string $sub_char_layout_name = get_layout_from_char_names($characterName2, $subCharName);
+	print("$sub_char_layout_name: " + $sub_char_layout_name + "\n");
+
+	if (!`tabLayout -q -ex $char_layout_name`){
+		tabLayout -parent abxPickerCharTabs $char_layout_name;
 		//menuItem -parent "abxPickerCharMenu" -label $characterName -c ("tabLayout -e -st "+$characterName+"PkrLyt abxPickerCharTabs;textField -e -text "+$characterName+" abxPickerCharText");
 	}
 	if ($characterName == "")
-		formLayout -parent ($characterName+"PkrLyt") -dtg (" |"+$subCharName+"|"+$bgColor[0]+"|"+$bgColor[1]+"|"+$bgColor[1]) -bgc $bgColor[0] $bgColor[1] $bgColor[2] -dpc "abxPickerCtrlDrop" ($characterName2+$subCharName+"PkrLyt");
+		formLayout -parent $char_layout_name -dtg (" |"+$subCharName+"|"+$bgColor[0]+"|"+$bgColor[1]+"|"+$bgColor[1]) -bgc $bgColor[0] $bgColor[1] $bgColor[2] -dpc "abxPickerCtrlDrop" $sub_char_layout_name;
 	else
-		formLayout -parent ($characterName+"PkrLyt") -dtg ($characterName2+"|"+$subCharName+"|"+$bgColor[0]+"|"+$bgColor[1]+"|"+$bgColor[1]) -bgc $bgColor[0] $bgColor[1] $bgColor[2] -dpc "abxPickerCtrlDrop" ($characterName2+$subCharName+"PkrLyt");
+		formLayout -parent $char_layout_name -dtg ($characterName2+"|"+$subCharName+"|"+$bgColor[0]+"|"+$bgColor[1]+"|"+$bgColor[1]) -bgc $bgColor[0] $bgColor[1] $bgColor[2] -dpc "abxPickerCtrlDrop" $sub_char_layout_name;
 		if (`filetest -f $bgImage`){
 			int $imageDim[] = `abxPickerGetImageSize $bgImage`;
-			setParent ($characterName2+$subCharName+"PkrLyt");
-			if (`about -os` == "mac")
-				$bgPic = `symbolButton -parent ($characterName2+$subCharName+"PkrLyt") -image $bgImage -w $imageDim[0] -h $imageDim[1]`;
-			else
-				$bgPic = `image -parent ($characterName2+$subCharName+"PkrLyt") -image $bgImage -w $imageDim[0] -h $imageDim[1]`;
+			
+			setParent($sub_char_layout_name);
+			if (`about -os` == "mac") 	$bgPic = `symbolButton -parent $sub_char_layout_name -image $bgImage -w $imageDim[0] -h $imageDim[1]`;
+			else						$bgPic = `image -parent $sub_char_layout_name -image $bgImage -w $imageDim[0] -h $imageDim[1]`;
 		}
 		else {
-			if (`about -os` == "mac")
-				$bgPic = `symbolButton -visible false -bgc $bgColor[0] $bgColor[1] $bgColor[2]`;
-			else
-				$bgPic = `image -visible false -bgc $bgColor[0] $bgColor[1] $bgColor[2]`;
+			if (`about -os` == "mac") 	$bgPic = `symbolButton -visible false -bgc $bgColor[0] $bgColor[1] $bgColor[2]`;
+			else               			$bgPic = `image -visible false -bgc $bgColor[0] $bgColor[1] $bgColor[2]`;
 		}
-		popupMenu -button 3 -parent ($characterName2+$subCharName+"PkrLyt");
+		popupMenu -button 3 -parent $sub_char_layout_name;
 		menuItem -label "BG Image..." -c abxPickerSetBGImage;
 		menuItem -label "Zoom In" -c "abxPickerZoom \"in\";abxPickerRefresh 0;" ;
 		menuItem -label "Zoom Out" -c "abxPickerZoom \"out\";abxPickerRefresh 0;";
 
 
-		tabLayout -e -tabLabel ($characterName2+$subCharName+"PkrLyt") $subCharName ($characterName+"PkrLyt");
+		tabLayout -e -tabLabel $sub_char_layout_name $subCharName $char_layout_name;
 		formLayout -e 
 			-af $bgPic "top" 0 
 			-af $bgPic "left" 0
 			-an $bgPic "right" 
 			-an $bgPic "bottom" 
-			($characterName2+$subCharName+"PkrLyt");
+			$sub_char_layout_name;
 
 		setParent ..;
 	$pickrPrefix = "";
-	if ($characterName == ""){
-		abxPickerNewNode ($characterName2+$subCharName+"_PIKR") $bgImage ($bgColor[0]+":"+$bgColor[1]+":"+$bgColor[1]) 1 0 1;
-		}
-	else{
-		abxPickerNewNode ($characterName2+$subCharName+"_PIKR") $bgImage ($bgColor[0]+":"+$bgColor[1]+":"+$bgColor[1]) 0 0 1;
-		}
-	if ($characterName != "")
-			menuItem -parent "abxPickerCharMenu" -label $characterName -c ("abxPickerMenuCmd \""+$characterName+"\"");
-	else
-			menuItem -parent "abxPickerCharMenu" -label "*Prefix*" -c ("abxPickerMenuCmd \""+$characterName+"\"");
-	abxPickerMenuCmd $characterName;
+	if ($characterName == "")	abxPickerNewNode ($characterName2+$subCharName+"_PIKR") $bgImage ($bgColor[0]+":"+$bgColor[1]+":"+$bgColor[1]) 1 0 1;
+	else 						abxPickerNewNode ($characterName2+$subCharName+"_PIKR") $bgImage ($bgColor[0]+":"+$bgColor[1]+":"+$bgColor[1]) 0 0 1;
+
+
+	// if ($characterName != ""){
+	// 	menuItem -parent "abxPickerCharMenu" -label $characterName -c ("abxPickerMenuCmd \""+$characterName+"\"");
+	// }
+	// else{
+	// 	menuItem -parent "abxPickerCharMenu" -label "*Prefix*" -c ("abxPickerMenuCmd \""+$characterName+"\"");
+	// }
+	string $label = get_label($characterName);
+	print("$label: " + $label);
+
+	string $full_namespace = $characterName;
+	menuItem -parent "abxPickerCharMenu" -label $label -c ("abxPickerMenuCmd \""+$full_namespace+"\"");
+
+	abxPickerMenuCmd $full_namespace;
 	//textField -e -text $characterName abxPickerCharText;
 	//tabLayout -e -st ($characterName2+$subCharName+"PkrLyt") ($characterName+"PkrLyt");
 	//tabLayout -e -st ($characterName+"PkrLyt") abxPickerCharTabs;
-	
-
 }
 
-//-------------------------------------------------------------------------
-// deletes all current picker layouts and redraws them from the saved nodes
+global proc string[] string_to_array(string $input_string){
+    // Convert input_string into a string_array containing every single character
+
+	string $string_array[];
+	for ($i = 0; $i < `size($input_string)`; $i++) {
+	    $string_array[size($string_array)] = substring($input_string, $i, $i);
+	}
+	return $string_array;
+}
+
+
+global proc string[] get_picker_nodes(){return `ls -r 1 "*_PIKR"`;}
+
+
+global proc string[] get_picker_nodes_from_namespace(string $namespaces){
+	if($namespaces == ":") return `ls ":*_PIKR"`;
+	else{
+		string $all_picker_nodes[] = get_picker_nodes();
+		string $matching_picker_nodes[];
+		for($picker_node in $all_picker_nodes){
+			// Use a for loop to compare each character in the namespaces with the corresponding character in the inputString
+			int $match = 1;
+			for ($i = 0; $i < `size($namespaces)`; $i++) {
+			    if (substring($picker_node, $i, $i) != substring($namespaces, $i, $i)){
+			        $match = 0;
+			        break;
+			    }
+			}
+			// Check if the namespaces matches the beginning of the inputString
+			if ($match) {
+			    print("The $picker_node " + $picker_node + " starts with the $namespaces: " + $namespaces + ".\n");
+			    $matching_picker_nodes[`size $matching_picker_nodes`] = $picker_node;
+			} else {
+			    print("The $picker_node " + $picker_node + " does not start with the $namespaces: " + $namespaces + ".\n");
+			}
+		}
+		return $matching_picker_nodes;
+	}
+}
+
 
 global proc abxPickerRefresh (int $force) {
+	// deletes all current picker layouts and redraws them from the saved nodes
 
-	string $pickerNodes[] = `ls "*_PIKR"`;
+    string $pickerNodes[] = get_picker_nodes();
 	string $loadedSheets[]; 
 	string $lastChar; 
 	string $lastTab = "";
@@ -734,9 +790,6 @@ global proc abxPickerRefresh (int $force) {
 	string $charName2;
 	string $subName;
 	string $tokenBuffer[];
-
-
-	$pickerNodes = stringArrayCatenate($pickerNodes,`ls "*::*_PIKR"`);
 
 	string $loseUnsaved = "Refresh without Save";
 	if (`iconTextButton -q -vis abxPickerSave` == 1 && $force == 0){
@@ -748,14 +801,12 @@ global proc abxPickerRefresh (int $force) {
 		iconTextButton -e -vis false abxPickerSave;
 	}
 	if ($loseUnsaved != "Cancel Refresh"){
-	
-
-	if (size($pickerNodes) > 0){	
-		if (`tabLayout -q -ex abxPickerCharTabs`){
-			$loadedSheets = `tabLayout -q -ca abxPickerCharTabs`;
-			$lastChar = `textField -q -text abxPickerCharText`;
-			if ($lastChar != "None" && $lastChar != "*Prefix*"){
-				$lastTab = `tabLayout -q -st ($lastChar+"PkrLyt")`;
+		if (size($pickerNodes) > 0){	
+			if (`tabLayout -q -ex abxPickerCharTabs`){
+				$loadedSheets = `tabLayout -q -ca abxPickerCharTabs`;
+				$lastChar = `textField -q -text abxPickerCharText`;
+				if ($lastChar != "None" && $lastChar != "*Prefix*"){
+					$lastTab = `tabLayout -q -st ($lastChar+"PkrLyt")`;
 			}
 		}
 	}
@@ -767,50 +818,76 @@ global proc abxPickerRefresh (int $force) {
 		deleteUI -layout $each;
 	popupMenu -e -dai abxPickerCharMenu;
 
+	print("pickerNodes: \n");
 	if (size($pickerNodes) > 0){
 		setParent abxPickerCharTabs;
+        
+		for ($node_name in $pickerNodes){
+			
+			print("    - " + $node_name + "\n");
+			// tokenize $each ":" $tokenBuffer;
+			// string $charName;
+			// for($part_name in $tokenBuffer){
+			// 	$charName += $part_name;
+			// }
+			// $charName = $tokenBuffer[`size $tokenBuffer` - 1];
 
-		for ($each in $pickerNodes){
-			$charName="";
-			tokenize $each ":" $tokenBuffer;
-			if (size($tokenBuffer) < 2){
-				tokenize $each "_" $tokenBuffer;
-				if (size($tokenBuffer) >= 3){
-					$charName = ($tokenBuffer[0]);
-					for ($i=1;$i<size($tokenBuffer)-2;$i++)
-						$charName = ($charName + $tokenBuffer[$i]);
-				}	
+			$charName = get_char_name($node_name);
+			$charName2 = get_char_name2($node_name);
+			$subName = get_sub_name($node_name);
+			$full_namespace = get_full_namespace($node_name);
+
+			// // ------------------------
+			// if (size($tokenBuffer) < 2){
+			// 	print("        No Namespace found.\n            $tokenBuffer:\n");
+			// 	for($name_part in $tokenBuffer) print("            - " + $name_part + "\n");
+			// 	tokenize $node_name "_" $tokenBuffer;
+			// 	if (size($tokenBuffer) >= 3){
+			// 		$charName = $tokenBuffer[0];
+			// 		print("            Using $tokenBuffer[0] ("+$tokenBuffer[0]+") as $charName...\n");
+			// 		print("            $charName: " + $charName + "\n");
+			// 		for ($i=1; $i<size($tokenBuffer)-2; $i++){
+			// 			print("                Updating $charName with $tokenBuffer["+$i+"] ("+$tokenBuffer[$i]+")...\n");
+			// 			$charName = ($charName + $tokenBuffer[$i]);
+			// 			print("                $charName: " + $charName + "\n");
+			// 		}
+			// 		print("        Final $charName: " + $charName + ".\n\n");
+			// 	}	
+			// }
+			// else{
+			// 	print("        Namespace detected.\n            $tokenBuffer:\n");
+			// 	for($name_part in $tokenBuffer) print("            - " + $name_part + "\n");
+			// 	$charName = $tokenBuffer[0];
+			// 	for ($i=1; $i < size($tokenBuffer)-2; $i++){
+			// 		print("            Updating $charName with $tokenBuffer["+$i+"] ("+$tokenBuffer[$i]+")...\n");
+			// 		$charName = ($charName + ":" + $tokenBuffer[$i]);
+			// 		print("            $charName: " + $charName + "\n");
+			// 	}	
+			// 	print("        Final $charName: " + $charName + ".\n\n");
+			// }
+
+			string $char_tab_name = get_char_layout($charName);
+			if (!`tabLayout -q -ex $char_tab_name`){
+				tabLayout -parent abxPickerCharTabs $char_tab_name;
+				string $label = get_label($charName);
+				menuItem -parent "abxPickerCharMenu" -label $label -c ("abxPickerMenuCmd \""+$full_namespace+"\"");
 			}
-			else{
-				$charName = $tokenBuffer[0];
-				for ($i=1;$i<size($tokenBuffer)-1;$i++)
-						$charName = ($charName + ":" + $tokenBuffer[$i]);
-			}
-			if (!`tabLayout -q -ex ($charName+"PkrLyt")`){
-				tabLayout -parent abxPickerCharTabs ($charName+"PkrLyt");
-				if ($charName != "")
-					menuItem -parent "abxPickerCharMenu" -label $charName -c ("abxPickerMenuCmd \""+$charName+"\"");
-				else
-					menuItem -parent "abxPickerCharMenu" -label "*Prefix*" -c ("abxPickerMenuCmd \""+$charName+"\"");
-			}
-		abxPickerMenuCmd $charName;
-		}		
-		
+		    abxPickerMenuCmd $full_namespace;
+		}
 	}
 
 	tabLayout -e -visible true abxPickerCharTabs;	
 
-	if (`tabLayout -exists ($lastChar+"PkrLyt")`){
-		tabLayout -e -st ($lastChar+"PkrLyt") abxPickerCharTabs;
+	string $lastCharLyt = ($lastChar + "PkrLyt");
+	if (`tabLayout -exists $lastCharLyt`){
+		tabLayout -e -st $lastCharLyt abxPickerCharTabs;
 		textField -e -text $lastChar abxPickerCharText;
 		if ($lastTab != "" && $lastChar != "None"){
-			tabLayout -e -st $lastTab ($lastChar+"PkrLyt");
-			
+			tabLayout -e -st $lastTab $lastCharLyt;
 		}
 	}
 	iconTextButton -e -vis 0 abxPickerSave;
 	}
-	
 }
 
 //----------------------------------------------------------------------
@@ -848,6 +925,8 @@ global proc int abxPickerNewNode (string $nodeName, string $bgImage, string $bgC
 // reads the picker data from a node and draws the picker
 
 global proc abxPickerReadNode (string $node) {
+	// global prefix variable for passing to abxPickerSelect
+	global string $pickrPrefix;
 
 	// declarations
 	string $tokenBuffer[];
@@ -855,15 +934,23 @@ global proc abxPickerReadNode (string $node) {
 	string $tokenBufferNS[];
 	string $bgColorBuffer[];
 	string $bgPic;
-	string $charName = "";
-	string $charName2 = "";
-	string $subName = "";
-	// global prefix variable for passing to abxPickerSelect
-	global string $pickrPrefix;
-	
+
+	// variables depending on $node input argument
+	string $charName = get_char_name($node);
+	string $charName2 = get_char_name2($node);
+	string $subName = get_sub_name($node);
+	string $full_namespace = get_full_namespace($node);
+	string $char_layout_name = get_char_layout($charName);
+	string $sub_char_layout_name = get_layout_from_char_names($charName2, $subName);
+
+	print("$charName: " + $charName + "\n");
+	print("$charName2: " + $charName2 + "\n");
+	print("$subName: " + $subName + "\n");
+	print("$full_namespace: " + $full_namespace + "\n");
+	print("$char_layout_name: " + $char_layout_name + "\n");
+	print("$sub_char_layout_name: " + $sub_char_layout_name + "\n");
+
 	// load the node into memory
-
-
 	int $mirrorPicker = 0;
 	float $pickerScale = 1;
 	if (`attributeExists mirroPicker $node`)
@@ -886,87 +973,55 @@ global proc abxPickerReadNode (string $node) {
 	string $label[] = `getAttr ($node+".label")`;
 	int $charPrefix =  `getAttr ($node+".charPrefix")`;
 
-
-	tokenize $node ":" $tokenBufferNS;
-	if (size($tokenBufferNS)<2){
-		tokenize $node "_" $tokenBuffer;
-		if (size($tokenBuffer) >= 3){
-			$charName = ($tokenBuffer[0]);
-			$charName2 = ($tokenBuffer[0]+"_");
-			for ($i=1;$i<size($tokenBuffer)-2;$i++){
-				$charName = ($charName + $tokenBuffer[$i]);
-			}
-			$subName = $tokenBuffer[size($tokenBuffer)-2];
-		}
-		else if (size($tokenBuffer) == 2){
-			$charName = "";
-			$charName2 = "";
-			$subName = $tokenBuffer[0];
-		}	
-	}
-	else{
-		    $charName = $tokenBufferNS[0];
-		    for ($i=1;$i<size($tokenBufferNS)-1;$i++){
-			    $charName = $charName + ":" + $tokenBufferNS[$i];
-			}
-
-			$charName2 = ($charName+"_");
-			tokenize $tokenBufferNS[1] "_" $tokenBuffer2;
-			$subName = $tokenBuffer2[size($tokenBuffer2)-2];
-	}
-	
 	tokenize $bgColor ":" $bgColorBuffer;
 	float $bgr = $bgColorBuffer[0];
 	float $bgg = $bgColorBuffer[1];
 	float $bgb = $bgColorBuffer[2];
-	if (!`tabLayout -q -ex ($charName+"PkrLyt")`){
-		tabLayout -parent abxPickerCharTabs ($charName+"PkrLyt");
-	}
-	if ($charName != ""){
-		if (size($tokenBufferNS) < 2)
-			formLayout -parent ($charName+"PkrLyt") -dtg ($charName2+"|"+$subName+"|"+$bgColor) -bgc $bgr $bgg $bgb -dpc "abxPickerCtrlDrop" ($charName2+$subName+"PkrLyt");
-		else
-			formLayout -parent ($charName+"PkrLyt") -dtg ($charName+":|"+$subName+"|"+$bgColor) -bgc $bgr $bgg $bgb -dpc "abxPickerCtrlDrop" ($charName2+$subName+"PkrLyt");
-	}
-	else{
-		formLayout -parent ($charName+"PkrLyt") -dtg (" |"+$subName+"|"+$bgColor) -bgc $bgr $bgg $bgb -dpc "abxPickerCtrlDrop" ($charName2+$subName+"PkrLyt");
-	}
+
+	// Create char layout
+	if (!`tabLayout -q -ex $char_layout_name`) 	tabLayout -parent abxPickerCharTabs $char_layout_name;
+
+
+	// Create sub char layout
+	string $doc_tag;
+	if(			($charName != "") && (size($tokenBufferNS) < 2))	$doc_tag = ($charName2+"|"+$subName+"|"+$bgColor);
+	else if(	($charName != "") && (size($tokenBufferNS) != 1))	$doc_tag = ($charName+":|"+$subName+"|"+$bgColor);
+	else 															$doc_tag = (" |"+$subName+"|"+$bgColor);
+
+	string $sub_char_layout = `formLayout -parent $char_layout_name -dtg $doc_tag -bgc $bgr $bgg $bgb -dpc "abxPickerCtrlDrop" $sub_char_layout_name`;
+	print("$sub_char_layout: " + $sub_char_layout + "\n");
+
 	if (`filetest -f $bgImage`){
 		int $imageDim[] = `abxPickerGetImageSize $bgImage`;
-		setParent ($charName2+$subName+"PkrLyt");
-		if (`about -os`=="mac")
-			$bgPic = `symbolButton -parent ($charName2+$subName+"PkrLyt") -enable 0 -image $bgImage -w ($imageDim[0]*$pickerScale) -h ($imageDim[1]*$pickerScale)`;
-		else
-			$bgPic = `image -parent ($charName2+$subName+"PkrLyt") -enable 0 -image $bgImage -w ($imageDim[0]*$pickerScale) -h ($imageDim[1]*$pickerScale)`;
+		setParent $sub_char_layout;
+		if (`about -os`=="mac") $bgPic = `symbolButton 	-parent $sub_char_layout -enable 0 -image $bgImage -w ($imageDim[0] * $pickerScale) -h ($imageDim[1] * $pickerScale)`;
+		else    				$bgPic = `image 		-parent $sub_char_layout -enable 0 -image $bgImage -w ($imageDim[0] * $pickerScale) -h ($imageDim[1] * $pickerScale)`;
 	}
 	else{
-		if (`about -os`=="mac")
-			$bgPic = `symbolButton -parent ($charName2+$subName+"PkrLyt") -visible 0 -bgc $bgr $bgg $bgb`;
-		else
-			$bgPic = `image -parent ($charName2+$subName+"PkrLyt") -visible 0 -bgc $bgr $bgg $bgb`;
+		if (`about -os`=="mac") $bgPic = `symbolButton 	-parent $sub_char_layout -visible 0 -bgc $bgr $bgg $bgb`;
+		else 					$bgPic = `image 		-parent $sub_char_layout -visible 0 -bgc $bgr $bgg $bgb`;
 		//print ("Image NOT Found "+$bgImage+"\n");
 	}
-		popupMenu -button 3 -parent ($charName2+$subName+"PkrLyt");
-		menuItem -label "BG Image..." -c abxPickerSetBGImage;
-		menuItem -label "Zoom In" -c "abxPickerZoom \"in\";evalDeferred(\"abxPickerRefresh 0\");" ;
-		menuItem -label "Zoom Out" -c "abxPickerZoom \"out\";evalDeferred(\"abxPickerRefresh 0\");";
+		popupMenu -button 3 -parent $sub_char_layout;
+		menuItem -label "BG Image..." 	-c abxPickerSetBGImage;
+		menuItem -label "Zoom In" 		-c "abxPickerZoom \"in\";evalDeferred(\"abxPickerRefresh 0\");" ;
+		menuItem -label "Zoom Out" 		-c "abxPickerZoom \"out\";evalDeferred(\"abxPickerRefresh 0\");";
 
-	tabLayout -e -tabLabel ($charName2+$subName+"PkrLyt") $subName ($charName+"PkrLyt");
+	tabLayout -e -tabLabel $sub_char_layout $subName $char_layout_name;
 	
 	formLayout -e 
 		-af $bgPic "top" 0 
 		-af $bgPic "left" 0 
 		-an $bgPic "right"  
 		-an $bgPic "bottom" 
-		($charName2+$subName+"PkrLyt");
+		$sub_char_layout;
 	
 	// if namespaces are used prefix with colon else use underscore
-	if (size($tokenBufferNS)>1)
-		$pickrPrefix = ($charName+":");
-	else
-		$pickrPrefix = $charName2;
+	$pickrPrefix = $full_namespace;
+	// if (size($tokenBufferNS) > 1) 	$pickrPrefix = $full_namespace;
+	// else   							$pickrPrefix = $charName2;
 	
-	for ($i=0;$i<$count;$i++){
+	for ($i=0; $i<$count; $i++){
 		tokenize $data[$i] ":" $tokenBuffer;
 		if (size($tokenBuffer)==5){
 			int $xPos = int($tokenBuffer[0]) * $pickerScale;
@@ -976,22 +1031,16 @@ global proc abxPickerReadNode (string $node) {
 			float $bgb = $tokenBuffer[4];
 			string $control;
 		
-		
 			// if prefix flag is true
 			if ($charPrefix == 1){
 				// if the data node has a rename prefix
-				if ($charName2!=""){
-					// create the button that sets the pickrPrefix
-					$control = `abxPickerNewButton $xPos $yPos ($width[$i]*$pickerScale) ($height[$i]*$pickerScale) $bgr $bgg $bgb $image[$i] ("global string $pickrPrefix=\""+$pickrPrefix+"\";"+$command[$i]) $label[$i]`;
-					}
-				else{
-					$control = `abxPickerNewButton $xPos $yPos ($width[$i]*$pickerScale) ($height[$i]*$pickerScale) $bgr $bgg $bgb $image[$i] ("global string $pickrPrefix=\"\";"+$command[$i]) $label[$i]`;
-					}
+				if ($charName2 != ""){	$control = `abxPickerNewButton $xPos $yPos ($width[$i]*$pickerScale) ($height[$i]*$pickerScale) $bgr $bgg $bgb $image[$i] ("global string $pickrPrefix=\"" + $pickrPrefix + "\";" + $command[$i]) $label[$i]`;}
+				else{ 					$control = `abxPickerNewButton $xPos $yPos ($width[$i]*$pickerScale) ($height[$i]*$pickerScale) $bgr $bgg $bgb $image[$i] ("global string $pickrPrefix=\"\";" + $command[$i]) $label[$i]`;}
 			}
 			else {
 				$control = `abxPickerNewButton $xPos $yPos ($width[$i]*$pickerScale) ($height[$i]*$pickerScale) $bgr $bgg $bgb $image[$i] ("global string $pickrPrefix=\"\";"+$command[$i]) $label[$i]`;
 			}
-			abxPickerSetPos ($charName2+$subName+"PkrLyt") $control $xPos $yPos ($width[$i]*$pickerScale) ($height[$i]*$pickerScale) ;
+			abxPickerSetPos $sub_char_layout_name $control $xPos $yPos ($width[$i]*$pickerScale) ($height[$i]*$pickerScale) ;
 		}
 	}
 	textField -e -text $charName abxPickerCharText;
@@ -1104,26 +1153,27 @@ global proc abxPickerWriteNode (string $picker) {
 	
 	
 	int $charPrefix = `getAttr ($nodeName+".charPrefix")`;
-	
+	string $setAttrCmd;
+
 	// build setAttr
-	string $setAttrCmd = ("setAttr "+$nodeName+".data -type stringArray "+($buttonCount-1));
+	$setAttrCmd = ("setAttr "+$nodeName+".data -type stringArray "+($buttonCount-1));
 	for ($each in $data)
 		$setAttrCmd = ($setAttrCmd + " \"" + $each + "\"");
 	eval ($setAttrCmd);
 
-	string $setAttrCmd = ("setAttr "+$nodeName+".overlay -type stringArray "+($buttonCount-1));
+	$setAttrCmd = ("setAttr "+$nodeName+".overlay -type stringArray "+($buttonCount-1));
 	for ($each in $overlay)
 		$setAttrCmd = ($setAttrCmd + " \"" + $each + "\"");
 	eval ($setAttrCmd);
 
-	string $setAttrCmd = ("setAttr "+$nodeName+".image -type stringArray "+($buttonCount-1));
+	$setAttrCmd = ("setAttr "+$nodeName+".image -type stringArray "+($buttonCount-1));
 	for ($each in $image)
 		$setAttrCmd = ($setAttrCmd + " \"" + $each + "\"");
 	eval ($setAttrCmd);
 
 	// writes the command data, removes prefix code
 	
-	string $setAttrCmd = ("setAttr "+$nodeName+".command -type stringArray "+($buttonCount-1));
+	$setAttrCmd = ("setAttr "+$nodeName+".command -type stringArray "+($buttonCount-1));
 	for ($each in $command) {
 		//if ($charPrefix == 1){
 			string $tokenBuffer[];
@@ -1141,19 +1191,19 @@ global proc abxPickerWriteNode (string $picker) {
 	}
 	eval ($setAttrCmd);
 
-	string $setAttrCmd = ("setAttr "+$nodeName+".width -type Int32Array "+($buttonCount-1));
+	$setAttrCmd = ("setAttr "+$nodeName+".width -type Int32Array "+($buttonCount-1));
 	for ($each in $width)
 		$setAttrCmd = ($setAttrCmd + " " + $each);
 	eval ($setAttrCmd);
 
-	string $setAttrCmd = ("setAttr "+$nodeName+".height -type Int32Array "+($buttonCount-1));
+	$setAttrCmd = ("setAttr "+$nodeName+".height -type Int32Array "+($buttonCount-1));
 	for ($each in $height)
 		$setAttrCmd = ($setAttrCmd + " " + $each);	 
 	eval ($setAttrCmd);
 	
 	if (!attributeExists("label",$nodeName))
 		addAttr -longName "label" -dt "stringArray" nodeName;
-	string $setAttrCmd = ("setAttr "+$nodeName+".label -type stringArray "+($buttonCount-1));
+	$setAttrCmd = ("setAttr "+$nodeName+".label -type stringArray "+($buttonCount-1));
 	for ($each in $label)
 		$setAttrCmd = ($setAttrCmd + " \"" + encodeString($each) + "\"");
 	eval ($setAttrCmd);
@@ -1161,50 +1211,38 @@ global proc abxPickerWriteNode (string $picker) {
 }
 
 //------------------------------------------------------------------------
-// called when clicking the buttons, allows for additive/toggle selection
 global proc abxPickerSelect (string $selList){
-	string $selListBuffer[];
+	// called when clicking the buttons, allows for additive/toggle selection
+
 	global string $pickrPrefix;
+	string $selListBuffer[];
+
 	tokenize $selList " " $selListBuffer;
 	if ($pickrPrefix != ""){
-		for ($i=0;$i<size($selListBuffer);$i++){
+		for ($i=0; $i < size($selListBuffer); $i++){
 			string $pathPipeBuffer[];
 			tokenize $selListBuffer[$i] "|" $pathPipeBuffer;
 			if (size($pathPipeBuffer) > 1){
 				string $rebuiltPathName = "";
 				for ($j=0;$j<size($pathPipeBuffer);$j++){
-					if ($j == 0){
-						$rebuiltPathName = ($pickrPrefix+$pathPipeBuffer[$j]);
-					}
-					else {
-
-						$rebuiltPathName = ($rebuiltPathName + "|" +$pickrPrefix+$pathPipeBuffer[$j]);
-					}				
+					if ($j == 0) 	$rebuiltPathName = ($pickrPrefix + $pathPipeBuffer[$j]);
+					else 			$rebuiltPathName = ($rebuiltPathName + "|" +$pickrPrefix+$pathPipeBuffer[$j]);				
 				}
 				
 				$selListBuffer[$i] = $rebuiltPathName;
 			}
 			else {
-				$selListBuffer[$i] = ($pickrPrefix+$selListBuffer[$i]);
+				$selListBuffer[$i] = ($pickrPrefix + $selListBuffer[$i]);
 			}
 		}
 	}
-		
+	
+	// Select depending on keyboard modifiers
 	int $mods = `getModifiers`;
-	// shift
-	if (($mods / 1) %2) {
-		select -add $selListBuffer;
-	}
-	// ctrl
-	else if (($mods / 4) %2) {
-		select -toggle $selListBuffer;
-	}
-	// nothing
-	else{
-		//print $selListBuffer;
-		select $selListBuffer;
-		
-	}
+	if (($mods / 1) %2) select -add $selListBuffer; 			// shift
+	else if (($mods / 4) %2) select -toggle $selListBuffer; 	// ctrl
+	else select $selListBuffer; 								// nothing
+	
 	setFocus MayaWindow;
 }
 
@@ -1220,20 +1258,23 @@ global proc abxPickerToggle (string $selList, string $attrList){
 	
 	for ($each in $tokenBufferNodes){
 		for ($every in $tokenBufferAttrs){
-			if ($pickrPrefix != ""){
-				$oldVal = `getAttr ($pickrPrefix+$each+"."+$every)`;
-				if ($oldVal == 1)
-					setAttr ($pickrPrefix+$each+"."+$every) 0;
-				else if ($oldVal == 0)
-					setAttr ($pickrPrefix+$each+"."+$every) 1;
-			}
-			else{
-				$oldVal = `getAttr ($each+"."+$every)`;
-				if ($oldVal == 1)
-					setAttr ($each+"."+$every) 0;
-				else if ($oldVal == 0)
-					setAttr ($each+"."+$every) 1;
-			}
+			string $attr = ($pickrPrefix + $each + "." + $every);
+			setAttr $attr (1 - `getAttr $attr`);
+			// if ($pickrPrefix != ""){
+			// 	$oldVal = `getAttr ($pickrPrefix + $attr)`;
+			// 	if ($oldVal == 1)
+			// 		setAttr ($pickrPrefix + $each + "." + $every) 0;
+			// 	else if ($oldVal == 0)
+			// 		setAttr ($pickrPrefix + $each + "." + $every) 1;
+				
+			// }
+			// else{
+			// 	$oldVal = `getAttr $attr`;
+			// 	if ($oldVal == 1)
+			// 		setAttr ($each+"."+$every) 0;
+			// 	else if ($oldVal == 0)
+			// 		setAttr ($each+"."+$every) 1;
+			// }
 		}
 	}
 }
@@ -1584,80 +1625,133 @@ global proc abxPickerSetBGImage () {
 	}
 }
 
+global proc string get_char_layout(string $char_name){
+	// Return the name of expected layout, based on char_name
+	return ($char_name + "PkrLyt");
+}
+
+global proc string get_layout_from_char_names(string $char_name2, string $sub_name){
+	return ($char_name2 + $sub_name + "PkrLyt");
+}
+
+global proc string[] get_name_splits(string $node_name){
+	// Split a given name (including optional namespaces)
+
+	string $char_name;		// char_name based on namespaces
+	string $char_name2; 	// char_name with an extra "_" suffix
+	string $sub_name; 		// short name of the PIKR node without the "_PIKR" suffix
+	string $node_short_name;
+	string $name_parts[];
+	string $namespaces[];
+	string $short_name_parts[];
+
+	int $ns_amount = `tokenize $node_name ":" $name_parts`; 				// split name at every ":"" to get a list of name parts
+	$node_short_name = $name_parts[$ns_amount - 1];							// get the last name part as node_short_name
+
+	$namespaces = stringArrayRemove({$node_short_name}, $name_parts); 		// Get a list of namespaces only (excluding last name part)
+
+	// Char Name
+	$char_name = $namespaces[0];											// use only first namespace
+
+	// Char Name 2
+	if($char_name != "") $char_name2 = ($char_name + "_");
+	else 				 $char_name2 = "";
+
+	// Full Namespace
+	$full_namespace = stringArrayToString($namespaces, ":"); 				// use all nested namespaces
+	$full_namespace += ":";
+	
+	// Sub Name
+	tokenize $node_short_name "_" $short_name_parts; 						// Split short name at _ to get sub_name (for each tab of a character)
+	$short_name_parts = stringArrayRemove({"PIKR"}, $short_name_parts);
+	$sub_name = stringArrayToString($short_name_parts, "_");
+
+	return {$char_name, $char_name2, $sub_name, $full_namespace};
+}
+
+global proc string get_char_name(string $node_name){
+	string $name_splits[] = get_name_splits($node_name);
+	string $char_name = $name_splits[0];
+	print("$char_name: " + $char_name + "\n");
+	return $char_name;
+}
+
+global proc string get_char_name2(string $node_name){
+	string $name_splits[] = get_name_splits($node_name);
+	string $char_name2 = $name_splits[1];
+	print("$char_name2: " + $char_name2 + "\n");
+	return $char_name2;
+}
+
+global proc string get_sub_name(string $node_name){
+	string $name_splits[] = get_name_splits($node_name);
+	string $sub_name = $name_splits[2];
+	print("$sub_name: " + $sub_name + "\n");
+	return $sub_name;
+}
+
+global proc string get_full_namespace(string $node_name){
+	string $name_splits[] = get_name_splits($node_name);
+	string $full_namespace = $name_splits[3];
+	print("$full_namespace: " + $full_namespace + "\n");
+	return $full_namespace;
+}
 
 
-global proc abxPickerMenuCmd (string $character){
+global proc abxPickerMenuCmd (string $full_namespace){
+	string $charName;
+	string $charName2;
+	string $tokenBuffer[];
+	string $tokenBuffer2[];
+	string $subName;
+	string $short_name_parts[];
+	string $namespaces[];
 
-	string $pickerNodes[];
-	string $pickerNodesAlt[];
-	if ($character != ""){
-		$pickerNodes = `ls ($character+"_*_PIKR")`;
-		print("*::"+$character+":*_PIKR\n");
-		$pickerNodes = stringArrayCatenate($pickerNodes,`ls ("::"+$character+":*_PIKR")`);
-	}
-	else{ 
-		// if a charname prefix is used, find only nameless nodes
-		$pickerNodesAlt = `ls "*_PIKR"`;
-		int $i = 0;
-		string $tokenBuffer[];
-		for ($each in $pickerNodesAlt){
-			tokenize $each "_" $tokenBuffer;
-			if (size($tokenBuffer)<3){
-				$pickerNodes[$i] = $each;
-				$i++;
-			}
-		}
-	}
+    print("$full_namespace: " + $full_namespace + "\n");
+	string $pickerNodes[] = get_picker_nodes_from_namespace($full_namespace);
+	// string $pickerNodesAlt[];
+	// if ($character != ""){
+	// 	$pickerNodes = `ls ($character+"_*_PIKR")`;
+	// 	print("*::"+$character+":*_PIKR\n");
+	// 	$pickerNodes = stringArrayCatenate($pickerNodes,`ls ("::"+$character+":*_PIKR")`);
+	// 	print("Found pickerNodes4: ");
+	// 	for($each in $pickerNodes){
+	//         print($each);
+	// 	}
+	// }
+	// else{ 
+	// 	// if a charname prefix is used, find only nameless nodes
+	// 	$pickerNodesAlt = `ls "*_PIKR"`;
+	// 	int $i = 0;
+	// 	string $tokenBuffer[];
+	// 	for ($each in $pickerNodesAlt){
+	// 		tokenize $each "_" $tokenBuffer;
+	// 		if (size($tokenBuffer)<3){
+	// 			$pickerNodes[$i] = $each;
+	// 			$i++;
+	// 		}
+	// 	}
+	// }
+	print("$pickerNodes:\n");
+    for($each in $pickerNodes) print("    - " + $each + "\n");
 	
 	for ($node in $pickerNodes){
-		string $charName = "";
-		string $charName2 = "";
-		string $tokenBuffer[];
-		string $tokenBuffer2[];
-		string $subName="";
-		tokenize $node ":" $tokenBuffer;
-		
-		// if there is no namespaces in use
-		if (size($tokenBuffer) < 2){
-			// break apart underscores
-			tokenize $node "_" $tokenBuffer;
-			// if it has a character name
-			if (size($tokenBuffer) >= 3){
-				$charName = ($tokenBuffer[0]);
-				$charName2 = ($tokenBuffer[0]+"_");
-				for ($i=1;$i<size($tokenBuffer)-2;$i++){
-					$charName = ($charName + $tokenBuffer[$i]);
-				}		
-			}
-			$subName = $tokenBuffer[size($tokenBuffer)-2];
-		}
-		// if there is a namespace
-		else{
-		    $charName = $tokenBuffer[0];
-		    for ($i=1;$i<size($tokenBuffer)-1;$i++){
-			    $charName = $charName + ":" + $tokenBuffer[$i];
-			}
 
-			$charName2 = ($charName+"_");
-			tokenize $tokenBuffer[1] "_" $tokenBuffer2;
-			$subName = $tokenBuffer2[size($tokenBuffer2)-2];
-		}
+		$charName = get_char_name($node);
+		$charName2 = get_char_name2($node);
+		$subName = get_sub_name($node);
 		
-		// if the Character tab and subchar tab doesn't exist load the node
-		if (!`tabLayout -q -ex ($charName+"PkrLyt")`){
-			if (!`formLayout -q -ex ($charName2+$subName+"PkrLyt")`)
-				abxPickerReadNode $node;
-		}
-		// if the character tab exists but the subchar tab doesn't load the node
-		else{
-			if (!`formLayout -q -ex ($charName2+$subName+"PkrLyt")`)
-				abxPickerReadNode $node;
-		}
-		tabLayout -e -st ($charName+"PkrLyt") abxPickerCharTabs; 
-		if ($charName != "")	
-			textField -e -text $charName abxPickerCharText;
-		else
-			textField -e -text "*Prefix*" abxPickerCharText;
+		string $char_tab_name = get_char_layout($charName);
+		string $sub_char_tab_name = get_layout_from_char_names($charName2, $subName);
+
+		if (!`formLayout -q -ex $sub_char_tab_name`) abxPickerReadNode $node;
+
+		tabLayout -e -st $char_tab_name abxPickerCharTabs;
+
+		string $label = get_label($charName);
+		// if ($charName != "") 	textField -e -text $charName abxPickerCharText;
+		// else 					textField -e -text "*Prefix*" abxPickerCharText;
+		textField -e -text $label abxPickerCharText;
 	}
 }
 
@@ -1670,6 +1764,8 @@ global proc abxPickerScriptJob () {
 	if (`window -q -ex abxPickerWindow`)
 	abxPickerRefresh 0;
 }
+
+
 global proc abxPickerHelp() {
 		if (!`window -q -ex abxPickerHelpWin`){
 		//windowPref -r abxPickerHelpWin;
