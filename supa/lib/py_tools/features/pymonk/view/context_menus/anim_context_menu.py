@@ -35,5 +35,12 @@ class AnimAnimateMenu(_AbstractLimbMenu):
         action_settings = ((controller.show, 'show'),
                            (controller.hide, 'hide'),
                            (controller.reset, 'reset'))
+
+        action_settings = list(action_settings)
+
+        action_settings.append((controller.point_switch, 'point_switch'))
+        action_settings.append((controller.orient_switch, 'orient_switch'))
+        action_settings.append((controller.parent_switch, 'parent_switch'))
+
         self._add_actions(action_settings)
         # ---------------------------------------------------------------------

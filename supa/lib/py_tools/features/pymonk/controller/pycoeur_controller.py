@@ -116,6 +116,27 @@ class PycoeurAnimController(PycoeurController):
         self.maya_controller.reset_anim_controller(self.anim)
         self.message(f'Reset controller: {self.anim}.')
 
+    def point_switch(self):
+        """
+        Reset the limb's controllers
+        """
+        self.maya_controller.point_switch_anim_controller(self.anim)
+        self.message(f'Point Switch controller: {self.anim}.')
+
+    def orient_switch(self):
+        """
+        Reset the limb's controllers
+        """
+        self.maya_controller.orient_switch_anim_controller(self.anim)
+        self.message(f'Orient Switch controller: {self.anim}.')
+
+    def parent_switch(self):
+        """
+        Reset the limb's controllers
+        """
+        self.maya_controller.parent_switch_anim_controller(self.anim)
+        self.message(f'Parent Switch controller: {self.anim}.')
+
 
 class PycoeurLimbController(PycoeurController):
     """
