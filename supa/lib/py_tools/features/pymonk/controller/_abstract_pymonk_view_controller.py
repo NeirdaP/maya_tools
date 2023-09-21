@@ -828,15 +828,19 @@ class _AbstractPymonkViewController(PymonkBaseController):
             f'Expected a node of type {AnimGraphNode}, got: {node} (type: ' \
             f'{type(node)}.'
         try:
-            limb_model = get_dict_key_from_value(model.nodes, node)
+            # anim = get_dict_key_from_value(model.nodes, node)
+            anim = model.nodes.get(node)
         except StopIteration:
-            raise UnregisteredNodeError(f'Unable to get limb_model from node '
+            LOGGER.warning('model.nodes:')
+            for key, value in model.nodes.items():
+                LOGGER.warning(f'    - {key}: {value}')
+            raise UnregisteredNodeError(f'Unable to get anim from node '
                                         f'{node}. Please register node with '
                                         f'the register_node() method.')
-        if limb_model is None:
-            raise RuntimeError(f'Expected a limb_model from node {node}, got '
-                               f'{limb_model}.')
-        return limb_model
+        if anim is None:
+            raise RuntimeError(f'Expected an anim controller from node {node}, got '
+                               f'{anim}.')
+        return anim
 
     def get_anim_from_nodes(self, nodes):
         return [self.get_anim_from_node(node) for node in nodes
