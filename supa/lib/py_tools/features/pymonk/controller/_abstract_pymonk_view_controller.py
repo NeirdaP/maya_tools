@@ -1107,7 +1107,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         visible_types = [(LimbNode, FkAnim, IkAnim),
                          (LimbNode, FkAnim, IkAnim, LeaderAnim,),
                          (LimbNode, FkAnim, IkAnim, LeaderAnim, FollowerAnim,)]
-        for maya_node, node in self.current_model.nodes.items():
+        for node, maya_node in self.current_model.nodes.items():
             state = any([isinstance(node, _type)
                          for _type in visible_types[level]])
             LOGGER.info(f'node ({type(node)}): state: {state} (level: {level})')
