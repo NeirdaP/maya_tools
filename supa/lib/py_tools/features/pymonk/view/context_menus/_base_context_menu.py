@@ -1,4 +1,4 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QMenu
 
 from smks_core.logging import LOGGER
 
@@ -7,7 +7,7 @@ from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon
 
 
-class BaseContextMenu(QtWidgets.QMenu):
+class BaseContextMenu(QMenu):
     def __init__(self, *args, **kwargs):
         super(BaseContextMenu, self).__init__(*args, **kwargs)
         self._controller = None
@@ -34,3 +34,7 @@ class BaseContextMenu(QtWidgets.QMenu):
                     tooltip.strip()
                 LOGGER.debug(f'Setting tooltip {tooltip} to QAction {action}')
                 action.setToolTip(tooltip)
+
+
+class SubContextMenu(BaseContextMenu):
+    pass

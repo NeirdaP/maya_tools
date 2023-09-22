@@ -1,5 +1,6 @@
 import warnings
 
+from smks_core.rigging.constraint_switches import get_control_attrs
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -115,6 +116,9 @@ class PycoeurAnimController(PycoeurController):
         """
         self.maya_controller.reset_anim_controller(self.anim)
         self.message(f'Reset controller: {self.anim}.')
+
+    def get_control_attrs(self):
+        return get_control_attrs(self.anim)
 
     def point_switch(self):
         """
