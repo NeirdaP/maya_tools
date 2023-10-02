@@ -46,7 +46,7 @@ class _AbstractViewDialog(MayaDockableDialog):
 
         refresh_icon = sw.SmartIcon('refresh')
         fit_icon = sw.SmartIcon('fit_view', color='yellow')
-        image_icon = sw.SmartIcon('image', color='yellow')
+        image_icon = sw.SmartIcon('character_image', color='yellow')
         update_pymel_limbs_icon = sw.SmartIcon('update2', color='yellow')
 
         self.refresh_button = sw.SmartButton(icon=refresh_icon, label=None)

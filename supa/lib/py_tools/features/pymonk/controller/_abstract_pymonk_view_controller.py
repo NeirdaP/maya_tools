@@ -1001,6 +1001,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         return graph.model
 
     def set_background_path(self):
+        """Set a background image file path"""
         path = self.maya_controller.get_file_path()
         self.current_asset.background_path = path
         self.update_current_asset_display()
