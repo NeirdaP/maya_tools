@@ -8,21 +8,19 @@ from qtpy.QtWidgets import QDialog, QMainWindow
 
 
 class _MayaQDialog(QDialog):
-    def __init__(self, *args, **kwargs):
-        super(_MayaQDialog, self).__init__(
-            parent=kwargs.get('parent', self.maya_window))
-        self._maya_window = None
+    @staticmethod
+    def get_maya_window():
+        if not MQtUtil:
+            return None
+        maya_main_window_ptr = MQtUtil.mainWindow()
+        # Important that it's QMainWindow, and not QWidget/QDialog
+        return wrapInstance(int(maya_main_window_ptr), QMainWindow)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent if parent else self.get_maya_window())
 
     @property
     def maya_window(self):
-        if MQtUtil:
-            maya_main_window_ptr = MQtUtil.mainWindow()
-
-            self._maya_window = wrapInstance(int(maya_main_window_ptr),
-                                             QMainWindow)
-        # Important that it's QMainWindow, and not QWidget/QDialog
-        # print 'maya_window: {}'.format(self._maya_window)
-        return self._maya_window
+        return self.get_maya_window()
 
 
 class MayaDockableDialog(_MayaQDialog):

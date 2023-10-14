@@ -88,20 +88,18 @@ class _AbstractViewDialog(MayaDockableDialog):
     def get_limb_loc_from_node(self, *args, **kwargs):
         return self.asset_edit_widget.get_limb_loc_from_node(*args, **kwargs)
 
-    def set_controller(self, controller):
-        self._controller = controller
-        self.refresh_button.subscribe(
-            self.controller.update_current_asset_display)
-        self.fit_view_button.subscribe(self.controller.fit_view)
+    def set_controller(self, _controller):
+        self._controller = _controller
+        controller = self.controller
+        self.refresh_button.subscribe(controller.update_current_asset_display)
+        self.fit_view_button.subscribe(controller.fit_view)
 
-        self.set_background_button.subscribe(
-            self.controller.set_background_path)
+        self.set_background_button.subscribe(controller.set_background_path)
 
-        self.update_pymel_limbs_button.subscribe(
-            self.controller.update_pymel_limbs)
+        self.update_pymel_limbs_button.subscribe(controller.update_pymel_limbs)
 
-        self.header.set_controller(self.controller)
-        self.asset_edit_widget.set_controller(self.controller)
+        self.header.set_controller(controller)
+        self.asset_edit_widget.set_controller(controller)
 
     def initialize(self):
         """Update character instances combo box."""

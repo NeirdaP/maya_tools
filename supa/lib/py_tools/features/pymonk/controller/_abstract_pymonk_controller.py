@@ -38,23 +38,17 @@ class AbstractPymonkController(object):
         - pipe_controller
         - progress_window_controller
     """
-    def __init__(self, model, view):
+    def __init__(self):
         super().__init__()
-        self._naming_convention_controller = NamingConventionController(model)
+        # self._model = model
+        # self._naming_convention_controller = NamingConventionController(
+        #     self.model)
+        # self._view_controller = ViewController(view)
         self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
-        self._view_controller = ViewController(view)
         self._maya_controller = PymonkMayaController()
         self._pipe_controller = PipeController()
         self._progress_window_controller = ProgressWindowController()
-
-    @property
-    def naming_convention_controller(self):
-        return self._naming_convention_controller
-
-    @property
-    def view_controller(self):
-        return self._view_controller
 
     @property
     def asset_properties(self):
@@ -73,24 +67,8 @@ class AbstractPymonkController(object):
         return self._maya_controller
 
     @property
-    def model(self):
-        return self.naming_convention_controller.model
-
-    @property
     def progress_window_controller(self):
         return self._progress_window_controller
-
-    @property
-    def ui_naming_convention_name(self):
-        return self.naming_convention_controller.ui_naming_convention_name
-
-    @property
-    def ui_side(self):
-        return self.naming_convention_controller.ui_side
-
-    @property
-    def view(self):
-        return self.view_controller.view
 
     @property
     @measure_elapsed_time
@@ -104,10 +82,10 @@ class AbstractPymonkController(object):
         :return: list of Asset instances for each root LimbModel in the scene.
         :rtype: list
         """
-        _assets = list(map(MayaAsset, self.root_limb_models))
-        LOGGER.info('_assets:')
-        for name in _assets:
-            LOGGER.info(f'    - {name}')
+        root_limb_models = self.root_limb_models
+        if not root_limb_models:
+            return []
+        _assets = list(map(MayaAsset, root_limb_models))
         return _assets
 
     @property
@@ -117,9 +95,6 @@ class AbstractPymonkController(object):
         :rtype: list
         """
         _asset_names = [asset.name for asset in self.assets]
-        LOGGER.info('_asset_names:')
-        for name in _asset_names:
-            LOGGER.info(f'    - {name}')
         return _asset_names
 
     @property
@@ -130,9 +105,6 @@ class AbstractPymonkController(object):
         """
         _asset_namespaces = [limb_model.namespace()
                              for limb_model in self.root_limb_models]
-        LOGGER.info('_asset_namespaces:')
-        for namespace in _asset_namespaces:
-            LOGGER.info(f'    - {namespace}')
         return _asset_namespaces
 
     #  __          __        ___          __   __   ___ ___

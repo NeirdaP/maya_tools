@@ -80,9 +80,6 @@ class RigEyeController(PymonkBaseController):
     def set_controller(self):
         self.view_controller.view.set_controller(self)
 
-    def show_view(self):
-        self.view_controller.show_view()
-
     def set_side(self, side):
         if self.center_item and self.tip_item:
             LOGGER.info("Using center and tip item's side by default...")

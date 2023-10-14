@@ -1,9 +1,8 @@
 from qtpy import QtWidgets
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import selection
-from smks_core.rigging import connections
 
 
 class GeometriesDialog(MayaDockableDialog):
@@ -20,27 +19,18 @@ class GeometriesDialog(MayaDockableDialog):
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, parent=None):
-        super(GeometriesDialog, self).__init__(parent=parent)
+        super().__init__(parent=parent)
+
+        self.select_in_mesh_btn = sw.SmartButton()
+        self.select_out_mesh_btn = sw.SmartButton()
+        self.connect_btn = sw.SmartButton()
 
         self.setLayout(QtWidgets.QVBoxLayout())
-        callbacks = [
-            self._select_in_mesh,
-            self._select_out_mesh,
-            self._connect_out_mesh,
-        ]
-        for callback in callbacks:
-            self.layout().addWidget(sw.SmartButton(callback))
+        self.layout().addWidget(self.select_in_mesh_btn)
+        self.layout().addWidget(self.select_out_mesh_btn)
+        self.layout().addWidget(self.connect_btn)
 
-    @decorators.notify_user
-    def _select_in_mesh(self):
-        connections.select_in_msh(self.selected_transforms)
-
-    @decorators.notify_user
-    def _select_out_mesh(self):
-        connections.select_out_msh(self.selected_transforms)
-
-    @decorators.notify_user
-    def _connect_out_mesh(self):
-        from smks_core.rigging import attributes
-        source_msh, dest_msh = self.selected_transforms
-        attributes.connect_meshes(source_msh, dest_msh)
+    def set_controller(self, controller):
+        self.select_in_mesh_btn.subscribe(controller.select_in_mesh)
+        self.select_out_mesh_btn.subscribe(controller.select_out_mesh)
+        self.connect_btn.subscribe(controller.connect_out_to_in_mesh)
