@@ -3,32 +3,34 @@ import pprint
 
 from smks_core.logging import LOGGER
 
-from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
-    prepare_directory, get_task_guides_file_path
+from smks_core.pipe.path_tools import (get_task_asset_structure_file_path,
+                                       prepare_directory,
+                                       get_task_guides_file_path)
+from smks_core.utils.python.decorators import measure_elapsed_time
 
 from smks_core.utils.python.json_tools import write_file
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.shared_controllers.naming_convention_controller import \
-    NamingConventionController
+from smks_core.shared_controllers.naming_convention_controller import (
+    NamingConventionController)
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater \
     import PymelLimbUpdater
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import ExistingGuidesError, ExistingModError, \
-    NoGuidesError, ParentingError, ExistingRigError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
+    pymel_limb_exceptions import (ExistingGuidesError, ExistingModError,
+                                  NoGuidesError, ParentingError,
+                                  ExistingRigError)
 
-
-from supa.lib.py_tools.features.pymonk.controller._abstract_pymonk_user_controller import \
-    AbstractPymonkUserController
-from supa.lib.py_tools.features.pymonk.controller._view_controller import \
-    ViewController
+from supa.lib.py_tools.features.pymonk.controller.\
+    _abstract_pymonk_user_controller import AbstractPymonkUserController
+from supa.lib.py_tools.features.pymonk.controller._view_controller import (
+    ViewController)
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \
-    import ConfirmDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
+    ConfirmDialog)
 
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
@@ -241,6 +243,7 @@ class PymonkBaseController(AbstractPymonkUserController):
 
         # apply preset
         self.delete_asset_limbs()
+
         # self.asset_controller.apply_preset(user_selected_asset_structure.dict)
         self.asset.apply_preset(user_selected_asset_structure.dict)
 
@@ -266,8 +269,18 @@ class PymonkBaseController(AbstractPymonkUserController):
         :param parent_limb: new parent of limb
         :type parent_limb: PymelLimb
         """
-        self.asset_controller.parent_limb(limb, parent_limb)
+        limb.set_parent(parent_limb)
+        # self.asset_controller.parent_limb(limb, parent_limb)
 
+    def init_monitoring(self):
+        pwc = self.progress_window_controller
+        pwc.init_progress()
+
+    def run_and_monitor(self, func, max):
+        pwc = self.progress_window_controller
+        pwc.progress = pwc.start_step(func, max_progress=max)
+
+    @measure_elapsed_time
     @undoable
     @notify_user
     def build_asset_guides(self):
@@ -275,32 +288,17 @@ class PymonkBaseController(AbstractPymonkUserController):
         Create or rebuild asset guides for every limb of the asset
         """
         asset = self.asset
-        asset_depth = asset.depth
-        pwc = self.progress_window_controller
-        pwc.init_progress()
         try:
-            pwc.progress = pwc.start_step(asset.build_all_guides,
-                                          max_progress=asset_depth)
             asset.build_all_guides()
             self.message('Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
-            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
             if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
-                # If yes, delete guides then run create function
-                pwc.start_step(asset.delete_all_guides,
-                               max_progress=asset_depth)
                 asset.delete_all_guides()
-
-                pwc.start_step(asset.build_all_guides,
-                               max_progress=asset_depth)
-                self.asset_controller.recursive_build_limb_guides(
-                    self.root_limb_model)
+                asset.build_all_guides()
                 self.message('Asset Guides have been successfully re-built.')
             else:
-                # Otherwise, raise the error
                 raise e
         finally:
-            pwc.end_progress()
             self.maya_controller.set_maya_to_guides_mode()
 
     @undoable

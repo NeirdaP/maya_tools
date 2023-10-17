@@ -1,8 +1,8 @@
-import os
 import warnings
-import pprint
 
 from abc import abstractmethod
+
+from qtpy.QtWidgets import QProgressBar
 
 from smks_core.logging import LOGGER
 
@@ -23,6 +23,7 @@ from smks_core.utils.python.decorators import measure_elapsed_time
 
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
 from smks_core.utils.maya.decorators import undoable
+
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.background_pixmap import \
     BackgroundGraphicsPixmapItem
 from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog import \
@@ -83,6 +84,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
         self.mode_callbacks = {self.ModesEnum.LIMBS: self.set_limbs_mode,
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
+
+        self._progress_bar = QProgressBar()
 
     @property
     def hovered_limb_nodes(self):
@@ -173,6 +176,14 @@ class _AbstractPymonkViewController(PymonkBaseController):
             child.set_parent(new_parent)
 
         # self.update_current_asset_display()
+
+    def update_progress_bar(self, progress, max_progress, status):
+        progress_bar = self.view.progress_bar
+        progress_bar.setMinimum(0)
+        progress_bar.setMaximum(max_progress)
+        progress_bar.setValue(progress)
+        progress_bar.setStatusTip(status)
+        progress_bar.setDisabled(progress == progress_bar.minimum())
 
     def set_follower_limbs(self):
         """
@@ -269,6 +280,10 @@ class _AbstractPymonkViewController(PymonkBaseController):
             LOGGER.info(f'    - {graph_node}')
 
         return self.get_anim_from_nodes(hovered_graph_nodes)
+
+    @property
+    def progress_bar(self):
+        return self._progress_bar
 
     @property
     def hovered_fk_anims(self):
@@ -832,7 +847,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         """
         target_limbs = self.target_limbs
         for limb in target_limbs:
-            # self.asset_controller.delete_limb_rig(limb.model)
             limb.delete_rig()
 
 

@@ -44,6 +44,8 @@ class AbstractPymonkController(object):
         # self._naming_convention_controller = NamingConventionController(
         #     self.model)
         # self._view_controller = ViewController(view)
+        self._root_limb_models = []
+        self._assets = []
         self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
@@ -73,7 +75,12 @@ class AbstractPymonkController(object):
     @property
     @measure_elapsed_time
     def root_limb_models(self):
-        return self.asset_properties.get_pymel_limbs_of_type(PymonkEnum.ROOT)
+        _root_limb_models = self.asset_properties.get_pymel_limbs_of_type(
+            PymonkEnum.ROOT)
+        for root_limb_model in _root_limb_models:
+            if root_limb_model not in self._root_limb_models:
+                self._root_limb_models.append(root_limb_model)
+        return self._root_limb_models
 
     @property
     def assets(self):
@@ -84,9 +91,16 @@ class AbstractPymonkController(object):
         """
         root_limb_models = self.root_limb_models
         if not root_limb_models:
-            return []
-        _assets = list(map(MayaAsset, root_limb_models))
-        return _assets
+            self._assets = []
+        else:
+            stored_limb_models = [asset.model for asset in self._assets]
+            for root_limb in self._assets:
+                if root_limb.model not in root_limb_models:
+                    self._assets.remove(root_limb)
+            for root_limb_model in root_limb_models:
+                if root_limb_model not in stored_limb_models:
+                    self._assets.append(MayaAsset(root_limb_model))
+        return self._assets
 
     @property
     def asset_names(self):
@@ -130,7 +144,8 @@ class AbstractPymonkController(object):
         amount = len(assets)
         if amount > 1:
             raise MultipleRootsError(f'Expected only one root, got: {amount}.')
-        return assets[0]
+        asset = assets[0]
+        return asset
 
     @property
     def root_limb_model(self):
