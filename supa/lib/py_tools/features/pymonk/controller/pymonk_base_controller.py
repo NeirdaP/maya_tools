@@ -198,7 +198,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         user_file_path = self._get_asset_structure_export_file_path(load=True)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
-        self.asset_controller.apply_preset(asset_structure_dict)
+        self.asset.apply_preset(asset_structure_dict)
 
     def set_follower_limbs(self):
         """

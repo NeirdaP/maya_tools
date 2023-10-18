@@ -460,7 +460,10 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @measure_elapsed_time
     def current_asset(self):
         model = self.current_root_limb_model
-        return MayaAsset(model) if model else None
+        LOGGER.info(f'self.current_root_limb_model: {self.current_root_limb_model}')
+        current_asset = MayaAsset(model) if model else None
+        LOGGER.info(f'current_asset: {current_asset}')
+        return current_asset
 
     @abstractmethod
     def _get_context_menu(self):
