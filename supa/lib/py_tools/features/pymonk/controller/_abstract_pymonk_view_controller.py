@@ -147,7 +147,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Triggers character representation in the graph view as well.
         """
         super().create_asset()
-        # self.update_current_asset_display()
 
     @update_asset_display
     def rename_asset(self):
@@ -156,7 +155,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         'asset_name' attribute of the 'root' LimbLoc instance in the scene.
         """
         super().rename_asset()
-        # self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -174,8 +172,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         children = selected_limb_models[:-1]
         for child in children:
             child.set_parent(new_parent)
-
-        # self.update_current_asset_display()
 
     def update_progress_bar(self, progress, max_progress, status):
         progress_bar = self.view.progress_bar
@@ -209,7 +205,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :type kwargs:
         """
         super().reparent_limb(*args, **kwargs)
-        # self.update_current_asset_display()
 
     def set_controller(self):
         super().set_controller()
@@ -824,7 +819,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
                 user_limb_type)
 
         for limb in self.target_limbs:
-            self.asset.add_child_limb(child_limb_settings, limb)
+            self.asset.add_child_limb(limb, child_limb_settings)
 
     @undoable
     @notify_user

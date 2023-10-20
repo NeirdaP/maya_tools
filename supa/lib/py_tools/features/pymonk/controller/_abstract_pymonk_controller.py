@@ -21,8 +21,7 @@ from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-from supa.lib.py_tools.features.pymonk.controller._view_controller \
-    import ViewController
+
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
@@ -127,7 +126,7 @@ class AbstractPymonkController(object):
     #
     @property
     def asset_name(self):
-        return self.asset_controller.asset_name
+        return self.asset.name
 
     @property
     def asset(self):

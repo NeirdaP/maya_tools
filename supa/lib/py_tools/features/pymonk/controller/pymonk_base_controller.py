@@ -6,6 +6,7 @@ from smks_core.logging import LOGGER
 from smks_core.pipe.path_tools import (get_task_asset_structure_file_path,
                                        prepare_directory,
                                        get_task_guides_file_path)
+from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 from smks_core.utils.python.json_tools import write_file
@@ -117,8 +118,9 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         user_file_path = self._get_asset_structure_export_file_path(load=False)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_file(self.asset_controller.get_asset_structure(extended=True),
-                   user_file_path)
+        # write_file(self.asset_controller.get_asset_structure(extended=True),
+        #            user_file_path)
+        write_file(self.asset.get_structure_dict(config=True), user_file_path)
 
     def export_preset_from_asset_structure(self):
         """
@@ -126,8 +128,9 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         user_file_path = self._get_asset_structure_export_file_path(load=False)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_file(self.asset_controller.get_asset_structure(extended=False),
-                   user_file_path)
+        # write_file(self.asset_controller.get_asset_structure(extended=False),
+        #            user_file_path)
+        write_file(self.asset.get_structure_dict(config=False), user_file_path)
 
     def export_guides_matrix(self):
         """
@@ -176,9 +179,8 @@ class PymonkBaseController(AbstractPymonkUserController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        return self.asset_controller.create_asset(
-            asset_name=self._get_user_name_input(),
-            naming_convention_name=self.ui_naming_convention_name)
+        return MayaAsset(model=None, name=self._get_user_name_input(),
+                         naming_convention_name=self.ui_naming_convention_name)
 
     @undoable
     @notify_user
@@ -187,7 +189,8 @@ class PymonkBaseController(AbstractPymonkUserController):
         Rename existing asset by setting a new name in the
         'asset_name' attribute of the 'root' LimbLoc instance in the scene.
         """
-        self.asset_controller.asset_name = self._get_user_name_input()
+        # self.asset_controller.asset_name = self._get_user_name_input()
+        self.asset.name = self._get_user_name_input()
 
     @undoable
     @notify_user
