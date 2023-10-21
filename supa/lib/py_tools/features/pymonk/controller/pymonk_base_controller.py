@@ -220,9 +220,8 @@ class PymonkBaseController(AbstractPymonkUserController):
     @undoable
     @notify_user
     def mirror_limb(self):
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            self.asset_controller.mirror_limb(pymel_limb)
+        for limb in self.target_limbs:
+            self.asset.mirror(limb, mirror_vector=(-1, 1, 1), recursive=False)
 
     @undoable
     @notify_user
@@ -275,14 +274,6 @@ class PymonkBaseController(AbstractPymonkUserController):
         limb.set_parent(parent_limb)
         # self.asset_controller.parent_limb(limb, parent_limb)
 
-    def init_monitoring(self):
-        pwc = self.progress_window_controller
-        pwc.init_progress()
-
-    def run_and_monitor(self, func, max):
-        pwc = self.progress_window_controller
-        pwc.progress = pwc.start_step(func, max_progress=max)
-
     @measure_elapsed_time
     @undoable
     @notify_user
@@ -319,8 +310,9 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Delete all children limbs of the root
         """
-        for child in self.root_limb_model.get_children():
-            self.asset_controller.recursive_delete_limbs(child)
+        self.asset.delete_all_limbs()
+        # for child in self.root_limb_model.get_children():
+        #     self.asset_controller.recursive_delete_limbs(child)
 
     @undoable
     @notify_user
@@ -328,37 +320,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the mod of every limb in the asset starting from the root.
         """
-
-        # asset_depth = self.asset_controller.get_asset_depth
-        asset_depth = self.asset.depth
-        self.progress_window_controller.init_progress()
-        root = self.root_limb_model
-        message = 'Asset Mods have been successfully'
-        try:
-            self.progress_window_controller.progress = \
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_mod,
-                    max_progress=asset_depth)
-            self.asset_controller.recursive_build_limb_mod(root)
-            self.message(f'{message} built.')
-        except ExistingModError as e:
-            # If an ExistingModError occurs, ask user if rebuild is wanted
-            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
-                # If yes, delete guides then run create function
-                self.progress_window_controller.start_step(
-                    self.delete_asset_rig, max_progress=asset_depth)
-                self.delete_asset_rig()
-
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_mod,
-                    max_progress=asset_depth)
-                self.asset_controller.recursive_build_limb_mod(root)
-                self.message(f'{message} re-built.')
-            else:
-                # Otherwise, raise the error
-                raise e
-        finally:
-            self.progress_window_controller.end_progress()
+        self.asset.build_all_mod()
 
     @undoable
     @notify_user
@@ -366,9 +328,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the mod of target PymelLimb
         """
-        target_limb_model = self.model.limbs.target_limb_model
-        LOGGER.debug('target_limb_model: {}'.format(target_limb_model))
-        self.asset_controller.build_limb_mod(target_limb_model)
+        self.model.limbs.target_limb_model.build_mod()
 
     @undoable
     @notify_user
@@ -376,9 +336,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Delete all targeted pymel limbs
         """
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            self.asset_controller.delete_limb(pymel_limb)
+        self.model.limbs.target_limb_model.delete()
 
     @undoable
     @notify_user
@@ -386,41 +344,29 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Delete given limb's guide
         """
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            self.asset_controller.delete_limb_guides(pymel_limb)
+        self.model.limbs.target_limb_model.delete_guides()
 
     @undoable
     @notify_user
     def build_limb_rig(self):
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            try:
-                self.asset_controller.build_limb_rig(pymel_limb)
-                # self.create_limb_guides(pymel_limb)
-            except ExistingGuidesError as e:
-                # If an ExistingGuidesError occurs, ask user if rebuild is
-                # required
-                dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
-                if dialog.exec_():
-                    # If yes, delete guides then run create function
-                    self.asset_controller.delete_limb_rig(pymel_limb)
-                    self.asset_controller.build_limb_rig(pymel_limb)
-                else:
-                    # Otherwise, raise the error
-                    raise e
-            finally:
-                self.maya_controller.set_maya_to_animation_mode()
-
-    @undoable
-    @notify_user
-    def rebuild_limb(self):
-        """
-        Create given limb's guide
-        """
-        target_limb_models = self.model.limbs.target_limb_models
-        for limb in target_limb_models:
-            limb.rebuild()
+        self.model.limbs.target_limb_model.build_rig()
+        # for pymel_limb in target_limb_models:
+        #     try:
+        #         self.asset_controller.build_limb_rig(pymel_limb)
+        #         # self.create_limb_guides(pymel_limb)
+        #     except ExistingGuidesError as e:
+        #         # If an ExistingGuidesError occurs, ask user if rebuild is
+        #         # required
+        #         dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
+        #         if dialog.exec_():
+        #             # If yes, delete guides then run create function
+        #             self.asset_controller.delete_limb_rig(pymel_limb)
+        #             self.asset_controller.build_limb_rig(pymel_limb)
+        #         else:
+        #             # Otherwise, raise the error
+        #             raise e
+        #     finally:
+        #         self.maya_controller.set_maya_to_animation_mode()
 
     @undoable
     @notify_user
@@ -428,43 +374,42 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the rig for every limb of the asset
         """
-        asset_depth = self.asset_controller.get_asset_depth
-        pwc = self.progress_window_controller
-        pwc.init_progress()
-        root = self.root_limb_model
-        message = 'Asset Rig has been successfully'
-        # build_function = self.asset_controller.recursive_build_limb_rig(root)
-        build_function = self.asset.build_rig
-        delete_function = self.asset.delete_rig
-
-        try:
-            pwc.start_step(build_function, max_progress=asset_depth)
-            build_function()
-            self.maya_controller.set_maya_to_animation_mode()
-            self.message(f'{message} built.')
-        except ExistingRigError as e:
-            # If an ExistingRigError occurs, ask user if rebuild is wanted
-            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
-                # If yes, delete guides then run build function once more
-                pwc.start_step(delete_function, max_progress=asset_depth)
-                delete_function()
-                pwc.start_step(build_function, max_progress=asset_depth)
-                build_function()
-                self.message(f'{message} re-built.')
-            else:
-                # Otherwise, raise the error
-                raise e
-        finally:
-            pwc.end_progress()
-            self.maya_controller.set_maya_to_animation_mode()
+        self.asset.build_all_rig()
+        # asset_depth = self.asset_controller.get_asset_depth
+        # root = self.root_limb_model
+        # message = 'Asset Rig has been successfully'
+        # # build_function = self.asset_controller.recursive_build_limb_rig(root)
+        # build_function = self.asset.build_rig
+        # delete_function = self.asset.delete_rig
+        #
+        # try:
+        #     build_function()
+        #     self.maya_controller.set_maya_to_animation_mode()
+        #     self.message(f'{message} built.')
+        # except ExistingRigError as e:
+        #     # If an ExistingRigError occurs, ask user if rebuild is wanted
+        #     if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
+        #         # If yes, delete guides then run build function once more
+        #         pwc.start_step(delete_function, max_progress=asset_depth)
+        #         delete_function()
+        #         pwc.start_step(build_function, max_progress=asset_depth)
+        #         build_function()
+        #         self.message(f'{message} re-built.')
+        #     else:
+        #         # Otherwise, raise the error
+        #         raise e
+        # finally:
+        #     pwc.end_progress()
+        #     self.maya_controller.set_maya_to_animation_mode()
 
     def delete_asset_rig(self):
         """
         Delete the rig for every limb of the asset
         """
-        self.asset_controller.recursive_delete_limb_rig(self.root_limb_model)
-        message = 'Delete asset rig complete'
-        return message
+        self.asset.delete_rig()
+        # self.asset_controller.recursive_delete_limb_rig(self.root_limb_model)
+        # message = 'Delete asset rig complete'
+        # return message
 
     def set_controller(self):
         self.view.set_controller(self)
