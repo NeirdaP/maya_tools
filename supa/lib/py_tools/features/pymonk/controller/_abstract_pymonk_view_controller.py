@@ -867,8 +867,10 @@ class _AbstractPymonkViewController(PymonkBaseController):
             raise UserCancelledWarning()
 
         limb_model.set_attributes_from_dict(model.user_attributes_dict)
-        self.asset.rename_existing_limb_models_of_same_type()
-        self.asset_controller.rename_existing_pymel_limbs_of_same_type(
+        # self.asset_controller.rename_existing_pymel_limbs_of_same_type(
+        #     limb_type=limb_model.otherType.get(),
+        #     side=limb_model.get_side_name())
+        self.asset.rename_existing_limb_models_of_same_type(
             limb_type=limb_model.otherType.get(),
             side=limb_model.get_side_name())
 
