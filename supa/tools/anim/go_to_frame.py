@@ -303,9 +303,7 @@ class GoToFrame(UITool):
             numberOfRows=15, allowMultiSelection=False, dcc=self.go_to)
 
         cmds.columnLayout(adj=True)  # 03
-        file_path = os.path.join(
-            'T:', os.path.sep, 'TOOLZ', 'SCRIPT', 'Maya', 'MAYA_2015',
-            'Scripts', 'COMMON', 'goToFrame')
+        file_path = os.path.join(r"M:\fabLibrary\TD\Maya\MAYA_2018", 'Scripts', 'COMMON', 'goToFrame')
         cmds.iconTextButton(
             style='iconOnly',
             image1=os.path.join(file_path, 'up.jpg'),

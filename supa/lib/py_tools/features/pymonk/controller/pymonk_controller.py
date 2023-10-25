@@ -1,6 +1,8 @@
 import warnings
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
+    MultipleRootsError
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _abstract_pymonk_view_controller import _AbstractPymonkViewController
@@ -18,6 +20,26 @@ class PymonkController(_AbstractPymonkViewController):
     def __init__(self, model, view):
         super(PymonkController, self).__init__(model, view)
         self.read_only = False
+
+    @property
+    def asset(self):
+        """
+        Return the only asset in the scene if any, otherwise return None.
+        :return:
+        :rtype:
+        :raises:
+            MultipleRootsError: if more than one asset
+        """
+        assets = self.assets
+        if not assets:
+            return None
+        amount = len(assets)
+        if amount > 1:
+            raise MultipleRootsError(f'Expected only one root, got: {amount}.')
+        asset = assets[0]
+        LOGGER.info(f'Adding handler to asset: {asset}...')
+        asset.add_handler(self.update_progress_bar)
+        return asset
 
     def _get_context_menu(self):
         """

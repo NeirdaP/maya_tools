@@ -36,7 +36,7 @@ class LimbEditMenu(_AbstractLimbMenu):
             (controller.parent_selected_limbs, 'parent'),
             (controller.set_follower_limbs, 'follower'),
             # (self.controller.mirror_limb, 'mirror_limb'),
-            (controller.delete_hovered_limb, 'delete'),
+            (controller.delete_hovered_limbs, 'delete'),
             ('Guides', 'asset_guides'),
             (controller.create_or_rebuild_guides_on_hovered,
              'add'),
@@ -48,7 +48,7 @@ class LimbEditMenu(_AbstractLimbMenu):
             (controller.create_limb_mod, 'eye'),
             ('Rig', 'rig'),
             (controller.build_limb_rig, 'add'),
-            (controller.delete_hovered_limb_rig, 'delete'),
+            (controller.delete_hovered_limbs_rig, 'delete'),
         )
         self._add_actions(action_settings)
 
