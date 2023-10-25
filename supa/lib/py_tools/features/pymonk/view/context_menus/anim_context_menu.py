@@ -1,5 +1,6 @@
 from qtpy.QtWidgets import QAction
 
+from smks_core.rigging.constraint_switches import get_control_attrs
 from smks_core.utils.python.decorators import measure_elapsed_time
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
     import _AbstractLimbMenu
@@ -35,5 +36,25 @@ class AnimAnimateMenu(_AbstractLimbMenu):
         action_settings = ((controller.show, 'show'),
                            (controller.hide, 'hide'),
                            (controller.reset, 'reset'))
+
+        action_settings = list(action_settings)
         self._add_actions(action_settings)
+
+        control_attrs_dict = controller.get_control_attrs()
+        if not control_attrs_dict:
+            return
+
+        callbacks = {'point': controller.point_switch, 'orient': controller.orient_switch,
+                     'parent': controller.parent_switch}
+
+        constraint_switch_action_settings = []
+        for constraint_type, control_attr_sub_dict in control_attrs_dict.items():
+            if len(control_attr_sub_dict) > 1:
+                raise ValueError(f'Expected only one control_attr for constraint_type '
+                                 f'{constraint_type}, got: {len(control_attr_sub_dict)}')
+            for control_attr, choices in control_attr_sub_dict.items():
+                constraint_switch_action_settings.append((callbacks.get(constraint_type),
+                                                          f'{constraint_type}_switch', choices))
+
+        self._add_constraint_switch_actions(constraint_switch_action_settings)
         # ---------------------------------------------------------------------

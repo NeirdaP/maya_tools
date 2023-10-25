@@ -13,7 +13,8 @@ class GeometriesDialog(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(GeometriesDialog, self).__init__(toolbox)
+        super().__init__(toolbox)
+        self.dialog = None
 
     def title(self):
         return 'Geometries'
@@ -25,9 +26,14 @@ class GeometriesDialog(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(GeometriesDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs import geometries_dialog
-        self.dialog = geometries_dialog.GeometriesDialog()
+        super().run(session, environment, context_oid)
+        from supa.lib.py_tools.qt.dialogs.geometries_dialog import (
+            GeometriesDialog)
+        from smks_core.shared_controllers.maya_rigging_controller import (
+            MayaRiggingController)
+        self.dialog = GeometriesDialog()
+        controller = MayaRiggingController()
+        self.dialog.set_controller(controller)
         self.dialog.show()
 
 

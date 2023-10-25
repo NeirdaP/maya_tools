@@ -21,8 +21,7 @@ from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-from supa.lib.py_tools.features.pymonk.controller._view_controller \
-    import ViewController
+
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
@@ -38,23 +37,19 @@ class AbstractPymonkController(object):
         - pipe_controller
         - progress_window_controller
     """
-    def __init__(self, model, view):
+    def __init__(self):
         super().__init__()
-        self._naming_convention_controller = NamingConventionController(model)
+        # self._model = model
+        # self._naming_convention_controller = NamingConventionController(
+        #     self.model)
+        # self._view_controller = ViewController(view)
+        self._root_limb_models = []
+        self._assets = []
         self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
-        self._view_controller = ViewController(view)
         self._maya_controller = PymonkMayaController()
         self._pipe_controller = PipeController()
         self._progress_window_controller = ProgressWindowController()
-
-    @property
-    def naming_convention_controller(self):
-        return self._naming_convention_controller
-
-    @property
-    def view_controller(self):
-        return self._view_controller
 
     @property
     def asset_properties(self):
@@ -73,29 +68,18 @@ class AbstractPymonkController(object):
         return self._maya_controller
 
     @property
-    def model(self):
-        return self.naming_convention_controller.model
-
-    @property
     def progress_window_controller(self):
         return self._progress_window_controller
 
     @property
-    def ui_naming_convention_name(self):
-        return self.naming_convention_controller.ui_naming_convention_name
-
-    @property
-    def ui_side(self):
-        return self.naming_convention_controller.ui_side
-
-    @property
-    def view(self):
-        return self.view_controller.view
-
-    @property
     @measure_elapsed_time
     def root_limb_models(self):
-        return self.asset_properties.get_pymel_limbs_of_type(PymonkEnum.ROOT)
+        _root_limb_models = self.asset_properties.get_pymel_limbs_of_type(
+            PymonkEnum.ROOT)
+        for root_limb_model in _root_limb_models:
+            if root_limb_model not in self._root_limb_models:
+                self._root_limb_models.append(root_limb_model)
+        return self._root_limb_models
 
     @property
     def assets(self):
@@ -104,11 +88,18 @@ class AbstractPymonkController(object):
         :return: list of Asset instances for each root LimbModel in the scene.
         :rtype: list
         """
-        _assets = list(map(MayaAsset, self.root_limb_models))
-        LOGGER.info('_assets:')
-        for name in _assets:
-            LOGGER.info(f'    - {name}')
-        return _assets
+        root_limb_models = self.root_limb_models
+        if not root_limb_models:
+            self._assets = []
+        else:
+            stored_limb_models = [asset.model for asset in self._assets]
+            for root_limb in self._assets:
+                if root_limb.model not in root_limb_models:
+                    self._assets.remove(root_limb)
+            for root_limb_model in root_limb_models:
+                if root_limb_model not in stored_limb_models:
+                    self._assets.append(MayaAsset(root_limb_model))
+        return self._assets
 
     @property
     def asset_names(self):
@@ -117,9 +108,6 @@ class AbstractPymonkController(object):
         :rtype: list
         """
         _asset_names = [asset.name for asset in self.assets]
-        LOGGER.info('_asset_names:')
-        for name in _asset_names:
-            LOGGER.info(f'    - {name}')
         return _asset_names
 
     @property
@@ -130,9 +118,6 @@ class AbstractPymonkController(object):
         """
         _asset_namespaces = [limb_model.namespace()
                              for limb_model in self.root_limb_models]
-        LOGGER.info('_asset_namespaces:')
-        for namespace in _asset_namespaces:
-            LOGGER.info(f'    - {namespace}')
         return _asset_namespaces
 
     #  __          __        ___          __   __   ___ ___
@@ -141,7 +126,7 @@ class AbstractPymonkController(object):
     #
     @property
     def asset_name(self):
-        return self.asset_controller.asset_name
+        return self.asset.name
 
     @property
     def asset(self):
@@ -158,7 +143,8 @@ class AbstractPymonkController(object):
         amount = len(assets)
         if amount > 1:
             raise MultipleRootsError(f'Expected only one root, got: {amount}.')
-        return assets[0]
+        asset = assets[0]
+        return asset
 
     @property
     def root_limb_model(self):

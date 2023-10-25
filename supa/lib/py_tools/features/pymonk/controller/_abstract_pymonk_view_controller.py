@@ -1,36 +1,29 @@
-import os
 import warnings
-import pprint
 
 from abc import abstractmethod
 
+from qtpy.QtWidgets import QProgressBar
+
 from smks_core.logging import LOGGER
 
-from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
-    prepare_directory, get_task_guides_file_path
-
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater \
-    import PymelLimbUpdater
-from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
-from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import ExistingModError, \
-    NoGuidesError, ParentingError, ExistingRigError
+    pymel_limb_exceptions import ParentingError
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
     MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingGuidesError
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
-from smks_core.utils.python.json_tools import write_file
-from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 from smks_core.utils.maya.decorators import undoable
+
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.background_pixmap import \
     BackgroundGraphicsPixmapItem
 from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog import \
@@ -52,18 +45,26 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     AnimGraphNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     limb_graph_nodes import LimbNode
-from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
-    MirrorLimbsDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \
     import ConfirmDialog
-from supa.lib.py_tools.features.pymonk.view.context_menus.\
-    selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
     import SetParametersDialog
 
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
+
+def update_asset_display(func):
+    """Decorator that allows user notification for any raise exception.
+    :rtype: object
+    """
+    def inner(self, *args, **kwargs):
+        result = func(self, *args, **kwargs)
+        self.update_current_asset_display()
+        return result
+    inner.__name__ = func.__name__
+    inner.__doc__ = func.__doc__
+    return inner
 
 class _AbstractPymonkViewController(PymonkBaseController):
     """
@@ -84,556 +85,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
 
-    #  __   __              ___  ___           ___ ___       __   __   __
-    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
-    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _get_user_name_input(self):
-        """
-        Get character name from the scene, and query it from user if None
-        :return: existing or asset_name
-        :rtype: str
-        """
-        try:
-            asset_name = self.asset_name
-        except Exception as e:
-            LOGGER.warning(str(e))
-            asset_name = None
-            pass
+        self._progress_bar = QProgressBar()
 
-        pre_filled_name = ''
-        if asset_name:
-            pre_filled_name = asset_name
-        else:
-            try:
-                pre_filled_name = self.pipe_controller.get_kabaret_asset_name()
-            except Exception as e:
-                LOGGER.warning(str(e))
-        return self.view_controller.get_asset_name(pre_filled_name)
-
-    def _get_user_limb_type_input(self):
-        """
-        Query a custom limb type from user
-        :return: any custom limb name
-        :rtype: str
-        """
-        return self.view_controller.get_custom_limb_type()
-
-    def _get_user_limb_type(self):
-        """
-        Query a limb type from user
-        :return: limb type name
-        :rtype: str
-        """
-        limb_names = LimbSettingsManager.get_names()
-        limb_type_menu = SelectContextMenu(limb_names)
-        limb_type = self.view.place_and_open_context_menu(limb_type_menu)
-        return limb_type
-
-    @staticmethod
-    def _get_user_custom_shapes():
-        """
-        Ask user to choose if custom shapes should be mirrored
-        :return:
-        :rtype:
-        """
-        dialog = MirrorLimbsDialog('Would you like to mirror custom shapes or '
-                                   'keep circle with radius attribute instead?')
-        result = dialog.exec_()
-        if result:
-            return result
-
-    def _get_user_asset_structure(self):
-        """
-        Ask user to select an asset_structure
-        :return: selected asset_structure
-        :rtype: AssetStructure
-        """
-        asset_structures = AssetStructures()
-        asset_structure_menu = SelectContextMenu(
-            asset_structures.names(), color=PymonkEnum.YELLOW)
-        asset_structure_menu.set_controller(self)
-        selected_asset_structure_name = \
-            self.view.place_and_open_context_menu(
-                asset_structure_menu)
-        asset_structure = AssetStructures.get_from_name(
-            selected_asset_structure_name)
-        return asset_structure
-
-    def _get_asset_structure_export_file_path(self, load=False):
-        default_path = get_task_asset_structure_file_path()
-        if default_path is None:
-            raise UserCancelledWarning('No path selected.')
-        prepare_directory(default_path)
-        return self.maya_controller.get_json_file_path(load, default_path)
-
-    def _get_guides_export_file_path(self, load=False):
-        default_path = get_task_guides_file_path()
-        if default_path is None:
-            raise UserCancelledWarning('No path selected.')
-        prepare_directory(default_path)
-        return self.maya_controller.get_json_file_path(load, default_path)
-
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @staticmethod
-    def _get_user_confirm(message):
-        """
-        Display a confirm dialog including the given text message.
-        :param message:
-        :type message:
-        :return: user choice
-        :rtype: int
-        """
-        assert isinstance(message, str), f'Expected a message of type str, ' \
-                                         f'got: {type(message)}'
-        dialog = ConfirmDialog(message)
-        return dialog.exec_()
-
-    def message(self, message):
-        """
-        Display given message in the Maya viewport
-        :param message: text message to display
-        :type message: str
-        """
-        self.maya_controller.display_hud_message(message)
-
-    def export_asset_structure(self):
-        """
-        Export asset structure
-        """
-        user_file_path = self._get_asset_structure_export_file_path(load=False)
-        write_file(self.asset_controller.get_asset_structure(extended=True),
-                   user_file_path)
-
-    def export_preset_from_asset_structure(self):
-        """
-        Export a new preset from current asset structure.
-        """
-        user_file_path = self._get_asset_structure_export_file_path(load=False)
-        write_file(self.asset_controller.get_asset_structure(extended=False),
-                   user_file_path)
-
-    def export_guides_matrix(self):
-        """
-        Export guides position
-        """
-        user_file_path = self._get_guides_export_file_path(load=False)
-        write_file(self.asset_controller.get_guides_matrix(), user_file_path)
-
-    def print_asset_structure(self):
-        """
-        Print asset structure dict
-        """
-        pprint.pprint(self.asset_controller.get_asset_structure())
-
-    def print_guides_matrix_dict(self):
-        """
-        Print guides matrix dict
-        """
-        pprint.pprint(self.asset_controller.get_guides_matrix())
-
-    @undoable
-    @notify_user
-    def import_guides_placement(self):
-        """
-        Import guides placement
-        """
-        user_file_path = self._get_guides_export_file_path(load=True)
-        guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
-
-        try:
-            self.asset_controller.recursive_set_guides_matrix(
-                self.root_limb_model, guides_matrix_dict)
-        except NoGuidesError as e:
-            raise NoGuidesError(f'{str(e)}.\nPlease build guides before '
-                                f'importing a guides placement.')
-        self.message('Guides placements have been successfully imported.')
-
-    # create methods
-    def create_asset(self):
-        """
-        Check if no asset_root already exists in the scene. If not,
-        ask user to input a new original character name and order model to
-        create a new character instance named accordingly.
-        Triggers character representation in the graph view as well.
-        """
-        super().create_asset()
-        self.update_current_asset_display()
-
-    def rename_asset(self):
-        """
-        Rename existing asset by setting a new name in the
-        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
-        """
-        super().rename_asset()
-        self.update_current_asset_display()
-
-    def add_child_limb_on_hovered(self):
-        """
-        Ask user for a limb type, create a new limb of this type and add it as
-        a child of hovered limb.
-        """
-        user_limb_type = self._get_user_limb_type()
-        if user_limb_type == PymonkEnum.CUSTOM:
-            user_custom_limb_type = self._get_user_limb_type_input()
-            child_limb_settings = LimbSettingsManager.get_from_name(
-                user_custom_limb_type)
-        else:
-            child_limb_settings = LimbSettingsManager.get_from_name(
-                user_limb_type)
-
-        target_limb_models = self.model.limbs.target_limb_models
-        for parent_pymel_limb in target_limb_models:
-            self.asset_controller.add_child_limb_of_type(
-                parent_pymel_limb, child_limb_settings)
-
-    @undoable
-    @notify_user
-    def parent_selected_limbs(self):
-        """
-        Parent every selected limb to the last limb selected.
-        """
-        selected_limb_models = self.get_selected_limb_models()
-        if len(selected_limb_models) < 2:
-            raise ParentingError(f'Expected at least two limbs selected to '
-                                 f'perform parenting, got '
-                                 f'{selected_limb_models}.')
-        new_parent = selected_limb_models[-1]
-        children = selected_limb_models[:-1]
-        for child in children:
-            child.set_parent(new_parent)
-
-        self.update_current_asset_display()
-
-    def set_follower_limbs(self):
-        """
-        Set each selected limb as a follower of the last limb selected.
-        """
-        selected_limb_models = self.get_selected_limb_models()
-        if len(selected_limb_models) < 2:
-            raise ParentingError(f'Expected at least two limbs selected to '
-                                 f'perform set_follower, '
-                                 f'got {selected_limb_models}.')
-        leader = selected_limb_models[-1]
-        followers = selected_limb_models[:-1]
-        for follower in followers:
-            leader.add_follower(follower)
-
-    def mirror_limb(self):
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            self.asset_controller.mirror_limb(pymel_limb)
-
-    @undoable
-    @notify_user
-    def select_and_apply_preset(self):
-        """
-        Apply an asset preset like biped, quadruped insect or arachnid to the
-        current asset.
-        """
-        # ask user for a preset type (asset_structure)
-        user_selected_asset_structure = self._get_user_asset_structure()
-        if user_selected_asset_structure is None:
-            raise RuntimeError('Unable to get user\'s asset structure choice.')
-
-        # ask user confirmation for altering existing asset structure
-        if self.root_limb_model.get_children():
-            dialog = ConfirmDialog(
-                'Root already has attached limbs that may be overwritten by new'
-                'preset.\nDo you want to continue?')
-            if not dialog.exec_():
-                raise UserCancelledWarning()
-
-        # apply preset
-        self.delete_asset_limbs()
-        self.asset_controller.apply_preset(user_selected_asset_structure.dict)
-
-    @undoable
-    @notify_user
-    def delete_asset_guides(self):
-        """
-        Delete all asset guides
-        """
-        self.asset_controller.recursive_delete_limb_guides(self.root_limb_model)
-        message = 'Delete asset guides complete'
-        LOGGER.info(message)
-        return message
-
-    def reparent_limb(self, *args, **kwargs):
-        """
-        Run reparent_limb method and then update graph view asset display
-        :param args:
-        :type args:
-        :param kwargs:
-        :type kwargs:
-        """
-        super().reparent_limb(*args,
-                                                                 **kwargs)
-        self.update_current_asset_display()
-
-    @undoable
-    @notify_user
-    def build_asset_guides(self):
-        """
-        Create or rebuild asset guides for every limb of the asset
-        """
-        asset_depth = self.asset_controller.get_asset_depth
-        self.progress_window_controller.init_progress()
-        try:
-            self.progress_window_controller.progress = \
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_guides,
-                    max_progress=asset_depth)
-            self.asset_controller.recursive_build_limb_guides(
-                self.root_limb_model)
-            self.message('Asset Guides have been successfully built.')
-        except ExistingGuidesError as e:
-            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
-            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
-                # If yes, delete guides then run create function
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_delete_limb_guides,
-                    max_progress=asset_depth)
-                self.delete_asset_guides()
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_guides,
-                    max_progress=asset_depth)
-                self.asset_controller.recursive_build_limb_guides(
-                    self.root_limb_model)
-                self.message('Asset Guides have been successfully re-built.')
-            else:
-                # Otherwise, raise the error
-                raise e
-        finally:
-            self.progress_window_controller.end_progress()
-            self.maya_controller.set_maya_to_guides_mode()
-
-    @undoable
-    @notify_user
-    def mirror_asset_limbs(self):
-        """
-        Mirror all sided limbs that should be mirrored
-        """
-        self.asset_controller.recursive_mirror_limbs(self.root_limb_model)
-
-    @undoable
-    @notify_user
-    def delete_asset_limbs(self):
-        """
-        Delete all children limbs of the root
-        """
-        for child in self.root_limb_model.get_children():
-            self.asset_controller.recursive_delete_limbs(child)
-
-    @undoable
-    @notify_user
-    def build_asset_mod(self):
-        """
-        Build the mod of every limb in the asset starting from the root.
-        """
-
-        asset_depth = self.asset_controller.get_asset_depth
-        self.progress_window_controller.init_progress()
-        root = self.root_limb_model
-        message = 'Asset Mods have been successfully'
-        try:
-            self.progress_window_controller.progress = \
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_mod,
-                    max_progress=asset_depth)
-            self.asset_controller.recursive_build_limb_mod(root)
-            self.message(f'{message} built.')
-        except ExistingModError as e:
-            # If an ExistingModError occurs, ask user if rebuild is wanted
-            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
-                # If yes, delete guides then run create function
-                self.progress_window_controller.start_step(
-                    self.delete_asset_rig, max_progress=asset_depth)
-                self.delete_asset_rig()
-
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_mod,
-                    max_progress=asset_depth)
-                self.asset_controller.recursive_build_limb_mod(root)
-                self.message(f'{message} re-built.')
-            else:
-                # Otherwise, raise the error
-                raise e
-        finally:
-            self.progress_window_controller.end_progress()
-
-    @undoable
-    @notify_user
-    def create_limb_mod(self):
-        """
-        Build the mod of target PymelLimb
-        """
-        target_limb_model = self.model.limbs.target_limb_model
-        self.asset_controller.build_limb_mod(target_limb_model)
-
-    @undoable
-    @notify_user
-    def delete_target_limb_model(self):
-        """
-        Delete all targeted pymel limbs
-        """
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            self.asset_controller.delete_limb(pymel_limb)
-
-    @undoable
-    @notify_user
-    def delete_target_limbs_guides(self):
-        """
-        Delete given limb's guide
-        """
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            self.asset_controller.delete_limb_guides(pymel_limb)
-
-    @undoable
-    @notify_user
-    def build_limb_rig(self):
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            try:
-                self.asset_controller.build_limb_rig(pymel_limb)
-                # self.create_limb_guides(pymel_limb)
-            except ExistingGuidesError as e:
-                # If an ExistingGuidesError occurs, ask user if rebuild is
-                # required
-                dialog = ConfirmDialog(
-                    '{}.\nWould you like to rebuild them?'.format(e))
-                if dialog.exec_():
-                    # If yes, delete guides then run create function
-                    self.asset_controller.delete_limb_rig(pymel_limb)
-                    self.asset_controller.build_limb_rig(pymel_limb)
-                else:
-                    # Otherwise, raise the error
-                    raise e
-            finally:
-                self.maya_controller.set_maya_to_animation_mode()
-
-    @undoable
-    @notify_user
-    def delete_hovered_limb_rig(self):
-        """
-        Delete hovered limb's rig
-        """
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
-            self.asset_controller.delete_limb_rig(pymel_limb)
-
-    @undoable
-    @notify_user
-    def rebuild_limb(self):
-        """
-        Create given limb's guide
-        """
-        target_limb_models = self.model.limbs.target_limb_models
-        for limb in target_limb_models:
-            limb.rebuild()
-
-    @undoable
-    @notify_user
-    def build_asset_rig(self):
-        """
-        Build the rig for every limb of the asset
-        """
-        asset_depth = self.asset_controller.get_asset_depth
-        self.progress_window_controller.init_progress()
-        root = self.root_limb_model
-        message = 'Asset Rig has been successfully'
-
-        try:
-            self.progress_window_controller.progress = \
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_rig,
-                    max_progress=asset_depth)
-            self.asset_controller.recursive_build_limb_rig(root)
-            self.maya_controller.set_maya_to_animation_mode()
-            self.message(f'{message} built.')
-        except ExistingRigError as e:
-            # If an ExistingRigError occurs, ask user if rebuild is wanted
-            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
-                # If yes, delete guides then run create function
-                self.progress_window_controller.start_step(
-                    self.delete_asset_rig, max_progress=asset_depth)
-                self.delete_asset_rig()
-                self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_rig,
-                    max_progress=asset_depth)
-                self.asset_controller.recursive_build_limb_rig(root)
-                self.message(f'{message} re-built.')
-            else:
-                # Otherwise, raise the error
-                raise e
-        finally:
-            self.progress_window_controller.end_progress()
-            self.maya_controller.set_maya_to_animation_mode()
-
-    def delete_asset_rig(self):
-        """
-        Delete the rig for every limb of the asset
-        """
-        self.asset_controller.recursive_delete_limb_rig(self.root_limb_model)
-        message = 'Delete asset rig complete'
-        return message
-
-    def set_controller(self):
-        super().set_controller()
-        if self.assets:
-            self.update_current_asset_display()
-
-    def show_view(self):
-        self.view_controller.show_view()
-
-    @undoable
-    @notify_user
-    def lock_selected_guides(self):
-        """
-        Lock selected guides
-        """
-        selected_guides = self.maya_controller.selected_guides
-        for guide in selected_guides:
-            self.asset_controller.lock_limb_guide(guide)
-
-    @undoable
-    @notify_user
-    def unlock_selected_guides(self):
-        """
-        Unlock selected guides
-        """
-        selected_guides = self.maya_controller.selected_guides
-        selected_guide_locks = self.maya_controller.selected_guide_locks
-        selected_guides.extend(self.maya_controller.get_guides_from_locks(
-            selected_guide_locks))
-        selected_guides = set(selected_guides)
-        for guide in selected_guides:
-            self.asset_controller.unlock_limb_guide(guide)
-
-    def update_pymel_limbs(self):
-        """Run a check and a convert action on every pymel limbs in the scene"""
-        for pymel_limb in self.asset_controller.get_pymel_limbs():
-            updater = PymelLimbUpdater(pymel_limb)
-            updater.check_missing_attributes()
-            updater.run()
-            updater.add_missing_guide_attributes()
-
-    def get_selected_limb_models(self):
-        selected_graph_nodes = self.current_model.selected_graph_nodes
-        return self.get_limb_models_from_nodes(selected_graph_nodes)
-
-    def get_selected_anims(self):
-        selected_graph_nodes = self.current_model.selected_graph_nodes
-        return self.get_anim_from_nodes(selected_graph_nodes)
-
-    def get_last_selected_limb_model(self):
-        try:
-            return self.get_selected_limb_models()[-1]
-        except IndexError:
-            return None
+    @property
+    def hovered_limb_nodes(self):
+        return [node for node in self.model.hovered_graph_nodes
+                if isinstance(node, LimbNode)]
 
     @property
     def last_selected_limb(self):
@@ -642,6 +99,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
             return None
         limb = self.model.limbs.get(limb_model)
         if limb is None:
+            self.asset.initialize_limb_model()
             limb = self.asset_controller.get_initialized_pymel_limb(
                 limb_model)
             self.model.register_limb(limb, limb_model)
@@ -674,6 +132,99 @@ class _AbstractPymonkViewController(PymonkBaseController):
         use target_limb_models property instead."""
         return self.get_hovered_limb_models()
 
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+
+    # create methods
+    @update_asset_display
+    def create_asset(self):
+        """
+        Check if no asset_root already exists in the scene. If not,
+        ask user to input a new original character name and order model to
+        create a new character instance named accordingly.
+        Triggers character representation in the graph view as well.
+        """
+        super().create_asset()
+
+    @update_asset_display
+    def rename_asset(self):
+        """
+        Rename existing asset by setting a new name in the
+        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
+        """
+        super().rename_asset()
+
+    @undoable
+    @notify_user
+    @update_asset_display
+    def parent_selected_limbs(self):
+        """
+        Parent every selected limb to the last limb selected.
+        """
+        selected_limb_models = self.get_selected_limb_models()
+        if len(selected_limb_models) < 2:
+            raise ParentingError(f'Expected at least two limbs selected to '
+                                 f'perform parenting, got '
+                                 f'{selected_limb_models}.')
+        new_parent = selected_limb_models[-1]
+        children = selected_limb_models[:-1]
+        for child in children:
+            child.set_parent(new_parent)
+
+    def update_progress_bar(self, progress, max_progress, status):
+        progress_bar = self.view.progress_bar
+        progress_bar.setMinimum(0)
+        progress_bar.setMaximum(max_progress)
+        progress_bar.setValue(progress)
+        progress_bar.setStatusTip(status)
+        progress_bar.setDisabled(progress == progress_bar.minimum())
+
+    def set_follower_limbs(self):
+        """
+        Set each selected limb as a follower of the last limb selected.
+        """
+        selected_limb_models = self.get_selected_limb_models()
+        if len(selected_limb_models) < 2:
+            raise ParentingError(f'Expected at least two limbs selected to '
+                                 f'perform set_follower, '
+                                 f'got {selected_limb_models}.')
+        leader = selected_limb_models[-1]
+        followers = selected_limb_models[:-1]
+        for follower in followers:
+            leader.add_follower(follower)
+
+    @update_asset_display
+    def reparent_limb(self, *args, **kwargs):
+        """
+        Run reparent_limb method and then update graph view asset display
+        :param args:
+        :type args:
+        :param kwargs:
+        :type kwargs:
+        """
+        super().reparent_limb(*args, **kwargs)
+
+    def set_controller(self):
+        super().set_controller()
+        if self.assets:
+            self.update_current_asset_display()
+
+    def get_selected_limb_models(self):
+        selected_graph_nodes = self.current_model.selected_graph_nodes
+        return self.get_limb_models_from_nodes(selected_graph_nodes)
+
+    def get_selected_anims(self):
+        selected_graph_nodes = self.current_model.selected_graph_nodes
+        return self.get_anim_from_nodes(selected_graph_nodes)
+
+    def get_last_selected_limb_model(self):
+        try:
+            return self.get_selected_limb_models()[-1]
+        except IndexError:
+            return None
+
     def add_position_to_update(self, node, position):
         """
         Add a tuple of PymelLimb and position based on given node and position,
@@ -685,11 +236,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         """
         # limb_model = self.get_limb_model_from_node(node)
         self.current_model.add_position_to_update(node, position)
-
-    @property
-    def hovered_limb_nodes(self):
-        return [node for node in self.model.hovered_graph_nodes
-                if isinstance(node, LimbNode)]
 
     def get_node_from_limb_model(self, limb_model):
         """
@@ -729,6 +275,10 @@ class _AbstractPymonkViewController(PymonkBaseController):
             LOGGER.info(f'    - {graph_node}')
 
         return self.get_anim_from_nodes(hovered_graph_nodes)
+
+    @property
+    def progress_bar(self):
+        return self._progress_bar
 
     @property
     def hovered_fk_anims(self):
@@ -896,13 +446,19 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @property
     @measure_elapsed_time
     def current_root_limb_model(self):
-        current_index = self.model.current_root_limb_model_index
-        return self.root_limb_models[current_index]
+        models = self.root_limb_models
+        if not models:
+            return None
+        return self.root_limb_models[self.model.current_root_limb_model_index]
 
     @property
     @measure_elapsed_time
     def current_asset(self):
-        return MayaAsset(self.current_root_limb_model)
+        model = self.current_root_limb_model
+        LOGGER.info(f'self.current_root_limb_model: {self.current_root_limb_model}')
+        current_asset = MayaAsset(model) if model else None
+        LOGGER.info(f'current_asset: {current_asset}')
+        return current_asset
 
     @abstractmethod
     def _get_context_menu(self):
@@ -1000,10 +556,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
         graph = self.view.current_graph
         return graph.model
 
+    @update_asset_display
     def set_background_path(self):
+        """Set a background image file path"""
         path = self.maya_controller.get_file_path()
         self.current_asset.background_path = path
-        self.update_current_asset_display()
+        # self.update_current_asset_display()
 
     def draw_asset(self, asset):
         """
@@ -1013,7 +571,10 @@ class _AbstractPymonkViewController(PymonkBaseController):
         graph = self.view.current_graph
         graph.set_read_only(self.read_only)
         graph.initialize(asset=asset)
-        self._recursive_draw_limb(graph, asset.model, parent_limb_model=None)
+
+        if asset and asset.model:
+            self._recursive_draw_limb(graph, asset.model,
+                                      parent_limb_model=None)
 
     # Set methods
     # def set_pymel_graph_size(self):
@@ -1138,15 +699,14 @@ class _AbstractPymonkViewController(PymonkBaseController):
         selected_anims = self.get_selected_anims()
         self.maya_controller.select_items(selected_anims)
 
-    @undoable
-    @notify_user
+    @update_asset_display
     def select_and_apply_preset(self):
         """
         Apply an asset preset like biped, quadruped insect or arachnid to the
         current asset.
         """
         super().select_and_apply_preset()
-        self.update_current_asset_display()
+        # self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -1171,14 +731,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
                     # Otherwise, raise the error
                     raise e
 
-    @undoable
-    @notify_user
+    @update_asset_display
     def mirror_limb(self):
         super().mirror_limb()
-        self.update_current_asset_display()
+        # self.update_current_asset_display()
 
-    @undoable
-    @notify_user
+    @update_asset_display
     def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored
@@ -1186,19 +744,17 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :rtype:
         """
         super().mirror_asset_limbs()
-        self.update_current_asset_display()
+        # self.update_current_asset_display()
 
-    @undoable
-    @notify_user
+    @update_asset_display
     def delete_asset_limbs(self):
         super().delete_asset_limbs()
-        self.update_current_asset_display()
+        # self.update_current_asset_display()
 
-    @undoable
-    @notify_user
+    @update_asset_display
     def set_follower_limbs(self):
         super().set_follower_limbs()
-        self.update_current_asset_display()
+        # self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -1230,17 +786,13 @@ class _AbstractPymonkViewController(PymonkBaseController):
             root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
             custom_shapes=True)
 
-    @undoable
-    @notify_user
+    @update_asset_display
     def import_asset_structure(self):
         """
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
-        user_file_path = self._get_asset_structure_export_file_path(load=True)
-        asset_structure_dict = get_ordered_dict_from_file(user_file_path)
-        self.asset_controller.apply_preset(asset_structure_dict)
-        self.update_current_asset_display()
+        super().import_asset_structure()
 
     #               __   __
     # |    |  |\/| |__) /__`
@@ -1248,25 +800,58 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     @undoable
     @notify_user
+    @update_asset_display
     def add_child_limb_on_hovered(self):
         """
         Create a new limb and add it as a child of hovered limb, then update
         graph view asset display.
+        Ask user for a limb type, create a new limb of this type and add it as
+        a child of hovered limb.
         """
-        super().add_child_limb_on_hovered()
-        self.update_current_asset_display()
+        user_limb_type = self._get_user_limb_type()
 
-    def delete_hovered_limb(self):
-        """
-        Delete all targeted pymel limbs and update graph view display
-        :return:
-        :rtype:
-        """
-        super().delete_target_limb_model()
-        self.update_current_asset_display()
+        if user_limb_type == PymonkEnum.CUSTOM:
+            user_custom_limb_type = self._get_user_limb_type_input()
+            child_limb_settings = LimbSettingsManager.get_from_name(
+                user_custom_limb_type)
+        else:
+            child_limb_settings = LimbSettingsManager.get_from_name(
+                user_limb_type)
+
+        for limb in self.target_limbs:
+            self.asset.add_child_limb(limb, child_limb_settings)
 
     @undoable
     @notify_user
+    @update_asset_display
+    def delete_hovered_limbs(self):
+        """
+        Delete all targeted pymel limbs and update graph view display
+        """
+        target_limbs = self.target_limbs
+        for limb in target_limbs:
+            try:
+                limb.delete()
+            except Exception as e:
+                LOGGER.warning(str(e))
+                pass
+
+    @undoable
+    @notify_user
+    @update_asset_display
+    def delete_hovered_limbs_rig(self):
+        """
+        Delete all targeted pymel limbs and update graph view display
+        """
+        target_limbs = self.target_limbs
+        for limb in target_limbs:
+            limb.delete_rig()
+
+
+
+    @undoable
+    @notify_user
+    @update_asset_display
     def set_limb_model_attributes(self, node):
         """
         Display a window to modify settable PymelLimb attributes and update
@@ -1282,11 +867,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
             raise UserCancelledWarning()
 
         limb_model.set_attributes_from_dict(model.user_attributes_dict)
-        self.asset_controller.rename_existing_pymel_limbs_of_same_type(
+        # self.asset_controller.rename_existing_pymel_limbs_of_same_type(
+        #     limb_type=limb_model.otherType.get(),
+        #     side=limb_model.get_side_name())
+        self.asset.rename_existing_limb_models_of_same_type(
             limb_type=limb_model.otherType.get(),
             side=limb_model.get_side_name())
-
-        self.update_current_asset_display()
 
     def set_mode(self, index):
         mode_label = self.modes[index]
@@ -1327,13 +913,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
         self.show_item(self.anim_grp)
         self.maya_controller.set_maya_to_animation_mode()
 
+    @update_asset_display
     def set_root_limb_model_index(self, index):
         self.model.set_root_limb_model_index(index)
-        self.update_current_asset_display()
 
     def set_background_scale(self, pixmap_item):
         limb_model = self.get_limb_model_from_node(pixmap_item)
         asset = MayaAsset(limb_model)
-        background_scale_dialog = BackgroundScaleDialog(asset, pixmap_item,
-                                                        self.view)
+        background_scale_dialog = BackgroundScaleDialog(asset, pixmap_item, self.view)
         background_scale_dialog.exec_()

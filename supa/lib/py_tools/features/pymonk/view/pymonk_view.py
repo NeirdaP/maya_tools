@@ -1,5 +1,7 @@
 import warnings
 
+from qtpy.QtWidgets import QProgressBar
+
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from ._abstract_view_dialog import _AbstractViewDialog
@@ -25,6 +27,7 @@ class PymonkView(_AbstractViewDialog):
 
         self.header = PymonkHeader()
         self.asset_edit_widget = AssetEditWidget()
+        self.progress_bar = QProgressBar()
 
         # Buttons
         lock_icon = sw.SmartIcon('lock', color='orange')
@@ -51,6 +54,7 @@ class PymonkView(_AbstractViewDialog):
         self.layout().addWidget(self.asset_edit_widget)
         self.layout().addLayout(self.footer_layout)
         self.layout().addLayout(self.dev_layout)
+        self.layout().addWidget(self.progress_bar)
 
     def set_controller(self, controller):
         super(PymonkView, self).set_controller(controller)
