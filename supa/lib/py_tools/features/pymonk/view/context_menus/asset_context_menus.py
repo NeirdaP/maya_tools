@@ -30,6 +30,7 @@ class AssetEditMenu(_AbstractAssetContextMenu):
             (self.controller.delete_asset_guides, 'delete'),
             ('Mod', 'eye'),
             (self.controller.build_asset_mod, 'eye'),
+            (self.controller.delete_asset_mod, 'delete'),
             ('Rig', 'rig'),
             (self.controller.build_asset_rig, 'rig'),
             (self.controller.delete_asset_rig, 'delete'),

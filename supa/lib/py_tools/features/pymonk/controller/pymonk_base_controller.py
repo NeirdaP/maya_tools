@@ -402,11 +402,17 @@ class PymonkBaseController(AbstractPymonkUserController):
         #     pwc.end_progress()
         #     self.maya_controller.set_maya_to_animation_mode()
 
+    def delete_asset_mod(self):
+        """
+        Delete the mod for every limb of the asset
+        """
+        self.asset.delete_all_mod(recursive=True)
+
     def delete_asset_rig(self):
         """
         Delete the rig for every limb of the asset
         """
-        self.asset.delete_rig()
+        self.asset.delete_all_rig(recursive=True)
         # self.asset_controller.recursive_delete_limb_rig(self.root_limb_model)
         # message = 'Delete asset rig complete'
         # return message
