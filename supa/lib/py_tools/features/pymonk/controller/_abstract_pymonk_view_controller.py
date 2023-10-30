@@ -706,7 +706,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         current asset.
         """
         super().select_and_apply_preset()
-        # self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -734,7 +733,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @update_asset_display
     def mirror_limb(self):
         super().mirror_limb()
-        # self.update_current_asset_display()
 
     @update_asset_display
     def mirror_asset_limbs(self):
@@ -744,17 +742,14 @@ class _AbstractPymonkViewController(PymonkBaseController):
         :rtype:
         """
         super().mirror_asset_limbs()
-        # self.update_current_asset_display()
 
     @update_asset_display
     def delete_asset_limbs(self):
         super().delete_asset_limbs()
-        # self.update_current_asset_display()
 
     @update_asset_display
     def set_follower_limbs(self):
         super().set_follower_limbs()
-        # self.update_current_asset_display()
 
     @undoable
     @notify_user

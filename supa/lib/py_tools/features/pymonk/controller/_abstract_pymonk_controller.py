@@ -1,5 +1,7 @@
 import warnings
 
+import pymel.core as pm
+
 from smks_core.logging import LOGGER
 
 from smks_core.utils.python.decorators import measure_elapsed_time
@@ -7,8 +9,6 @@ from smks_core.utils.maya.progress_window_controller \
     import ProgressWindowController
 
 from smks_core.shared_controllers.pipe_controller import PipeController
-from smks_core.shared_controllers.naming_convention_controller \
-    import NamingConventionController
 
 from smks_core.rigging.pymonk.assets.asset_properties import AssetProperties
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
@@ -71,11 +71,22 @@ class AbstractPymonkController(object):
     def progress_window_controller(self):
         return self._progress_window_controller
 
+    def _remove_ghost_root_limb_models(self):
+        """
+        Check if each root_limb_model in the self._root_limb_model property
+        still exists and remove those who do no longer exist.
+        """
+        for stored_limb_model in self._root_limb_models:
+            # Remove
+            if not pm.objExists(stored_limb_model):
+                self._root_limb_models.remove(stored_limb_model)
+
     @property
     @measure_elapsed_time
     def root_limb_models(self):
         _root_limb_models = self.asset_properties.get_pymel_limbs_of_type(
             PymonkEnum.ROOT)
+        self._remove_ghost_root_limb_models()
         for root_limb_model in _root_limb_models:
             if root_limb_model not in self._root_limb_models:
                 self._root_limb_models.append(root_limb_model)
