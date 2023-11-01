@@ -105,7 +105,7 @@ def create_body_squash(geometries):
     width, height, depth = bounding_boxes.get_dimensions(geometries)
     squash_anim = create_squash_controller(height)
 
-    body_squash_handle = rig_deformers.add_nonLinear(
+    body_squash_handle = rig_deformers.add_non_linear(
         geometries, 'squash', name='body_squash', controller=squash_anim,
         custom_name='', remove_list=[])
     pm.xform(body_squash_handle, ws=True, t=[0, 0, 0])

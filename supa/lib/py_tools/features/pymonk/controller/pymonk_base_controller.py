@@ -301,7 +301,6 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Mirror all sided limbs that should be mirrored
         """
-        # self.asset_controller.recursive_mirror_limbs(self.root_limb_model)
         self.asset.mirror_all_limbs()
 
     @undoable
@@ -311,8 +310,6 @@ class PymonkBaseController(AbstractPymonkUserController):
         Delete all children limbs of the root
         """
         self.asset.delete_all_limbs()
-        # for child in self.root_limb_model.get_children():
-        #     self.asset_controller.recursive_delete_limbs(child)
 
     @undoable
     @notify_user
@@ -350,23 +347,6 @@ class PymonkBaseController(AbstractPymonkUserController):
     @notify_user
     def build_limb_rig(self):
         self.model.limbs.target_limb_model.build_rig()
-        # for pymel_limb in target_limb_models:
-        #     try:
-        #         self.asset_controller.build_limb_rig(pymel_limb)
-        #         # self.create_limb_guides(pymel_limb)
-        #     except ExistingGuidesError as e:
-        #         # If an ExistingGuidesError occurs, ask user if rebuild is
-        #         # required
-        #         dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
-        #         if dialog.exec_():
-        #             # If yes, delete guides then run create function
-        #             self.asset_controller.delete_limb_rig(pymel_limb)
-        #             self.asset_controller.build_limb_rig(pymel_limb)
-        #         else:
-        #             # Otherwise, raise the error
-        #             raise e
-        #     finally:
-        #         self.maya_controller.set_maya_to_animation_mode()
 
     @undoable
     @notify_user
@@ -375,47 +355,18 @@ class PymonkBaseController(AbstractPymonkUserController):
         Build the rig for every limb of the asset
         """
         self.asset.build_all_rig()
-        # asset_depth = self.asset_controller.get_asset_depth
-        # root = self.root_limb_model
-        # message = 'Asset Rig has been successfully'
-        # # build_function = self.asset_controller.recursive_build_limb_rig(root)
-        # build_function = self.asset.build_rig
-        # delete_function = self.asset.delete_rig
-        #
-        # try:
-        #     build_function()
-        #     self.maya_controller.set_maya_to_animation_mode()
-        #     self.message(f'{message} built.')
-        # except ExistingRigError as e:
-        #     # If an ExistingRigError occurs, ask user if rebuild is wanted
-        #     if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
-        #         # If yes, delete guides then run build function once more
-        #         pwc.start_step(delete_function, max_progress=asset_depth)
-        #         delete_function()
-        #         pwc.start_step(build_function, max_progress=asset_depth)
-        #         build_function()
-        #         self.message(f'{message} re-built.')
-        #     else:
-        #         # Otherwise, raise the error
-        #         raise e
-        # finally:
-        #     pwc.end_progress()
-        #     self.maya_controller.set_maya_to_animation_mode()
 
     def delete_asset_mod(self):
         """
         Delete the mod for every limb of the asset
         """
-        self.asset.delete_all_mod(recursive=True)
+        self.asset.delete_all_mod()
 
     def delete_asset_rig(self):
         """
         Delete the rig for every limb of the asset
         """
-        self.asset.delete_all_rig(recursive=True)
-        # self.asset_controller.recursive_delete_limb_rig(self.root_limb_model)
-        # message = 'Delete asset rig complete'
-        # return message
+        self.asset.delete_all_rig()
 
     def set_controller(self):
         self.view.set_controller(self)

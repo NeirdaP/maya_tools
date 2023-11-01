@@ -88,7 +88,7 @@ class ReportAttributesWidget(QWidget):
 # |____/ \__,_|\__|\__\___/|_| |_|  \____\__,_|_|_|_.__/ \__,_|\___|_|\_\___/
     def _report_deformer_attributes(self):
         """Report Deformer Attributes."""
-        report_deformer_attributes(handle_transform=self.deformer, dest_transform=self.dest_item)
+        report_deformer_attributes(handle_transform=self.deformer, leader_transform=self.dest_item)
 
     def _report_blendshape_attributes(self):
         """Report Blendshape Attributes."""

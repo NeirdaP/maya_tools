@@ -23,6 +23,8 @@ from smks_core.utils.python.decorators import measure_elapsed_time
 
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
 from smks_core.utils.maya.decorators import undoable
+from supa.lib.py_tools.features.pymonk.controller._decorators import \
+    update_asset_display
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.background_pixmap import \
     BackgroundGraphicsPixmapItem
@@ -53,18 +55,6 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
-
-def update_asset_display(func):
-    """Decorator that allows user notification for any raise exception.
-    :rtype: object
-    """
-    def inner(self, *args, **kwargs):
-        result = func(self, *args, **kwargs)
-        self.update_current_asset_display()
-        return result
-    inner.__name__ = func.__name__
-    inner.__doc__ = func.__doc__
-    return inner
 
 class _AbstractPymonkViewController(PymonkBaseController):
     """
