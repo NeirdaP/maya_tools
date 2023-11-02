@@ -9,3 +9,18 @@ def update_asset_display(func):
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__
     return inner
+
+
+def progress_step(message):
+    def _progress_step(func):
+        def wrapper(self, *args, **kwargs):
+            self.progress_manager.start_progress()
+            result = func(self, *args, **kwargs)
+            self.progress_manager.end_progress(message)
+            return result
+        wrapper.__name__ = func.__name__
+        wrapper.__doc__ = func.__doc__
+        return wrapper
+    progress_step.__name__ = _progress_step.__name__
+    progress_step.__doc__ = _progress_step.__doc__
+    return _progress_step

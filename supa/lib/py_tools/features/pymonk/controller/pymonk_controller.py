@@ -17,8 +17,8 @@ warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class PymonkController(_AbstractPymonkViewController):
-    def __init__(self, model, view):
-        super(PymonkController, self).__init__(model, view)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.read_only = False
 
     @property
@@ -37,8 +37,6 @@ class PymonkController(_AbstractPymonkViewController):
         if amount > 1:
             raise MultipleRootsError(f'Expected only one root, got: {amount}.')
         asset = assets[0]
-        LOGGER.info(f'Adding handler to asset: {asset}...')
-        asset.add_handler(self.update_progress_bar)
         return asset
 
     def _get_context_menu(self):
@@ -59,3 +57,14 @@ class PymonkController(_AbstractPymonkViewController):
 
         context_menu.set_controller(self)
         return context_menu
+
+    def build_asset_rig(self):
+        """
+        Build the rig for every limb of the asset
+        """
+        self.asset.add_handler(self.progress_manager.increment_progress)
+        super().build_asset_rig()
+        
+    def delete_asset_rig(self):
+        self.asset.add_handler(self.progress_manager.increment_progress)
+        super().delete_asset_rig()

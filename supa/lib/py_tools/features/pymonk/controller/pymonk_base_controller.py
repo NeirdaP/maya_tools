@@ -201,7 +201,10 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         user_file_path = self._get_asset_structure_export_file_path(load=True)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
+        self.progress_manager.start_progress(self.asset.depth)
         self.asset.apply_preset(asset_structure_dict)
+        self.progress_manager.end_progress('Asset Structure has been '
+                                           'successfully applied.')
 
     def set_follower_limbs(self):
         """
@@ -247,7 +250,10 @@ class PymonkBaseController(AbstractPymonkUserController):
         self.delete_asset_limbs()
 
         # self.asset_controller.apply_preset(user_selected_asset_structure.dict)
+        self.progress_manager.start_progress(self.asset.depth)
         self.asset.apply_preset(user_selected_asset_structure.dict)
+        self.progress_manager.end_progress('Preset has been successfully '
+                                           'applied.')
 
     @undoable
     @notify_user
@@ -354,7 +360,10 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the rig for every limb of the asset
         """
+        self.progress_manager.start_progress(self.asset.depth)
         self.asset.build_all_rig()
+        self.progress_manager.end_progress('Asset Rig has been successfully '
+                                           'built.')
 
     def delete_asset_mod(self):
         """
@@ -366,7 +375,10 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Delete the rig for every limb of the asset
         """
+        self.progress_manager.start_progress(self.asset.depth)
         self.asset.delete_all_rig()
+        self.progress_manager.end_progress('Asset Rig has been successfully '
+                                           'deleted.')
 
     def set_controller(self):
         self.view.set_controller(self)

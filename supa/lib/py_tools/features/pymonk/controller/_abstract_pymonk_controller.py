@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.utils.python.decorators import measure_elapsed_time
-from smks_core.utils.maya.progress_window_controller \
+from smks_core.shared_controllers.progress_window_controller \
     import ProgressWindowController
 
 from smks_core.shared_controllers.pipe_controller import PipeController
@@ -18,7 +18,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymonk_maya_controller import PymonkMayaController
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.assets.asset_controller import AssetController
-
+from supa.lib.py_tools.features.pymonk.controller.progress_manager import \
+    ProgressManager
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
@@ -49,7 +50,7 @@ class AbstractPymonkController(object):
         self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
         self._pipe_controller = PipeController()
-        self._progress_window_controller = ProgressWindowController()
+        self._progress_manager = ProgressManager()
 
     @property
     def asset_properties(self):
@@ -68,8 +69,8 @@ class AbstractPymonkController(object):
         return self._maya_controller
 
     @property
-    def progress_window_controller(self):
-        return self._progress_window_controller
+    def progress_manager(self):
+        return self._progress_manager
 
     def _remove_ghost_root_limb_models(self):
         """
@@ -110,6 +111,9 @@ class AbstractPymonkController(object):
             for root_limb_model in root_limb_models:
                 if root_limb_model not in stored_limb_models:
                     self._assets.append(MayaAsset(root_limb_model))
+        LOGGER.info('self._assets:')
+        for asset in self._assets:
+            LOGGER.info(f'- {asset}')
         return self._assets
 
     @property

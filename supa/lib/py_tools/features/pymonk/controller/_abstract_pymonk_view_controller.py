@@ -2,8 +2,6 @@ import warnings
 
 from abc import abstractmethod
 
-from qtpy.QtWidgets import QProgressBar
-
 from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
@@ -65,8 +63,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
         GUIDES = 'Guides'
         ANIMS = 'Anims'
 
-    def __init__(self, model, view):
-        super().__init__(model, view)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.read_only = False
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
@@ -74,8 +72,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         self.mode_callbacks = {self.ModesEnum.LIMBS: self.set_limbs_mode,
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
-
-        self._progress_bar = QProgressBar()
+        self.progress_manager.set_progress_bar(self.progress_bar)
 
     @property
     def hovered_limb_nodes(self):
@@ -162,14 +159,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         children = selected_limb_models[:-1]
         for child in children:
             child.set_parent(new_parent)
-
-    def update_progress_bar(self, progress, max_progress, status):
-        progress_bar = self.view.progress_bar
-        progress_bar.setMinimum(0)
-        progress_bar.setMaximum(max_progress)
-        progress_bar.setValue(progress)
-        progress_bar.setStatusTip(status)
-        progress_bar.setDisabled(progress == progress_bar.minimum())
 
     def set_follower_limbs(self):
         """
@@ -268,7 +257,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     @property
     def progress_bar(self):
-        return self._progress_bar
+        return self.view.progress_bar
 
     @property
     def hovered_fk_anims(self):
@@ -558,6 +547,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Initiates the drawing of given asset limbs starting from its
         root_limb_model.
         """
+        LOGGER.info('Drawing current asset...')
+        LOGGER.info(f'self.asset.depth: {self.asset.depth}')
         graph = self.view.current_graph
         graph.set_read_only(self.read_only)
         graph.initialize(asset=asset)

@@ -41,8 +41,8 @@ class PycoeurController(_AbstractPymonkViewController):
         _get_context_menu():
             Gets the context menu for the view.
     """
-    def __init__(self, model, view):
-        super(PycoeurController, self).__init__(model, view)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         self.read_only = True
 

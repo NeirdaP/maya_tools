@@ -27,9 +27,8 @@ class RigEyeController(PymonkBaseController):
     model and the Maya scene accordingly
      (the model)
     """
-    def __init__(self, model, view):
-        super(RigEyeController, self).__init__(model, view)
-        # self.model.print_model()
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     @property
     def selected_eye_locs(self):
