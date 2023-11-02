@@ -5,7 +5,6 @@ class ProgressManager(object):
     def __init__(self):
         super().__init__()
         self._progress_bar = None
-        self._progress = 0
 
     @property
     def progress_bar(self):
@@ -17,11 +16,7 @@ class ProgressManager(object):
 
     @progress.setter
     def progress(self, progress):
-        self._progress = progress
-        progress_bar = self.progress_bar
-        LOGGER.info(f'Setting progress value: {progress}...')
-        progress_bar.setValue(progress)
-        LOGGER.info(f'progress is now: {progress_bar.value()}.')
+        self.progress_bar.setValue(progress)
 
     def set_progress_bar(self, progress_bar):
         self._progress_bar = progress_bar
@@ -37,8 +32,6 @@ class ProgressManager(object):
     def increment_progress(self):
         self.progress += 1
         progress_bar = self.progress_bar
-        LOGGER.info(f'progress is now '
-                    f'{progress_bar.value()}/{progress_bar.maximum()}')
 
     def end_progress(self, status):
         progress_bar = self.progress_bar
