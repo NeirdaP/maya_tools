@@ -547,8 +547,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
         Initiates the drawing of given asset limbs starting from its
         root_limb_model.
         """
-        LOGGER.info('Drawing current asset...')
-        LOGGER.info(f'self.asset.depth: {self.asset.depth}')
         graph = self.view.current_graph
         graph.set_read_only(self.read_only)
         graph.initialize(asset=asset)
@@ -726,6 +724,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     @update_asset_display
     def delete_asset_limbs(self):
+        self.asset.add_handler(self.progress_manager.increment_progress)
         super().delete_asset_limbs()
 
     @update_asset_display
@@ -794,8 +793,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_limb_type)
 
+        self.asset.add_handler(self.progress_manager.increment_progress)
+        self.progress_manager.start_progress(len(self.target_limbs))
         for limb in self.target_limbs:
             self.asset.add_child_limb(limb, child_limb_settings)
+        self.progress_manager.end_progress('Child limb has been successfully '
+                                           'added.')
 
     @undoable
     @notify_user

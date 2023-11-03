@@ -7,7 +7,9 @@ from smks_core.pipe.path_tools import (get_task_asset_structure_file_path,
                                        prepare_directory,
                                        get_task_guides_file_path)
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.python.decorators import measure_elapsed_time
+from smks_core.utils.python.dict_tools import count_key_occurrences
 
 from smks_core.utils.python.json_tools import write_file
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
@@ -41,6 +43,22 @@ class PymonkBaseController(AbstractPymonkUserController):
     """
     Class that
     """
+    _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
+
+    @staticmethod
+    def _get_user_confirm(message):
+        """
+        Display a confirm dialog including the given text message.
+        :param message:
+        :type message:
+        :return: user choice
+        :rtype: int
+        """
+        assert isinstance(message, str), f'Expected a message of type str, ' \
+                                         f'got: {type(message)}'
+        dialog = ConfirmDialog(message)
+        return dialog.exec_()
+
     def __init__(self, model, view):
         super().__init__()
 
@@ -90,19 +108,11 @@ class PymonkBaseController(AbstractPymonkUserController):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @staticmethod
-    def _get_user_confirm(message):
-        """
-        Display a confirm dialog including the given text message.
-        :param message:
-        :type message:
-        :return: user choice
-        :rtype: int
-        """
-        assert isinstance(message, str), f'Expected a message of type str, ' \
-                                         f'got: {type(message)}'
-        dialog = ConfirmDialog(message)
-        return dialog.exec_()
+    def set_controller(self):
+        self.view.set_controller(self)
+
+    def show_view(self):
+        self.view_controller.show_view()
 
     def message(self, message):
         """
@@ -245,13 +255,13 @@ class PymonkBaseController(AbstractPymonkUserController):
                 'preset.\nDo you want to continue?')
             if not dialog.exec_():
                 raise UserCancelledWarning()
+            self.delete_asset_limbs()
 
         # apply preset
-        self.delete_asset_limbs()
-
-        # self.asset_controller.apply_preset(user_selected_asset_structure.dict)
-        self.progress_manager.start_progress(self.asset.depth)
-        self.asset.apply_preset(user_selected_asset_structure.dict)
+        asset_structure_dict = user_selected_asset_structure.dict
+        depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
+        self.progress_manager.start_progress(depth)
+        self.asset.apply_preset(asset_structure_dict)
         self.progress_manager.end_progress('Preset has been successfully '
                                            'applied.')
 
@@ -288,17 +298,21 @@ class PymonkBaseController(AbstractPymonkUserController):
         Create or rebuild asset guides for every limb of the asset
         """
         asset = self.asset
+        self.progress_manager.start_progress(asset.depth)
+        particle = ''
         try:
+            asset.add_handler(self.progress_manager.increment_progress)
             asset.build_all_guides()
-            self.message('Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
             if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
                 asset.delete_all_guides()
                 asset.build_all_guides()
-                self.message('Asset Guides have been successfully re-built.')
+                particle = 're -'
             else:
                 raise e
         finally:
+            self.progress_manager.end_progress(f'Asset Guides have been '
+                                               f'successfully {particle}built.')
             self.maya_controller.set_maya_to_guides_mode()
 
     @undoable
@@ -369,7 +383,10 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Delete the mod for every limb of the asset
         """
+        self.progress_manager.start_progress(self.asset.depth)
         self.asset.delete_all_mod()
+        self.progress_manager.end_progress('Asset Mod has been successfully '
+                                           'deleted.')
 
     def delete_asset_rig(self):
         """
@@ -379,12 +396,6 @@ class PymonkBaseController(AbstractPymonkUserController):
         self.asset.delete_all_rig()
         self.progress_manager.end_progress('Asset Rig has been successfully '
                                            'deleted.')
-
-    def set_controller(self):
-        self.view.set_controller(self)
-
-    def show_view(self):
-        self.view_controller.show_view()
 
     @undoable
     @notify_user
