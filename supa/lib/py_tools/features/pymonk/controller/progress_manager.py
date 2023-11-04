@@ -21,7 +21,8 @@ class ProgressManager(object):
     def set_progress_bar(self, progress_bar):
         self._progress_bar = progress_bar
 
-    def start_progress(self, max_progress):
+    def start_progress(self, asset, max_progress):
+        asset.add_handler(self.increment_progress)
         progress_bar = self.progress_bar
         progress_bar.setMinimum(0)
         progress_bar.setMaximum(max_progress)

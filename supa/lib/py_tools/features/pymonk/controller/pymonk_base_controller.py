@@ -211,7 +211,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         user_file_path = self._get_asset_structure_export_file_path(load=True)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
-        self.progress_manager.start_progress(self.asset.depth)
+        self.progress_manager.start_progress(self.asset, self.asset.depth)
         self.asset.apply_preset(asset_structure_dict)
         self.progress_manager.end_progress('Asset Structure has been '
                                            'successfully applied.')
@@ -259,9 +259,10 @@ class PymonkBaseController(AbstractPymonkUserController):
 
         # apply preset
         asset_structure_dict = user_selected_asset_structure.dict
+        asset = self.asset
         depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
-        self.progress_manager.start_progress(depth)
-        self.asset.apply_preset(asset_structure_dict)
+        self.progress_manager.start_progress(asset, depth)
+        asset.apply_preset(asset_structure_dict)
         self.progress_manager.end_progress('Preset has been successfully '
                                            'applied.')
 
@@ -298,10 +299,9 @@ class PymonkBaseController(AbstractPymonkUserController):
         Create or rebuild asset guides for every limb of the asset
         """
         asset = self.asset
-        self.progress_manager.start_progress(asset.depth)
+        self.progress_manager.start_progress(asset, asset.depth)
         particle = ''
         try:
-            asset.add_handler(self.progress_manager.increment_progress)
             asset.build_all_guides()
         except ExistingGuidesError as e:
             if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
@@ -321,7 +321,11 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Mirror all sided limbs that should be mirrored
         """
+        asset = self.asset
+        self.progress_manager.start_progress(asset, asset.depth)
         self.asset.mirror_all_limbs()
+        self.progress_manager.end_progress('Asset Limbs have been '
+                                           'successfully mirrored.')
 
     @undoable
     @notify_user
@@ -329,7 +333,12 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Delete all children limbs of the root
         """
-        self.asset.delete_all_limbs()
+        asset = self.asset
+        self.progress_manager.start_progress(asset, asset.depth)
+        asset.add_handler(self.progress_manager.increment_progress)
+        asset.delete_all_limbs()
+        self.progress_manager.end_progress('Asset Limbs have been '
+                                           'successfully deleted.')
 
     @undoable
     @notify_user
@@ -337,7 +346,11 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the mod of every limb in the asset starting from the root.
         """
-        self.asset.build_all_mod()
+        asset = self.asset
+        self.progress_manager.start_progress(asset, asset.depth)
+        asset.build_all_mod()
+        self.progress_manager.end_progress('Asset Mod has been successfully '
+                                           'built.')
 
     @undoable
     @notify_user
@@ -374,8 +387,9 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the rig for every limb of the asset
         """
-        self.progress_manager.start_progress(self.asset.depth)
-        self.asset.build_all_rig()
+        asset = self.asset
+        self.progress_manager.start_progress(asset, asset.depth)
+        asset.build_all_rig()
         self.progress_manager.end_progress('Asset Rig has been successfully '
                                            'built.')
 
@@ -383,8 +397,9 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Delete the mod for every limb of the asset
         """
-        self.progress_manager.start_progress(self.asset.depth)
-        self.asset.delete_all_mod()
+        asset = self.asset
+        self.progress_manager.start_progress(asset, asset.depth)
+        asset.delete_all_mod()
         self.progress_manager.end_progress('Asset Mod has been successfully '
                                            'deleted.')
 
@@ -392,8 +407,9 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Delete the rig for every limb of the asset
         """
-        self.progress_manager.start_progress(self.asset.depth)
-        self.asset.delete_all_rig()
+        asset = self.asset
+        self.progress_manager.start_progress(asset, asset.depth)
+        asset.delete_all_rig()
         self.progress_manager.end_progress('Asset Rig has been successfully '
                                            'deleted.')
 
@@ -406,7 +422,8 @@ class PymonkBaseController(AbstractPymonkUserController):
         selected_guides = self.maya_controller.selected_guides
         LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
-            self.asset_controller.lock_limb_guide(guide)
+            self.asset.guide_builder.lock_guide(guide)
+            # self.asset_controller.lock_limb_guide(guide)
 
     @undoable
     @notify_user

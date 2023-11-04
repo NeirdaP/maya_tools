@@ -87,8 +87,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         limb = self.model.limbs.get(limb_model)
         if limb is None:
             self.asset.initialize_limb_model()
-            limb = self.asset_controller.get_initialized_pymel_limb(
-                limb_model)
+            limb = self.asset_controller.get_initialized_pymel_limb(limb_model)
             self.model.register_limb(limb, limb_model)
             return limb
 
@@ -118,6 +117,14 @@ class _AbstractPymonkViewController(PymonkBaseController):
         To act on hovered_limb_models when a contextMenu is active, please
         use target_limb_models property instead."""
         return self.get_hovered_limb_models()
+
+    @property
+    def from_side(self):
+        return PymonkEnum.LEFT
+
+    @property
+    def mirror_vector(self):
+        return -1, 1, 1
 
 
     #  __        __          __            ___ ___       __   __   __
@@ -724,7 +731,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     @update_asset_display
     def delete_asset_limbs(self):
-        self.asset.add_handler(self.progress_manager.increment_progress)
         super().delete_asset_limbs()
 
     @update_asset_display
@@ -735,31 +741,53 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @notify_user
     def mirror_limb_guides(self):
         for target_limb in self.model.limbs.target_limb_models:
-            self.asset_controller.mirror_limb_guides(target_limb,
-                                                     custom_shapes=False)
+            target_limb.mirror_guides(from_side=self.from_side,
+                                      mirror_vector=self.mirror_vector,
+                                      custom_shapes=False,
+                                      recursive=True)
+            # self.asset_controller.mirror_limb_guides(target_limb,
+            #                                          custom_shapes=False)
 
     @undoable
     @notify_user
     def mirror_limb_guides_with_custom_shapes(self):
         for target_limb in self.model.limbs.target_limb_models:
-            self.asset_controller.mirror_limb_guides(target_limb,
-                                                     custom_shapes=True)
+            target_limb.mirror_guides(from_side=self.from_side,
+                                      mirror_vector=self.mirror_vector,
+                                      custom_shapes=True,
+                                      recursive=False)
+            # self.asset_controller.mirror_limb_guides(target_limb,
+            #                                          custom_shapes=True)
 
     @undoable
     @notify_user
     def mirror_asset_guides(self):
-        root = self.root_limb_model
-        self.asset_controller.recursive_mirror_limb_guides(
-            root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
-            custom_shapes=False)
+        asset = self.asset
+        self.progress_manager.start_progress(asset, asset.depth)
+        asset.mirror_all_guides(from_side=self.from_side,
+                                mirror_vector=self.mirror_vector,
+                                custom_shapes=False)
+        self.progress_manager.end_progress('Asset Guides have been '
+                                           'successfully mirrored.')
+        # root = self.root_limb_model
+        # self.asset_controller.recursive_mirror_limb_guides(
+        #     root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+        #     custom_shapes=False)
 
     @undoable
     @notify_user
     def mirror_asset_guides_with_custom_shapes(self):
-        root = self.root_limb_model
-        self.asset_controller.recursive_mirror_limb_guides(
-            root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
-            custom_shapes=True)
+        asset = self.asset
+        self.progress_manager.start_progress(asset, asset.depth)
+        asset.mirror_all_guides(from_side=self.from_side,
+                                     mirror_vector=self.mirror_vector,
+                                     custom_shapes=True)
+        self.progress_manager.end_progress('Asset Guides have been '
+                                           'successfully mirrored.')
+        # root = self.root_limb_model
+        # self.asset_controller.recursive_mirror_limb_guides(
+        #     root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+        #     custom_shapes=True)
 
     @update_asset_display
     def import_asset_structure(self):
@@ -793,8 +821,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_limb_type)
 
-        self.asset.add_handler(self.progress_manager.increment_progress)
-        self.progress_manager.start_progress(len(self.target_limbs))
+        self.progress_manager.start_progress(self.asset, len(self.target_limbs))
         for limb in self.target_limbs:
             self.asset.add_child_limb(limb, child_limb_settings)
         self.progress_manager.end_progress('Child limb has been successfully '

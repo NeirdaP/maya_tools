@@ -14,7 +14,7 @@ def update_asset_display(func):
 def progress_step(message):
     def _progress_step(func):
         def wrapper(self, *args, **kwargs):
-            self.progress_manager.start_progress()
+            self.progress_manager.start_progress(asset, depth)
             result = func(self, *args, **kwargs)
             self.progress_manager.end_progress(message)
             return result
