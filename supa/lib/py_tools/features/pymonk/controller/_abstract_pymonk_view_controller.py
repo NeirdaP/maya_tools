@@ -72,7 +72,7 @@ class _AbstractPymonkViewController(PymonkBaseController):
         self.mode_callbacks = {self.ModesEnum.LIMBS: self.set_limbs_mode,
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
-        self.progress_manager.set_progress_bar(self.progress_bar)
+
 
     @property
     def hovered_limb_nodes(self):
@@ -261,10 +261,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
             LOGGER.info(f'    - {graph_node}')
 
         return self.get_anim_from_nodes(hovered_graph_nodes)
-
-    @property
-    def progress_bar(self):
-        return self.view.progress_bar
 
     @property
     def hovered_fk_anims(self):

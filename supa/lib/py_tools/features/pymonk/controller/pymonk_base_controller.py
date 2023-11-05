@@ -438,7 +438,8 @@ class PymonkBaseController(AbstractPymonkUserController):
         selected_guides = set(selected_guides)
         LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
-            self.asset_controller.unlock_limb_guide(guide)
+            self.asset.guide_builder.unlock_guide(guide)
+            # self.asset_controller.unlock_limb_guide(guide)
 
     def update_pymel_limbs(self):
         """Run a check and a convert action on every pymel limbs in the scene"""

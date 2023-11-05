@@ -19,6 +19,7 @@ warnings.filterwarnings("ignore", category=UserCancelledWarning)
 class PymonkController(_AbstractPymonkViewController):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.progress_manager.set_progress_bar(self.progress_bar)
         self.read_only = False
 
     @property
@@ -38,6 +39,10 @@ class PymonkController(_AbstractPymonkViewController):
             raise MultipleRootsError(f'Expected only one root, got: {amount}.')
         asset = assets[0]
         return asset
+
+    @property
+    def progress_bar(self):
+        return self.view.progress_bar
 
     def _get_context_menu(self):
         """
