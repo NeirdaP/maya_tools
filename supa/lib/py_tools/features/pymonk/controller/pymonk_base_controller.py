@@ -22,9 +22,8 @@ from smks_core.shared_controllers.naming_convention_controller import (
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater \
     import PymelLimbUpdater
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
-    pymel_limb_exceptions import (ExistingGuidesError, ExistingModError,
-                                  NoGuidesError, ParentingError,
-                                  ExistingRigError)
+    pymel_limb_exceptions import (ExistingGuidesError,  NoGuidesError,
+                                  ParentingError)
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _abstract_pymonk_user_controller import AbstractPymonkUserController
@@ -298,6 +297,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Create or rebuild asset guides for every limb of the asset
         """
+        self.maya_controller.close_node_editor()
         asset = self.asset
         self.progress_manager.start_progress(asset, asset.depth)
         particle = ''
@@ -321,6 +321,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Mirror all sided limbs that should be mirrored
         """
+        self.maya_controller.close_node_editor()
         asset = self.asset
         self.progress_manager.start_progress(asset, asset.depth)
         self.asset.mirror_all_limbs()
@@ -346,6 +347,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the mod of every limb in the asset starting from the root.
         """
+        self.maya_controller.close_node_editor()
         asset = self.asset
         self.progress_manager.start_progress(asset, asset.depth)
         asset.build_all_mod()
@@ -358,6 +360,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the mod of target PymelLimb
         """
+        self.maya_controller.close_node_editor()
         self.model.limbs.target_limb_model.build_mod()
 
     @undoable
@@ -379,6 +382,7 @@ class PymonkBaseController(AbstractPymonkUserController):
     @undoable
     @notify_user
     def build_limb_rig(self):
+        self.maya_controller.close_node_editor()
         self.model.limbs.target_limb_model.build_rig()
 
     @undoable
@@ -387,6 +391,7 @@ class PymonkBaseController(AbstractPymonkUserController):
         """
         Build the rig for every limb of the asset
         """
+        self.maya_controller.close_node_editor()
         asset = self.asset
         self.progress_manager.start_progress(asset, asset.depth)
         asset.build_all_rig()

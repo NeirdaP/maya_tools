@@ -95,7 +95,6 @@ class _AbstractViewDialog(MayaDockableDialog):
         self.fit_view_button.subscribe(controller.fit_view)
 
         self.set_background_button.subscribe(controller.set_background_path)
-
         self.update_pymel_limbs_button.subscribe(controller.update_pymel_limbs)
 
         self.header.set_controller(controller)

@@ -78,9 +78,8 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
                 i += 1
 
     def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
-        node = super().draw_limb(limb_model, limb,
-                                                        edge_color,
-                                                        parent_node=parent_node)
+        node = super().draw_limb(limb_model, limb, edge_color,
+                                 parent_node=parent_node)
         self.add_badges(node, limb)
         return node
 

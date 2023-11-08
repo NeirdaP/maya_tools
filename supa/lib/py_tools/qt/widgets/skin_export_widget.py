@@ -3,7 +3,6 @@ from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.features import path_manager
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 
 

@@ -9,8 +9,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymonk_switch_kinematics import SwitchKinematics
 from smks_core.utils.python.decorators import measure_elapsed_time
 
-from supa.lib.py_tools.features.pymonk.controller._abstract_pymonk_view_controller \
-    import _AbstractPymonkViewController
+from supa.lib.py_tools.features.pymonk.controller.\
+    _abstract_pymonk_view_controller import _AbstractPymonkViewController
 from supa.lib.py_tools.features.pymonk.controller.exceptions \
     import GraphFocusError
 from supa.lib.py_tools.features.pymonk.view.context_menus.anim_context_menu \
@@ -45,7 +45,6 @@ class PycoeurController(_AbstractPymonkViewController):
     """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
         self.read_only = True
 
     @measure_elapsed_time
@@ -89,10 +88,11 @@ class PycoeurAnimController(PycoeurController):
     """
     Anim actions
     """
-    def __init__(self, anim, model, view):
+    def __init__(self, anim, *args, **kwargs):
         import pymel.core as pm
-        super(PycoeurAnimController, self).__init__(model, view)
-        assert isinstance(anim, pm.nt.Transform), f'Expected a transform, got : {anim}.'
+        super().__init__(*args, **kwargs)
+        assert isinstance(anim, pm.nt.Transform), (f'Expected a transform, got '
+                                                   f': {anim}.')
         self._anim = anim
         self.message_widget = None
 
@@ -130,7 +130,8 @@ class PycoeurAnimController(PycoeurController):
         """
         self.maya_controller.point_switch_anim_controller(self.anim, index)
         # self.message(f'{self.anim} is now placed like {label}')
-        self.message_widget = MessageWidget(f'{self.anim} is now placed like {label}')
+        self.message_widget = MessageWidget(f'{self.anim} is now placed like '
+                                            f'{label}')
         self.message_widget.show()
         self.message_widget.center_message()
 
@@ -140,7 +141,8 @@ class PycoeurAnimController(PycoeurController):
         """
         self.maya_controller.orient_switch_anim_controller(self.anim, index)
         # self.message(f'{self.anim} is now oriented like {label}')
-        self.message_widget = MessageWidget(f'{self.anim} is now oriented like {label}')
+        self.message_widget = MessageWidget(f'{self.anim} is now oriented like '
+                                            f'{label}')
         self.message_widget.show()
         self.message_widget.center_message()
 
@@ -150,7 +152,8 @@ class PycoeurAnimController(PycoeurController):
         """
         self.maya_controller.parent_switch_anim_controller(self.anim, index)
         # self.message(f'{self.anim} is now parented to {label}')
-        self.message_widget = MessageWidget(f'{self.anim} is now parented to {label}')
+        self.message_widget = MessageWidget(f'{self.anim} is now parented to '
+                                            f'{label}')
         self.message_widget.show()
         self.message_widget.center_message()
 
@@ -213,8 +216,8 @@ class PycoeurAssetController(PycoeurController):
     """
     Asset actions
     """
-    def __init__(self, asset, model, view):
-        super(PycoeurAssetController, self).__init__(model, view)
+    def __init__(self, asset, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         assert isinstance(asset, MayaAsset), f'Expected an asset, got {asset}.'
         self._asset = asset
 
