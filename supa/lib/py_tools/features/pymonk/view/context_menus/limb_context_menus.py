@@ -1,6 +1,6 @@
-from qtpy.QtGui import QFont
 from qtpy.QtWidgets import QAction
 
+from smks_core.logging import LOGGER
 from ._base_context_menu import BaseContextMenu
 
 
@@ -19,10 +19,10 @@ class _AbstractLimbMenu(BaseContextMenu):
 
 class LimbEditMenu(_AbstractLimbMenu):
     def __init__(self, *args, **kwargs):
-        super(LimbEditMenu, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def set_controller(self, controller):
-        super(LimbEditMenu, self).set_controller(controller)
+        super().set_controller(controller)
         assert self.model, 'Please set a model using set_model() method first.'
 
         # hovered_limb_models = self.model.get_hovered_limb_models()
@@ -54,10 +54,10 @@ class LimbEditMenu(_AbstractLimbMenu):
 
 class LimbAnimateMenu(_AbstractLimbMenu):
     def __init__(self, *args, **kwargs):
-        super(LimbAnimateMenu, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def set_controller(self, controller):
-        super(LimbAnimateMenu, self).set_controller(controller)
+        super().set_controller(controller)
         assert self.controller, f'Expected a self.controller, got: ' \
                                 f'{self.controller}.'
         assert self.model, 'Please set a model using set_model() method first.'
@@ -72,6 +72,9 @@ class LimbAnimateMenu(_AbstractLimbMenu):
         add_ik = controller.limb.add_ik
         ik = controller.limb.ik
         fk = controller.limb.fk
+        LOGGER.info(f'limb: {controller.limb}')
+        LOGGER.info(f'ik: {ik}')
+        LOGGER.info(f'fk: {fk}')
 
         title_action = QAction(title.capitalize(), self)
         title_action.setEnabled(False)  # To make it non-selectable

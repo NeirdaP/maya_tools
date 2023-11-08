@@ -1,5 +1,7 @@
 import warnings
 
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.constraint_switches import get_control_attrs
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
@@ -63,6 +65,7 @@ class PycoeurController(_AbstractPymonkViewController):
             return context_menu
 
         limb = self.hovered_limb
+        LOGGER.info(f'self.hovered_limb: {limb}')
         if limb:
             context_menu = LimbAnimateMenu()
             context_menu.set_model(self.view.current_graph.model)
@@ -156,14 +159,19 @@ class PycoeurLimbController(PycoeurController):
     """
     Limb actions
     """
-    def __init__(self, limb, model, view):
-        super(PycoeurLimbController, self).__init__(model, view)
+    def __init__(self, limb, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         assert isinstance(limb, MayaLimb), f'Expected a limb, got {limb}.'
+        LOGGER.info(f'Initializing PycoeurLimbController with limb: {limb}')
         self._limb = limb
+        self._switcher = SwitchKinematics(self.limb)
 
     @property
     def limb(self):
         return self._limb
+    @property
+    def switcher(self):
+        return self._switcher
 
     def select_all(self):
         """
@@ -177,17 +185,20 @@ class PycoeurLimbController(PycoeurController):
         """
         Set limb to ik mode
         """
+        LOGGER.info(f'self.switcher.ik_leader: {self.switcher.ik_leader}')
         switcher = SwitchKinematics(self.limb)
-        message = switcher.set_ik_mode()
-        self.message(message)
+        LOGGER.info(f'switcher.ik_leader: {switcher.ik_leader}')
+
+        self.message(switcher.set_ik_mode())
 
     def fk(self):
         """
         Set limb to fk mode
         """
+        LOGGER.info(f'self.switcher.ik_leader: {self.switcher.ik_leader}')
         switcher = SwitchKinematics(self.limb)
-        message = switcher.set_fk_mode()
-        self.message(message)
+        LOGGER.info(f'switcher.limb: {switcher.ik_leader}')
+        self.message(switcher.set_fk_mode())
 
     def reset(self):
         """
