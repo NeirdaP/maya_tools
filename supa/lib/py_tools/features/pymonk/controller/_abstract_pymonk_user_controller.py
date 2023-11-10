@@ -3,20 +3,67 @@ from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
+from smks_core.shared_controllers.naming_convention_controller import \
+    NamingConventionController
 from supa.lib.py_tools.features.pymonk.controller._abstract_pymonk_controller \
-    import AbstractPymonkController
+    import _AbstractPymonkController
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
     MirrorLimbsDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
+    ConfirmDialog)
+from supa.lib.py_tools.features.pymonk.controller._view_controller import \
+    ViewController
+from supa.lib.py_tools.features.pymonk.view.dialogs.progress_dialog import (
+    ProgressDialog)
 
 
-class AbstractPymonkUserController(AbstractPymonkController):
+class _AbstractPymonkUserController(_AbstractPymonkController):
     """
     Class that
     """
-    def __init__(self):
+    def __init__(self, model, view):
         super().__init__()
+        self._naming_convention_controller = NamingConventionController(model)
+        self._view_controller = ViewController(view)
+        self._progress_dialog = ProgressDialog(self.view)
+
+    @property
+    def view(self):
+        return self.view_controller.view
+
+    @property
+    def view_controller(self):
+        return self._view_controller
+
+    @property
+    def progress_dialog(self):
+        return self._progress_dialog
+
+    @property
+    def naming_convention_controller(self):
+        return self._naming_convention_controller
+
+    @property
+    def model(self):
+        return self.naming_convention_controller.model
+
+    @property
+    def ui_side(self):
+        return self.naming_convention_controller.ui_side
+
+    @property
+    def ui_naming_convention_name(self):
+        return self.naming_convention_controller.ui_naming_convention_name
+
+    def message(self, message):
+        """
+        Display given message in the Maya viewport
+        :param message: text message to display
+        :type message: str
+        """
+        self.maya_controller.display_hud_message(message)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -72,9 +119,8 @@ class AbstractPymonkUserController(AbstractPymonkController):
         :return:
         :rtype:
         """
-        dialog = MirrorLimbsDialog(
-            'Would you like to mirror custom shapes or '
-            'keep circle with radius attribute instead?')
+        dialog = MirrorLimbsDialog('Would you like to mirror custom shapes or '
+                                   'keep circle with radius attribute instead?')
         result = dialog.exec_()
         LOGGER.info(f'result: {result}')
         if result:
@@ -93,8 +139,29 @@ class AbstractPymonkUserController(AbstractPymonkController):
             asset_structures.names(), color=PymonkEnum.YELLOW)
         asset_structure_menu.set_controller(self)
         selected_asset_structure_name = \
-            self.view.place_and_open_context_menu(
-                asset_structure_menu)
+            self.view.place_and_open_context_menu(asset_structure_menu)
         asset_structure = AssetStructures.get_from_name(
             selected_asset_structure_name)
         return asset_structure
+
+    @staticmethod
+    def _get_user_confirm(message):
+        """
+        Display a confirm dialog including the given text message.
+        :param message:
+        :type message:
+        :return: user choice
+        :rtype: int
+        """
+        assert isinstance(message, str), f'Expected a message of type str, ' \
+                                         f'got: {type(message)}'
+        dialog = ConfirmDialog(message)
+        return dialog.exec_()
+
+    def set_controller(self):
+        self.view.set_controller(self)
+
+    def show_view(self):
+        self.view_controller.show_view()
+
+

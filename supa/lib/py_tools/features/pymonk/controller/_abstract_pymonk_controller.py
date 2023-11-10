@@ -25,7 +25,7 @@ from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class AbstractPymonkController(object):
+class _AbstractPymonkController(object):
     """
     Class that regroups several controllers and uses them to organize the
     appropriate data flow between controllers.

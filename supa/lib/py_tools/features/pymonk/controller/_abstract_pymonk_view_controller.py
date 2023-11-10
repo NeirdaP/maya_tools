@@ -73,7 +73,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
 
-
     @property
     def hovered_limb_nodes(self):
         return [node for node in self.model.hovered_graph_nodes
