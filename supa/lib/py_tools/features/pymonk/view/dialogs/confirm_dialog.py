@@ -7,4 +7,4 @@ class ConfirmDialog(BaseConfirmDialog):
 
     def __init__(self, *args, **kwargs):
         """Constructor."""
-        super(ConfirmDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)

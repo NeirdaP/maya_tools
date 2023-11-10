@@ -19,7 +19,6 @@ warnings.filterwarnings("ignore", category=UserCancelledWarning)
 class PymonkController(_AbstractPymonkViewController):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.progress_manager.set_progress_bar(self.progress_bar)
         self.read_only = False
 
     @property
@@ -42,7 +41,7 @@ class PymonkController(_AbstractPymonkViewController):
 
     @property
     def progress_bar(self):
-        return self.view.progress_bar
+        return self.progress_bar_dialog.progress_bar
 
     def _get_context_menu(self):
         """
@@ -67,9 +66,9 @@ class PymonkController(_AbstractPymonkViewController):
         """
         Build the rig for every limb of the asset
         """
-        self.asset.add_handler(self.progress_manager.increment_progress)
+        self.asset.add_handler(self.progress_dialog.increment_progress)
         super().build_asset_rig()
         
     def delete_asset_rig(self):
-        self.asset.add_handler(self.progress_manager.increment_progress)
+        self.asset.add_handler(self.progress_dialog.increment_progress)
         super().delete_asset_rig()

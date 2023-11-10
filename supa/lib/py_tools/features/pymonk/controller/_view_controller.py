@@ -23,7 +23,7 @@ class ViewController(MayaMVCController):
     }
 
     def __init__(self, view):
-        super(ViewController, self).__init__(view=view)
+        super().__init__(view=view)
 
     def show_view(self):
         self.view.show()

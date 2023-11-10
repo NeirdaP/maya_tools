@@ -759,11 +759,11 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @notify_user
     def mirror_asset_guides(self):
         asset = self.asset
-        self.progress_manager.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.depth)
         asset.mirror_all_guides(from_side=self.from_side,
                                 mirror_vector=self.mirror_vector,
                                 custom_shapes=False)
-        self.progress_manager.end_progress('Asset Guides have been '
+        self.progress_dialog.end_progress('Asset Guides have been '
                                            'successfully mirrored.')
         # root = self.root_limb_model
         # self.asset_controller.recursive_mirror_limb_guides(
@@ -774,11 +774,11 @@ class _AbstractPymonkViewController(PymonkBaseController):
     @notify_user
     def mirror_asset_guides_with_custom_shapes(self):
         asset = self.asset
-        self.progress_manager.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.depth)
         asset.mirror_all_guides(from_side=self.from_side,
                                      mirror_vector=self.mirror_vector,
                                      custom_shapes=True)
-        self.progress_manager.end_progress('Asset Guides have been '
+        self.progress_dialog.end_progress('Asset Guides have been '
                                            'successfully mirrored.')
         # root = self.root_limb_model
         # self.asset_controller.recursive_mirror_limb_guides(
@@ -817,10 +817,10 @@ class _AbstractPymonkViewController(PymonkBaseController):
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_limb_type)
 
-        self.progress_manager.start_progress(self.asset, len(self.target_limbs))
+        self.progress_dialog.start_progress(self.asset, len(self.target_limbs))
         for limb in self.target_limbs:
             self.asset.add_child_limb(limb, child_limb_settings)
-        self.progress_manager.end_progress('Child limb has been successfully '
+        self.progress_dialog.end_progress('Child limb has been successfully '
                                            'added.')
 
     @undoable

@@ -147,18 +147,14 @@ class ConfirmDialog(AbstractConfirmDialog):
 
     def __init__(self, message, *args, **kwargs):
         """Constructor."""
-        super(ConfirmDialog, self).__init__(message, *args, **kwargs)
+        super().__init__(message, *args, **kwargs)
         self.buttons_layout.addWidget(self.reject_button)
 
         self.setObjectName('ConfirmDialog')
         css_style = Style.get_style(
             q_class='QDialog#{}'.format(self.objectName()),
             bg_color='light yellow', text_color='dark grey', font='bold')
-        LOGGER.debug('Setting css_style: {}'.format(css_style))
         self.setStyleSheet(css_style)
-
-        LOGGER.debug('self.parent: {} ({})'.format(
-            self.parent(), type(self.parent())))
 
 
 class WarningDialog(AbstractConfirmDialog):

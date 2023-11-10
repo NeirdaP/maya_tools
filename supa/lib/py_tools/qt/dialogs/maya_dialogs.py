@@ -1,4 +1,7 @@
 from maya.OpenMayaUI import MQtUtil
+
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+
 try:
     from shiboken import wrapInstance
 except ImportError:
@@ -28,6 +31,7 @@ class MayaDockableDialog(_MayaQDialog):
 
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'maya_dockable_dialog'
+    icon_name = None
     keep_unique = True
 
     def __init__(self, *args, **kwargs):
@@ -39,12 +43,14 @@ class MayaDockableDialog(_MayaQDialog):
         """
         if self.keep_unique:
             self.delete_instances()
-        super(MayaDockableDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         # Setup window's properties
         self.setObjectName(self.__class__.ui_name)
         title = self.__class__.ui_name
         self.setWindowTitle(title)
+        if self.icon_name:
+            self.setWindowIcon(SmartIcon(self.icon_name))
         self.resize(10, 10)
 
     def delete_instances(self):
