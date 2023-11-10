@@ -1,30 +1,14 @@
 """Actorize tool user interface."""
-from qtpy import QtWidgets
+from qtpy.QtWidgets import (QGroupBox, QVBoxLayout, QCheckBox, QGridLayout,
+                  QHBoxLayout)
 
-from smks_core.shared_controllers.maya_scene_controller import \
-    MayaSceneController
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCDialog
 from smks_core.rigging.attributes import add_scale_attributes
-from smks_core.rigging.actor import actorize
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.smart_widgets import (SmartButton, SmartIcon,
+                                                ExpandingButton)
 
 
-class SelectionError(Exception):
-    """."""
-
-    def __init__(self, message):
-        """."""
-        super(SelectionError, self).__init__(message)
-
-
-class ActorizeDialog(AbstractMVCDialog):
-    """Actorize Interface class."""
-    ui_name = 'Actorize_Dialog'
-    icon_name = 'actor'
-
+class OptionGroupBox(QGroupBox):
     class Options:
         ADD_FLY = 'add_fly'
         ADD_MSH_GRP = 'add_msh_grp'
@@ -35,16 +19,8 @@ class ActorizeDialog(AbstractMVCDialog):
         RAISE_ERROR = 'raise_error'
 
     def __init__(self, *args, **kwargs):
-        super(ActorizeDialog, self).__init__(*args, **kwargs)
-        self.setLayout(QtWidgets.QVBoxLayout())
-        self.maya_controller = MayaSceneController()
-        # self.widget = ActorizeWidget()
-        # self.layout().addWidget(self.widget)
-
-        self._naming_convention = DEFAULT_NAMING_CONVENTION
-
-        options_group_box = QtWidgets.QGroupBox('Options')
-        options_group_box.setLayout(QtWidgets.QGridLayout())
+        super().__init__('Options', *args, **kwargs)
+        self.setLayout(QGridLayout())
         settings = (
             (self.Options.ADD_FLY, True),
             (self.Options.ADD_MSH_GRP, True),
@@ -53,24 +29,25 @@ class ActorizeDialog(AbstractMVCDialog):
             (self.Options.ADD_ANIM_GRP, True),
             (self.Options.RAISE_ERROR, True),
         )
-        tooltips = {self.Options.ADD_FLY: 'Add a Fly controller as last '
-                                          'controller.',
-                    self.Options.ADD_MSH_GRP: 'Add a group named \'msh_grp\' '
-                                              '(recommended).',
-                    self.Options.ADD_RIG_ROOT_GRP: 'Add a rig_root_grp to be '
-                                                   'the top level parent of '
-                                                   'every other nodes ('
-                                                   'recommended).',
-                    self.Options.ADD_BAKE_OUTPUT_SET: 'Add a selection set '
-                                                      'named after the current '
-                                                      'asset.',
-                    self.Options.ADD_ANIM_GRP: 'Add a group named \'anim_grp\' '
-                                               'to be the direct parent of the '
-                                               'higher controller in the '
-                                               'hierarchy',
-                    self.Options.RAISE_ERROR: 'Tick if you want to be '
-                                              'informed of any error '
-                                              'happening during actorize.'}
+        tooltips = {
+            self.Options.ADD_FLY: 'Add a Fly controller as last '
+                                  'controller.',
+            self.Options.ADD_MSH_GRP: 'Add a group named \'msh_grp\' '
+                                      '(recommended).',
+            self.Options.ADD_RIG_ROOT_GRP: 'Add a rig_root_grp to be '
+                                           'the top level parent of '
+                                           'every other nodes ('
+                                           'recommended).',
+            self.Options.ADD_BAKE_OUTPUT_SET: 'Add a selection set '
+                                              'named after the current '
+                                              'asset.',
+            self.Options.ADD_ANIM_GRP: 'Add a group named \'anim_grp\' '
+                                       'to be the direct parent of the '
+                                       'higher controller in the '
+                                       'hierarchy',
+            self.Options.RAISE_ERROR: 'Tick if you want to be '
+                                      'informed of any error '
+                                      'happening during actorize.'}
         self.check_boxes = {}
         row = 0
         col = 0
@@ -78,27 +55,55 @@ class ActorizeDialog(AbstractMVCDialog):
             if not col and i > len(settings) * .5:
                 col = 1
                 row = 0
-            check_box = QtWidgets.QCheckBox(label)
+            check_box = QCheckBox(label)
             check_box.setChecked(state)
             check_box.setToolTip(tooltips.get(label))
-            if label in (self.Options.ADD_VRAY_ATTR, ):
+            if label in (self.Options.ADD_VRAY_ATTR,):
                 check_box.setEnabled(state)
-            options_group_box.layout().addWidget(check_box, row, col)
+            self.layout().addWidget(check_box, row, col)
+            check_box.setEnabled(False)
             self.check_boxes[label] = check_box
             row += 1
+    
+
+class ActorizeDialog(MayaDockableDialog):
+    """Actorize Interface class."""
+    ui_name = 'Actorize_Dialog'
+    icon_name = 'actor'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setLayout(QGridLayout())
+        self._controller = None
 
         # Buttons Layout ------------------------------------------------------
-        buttons_layout = QtWidgets.QHBoxLayout()
-        buttons_layout.addWidget(sw.SmartButton(self._actorize))
-        buttons_layout.addWidget(sw.SmartButton(
-            self._add_scale_attributes_on_selected))
-        buttons_layout.addWidget(sw.SmartButton(self.reject, label='Cancel'))
+        buttons_layout = QHBoxLayout()
+
+        self.actorize_button = ExpandingButton(icon=SmartIcon('actor'),
+                                               label=None)
+        self.create_guides_button = SmartButton(icon=SmartIcon('guides'),
+                                                label=None)
+        self.build_rig_button = SmartButton(icon=SmartIcon('rig'), label=None)
+        self.unactorize_button = SmartButton(icon=SmartIcon('delete'),
+                                             label=None)
+        self.add_scale_attributes_on_selected_button = SmartButton(label=None)
+        self.cancel_button = SmartButton(label='Cancel')
+        sequential_buttons_layout = QVBoxLayout()
+        for button in (self.create_guides_button, self.build_rig_button,
+                       self.unactorize_button):
+            sequential_buttons_layout.addWidget(button)
         # ----------------------------------------------------------------------
 
-        self.layout().addWidget(options_group_box)
-        self.layout().addLayout(buttons_layout)
+        # self.layout().addWidget(OptionGroupBox())
+        self.layout().addWidget(self.actorize_button, 0, 1)
+        self.layout().addLayout(sequential_buttons_layout, 0, 0)
+        # self.layout().addLayout(self.add_scale_attributes_on_selected_button)
 
         self.setLayout(self.layout())
+
+    @property
+    def controller(self):
+        return self._controller
 
     @property
     def selected_transforms(self):
@@ -128,23 +133,8 @@ class ActorizeDialog(AbstractMVCDialog):
     def raise_error(self):
         return self.check_boxes.get(self.Options.RAISE_ERROR).isChecked()
 
-    @property
-    def naming_convention(self):
-        return self._naming_convention
-
-    @decorators.notify_user
-    def _actorize(self):
-        """Run actorize."""
-        actorize(items=self.selected_transforms,
-                 size=-1,
-                 asset=None,
-                 add_fly=self.add_fly,
-                 add_msh_grp=self.add_msh_grp,
-                 add_rig_root_grp=self.add_rig_root_grp,
-                 add_bake_output_set=self.add_bake_output_set,
-                 add_anim_grp=self.add_anim_grp,
-                 raise_error=self.raise_error,
-                 naming_convention=self.naming_convention)
+    def _delete_actor(self):
+        self.controller.asset.delete()
 
     def _add_scale_attributes_on_selected(self):
         for item in self.selected_transforms:
@@ -152,3 +142,17 @@ class ActorizeDialog(AbstractMVCDialog):
                 add_scale_attributes(item, use_existing_attributes=True)
             except Exception as e:
                 print(str(e))
+
+    def set_controller(self, controller):
+        self._controller = controller
+
+        self.actorize_button.subscribe(self.controller.actorize)
+
+        self.create_guides_button.subscribe(
+            self.controller.create_asset_and_build_guides)
+        self.build_rig_button.subscribe(self.controller.build_asset_rig)
+
+        self.unactorize_button.subscribe(self.controller.unactorize)
+        self.add_scale_attributes_on_selected_button.subscribe(
+            self._add_scale_attributes_on_selected)
+        self.cancel_button.subscribe(self.reject)

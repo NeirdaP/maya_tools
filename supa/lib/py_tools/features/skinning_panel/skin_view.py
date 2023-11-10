@@ -1,39 +1,50 @@
 """Skinning Panel View."""
-from smks_core.logging import LOGGER, SPACE
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout, QTabWidget, QWidget, QHBoxLayout
+
+from smks_core.utils.maya import skinning
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import \
+    MassSkinExportWidget
 from supa.lib.py_tools.qt.widgets.skinning_widget import SkinTools
 from supa.lib.py_tools.qt.widgets.skin_export_widget import SkinExportWidget
-from smks_core.utils.maya import skinning
 
 
-class View(MayaDockableDialog):
+class SkinningPanelView(MayaDockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Skinning_Panel'
 
     def __init__(self, *args, **kwargs):
         """Constructor."""
-        super(View, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
 
         self.setWindowIcon(sw.SmartIcon('skin'))
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
-        create_layout = QtWidgets.QVBoxLayout()
+        create_layout = QVBoxLayout()
 
         # Features ------------------------------------------------------------
-        create_tab = QtWidgets.QTabWidget()
+        create_tab = QTabWidget()
         self.skin_tools_widget = SkinTools()
         self.skin_export_widget = SkinExportWidget()
+        self.mass_skin_export_widget = MassSkinExportWidget()
+
+        # layouts
+        import_export_widget = QWidget()
+        import_export_widget.setLayout(QVBoxLayout())
+        for widget in (self.skin_export_widget, self.mass_skin_export_widget):
+            import_export_widget.layout().addWidget(widget)
+
         feature_settings = ((self.skin_tools_widget, 'copy'),
-                            (self.skin_export_widget, 'export'))
+                            (import_export_widget, 'export'))
         for i, (widget, icon_name) in enumerate(feature_settings):
-            container = QtWidgets.QWidget()
-            container_layout = QtWidgets.QHBoxLayout()
+            container = QWidget()
+            container_layout = QHBoxLayout()
             container.setLayout(container_layout)
             icon = sw.SmartIcon(icon_name)
             container_layout.addWidget(widget)
@@ -46,16 +57,12 @@ class View(MayaDockableDialog):
         self.layout().addLayout(create_layout)
         self.layout().addStretch(100)
 
-        # self._initialize()
-        LOGGER.debug('Skinning Panel Successfully Loaded.')
-
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
         #       __   __
         # |    /  \ /  `  /\  |
         # |___ \__/ \__, /~~\ |___
-
     @property
     def controller(self):
         return self._controller
@@ -123,3 +130,4 @@ class View(MayaDockableDialog):
         self._controller = controller
         self.skin_tools_widget.set_controller(self.controller)
         self.skin_export_widget.set_controller(self.controller)
+        self.mass_skin_export_widget.set_controller(self.controller)

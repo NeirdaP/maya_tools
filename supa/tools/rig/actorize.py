@@ -17,8 +17,8 @@ class ActorizeToolDialog(AMTool):
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(ActorizeToolDialog, self).__init__(toolbox)
-        self._dialog = None
+        super().__init__(toolbox)
+        self._controller = None
 
     def title(self):
         """Define title."""
@@ -34,11 +34,17 @@ class ActorizeToolDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(ActorizeToolDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.actorize.actorize_dialog import \
-            ActorizeDialog
-        self._dialog = ActorizeDialog()
-        self._dialog.show()
+        super().run(session, environment, context_oid)
+        from supa.lib.py_tools.features.actorize.actorize_dialog import (
+            ActorizeDialog)
+        from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller import \
+            PymonkBaseController
+        from supa.lib.py_tools.features.pymonk.model import PymonkModel
+        model = PymonkModel()
+        view = ActorizeDialog()
+        self._controller = PymonkBaseController(model, view)
+        view.set_controller(self._controller)
+        view.show()
 
 
 ActorizeToolDialog(get_toolbox_for(__file__))

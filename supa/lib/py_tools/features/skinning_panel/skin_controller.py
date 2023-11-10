@@ -7,6 +7,8 @@ from smks_core.pipe import versioning
 from smks_core.pipe.skinning import mass_skin_restore, mass_skin_export
 
 from smks_core.exceptions import MissingInfluencesError, NoSkinClusterError
+from smks_core.shared_controllers.maya_rigging_controller import \
+    MayaRiggingController
 
 from smks_core.utils.maya.skinning.get import get_skin_cluster
 from smks_core.utils.python.properties import model_property
@@ -15,31 +17,34 @@ from smks_core.utils.maya import selection
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymonk_maya_controller import PymonkMayaController
-from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
-    import SkinProxyBuilder
-from smks_core.rigging.skinning import INFLUENCE_ASSOCIATIONS, copy_skin, \
-    InfluenceAssociationsEnum, SurfaceAssociationsEnum, export_skin, \
-    import_skin, restore_skin
+from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
+    SkinProxyBuilder)
+from smks_core.rigging.skinning import (INFLUENCE_ASSOCIATIONS, copy_skin,
+                                        InfluenceAssociationsEnum,
+                                        SurfaceAssociationsEnum, export_skin,
+                                        import_skin, restore_skin)
 from smks_core.rigging import skinning as rig_skin
 from smks_core.rigging.skinning import copy_skin_vertices
+from supa.lib.py_tools.features.skinning_panel.skin_view import SkinningPanelView
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt.widgets.skin_proxy_ui import SkinProxyNameInputDialog
 
-from supa.lib.py_tools.features.remap_dialog.remap_influences_dialog \
-    import RemapInfluencesDialog
-from supa.lib.py_tools.features.remap_dialog.remape_dialog_controller \
-    import RemapDialogController
-from supa.lib.py_tools.features.remap_dialog.remape_influences_model \
-    import RemapDialogModel
+from supa.lib.py_tools.features.remap_dialog.remap_influences_dialog import (
+    RemapInfluencesDialog)
+from supa.lib.py_tools.features.remap_dialog.remape_dialog_controller import (
+    RemapDialogController)
+from supa.lib.py_tools.features.remap_dialog.remape_influences_model import (
+    RemapDialogModel)
 
-from supa.lib.py_tools.features.skinning_panel import skin_view
-from supa.lib.py_tools.features.skinning_panel.skin_dialogs \
-    import SelectionDialog
+from supa.lib.py_tools.features.skinning_panel.skin_dialogs import (
+    SelectionDialog)
+from supa.third_party.Biomes.biomes.controller.maya.maya_controller import \
+    MayaController
 
 
-class SkinningPanelController(PymonkMayaController):
+class SkinningPanelController(MayaRiggingController):
     @staticmethod
     def _get_creation_mode(selected_items):
         new_dialog = SelectionDialog(len(selected_items))
@@ -51,7 +56,7 @@ class SkinningPanelController(PymonkMayaController):
             return user_choice
 
     def __init__(self, model):
-        super(SkinningPanelController, self).__init__()
+        super().__init__()
         self._model = model
         self.influence_association1 = InfluenceAssociationsEnum.LABEL
         self.influence_association2 = InfluenceAssociationsEnum.NAME
@@ -61,8 +66,8 @@ class SkinningPanelController(PymonkMayaController):
         self.post_inter = 0
 
         self.confirm_dialog = None
-
-        self.view = skin_view.View()
+        self.maya_controller = MayaController()
+        self.view = SkinningPanelView()
         self.view.set_controller(self)
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -93,18 +98,6 @@ class SkinningPanelController(PymonkMayaController):
     #       __   __   ___
     # |\/| /  \ |  \ |__  |
     # |  | \__/ |__/ |___ |___
-
-    @property
-    def deformable_item(self):
-        return self.deformable_items[0] if self.deformable_items else ''
-
-    @property
-    def selected_skinned_items(self):
-        return self.get_only_skinned_items(self.selected_deformables)
-
-    @property
-    def skinned_item(self):
-        return self.get_only_skinned_items([self.deformable_item, ])[0]
 
     #         ___
     # \  / | |__  |  |
@@ -148,17 +141,10 @@ class SkinningPanelController(PymonkMayaController):
         :return: list of items deformed by a skinCluster.
         :rtype: list
         """
-        skinned_items = []
-        non_skinned_items = []
-        for item in items:
-            try:
-                cls.is_skinned(item)
-                skinned_items.append(item)
-            except NoSkinClusterError:
-                non_skinned_items.append(item)
-        if non_skinned_items:
+        skinned, non_skinned = cls.sort_skinned_and_non_skinned_items(items)
+        if non_skinned:
             message = 'not deformed by any skinCluster.'
-            if len(items) == len(non_skinned_items):
+            if len(items) == len(non_skinned):
                 if len(items) == 1:
                     raise NoSkinClusterError(f'\'{items[0]}\' is {message}')
                 else:
@@ -166,7 +152,7 @@ class SkinningPanelController(PymonkMayaController):
 
             message = f'{message}\nDo you want to ignore'
             if len(items) > 1:
-                message = f'{len(non_skinned_items)}/{len(items)} items are ' \
+                message = f'{len(non_skinned)}/{len(items)} items are ' \
                           f'{message} then?'
             else:
                 message = f'\'{items[0]}\' is {message} it?'
@@ -174,7 +160,7 @@ class SkinningPanelController(PymonkMayaController):
             if not confirm_dialog.exec_():
                 raise RuntimeError('Operation cancelled. :)')
 
-        return skinned_items
+        return skinned
 
     def set_surface_association(self, text):
         self.surface_association = text
@@ -382,12 +368,5 @@ class SkinningPanelController(PymonkMayaController):
                 raise e
 
     @notify_user
-    def mass_export_skin(self):
-        """
-        Export skin weights from all the selected deformable items into a
-        corresponding Json file.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
-        """
-        mass_skin_export(self.selected_skinned_items)
-        self.select_items(self.selected_deformables)
-        LOGGER.info('Successfully exported skin.')
+    def mass_skin_export_from_selected(self):
+        super().mass_skin_export_from_selected()

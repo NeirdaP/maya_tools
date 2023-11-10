@@ -4,6 +4,8 @@ from qtpy.QtWidgets import QProgressBar
 
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import \
+    MassSkinExportWidget
 from ._abstract_view_dialog import _AbstractViewDialog
 
 from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
@@ -21,13 +23,14 @@ class PymonkView(_AbstractViewDialog):
     keep_unique = True
 
     def __init__(self, *args, **kwargs):
-        super(PymonkView, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.setWindowIcon(sw.SmartIcon('pymonk_yellow'))
 
         self.header = PymonkHeader()
         self.asset_edit_widget = AssetEditWidget()
         self.progress_bar = QProgressBar()
+        self.mass_skin_import_widget = MassSkinExportWidget()
 
         # Buttons
         lock_icon = sw.SmartIcon('lock', color='orange')
@@ -55,10 +58,12 @@ class PymonkView(_AbstractViewDialog):
         self.layout().addLayout(self.footer_layout)
         self.layout().addLayout(self.dev_layout)
         self.layout().addWidget(self.progress_bar)
+        self.layout().addWidget(self.mass_skin_import_widget)
 
     def set_controller(self, controller):
-        super(PymonkView, self).set_controller(controller)
+        super().set_controller(controller)
         self.lock_guides_button.subscribe(self.controller.lock_selected_guides)
         self.unlock_guides_button.subscribe(
             self.controller.unlock_selected_guides)
         self.dev_layout.set_controller(self.controller)
+        self.mass_skin_import_widget.set_controller(controller.maya_controller)

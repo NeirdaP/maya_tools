@@ -8,6 +8,7 @@ from smks_core.pipe.path_tools import (get_task_asset_structure_file_path,
                                        get_task_guides_file_path)
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.bounding_boxes import get_dimensions
 from smks_core.utils.python.decorators import measure_elapsed_time
 from smks_core.utils.python.dict_tools import count_key_occurrences
 
@@ -120,6 +121,31 @@ class PymonkBaseController(AbstractPymonkUserController):
         :type message: str
         """
         self.maya_controller.display_hud_message(message)
+
+    @notify_user
+    def actorize(self):
+        """Run actorize."""
+        size = max(get_dimensions(self.maya_controller.selected_deformables))
+
+        self.maya_controller.select_items([])
+
+        self.create_asset()
+
+        asset = self.asset
+        asset.build_all_guides()
+
+        for guide_jnt in asset.guide_joints:
+            guide_jnt.radius.set(size)
+        # asset.build_all_mod()
+        # asset.build_all_rig()
+
+    def unactorize(self):
+        """
+        Remove all actorize limbs, guides and controllers.
+        :return:
+        """
+        asset = self.asset
+        asset.delete()
 
     def export_asset_structure(self):
         """
@@ -314,6 +340,11 @@ class PymonkBaseController(AbstractPymonkUserController):
             self.progress_manager.end_progress(f'Asset Guides have been '
                                                f'successfully {particle}built.')
             self.maya_controller.set_maya_to_guides_mode()
+
+    @undoable
+    def create_asset_and_build_guides(self):
+        self.create_asset()
+        self.build_asset_guides()
 
     @undoable
     @notify_user

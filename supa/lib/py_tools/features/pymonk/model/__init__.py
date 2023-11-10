@@ -18,7 +18,7 @@ class PymonkModel(object):
     """
 
     def __init__(self):
-        super(PymonkModel, self).__init__()
+        super().__init__()
         self._current_root_limb_model_index = 0
         self._limbs_graph_model = LimbsGraphModel()
         self._guides_graph_model = GuidesGraphModel()
