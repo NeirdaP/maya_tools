@@ -150,8 +150,8 @@ class PymonkBaseController(AbstractPymonkUserController):
 
         for guide_jnt in asset.guide_joints:
             guide_jnt.radius.set(size)
-        # asset.build_all_mod()
-        # asset.build_all_rig()
+        asset.build_all_mod()
+        asset.build_all_rig()
 
     def unactorize(self):
         """
