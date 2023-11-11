@@ -4,10 +4,10 @@ from smks_core.shared_controllers.maya_rigging_controller import \
 
 class RemapDialogController(MayaRiggingController):
     def __init__(self, model, view):
-        super(RemapDialogController, self).__init__()
+        super().__init__()
         self._model = model
         self._view = view
-        self.view.set_controller(self)
+        # self.view.set_controller(self)
 
     @property
     def model(self):

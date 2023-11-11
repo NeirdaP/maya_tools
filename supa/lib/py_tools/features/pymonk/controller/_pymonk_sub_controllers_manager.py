@@ -20,7 +20,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-
+from supa.lib.py_tools.shared_controllers.skin_controller import SkinController
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
@@ -43,6 +43,7 @@ class _PymonkSubControllersManager(object):
         self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
+        self._skin_controller = SkinController()
         self._pipe_controller = PipeController()
 
     @property
@@ -52,6 +53,10 @@ class _PymonkSubControllersManager(object):
     @property
     def asset_controller(self):
         return self._asset_controller
+
+    @property
+    def skin_controller(self):
+        return self._skin_controller
 
     @property
     def pipe_controller(self):

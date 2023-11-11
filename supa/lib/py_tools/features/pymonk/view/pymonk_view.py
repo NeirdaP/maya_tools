@@ -62,4 +62,4 @@ class PymonkView(_AbstractViewDialog):
         self.unlock_guides_button.subscribe(
             self.controller.unlock_selected_guides)
         self.dev_layout.set_controller(self.controller)
-        self.mass_skin_import_widget.set_controller(controller.maya_controller)
+        self.mass_skin_import_widget.set_controller(controller.skin_controller)
