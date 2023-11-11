@@ -2,18 +2,18 @@ import warnings
 import pprint
 
 from supa.lib.py_tools.features.pymonk.controller._abstract_pymonk_guides_controller import \
-    _AbstractPymonkGuidesController
+    _PymonkGuidesController
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class PymonkBaseController(_AbstractPymonkGuidesController):
+class PymonkBaseController(_PymonkGuidesController):
     """
     Class that
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

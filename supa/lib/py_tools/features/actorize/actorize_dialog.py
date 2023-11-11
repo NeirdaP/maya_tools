@@ -1,6 +1,6 @@
 """Actorize tool user interface."""
 from qtpy.QtWidgets import (QVBoxLayout, QGridLayout,
-                            QHBoxLayout)
+                            QHBoxLayout, QLabel, QCheckBox)
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.smart_widgets import (SmartButton, SmartIcon,
@@ -29,16 +29,16 @@ class ActorizeDialog(MayaDockableDialog):
                                             label=None)
         self.unactorize_button = SmartButton(icon=SmartIcon('delete_alpha2'),
                                              label=None)
-        self.add_scale_attributes_on_selected_button = SmartButton(label=None)
+        self.constraint_msh_grp_check_box = QCheckBox()
         sequential_buttons_layout = QVBoxLayout()
         for button in (self.create_asset_and_guides_btn, self.build_rig_button,
                        self.unactorize_button):
             sequential_buttons_layout.addWidget(button)
         # ----------------------------------------------------------------------
-
-        self.layout().setColumnMinimumWidth(0, 100)
-        self.layout().addWidget(self.actorize_button, 0, 0)
-        self.layout().addLayout(sequential_buttons_layout, 0, 1)
+        self.layout().addWidget(QLabel('constraint_msh_grp'), 0, 0)
+        self.layout().addWidget(self.constraint_msh_grp_check_box, 0, 1)
+        self.layout().addWidget(self.actorize_button, 1, 0)
+        self.layout().addLayout(sequential_buttons_layout, 1, 1)
 
         self.setLayout(self.layout())
 
@@ -52,5 +52,8 @@ class ActorizeDialog(MayaDockableDialog):
         self.actorize_button.subscribe(controller.actorize)
         self.create_asset_and_guides_btn.subscribe(
             controller.create_asset_and_guides)
-        self.build_rig_button.subscribe(controller.build_asset_rig)
+        self.build_rig_button.subscribe(controller.build_asset_mod_and_rig)
         self.unactorize_button.subscribe(controller.unactorize)
+        self.constraint_msh_grp_check_box.stateChanged.connect(
+            controller.set_constraint_msh_grp_state)
+        self.constraint_msh_grp_check_box.setChecked(True)

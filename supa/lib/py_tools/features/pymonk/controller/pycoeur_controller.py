@@ -10,7 +10,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller.\
-    _abstract_pymonk_view_controller import _AbstractPymonkViewController
+    _pymonk_graph_view_controller import _PymonkGraphViewController
 from supa.lib.py_tools.features.pymonk.controller.exceptions \
     import GraphFocusError
 from supa.lib.py_tools.features.pymonk.view.context_menus.anim_context_menu \
@@ -25,7 +25,7 @@ from supa.lib.py_tools.qt.widgets.message_widget import MessageWidget
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class PycoeurController(_AbstractPymonkViewController):
+class PycoeurGraphController(_PymonkGraphViewController):
     """
     PycoeurController class.
 
@@ -84,7 +84,7 @@ class PycoeurController(_AbstractPymonkViewController):
                               'Where the fuck did you click?!')
 
 
-class PycoeurAnimController(PycoeurController):
+class PycoeurAnimController(PycoeurGraphController):
     """
     Anim actions
     """
@@ -158,7 +158,7 @@ class PycoeurAnimController(PycoeurController):
         self.message_widget.center_message()
 
 
-class PycoeurLimbController(PycoeurController):
+class PycoeurLimbController(PycoeurGraphController):
     """
     Limb actions
     """
@@ -212,7 +212,7 @@ class PycoeurLimbController(PycoeurController):
         self.message(f'Reset {all_limb_controllers} controllers from {self.limb.label}.')
 
 
-class PycoeurAssetController(PycoeurController):
+class PycoeurAssetController(PycoeurGraphController):
     """
     Asset actions
     """

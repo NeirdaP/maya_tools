@@ -23,6 +23,7 @@ class PymonkModel(object):
         self._limbs_graph_model = LimbsGraphModel()
         self._guides_graph_model = GuidesGraphModel()
         self._animation_picker_graph_model = PickerGraphModel()
+        self._constraint_msh_grp = False
 
     @property
     def limbs(self):
@@ -66,6 +67,16 @@ class PymonkModel(object):
     @measure_elapsed_time
     def current_root_limb_model_index(self):
         return self._current_root_limb_model_index
+
+    @property
+    def constraint_msh_grp(self):
+        return self._constraint_msh_grp
+
+    @constraint_msh_grp.setter
+    def constraint_msh_grp(self, value):
+        assert isinstance(value, int), ('Expected a value of type bool, got: '
+                                        f'{value} (type: {type(value)}).')
+        self._constraint_msh_grp = value
 
     def set_root_limb_model_index(self, index):
         self._current_root_limb_model_index = index

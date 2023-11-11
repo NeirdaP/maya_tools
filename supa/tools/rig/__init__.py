@@ -2,7 +2,7 @@ from . import comet_menu
 from . import am_menu
 from . import rig_menu
 
-from . import actorize
+from . import actorize_dialog
 from . import pymonk_panel
 from . import rigging_dialog
 

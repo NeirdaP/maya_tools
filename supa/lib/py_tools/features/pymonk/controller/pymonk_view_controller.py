@@ -1,0 +1,402 @@
+from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
+from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
+    ExistingGuidesError
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.bounding_boxes import get_max_bounding_size
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.python.decorators import measure_elapsed_time
+from smks_core.utils.python.dict_tools import count_key_occurrences
+from smks_core.utils.python.json_tools import get_ordered_dict_from_file
+
+from supa.lib.py_tools.features.pymonk.controller._view_controller import (
+    ViewController)
+from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller import \
+    PymonkModelController
+from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus import \
+    AssetEditMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus import \
+    LimbEditMenu
+from supa.lib.py_tools.features.pymonk.view.dialogs.progress_dialog import (
+    ProgressDialog)
+from supa.lib.py_tools.features.pymonk.view.context_menus.\
+    selection_context_menu import SelectContextMenu
+from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import (
+    MirrorLimbsDialog)
+from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
+    ConfirmDialog)
+
+
+class PymonkViewController(PymonkModelController):
+
+    def __init__(self, model, view):
+        super().__init__(model)
+        self._view_controller = ViewController(view)
+        self._progress_dialog = ProgressDialog(self.view)
+
+    @property
+    def view_controller(self):
+        return self._view_controller
+
+    @property
+    def view(self):
+        return self.view_controller.view
+
+    @property
+    def progress_dialog(self):
+        return self._progress_dialog
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+
+    def _get_user_name_input(self):
+        """
+        Get character name from the scene, and query it from user if None
+        :return: existing or asset_name
+        :rtype: str
+        """
+        try:
+            asset_name = self.asset_name
+        except Exception as e:
+            LOGGER.warning(str(e))
+            asset_name = None
+            pass
+
+        pre_filled_name = ''
+        if asset_name:
+            pre_filled_name = asset_name
+        else:
+            try:
+                pre_filled_name = self.pipe_controller.get_kabaret_asset_name()
+            except Exception as e:
+                LOGGER.warning(str(e))
+        return self.view_controller.get_asset_name(pre_filled_name)
+
+    def _get_user_limb_type_input(self):
+        """
+        Query a custom limb type from user
+        :return: any custom limb name
+        :rtype: str
+        """
+        return self.view_controller.get_custom_limb_type()
+
+    def _get_user_limb_type(self):
+        """
+        Query a limb type from user
+        :return: limb type name
+        :rtype: str
+        """
+        limb_names = LimbSettingsManager.get_names()
+        for name in limb_names:
+            LOGGER.debug(f'name: {name}')
+        limb_type_menu = SelectContextMenu(limb_names)
+        limb_type = self.view.place_and_open_context_menu(limb_type_menu)
+        return limb_type
+
+    def _get_user_asset_structure(self):
+        """
+        Ask user to select an asset_structure
+        :return: selected asset_structure
+        :rtype: AssetStructure
+        """
+        asset_structures = AssetStructures()
+        # dialog = SelectListDialog(asset_structures.names())
+        # dialog.exec_()
+        asset_structure_menu = SelectContextMenu(
+            asset_structures.names(), color=PymonkEnum.YELLOW)
+        asset_structure_menu.set_controller(self)
+        selected_asset_structure_name = \
+            self.view.place_and_open_context_menu(asset_structure_menu)
+        asset_structure = AssetStructures.get_from_name(
+            selected_asset_structure_name)
+        return asset_structure
+
+    def _get_context_menu(self):
+        """
+        :return: Either a LimbContextMenu instance, or a AssetContextMenu
+        depending on the fact that some graph nodes are hovered or not.
+        :rtype: LimbContextMenu or CharacterContextMenu (ContextMenu)
+        """
+        graph = self.view.current_graph
+        model = graph.model
+        hovered_graph_nodes = model.hovered_graph_nodes
+        LOGGER.info(f'hovered_graph_nodes: {hovered_graph_nodes}')
+        if hovered_graph_nodes:
+            context_menu = LimbEditMenu()
+            context_menu.set_model(model)
+        else:
+            context_menu = AssetEditMenu()
+
+        context_menu.set_controller(self)
+        return context_menu
+
+    @staticmethod
+    def _get_user_custom_shapes():
+        """
+        UNUSED
+        Ask user to choose if custom shapes should be mirrored
+        :return:
+        :rtype:
+        """
+        dialog = MirrorLimbsDialog('Would you like to mirror custom shapes or '
+                                   'keep circle with radius attribute instead?')
+        result = dialog.exec_()
+        LOGGER.info(f'result: {result}')
+        if result:
+            return result
+
+    @staticmethod
+    def _get_user_confirm(message):
+        """
+        Display a confirm dialog including the given text message.
+        :param message:
+        :type message:
+        :return: user choice
+        :rtype: int
+        """
+        assert isinstance(message, str), f'Expected a message of type str, ' \
+                                         f'got: {type(message)}'
+        dialog = ConfirmDialog(message)
+        return dialog.exec_()
+
+    def set_controller(self):
+        self.view.set_controller(self)
+
+    def show_view(self):
+        self.view_controller.show_view()
+
+    @undoable
+    @notify_user
+    def create_asset(self):
+        """
+        Check if no asset_root already exists in the scene. If not,
+        ask user to input a new original character name and order model to
+        create a new character instance named accordingly.
+        Triggers character representation in the graph view as well.
+        """
+        return MayaAsset(model=None, name=self._get_user_name_input(),
+                         naming_convention_name=self.ui_naming_convention_name)
+
+    @undoable
+    @notify_user
+    def rename_asset(self):
+        """
+        Rename existing asset by setting a new name in the
+        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
+        """
+        # self.asset_controller.asset_name = self._get_user_name_input()
+        self.asset.name = self._get_user_name_input()
+
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def build_asset_guides(self):
+        """
+        Create or rebuild asset guides for every limb of the asset
+        """
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.depth)
+        particle = ''
+        try:
+            asset.build_all_guides()
+        except ExistingGuidesError as e:
+            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
+                asset.delete_all_guides()
+                asset.build_all_guides()
+                particle = 're -'
+            else:
+                raise e
+        finally:
+            self.progress_dialog.end_progress(f'Asset Guides have been '
+                                               f'successfully {particle}built.')
+            # self.maya_controller.set_maya_to_guides_mode()
+
+    @undoable
+    @notify_user
+    def create_asset_and_guides(self):
+        """
+        Run a half actorize:
+        - Ask for an asset name and then use it to create a new Pymonk Asset
+        - Build Asset Guides
+
+    Use it if you need:
+        - to replace the fly guide
+        - to adjust the guide controllers size
+    (Don't forget to building the final rig when done)
+        """
+        selected_transforms = self.maya_controller.selected_transforms
+        size = get_max_bounding_size(selected_transforms, recursive=True)
+        self.maya_controller.select_items([])
+
+        self.create_asset()
+        # self.build_asset_guides()
+        asset = self.asset
+        asset.build_all_guides()
+
+        for guide_jnt in asset.guide_joints:
+            guide_jnt.radius.set(size)
+
+        return asset
+
+    def build_asset_mod_and_rig(self):
+        """
+        Finish the final missing actorize steps:
+        - Build Asset Mod (has no effect on a simple actor)
+        - Build the rig controllers for every limb of the asset
+        - constrain the msh_grp to the fly anim controller (optional).
+        """
+        self.build_asset_mod()
+        self.build_asset_rig()
+
+    @notify_user
+    def actorize(self):
+        """
+        Run a complete actorize:
+        - Ask for an asset name and then use it to create a new Pymonk Asset
+        - Build Asset Guides
+        - Build Asset Mod (has no effect on a simple actor)
+        - Build the rig controllers for every limb of the asset
+        """
+        self.create_asset_and_guides()
+        self.build_asset_mod_and_rig()
+
+    @undoable
+    @notify_user
+    def import_asset_structure(self):
+        """
+        Import Asset Structure from a json file that will replace current
+        limbs' configuration.
+        """
+        user_file_path = self._get_asset_structure_export_file_path(load=True)
+        asset_structure_dict = get_ordered_dict_from_file(user_file_path)
+        self.progress_dialog.start_progress(self.asset, self.asset.depth)
+        self.asset.apply_preset(asset_structure_dict)
+        self.progress_dialog.end_progress('Asset Structure has been '
+                                           'successfully applied.')
+
+    @undoable
+    @notify_user
+    def select_and_apply_preset(self):
+        """
+        Apply an asset preset like biped, quadruped insect or arachnid to the
+        current asset.
+        """
+        # ask user for a preset type (asset_structure)
+        user_selected_asset_structure = self._get_user_asset_structure()
+        if user_selected_asset_structure is None:
+            raise RuntimeError('Unable to get user\'s asset structure choice.')
+
+        # ask user confirmation for altering existing asset structure
+        if self.root_limb_model.get_children():
+            dialog = ConfirmDialog(
+                'Root already has attached limbs that may be overwritten by new'
+                'preset.\nDo you want to continue?')
+            if not dialog.exec_():
+                raise UserCancelledWarning()
+            self.delete_asset_limbs()
+
+        # apply preset
+        asset_structure_dict = user_selected_asset_structure.dict
+        asset = self.asset
+        depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
+        self.progress_dialog.start_progress(asset, depth)
+        asset.apply_preset(asset_structure_dict)
+        self.progress_dialog.end_progress('Preset has been successfully '
+                                          'applied.')
+
+    @undoable
+    @notify_user
+    def build_asset_mod(self):
+        """
+        Build the mod of every limb in the asset starting from the root.
+        """
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.depth)
+        asset.build_all_mod()
+        self.progress_dialog.end_progress('Asset Mod has been successfully '
+                                           'built.')
+
+    @undoable
+    @notify_user
+    def build_asset_rig(self):
+        """
+        Build the rig controllers for every limb of the asset
+    (you need to create an asset and builds its guides first).
+        """
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.depth)
+        asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
+        self.progress_dialog.end_progress('Asset Rig has been successfully '
+                                           'built.')
+
+    def delete_asset_mod(self):
+        """
+        Delete the mod for every limb of the asset
+        """
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.depth)
+        asset.delete_all_mod()
+        self.progress_dialog.end_progress('Asset Mod has been successfully '
+                                           'deleted.')
+
+    def delete_asset_rig(self):
+        """
+        Delete the rig for every limb of the asset
+        """
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.depth)
+        asset.delete_all_rig()
+        self.progress_dialog.end_progress('Asset Rig has been successfully '
+                                           'deleted.')
+
+    @undoable
+    @notify_user
+    def delete_asset_limbs(self, memory_locs=True):
+        """
+        Delete all children limbs of the root
+        """
+        self._get_user_confirm('You are about to delete all limbs from the '
+                               'scene and loose the asset structure.\nYou '
+                               'won\'t be able to generate guides or rig '
+                               'controllers without creating a new asset.\nDo '
+                               'you wish to continue?')
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.depth)
+        asset.add_handler(self.progress_dialog.increment_progress)
+        asset.delete_all_limbs(memory_locs=memory_locs)
+        self.progress_dialog.end_progress('Asset Limbs have been successfully '
+                                          'deleted.')
+
+    def unactorize(self):
+        """
+        Remove all controllers, guides, mod and limbs that had previously
+        been generated by the Pymonk for the scene's Asset (if any limbs are
+        found).
+        """
+        asset = self.asset
+        if not asset:
+            self.message('No asset could be found in the scene.')
+            return
+        asset.unactorize_msh_grp()
+        self.delete_asset_limbs(memory_locs=False)
+
+    @undoable
+    @notify_user
+    def mirror_asset_limbs(self):
+        """
+        Mirror all sided limbs that should be mirrored
+        """
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.depth)
+        self.asset.mirror_all_limbs()
+        self.progress_dialog.end_progress('Asset Limbs have been successfully '
+                                           'mirrored.')

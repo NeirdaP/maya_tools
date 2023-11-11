@@ -4,38 +4,37 @@ from abc import abstractmethod
 
 from smks_core.logging import LOGGER
 
+from smks_core.utils.python.dict_tools import get_dict_key_from_value
+from smks_core.utils.python.decorators import measure_elapsed_time
+from smks_core.utils.maya.decorators import undoable
+
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import ParentingError
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
     MayaLimbModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import ParentingError, ExistingGuidesError
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import ExistingGuidesError
-from smks_core.utils.python.decorators import measure_elapsed_time
-
-from smks_core.utils.python.dict_tools import get_dict_key_from_value
-from smks_core.utils.maya.decorators import undoable
-from supa.lib.py_tools.features.pymonk.controller._decorators import \
-    update_asset_display
-
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.background_pixmap import \
-    BackgroundGraphicsPixmapItem
-from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog import \
-    BackgroundScaleDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
+
+from supa.lib.py_tools.features.pymonk.controller._decorators import (
+    update_asset_display)
+
+from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller \
+    import PymonkViewController
+
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
+    background_pixmap import BackgroundGraphicsPixmapItem
 from supa.lib.py_tools.features.pymonk.controller.exceptions import \
     MoreThaOneLimbError, MoreThaOneAnimError
-from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
-    import PymonkBaseController
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     exceptions import UnregisteredNodeError
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
@@ -45,6 +44,9 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     AnimGraphNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     limb_graph_nodes import LimbNode
+
+from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog \
+    import BackgroundScaleDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \
     import ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
@@ -54,7 +56,7 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class _AbstractPymonkViewController(PymonkBaseController):
+class _PymonkGraphViewController(PymonkViewController):
     """
     Class that
     """
@@ -125,11 +127,102 @@ class _AbstractPymonkViewController(PymonkBaseController):
     def mirror_vector(self):
         return -1, 1, 1
 
+    @property
+    def hovered_fk_anims(self):
+        return [node for node in self.model.hovered_graph_nodes
+                if isinstance(node, FkAnim)]
+
+    @property
+    def hovered_ik_anims(self):
+        return [node for node in self.model.hovered_graph_nodes
+                if isinstance(node, IkAnim)]
+
+    @property
+    def hovered_leader_anims(self):
+        return [node for node in self.model.hovered_graph_nodes
+                if isinstance(node, LeaderAnim)]
+
+    @property
+    def hovered_follower_anims(self):
+        return [node for node in self.model.hovered_graph_nodes
+                if isinstance(node, FollowerAnim)]
+
+    @property
+    def hovered_limbs(self):
+        return list(map(MayaLimb, self.hovered_limb_models))
+
+    @property
+    def hovered_anims(self):
+        hovered_graph_nodes = self.current_model.hovered_graph_nodes
+        return self.get_anim_from_nodes(hovered_graph_nodes)
+
+    @property
+    def hovered_limb(self):
+        hovered_limbs = self.hovered_limbs
+        if not hovered_limbs:
+            return None
+        amount = len(hovered_limbs)
+        if amount > 1:
+            raise MoreThaOneLimbError(f'Expected ony one hovered limb, got: '
+                                      f'{amount}.')
+        return hovered_limbs[0]
+
+    @property
+    def hovered_anim(self):
+        hovered_anims = self.hovered_anims
+        if not hovered_anims:
+            return None
+        amount = len(hovered_anims)
+        if amount > 1:
+            raise MoreThaOneAnimError(f'Expected ony one hovered anim, got: '
+                                      f'{amount}.')
+        return hovered_anims[0]
+
+    @property
+    def target_limb_models(self):
+        return self.view.current_graph.model.target_limb_models
+
+    @property
+    def target_limbs(self):
+        return list(map(MayaLimb, self.target_limb_models))
+
+    @property
+    def guides_root_grp(self):
+        return self.asset.get_connected_element('guides_root_grp')
+        # return self.root_limb_model.get_connected_element()
+
+    @property
+    def anim_grp(self):
+        return self.asset.get_connected_element('anim_grp')
+        # return self.root_limb_model.get_connected_element('anim_grp')
+
+    @property
+    def system_grp(self):
+        return self.asset.get_connected_element(AttributesEnum.SYSTEM_GRP)
+        # return self.root_limb_model.get_connected_element(
+        #     AttributesEnum.SYSTEM_GRP)
+
+    @property
+    @measure_elapsed_time
+    def current_root_limb_model(self):
+        models = self.root_limb_models
+        if not models:
+            return None
+        return self.root_limb_models[self.model.current_root_limb_model_index]
+
+    @property
+    @measure_elapsed_time
+    def current_asset(self):
+        model = self.current_root_limb_model
+        LOGGER.info(
+            f'self.current_root_limb_model: {self.current_root_limb_model}')
+        current_asset = MayaAsset(model) if model else None
+        LOGGER.info(f'current_asset: {current_asset}')
+        return current_asset
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-
     # create methods
     @update_asset_display
     def create_asset(self):
@@ -261,30 +354,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
         return self.get_anim_from_nodes(hovered_graph_nodes)
 
-    @property
-    def hovered_fk_anims(self):
-        return [node for node in self.model.hovered_graph_nodes
-                if isinstance(node, FkAnim)]
-
-    @property
-    def hovered_ik_anims(self):
-        return [node for node in self.model.hovered_graph_nodes
-                if isinstance(node, IkAnim)]
-
-    @property
-    def hovered_leader_anims(self):
-        return [node for node in self.model.hovered_graph_nodes
-                if isinstance(node, LeaderAnim)]
-
-    @property
-    def hovered_follower_anims(self):
-        return [node for node in self.model.hovered_graph_nodes
-                if isinstance(node, FollowerAnim)]
-
-    @property
-    def hovered_limbs(self):
-        return list(map(MayaLimb, self.hovered_limb_models))
-
     def get_limb_model_from_node(self, node):
         """
         Return the ModelLimb associated with given graph node instance in
@@ -369,81 +438,13 @@ class _AbstractPymonkViewController(PymonkBaseController):
                                         f'{node}. Please register node with '
                                         f'the register_node() method.')
         if anim is None:
-            raise RuntimeError(f'Expected an anim controller from node {node}, got '
-                               f'{anim}.')
+            raise RuntimeError(f'Expected an anim controller from node {node}, '
+                               f'got {anim}.')
         return anim
 
     def get_anim_from_nodes(self, nodes):
         return [self.get_anim_from_node(node) for node in nodes
                 if isinstance(node, AnimGraphNode)]
-
-    @property
-    def hovered_anims(self):
-        hovered_graph_nodes = self.current_model.hovered_graph_nodes
-        return self.get_anim_from_nodes(hovered_graph_nodes)
-
-    @property
-    def hovered_limb(self):
-        hovered_limbs = self.hovered_limbs
-        if not hovered_limbs:
-            return None
-        amount = len(hovered_limbs)
-        if amount > 1:
-            raise MoreThaOneLimbError(f'Expected ony one hovered limb, got: '
-                                      f'{amount}.')
-        return hovered_limbs[0]
-
-    @property
-    def hovered_anim(self):
-        hovered_anims = self.hovered_anims
-        if not hovered_anims:
-            return None
-        amount = len(hovered_anims)
-        if amount > 1:
-            raise MoreThaOneAnimError(f'Expected ony one hovered anim, got: '
-                                      f'{amount}.')
-        return hovered_anims[0]
-
-    @property
-    def target_limb_models(self):
-        return self.view.current_graph.model.target_limb_models
-
-    @property
-    def target_limbs(self):
-        return list(map(MayaLimb, self.target_limb_models))
-
-    @property
-    def guides_root_grp(self):
-        return self.root_limb_model.get_connected_element('guides_root_grp')
-
-    @property
-    def anim_grp(self):
-        return self.root_limb_model.get_connected_element('anim_grp')
-
-    @property
-    def system_grp(self):
-        return self.root_limb_model.get_connected_element('system_grp')
-
-    @property
-    @measure_elapsed_time
-    def current_root_limb_model(self):
-        models = self.root_limb_models
-        if not models:
-            return None
-        return self.root_limb_models[self.model.current_root_limb_model_index]
-
-    @property
-    @measure_elapsed_time
-    def current_asset(self):
-        model = self.current_root_limb_model
-        LOGGER.info(f'self.current_root_limb_model: {self.current_root_limb_model}')
-        current_asset = MayaAsset(model) if model else None
-        LOGGER.info(f'current_asset: {current_asset}')
-        return current_asset
-
-    @abstractmethod
-    def _get_context_menu(self):
-        raise NotImplementedError('Please implement first.')
 
     @staticmethod
     def get_edge_color(limb):
@@ -608,8 +609,8 @@ class _AbstractPymonkViewController(PymonkBaseController):
 
     def store_graph_background_position(self):
         """
-        Set the background graph_position attribute of any graph_node that is declared
-        in the positions_to_update list of the model.
+        Set the background graph_position attribute of any graph_node that is
+        declared in the positions_to_update list of the model.
         """
         positions_to_update = self.model.positions_to_update
         for node, position in positions_to_update:
@@ -621,7 +622,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
             asset = MayaAsset(limb_model)
             limb_model.set_locked_attribute(AttributesEnum.BACKGROUND_POS,
                                             (0, 0))
-
         self.model.clear_positions_to_update()
 
     # update methods
@@ -711,9 +711,12 @@ class _AbstractPymonkViewController(PymonkBaseController):
                     # Otherwise, raise the error
                     raise e
 
+    @undoable
+    @notify_user
     @update_asset_display
-    def mirror_limb(self):
-        super().mirror_limb()
+    def mirror_hovered_limbs(self):
+        for limb in self.target_limbs:
+            self.asset.mirror(limb, mirror_vector=(-1, 1, 1), recursive=False)
 
     @update_asset_display
     def mirror_asset_limbs(self):
@@ -921,5 +924,6 @@ class _AbstractPymonkViewController(PymonkBaseController):
     def set_background_scale(self, pixmap_item):
         limb_model = self.get_limb_model_from_node(pixmap_item)
         asset = MayaAsset(limb_model)
-        background_scale_dialog = BackgroundScaleDialog(asset, pixmap_item, self.view)
+        background_scale_dialog = BackgroundScaleDialog(asset, pixmap_item,
+                                                        self.view)
         background_scale_dialog.exec_()

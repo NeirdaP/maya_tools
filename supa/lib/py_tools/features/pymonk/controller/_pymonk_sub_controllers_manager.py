@@ -3,10 +3,10 @@ import warnings
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater\
+    import PymelLimbUpdater
 
 from smks_core.utils.python.decorators import measure_elapsed_time
-from smks_core.shared_controllers.progress_window_controller \
-    import ProgressWindowController
 
 from smks_core.shared_controllers.pipe_controller import PipeController
 
@@ -25,7 +25,7 @@ from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class _AbstractPymonkController(object):
+class _PymonkSubControllersManager(object):
     """
     Class that regroups several controllers and uses them to organize the
     appropriate data flow between controllers.
@@ -38,10 +38,6 @@ class _AbstractPymonkController(object):
     """
     def __init__(self):
         super().__init__()
-        # self._model = model
-        # self._naming_convention_controller = NamingConventionController(
-        #     self.model)
-        # self._view_controller = ViewController(view)
         self._root_limb_models = []
         self._assets = []
         self._asset_properties = AssetProperties()
@@ -64,16 +60,6 @@ class _AbstractPymonkController(object):
     @property
     def maya_controller(self):
         return self._maya_controller
-
-    def _remove_ghost_root_limb_models(self):
-        """
-        Check if each root_limb_model in the self._root_limb_model property
-        still exists and remove those who do no longer exist.
-        """
-        for stored_limb_model in self._root_limb_models:
-            # Remove
-            if not pm.objExists(stored_limb_model):
-                self._root_limb_models.remove(stored_limb_model)
 
     @property
     @measure_elapsed_time
@@ -158,3 +144,32 @@ class _AbstractPymonkController(object):
     def root_limb_model(self):
         return self.asset.model
 
+    def _remove_ghost_root_limb_models(self):
+        """
+        Check if each root_limb_model in the self._root_limb_model property
+        still exists and remove those who do no longer exist.
+        """
+        for stored_limb_model in self._root_limb_models:
+            # Remove
+            if not pm.objExists(stored_limb_model):
+                self._root_limb_models.remove(stored_limb_model)
+
+    def message(self, message):
+        """
+        Display given message in the Maya viewport
+        :param message: text message to display
+        :type message: str
+        """
+        self.maya_controller.display_hud_message(message)
+
+    def update_pymel_limbs(self):
+        """Run a check and a convert action on every pymel limbs in the scene"""
+        for pymel_limb in self.asset_controller.get_pymel_limbs():
+            updater = PymelLimbUpdater(pymel_limb)
+            updater.check_missing_attributes()
+            updater.run()
+            updater.add_missing_guide_attributes()
+
+    def _get_asset_structure_export_file_path(self, load=False):
+        directory = self.pipe_controller.get_asset_structure_default_directory()
+        return self.maya_controller.get_json_file_path(load, directory)

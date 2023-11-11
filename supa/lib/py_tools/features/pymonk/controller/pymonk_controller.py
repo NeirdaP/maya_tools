@@ -1,47 +1,24 @@
 import warnings
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    MultipleRootsError
 
 from supa.lib.py_tools.features.pymonk.controller.\
-    _abstract_pymonk_view_controller import _AbstractPymonkViewController
-from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus import \
-    AssetEditMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus import \
-    LimbEditMenu
+    _pymonk_graph_view_controller import _PymonkGraphViewController
+from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus\
+    import AssetEditMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
+    import LimbEditMenu
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class PymonkController(_AbstractPymonkViewController):
+class PymonkController(_PymonkGraphViewController):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.read_only = False
-
-    @property
-    def asset(self):
-        """
-        Return the only asset in the scene if any, otherwise return None.
-        :return:
-        :rtype:
-        :raises:
-            MultipleRootsError: if more than one asset
-        """
-        assets = self.assets
-        if not assets:
-            return None
-        amount = len(assets)
-        if amount > 1:
-            raise MultipleRootsError(f'Expected only one root, got: {amount}.')
-        asset = assets[0]
-        return asset
-
-    @property
-    def progress_bar(self):
-        return self.progress_bar_dialog.progress_bar
 
     def _get_context_menu(self):
         """

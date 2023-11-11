@@ -40,13 +40,13 @@ class PycoeurPanel(AMTool):
         from supa.lib.py_tools.features.pymonk.view.pycoeur_view import \
             PycoeurView
         from supa.lib.py_tools.features.pymonk.controller.pycoeur_controller \
-            import PycoeurController
+            import PycoeurGraphController
         from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
         warnings.filterwarnings("ignore", category=UserCancelledWarning)
         self._model = PymonkModel()
         self._view = PycoeurView()
-        self._controller = PycoeurController(model=self._model, view=self._view)
+        self._controller = PycoeurGraphController(model=self._model, view=self._view)
         self._controller.set_controller()
         self._controller.show_view()
 
