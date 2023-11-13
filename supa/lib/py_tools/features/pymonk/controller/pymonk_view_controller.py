@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
+from smks_core.rigging.pymonk.pymonk_exceptions import \
     ExistingGuidesError
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum

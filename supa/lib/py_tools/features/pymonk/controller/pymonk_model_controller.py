@@ -1,7 +1,6 @@
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import ParentingError
+from smks_core.rigging.pymonk.pymonk_exceptions import ParentingError
 
 from smks_core.shared_controllers.naming_convention_controller import (
     NamingConventionController)

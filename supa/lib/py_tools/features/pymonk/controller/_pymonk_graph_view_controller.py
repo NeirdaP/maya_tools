@@ -1,7 +1,5 @@
 import warnings
 
-from abc import abstractmethod
-
 from smks_core.logging import LOGGER
 
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
@@ -10,13 +8,11 @@ from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 
-from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
     MayaLimbModel
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import ParentingError, ExistingGuidesError
+from smks_core.rigging.pymonk.pymonk_exceptions import ParentingError, ExistingGuidesError
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum

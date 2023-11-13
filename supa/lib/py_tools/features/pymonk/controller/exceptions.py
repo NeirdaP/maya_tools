@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions \
+from smks_core.rigging.pymonk.pymonk_exceptions \
     import PymonkException
 
 

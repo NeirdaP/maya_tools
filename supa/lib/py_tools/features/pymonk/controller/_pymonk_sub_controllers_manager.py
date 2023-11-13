@@ -3,8 +3,8 @@ import warnings
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater\
-    import PymelLimbUpdater
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater \
+    import MayaLimbModelUpdater
 
 from smks_core.utils.python.decorators import measure_elapsed_time
 
@@ -12,8 +12,7 @@ from smks_core.shared_controllers.pipe_controller import PipeController
 
 from smks_core.rigging.pymonk.assets.asset_properties import AssetProperties
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import MultipleRootsError
+from smks_core.rigging.pymonk.pymonk_exceptions import MultipleRootsError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymonk_maya_controller import PymonkMayaController
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
@@ -170,7 +169,7 @@ class _PymonkSubControllersManager(object):
     def update_pymel_limbs(self):
         """Run a check and a convert action on every pymel limbs in the scene"""
         for pymel_limb in self.asset_controller.get_pymel_limbs():
-            updater = PymelLimbUpdater(pymel_limb)
+            updater = MayaLimbModelUpdater(pymel_limb)
             updater.check_missing_attributes()
             updater.run()
             updater.add_missing_guide_attributes()

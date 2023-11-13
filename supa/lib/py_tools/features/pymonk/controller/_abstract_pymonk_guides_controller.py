@@ -8,8 +8,7 @@ from smks_core.utils.maya.decorators import undoable
 from smks_core.pipe.path_tools import (get_task_guides_file_path,
                                        prepare_directory, )
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import NoGuidesError
+from smks_core.rigging.pymonk.pymonk_exceptions import NoGuidesError
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_asset_controller \
     import _PymonkAssetController

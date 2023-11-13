@@ -3,7 +3,7 @@ from qtpy import QtCore, QtWidgets
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.rigging.pymonk.builders.eye.eye_builder_exceptions import EditUvAlreadyActiveError
+from smks_core.rigging.pymonk.pymonk_exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCWidget
 from smks_core.utils.python.properties import ctrl_property
