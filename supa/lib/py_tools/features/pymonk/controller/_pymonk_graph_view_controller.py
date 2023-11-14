@@ -184,17 +184,17 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @property
     def guides_root_grp(self):
-        return self.asset.get_connected_element('guides_root_grp')
+        return self.asset.get_element(AttributesEnum.GUIDES_ROOT_GRP)
         # return self.root_limb_model.get_connected_element()
 
     @property
     def anim_grp(self):
-        return self.asset.get_connected_element('anim_grp')
+        return self.asset.get_element(AttributesEnum.ANIM_GRP)
         # return self.root_limb_model.get_connected_element('anim_grp')
 
     @property
     def system_grp(self):
-        return self.asset.get_connected_element(AttributesEnum.SYSTEM_GRP)
+        return self.asset.get_element(AttributesEnum.SYSTEM_GRP)
         # return self.root_limb_model.get_connected_element(
         #     AttributesEnum.SYSTEM_GRP)
 
