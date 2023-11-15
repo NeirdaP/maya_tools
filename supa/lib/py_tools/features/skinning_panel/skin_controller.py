@@ -109,15 +109,6 @@ class SkinningPanelController(MayaRiggingController):
                             self.influence_association2,
                             self.influence_association3) if _]
 
-    #  __  ___      ___    __            ___ ___       __   __   __
-    # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @staticmethod
-    def is_skinned(item):
-        if get_skin_cluster(item) is None:
-            raise NoSkinClusterError(f'Item \'{item}\' is not '
-                                                f'deformed by any skinCluster.')
-
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/

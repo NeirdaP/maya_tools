@@ -52,4 +52,4 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         """
         Print asset structure dict
         """
-        pprint.pprint(self.asset_controller.get_asset_structure())
+        pprint.pprint(self.asset.get_structure_dict(config=True))

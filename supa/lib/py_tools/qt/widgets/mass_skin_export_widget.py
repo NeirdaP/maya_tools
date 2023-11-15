@@ -4,6 +4,7 @@ from qtpy.QtWidgets import (QWidget,
                             QGridLayout,
                             QCheckBox)
 
+from smks_core.pipe.versioning import increment_path
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
@@ -26,6 +27,7 @@ class MassSkinExportWidget(QWidget):
             'Automatically increment version when exporting skin Data to avoid'
             ' data loss.')
         self.increment_check_box.setChecked(True)
+        self.increment_check_box.setEnabled(False)
 
         self.mass_import_skin_button = SmartButton(icon=SmartIcon('import'))
         self.mass_export_skin_button = SmartButton(icon=SmartIcon('export'))
@@ -56,12 +58,23 @@ class MassSkinExportWidget(QWidget):
     def ignore_missing_influences(self):
         return self.ignore_missing_check_box.isChecked()
 
+    @property
+    def increment(self):
+        return self.increment_check_box.isChecked()
+
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
     def _mass_import_skin(self):
         self.controller.mass_import_skin(
             ignore_missing=self.ignore_missing_influences)
+
+    @property
+    def file_export_path(self):
+        if self.increment:
+            return increment_path(self.file_path)
+        else:
+            return self.file_path
 
     def set_controller(self, controller):
         self._controller = controller

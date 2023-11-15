@@ -1,8 +1,8 @@
 import warnings
 import pprint
 
-from supa.lib.py_tools.features.pymonk.controller._abstract_pymonk_guides_controller import \
-    _PymonkGuidesController
+from supa.lib.py_tools.features.pymonk.controller.\
+    _abstract_pymonk_guides_controller import _PymonkGuidesController
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
@@ -23,7 +23,7 @@ class PymonkBaseController(_PymonkGuidesController):
         """
         Print guides matrix dict
         """
-        pprint.pprint(self.asset_controller.get_guides_matrix())
+        pprint.pprint(self.asset.get_guides_matrix())
 
     def get_item_color(self, item):
         """

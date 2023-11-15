@@ -63,10 +63,6 @@ class SkinExportWidget(QWidget):
         return self.xport_path_controller.file_path
 
     @property
-    def increment(self):
-        return self.increment_check_box.isChecked()
-
-    @property
     def file_export_path(self):
         return self.controller.file_export_path
 

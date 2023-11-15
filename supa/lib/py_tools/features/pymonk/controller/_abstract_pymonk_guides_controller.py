@@ -44,11 +44,10 @@ class _PymonkGuidesController(_PymonkAssetController):
         guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
 
         try:
-            self.asset_controller.recursive_set_guides_matrix(
-                self.root_limb_model, guides_matrix_dict)
+            self.asset.set_guides_matrix(guides_matrix_dict, recursive=True)
         except NoGuidesError as e:
-            raise NoGuidesError(f'{str(e)}.\nPlease build guides before '
-                                f'importing a guides placement.')
+            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                                f'importing guides placement data.')
         self.message('Guides placements have been successfully imported.')
 
     @undoable
@@ -83,7 +82,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         user_file_path = self._get_guides_export_file_path(load=False)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_file(self.asset_controller.get_guides_matrix(), user_file_path)
+        write_file(self.asset.get_guides_matrix(recursive=True), user_file_path)
 
     @undoable
     @notify_user
