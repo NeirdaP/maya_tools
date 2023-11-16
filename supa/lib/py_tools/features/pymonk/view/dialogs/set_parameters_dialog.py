@@ -7,12 +7,13 @@ from qtpy.QtWidgets import QSpinBox
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
-from supa.lib.py_tools.qt.combo_boxes import AxisComboBox, SidesComboBox, \
-    Axis2DComboBox
+from supa.lib.py_tools.qt.combo_boxes import (AxisComboBox, SidesComboBox,
+                                              Axis2DComboBox)
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
@@ -173,8 +174,13 @@ class SetParametersDialog(QDialog):
         limb = MayaLimb(model=limb_model)
 
         # Add extra attributes for Eye Limbs
+        # TODO - Refactor later with:
+        #  - an editable Builders list as a string on LimbModel instead.
+        #  - Optionally use LimbSettings to define setting check_boxes
+        #  attributes per limb type (Eye, Tongue).
         if limb.type == PymonkEnum.EYE:
             self.attributes += AttributesEnum.EYE_USER_SETTINGS
+        # ----------------------------------------------------------------------
 
         user_settings_dict = limb.get_user_settings_attributes_dict(
             attributes=self.attributes)
