@@ -183,8 +183,8 @@ class _PymonkGraphViewController(PymonkViewController):
         return list(map(MayaLimb, self.target_limb_models))
 
     @property
-    def guides_root_grp(self):
-        return self.asset.get_element(AttributesEnum.GUIDES_ROOT_GRP)
+    def guides_grp(self):
+        return self.asset.get_element(AttributesEnum.GUIDES_GRP)
         # return self.root_limb_model.get_connected_element()
 
     @property
@@ -897,19 +897,19 @@ class _PymonkGraphViewController(PymonkViewController):
 
     def set_limbs_mode(self):
         self.message('Limbs mode')
-        self.hide_items((self.guides_root_grp, self.system_grp))
+        self.hide_items((self.guides_grp, self.system_grp))
         self.show_item(self.root_limb_model)
         self.maya_controller.set_maya_to_limbs_mode()
 
     def set_guides_mode(self):
         self.message('Guides mode')
         self.hide_items((self.root_limb_model, self.system_grp))
-        self.show_item(self.guides_root_grp)
+        self.show_item(self.guides_grp)
         self.maya_controller.set_maya_to_guides_mode()
 
     def set_animation_mode(self):
         self.message('Animation mode')
-        self.hide_items((self.guides_root_grp, self.system_grp))
+        self.hide_items((self.guides_grp, self.system_grp))
         self.show_item(self.anim_grp)
         self.maya_controller.set_maya_to_animation_mode()
 
