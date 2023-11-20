@@ -26,7 +26,7 @@ class Member(object):
         self.__class__.__name__
 
     def depth(self):
-        return self._parent.depth()+1
+        return self._parent.size()+1
 
     def path(self):
         return self._parent.path()+'/'+self.name()

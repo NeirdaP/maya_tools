@@ -24,6 +24,8 @@ class PymonkModel(object):
         self._guides_graph_model = GuidesGraphModel()
         self._animation_picker_graph_model = PickerGraphModel()
         self._constraint_msh_grp = False
+        self._memory_locs = False
+        self._protected_groups = True
 
     @property
     def limbs(self):
@@ -77,6 +79,26 @@ class PymonkModel(object):
         assert isinstance(value, int), ('Expected a value of type bool, got: '
                                         f'{value} (type: {type(value)}).')
         self._constraint_msh_grp = value
+
+    @property
+    def memory_locs(self):
+        return self._memory_locs
+
+    @memory_locs.setter
+    def memory_locs(self, value):
+        assert isinstance(value, int), ('Expected a value of type bool, got: '
+                                        f'{value} (type: {type(value)}).')
+        self._memory_locs = value
+
+    @property
+    def protected_groups(self):
+        return self._protected_groups
+
+    @protected_groups.setter
+    def protected_groups(self, value):
+        assert isinstance(value, int), ('Expected a value of type bool, got: '
+                                        f'{value} (type: {type(value)}).')
+        self._protected_groups = value
 
     def set_root_limb_model_index(self, index):
         self._current_root_limb_model_index = index

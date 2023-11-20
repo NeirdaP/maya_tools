@@ -39,13 +39,13 @@ class PymonkController(_PymonkGraphViewController):
         context_menu.set_controller(self)
         return context_menu
 
-    def build_asset_rig(self):
-        """
-        Build the rig for every limb of the asset
-        """
-        self.asset.add_handler(self.progress_dialog.increment_progress)
-        super().build_asset_rig()
+    # def build_asset_rig(self):
+    #     """
+    #     Build the rig for every limb of the asset
+    #     """
+    #     self.asset.add_handler(self.progress_dialog.increment_progress)
+    #     super().build_asset_rig()
         
-    def delete_asset_rig(self):
-        self.asset.add_handler(self.progress_dialog.increment_progress)
-        super().delete_asset_rig()
+    # def delete_asset_rig(self):
+    #     self.asset.add_handler(self.progress_dialog.increment_progress)
+    #     super().delete_asset_rig()

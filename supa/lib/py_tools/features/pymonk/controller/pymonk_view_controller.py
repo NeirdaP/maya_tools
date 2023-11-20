@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.pymonk_exceptions import \
-    ExistingGuidesError
+    (ExistingGuidesError, ExistingRigError, )
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.bounding_boxes import get_max_bounding_size
@@ -49,6 +49,15 @@ class PymonkViewController(PymonkModelController):
     @property
     def progress_dialog(self):
         return self._progress_dialog
+
+    @property
+    def memory_locs(self):
+        return self.model.memory_locs
+
+    @property
+    def protected_groups(self):
+        return self.model.protected_groups
+
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -195,40 +204,69 @@ class PymonkViewController(PymonkModelController):
     @measure_elapsed_time
     @undoable
     @notify_user
-    def build_asset_guides(self):
+    def build_asset_guides(self, rebuild=False):
         """
-        Create or rebuild asset guides for every limb of the asset
+        Create asset guides for every limb of the asset.
         """
+        particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
-        particle = ''
-        try:
-            asset.build_all_guides()
-        except ExistingGuidesError as e:
-            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
-                asset.delete_all_guides()
-                asset.build_all_guides()
-                particle = 're -'
-            else:
-                raise e
-        finally:
-            self.progress_dialog.end_progress(f'Asset Guides have been '
-                                               f'successfully {particle}built.')
-            # self.maya_controller.set_maya_to_guides_mode()
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Building asset guides')
+
+        asset.build_all_guides()
+        self.progress_dialog.end_progress(f'Asset Guides have been '
+                                          f'successfully {particle}built.')
+        # self.maya_controller.set_maya_to_guides_mode()
 
     @undoable
     @notify_user
-    def create_asset_and_guides(self):
+    def delete_asset_guides(self):
+        """
+        Delete asset guides for every limb of the asset.
+        """
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Deleting asset guides')
+        asset.delete_all_guides()
+        self.progress_dialog.end_progress(f'Asset Guides have been '
+                                          f'successfully deleted.')
+        # self.maya_controller.set_maya_to_limbs_mode()
+
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def build_or_rebuild_asset_guides(self):
+        """
+        Create or rebuild asset guides for every limb of the asset.
+        """
+        try:
+            self.build_asset_guides()
+        except ExistingGuidesError as e:
+            rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
+                                             f'them?')
+            if rebuild:
+                self.delete_asset_guides()
+                self.build_asset_guides(rebuild=True)
+            else:
+                raise e
+
+
+    @undoable
+    @notify_user
+    def create_asset_guides_and_msh_grp(self):
         """
         Run a half actorize:
         - Ask for an asset name and then use it to create a new Pymonk Asset
         - Build Asset Guides
+        - Build Asset Mod (msh_grp only)
+        - Parent Selected items to the msh_grp
 
     Use it if you need:
         - to replace the fly guide
         - to adjust the guide controllers size
-    (Don't forget to building the final rig when done)
+    (Don't forget to build the final rig when done)
         """
         selected_transforms = self.maya_controller.selected_transforms
         size = get_max_bounding_size(selected_transforms, recursive=True)
@@ -242,17 +280,10 @@ class PymonkViewController(PymonkModelController):
         for guide_jnt in asset.guide_joints:
             guide_jnt.radius.set(size)
 
-        return asset
-
-    def build_asset_mod_and_rig(self):
-        """
-        Finish the final missing actorize steps:
-        - Build Asset Mod (has no effect on a simple actor)
-        - Build the rig controllers for every limb of the asset
-        - constrain the msh_grp to the fly anim controller (optional).
-        """
         self.build_asset_mod()
-        self.build_asset_rig()
+        asset.add_msh_grp_content(selected_transforms)
+
+        return asset
 
     @notify_user
     def actorize(self):
@@ -260,11 +291,12 @@ class PymonkViewController(PymonkModelController):
         Run a complete actorize:
         - Ask for an asset name and then use it to create a new Pymonk Asset
         - Build Asset Guides
-        - Build Asset Mod (has no effect on a simple actor)
+        - Build Asset Mod (creates msh_grp only)
+        - Parent Selected items to the msh_grp
         - Build the rig controllers for every limb of the asset
         """
-        self.create_asset_and_guides()
-        self.build_asset_mod_and_rig()
+        self.create_asset_guides_and_msh_grp()
+        self.build_asset_rig()
 
     @undoable
     @notify_user
@@ -275,7 +307,8 @@ class PymonkViewController(PymonkModelController):
         """
         user_file_path = self._get_asset_structure_export_file_path(load=True)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
-        self.progress_dialog.start_progress(self.asset, self.asset.depth)
+        self.progress_dialog.start_progress(self.asset, self.asset.size,
+                                            status='Applying asset structure')
         self.asset.apply_preset(asset_structure_dict)
         self.progress_dialog.end_progress('Asset Structure has been '
                                            'successfully applied.')
@@ -305,7 +338,8 @@ class PymonkViewController(PymonkModelController):
         asset_structure_dict = user_selected_asset_structure.dict
         asset = self.asset
         depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
-        self.progress_dialog.start_progress(asset, depth)
+        self.progress_dialog.start_progress(asset, depth,
+                                            status='Applying preset')
         asset.apply_preset(asset_structure_dict)
         self.progress_dialog.end_progress('Preset has been successfully '
                                           'applied.')
@@ -318,31 +352,56 @@ class PymonkViewController(PymonkModelController):
         """
         self.maya_controller.close_node_editor()
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Building asset mod')
         asset.build_all_mod()
         self.progress_dialog.end_progress('Asset Mod has been successfully '
                                            'built.')
 
     @undoable
     @notify_user
-    def build_asset_rig(self):
+    def build_asset_rig(self, rebuild=False):
         """
-        Build the rig controllers for every limb of the asset
-    (you need to create an asset and builds its guides first).
+        - Build the rig controllers for every limb of the asset
+        - constrain the msh_grp to the fly anim controller (optional).
+    (you need to create an asset and build its guides first).
         """
+        particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
-        asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Building asset rig')
+        constraint_msh_grp = self.constraint_msh_grp
+        asset.build_all_rig(actorize_msh_grp=constraint_msh_grp)
         self.progress_dialog.end_progress('Asset Rig has been successfully '
-                                           'built.')
+                                          f'{particle}built.')
+
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def build_or_rebuild_asset_rig(self):
+        """
+        Create or rebuild asset rig for every limb of the asset.
+        """
+
+        try:
+            self.build_asset_rig()
+        except ExistingRigError as e:
+            rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
+                                             f'them?')
+            if rebuild:
+                self.delete_asset_rig()
+                self.build_asset_rig(rebuild=True)
+            else:
+                raise e
 
     def delete_asset_mod(self):
         """
         Delete the mod for every limb of the asset
         """
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Deleting asset mod')
         asset.delete_all_mod()
         self.progress_dialog.end_progress('Asset Mod has been successfully '
                                            'deleted.')
@@ -352,14 +411,15 @@ class PymonkViewController(PymonkModelController):
         Delete the rig for every limb of the asset
         """
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Deleting asset rig')
         asset.delete_all_rig()
         self.progress_dialog.end_progress('Asset Rig has been successfully '
                                            'deleted.')
 
     @undoable
     @notify_user
-    def delete_asset_limbs(self, memory_locs=True):
+    def delete_asset_limbs(self):
         """
         Delete all children limbs of the root
         """
@@ -369,9 +429,13 @@ class PymonkViewController(PymonkModelController):
                                'controllers without creating a new asset.\nDo '
                                'you wish to continue?')
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Deleting asset limbs')
         asset.add_handler(self.progress_dialog.increment_progress)
-        asset.delete_all_limbs(memory_locs=memory_locs)
+        LOGGER.info(f'self.memory_locs: {self.memory_locs}')
+        LOGGER.info(f'self.protected_groups: {self.protected_groups}')
+        asset.delete_all_limbs(memory_locs=self.memory_locs,
+                               protected_groups=self.protected_groups)
         self.progress_dialog.end_progress('Asset Limbs have been successfully '
                                           'deleted.')
 
@@ -386,7 +450,7 @@ class PymonkViewController(PymonkModelController):
             self.message('No asset could be found in the scene.')
             return
         asset.unactorize_msh_grp()
-        self.delete_asset_limbs(memory_locs=False)
+        self.delete_asset_limbs()
 
     @undoable
     @notify_user
@@ -396,7 +460,8 @@ class PymonkViewController(PymonkModelController):
         """
         self.maya_controller.close_node_editor()
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Mirroring asset limbs')
         self.asset.mirror_all_limbs()
         self.progress_dialog.end_progress('Asset Limbs have been successfully '
                                            'mirrored.')

@@ -51,8 +51,8 @@ class ActorizeDialog(MayaDockableDialog):
 
         self.actorize_button.subscribe(controller.actorize)
         self.create_asset_and_guides_btn.subscribe(
-            controller.create_asset_and_guides)
-        self.build_rig_button.subscribe(controller.build_asset_mod_and_rig)
+            controller.create_asset_guides_and_msh_grp)
+        self.build_rig_button.subscribe(controller.build_asset_rig)
         self.unactorize_button.subscribe(controller.unactorize)
         self.constraint_msh_grp_check_box.stateChanged.connect(
             controller.set_constraint_msh_grp_state)

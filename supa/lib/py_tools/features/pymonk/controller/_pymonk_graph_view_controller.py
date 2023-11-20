@@ -757,7 +757,7 @@ class _PymonkGraphViewController(PymonkViewController):
     @notify_user
     def mirror_asset_guides(self):
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.size)
         asset.mirror_all_guides(from_side=self.from_side,
                                 mirror_vector=self.mirror_vector,
                                 custom_shapes=False)
@@ -772,7 +772,7 @@ class _PymonkGraphViewController(PymonkViewController):
     @notify_user
     def mirror_asset_guides_with_custom_shapes(self):
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.depth)
+        self.progress_dialog.start_progress(asset, asset.size)
         asset.mirror_all_guides(from_side=self.from_side,
                                      mirror_vector=self.mirror_vector,
                                      custom_shapes=True)

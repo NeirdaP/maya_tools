@@ -34,14 +34,14 @@ class ProgressDialog(QDialog):
         self.progress_bar.setValue(progress)
         cmds.refresh()
 
-    def start_progress(self, asset, max_progress):
+    def start_progress(self, asset, max_progress, status='Initializing...'):
         asset.add_handler(self.increment_progress)
         progress_bar = self.progress_bar
         progress_bar.setMinimum(0)
         progress_bar.setMaximum(max_progress)
         progress_bar.setValue(0)
         # progress_bar.setStatusTip('Initializing...')
-        self.status = 'Initializing...'
+        self.status = f'{status}...'
         progress_bar.setEnabled(True)
         self.show()
 
