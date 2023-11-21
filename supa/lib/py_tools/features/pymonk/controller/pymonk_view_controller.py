@@ -177,9 +177,7 @@ class PymonkViewController(PymonkModelController):
     def show_view(self):
         self.view_controller.show_view()
 
-    @undoable
-    @notify_user
-    def create_asset(self):
+    def _create_asset(self):
         """
         Check if no asset_root already exists in the scene. If not,
         ask user to input a new original character name and order model to
@@ -189,6 +187,90 @@ class PymonkViewController(PymonkModelController):
         self.maya_controller.select_items([])
         return MayaAsset(model=None, name=self._get_user_name_input(),
                          naming_convention_name=self.ui_naming_convention_name)
+
+    def _build_asset_guides(self, rebuild=False):
+        """
+        Create asset guides for every limb of the asset.
+        """
+        particle = 're -' if rebuild else ''
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Building asset guides')
+
+        asset.build_all_guides()
+        self.progress_dialog.end_progress(f'Asset Guides have been '
+                                          f'successfully {particle}built.')
+        # self.maya_controller.set_maya_to_guides_mode()
+
+    def _build_asset_mod(self):
+        """
+        Build the mod of every limb in the asset starting from the root.
+        """
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Building asset mod')
+        asset.build_all_mod()
+        self.progress_dialog.end_progress('Asset Mod has been successfully '
+                                          'built.')
+
+    def _build_asset_rig(self, rebuild=False):
+        """
+        - Build the rig controllers for every limb of the asset
+        - constrain the msh_grp to the fly anim controller (optional).
+    (you need to create an asset and build its guides first).
+        """
+        particle = 're -' if rebuild else ''
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Building asset rig')
+        constraint_msh_grp = self.constraint_msh_grp
+        asset.build_all_rig(actorize_msh_grp=constraint_msh_grp)
+        self.progress_dialog.end_progress('Asset Rig has been successfully '
+                                          f'{particle}built.')
+
+    def _create_asset_guides_and_msh_grp(self):
+        """
+        Run a half actorize:
+        - Ask for an asset name and then use it to create a new Pymonk Asset
+        - Build Asset Guides
+        - Build Asset Mod (msh_grp only)
+        - Parent Selected items to the msh_grp
+
+    Use it if you need:
+        - to replace the fly guide
+        - to adjust the guide controllers size
+    (Don't forget to build the final rig when done)
+        """
+        selected_transforms = self.maya_controller.selected_transforms
+        LOGGER.info(f'test1 - selected_transforms: {selected_transforms}')
+        size = get_max_bounding_size(tuple(selected_transforms), recursive=True)
+        LOGGER.info(f'test2 - selected_transforms: {selected_transforms}')
+
+        self._create_asset()
+        # self.build_asset_guides()
+        asset = self.asset
+        asset.build_all_guides()
+        for guide_jnt in asset.guide_joints:
+            guide_jnt.radius.set(size)
+
+        self._build_asset_mod()
+        asset.add_msh_grp_content(selected_transforms)
+
+        return asset
+
+    @undoable
+    @notify_user
+    def create_asset(self):
+        """
+        Check if no asset_root already exists in the scene. If not,
+        ask user to input a new original character name and order model to
+        create a new character instance named accordingly.
+        Triggers character representation in the graph view as well.
+        """
+        self._create_asset()
 
     @undoable
     @notify_user
@@ -241,13 +323,13 @@ class PymonkViewController(PymonkModelController):
         Create or rebuild asset guides for every limb of the asset.
         """
         try:
-            self.build_asset_guides()
+            self._build_asset_guides()
         except ExistingGuidesError as e:
             rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
                                              f'them?')
             if rebuild:
                 self.delete_asset_guides()
-                self.build_asset_guides(rebuild=True)
+                self._build_asset_guides(rebuild=True)
             else:
                 raise e
 
@@ -267,21 +349,9 @@ class PymonkViewController(PymonkModelController):
         - to adjust the guide controllers size
     (Don't forget to build the final rig when done)
         """
-        selected_transforms = self.maya_controller.selected_transforms
-        size = get_max_bounding_size(selected_transforms, recursive=True)
+        self._create_asset_guides_and_msh_grp()
 
-        self.create_asset()
-        # self.build_asset_guides()
-        asset = self.asset
-        asset.build_all_guides()
-        for guide_jnt in asset.guide_joints:
-            guide_jnt.radius.set(size)
-
-        self.build_asset_mod()
-        asset.add_msh_grp_content(selected_transforms)
-
-        return asset
-
+    @undoable
     @notify_user
     def actorize(self):
         """
@@ -292,8 +362,8 @@ class PymonkViewController(PymonkModelController):
         - Parent Selected items to the msh_grp
         - Build the rig controllers for every limb of the asset
         """
-        self.create_asset_guides_and_msh_grp()
-        self.build_asset_rig()
+        self._create_asset_guides_and_msh_grp()
+        self._build_asset_rig()
 
     @undoable
     @notify_user
@@ -347,13 +417,7 @@ class PymonkViewController(PymonkModelController):
         """
         Build the mod of every limb in the asset starting from the root.
         """
-        self.maya_controller.close_node_editor()
-        asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Building asset mod')
-        asset.build_all_mod()
-        self.progress_dialog.end_progress('Asset Mod has been successfully '
-                                           'built.')
+        self._build_asset_mod()
 
     @undoable
     @notify_user
@@ -363,15 +427,7 @@ class PymonkViewController(PymonkModelController):
         - constrain the msh_grp to the fly anim controller (optional).
     (you need to create an asset and build its guides first).
         """
-        particle = 're -' if rebuild else ''
-        self.maya_controller.close_node_editor()
-        asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Building asset rig')
-        constraint_msh_grp = self.constraint_msh_grp
-        asset.build_all_rig(actorize_msh_grp=constraint_msh_grp)
-        self.progress_dialog.end_progress('Asset Rig has been successfully '
-                                          f'{particle}built.')
+        self._build_asset_rig(rebuild=rebuild)
 
     @measure_elapsed_time
     @undoable
