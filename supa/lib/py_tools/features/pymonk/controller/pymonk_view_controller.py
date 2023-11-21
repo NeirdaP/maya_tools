@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
-from smks_core.rigging.pymonk.pymonk_exceptions import \
-    (ExistingGuidesError, ExistingRigError, )
+from smks_core.rigging.pymonk.pymonk_exceptions import (ExistingGuidesError,
+                                                        ExistingRigError, )
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.bounding_boxes import get_max_bounding_size
@@ -13,12 +13,12 @@ from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 
 from supa.lib.py_tools.features.pymonk.controller._view_controller import (
     ViewController)
-from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller import \
-    PymonkModelController
-from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus import \
-    AssetEditMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus import \
-    LimbEditMenu
+from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller \
+    import PymonkModelController
+from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
+    import AssetEditMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
+    import LimbEditMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs.progress_dialog import (
     ProgressDialog)
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
@@ -58,11 +58,9 @@ class PymonkViewController(PymonkModelController):
     def protected_groups(self):
         return self.model.protected_groups
 
-
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-
     def _get_user_name_input(self):
         """
         Get character name from the scene, and query it from user if None
@@ -188,6 +186,7 @@ class PymonkViewController(PymonkModelController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
+        self.maya_controller.select_items([])
         return MayaAsset(model=None, name=self._get_user_name_input(),
                          naming_convention_name=self.ui_naming_convention_name)
 
@@ -270,13 +269,11 @@ class PymonkViewController(PymonkModelController):
         """
         selected_transforms = self.maya_controller.selected_transforms
         size = get_max_bounding_size(selected_transforms, recursive=True)
-        self.maya_controller.select_items([])
 
         self.create_asset()
         # self.build_asset_guides()
         asset = self.asset
         asset.build_all_guides()
-
         for guide_jnt in asset.guide_joints:
             guide_jnt.radius.set(size)
 

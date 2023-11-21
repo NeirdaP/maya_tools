@@ -101,7 +101,8 @@ class PymonkHeader(_AbstractHeader):
 
     def set_controller(self, controller):
         super(PymonkHeader, self).set_controller(controller)
-        self.create_asset_btn.subscribe(self.controller.create_asset)
+        self.create_asset_btn.subscribe(
+            self.controller.create_asset_guides_and_msh_grp)
         self.rename_char_btn.subscribe(self.controller.rename_asset)
 
 

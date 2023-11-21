@@ -229,6 +229,22 @@ class _PymonkGraphViewController(PymonkViewController):
         Triggers character representation in the graph view as well.
         """
         super().create_asset()
+        
+    @update_asset_display
+    def create_asset_guides_and_msh_grp(self):
+        """
+            Run a half actorize:
+            - Ask for an asset name and then use it to create a new Pymonk Asset
+            - Build Asset Guides
+            - Build Asset Mod (msh_grp only)
+            - Parent Selected items to the msh_grp
+
+        Use it if you need:
+            - to replace the fly guide
+            - to adjust the guide controllers size
+        (Don't forget to build the final rig when done)
+            """
+        super().create_asset_guides_and_msh_grp()
 
     @update_asset_display
     def rename_asset(self):
