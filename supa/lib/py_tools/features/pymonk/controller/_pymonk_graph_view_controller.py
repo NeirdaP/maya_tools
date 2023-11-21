@@ -56,20 +56,10 @@ class _PymonkGraphViewController(PymonkViewController):
     """
     Class that
     """
-    class ModesEnum:
-        LIMBS = 'Limbs'
-        GUIDES = 'Guides'
-        ANIMS = 'Anims'
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.read_only = False
-        self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
-                      self.ModesEnum.ANIMS)
-
-        self.mode_callbacks = {self.ModesEnum.LIMBS: self.set_limbs_mode,
-                               self.ModesEnum.GUIDES: self.set_guides_mode,
-                               self.ModesEnum.ANIMS: self.set_animation_mode}
 
     @property
     def hovered_limb_nodes(self):
@@ -186,11 +176,6 @@ class _PymonkGraphViewController(PymonkViewController):
     def guides_grp(self):
         return self.asset.get_element(AttributesEnum.GUIDES_GRP)
         # return self.root_limb_model.get_connected_element()
-
-    @property
-    def anim_grp(self):
-        return self.asset.get_element(AttributesEnum.ANIM_GRP)
-        # return self.root_limb_model.get_connected_element('anim_grp')
 
     @property
     def system_grp(self):
@@ -889,45 +874,6 @@ class _PymonkGraphViewController(PymonkViewController):
         self.asset.rename_existing_limb_models_of_same_type(
             limb_type=limb_model.otherType.get(),
             side=limb_model.get_side_name())
-
-    def set_mode(self, index):
-        mode_label = self.modes[index]
-        callback = self.mode_callbacks.get(mode_label)
-        callback()
-
-    def hide_item(self, *args, **kwargs):
-        try:
-            self.maya_controller.hide(*args, **kwargs)
-        except Exception as e:
-            self.message(str(e))
-
-    def hide_items(self, items, *args, **kwargs):
-        for item in items:
-            self.hide_item(item, *args, **kwargs)
-
-    def show_item(self, *args, a=True, **kwargs):
-        try:
-            self.maya_controller.show_hidden(*args, a=a, **kwargs)
-        except Exception as e:
-            self.message(str(e))
-
-    def set_limbs_mode(self):
-        self.message('Limbs mode')
-        self.hide_items((self.guides_grp, self.system_grp))
-        self.show_item(self.root_limb_model)
-        self.maya_controller.set_maya_to_limbs_mode()
-
-    def set_guides_mode(self):
-        self.message('Guides mode')
-        self.hide_items((self.root_limb_model, self.system_grp))
-        self.show_item(self.guides_grp)
-        self.maya_controller.set_maya_to_guides_mode()
-
-    def set_animation_mode(self):
-        self.message('Animation mode')
-        self.hide_items((self.guides_grp, self.system_grp))
-        self.show_item(self.anim_grp)
-        self.maya_controller.set_maya_to_animation_mode()
 
     @update_asset_display
     def set_root_limb_model_index(self, index):

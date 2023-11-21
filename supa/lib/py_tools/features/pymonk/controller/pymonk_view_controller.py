@@ -32,11 +32,21 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
 
 
 class PymonkViewController(PymonkModelController):
+    class ModesEnum:
+        LIMBS = 'Limbs'
+        GUIDES = 'Guides'
+        ANIMS = 'Anims'
 
     def __init__(self, model, view):
         super().__init__(model)
         self._view_controller = ViewController(view)
         self._progress_dialog = ProgressDialog(self.view)
+        self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
+                      self.ModesEnum.ANIMS)
+
+        self.mode_callbacks = {self.ModesEnum.LIMBS: self.set_limbs_mode,
+                               self.ModesEnum.GUIDES: self.set_guides_mode,
+                               self.ModesEnum.ANIMS: self.set_animation_mode}
 
     @property
     def view_controller(self):
@@ -215,6 +225,26 @@ class PymonkViewController(PymonkModelController):
         self.progress_dialog.end_progress('Asset Mod has been successfully '
                                           'built.')
 
+    def set_mode(self, index):
+        mode_label = self.modes[index]
+        callback = self.mode_callbacks.get(mode_label)
+        callback()
+
+    def set_limbs_mode(self):
+        self.message('Limbs mode')
+        self.asset.set_limbs_mode()
+        # self.maya_controller.set_maya_to_limbs_mode()
+
+    def set_guides_mode(self):
+        self.message('Guides mode')
+        self.asset.set_guides_mode()
+        # self.maya_controller.set_maya_to_guides_mode()
+
+    def set_animation_mode(self):
+        self.message('Animation mode')
+        self.asset.set_animation_mode()
+        # self.maya_controller.set_maya_to_animation_mode()
+
     def _build_asset_rig(self, rebuild=False):
         """
         - Build the rig controllers for every limb of the asset
@@ -226,8 +256,8 @@ class PymonkViewController(PymonkModelController):
         asset = self.asset
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Building asset rig')
-        constraint_msh_grp = self.constraint_msh_grp
-        asset.build_all_rig(actorize_msh_grp=constraint_msh_grp)
+        asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
+        self.set_animation_mode()
         self.progress_dialog.end_progress('Asset Rig has been successfully '
                                           f'{particle}built.')
 
