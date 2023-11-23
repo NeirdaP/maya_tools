@@ -1,6 +1,8 @@
 """Visibility Switch."""
-from smks_core.logging import LOGGER
 from qtpy import QtWidgets
+
+from smks_core.logging import LOGGER
+
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
 from smks_core.rigging import attribute_switches
 
@@ -11,7 +13,7 @@ class VisibilitySwitchModel(object):
 
     def __init__(self):
         """Constructor."""
-        super(VisibilitySwitchModel, self).__init__()
+        super().__init__()
         self.input_items = ''
         self.switch_holder = ''
         self.switch_name = ''
@@ -23,7 +25,7 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
 
     def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(VisibilitySwitchUi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.controller = controller
         self.model = self.controller.model
 
@@ -107,7 +109,7 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         Create Visibility Switch.
 
         Create a new custom attribute to control every given input's
-        vibility.
+        visibility.
         """
         LOGGER.debug(
             'self.controller.input_items: {}'.format(self.controller.input_items))

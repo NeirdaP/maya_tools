@@ -1,0 +1,56 @@
+import pymel.core as pm
+
+from smks_core.logging import LOGGER
+
+from smks_core.rigging.attribute_switches import create_switch_attribute
+
+
+TEETH_ATTR = 'teeth_design'
+
+def _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=''):
+    # check that anim_ctrl exists
+    assert pm.objExists(anim_ctrl), f'anim_ctrl {anim_ctrl} does not exist.'
+    # check attrs amount
+    amount = len(visibility_attrs)
+    # assert amount == 8, f'Expected 8 teeth visibility_attrs, got: {amount}.'
+    # check that all attrs exist
+    for visibility_attr in visibility_attrs:
+        assert pm.objExists(visibility_attr), (f'visibility_attr: '
+                                               f'{visibility_attr} does not '
+                                               f'exist.')
+    #-------------------------------------------------------------------------
+
+    labels = [_.node().nodeName(stripNamespace=True).replace(replace,
+                                                        '').capitalize()
+              for _ in visibility_attrs]
+    LOGGER.info('labels:')
+    for i, (geometry, label) in enumerate(zip(visibility_attrs, labels)):
+        LOGGER.info(f'    - {i}: geo: {geometry}, label: {label}')
+
+    pymel_anim_ctrl = pm.PyNode(anim_ctrl)
+    create_switch_attribute(master_item=pymel_anim_ctrl,
+                            attr_name=TEETH_ATTR,
+                            inputs=visibility_attrs,
+                            labels=labels)
+    LOGGER.info('Successfully created switch_attribute:')
+
+def _teeth_high_patch(anim_ctrl='upperteeth_1_anim', pattern='_teethHigh_msh'):
+    visibility_attrs = pm.ls(f'*{pattern}.v', r=True)
+    _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=pattern)
+
+def _teeth_low_patch(anim_ctrl='lowerteeth_1_anim', pattern='_teethLow_msh'):
+    visibility_attrs = pm.ls(f'*{pattern}.v', r=True)
+    _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=pattern)
+
+def patch_teeth():
+    _teeth_high_patch()
+    _teeth_low_patch()
+
+def patch_jaw():
+    nulls = pm.ls('tongue_1_null', 'lowerteeth_1_null')
+    rivets = pm.ls('jaw_rivet')
+    assert len(nulls) == 2, f'Expected 2 nulls, got: {nulls}.'
+    assert len(rivets) == 1, f'Expected only 1 rivet, got: {rivets}.'
+    rivet = rivets[0]
+    for null in nulls:
+        pm.parentConstraint(rivet, null, mo=True)
