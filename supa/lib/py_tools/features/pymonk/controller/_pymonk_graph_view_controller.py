@@ -824,6 +824,24 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @undoable
     @notify_user
+    def add_limb_geometries_on_hovered(self):
+        geometries = self.maya_controller.selected_deformables
+        amount = len(geometries)
+        for limb in self.target_limbs:
+            limb.add_limb_geometries(geometries)
+            self.message(f'Added {amount} geometries to {limb}.')
+
+    @undoable
+    @notify_user
+    def remove_limb_geometries_from_hovered(self):
+        for limb in self.target_limbs:
+            limb.remove_limb_geometries()
+            self.message(f'Removed all geometries from {limb}.')
+
+
+
+    @undoable
+    @notify_user
     @update_asset_display
     def delete_hovered_limbs(self):
         """

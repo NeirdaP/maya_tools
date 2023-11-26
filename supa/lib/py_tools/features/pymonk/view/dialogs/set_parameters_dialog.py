@@ -8,7 +8,7 @@ from qtpy.QtWidgets import QSpinBox
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
-    AttributesEnum)
+    AttributesEnum as Ae)
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
@@ -40,9 +40,8 @@ class SetParametersDialog(QDialog):
 
         grid_layout = QGridLayout()
 
-        self.attributes = AttributesEnum.USER_SETTINGS
-        all_attributes = (AttributesEnum.USER_SETTINGS +
-                          AttributesEnum.EYE_USER_SETTINGS)
+        self.attributes = Ae.USER_SETTINGS
+        all_attributes = (Ae.USER_SETTINGS + Ae.EYE_USER_SETTINGS)
 
         self.widgets = {}
         self.labels = {}
