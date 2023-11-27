@@ -775,8 +775,8 @@ class _PymonkGraphViewController(PymonkViewController):
         asset = self.asset
         self.progress_dialog.start_progress(asset, asset.size)
         asset.mirror_all_guides(from_side=self.from_side,
-                                     mirror_vector=self.mirror_vector,
-                                     custom_shapes=True)
+                                mirror_vector=self.mirror_vector,
+                                custom_shapes=True)
         self.progress_dialog.end_progress('Asset Guides have been '
                                            'successfully mirrored.')
         # root = self.root_limb_model

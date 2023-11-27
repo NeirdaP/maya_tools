@@ -1,11 +1,15 @@
+import traceback
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
 from smks_core.rigging.attribute_switches import create_switch_attribute
+from smks_core.rigging.blendshape_tools import add_input_blendshape
 
 
 TEETH_ATTR = 'teeth_design'
+
 
 def _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=''):
     # check that anim_ctrl exists
@@ -34,17 +38,21 @@ def _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=''):
                             labels=labels)
     LOGGER.info('Successfully created switch_attribute:')
 
+
 def _teeth_high_patch(anim_ctrl='upperteeth_1_anim', pattern='_teethHigh_msh'):
     visibility_attrs = pm.ls(f'*{pattern}.v', r=True)
     _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=pattern)
+
 
 def _teeth_low_patch(anim_ctrl='lowerteeth_1_anim', pattern='_teethLow_msh'):
     visibility_attrs = pm.ls(f'*{pattern}.v', r=True)
     _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=pattern)
 
+
 def patch_teeth():
     _teeth_high_patch()
     _teeth_low_patch()
+
 
 def patch_jaw():
     nulls = pm.ls('tongue_1_null', 'lowerteeth_1_null')
@@ -54,3 +62,60 @@ def patch_jaw():
     rivet = rivets[0]
     for null in nulls:
         pm.parentConstraint(rivet, null, mo=True)
+
+
+def parent_facial():
+    pm.parentConstraint('head_1_anim', 'facial:anim_grp', mo=True)
+
+def connect_female_attr():
+    female_attr = pm.Attribute('gender_anim.female')
+    pm.connectAttr(female_attr, 'facial: ctrl_anim.Woman')
+    female_attr.set(0)
+    pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
+
+
+def unlock_rig_root_grp():
+    pm.lockNode('rig_root_grp', l=False)
+
+def unlock_lineup_size():
+    LOGGER.info('Unlocking lineup size...')
+    pm.setAttr('position_anim.lineupSize', lock=False)
+
+def set_lineup_size(value):
+    LOGGER.info(f'Setting lineup size to: {value} and locking it...')
+    pm.setAttr('generic_id1:position_anim.lineupSize', value, lock=True)
+
+def lock_lineup_size():
+    LOGGER.info('Locking lineup size...')
+    pm.setAttr('generic_id1:position_anim.lineupSize', lock=True)
+
+
+def patch_generic():
+    parent_facial()
+    # connect_female_attr()
+    unlock_rig_root_grp()
+    unlock_lineup_size()
+
+
+def connect_blendshapes():
+    """
+    Connect blendshapes with a bs_geo suffix into their corresponding _msh
+    suffix geometries.
+    :return:
+    """
+    try:
+        bs_geos = pm.ls(sl=True)
+        if not bs_geos:
+            bs_geos = pm.ls('*_bs_geo')
+        for bs_geo in bs_geos:
+            msh_name = bs_geo.nodeName().replace('_bs_geo', '_msh')
+            meshes = pm.ls(msh_name, r=True)
+            assert len(meshes) == 1, f'Expected only one msh, found: {meshes}'
+            msh = meshes[0]
+            print(f'{bs_geo} -> {msh}')
+            add_input_blendshape(bs_geo, msh, front_of_chain=True,
+                                 prefix='', topology_check=True,
+                                 naming_convention=None,
+                                 blendshape_weight=1)
+    except Exception:
+        traceback.print_exc()
