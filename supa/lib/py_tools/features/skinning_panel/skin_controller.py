@@ -193,7 +193,7 @@ class SkinningPanelController(MayaRiggingController):
 
                 skin_proxy_builder.build()
 
-    def _skin_action(self, mirror):
+    def _skin_action(self, mirror=None):
         selected_deformables = self.selected_deformables
         destination_geometries = selected_deformables[:-1]
         source_geo = selected_deformables[-1]
