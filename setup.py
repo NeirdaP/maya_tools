@@ -5,6 +5,7 @@ setup(
     version='1.0.0',
     packages=find_packages(exclude=['tests*']),
     install_requires=[
+        'qtpy',
         'smks_core',
     ],
     entry_points={
