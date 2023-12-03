@@ -48,10 +48,12 @@ class PycoeurView(_AbstractViewDialog):
             self.footer_layout.addWidget(widget)
 
         buttons_layout = QHBoxLayout()
-        self.select_all_btn = SmartButton(label='Select All')
-        self.reset_all_btn = SmartButton(label='Reset All')
+        self.select_all_btn = SmartButton()
+        self.mirror_selected_btn = SmartButton()
+        self.reset_selected_btn = SmartButton()
         buttons_layout.addWidget(self.select_all_btn)
-        buttons_layout.addWidget(self.reset_all_btn)
+        buttons_layout.addWidget(self.mirror_selected_btn)
+        buttons_layout.addWidget(self.reset_selected_btn)
 
         self.layout().addWidget(self.header)
         self.layout().addWidget(self.asset_edit_widget)
@@ -67,5 +69,5 @@ class PycoeurView(_AbstractViewDialog):
                                              set_level_of_detail)
         self.hierarchy_check_box.stateChanged.connect(self.set_edges_display)
         self.select_all_btn.subscribe(controller.select_all)
-        self.reset_all_btn.subscribe(controller.reset_all)
-
+        self.mirror_selected_btn.subscribe(controller.mirror_selected)
+        self.reset_selected_btn.subscribe(controller.reset_selected)

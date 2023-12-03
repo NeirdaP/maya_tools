@@ -68,18 +68,19 @@ class _PymonkSubControllersManager(object):
         return self._maya_controller
 
     @property
-    @measure_elapsed_time
     def root_limb_models(self):
-        # TODO - Optimize this to avoid running get_limb_models_of_type when
-        #  not necessary. Store limb_models in a class attribute.
-        _root_limb_models = MayaLimbModelManager.get_limb_models_of_type(
-            PymonkEnum.ROOT, side=None)
-        # _root_limb_models = self.asset_properties.get_pymel_limbs_of_type(
-        #     PymonkEnum.ROOT)
-        self._remove_ghost_root_limb_models()
-        for root_limb_model in _root_limb_models:
-            if root_limb_model not in self._root_limb_models:
-                self._root_limb_models.append(root_limb_model)
+        """
+        Store limb_models in a class attribute.
+        :return:
+        """
+        if not self._root_limb_models:
+            _root_limb_models = (
+                MayaLimbModelManager.get_limb_models_of_type(
+                    PymonkEnum.ROOT, side=None))
+            self._remove_ghost_root_limb_models()
+            for root_limb_model in _root_limb_models:
+                if root_limb_model not in self._root_limb_models:
+                    self._root_limb_models.append(root_limb_model)
         return self._root_limb_models
 
     @property

@@ -68,6 +68,10 @@ class PymonkModel(object):
     @property
     # @measure_elapsed_time
     def current_root_limb_model_index(self):
+        """
+        integer property stored through a private attribute in the PymonkModel.
+        :return: stored index for the current root limb model
+        """
         return self._current_root_limb_model_index
 
     @property

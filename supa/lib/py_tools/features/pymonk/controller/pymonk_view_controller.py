@@ -124,11 +124,11 @@ class PymonkViewController(PymonkModelController):
         asset_structures = AssetStructures()
         # dialog = SelectListDialog(asset_structures.names())
         # dialog.exec_()
-        asset_structure_menu = SelectContextMenu(
-            asset_structures.names(), color=PymonkEnum.YELLOW)
+        asset_structure_menu = SelectContextMenu(asset_structures.names(),
+                                                 color=PymonkEnum.YELLOW)
         asset_structure_menu.set_controller(self)
-        selected_asset_structure_name = \
-            self.view.place_and_open_context_menu(asset_structure_menu)
+        selected_asset_structure_name = self.view.place_and_open_context_menu(
+            asset_structure_menu)
         asset_structure = AssetStructures.get_from_name(
             selected_asset_structure_name)
         return asset_structure

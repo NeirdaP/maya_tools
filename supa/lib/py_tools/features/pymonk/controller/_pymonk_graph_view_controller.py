@@ -119,6 +119,18 @@ class _PymonkGraphViewController(PymonkViewController):
                 if isinstance(node, FkAnim)]
 
     @property
+    def selected_fk_anim_nodes(self):
+        graph = self.view.current_graph
+        model = graph.model
+        return [node for node in model.selected_graph_nodes
+                if isinstance(node, FkAnim)]
+
+    @property
+    def selected_fk_anims(self):
+        selected_fk_anim_nodes = self.selected_fk_anim_nodes
+        return self.get_anim_from_nodes(selected_fk_anim_nodes)
+
+    @property
     def hovered_ik_anims(self):
         return [node for node in self.model.hovered_graph_nodes
                 if isinstance(node, IkAnim)]
@@ -184,15 +196,13 @@ class _PymonkGraphViewController(PymonkViewController):
         #     AttributesEnum.SYSTEM_GRP)
 
     @property
-    @measure_elapsed_time
     def current_root_limb_model(self):
         models = self.root_limb_models
         if not models:
             return None
-        return self.root_limb_models[self.model.current_root_limb_model_index]
+        return models[self.model.current_root_limb_model_index]
 
     @property
-    @measure_elapsed_time
     def current_asset(self):
         model = self.current_root_limb_model
         current_asset = MayaAsset(model) if model else None
@@ -288,17 +298,59 @@ class _PymonkGraphViewController(PymonkViewController):
         self.maya_controller.select_items(all_asset_controllers)
         self.message(f'Selected {len(all_asset_controllers)} animation controllers.')
 
-    def reset_all(self):
+    @undoable
+    @measure_elapsed_time
+    def mirror_selected(self):
         """
-        Reset all asset's controllers
+        Mirror selected controllers
+        """
+
+        asset = self.current_asset
+        assert asset, f'Expected an asset, got: {asset}'
+
+        selected_anims = self.selected_fk_anims
+        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
+
+        amount = len(selected_anims)
+        self.progress_dialog.start_progress(asset, amount,
+                                            status=f'Getting mirror table from '
+                                                   f'{amount} selected '
+                                                   f'controllers')
+        mirror_table = asset.get_mirror_table(selected_anims)
+        self.progress_dialog.end_progress(f'mirror_table has been '
+                                          f'successfully queried.')
+
+        # ---------------------------------------------------
+
+        self.progress_dialog.start_progress(asset, amount,
+                                            status=f'Mirroring {amount} '
+                                                   f'selected controllers')
+        mirrored = asset.mirror_anims_from_table(mirror_table)
+        self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
+                                          f'have been successfully mirrored.')
+
+        # self.message(f'Mirrored {all_asset_controllers} controllers.')
+
+    def reset_selected(self):
+        """
+        Reset selected controllers
         """
         asset = self.current_asset
         assert asset, f'Expected an asset, got: {asset}'
 
-        all_asset_controllers = asset.recursive_child_anims
-        self.maya_controller.reset_anim_controllers(all_asset_controllers)
+        selected_anims = self.selected_fk_anims
+        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
 
-        self.message(f'Reset {all_asset_controllers} controllers.')
+        amount = len(selected_anims)
+
+        self.progress_dialog.start_progress(asset, amount,
+                                            status=f'Resetting {amount} '
+                                                   f'selected controllers')
+        self.maya_controller.reset_anim_controllers(selected_anims)
+        self.progress_dialog.end_progress(f'{amount} controllers have been '
+                                          f'successfully reset.')
+
+        self.message(f'Reset {amount} controllers.')
 
     def set_controller(self):
         super().set_controller()
@@ -459,6 +511,24 @@ class _PymonkGraphViewController(PymonkViewController):
         return anim
 
     def get_anim_from_nodes(self, nodes):
+        """
+        Retrieves the Maya Animation Controllers associated with a list of
+        nodes.
+
+        This method takes a list of nodes and returns a list of Maya Animation
+        Controllers
+        associated with each valid node. Nodes must be instances of
+        AnimGraphNode.
+
+        :param nodes: A list of nodes for which to retrieve Animation
+        Controllers.
+                      Nodes should be instances of AnimGraphNode.
+        :type nodes: list[AnimGraphNode] or iterable
+
+        :return: A list of Maya Animation Controllers associated with the
+        provided nodes.
+        :rtype: list[MayaAnimController]
+        """
         return [self.get_anim_from_node(node) for node in nodes
                 if isinstance(node, AnimGraphNode)]
 

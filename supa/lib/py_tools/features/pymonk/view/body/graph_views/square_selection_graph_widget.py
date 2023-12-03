@@ -9,7 +9,7 @@ from .graph_widget import GraphWidget
 
 class SelectionSquare(QGraphicsRectItem):
     def __init__(self, *args, **kwargs):
-        super(SelectionSquare, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         white = (255, 255, 255)
         alpha = 255
@@ -28,11 +28,11 @@ class SquareSelectionGraphWidget(GraphWidget):
     tab_label = 'Picker'
 
     def __init__(self, asset_name=None, *args, **kwargs):
-        super(SquareSelectionGraphWidget, self).__init__(asset_name, *args,
-                                                         **kwargs)
+        super().__init__(asset_name, *args, **kwargs)
         self.selection_square = None
 
         self.alt_pressed = False
+        self.shift_pressed = False
         self.horizontal_value = 0
         self.vertical_value = 0
 
@@ -41,7 +41,7 @@ class SquareSelectionGraphWidget(GraphWidget):
         self.setRenderHint(QPainter.Antialiasing)
 
     def highlight_items(self):
-        self.scene().clearSelection()
+        # self.scene().clearSelection()
         [item.setSelected(True)
          for item in self.scene().items(self.selection_square.rect().toRect())
          if isinstance(item, AnimGraphNode)]
@@ -62,6 +62,12 @@ class SquareSelectionGraphWidget(GraphWidget):
             rect = QRectF(self.origin, end).normalized()
             self.selection_square.setRect(rect)
             self.scene().addItem(self.selection_square)
+
+            if event.modifiers() & Qt.ShiftModifier:
+                self.shift_pressed = True
+            else:
+                self.shift_pressed = False
+                self.scene().clearSelection()
             self.highlight_items()
         else:
             super().mouseMoveEvent(event)
@@ -73,7 +79,12 @@ class SquareSelectionGraphWidget(GraphWidget):
             width = self.selection_square.rect().width()
             height = self.selection_square.rect().height()
             if not width or not height:
-                self.scene().clearSelection()
+                if event.modifiers() & Qt.ShiftModifier:
+                    self.shift_pressed = True
+                else:
+                    self.shift_pressed = False
+                    self.scene().clearSelection()
+                # self.scene().clearSelection()
                 # Get the item underneath the cursor
                 item_under_cursor = self.scene().itemAt(self.origin,
                                                         self.transform())
