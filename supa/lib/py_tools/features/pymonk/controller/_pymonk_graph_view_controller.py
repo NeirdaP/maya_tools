@@ -195,10 +195,7 @@ class _PymonkGraphViewController(PymonkViewController):
     @measure_elapsed_time
     def current_asset(self):
         model = self.current_root_limb_model
-        LOGGER.info(
-            f'self.current_root_limb_model: {self.current_root_limb_model}')
         current_asset = MayaAsset(model) if model else None
-        LOGGER.info(f'current_asset: {current_asset}')
         return current_asset
 
     #  __        __          __            ___ ___       __   __   __
@@ -280,6 +277,28 @@ class _PymonkGraphViewController(PymonkViewController):
         :type kwargs:
         """
         super().reparent_limb(*args, **kwargs)
+
+    def select_all(self):
+        """
+        Select all asset's controllers
+        """
+        asset = self.current_asset
+        assert asset, f'Expected an asset, got: {asset}'
+        all_asset_controllers = asset.recursive_child_anims
+        self.maya_controller.select_items(all_asset_controllers)
+        self.message(f'Selected {len(all_asset_controllers)} animation controllers.')
+
+    def reset_all(self):
+        """
+        Reset all asset's controllers
+        """
+        asset = self.current_asset
+        assert asset, f'Expected an asset, got: {asset}'
+
+        all_asset_controllers = asset.recursive_child_anims
+        self.maya_controller.reset_anim_controllers(all_asset_controllers)
+
+        self.message(f'Reset {all_asset_controllers} controllers.')
 
     def set_controller(self):
         super().set_controller()

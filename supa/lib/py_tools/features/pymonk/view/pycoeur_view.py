@@ -1,8 +1,8 @@
 import warnings
 
-from qtpy.QtWidgets import QLabel, QCheckBox
+from qtpy.QtWidgets import QLabel, QCheckBox, QHBoxLayout
 
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.features.pymonk.view._headers import PycoeurHeader
 
@@ -47,8 +47,15 @@ class PycoeurView(_AbstractViewDialog):
         for widget in (self.fit_view_button, self.refresh_button):
             self.footer_layout.addWidget(widget)
 
+        buttons_layout = QHBoxLayout()
+        self.select_all_btn = SmartButton(label='Select All')
+        self.reset_all_btn = SmartButton(label='Reset All')
+        buttons_layout.addWidget(self.select_all_btn)
+        buttons_layout.addWidget(self.reset_all_btn)
+
         self.layout().addWidget(self.header)
         self.layout().addWidget(self.asset_edit_widget)
+        self.layout().addLayout(buttons_layout)
         self.layout().addLayout(self.footer_layout)
 
     def set_edges_display(self, state):
@@ -59,3 +66,6 @@ class PycoeurView(_AbstractViewDialog):
         self.lod_slider.valueChanged.connect(self.controller.
                                              set_level_of_detail)
         self.hierarchy_check_box.stateChanged.connect(self.set_edges_display)
+        self.select_all_btn.subscribe(controller.select_all)
+        self.reset_all_btn.subscribe(controller.reset_all)
+

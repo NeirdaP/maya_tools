@@ -66,7 +66,7 @@ class PymonkModel(object):
             model.clear_sizes_to_update()
 
     @property
-    @measure_elapsed_time
+    # @measure_elapsed_time
     def current_root_limb_model_index(self):
         return self._current_root_limb_model_index
 

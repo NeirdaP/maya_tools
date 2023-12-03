@@ -3,6 +3,8 @@ import warnings
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
+    MayaLimbModelManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater \
     import MayaLimbModelUpdater
 
@@ -39,15 +41,15 @@ class _PymonkSubControllersManager(object):
         super().__init__()
         self._root_limb_models = []
         self._assets = []
-        self._asset_properties = AssetProperties()
+        # self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
         self._skin_controller = SkinController()
         self._pipe_controller = PipeController()
 
-    @property
-    def asset_properties(self):
-        return self._asset_properties
+    # @property
+    # def asset_properties(self):
+    #     return self._asset_properties
 
     @property
     def asset_controller(self):
@@ -68,8 +70,12 @@ class _PymonkSubControllersManager(object):
     @property
     @measure_elapsed_time
     def root_limb_models(self):
-        _root_limb_models = self.asset_properties.get_pymel_limbs_of_type(
-            PymonkEnum.ROOT)
+        # TODO - Optimize this to avoid running get_limb_models_of_type when
+        #  not necessary. Store limb_models in a class attribute.
+        _root_limb_models = MayaLimbModelManager.get_limb_models_of_type(
+            PymonkEnum.ROOT, side=None)
+        # _root_limb_models = self.asset_properties.get_pymel_limbs_of_type(
+        #     PymonkEnum.ROOT)
         self._remove_ghost_root_limb_models()
         for root_limb_model in _root_limb_models:
             if root_limb_model not in self._root_limb_models:
@@ -94,9 +100,6 @@ class _PymonkSubControllersManager(object):
             for root_limb_model in root_limb_models:
                 if root_limb_model not in stored_limb_models:
                     self._assets.append(MayaAsset(root_limb_model))
-        LOGGER.info('self._assets:')
-        for asset in self._assets:
-            LOGGER.info(f'- {asset}')
         return self._assets
 
     @property
