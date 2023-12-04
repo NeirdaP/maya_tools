@@ -127,8 +127,9 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @property
     def selected_fk_anims(self):
-        selected_fk_anim_nodes = self.selected_fk_anim_nodes
-        return self.get_anim_from_nodes(selected_fk_anim_nodes)
+        # selected_fk_anim_nodes = self.selected_fk_anim_nodes
+        # anims_from_picker = self.get_anim_from_nodes(selected_fk_anim_nodes)
+        return self.maya_controller.selected_controllers
 
     @property
     def hovered_ik_anims(self):
@@ -296,7 +297,8 @@ class _PymonkGraphViewController(PymonkViewController):
         assert asset, f'Expected an asset, got: {asset}'
         all_asset_controllers = asset.recursive_child_anims
         self.maya_controller.select_items(all_asset_controllers)
-        self.message(f'Selected {len(all_asset_controllers)} animation controllers.')
+        self.message(f'Selected {len(all_asset_controllers)} animation '
+                     f'controllers.')
 
     @undoable
     @measure_elapsed_time
@@ -321,10 +323,11 @@ class _PymonkGraphViewController(PymonkViewController):
                                           f'successfully queried.')
 
         # ---------------------------------------------------
-
-        self.progress_dialog.start_progress(asset, amount,
-                                            status=f'Mirroring {amount} '
-                                                   f'selected controllers')
+        filtered_amount = len(mirror_table)
+        self.progress_dialog.start_progress(asset, filtered_amount,
+                                            status=f'Mirroring '
+                                                   f'{filtered_amount} '
+                                                   f'filtered controllers')
         mirrored = asset.mirror_anims_from_table(mirror_table)
         self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
                                           f'have been successfully mirrored.')
