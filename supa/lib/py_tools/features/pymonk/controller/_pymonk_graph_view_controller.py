@@ -302,6 +302,40 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @undoable
     @measure_elapsed_time
+    def flip_selected(self):
+        """
+        Flip selected controllers
+        """
+
+        asset = self.current_asset
+        assert asset, f'Expected an asset, got: {asset}'
+
+        selected_anims = self.selected_fk_anims
+        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
+
+        amount = len(selected_anims)
+        self.progress_dialog.start_progress(asset, amount,
+                                            status=f'Getting mirror table from '
+                                                   f'{amount} selected '
+                                                   f'controllers')
+        mirror_table = asset.get_mirror_table(selected_anims)
+        self.progress_dialog.end_progress(f'mirror_table has been '
+                                          f'successfully queried.')
+
+        # ---------------------------------------------------
+        filtered_amount = len(mirror_table)
+        self.progress_dialog.start_progress(asset, filtered_amount,
+                                            status=f'Mirroring '
+                                                   f'{filtered_amount} '
+                                                   f'filtered controllers')
+        mirrored = asset.flip_anims_from_table(mirror_table)
+        self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
+                                          f'have been successfully mirrored.')
+
+        # self.message(f'Mirrored {all_asset_controllers} controllers.')
+
+    @undoable
+    @measure_elapsed_time
     def mirror_selected(self):
         """
         Mirror selected controllers

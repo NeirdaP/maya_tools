@@ -6,10 +6,16 @@ import maya.cmds as cmds
 from supa.tools import Tool, get_toolbox_for
 
 
-ENV_IT_SERVER_PATH = r"I:\bin\EnvIt\EnvIt_1.4.0.zip"
+# DEPRECATED
+# TODO - Change path from r"I:\bin\EnvIt\EnvIt_1.4.0.zip" to
+#  \\supafiles.isi01.supamonks.lan\IT\apps_ressources
+ENV_IT_SERVER_PATH = r"\\supafiles.isi01.supamonks.lan\IT\apps_ressources\MAYA\EnvIt\EnvIt_1.4.0.zip"
 
 
 class EnvItTool(Tool):
+    """
+    DEPRECATED
+    """
 
     def title(self):
         return "EnvIt"
