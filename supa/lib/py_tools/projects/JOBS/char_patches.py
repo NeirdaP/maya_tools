@@ -64,8 +64,11 @@ def patch_jaw():
         pm.parentConstraint(rivet, null, mo=True)
 
 
-def parent_facial():
-    pm.parentConstraint('head_1_anim', 'facial:anim_grp', mo=True)
+def constrain_facial():
+    args = ('head_1_anim', 'facial:anim_grp')
+    kwargs = {'mo': True}
+    pm.parentConstraint(*args, **kwargs)
+    pm.scaleConstraint(*args, **kwargs)
 
 def connect_female_attr():
     female_attr = pm.Attribute('gender_anim.female')
@@ -91,7 +94,7 @@ def lock_lineup_size():
 
 
 def patch_generic():
-    parent_facial()
+    constrain_facial()
     # connect_female_attr()
     unlock_rig_root_grp()
     unlock_lineup_size()
