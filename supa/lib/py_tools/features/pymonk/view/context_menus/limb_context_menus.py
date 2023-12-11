@@ -79,7 +79,8 @@ class LimbAnimateMenu(_AbstractLimbMenu):
         LOGGER.info(f'fk: {fk}')
 
         title_action = QAction(title.capitalize(), self)
-        title_action.setEnabled(False)  # To make it non-selectable
+        # title_action.setEnabled(False)  # To make it non-selectable
+        title_action.triggered.connect(controller.select_limb)
         font = title_action.font()
         font.setBold(True)
         font.setPointSize(14)

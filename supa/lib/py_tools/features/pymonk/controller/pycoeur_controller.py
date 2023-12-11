@@ -184,6 +184,15 @@ class PycoeurLimbController(PycoeurGraphController):
         self.maya_controller.select_items(all_limb_controllers)
         self.message(f'Selected {len(all_limb_controllers)} animation controllers.')
 
+    def select_limb(self):
+        """
+        Select the limb itself.
+        :return:
+        """
+        limb_model = self.limb.model
+        self.maya_controller.select_items((limb_model, ))
+        self.message(f'Selected limb model: {limb_model}.')
+
     def ik(self):
         """
         Set limb to ik mode

@@ -37,16 +37,18 @@ class BaseContextMenu(QMenu):
 
     def _add_constraint_switch_actions(self, constraint_switch_action_settings):
         """
-        Creates a QAction with a sub QMenu attached and Sub QActions for every possible choice of
-        the original enum attribute.
+        Creates a QAction with a sub QMenu attached and Sub QActions for every
+        possible choice of the original enum attribute.
         """
 
         for callback, icon_name, choices in constraint_switch_action_settings:
 
-            assert isinstance(icon_name, str), (f'Expected str icon_name, got {icon_name} of type: '
+            assert isinstance(icon_name, str), (f'Expected str icon_name, got '
+                                                f'{icon_name} of type: '
                                                 f'{type(icon_name)}.')
-            assert isinstance(choices, dict), (f'Expected (EnumDict) choices, got '
-                                               f'{choices} of type: {type(choices)}.')
+            assert isinstance(choices, dict), (f'Expected (EnumDict) choices, '
+                                               f'got {choices} of type: '
+                                               f'{type(choices)}.')
 
             icon = SmartIcon(icon_name)
             if isinstance(callback, str):
