@@ -107,7 +107,7 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @property
     def from_side(self):
-        return PymonkEnum.LEFT
+        return self.model.from_side
 
     @property
     def mirror_vector(self):
@@ -208,6 +208,10 @@ class _PymonkGraphViewController(PymonkViewController):
         model = self.current_root_limb_model
         current_asset = MayaAsset(model) if model else None
         return current_asset
+
+    @property
+    def mirror_from_side(self):
+        return self.model.from_side
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -318,7 +322,9 @@ class _PymonkGraphViewController(PymonkViewController):
                                             status=f'Getting mirror table from '
                                                    f'{amount} selected '
                                                    f'controllers')
-        mirror_table = asset.get_mirror_table(selected_anims)
+        LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
+        mirror_table = asset.get_mirror_table(selected_anims,
+                                              from_side=self.mirror_from_side)
         self.progress_dialog.end_progress(f'mirror_table has been '
                                           f'successfully queried.')
 
@@ -352,7 +358,9 @@ class _PymonkGraphViewController(PymonkViewController):
                                             status=f'Getting mirror table from '
                                                    f'{amount} selected '
                                                    f'controllers')
-        mirror_table = asset.get_mirror_table(selected_anims)
+        LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
+        mirror_table = asset.get_mirror_table(selected_anims,
+                                              from_side=self.from_side)
         self.progress_dialog.end_progress(f'mirror_table has been '
                                           f'successfully queried.')
 

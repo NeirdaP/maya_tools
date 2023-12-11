@@ -54,6 +54,7 @@ class PycoeurView(_AbstractViewDialog):
         self.reset_selected_btn = SmartButton()
         buttons_layout.addWidget(self.select_all_btn)
         buttons_layout.addWidget(self.flip_selected_btn)
+        buttons_layout.addLayout(self.mirror_direction_radio_button_layout)
         buttons_layout.addWidget(self.mirror_selected_btn)
         buttons_layout.addWidget(self.reset_selected_btn)
 

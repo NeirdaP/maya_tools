@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import \
@@ -26,6 +27,7 @@ class PymonkModel(object):
         self._constraint_msh_grp = False
         self._memory_locs = False
         self._protected_groups = True
+        self._from_side = PymonkEnum.LEFT
 
     @property
     def limbs(self):
@@ -103,6 +105,17 @@ class PymonkModel(object):
         assert isinstance(value, int), ('Expected a value of type bool, got: '
                                         f'{value} (type: {type(value)}).')
         self._protected_groups = value
+
+    @property
+    def from_side(self):
+        return self._from_side
+
+    @from_side.setter
+    def from_side(self, side):
+        assert side in PymonkEnum.MIRROR_SIDES, (f'Expected a side from '
+                                                 f'{PymonkEnum.MIRROR_SIDES}, '
+                                                 f'got: {side}')
+        self._from_side = side
 
     def set_root_limb_model_index(self, index):
         self._current_root_limb_model_index = index
