@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging.attribute_switches import create_switch_attribute
 from smks_core.rigging.blendshape_tools import add_input_blendshape
-
+from smks_core.utils.maya.attributes import lock_attributes
 
 TEETH_ATTR = 'teeth_design'
 
@@ -91,6 +91,25 @@ def set_lineup_size(value):
 def lock_lineup_size():
     LOGGER.info('Locking lineup size...')
     pm.setAttr('generic_id1:position_anim.lineupSize', lock=True)
+
+
+def lock_rig():
+    nulls = pm.ls('*_null', r=True)
+    grps = pm.ls('*_grp', r=True)
+    if nulls or grps:
+        transforms = nulls + grps
+        print(f'Locking {len(nulls)} nulls and {len(grps)} grps...')
+        for transform in transforms:
+            attrs = []
+            for channel in 'trs':
+                for axis in 'xyz':
+                    attrs.append(f'{transform}.{channel}{axis}')
+            for attr in attrs:
+                try:
+                    print(f'Locking attr: {attr}...')
+                    lock_attributes((attr, ), lock=True)
+                except RuntimeError as e:
+                    print(f'str({e})')
 
 
 def patch_generic():
