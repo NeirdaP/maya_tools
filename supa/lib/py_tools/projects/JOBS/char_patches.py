@@ -95,6 +95,7 @@ def lock_lineup_size():
 
 def patch_generic():
     constrain_facial()
+    patch_jaw()
     # connect_female_attr()
     unlock_rig_root_grp()
     unlock_lineup_size()
