@@ -178,7 +178,7 @@ class SetParametersDialog(QDialog):
         #  - Optionally use LimbSettings to define setting check_boxes
         #  attributes per limb type (Eye, Tongue).
         if limb.type == PymonkEnum.EYE:
-            self.attributes += AttributesEnum.EYE_USER_SETTINGS
+            self.attributes += Ae.EYE_USER_SETTINGS
         # ----------------------------------------------------------------------
 
         user_settings_dict = limb.get_user_settings_attributes_dict(

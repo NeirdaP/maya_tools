@@ -10,7 +10,7 @@ class FacialPanelDialog(AbstractMVCDialog):
     icon_name = 'facial'
 
     def __init__(self, *args, **kwargs):
-        super(FacialPanelDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.setLayout(QtWidgets.QVBoxLayout())
         self.widget = FacialPanelWidget()
         self.layout().addWidget(self.widget)

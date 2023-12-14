@@ -676,6 +676,18 @@ class _PymonkGraphViewController(PymonkViewController):
         self.current_asset.background_path = path
         # self.update_current_asset_display()
 
+    def select_additional_anims(self):
+        asset = self.asset
+        assert asset, f'Expected an asset, got: {asset}'
+
+        all_anims = set(self.maya_controller.anim_controllers)
+
+        asset_anims = set(asset.recursive_child_anims)
+        additional_anims = list(all_anims - asset_anims)
+        self.message(f'Found {len(additional_anims)} that are not connected '
+                     f'to asset {asset.name}.')
+        self.maya_controller.select_items(additional_anims)
+
     def draw_asset(self, asset):
         """
         Initiates the drawing of given asset limbs starting from its
@@ -722,8 +734,13 @@ class _PymonkGraphViewController(PymonkViewController):
                 #                                 (0, 0))
                 # limb_model.set_locked_attribute(AttributesEnum.GRAPH_OFFSET,
                 #                                 offset)
-                limb.graph_position = (0, 0)
-                limb.graph_offset = offset
+
+                try:
+                    limb.graph_position = (0, 0)
+                    limb.graph_offset = offset
+                except Exception as e:
+                    LOGGER.warning(str(e))
+                    continue
             elif isinstance(node, BackgroundGraphicsPixmapItem):
                 asset = MayaAsset(limb_model)
                 asset.background_pos = position
@@ -732,9 +749,10 @@ class _PymonkGraphViewController(PymonkViewController):
                                 f'{BackgroundGraphicsPixmapItem}, got: '
                                 f'{type(node)}.')
 
-            assert isinstance(limb_model, (MayaLimbModel, MayaAsset)), \
-                f'Expected a MayaLimbModel, got : {limb_model} of type: ' \
-                f'{type(limb_model)}.'
+            valid_types = (MayaLimbModel, MayaAsset)
+            assert isinstance(limb_model, valid_types), (
+                f'Expected a {valid_types}, got : {limb_model} of type: ' 
+                f'{type(limb_model)}.')
 
         self.model.clear_positions_to_update()
 
@@ -746,9 +764,9 @@ class _PymonkGraphViewController(PymonkViewController):
         positions_to_update = self.model.positions_to_update
         for node, position in positions_to_update:
             limb_model = self.get_limb_model_from_node(node)
-            assert isinstance(limb_model, MayaLimbModel), \
-                f'Expected a MayaLimbModel, got : {limb_model} of type: ' \
-                f'{type(limb_model)}.'
+            assert isinstance(limb_model, MayaLimbModel), (
+                f'Expected a MayaLimbModel, got : {limb_model} of type: ' 
+                f'{type(limb_model)}.')
 
             asset = MayaAsset(limb_model)
             limb_model.set_locked_attribute(AttributesEnum.BACKGROUND_POS,

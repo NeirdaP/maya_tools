@@ -12,4 +12,4 @@ class GraphNode(_AbstractOrientedGraphNode):
         affecting its width and height, based its direction.
     """
     def __init__(self, graph_widget, limb, *args, **kwargs):
-        super(GraphNode, self).__init__(graph_widget, limb, *args, **kwargs)
+        super().__init__(graph_widget, limb, *args, **kwargs)

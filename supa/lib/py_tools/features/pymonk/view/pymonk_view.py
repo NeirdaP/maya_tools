@@ -41,6 +41,7 @@ class PymonkView(_AbstractViewDialog):
                        # self.hierarchy_check_box,
                        self.set_background_button,
                        self.update_pymel_limbs_button,
+                       self.select_additional_anims_button,
                        self.fit_view_button,
                        self.refresh_button):
             if widget is None:

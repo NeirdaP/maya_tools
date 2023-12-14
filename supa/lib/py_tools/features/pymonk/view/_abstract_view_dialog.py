@@ -52,6 +52,7 @@ class _AbstractViewDialog(MayaDockableDialog):
         refresh_icon = sw.SmartIcon('refresh')
         fit_icon = sw.SmartIcon('fit_view', color='yellow')
         image_icon = sw.SmartIcon('character_image', color='yellow')
+        select_icon = sw.SmartIcon('select', color='yellow')
         update_pymel_limbs_icon = sw.SmartIcon('update2', color='yellow')
 
         self.refresh_button = sw.SmartButton(icon=refresh_icon, label=None)
@@ -59,6 +60,8 @@ class _AbstractViewDialog(MayaDockableDialog):
         self.set_background_button = sw.SmartButton(icon=image_icon, label=None)
         self.update_pymel_limbs_button = sw.SmartButton(
             icon=update_pymel_limbs_icon, label=None)
+        self.select_additional_anims_button = sw.SmartButton(icon=select_icon,
+                                                             label=None)
 
         self.mirror_direction_radio_button_layout = QVBoxLayout()
         for label, value in PymonkEnum.MIRROR_FROM_SIDE.items():
@@ -123,6 +126,8 @@ class _AbstractViewDialog(MayaDockableDialog):
         self.fit_view_button.subscribe(controller.fit_view)
 
         self.set_background_button.subscribe(controller.set_background_path)
+        self.select_additional_anims_button.subscribe(
+            controller.select_additional_anims)
         self.update_pymel_limbs_button.subscribe(controller.update_pymel_limbs)
 
         self.header.set_controller(controller)

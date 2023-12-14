@@ -40,8 +40,9 @@ class FacialPanelTool(AMTool):
         from supa.lib.py_tools.features.facial_panel.facial_panel_dialog \
             import FacialPanelDialog
         print(FacialPanelDialog)
-        self._view = FacialPanelDialog(self.model)
-        self._controller = FacialPanelController(self.model, self._view)
+        model = self.model
+        self._view = FacialPanelDialog()
+        self._controller = FacialPanelController()
         self._controller.show_view()
 
 

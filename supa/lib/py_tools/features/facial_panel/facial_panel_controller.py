@@ -15,8 +15,8 @@ from supa.third_party.max_scripts.rivet_tool import Facial_Tool
 
 
 class FacialPanelController(PymonkMayaController):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
         self.view.set_controller(self)
 
         self.view.show()

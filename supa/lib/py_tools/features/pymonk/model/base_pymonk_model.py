@@ -53,6 +53,27 @@ class BasePymonkModel(object):
     def hovered_graph_nodes(self):
         return self._hovered_graph_nodes
 
+    @property
+    def target_limb_model(self):
+        """
+        Get target_limb_model from model
+        :return: target LimbModel.
+        :rtype: LimbModel
+        """
+        target_limb_models = list(self.target_limb_models)
+
+        LOGGER.info(f'target_limb_models ({len(target_limb_models)})')
+        for limb_model in target_limb_models:
+            LOGGER.info(f'    - {limb_model}')
+
+        assert target_limb_models, f'Expected a list with 1 target_limb_model' \
+                                   f', got {target_limb_models}.'
+
+        amount = len(target_limb_models)
+        assert amount == 1, f'Expected a single target_limb_model, got: ' \
+                            f'{amount}.'
+        return target_limb_models[0]
+
     def add_hovered_graph_node(self, node):
         self._hovered_graph_nodes.add(node)
 

@@ -37,7 +37,7 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         return width, height
 
     def __init__(self, graph_widget, limb, *args, **kwargs):
-        super(_AbstractOrientedGraphNode, self).__init__(graph_widget, limb,
+        super().__init__(graph_widget, limb,
                                                          *args, **kwargs)
         # limb settings
         self._direction_x = limb.graph_direction[0]
@@ -308,9 +308,7 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
 
                 except RuntimeError as e:
                     LOGGER.error(str(e))
-                    pass
-        return super(_AbstractGraphNode, self).itemChange(change,
-                                                          value)
+        return super().itemChange(change, value)
 
     def paint(self, painter, option, widget):
         super().paint(painter, option, widget)

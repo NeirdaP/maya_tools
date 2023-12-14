@@ -11,7 +11,7 @@ class AbstractMVCDialog(MayaDockableDialog):
     icon_name = 'tool'
 
     def __init__(self, *args, **kwargs):
-        super(AbstractMVCDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.setLayout(QtWidgets.QVBoxLayout())
         self.setWindowIcon(sw.SmartIcon(self.icon_name))
         self.widget = None

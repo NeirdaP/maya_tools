@@ -49,6 +49,14 @@ class LimbEditMenu(_AbstractLimbMenu):
             (controller.create_limb_mod, 'eye'),
             ('Rig', 'rig'),
             (controller.build_limb_rig, 'add'),
+            (controller.connect_selected_anims_as_fk, 'fk'),
+            (controller.connect_selected_anims_as_ik, 'ik'),
+            (controller.connect_selected_anims_as_leader, 'leader'),
+            (controller.connect_selected_anims_as_follower, 'follower'),
+            (controller.reset_connected_fk_anims, 'fk'),
+            (controller.reset_connected_ik_anims, 'fk'),
+            (controller.reset_connected_leader_anims, 'leader'),
+            (controller.reset_connected_follower_anims, 'follower'),
             (controller.delete_hovered_limbs_rig, 'delete'),
         )
         self._add_actions(action_settings)

@@ -1,3 +1,8 @@
+from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+
 from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.pymonk_exceptions import ParentingError
@@ -65,6 +70,47 @@ class PymonkModelController(PymonkBaseController):
     def build_limb_rig(self):
         self.maya_controller.close_node_editor()
         self.model.limbs.target_limb_model.build_rig()
+
+    def _connect_selected_anims(self, pymonk_type):
+        target_limb = MayaLimb(self.model.limbs.target_limb_model)
+        selected_anims = self.maya_controller.selected_controllers
+        LOGGER.info(f'Connecting {len(selected_anims)}...')
+        target_limb.connect_anims(selected_anims, pymonk_type)
+
+    def _reset_connected_anims(self, pymonk_type):
+        LOGGER.info(f'self.model.limbs.target_limb_model'
+                    f': {self.model.limbs.target_limb_model}')
+        target_limb = MayaLimb(self.model.limbs.target_limb_model)
+        LOGGER.info(f'Resetting {pymonk_type}...')
+        target_limb.reset_multi_attr(pymonk_type)
+
+    def connect_selected_anims_as_fk(self):
+        self._connect_selected_anims(Ae.FK_ANIMS)
+
+    def connect_selected_anims_as_ik(self):
+        self._connect_selected_anims(Ae.IK_ANIMS)
+
+    def connect_selected_anims_as_leader(self):
+        LOGGER.info(f'self.model.limbs.target_limb_model'
+                    f': {self.model.limbs.target_limb_model}')
+        self._connect_selected_anims(Ae.LEADER_ANIMS)
+
+    def connect_selected_anims_as_follower(self):
+        LOGGER.info(f'self.model.limbs.target_limb_model'
+                    f': {self.model.limbs.target_limb_model}')
+        self._connect_selected_anims(Ae.FOLLOWER_ANIMS)
+
+    def reset_connected_fk_anims(self):
+        self._reset_connected_anims(Ae.FK_ANIMS)
+
+    def reset_connected_ik_anims(self):
+        self._reset_connected_anims(Ae.IK_ANIMS)
+
+    def reset_connected_leader_anims(self):
+        self._reset_connected_anims(Ae.LEADER_ANIMS)
+
+    def reset_connected_follower_anims(self):
+        self._reset_connected_anims(Ae.FOLLOWER_ANIMS)
 
     def set_constraint_msh_grp_state(self, state):
         """
