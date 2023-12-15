@@ -90,8 +90,10 @@ def set_lineup_size(value):
 
 def lock_lineup_size():
     LOGGER.info('Locking lineup size...')
-    pm.setAttr('generic_id1:position_anim.lineupSize', lock=True)
-
+    lineup_attrs = pm.ls('position_anim.lineupSize', r=True)
+    assert len(lineup_attrs) == 1, ('Expected only one lineup attribute, '
+                                    f'got: {lineup_attrs}.')
+    lineup_attrs[0].set(lock=True)
 
 def lock_rig():
     nulls = pm.ls('*_null', r=True)
