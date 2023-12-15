@@ -677,15 +677,15 @@ class _PymonkGraphViewController(PymonkViewController):
         # self.update_current_asset_display()
 
     def select_additional_anims(self):
-        asset = self.asset
-        assert asset, f'Expected an asset, got: {asset}'
-
+        assets = self.assets
+        assert assets, f'Expected an assets, got: {assets}'
         all_anims = set(self.maya_controller.anim_controllers)
-
-        asset_anims = set(asset.recursive_child_anims)
+        asset_anims = set()
+        for asset in assets:
+            asset_anims = asset_anims.union(set(asset.recursive_child_anims))
         additional_anims = list(all_anims - asset_anims)
         self.message(f'Found {len(additional_anims)} that are not connected '
-                     f'to asset {asset.name}.')
+                     f'to assets: {[asset.name for asset in assets]}.')
         self.maya_controller.select_items(additional_anims)
 
     def draw_asset(self, asset):
@@ -960,7 +960,7 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         user_limb_type = self._get_user_limb_type()
 
-        if user_limb_type == PymonkEnum.CUSTOM:
+        if user_limb_type in (PymonkEnum.CUSTOM, PymonkEnum.PYCOEUR):
             user_custom_limb_type = self._get_user_limb_type_input()
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_custom_limb_type)
