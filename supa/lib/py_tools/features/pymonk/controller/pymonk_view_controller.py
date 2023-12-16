@@ -545,6 +545,6 @@ class PymonkViewController(PymonkModelController):
         asset = self.asset
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Mirroring asset limbs')
-        self.asset.mirror_all_limbs()
+        asset.mirror_all_limbs()
         self.progress_dialog.end_progress('Asset Limbs have been successfully '
                                            'mirrored.')

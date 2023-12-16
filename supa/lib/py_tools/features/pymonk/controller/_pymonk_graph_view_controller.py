@@ -874,7 +874,13 @@ class _PymonkGraphViewController(PymonkViewController):
         :return:
         :rtype:
         """
-        super().mirror_asset_limbs()
+        self.maya_controller.close_node_editor()
+        asset = self.current_asset
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Mirroring asset limbs')
+        asset.mirror_all_limbs()
+        self.progress_dialog.end_progress('Asset Limbs have been successfully '
+                                          'mirrored.')
 
     @update_asset_display
     def delete_asset_limbs(self):
@@ -958,6 +964,7 @@ class _PymonkGraphViewController(PymonkViewController):
         Ask user for a limb type, create a new limb of this type and add it as
         a child of hovered limb.
         """
+        asset = self.current_asset
         user_limb_type = self._get_user_limb_type()
 
         if user_limb_type in (PymonkEnum.CUSTOM, PymonkEnum.PYCOEUR):
@@ -968,9 +975,9 @@ class _PymonkGraphViewController(PymonkViewController):
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_limb_type)
 
-        self.progress_dialog.start_progress(self.asset, len(self.target_limbs))
+        self.progress_dialog.start_progress(asset, len(self.target_limbs))
         for limb in self.target_limbs:
-            self.asset.add_child_limb(limb, child_limb_settings)
+            asset.add_child_limb(limb, child_limb_settings)
         self.progress_dialog.end_progress('Child limb has been successfully '
                                            'added.')
 
@@ -1028,6 +1035,7 @@ class _PymonkGraphViewController(PymonkViewController):
         Display a window to modify settable PymelLimb attributes and update
         graph view asset display.
         """
+        asset = self.current_asset
         limb_model = self.get_limb_model_from_node(node)
         model = self.current_model
         limb_type_dialog = SetParametersDialog()
@@ -1041,7 +1049,7 @@ class _PymonkGraphViewController(PymonkViewController):
         # self.asset_controller.rename_existing_pymel_limbs_of_same_type(
         #     limb_type=limb_model.otherType.get(),
         #     side=limb_model.get_side_name())
-        self.asset.rename_existing_limb_models_of_same_type(
+        asset.rename_existing_limb_models_of_same_type(
             limb_type=limb_model.otherType.get(),
             side=limb_model.get_side_name())
 
