@@ -49,7 +49,7 @@ class PycoeurPanel(AMTool):
         self._controller = PycoeurGraphController(model=self._model,
                                                   view=self._view)
         self._controller.set_controller()
-        self._controller.show_view()
+        self._controller.show_view(dockable=True)
 
 
 PycoeurPanel(get_toolbox_for(__file__))

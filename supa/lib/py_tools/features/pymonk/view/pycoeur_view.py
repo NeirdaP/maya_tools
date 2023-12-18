@@ -17,7 +17,7 @@ warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 class PycoeurView(_AbstractViewDialog):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'PyCoeur - Supamonks Python Animation Picker (beta)'
+    ui_name = 'pycoeur_view'
     keep_unique = False
 
     def __init__(self, *args, **kwargs):

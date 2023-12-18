@@ -1,4 +1,6 @@
+import pymel.core as pm
 from maya.OpenMayaUI import MQtUtil
+from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon
 
@@ -10,7 +12,7 @@ except ImportError:
 from qtpy.QtWidgets import QDialog, QMainWindow
 
 
-class _MayaQDialog(QDialog):
+class MayaQDialog(QDialog):
     @staticmethod
     def get_maya_window():
         if not MQtUtil:
@@ -18,15 +20,17 @@ class _MayaQDialog(QDialog):
         maya_main_window_ptr = MQtUtil.mainWindow()
         # Important that it's QMainWindow, and not QWidget/QDialog
         return wrapInstance(int(maya_main_window_ptr), QMainWindow)
+
     def __init__(self, parent=None):
         super().__init__(parent=parent if parent else self.get_maya_window())
+
 
     @property
     def maya_window(self):
         return self.get_maya_window()
 
 
-class MayaDockableDialog(_MayaQDialog):
+class MayaDockableDialog(MayaQWidgetDockableMixin, MayaQDialog):
     """Dockable Ui Class."""
 
     # Make this unique enough if using it to clear previous instance!
@@ -41,17 +45,45 @@ class MayaDockableDialog(_MayaQDialog):
         Delete any previous instances that is detected.
         (Do this before parenting self to main window!)
         """
+
         if self.keep_unique:
             self.delete_instances()
+
         super().__init__(*args, **kwargs)
 
         # Setup window's properties
-        self.setObjectName(self.__class__.ui_name)
-        title = self.__class__.ui_name
-        self.setWindowTitle(title)
+        if self.keep_unique:
+            ui_name = self.__class__.ui_name
+        else:
+            ui_name = self.get_unique_name(self.__class__.ui_name)
+        self.setObjectName(ui_name)
+        self.setWindowTitle(self.objectName())
+
         if self.icon_name:
             self.setWindowIcon(SmartIcon(self.icon_name))
         self.resize(10, 10)
+
+        # # dockable function
+        # self.dock_control = None
+        # if dockable:
+        #     self.dock_control = pm.dockControl(area='left',
+        #                                        content=class_ui_name,
+        #                                        retain=False,
+        #                                        allowedArea=['all', ])
+
+    @property
+    def maya_window_children_names(self):
+        names = [obj.objectName() for obj in (self.maya_window.children())]
+        return names
+
+    @property
+    def workspace_name(self):
+        return f'{self.objectName()}WorkspaceControl'
+
+    @property
+    def controls(self):
+        return [ui for ui in pm.lsUI(controls=True)
+                if isinstance(ui, pm.uitypes.PyUI)]
 
     def delete_instances(self):
         """Delete any instances of this class."""
@@ -65,6 +97,17 @@ class MayaDockableDialog(_MayaQDialog):
                     obj.close()
                     obj.setParent(None)
                     obj.deleteLater()
+
+    def get_unique_name(self, base_name):
+        existing_short_names = [_.name().split('|')[-1] for _ in
+                                self.controls
+                                if base_name in _.name()]
+        new_name = base_name
+        suffix = 1
+        while new_name in existing_short_names:
+            new_name = f"{base_name}{suffix}"
+            suffix += 1
+        return new_name
 
     def closeEvent(self, event):
         """
