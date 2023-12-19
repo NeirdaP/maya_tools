@@ -42,6 +42,10 @@ class PymonkModelController(PymonkBaseController):
     def constraint_msh_grp(self):
         return self.model.constraint_msh_grp
 
+    @property
+    def create_fly(self):
+        return self.model.create_fly
+
     def set_follower_limbs(self):
         """
         Set each selected limb as a follower of the last limb selected.
@@ -120,6 +124,15 @@ class PymonkModelController(PymonkBaseController):
         by the fly anim controller (bool).
         """
         self.model.constraint_msh_grp = state
+
+    def set_create_fly_state(self, state):
+        """
+        Set the private attribute self._constraint_msh_grp. Can be used as an
+        update callback by a user interface.
+        :param state: set to True if you want the msh_grp to be constrained
+        by the fly anim controller (bool).
+        """
+        self.model.create_fly = state
 
     @undoable
     @notify_user

@@ -1,12 +1,19 @@
 from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 from smks_core.rigging.pymonk.pymonk_exceptions import (ExistingGuidesError,
                                                         ExistingRigError, )
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.bounding_boxes import get_max_bounding_size
+from smks_core.utils.maya.bounding_boxes import (get_max_bounding_size,
+                                                 get_dimensions,
+                                                 get_items_bounding_box,
+                                                 get_dimensions_from_b_box, )
 from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.hierarchy import get_transforms_recursive
 from smks_core.utils.python.decorators import measure_elapsed_time
 from smks_core.utils.python.dict_tools import count_key_occurrences
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
@@ -276,15 +283,29 @@ class PymonkViewController(PymonkModelController):
         """
         selected_transforms = self.maya_controller.selected_transforms
         LOGGER.info(f'test1 - selected_transforms: {selected_transforms}')
-        size = get_max_bounding_size(tuple(selected_transforms), recursive=True)
+        items_recursive = get_transforms_recursive(tuple(selected_transforms))
+        bbox = get_items_bounding_box(tuple(items_recursive))
+        dimensions = get_dimensions_from_b_box(tuple(bbox))
+        height = bbox[4]  ## max Y
+        ground_dimensions = dimensions[0], dimensions[2]
+        size = get_max_bounding_size(ground_dimensions)
         LOGGER.info(f'test2 - selected_transforms: {selected_transforms}')
 
         self._create_asset()
         # self.build_asset_guides()
         asset = self.asset
+        if not self.create_fly:
+            asset.segments = 2
+            LOGGER.info(f'asset.segments: {asset.segments}')
+            assert asset.segments == 2, (f'Expected segments == 2, '
+                                         f'got: {asset.segments}')
         asset.build_all_guides()
+        fly_guide = asset.guides[2]
+        fly_guide.ty.set(height * 0.66)
         for guide_jnt in asset.guide_joints:
-            guide_jnt.radius.set(size)
+            # adapt size to a joint radius (half diameter) and add 10%
+            radius = (size * .5) * 1.1
+            guide_jnt.radius.set(radius)
 
         self._build_asset_mod()
         asset.add_msh_grp_content(selected_transforms)
@@ -519,6 +540,7 @@ class PymonkViewController(PymonkModelController):
         LOGGER.info(f'self.protected_groups: {self.protected_groups}')
         asset.delete_all_limbs(memory_locs=self.memory_locs,
                                protected_groups=self.protected_groups)
+        self._root_limb_models = []
         self.progress_dialog.end_progress('Asset Limbs have been successfully '
                                           'deleted.')
 

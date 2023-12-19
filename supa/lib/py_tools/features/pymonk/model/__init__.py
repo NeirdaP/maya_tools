@@ -25,6 +25,7 @@ class PymonkModel(object):
         self._guides_graph_model = GuidesGraphModel()
         self._animation_picker_graph_model = PickerGraphModel()
         self._constraint_msh_grp = False
+        self._create_fly = False
         self._memory_locs = False
         self._protected_groups = True
         self._from_side = PymonkEnum.LEFT
@@ -85,6 +86,17 @@ class PymonkModel(object):
         assert isinstance(value, int), ('Expected a value of type bool, got: '
                                         f'{value} (type: {type(value)}).')
         self._constraint_msh_grp = value
+
+    @property
+    def create_fly(self):
+        return self._create_fly
+
+    @create_fly.setter
+    def create_fly(self, value):
+        assert isinstance(value, int), ('Expected a value of type bool, got: '
+            f'{value} (type: {type(value)}).')
+        self._create_fly = value
+
 
     @property
     def memory_locs(self):

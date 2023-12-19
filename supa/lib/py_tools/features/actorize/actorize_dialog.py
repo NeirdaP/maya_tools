@@ -30,15 +30,20 @@ class ActorizeDialog(MayaDockableDialog):
         self.unactorize_button = SmartButton(icon=SmartIcon('delete_alpha2'),
                                              label=None)
         self.constraint_msh_grp_check_box = QCheckBox()
+        self.create_fly_check_box = QCheckBox()
         sequential_buttons_layout = QVBoxLayout()
         for button in (self.create_asset_and_guides_btn, self.build_rig_button,
                        self.unactorize_button):
             sequential_buttons_layout.addWidget(button)
         # ----------------------------------------------------------------------
-        self.layout().addWidget(QLabel('constraint_msh_grp'), 0, 0)
+        self.layout().addWidget(QLabel('Constraint msh_grp'), 0, 0)
         self.layout().addWidget(self.constraint_msh_grp_check_box, 0, 1)
-        self.layout().addWidget(self.actorize_button, 1, 0)
-        self.layout().addLayout(sequential_buttons_layout, 1, 1)
+
+        self.layout().addWidget(QLabel('Create Fly'), 1, 0)
+        self.layout().addWidget(self.create_fly_check_box, 1, 1)
+
+        self.layout().addWidget(self.actorize_button, 2, 0)
+        self.layout().addLayout(sequential_buttons_layout, 2, 1)
 
         self.setLayout(self.layout())
 
@@ -54,6 +59,11 @@ class ActorizeDialog(MayaDockableDialog):
             controller.create_asset_guides_and_msh_grp)
         self.build_rig_button.subscribe(controller.build_asset_rig)
         self.unactorize_button.subscribe(controller.unactorize)
+
         self.constraint_msh_grp_check_box.stateChanged.connect(
             controller.set_constraint_msh_grp_state)
         self.constraint_msh_grp_check_box.setChecked(True)
+
+        self.create_fly_check_box.stateChanged.connect(
+            controller.set_create_fly_state)
+        self.create_fly_check_box.setChecked(True)
