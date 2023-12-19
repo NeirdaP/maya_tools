@@ -13,3 +13,40 @@ Supamonks MayaTools is a collection of Python tools for Autodesk Maya, designed 
 
    ```bash
    git clone http://supa-git.supamonks.lan/smks/maya_tools.git
+
+## Use
+
+1. Run this script to show the Pycoeur view:
+
+   ```python
+   import sys
+   import warnings
+
+   smks_path = 'C:\Work\scripts\smks'  # doit contenir le sous dossier 'smks_core'
+   maya_tools_path = 'C:\Work\scripts\maya_tools'  # doit contenir le sous dossier 'supa'
+
+   for path in smks_path, maya_tools_path:
+      if path not in sys.path:
+         sys.path.append(path)
+         
+   from supa import resources
+   from supa.resources import icons
+         
+   from supa.lib.py_tools.features.pymonk.model import PymonkModel
+   from supa.lib.py_tools.features.pymonk.view.pycoeur_view import \
+      PycoeurView
+   from supa.lib.py_tools.features.pymonk.controller.pycoeur_controller \
+      import PycoeurGraphController
+   from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+
+
+   warnings.filterwarnings("ignore", category=UserCancelledWarning)
+   model = PymonkModel()
+   view = PycoeurView()
+   controller = PycoeurGraphController(model=model, view=view)
+   controller.set_controller()
+   controller.show_view(dockable=True)
+
+2. Note: 
+   - the import commands of both resources and resources.icons might seem uneffective but it actually registers the icons directory for your current Maya session and is mandatory.
+   - Please make sur to modify the smks_path and maya_tools_path to suit best your actual installation directory.
