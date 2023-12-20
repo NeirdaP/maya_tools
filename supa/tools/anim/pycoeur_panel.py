@@ -49,9 +49,7 @@ class PycoeurPanel(AMTool):
         self._controller = PycoeurGraphController(model=self._model,
                                                   view=self._view)
         self._controller.set_controller()
-
-        # TODO - FIX dockable mode. It makes Maya crash when undocking
-        self._controller.show_view(dockable=False)
+        self._controller.show_view(dockable=True)
 
 
 PycoeurPanel(get_toolbox_for(__file__))
