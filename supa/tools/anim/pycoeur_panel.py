@@ -9,14 +9,14 @@ class PycoeurPanel(AMTool):
     <h3>Pycoeur Panel</h3>
     <br>
     <b><i>
-    Supamonks Pymonk Picker Interface (Not fully implemented yet)
+    Supamonks Pymonk Picker Interface
     </i></b>
     </p>
     """
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(PycoeurPanel, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
         self._view = None
         self._controller = None

@@ -36,6 +36,7 @@ class _AbstractViewDialog(MayaDockableDialog):
 
     # Make this unique enough if using it to clear previous instance!
     ui_name = '_abstract_view_dialog'
+    icon_name = 'pymonk_yellow'
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -44,8 +45,6 @@ class _AbstractViewDialog(MayaDockableDialog):
 
         self.left_to_right_btn = None
         self.right_to_left_btn = None
-
-        self.setWindowIcon(sw.SmartIcon('pymonk_yellow'))
 
         self.setLayout(QVBoxLayout())
 

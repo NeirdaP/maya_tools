@@ -30,8 +30,25 @@ class MayaQDialog(QDialog):
         return self.get_maya_window()
 
 
-class MayaDockableDialog(MayaQWidgetDockableMixin, MayaQDialog):
+class MayaDockableDialog(MayaQWidgetDockableMixin, QDialog):
     """Dockable Ui Class."""
+
+    # Make this unique enough if using it to clear previous instance!
+    ui_name = 'maya_dockable_dialog'
+    icon_name = None
+
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(self.__class__.ui_name)
+        if self.icon_name:
+            self.setWindowIcon(SmartIcon(self.icon_name))
+        self.resize(10, 10)
+
+class MayaDockableDialogOld(MayaQWidgetDockableMixin, MayaQDialog):
+    """
+    Dockable Ui Class.
+    DEPRECATED - Makes Maya unstable when docking and then undocking the Dialog.
+    """
 
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'maya_dockable_dialog'

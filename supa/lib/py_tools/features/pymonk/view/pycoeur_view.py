@@ -18,11 +18,12 @@ warnings.filterwarnings("ignore", category=UserCancelledWarning)
 class PycoeurView(_AbstractViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'pycoeur_view'
-    keep_unique = False
+    keep_unique = True
+    icon_name = 'pycoeur'
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.setWindowIcon(SmartIcon('pycoeur'))
+        # self.setWindowIcon(SmartIcon('pycoeur'))
 
         self.header = PycoeurHeader()
         self.asset_edit_widget = AssetPickerWidget()

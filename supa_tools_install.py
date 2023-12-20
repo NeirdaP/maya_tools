@@ -176,7 +176,7 @@ class ToolItem(QtWidgets.QWidget):
     }
 
     def __init__(self, parent, tool):
-        super(ToolItem, self).__init__(parent.widget())
+        super().__init__(parent.widget())
 
         self.tool = tool
         self.parent = parent
@@ -272,21 +272,21 @@ class ToolItem(QtWidgets.QWidget):
             self.thumb.enterEvent(event)
         elif event.type() == QtCore.QEvent.Leave:
             self.thumb.leaveEvent(event)
-        return super(ToolItem, self).eventFilter(source, event)
+        return super().eventFilter(source, event)
 
     def resizeEvent(self, event):
-        super(ToolItem, self).resizeEvent(event)
+        super().resizeEvent(event)
         self.thumb.setIconSize(self.size() * 0.8)
 
     def showEvent(self, event):
-        super(ToolItem, self).showEvent(event)
+        super().showEvent(event)
         self.thumb.setIconSize(self.size() * 0.8)
 
 
 class ToolsList(ScrollArea):
 
     def __init__(self, parent, name, tools):
-        super(ToolsList, self).__init__(parent)
+        super().__init__(parent)
         self.name = name
         self.tools = tools
         self.view = parent.view
@@ -398,7 +398,7 @@ class ToolsList(ScrollArea):
 class ToolsTab(QtWidgets.QTabWidget):
 
     def __init__(self, view, parent):
-        super(ToolsTab, self).__init__(parent)
+        super().__init__(parent)
         self.view = view
         self.setTabPosition(self.TabPosition.West)
 
@@ -432,7 +432,7 @@ class MessageBox(QtWidgets.QDialog):
     Yes = QtWidgets.QMessageBox.Yes
 
     def __init__(self, title, parent=None):
-        super(MessageBox, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle(title)
         self._message_box = QtWidgets.QMessageBox(None)
         self.main_layout = QtWidgets.QVBoxLayout(self)
@@ -461,7 +461,7 @@ class MessageBox(QtWidgets.QDialog):
         self.message_lbl.setText(str(message))
 
     def showEvent(self, event):
-        super(MessageBox, self).showEvent(event)
+        super().showEvent(event)
         self.raise_()
 
     def setStandardButtons(self, buttons):
@@ -478,7 +478,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
     def __init__(
             self, session, environment_oid, kabaret_context_oid, parent=None):
-        super(ToolsView, self).__init__(parent)
+        super().__init__(parent)
         self._tools_tabs = None
         self._block_refresh = False
         self.setObjectName("Supa_Tools")
