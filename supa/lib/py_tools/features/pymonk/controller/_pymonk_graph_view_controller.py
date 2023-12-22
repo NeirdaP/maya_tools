@@ -1055,7 +1055,7 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @update_asset_display
     def set_root_limb_model_index(self, index):
-        self.model.set_root_limb_model_index(index)
+        super().set_root_limb_model_index(index)
 
     def set_background_scale(self, pixmap_item):
         limb_model = self.get_limb_model_from_node(pixmap_item)

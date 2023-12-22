@@ -570,3 +570,14 @@ class PymonkViewController(PymonkModelController):
         asset.mirror_all_limbs()
         self.progress_dialog.end_progress('Asset Limbs have been successfully '
                                            'mirrored.')
+
+    def set_view_title_from_root_limb_model_index(self, index):
+        asset_namespace = self.asset_namespaces[index]
+        LOGGER.info(f'asset_namespace: {asset_namespace}')
+        self.view.setWindowTitle(asset_namespace)
+
+    def set_root_limb_model_index(self, index):
+        self.model.set_root_limb_model_index(index)
+        self.set_view_title_from_root_limb_model_index(index)
+
+

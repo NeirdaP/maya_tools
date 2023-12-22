@@ -65,6 +65,7 @@ class _AbstractHeader(QWidget):
         self.asset_name_combo_box.addItems(self.controller.asset_namespaces)
         self.asset_name_combo_box.currentIndexChanged.connect(
             self.controller.set_root_limb_model_index)
+        self.controller.set_view_title_from_root_limb_model_index(0)
 
 
 class PymonkHeader(_AbstractHeader):
@@ -85,7 +86,7 @@ class PymonkHeader(_AbstractHeader):
     layout.
     """
     def __init__(self, *args, **kwargs):
-        super(PymonkHeader, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.create_asset_btn = GreenButton(icon='plus')
         self.rename_char_btn = YellowButton(icon='set_value')
@@ -100,7 +101,7 @@ class PymonkHeader(_AbstractHeader):
             self.layout().setColumnStretch(column, stretch)
 
     def set_controller(self, controller):
-        super(PymonkHeader, self).set_controller(controller)
+        super().set_controller(controller)
         self.create_asset_btn.subscribe(
             self.controller.create_asset_guides_and_msh_grp)
         self.rename_char_btn.subscribe(self.controller.rename_asset)
@@ -124,7 +125,7 @@ class PycoeurHeader(_AbstractHeader):
     layout.
     """
     def __init__(self, *args, **kwargs):
-        super(PycoeurHeader, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
@@ -132,4 +133,4 @@ class PycoeurHeader(_AbstractHeader):
         self.layout().addWidget(self.asset_name_combo_box)
 
     def set_controller(self, controller):
-        super(PycoeurHeader, self).set_controller(controller)
+        super().set_controller(controller)
