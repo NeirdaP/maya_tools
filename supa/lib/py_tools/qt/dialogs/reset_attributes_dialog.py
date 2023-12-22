@@ -1,7 +1,7 @@
 """Reset Attributes Ui."""
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
@@ -24,7 +24,7 @@ class ResetAttributesModel(object):
         self.exceptions = []
 
 
-class ResetAttributesDialog(MayaDockableDialog):
+class ResetAttributesDialog(MayaDialog):
     """Reset Attributes UI."""
 
     # Make this unique enough if using it to clear previous instance!

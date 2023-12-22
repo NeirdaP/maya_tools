@@ -1,5 +1,5 @@
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import references
@@ -20,7 +20,7 @@ class CustomList(QtWidgets.QListWidget):
         return size
 
 
-class View(MayaDockableDialog):
+class View(MayaDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Ref_Manager'

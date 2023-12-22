@@ -9,7 +9,7 @@ from . import window
 from . import list_widget
 from .. utils import file
 from .. utils import mesh as utils_mesh
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 
 SMKS_ATTR = 'smks_asset_name'
 
@@ -22,7 +22,7 @@ class Model(object):
         super(Model, self).__init__()
 
 
-class View(MayaDockableDialog):
+class View(MayaDialog):
 
     """View"""
     ui_name = 'stickerFace_attribute_manager'

@@ -1,11 +1,11 @@
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import decorators, smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from smks_core.utils.maya import selection, xforms
 
 
-class MatrixConstraintUi(MayaDockableDialog):
+class MatrixConstraintUi(MayaDialog):
     """
     Perfrom a MatrixConstraint between selected items. Select leader item
     first and follower items last.

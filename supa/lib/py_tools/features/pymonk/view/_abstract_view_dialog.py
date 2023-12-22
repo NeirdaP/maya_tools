@@ -6,13 +6,13 @@ from qtpy.QtGui import QCursor
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class _AbstractViewDialog(MayaDockableDialog):
+class _AbstractViewDialog(MayaDialog):
     """
     Abstract view dialog.
 

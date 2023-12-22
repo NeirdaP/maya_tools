@@ -2,11 +2,11 @@
 
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from smks_core.utils.maya import attributes, scene
 
 
-class AttributeToolsUi(MayaDockableDialog):
+class AttributeToolsUi(MayaDialog):
     """Attributes Ui Class."""
 
     def __init__(self, parent=None):

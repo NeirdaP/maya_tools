@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER
 import traceback
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import lib
@@ -29,7 +29,7 @@ class FileDialogModel():
         self.replace_by = ''
 
 
-class FileDialog(MayaDockableDialog):
+class FileDialog(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'File_Dialog'
 

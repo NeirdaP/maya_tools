@@ -191,8 +191,8 @@ class PymonkViewController(PymonkModelController):
     def set_controller(self):
         self.view.set_controller(self)
 
-    def show_view(self, dockable=False):
-        self.view_controller.show_view(dockable=dockable)
+    def show_view(self, *args, **kwargs):
+        self.view_controller.show_view(*args, **kwargs)
 
     def _create_asset(self):
         """

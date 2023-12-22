@@ -26,11 +26,8 @@ class ViewController(MayaMVCController):
     def __init__(self, view):
         super().__init__(view=view)
 
-    def show_view(self, dockable=False):
-        LOGGER.info(f'Showing view: {self.view} (objectName: '
-                    f'{self.view.objectName()})...')
-        self.view.show(dockable=dockable, floating=True, area='all',
-                       retain=False)
+    def show_view(self, *args, **kwargs):
+        self.view.show(*args, **kwargs)
 
     def get_asset_name(self, asset=''):
         """

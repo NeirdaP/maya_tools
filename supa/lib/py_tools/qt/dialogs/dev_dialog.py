@@ -1,11 +1,11 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 import supa
 import smks_core
 from smks_core.logging import LOGGER
 
 
-class DevDialog(MayaDockableDialog):
+class DevDialog(MayaDialog):
     """DevDialog"""
     ui_name = 'Dev_Dialog'
 

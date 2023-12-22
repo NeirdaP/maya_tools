@@ -2,11 +2,11 @@ from abc import abstractmethod
 
 from qtpy import QtWidgets
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
-class AbstractMVCDialog(MayaDockableDialog):
+class AbstractMVCDialog(MayaDialog):
     ui_name = 'abstract_mvc_dialog'
     icon_name = 'tool'
 

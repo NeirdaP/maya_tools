@@ -5,12 +5,12 @@ from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.check_widget i
     CheckWidget
 from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.clean_tab import \
     CleanTab
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.features.facial_panel.facial_panel_widgets import \
     facial_create_ui
 
 
-class FacialDialog(MayaDockableDialog):
+class FacialDialog(MayaDialog):
     """Facial Ui Model."""
 
     # Make this unique enough if using it to clear previous instance!

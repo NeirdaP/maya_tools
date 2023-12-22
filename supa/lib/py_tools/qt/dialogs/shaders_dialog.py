@@ -2,7 +2,7 @@ from qtpy import QtCore
 from qtpy.QtWidgets import QDialog, QVBoxLayout, QLabel, QListWidget, QWidget, \
     QHBoxLayout, QPushButton, QListWidgetItem, QGridLayout
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -152,7 +152,7 @@ class ShaderItem(QListWidgetItem):
         self.setIcon(self.icon)
 
 
-class ShadersDialog(MayaDockableDialog):
+class ShadersDialog(MayaDialog):
     ui_name = 'Shaders_Dialog'
 
     def __init__(self, parent=None):

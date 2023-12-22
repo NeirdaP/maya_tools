@@ -3,7 +3,7 @@ from qtpy import QtWidgets
 
 import smks_core.utils.maya.attributes.add
 # from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
 from supa.lib.py_tools.qt import decorators
@@ -24,7 +24,7 @@ class AttributesDialogModel(extendable_model.ExtendableModel):
         """Constructor."""
 
 
-class AttributesDialog(MayaDockableDialog):
+class AttributesDialog(MayaDialog):
     """Attributes Dialog."""
     ui_name = 'Attributes Dialog'
 

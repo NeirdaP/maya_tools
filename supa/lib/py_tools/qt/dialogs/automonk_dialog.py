@@ -1,7 +1,7 @@
 """Animation Ui Module."""
 from collections import OrderedDict
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 import pprint
 
@@ -15,7 +15,7 @@ from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 
 
-class AutomonkDialog(MayaDockableDialog):
+class AutomonkDialog(MayaDialog):
     """Automonk Dialog."""
 
     # Make this unique enough if using it to clear previous instance!

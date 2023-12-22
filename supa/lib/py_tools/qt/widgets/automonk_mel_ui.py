@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import rig_fingers_mel_ui
@@ -10,7 +10,7 @@ class AutomonkMelUiModel(extendable_model.ExtendableModel):
         super(AutomonkMelUiModel, self).__init__()
 
 
-class AutomonkMelUi(MayaDockableDialog):
+class AutomonkMelUi(MayaDialog):
     '''Automonk Mel'''
     ui_name = 'Automonk_Mel'
 

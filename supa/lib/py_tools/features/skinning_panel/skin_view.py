@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QVBoxLayout, QTabWidget, QWidget, QHBoxLayout
 
 from smks_core.utils.maya import skinning
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import utils
@@ -13,7 +13,7 @@ from supa.lib.py_tools.qt.widgets.skinning_widget import SkinTools
 from supa.lib.py_tools.qt.widgets.skin_export_widget import SkinExportWidget
 
 
-class SkinningPanelView(MayaDockableDialog):
+class SkinningPanelView(MayaDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Skinning_Panel'

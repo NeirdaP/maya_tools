@@ -1,14 +1,14 @@
 from qtpy.QtWidgets import QVBoxLayout
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
-class View(MayaDockableDialog):
+class View(MayaDialog):
     ui_name = 'Supa_World_Space_Tool'
 
     def __init__(self):
-        super().__init__(parent=self.maya_window)
+        super().__init__(parent=self.get_maya_window())
         self._controller = None
 
         self.setLayout(QVBoxLayout())

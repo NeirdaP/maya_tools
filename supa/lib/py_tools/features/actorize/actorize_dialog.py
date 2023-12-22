@@ -2,12 +2,12 @@
 from qtpy.QtWidgets import (QVBoxLayout, QGridLayout,
                             QHBoxLayout, QLabel, QCheckBox)
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.smart_widgets import (SmartButton, SmartIcon,
                                                 ExpandingButton)
 
 
-class ActorizeDialog(MayaDockableDialog):
+class ActorizeDialog(MayaDialog):
     """Pymonk Actorize Dialog."""
     ui_name = 'Pymonk Actorize'
     icon_name = 'pymonk_yellow'

@@ -5,12 +5,12 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import shapes
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import curve_script_ui
 
 
-class ShapeToolsDialog(MayaDockableDialog):
+class ShapeToolsDialog(MayaDialog):
     ui_name = 'Shape_Tools_Dialog'
 
     def __init__(self, *args, **kwargs):

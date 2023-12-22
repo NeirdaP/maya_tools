@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from smks_core.utils.maya import get_closest_edges, selection
 
 
@@ -17,7 +17,7 @@ class EdgesModel(object):
         self.geometry = input_item
 
 
-class EdgesDialog(MayaDockableDialog):
+class EdgesDialog(MayaDialog):
     def __init__(self, parent=None):
         super(EdgesDialog, self).__init__()
 

@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     import \
     display_widget
@@ -12,7 +12,7 @@ class DisplayDialogModel(object):
         super(DisplayDialogModel, self).__init__()
 
 
-class DisplayDialog(MayaDockableDialog):
+class DisplayDialog(MayaDialog):
     ui_name = 'Display_Dialog'
 
     def __init__(self, model, parent=None):

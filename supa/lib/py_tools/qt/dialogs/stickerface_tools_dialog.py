@@ -1,13 +1,13 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import holders, smart_widgets as sw
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 
 
 # from supa.lib.py_tools.projects.BrawlStars import patches
 
 
-class StickerfaceToolsDialog(MayaDockableDialog):
+class StickerfaceToolsDialog(MayaDialog):
     ui_name = 'Squash_Dialog'
 
     def __init__(self, parent=None):

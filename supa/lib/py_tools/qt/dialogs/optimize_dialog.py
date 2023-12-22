@@ -1,13 +1,13 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import qt_tools as qtl
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import lib
 from smks_core.utils.maya import selection
 from smks_core.rigging import optimize
 
 
-class OptimizeDialog(MayaDockableDialog):
+class OptimizeDialog(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Optimize_Dialog'
 

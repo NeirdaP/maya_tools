@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt.dialogs import style
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from smks_core.utils.maya import scene
 from supa.lib.py_tools.supa_anim_bank import controller
 from supa.lib.py_tools.supa_anim_bank import path
@@ -15,7 +15,7 @@ from supa.lib.py_tools.supa_anim_bank import export_widget
 Style = style.Style
 
 
-class Ui(MayaDockableDialog):
+class Ui(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Supa_Anim_Bank'
 

@@ -1,5 +1,5 @@
 from qtpy import QtWidgets, QtCore
-from ...qt.dialogs.maya_dialogs import MayaDockableDialog
+from ...qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.utils import get_tool_tip
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -15,7 +15,7 @@ class InputDialog(QtWidgets.QInputDialog):
             self.setTextValue(text)
 
 
-class View(MayaDockableDialog):
+class View(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'picker_view'
 
