@@ -10,9 +10,11 @@ from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
     MayaLimbModel
-from smks_core.rigging.pymonk.pymonk_exceptions import ParentingError, ExistingGuidesError
+from smks_core.rigging.pymonk.pymonk_exceptions import (ParentingError,
+                                                        ExistingGuidesError )
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
@@ -29,22 +31,22 @@ from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller \
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     background_pixmap import BackgroundGraphicsPixmapItem
-from supa.lib.py_tools.features.pymonk.controller.exceptions import \
-    MoreThaOneLimbError, MoreThaOneAnimError
+from supa.lib.py_tools.features.pymonk.controller.exceptions import (
+    MoreThaOneLimbError, MoreThaOneAnimError)
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     exceptions import UnregisteredNodeError
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, FollowerAnim, \
-    AnimGraphNode
+    anim_graph_nodes import (FkAnim, IkAnim, LeaderAnim, FollowerAnim,
+                             AnimGraphNode)
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     limb_graph_nodes import LimbNode
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog \
     import BackgroundScaleDialog
-from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \
-    import ConfirmDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
+    ConfirmDialog)
 from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
     import SetParametersDialog
 
@@ -1013,6 +1015,25 @@ class _PymonkGraphViewController(PymonkViewController):
             except Exception as e:
                 LOGGER.warning(str(e))
                 pass
+
+    @undoable
+    @notify_user
+    def build_asset_rig(self, rebuild=False):
+        """
+        - Build the rig controllers for every limb of the asset
+        - constrain the msh_grp to the fly anim controller (optional).
+    (you need to create an asset and build its guides first).
+        """
+        self._build_asset_rig(asset=self.current_asset, rebuild=rebuild)
+
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def build_or_rebuild_asset_rig(self):
+        """
+        Create or rebuild asset rig for every limb of the asset.
+        """
+        self._build_or_rebuild_asset_rig(asset=self.current_asset)
 
     @undoable
     @notify_user

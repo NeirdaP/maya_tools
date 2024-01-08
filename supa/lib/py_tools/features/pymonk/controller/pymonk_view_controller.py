@@ -252,7 +252,7 @@ class PymonkViewController(PymonkModelController):
         self.asset.set_animation_mode()
         # self.maya_controller.set_maya_to_animation_mode()
 
-    def _build_asset_rig(self, rebuild=False):
+    def _build_asset_rig(self, asset, rebuild=False):
         """
         - Build the rig controllers for every limb of the asset
         - constrain the msh_grp to the fly anim controller (optional).
@@ -260,7 +260,6 @@ class PymonkViewController(PymonkModelController):
         """
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
-        asset = self.asset
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Building asset rig')
         asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
@@ -414,7 +413,7 @@ class PymonkViewController(PymonkModelController):
         - Build the rig controllers for every limb of the asset
         """
         self._create_asset_guides_and_msh_grp()
-        self._build_asset_rig()
+        self._build_asset_rig(asset=self.asset)
 
     @undoable
     @notify_user
@@ -478,7 +477,7 @@ class PymonkViewController(PymonkModelController):
         - constrain the msh_grp to the fly anim controller (optional).
     (you need to create an asset and build its guides first).
         """
-        self._build_asset_rig(rebuild=rebuild)
+        self._build_asset_rig(asset=self.asset, rebuild=rebuild)
 
     @measure_elapsed_time
     @undoable
@@ -487,15 +486,23 @@ class PymonkViewController(PymonkModelController):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
+        self._build_or_rebuild_asset_rig(asset=self.asset)
 
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def _build_or_rebuild_asset_rig(self, asset):
+        """
+        Create or rebuild asset rig for every limb of the asset.
+        """
         try:
-            self.build_asset_rig()
+            self._build_asset_rig(asset=asset)
         except ExistingRigError as e:
             rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
                                              f'them?')
             if rebuild:
-                self.delete_asset_rig()
-                self.build_asset_rig(rebuild=True)
+                self._delete_asset_rig(asset=asset)
+                self._build_asset_rig(asset=asset, rebuild=True)
             else:
                 raise e
 
@@ -514,7 +521,12 @@ class PymonkViewController(PymonkModelController):
         """
         Delete the rig for every limb of the asset
         """
-        asset = self.asset
+        self._delete_asset_rig(asset=self.asset)
+
+    def _delete_asset_rig(self, asset):
+        """
+        Delete the rig for every limb of the asset
+        """
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Deleting asset rig')
         asset.delete_all_rig()
