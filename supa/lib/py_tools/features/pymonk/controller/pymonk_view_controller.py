@@ -584,9 +584,12 @@ class PymonkViewController(PymonkModelController):
                                            'mirrored.')
 
     def set_view_title_from_root_limb_model_index(self, index):
-        asset_namespace = self.asset_namespaces[index]
-        LOGGER.info(f'asset_namespace: {asset_namespace}')
-        self.view.setWindowTitle(asset_namespace)
+        try:
+            asset_namespace = self.asset_namespaces[index]
+            LOGGER.info(f'asset_namespace: {asset_namespace}')
+            self.view.setWindowTitle(asset_namespace)
+        except IndexError as e:
+            LOGGER.warning(str(e))
 
     def set_root_limb_model_index(self, index):
         self.model.set_root_limb_model_index(index)
