@@ -205,13 +205,12 @@ class PymonkViewController(PymonkModelController):
         return MayaAsset(model=None, name=self._get_user_name_input(),
                          naming_convention_name=self.ui_naming_convention_name)
 
-    def _build_asset_guides(self, rebuild=False):
+    def _build_asset_guides(self, asset, rebuild=False):
         """
         Create asset guides for every limb of the asset.
         """
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
-        asset = self.asset
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Building asset guides')
 
@@ -356,8 +355,15 @@ class PymonkViewController(PymonkModelController):
         """
         Delete asset guides for every limb of the asset.
         """
+        self._delete_asset_guides(asset=self.asset)
+
+    @undoable
+    @notify_user
+    def _delete_asset_guides(self, asset):
+        """
+        Delete asset guides for every limb of the asset.
+        """
         self.maya_controller.close_node_editor()
-        asset = self.asset
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Deleting asset guides')
         asset.delete_all_guides()
@@ -372,14 +378,15 @@ class PymonkViewController(PymonkModelController):
         """
         Create or rebuild asset guides for every limb of the asset.
         """
+        asset = self.asset
         try:
-            self._build_asset_guides()
+            self._build_asset_guides(asset=asset)
         except ExistingGuidesError as e:
             rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
                                              f'them?')
             if rebuild:
-                self.delete_asset_guides()
-                self._build_asset_guides(rebuild=True)
+                self._delete_asset_guides(asset=asset)
+                self._build_asset_guides(asset=asset, rebuild=True)
             else:
                 raise e
 
@@ -415,20 +422,27 @@ class PymonkViewController(PymonkModelController):
         self._create_asset_guides_and_msh_grp()
         self._build_asset_rig(asset=self.asset)
 
+    def import_asset_structure(self):
+        """
+        Import Asset Structure from a json file that will replace current
+        limbs' configuration.
+        """
+        self._import_asset_structure(asset=self.asset)
+
     @undoable
     @notify_user
-    def import_asset_structure(self):
+    def _import_asset_structure(self, asset):
         """
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
         user_file_path = self._get_asset_structure_export_file_path(load=True)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
-        self.progress_dialog.start_progress(self.asset, self.asset.size,
+        self.progress_dialog.start_progress(asset, asset.size,
                                             status='Applying asset structure')
-        self.asset.apply_preset(asset_structure_dict)
+        asset.apply_preset(asset_structure_dict)
         self.progress_dialog.end_progress('Asset Structure has been '
-                                           'successfully applied.')
+                                          'successfully applied.')
 
     @undoable
     @notify_user
@@ -539,12 +553,20 @@ class PymonkViewController(PymonkModelController):
         """
         Delete all children limbs of the root
         """
+        self._delete_asset_limbs(asset=self.asset)
+
+
+    @undoable
+    @notify_user
+    def _delete_asset_limbs(self, asset):
+        """
+        Delete all children limbs of the root
+        """
         self._get_user_confirm('You are about to delete all limbs from the '
                                'scene and loose the asset structure.\nYou '
                                'won\'t be able to generate guides or rig '
                                'controllers without creating a new asset.\nDo '
                                'you wish to continue?')
-        asset = self.asset
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Deleting asset limbs')
         asset.add_handler(self.progress_dialog.increment_progress)
@@ -575,13 +597,20 @@ class PymonkViewController(PymonkModelController):
         """
         Mirror all sided limbs that should be mirrored
         """
+        self._mirror_asset_limbs(asset=self.asset)
+
+    @undoable
+    @notify_user
+    def _mirror_asset_limbs(self, asset):
+        """
+        Mirror all sided limbs that should be mirrored
+        """
         self.maya_controller.close_node_editor()
-        asset = self.asset
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Mirroring asset limbs')
         asset.mirror_all_limbs()
         self.progress_dialog.end_progress('Asset Limbs have been successfully '
-                                           'mirrored.')
+                                          'mirrored.')
 
     def set_view_title_from_root_limb_model_index(self, index):
         try:

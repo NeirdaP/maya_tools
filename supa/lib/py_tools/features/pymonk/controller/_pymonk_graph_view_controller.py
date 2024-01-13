@@ -64,6 +64,10 @@ class _PymonkGraphViewController(PymonkViewController):
         self.read_only = False
 
     @property
+    def asset(self):
+        return self.current_asset
+
+    @property
     def hovered_limb_nodes(self):
         return [node for node in self.model.hovered_graph_nodes
                 if isinstance(node, LimbNode)]
@@ -876,17 +880,11 @@ class _PymonkGraphViewController(PymonkViewController):
         :return:
         :rtype:
         """
-        self.maya_controller.close_node_editor()
-        asset = self.current_asset
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Mirroring asset limbs')
-        asset.mirror_all_limbs()
-        self.progress_dialog.end_progress('Asset Limbs have been successfully '
-                                          'mirrored.')
+        super().mirror_asset_limbs()
 
     @update_asset_display
     def delete_asset_limbs(self):
-        super().delete_asset_limbs()
+        self._delete_asset_limbs(asset=self.current_asset)
 
     @update_asset_display
     def set_follower_limbs(self):
@@ -950,7 +948,14 @@ class _PymonkGraphViewController(PymonkViewController):
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
-        super().import_asset_structure()
+        self._import_asset_structure(asset=self.current_asset)
+
+    @update_asset_display
+    def delete_asset_guides(self):
+        """
+        Delete asset guides for every limb of the asset.
+        """
+        self._delete_asset_guides(asset=self.current_asset)
 
     #               __   __
     # |    |  |\/| |__) /__`

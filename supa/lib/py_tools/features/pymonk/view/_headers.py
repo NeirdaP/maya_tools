@@ -11,13 +11,22 @@ from supa.lib.py_tools.features.pymonk.view.body.buttons import GreenButton, \
 
 class AssetComboBox(QComboBox):
     def __init__(self, *args, **kwargs):
-        super(AssetComboBox, self).__init__(*args, **kwargs)
-        self.setEditable(True)
-        self.lineEdit().setReadOnly(True)
-        self.lineEdit().setEnabled(False)
-        self.lineEdit().setAlignment(Qt.AlignCenter)
+        super().__init__(*args, **kwargs)
+
+        # re-enable to enter the text, but looses the ability to open from text.
+        # self.setEditable(True)
+        # self.lineEdit().setReadOnly(True)
+        # self.lineEdit().setEnabled(False)
+        # self.lineEdit().setAlignment(Qt.AlignCenter)
 
         self.setStyleSheet("font-size: 12pt; font-weight: bold; color: lime")
+
+    def showPopup(self):
+        # Override the showPopup method to open the menu when the text field is
+        # clicked
+        index = self.model().index(self.currentIndex(), 0)  # Get QModelIndex
+        self.view().setCurrentIndex(index)
+        super().showPopup()
 
 
 class _AbstractHeader(QWidget):
@@ -42,7 +51,7 @@ class _AbstractHeader(QWidget):
     list of available assets.
     """
     def __init__(self, *args, **kwargs):
-        super(_AbstractHeader, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
         self._model = None
 
