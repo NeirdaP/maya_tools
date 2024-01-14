@@ -2,17 +2,15 @@ import pprint
 
 from smks_core.logging import LOGGER
 
-from smks_core.rigging import script_curve
-from smks_core.rigging import shapes_lib
-from smks_core.rigging import curve_tools
 from smks_core.rigging.curve_tools import build_curve
-from smks_core.shared_controllers.maya_scene_controller import \
-    MayaSceneController
+from smks_core.rigging.script_curve import get_curve_script
+from smks_core.rigging.shapes_lib import (clashing_shape_definition,
+                                          update_shapes_lib, )
+from smks_core.shared_controllers.maya_scene_controller import (
+    MayaSceneController)
 from smks_core.utils.python.properties import model_property
 
-from smks_core.exceptions import SelectionError
-
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 
 
@@ -40,7 +38,7 @@ class ShapeToolsController(MayaSceneController):
 
     def script_selected_curve(self):
         selected_item = self.selected_item
-        self.curve_scripts = script_curve.get_curve_script(selected_item)
+        self.curve_scripts = get_curve_script(selected_item)
         LOGGER.debug(f'self.curve_scripts: {self.curve_scripts} '
                      f'(type: {type(self.curve_scripts)})')
 
@@ -52,18 +50,19 @@ class ShapeToolsController(MayaSceneController):
         if name_dialog.exec_():
             shape_name = name_dialog.textValue()
             update = True
-            if shapes_lib.clashing_shape_definition(shape_name):
+            if clashing_shape_definition(shape_name):
                 update = False
-                override_dialog = smart_dialogs.ConfirmDialog(
+                override_dialog = ConfirmDialog(
                     f'A shape named {shape_name} has already been declared into'
                     ' shapes_lib. Do you want to override it?')
                 if override_dialog.exec_():
                     update = True
 
             if update:
-                shapes_lib.update_shapes_lib(shape_name, self.curve_scripts)
-                self.display_hud_message(f'A New curve scripts named {shape_name} has been '
-                             f'added to she ShapePresets.')
+                update_shapes_lib(shape_name, self.curve_scripts)
+                self.display_hud_message(f'A New curve scripts named '
+                                         f'{shape_name} has been added to the '
+                                         f'ShapePresets.')
 
     def create_curve_from_script(self):
         build_curve(self.curve_scripts)
