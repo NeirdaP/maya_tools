@@ -84,29 +84,6 @@ class _AbstractViewDialog(MayaDialog):
     def controller(self):
         return self._controller
 
-    @property
-    def limbs_graph(self):
-        return self.asset_edit_widget.limbs_graph
-
-    @property
-    def guides_graph(self):
-        return self.asset_edit_widget.guides_graph
-
-    @property
-    def anim_picker_graph(self):
-        return self.asset_edit_widget.anim_picker_graph
-
-    @property
-    def graphs(self):
-        return self.asset_edit_widget.graphs
-
-    @property
-    def current_graph(self):
-        return self.asset_edit_widget.current_graph
-
-    def get_limb_loc_from_node(self, *args, **kwargs):
-        return self.asset_edit_widget.get_limb_loc_from_node(*args, **kwargs)
-
     def _on_radio_button_toggle(self):
         # Identify which radio button triggered the slot
         sender = self.sender()
@@ -121,20 +98,12 @@ class _AbstractViewDialog(MayaDialog):
     def set_controller(self, _controller):
         self._controller = _controller
         controller = self.controller
-        self.refresh_button.subscribe(controller.update_current_asset_display)
-        self.fit_view_button.subscribe(controller.fit_view)
 
-        self.set_background_button.subscribe(controller.set_background_path)
         self.select_additional_anims_button.subscribe(
             controller.select_additional_anims)
         self.update_pymel_limbs_button.subscribe(controller.update_pymel_limbs)
 
         self.header.set_controller(controller)
-        self.asset_edit_widget.set_controller(controller)
-
-    def initialize(self):
-        """Update character instances combo box."""
-        self.asset_edit_widget.initialize()
 
     def place_and_open_context_menu(self, menu):
         """

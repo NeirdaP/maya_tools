@@ -2,6 +2,9 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
+    MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.rigging.pymonk.pymonk_exceptions import (ExistingGuidesError,
@@ -22,6 +25,10 @@ from supa.lib.py_tools.features.pymonk.controller._view_controller import (
     ViewController)
 from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller \
     import PymonkModelController
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.anim_graph_nodes import \
+    (FkAnim, IkAnim, LeaderAnim, FollowerAnim, )
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.limb_graph_nodes import \
+    LimbNode
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
     import AssetEditMenu
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
@@ -64,6 +71,17 @@ class PymonkViewController(PymonkModelController):
         return self.view_controller.view
 
     @property
+    def current_model(self):
+        graph = self.view.current_graph
+        return graph.model
+
+    @property
+    def current_asset(self):
+        model = self.current_root_limb_model
+        current_asset = MayaAsset(model) if model else None
+        return current_asset
+
+    @property
     def progress_dialog(self):
         return self._progress_dialog
 
@@ -74,6 +92,10 @@ class PymonkViewController(PymonkModelController):
     @property
     def protected_groups(self):
         return self.model.protected_groups
+
+    @property
+    def selected_fk_anims(self):
+        return self.maya_controller.selected_controllers
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -624,4 +646,165 @@ class PymonkViewController(PymonkModelController):
         self.model.set_root_limb_model_index(index)
         self.set_view_title_from_root_limb_model_index(index)
 
+    def select_additional_anims(self):
+        assets = self.assets
+        assert assets, f'Expected an assets, got: {assets}'
+        all_anims = set(self.maya_controller.anim_controllers)
+        asset_anims = set()
+        for asset in assets:
+            asset_anims = asset_anims.union(set(asset.recursive_child_anims))
+        additional_anims = list(all_anims - asset_anims)
+        self.message(f'Found {len(additional_anims)} that are not connected '
+                     f'to assets: {[asset.name for asset in assets]}.')
+        self.maya_controller.select_items(additional_anims)
 
+    # def set_level_of_detail(self, level):
+    #     """
+    #     Set the level of detail for the nodes in the current model.
+    #
+    #     Args:
+    #         level: The level of detail.
+    #
+    #     Returns:
+    #         None.
+    #     """
+    #     # self.message(f'level of detail: {level}')
+    #     visible_types = [(LimbNode, FkAnim, IkAnim),
+    #                      (LimbNode, FkAnim, IkAnim, LeaderAnim,),
+    #                      (LimbNode, FkAnim, IkAnim, LeaderAnim, FollowerAnim,)]
+    #     for node, maya_node in self.current_model.nodes.items():
+    #         state = any([isinstance(node, _type)
+    #                      for _type in visible_types[level]])
+    #         node.setVisible(state)
+    #         if isinstance(maya_node, MayaLimbModel):
+    #             limb = MayaLimb(maya_node)
+    #             limb.set_level_of_detail(level)
+
+    def set_level_of_detail(self, level):
+        """
+        Set the level of detail for the nodes in the current model.
+
+        Args:
+            level: The level of detail.
+
+        Returns:
+            None.
+        """
+        # self.message(f'level of detail: {level}')
+        LOGGER.info(f'self.current_asset: {self.current_asset}')
+        self.current_asset.set_level_of_detail(level, recursive=True)
+        # visible_types = [(LimbNode, FkAnim, IkAnim),
+        #                  (LimbNode, FkAnim, IkAnim, LeaderAnim,),
+        #                  (LimbNode, FkAnim, IkAnim, LeaderAnim, FollowerAnim,)]
+        # for node, maya_node in self.current_model.nodes.items():
+        #     state = any([isinstance(node, _type)
+        #                  for _type in visible_types[level]])
+        #     node.setVisible(state)
+        #     if isinstance(maya_node, MayaLimbModel):
+        #         limb = MayaLimb(maya_node)
+        #         limb.set_level_of_detail(level)
+
+    def select_all(self):
+        """
+        Select all asset's controllers
+        """
+        asset = self.current_asset
+        assert asset, f'Expected an asset, got: {asset}'
+        all_asset_controllers = asset.recursive_child_anims
+        self.maya_controller.select_items(all_asset_controllers)
+        self.message(f'Selected {len(all_asset_controllers)} animation '
+                     f'controllers.')
+
+    @undoable
+    @measure_elapsed_time
+    def flip_selected(self):
+        """
+        Flip selected controllers
+        """
+
+        asset = self.current_asset
+        assert asset, f'Expected an asset, got: {asset}'
+
+        selected_anims = self.selected_fk_anims
+        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
+
+        amount = len(selected_anims)
+        self.progress_dialog.start_progress(asset, amount,
+                                            status=f'Getting mirror table from '
+                                                   f'{amount} selected '
+                                                   f'controllers')
+        LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
+        mirror_table = asset.get_mirror_table(selected_anims,
+                                              from_side=self.mirror_from_side)
+        self.progress_dialog.end_progress(f'mirror_table has been '
+                                          f'successfully queried.')
+
+        # ---------------------------------------------------
+        filtered_amount = len(mirror_table)
+        self.progress_dialog.start_progress(asset, filtered_amount,
+                                            status=f'Mirroring '
+                                                   f'{filtered_amount} '
+                                                   f'filtered controllers')
+        mirrored = asset.flip_anims_from_table(mirror_table)
+        self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
+                                          f'have been successfully mirrored.')
+
+        # self.message(f'Mirrored {all_asset_controllers} controllers.')
+
+    @undoable
+    @measure_elapsed_time
+    def mirror_selected(self):
+        """
+        Mirror selected controllers
+        """
+
+        asset = self.current_asset
+        assert asset, f'Expected an asset, got: {asset}'
+
+        selected_anims = self.selected_fk_anims
+        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
+
+        amount = len(selected_anims)
+        self.progress_dialog.start_progress(asset, amount,
+                                            status=f'Getting mirror table from '
+                                                   f'{amount} selected '
+                                                   f'controllers')
+        LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
+        mirror_table = asset.get_mirror_table(selected_anims,
+                                              from_side=self.from_side)
+        self.progress_dialog.end_progress(f'mirror_table has been '
+                                          f'successfully queried.')
+
+        # ---------------------------------------------------
+        filtered_amount = len(mirror_table)
+        self.progress_dialog.start_progress(asset, filtered_amount,
+                                            status=f'Mirroring '
+                                                   f'{filtered_amount} '
+                                                   f'filtered controllers')
+        mirrored = asset.mirror_anims_from_table(mirror_table)
+        self.progress_dialog.end_progress(
+            f'{mirrored}/{amount} controllers '
+            f'have been successfully mirrored.')
+
+        # self.message(f'Mirrored {all_asset_controllers} controllers.')
+
+    def reset_selected(self):
+        """
+        Reset selected controllers
+        """
+        asset = self.current_asset
+        assert asset, f'Expected an asset, got: {asset}'
+
+        selected_anims = self.selected_fk_anims
+        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
+
+        amount = len(selected_anims)
+
+        self.progress_dialog.start_progress(asset, amount,
+                                            status=f'Resetting {amount} '
+                                                   f'selected controllers')
+        self.maya_controller.reset_anim_controllers(selected_anims)
+        self.progress_dialog.end_progress(f'{amount} controllers have been '
+                                          f'successfully reset.')
+
+        self.message(f'Reset {amount} controllers.')

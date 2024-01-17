@@ -132,12 +132,6 @@ class _PymonkGraphViewController(PymonkViewController):
                 if isinstance(node, FkAnim)]
 
     @property
-    def selected_fk_anims(self):
-        # selected_fk_anim_nodes = self.selected_fk_anim_nodes
-        # anims_from_picker = self.get_anim_from_nodes(selected_fk_anim_nodes)
-        return self.maya_controller.selected_controllers
-
-    @property
     def hovered_ik_anims(self):
         return [node for node in self.model.hovered_graph_nodes
                 if isinstance(node, IkAnim)]
@@ -208,12 +202,6 @@ class _PymonkGraphViewController(PymonkViewController):
         if not models:
             return None
         return models[self.model.current_root_limb_model_index]
-
-    @property
-    def current_asset(self):
-        model = self.current_root_limb_model
-        current_asset = MayaAsset(model) if model else None
-        return current_asset
 
     @property
     def mirror_from_side(self):
@@ -298,110 +286,6 @@ class _PymonkGraphViewController(PymonkViewController):
         :type kwargs:
         """
         super().reparent_limb(*args, **kwargs)
-
-    def select_all(self):
-        """
-        Select all asset's controllers
-        """
-        asset = self.current_asset
-        assert asset, f'Expected an asset, got: {asset}'
-        all_asset_controllers = asset.recursive_child_anims
-        self.maya_controller.select_items(all_asset_controllers)
-        self.message(f'Selected {len(all_asset_controllers)} animation '
-                     f'controllers.')
-
-    @undoable
-    @measure_elapsed_time
-    def flip_selected(self):
-        """
-        Flip selected controllers
-        """
-
-        asset = self.current_asset
-        assert asset, f'Expected an asset, got: {asset}'
-
-        selected_anims = self.selected_fk_anims
-        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
-
-        amount = len(selected_anims)
-        self.progress_dialog.start_progress(asset, amount,
-                                            status=f'Getting mirror table from '
-                                                   f'{amount} selected '
-                                                   f'controllers')
-        LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
-        mirror_table = asset.get_mirror_table(selected_anims,
-                                              from_side=self.mirror_from_side)
-        self.progress_dialog.end_progress(f'mirror_table has been '
-                                          f'successfully queried.')
-
-        # ---------------------------------------------------
-        filtered_amount = len(mirror_table)
-        self.progress_dialog.start_progress(asset, filtered_amount,
-                                            status=f'Mirroring '
-                                                   f'{filtered_amount} '
-                                                   f'filtered controllers')
-        mirrored = asset.flip_anims_from_table(mirror_table)
-        self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
-                                          f'have been successfully mirrored.')
-
-        # self.message(f'Mirrored {all_asset_controllers} controllers.')
-
-    @undoable
-    @measure_elapsed_time
-    def mirror_selected(self):
-        """
-        Mirror selected controllers
-        """
-
-        asset = self.current_asset
-        assert asset, f'Expected an asset, got: {asset}'
-
-        selected_anims = self.selected_fk_anims
-        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
-
-        amount = len(selected_anims)
-        self.progress_dialog.start_progress(asset, amount,
-                                            status=f'Getting mirror table from '
-                                                   f'{amount} selected '
-                                                   f'controllers')
-        LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
-        mirror_table = asset.get_mirror_table(selected_anims,
-                                              from_side=self.from_side)
-        self.progress_dialog.end_progress(f'mirror_table has been '
-                                          f'successfully queried.')
-
-        # ---------------------------------------------------
-        filtered_amount = len(mirror_table)
-        self.progress_dialog.start_progress(asset, filtered_amount,
-                                            status=f'Mirroring '
-                                                   f'{filtered_amount} '
-                                                   f'filtered controllers')
-        mirrored = asset.mirror_anims_from_table(mirror_table)
-        self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
-                                          f'have been successfully mirrored.')
-
-        # self.message(f'Mirrored {all_asset_controllers} controllers.')
-
-    def reset_selected(self):
-        """
-        Reset selected controllers
-        """
-        asset = self.current_asset
-        assert asset, f'Expected an asset, got: {asset}'
-
-        selected_anims = self.selected_fk_anims
-        assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
-
-        amount = len(selected_anims)
-
-        self.progress_dialog.start_progress(asset, amount,
-                                            status=f'Resetting {amount} '
-                                                   f'selected controllers')
-        self.maya_controller.reset_anim_controllers(selected_anims)
-        self.progress_dialog.end_progress(f'{amount} controllers have been '
-                                          f'successfully reset.')
-
-        self.message(f'Reset {amount} controllers.')
 
     def set_controller(self):
         super().set_controller()
@@ -670,29 +554,12 @@ class _PymonkGraphViewController(PymonkViewController):
     #         LOGGER.info(f'{k}: {v}')
     #     return kwargs
 
-    @property
-    def current_model(self):
-        graph = self.view.current_graph
-        return graph.model
-
     @update_asset_display
     def set_background_path(self):
         """Set a background image file path"""
         path = self.maya_controller.get_file_path()
         self.current_asset.background_path = path
         # self.update_current_asset_display()
-
-    def select_additional_anims(self):
-        assets = self.assets
-        assert assets, f'Expected an assets, got: {assets}'
-        all_anims = set(self.maya_controller.anim_controllers)
-        asset_anims = set()
-        for asset in assets:
-            asset_anims = asset_anims.union(set(asset.recursive_child_anims))
-        additional_anims = list(all_anims - asset_anims)
-        self.message(f'Found {len(additional_anims)} that are not connected '
-                     f'to assets: {[asset.name for asset in assets]}.')
-        self.maya_controller.select_items(additional_anims)
 
     def draw_asset(self, asset):
         """
@@ -789,29 +656,6 @@ class _PymonkGraphViewController(PymonkViewController):
         asset = self.current_asset
         # self.view.set_asset_name(asset.name)
         self.draw_asset(asset)
-
-    def set_level_of_detail(self, level):
-        """
-        Set the level of detail for the nodes in the current model.
-
-        Args:
-            level: The level of detail.
-
-        Returns:
-            None.
-        """
-        self.message(f'level of detail: {level}')
-        visible_types = [(LimbNode, FkAnim, IkAnim),
-                         (LimbNode, FkAnim, IkAnim, LeaderAnim,),
-                         (LimbNode, FkAnim, IkAnim, LeaderAnim, FollowerAnim,)]
-        for node, maya_node in self.current_model.nodes.items():
-            state = any([isinstance(node, _type)
-                         for _type in visible_types[level]])
-            LOGGER.info(f'node ({type(node)}): state: {state} (level: {level})')
-            node.setVisible(state)
-            if isinstance(maya_node, MayaLimbModel):
-                limb = MayaLimb(maya_node)
-                limb.set_level_of_detail(level)
 
     def fit_view(self):
         """

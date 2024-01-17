@@ -4,7 +4,7 @@ from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import \
     MassSkinExportWidget
-from ._abstract_view_dialog import _AbstractViewDialog
+from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
 from supa.lib.py_tools.features.pymonk.view.body.asset_edit_widget \
@@ -15,7 +15,7 @@ from supa.lib.py_tools.features.pymonk.view.body.limb_editor.dev_layout \
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class PymonkView(_AbstractViewDialog):
+class PymonkView(_AbstractGraphViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'PyMonk - Supamonks Python Auto rigging System (beta)'
     keep_unique = True
