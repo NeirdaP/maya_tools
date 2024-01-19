@@ -10,46 +10,39 @@ class DevLayout(QtWidgets.QGridLayout):
 
         self._controller = None
 
-        self.print_asset_structure_button = SmartButton(
-            icon=SmartIcon('print'), label=False)
-        self.print_guides_matrix_button = SmartButton(
-            icon=SmartIcon('print'), label=False)
-        self.print_selected_limbs_button = SmartButton(
-            icon=SmartIcon('select'), label=False)
-        self.export_asset_structure_button = SmartButton(
-            icon=SmartIcon('export'), label=False)
-        self.export_preset_button = SmartButton(
-            icon=SmartIcon('export'), label=False)
-        self.import_asset_structure_button = SmartButton(
-            icon=SmartIcon('import'), label=False)
-        self.export_guides_matrix_button = SmartButton(
-            icon=SmartIcon('export'), label=False)
-        self.import_guides_matrix_button = SmartButton(
-            icon=SmartIcon('import'), label=False)
+        print_icn = SmartIcon('print')
+        select_icn = SmartIcon('select')
+        export_icn = SmartIcon('export')
+        import_icn = SmartIcon('import')
 
-        widgets = (
-            self.export_asset_structure_button,
-            self.export_preset_button,
-            self.import_asset_structure_button,
-            self.print_asset_structure_button,
-            self.export_guides_matrix_button,
-            self.import_guides_matrix_button,
-            self.print_guides_matrix_button,
-            self.print_selected_limbs_button,
-        )
+        kwargs = {'label': False}
+        self.print_asset_structure_btn = SmartButton(icon=print_icn, **kwargs)
+        self.print_guides_matrix_btn = SmartButton(icon=print_icn, **kwargs)
+        self.print_selected_limbs_btn = SmartButton(icon=select_icn, **kwargs)
+        self.export_asset_structure_btn = SmartButton(icon=export_icn, **kwargs)
+        self.export_preset_btn = SmartButton(icon=export_icn, **kwargs)
+        self.import_asset_structure_btn = SmartButton(icon=import_icn, **kwargs)
+        self.export_guides_matrix_btn = SmartButton(icon=export_icn, **kwargs)
+        self.import_guides_matrix_btn = SmartButton(icon=import_icn, **kwargs)
+        self.export_anim_shapes_button = SmartButton(icon=export_icn, **kwargs)
+        self.import_anim_shapes_button = SmartButton(icon=import_icn, **kwargs)
 
         settings = (
-            ('Asset Structure', (self.export_asset_structure_button,
-                                 self.export_preset_button,
-                                 self.import_asset_structure_button,
-                                 self.print_asset_structure_button
+            ('Asset Structure', (self.export_asset_structure_btn,
+                                 self.export_preset_btn,
+                                 self.import_asset_structure_btn,
+                                 self.print_asset_structure_btn
                                  )
-             ),
-            ('Guides Placement', (self.export_guides_matrix_button,
-                                  self.import_guides_matrix_button,
-                                  self.print_guides_matrix_button
+            ),
+            ('Guides Placement', (self.export_guides_matrix_btn,
+                                  self.import_guides_matrix_btn,
+                                  self.print_guides_matrix_btn
                                   )
-             )
+            ),
+            ('Anim Shapes', (self.export_anim_shapes_button,
+                             self.import_anim_shapes_button,
+                             )
+            )
         )
         for column, (group_label, widgets) in enumerate(settings):
             group = QtWidgets.QGroupBox(group_label)
@@ -64,17 +57,13 @@ class DevLayout(QtWidgets.QGridLayout):
 
     def set_controller(self, controller):
         self._controller = controller
-        self.print_asset_structure_button.subscribe(
-            self.controller.print_asset_structure)
-        self.print_guides_matrix_button.subscribe(
-            self.controller.print_guides_matrix_dict)
-        self.export_asset_structure_button.subscribe(
-            self.controller.export_asset_structure)
-        self.export_preset_button.subscribe(
-            self.controller.export_preset_from_asset_structure)
-        self.import_asset_structure_button.subscribe(
-            self.controller.import_asset_structure)
-        self.export_guides_matrix_button.subscribe(
-            self.controller.export_guides_matrix)
-        self.import_guides_matrix_button.subscribe(
-            self.controller.import_guides_placement)
+        ctrl = self.controller
+        self.print_asset_structure_btn.subscribe(ctrl.print_asset_structure)
+        self.print_guides_matrix_btn.subscribe(ctrl.print_guides_matrix_dict)
+        self.export_asset_structure_btn.subscribe(ctrl.export_asset_structure)
+        self.export_preset_btn.subscribe(ctrl.export_preset_from_asset_structure)
+        self.import_asset_structure_btn.subscribe(ctrl.import_asset_structure)
+        self.export_guides_matrix_btn.subscribe(ctrl.export_guides_matrix)
+        self.import_guides_matrix_btn.subscribe(ctrl.import_guides_placement)
+        self.export_anim_shapes_button.subscribe(ctrl.export_anim_shapes)
+        self.import_anim_shapes_button.subscribe(ctrl.import_anim_shapes)

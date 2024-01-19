@@ -140,4 +140,4 @@ class PymonkModelController(PymonkBaseController):
         """
         Delete given limb's guide
         """
-        self.model.limbs.target_limb_model.delete_guides()
+        self.model.limbs.target_limb.delete_guides()

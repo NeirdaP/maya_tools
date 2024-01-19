@@ -693,10 +693,11 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         Create given limb's guide
         """
-        target_limb_models = self.model.limbs.target_limb_models
-        for pymel_limb in target_limb_models:
+        target_limbs = self.model.limbs.target_limbs
+        for limb in target_limbs:
             try:
-                self.asset_controller.build_limb_guides(pymel_limb)
+                limb.build_guides(recursive=False)
+                # self.asset_controller.build_limb_guides(pymel_limb)
                 # self.create_limb_guides(pymel_limb)
             except ExistingGuidesError as e:
                 # If an ExistingGuidesError occurs, ask user if rebuild is
@@ -704,8 +705,10 @@ class _PymonkGraphViewController(PymonkViewController):
                 dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
                 if dialog.exec_():
                     # If yes, delete guides then run create function
-                    self.delete_target_limbs_guides()
-                    self.asset_controller.build_limb_guides(pymel_limb)
+                    limb.delete_guides(recursive=False)
+                    limb.build_guides(recursive=False)
+                    # self.delete_target_limbs_guides()
+                    # self.asset_controller.build_limb_guides(pymel_limb)
                 else:
                     # Otherwise, raise the error
                     raise e
@@ -737,7 +740,7 @@ class _PymonkGraphViewController(PymonkViewController):
     @undoable
     @notify_user
     def mirror_limb_guides(self):
-        for target_limb in self.model.limbs.target_limb_models:
+        for target_limb in self.model.limbs.target_limbs:
             target_limb.mirror_guides(from_side=self.from_side,
                                       mirror_vector=self.mirror_vector,
                                       custom_shapes=False,
@@ -748,7 +751,7 @@ class _PymonkGraphViewController(PymonkViewController):
     @undoable
     @notify_user
     def mirror_limb_guides_with_custom_shapes(self):
-        for target_limb in self.model.limbs.target_limb_models:
+        for target_limb in self.model.limbs.target_limbs:
             target_limb.mirror_guides(from_side=self.from_side,
                                       mirror_vector=self.mirror_vector,
                                       custom_shapes=True,

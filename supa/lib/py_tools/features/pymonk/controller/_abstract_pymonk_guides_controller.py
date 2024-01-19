@@ -6,7 +6,8 @@ from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 from smks_core.utils.maya.decorators import undoable
 
 from smks_core.pipe.path_tools import (get_task_guides_file_path,
-                                       prepare_directory, )
+                                       prepare_directory,
+                                       get_task_shapes_file_path, )
 
 from smks_core.rigging.pymonk.pymonk_exceptions import NoGuidesError
 
@@ -27,6 +28,14 @@ class _PymonkGuidesController(_PymonkAssetController):
 
     def _get_guides_export_file_path(self, load=False):
         default_path = get_task_guides_file_path()
+        if default_path is None:
+            raise UserCancelledWarning('No path selected.')
+        LOGGER.info(f'default_path: {default_path}')
+        prepare_directory(default_path)
+        return self.maya_controller.get_json_file_path(load, default_path)
+
+    def _get_shapes_export_file_path(self, load=False):
+        default_path = get_task_shapes_file_path()
         if default_path is None:
             raise UserCancelledWarning('No path selected.')
         LOGGER.info(f'default_path: {default_path}')
@@ -76,6 +85,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         for guide in selected_guides:
             self.asset.guide_builder.unlock_guide(guide)
 
+    @notify_user
     def export_guides_matrix(self):
         """
         Export guides position
@@ -83,6 +93,38 @@ class _PymonkGuidesController(_PymonkAssetController):
         user_file_path = self._get_guides_export_file_path(load=False)
         LOGGER.info(f'user_file_path: {user_file_path}')
         write_file(self.asset.get_guides_matrix(recursive=True), user_file_path)
+
+    @notify_user
+    def export_anim_shapes(self):
+        """
+        Export guide_joints shape data into a json file
+        Returns:
+
+        """
+        user_file_path = self._get_shapes_export_file_path(load=False)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        shape_data = self.asset.get_guide_joints_shape_data(recursive=True)
+        if not shape_data:
+            raise ValueError('No shape_data to write. File writing aborted.')
+        write_file(shape_data, user_file_path)
+
+    @undoable
+    @notify_user
+    def import_anim_shapes(self):
+        """
+        Import shape data from a json file.
+        """
+        user_file_path = self._get_shapes_export_file_path(load=True)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        shape_data_dict = get_ordered_dict_from_file(user_file_path)
+
+        try:
+            self.asset.set_guide_joints_shape_data(shape_data_dict,
+                                                   recursive=True)
+        except NoGuidesError as e:
+            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                                f'importing guide joints shape data.')
+        self.message('Guides joints shapes have been successfully updated.')
 
     @undoable
     @notify_user
