@@ -5,6 +5,7 @@ from qtpy.QtGui import QCursor
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -42,6 +43,8 @@ class _AbstractViewDialog(MayaDialog):
         super().__init__(*args, **kwargs)
         self._controller = None
         self.menu = None
+        self.lod_slider = LodSlider()
+        self.lod_slider.setValue(3)
 
         self.left_to_right_btn = None
         self.right_to_left_btn = None
@@ -102,6 +105,7 @@ class _AbstractViewDialog(MayaDialog):
         self.select_additional_anims_button.subscribe(
             controller.select_additional_anims)
         self.update_pymel_limbs_button.subscribe(controller.update_pymel_limbs)
+        self.lod_slider.valueChanged.connect(controller.set_level_of_detail)
 
         self.header.set_controller(controller)
 

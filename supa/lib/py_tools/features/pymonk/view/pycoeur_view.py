@@ -33,9 +33,6 @@ class PycoeurView(_AbstractGraphViewDialog):
         pixmap = visibility_icon.pixmap(24, 24)
         label.setPixmap(pixmap)
 
-        self.lod_slider = LodSlider()
-        self.lod_slider.setValue(3)
-
         self.hierarchy_check_box = QCheckBox('Hierarchy')
         self.hierarchy_check_box.setChecked(True)
 

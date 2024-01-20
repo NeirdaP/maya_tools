@@ -37,6 +37,7 @@ class PymonkView(_AbstractGraphViewDialog):
 
         for widget in (self.lock_guides_button,
                        self.unlock_guides_button,
+                       self.lod_slider,
                        None,
                        # self.hierarchy_check_box,
                        self.set_background_button,

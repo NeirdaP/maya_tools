@@ -8,9 +8,6 @@ from supa.lib.py_tools.features.pymonk.view._headers import PycoeurHeader
 
 from ._abstract_view_dialog import _AbstractViewDialog
 
-from supa.lib.py_tools.features.pymonk.view.body.asset_picker_widget \
-    import AssetPickerWidget
-from .body.lod_slider import LodSlider
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
@@ -33,9 +30,6 @@ class AnimToolsView(_AbstractViewDialog):
         label = QLabel()
         pixmap = visibility_icon.pixmap(24, 24)
         label.setPixmap(pixmap)
-
-        self.lod_slider = LodSlider()
-        self.lod_slider.setValue(3)
 
         self.hierarchy_check_box = QCheckBox('Hierarchy')
         self.hierarchy_check_box.setChecked(True)
@@ -69,8 +63,6 @@ class AnimToolsView(_AbstractViewDialog):
 
     def set_controller(self, controller):
         super().set_controller(controller)
-        self.lod_slider.valueChanged.connect(self.controller.
-                                             set_level_of_detail)
         self.hierarchy_check_box.stateChanged.connect(self.set_edges_display)
         self.select_all_btn.subscribe(controller.select_all)
         self.flip_selected_btn.subscribe(controller.flip_selected)
