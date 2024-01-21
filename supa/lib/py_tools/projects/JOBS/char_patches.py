@@ -6,7 +6,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging.attribute_switches import create_switch_attribute
 from smks_core.rigging.blendshape_tools import add_input_blendshape
-from smks_core.utils.maya.attributes import lock_attributes
+from smks_core.utils.maya.attributes import lock_attributes, set_default_value
+from smks_core.utils.maya.sides import SupaSides
 
 TEETH_ATTR = 'teeth_design'
 
@@ -114,12 +115,36 @@ def lock_rig():
                     print(f'str({e})')
 
 
+def patch_dvs():
+    dv_dict = {'hand_ik': 'cog',
+               'arm_pv': 'cog',
+                'leg_pv': 'cog',
+               }
+    LOGGER.info('Setting default_values...')
+    for name, limb in dv_dict.items():
+        LOGGER.info(f'- name: {name}, limb: {limb}')
+        for side in 'lr':
+            LOGGER.info(f'- side: {side}')
+            full_attr = pm.PyNode(f'{side}_{name}_anim.parent_leader')
+            LOGGER.info(f'    full_attr: {full_attr}')
+            enum = pm.getEnums(full_attr)
+            valid_keys = [key for key in enum.keys() if limb in key.lower()]
+            valid_key = valid_keys[0]
+            LOGGER.info(f'    valid_key: {valid_key}')
+            full_attr.set(valid_key)
+            dv = enum.get(valid_key)
+            LOGGER.info(f'    dv: {dv}')
+            set_default_value(full_attr, dv)
+            LOGGER.info('')
+
+
 def patch_generic():
     constrain_facial()
     patch_jaw()
     # connect_female_attr()
     unlock_rig_root_grp()
     unlock_lineup_size()
+    patch_dvs()
 
 
 def connect_blendshapes():
