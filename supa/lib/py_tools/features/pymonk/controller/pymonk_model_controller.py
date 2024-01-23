@@ -102,7 +102,7 @@ class PymonkModelController(PymonkBaseController):
     def connect_selected_anims_as_follower(self):
         LOGGER.info(f'self.model.limbs.target_limb_model'
                     f': {self.model.limbs.target_limb_model}')
-        self._connect_selected_anims(Ae.FOLLOWER_ANIMS)
+        self._connect_selected_anims(Ae.MICRO_ANIMS)
 
     def reset_connected_fk_anims(self):
         self._reset_connected_anims(Ae.FK_ANIMS)
@@ -114,7 +114,7 @@ class PymonkModelController(PymonkBaseController):
         self._reset_connected_anims(Ae.LEADER_ANIMS)
 
     def reset_connected_follower_anims(self):
-        self._reset_connected_anims(Ae.FOLLOWER_ANIMS)
+        self._reset_connected_anims(Ae.MICRO_ANIMS)
 
     def set_constraint_msh_grp_state(self, state):
         """

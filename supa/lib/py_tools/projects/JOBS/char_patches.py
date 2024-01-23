@@ -7,7 +7,8 @@ from smks_core.logging import LOGGER
 from smks_core.rigging.attribute_switches import create_switch_attribute
 from smks_core.rigging.blendshape_tools import add_input_blendshape
 from smks_core.utils.maya.attributes import lock_attributes, set_default_value
-from smks_core.utils.maya.sides import SupaSides
+from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+
 
 TEETH_ATTR = 'teeth_design'
 
@@ -64,16 +65,54 @@ def patch_jaw():
     for null in nulls:
         pm.parentConstraint(rivet, null, mo=True)
 
+def patch_spine(lock_and_hide=False):
+    """
+    Lock and Hide spine1 anim
+    """
+    # re-parent spine_2_anim to cog_1_anim
+    spine_2_anim = pm.PyNode('spine_2_anim')
+    cog_1_anim = pm.PyNode('cog_1_anim')
+    pm.controller(spine_2_anim, cog_1_anim, edit=True, parent=True)
 
-def constrain_facial():
-    args = ('head_1_anim', 'facial:anim_grp')
+    spine_1_anim = pm.PyNode('spine_1_anim')
+    if lock_and_hide:
+        # hide spine_1_anim's shape
+
+        spine_1_anim.getShape().v.set(False)
+
+        # disconnect from limb's fk_anims
+        spine_limb = pm.PyNode('spine_limb')
+        pm.disconnectAttr(spine_limb.fk_anims[0], spine_1_anim.limb_part_type)
+
+        # Lock xform attributes
+        xform_attrs = list(XFORM_ATTRIBUTES)
+        xform_attrs.append('v')
+        lock_attributes([f'{spine_1_anim}.{a}' for a in xform_attrs], lock=True)
+    else:
+        spine_2_null = spine_2_anim.getParent(type='transform')
+        spine_1_anim_children = spine_1_anim.getChildren()
+        assert spine_2_null in spine_1_anim_children, ('Expected that '
+                                                       'spine_2_null be in '
+                                                       'spine_1_anim_children.')
+        spine_2_null_shapes = spine_2_null.getShapes()
+        assert not spine_2_null_shapes, (f'Expected a shapeless transform, '
+                                         f'got: {spine_2_null_shapes}')
+        pm.parent(spine_2_null, cog_1_anim)
+        spine_1_anim_children = spine_1_anim.getChildren()
+        assert not spine_1_anim_children, (f'Expected no children, '
+                                           f'got: {spine_1_anim_children}')
+        pm.delete(spine_1_anim)
+
+
+def constrain_facial(namespace=''):
+    args = ('head_1_anim', f'{namespace}anim_grp')
     kwargs = {'mo': True}
     pm.parentConstraint(*args, **kwargs)
     pm.scaleConstraint(*args, **kwargs)
 
-def connect_female_attr():
-    female_attr = pm.Attribute('gender_anim.female')
-    pm.connectAttr(female_attr, 'facial: ctrl_anim.Woman')
+def connect_female_attr(namespace=''):
+    female_attr = pm.PyNode('gender_anim.female')
+    pm.connectAttr(female_attr, f'{namespace}ctrl_anim.Woman')
     female_attr.set(0)
     pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
 
@@ -141,6 +180,7 @@ def patch_dvs():
 def patch_generic():
     constrain_facial()
     patch_jaw()
+    patch_spine()
     # connect_female_attr()
     unlock_rig_root_grp()
     unlock_lineup_size()
