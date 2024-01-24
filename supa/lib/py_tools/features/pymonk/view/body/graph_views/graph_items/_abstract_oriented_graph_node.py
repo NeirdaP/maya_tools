@@ -37,17 +37,16 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         return width, height
 
     def __init__(self, graph_widget, limb, *args, **kwargs):
-        super().__init__(graph_widget, limb,
-                                                         *args, **kwargs)
+        super().__init__(graph_widget, limb, *args, **kwargs)
         # limb settings
         self._direction_x = limb.graph_direction[0]
         self._direction_y = limb.graph_direction[1]
         self._secondary_direction_x = limb.secondary_graph_direction[0]
         self._secondary_direction_y = limb.secondary_graph_direction[1]
         self._segments = limb.segments
+        self._sub_parts = limb.sub_parts
         self._x_units = limb.get_x_units()
         self._y_units = limb.get_y_units()
-        self._sub_parts = limb.sub_parts
 
         # dimensions property's private attribute
         self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)

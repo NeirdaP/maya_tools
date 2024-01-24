@@ -1,11 +1,13 @@
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum as Ae
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     limb_graph_nodes import PycoeurLimbNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
     square_selection_graph_widget import SquareSelectionGraphWidget
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    anim_graph_nodes import FkAnim, IkAnim, LeaderAnim, FollowerAnim
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items. \
+    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
+                             BendExtremeAnim, )
 
 
 class PickerGraphWidget(SquareSelectionGraphWidget):
@@ -26,8 +28,8 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
         :return: new badges
         :rtype: list
         """
-        assert self.controller, f'Expected a controller, got: ' \
-                                f'{self.controller}.'
+        assert self.controller, (f'Expected a controller, got: '
+                                f'{self.controller}.')
         assert self.model, f'Expected a model, got: {self.model}.'
         controller = self.controller
         model = self.model
@@ -36,8 +38,9 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
 
         badge_classes = {Ae.FK: FkAnim,
                          Ae.IK: IkAnim,
-                         Ae.LEADER: LeaderAnim,
-                         Ae.FOLLOWER: FollowerAnim}
+                         Ae.BEND_EXTREME: BendExtremeAnim,
+                         Ae.BEND: BendAnim,
+                         Ae.MICRO: MicroAnim}
         badges = {}
         for sub_type, slots in node.slots.items():
             anims = settings.get(sub_type)

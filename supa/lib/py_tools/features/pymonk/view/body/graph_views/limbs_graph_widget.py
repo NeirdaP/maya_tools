@@ -7,7 +7,7 @@ class LimbsGraphWidget(GraphWidget):
     tab_label = 'Limbs'
 
     def __init__(self, asset_name=None, *args, **kwargs):
-        super(LimbsGraphWidget, self).__init__(asset_name, *args, **kwargs)
+        super().__init__(asset_name, *args, **kwargs)
         self.setDragMode(QGraphicsView.ScrollHandDrag)
 
     def draw_limb(self, limb_model, limb, edge_color, parent_node=None):

@@ -77,9 +77,9 @@ class IkPvAnim(IkAnim):
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
-class LeaderAnim(AnimGraphNode):
+class BendAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
-        super(LeaderAnim, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.magenta
         self.unit = GraphSettings.GRID_UNIT
         self.unit = GraphSettings.GRID_UNIT * .75
@@ -97,9 +97,29 @@ class LeaderAnim(AnimGraphNode):
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
-class FollowerAnim(AnimGraphNode):
+class BendExtremeAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
-        super(FollowerAnim, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
+        self._color = Qt.magenta
+        self.unit = GraphSettings.GRID_UNIT
+        self.unit = GraphSettings.GRID_UNIT * .75
+
+    def paint(self, painter, option, widget):
+        """
+        """
+        super().paint(painter, option, widget)
+
+        # Paint Main Shape ----------------------------------------------------
+        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+                                *self.corner_radii)
+
+        # Paint Text Label ----------------------------------------------------
+        painter.drawText(self.label_rect, self.label, self.text_option)
+
+
+class MicroAnim(AnimGraphNode):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self._color = Qt.darkCyan
         self.unit = GraphSettings.GRID_UNIT // 2
 

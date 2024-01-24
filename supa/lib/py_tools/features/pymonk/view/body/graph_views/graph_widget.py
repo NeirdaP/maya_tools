@@ -1,15 +1,18 @@
-from .graph_items.badge_graph_nodes import FkBadge, IkBadge, RibbonBadge, \
-    IkSplineBadge, LeaderBadge, FollowerBadge
+from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
+                                            RibbonBadge, IkSplineBadge,
+                                            MicroBadge, BendExtremeBadge, )
 from .abstract_graph_widget import AbstractGraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     graph_edge import Edge
 from .graph_items.limb_graph_nodes import LimbNode
+from smks_core.rigging.pymonk.limbs.settings.limb_settings import (
+    AttributesEnum as Ae)
 
 
 class GraphWidget(AbstractGraphWidget):
 
     def __init__(self, asset_name=None, *args, **kwargs):
-        super(GraphWidget, self).__init__(asset_name, *args, **kwargs)
+        super().__init__(asset_name, *args, **kwargs)
 
         self._edges = set()
         self.limb_node_class = LimbNode
@@ -64,16 +67,20 @@ class GraphWidget(AbstractGraphWidget):
         controller = self.controller
         model = self.model
 
-        badge_classes = {'fk': FkBadge,
-                         'ik': IkBadge,
-                         'leader': LeaderBadge,
-                         'follower': FollowerBadge,
-                         'ribbon': RibbonBadge,
-                         'ik_spline': IkSplineBadge}
+        badge_classes = {Ae.FK: FkBadge,
+                         Ae.IK: IkBadge,
+                         Ae.BEND: BendBadge,
+                         Ae.BEND_EXTREME: BendExtremeBadge,
+                         Ae.MICRO: MicroBadge,
+                         Ae.RIBBON: RibbonBadge,
+                         Ae.IK_SPLINE: IkSplineBadge}
         badges = []
         for sub_type, slots in node.slots.items():
             for i, slot in enumerate(slots):
                 badge_class = badge_classes.get(sub_type)
+                assert badge_class, (f'Expected a badge_class from '
+                                     f'sub_type: {sub_type}, got: '
+                                     f'{badge_class}.')
                 badge = self.add_badge(badge_class, limb, position=slot,
                                        parent=node, override_label=sub_type)
                 badge.set_controller(controller)

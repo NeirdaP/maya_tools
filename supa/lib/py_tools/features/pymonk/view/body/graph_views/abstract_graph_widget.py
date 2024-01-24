@@ -54,7 +54,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         return q_color
 
     def __init__(self, asset_name=None, *args, **kwargs):
-        super(AbstractGraphWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
         self._model = None
         self._read_only = False

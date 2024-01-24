@@ -38,7 +38,7 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    anim_graph_nodes import (FkAnim, IkAnim, LeaderAnim, FollowerAnim,
+    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
                              AnimGraphNode)
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     limb_graph_nodes import LimbNode
@@ -139,12 +139,12 @@ class _PymonkGraphViewController(PymonkViewController):
     @property
     def hovered_leader_anims(self):
         return [node for node in self.model.hovered_graph_nodes
-                if isinstance(node, LeaderAnim)]
+                if isinstance(node, BendAnim)]
 
     @property
     def hovered_follower_anims(self):
         return [node for node in self.model.hovered_graph_nodes
-                if isinstance(node, FollowerAnim)]
+                if isinstance(node, MicroAnim)]
 
     @property
     def hovered_limbs(self):

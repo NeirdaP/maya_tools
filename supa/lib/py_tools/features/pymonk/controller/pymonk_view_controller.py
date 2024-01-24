@@ -26,7 +26,7 @@ from supa.lib.py_tools.features.pymonk.controller._view_controller import (
 from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller \
     import PymonkModelController
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.anim_graph_nodes import \
-    (FkAnim, IkAnim, LeaderAnim, FollowerAnim, )
+    (FkAnim, IkAnim, BendAnim, MicroAnim, )
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.limb_graph_nodes import \
     LimbNode
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \

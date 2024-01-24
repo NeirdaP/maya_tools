@@ -9,7 +9,7 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
 class BadgeGraphNode(_AbstractGraphNodeSubPart):
 
     def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super(BadgeGraphNode, self).__init__(graph_widget, limb, color, *args,
+        super().__init__(graph_widget, limb, color, *args,
                                              **kwargs)
         self.pen.setStyle(Qt.DotLine)
 
@@ -38,35 +38,41 @@ class BadgeGraphNode(_AbstractGraphNodeSubPart):
 
 class FkBadge(BadgeGraphNode):
     def __init__(self, *args, **kwargs):
-        super(FkBadge, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.blue
 
 
 class IkBadge(BadgeGraphNode):
     def __init__(self, *args, **kwargs):
-        super(IkBadge, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.cyan
 
 
-class LeaderBadge(BadgeGraphNode):
+class BendBadge(BadgeGraphNode):
     def __init__(self, *args, **kwargs):
-        super(LeaderBadge, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.cyan
 
 
-class FollowerBadge(BadgeGraphNode):
+class BendExtremeBadge(BadgeGraphNode):
     def __init__(self, *args, **kwargs):
-        super(FollowerBadge, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.cyan
+
+
+class MicroBadge(BadgeGraphNode):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._color = Qt.darkCyan
 
 
 class RibbonBadge(BadgeGraphNode):
     def __init__(self, *args, **kwargs):
-        super(RibbonBadge, self).__init__(*args, **kwargs)
-        self._color = Qt.magenta
+        super().__init__(*args, **kwargs)
+        self._color = Qt.darkCyan
 
 
 class IkSplineBadge(BadgeGraphNode):
     def __init__(self, *args, **kwargs):
-        super(IkSplineBadge, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.darkCyan
