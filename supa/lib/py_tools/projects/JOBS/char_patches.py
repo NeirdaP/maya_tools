@@ -89,7 +89,7 @@ def patch_spine(lock_and_hide=False):
         xform_attrs.append('v')
         lock_attributes([f'{spine_1_anim}.{a}' for a in xform_attrs], lock=True)
     else:
-        spine_2_null = spine_2_anim.getParent(type='transform')
+        spine_2_null = spine_2_anim.getParent()
         spine_1_anim_children = spine_1_anim.getChildren()
         assert spine_2_null in spine_1_anim_children, ('Expected that '
                                                        'spine_2_null be in '
@@ -98,14 +98,14 @@ def patch_spine(lock_and_hide=False):
         assert not spine_2_null_shapes, (f'Expected a shapeless transform, '
                                          f'got: {spine_2_null_shapes}')
         pm.parent(spine_2_null, cog_1_anim)
-        spine_1_anim_children = spine_1_anim.getChildren()
+        spine_1_anim_children = spine_1_anim.getChildren(type='transform')
         assert not spine_1_anim_children, (f'Expected no children, '
                                            f'got: {spine_1_anim_children}')
         pm.delete(spine_1_anim)
 
 
 def constrain_facial(namespace=''):
-    args = ('head_1_anim', f'{namespace}anim_grp')
+    args = ('head_1_anim', f'{namespace}facial_anim_grp')
     kwargs = {'mo': True}
     pm.parentConstraint(*args, **kwargs)
     pm.scaleConstraint(*args, **kwargs)
