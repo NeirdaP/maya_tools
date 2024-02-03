@@ -2,17 +2,14 @@ import warnings
 
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
-    MayaLimbModelManager
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater \
-    import MayaLimbModelUpdater
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
+    MayaLimbModelManager)
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
+    MayaLimbModelUpdater)
 
-from smks_core.utils.python.decorators import measure_elapsed_time
 
 from smks_core.shared_controllers.pipe_controller import PipeController
 
-from smks_core.rigging.pymonk.assets.asset_properties import AssetProperties
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.rigging.pymonk.pymonk_exceptions import MultipleRootsError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
