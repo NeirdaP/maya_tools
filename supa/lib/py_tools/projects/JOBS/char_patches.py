@@ -4,6 +4,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
+from smks_core.utils.maya.xforms import set_limits
+
 from smks_core.rigging.attribute_switches import create_switch_attribute
 from smks_core.rigging.blendshape_tools import add_input_blendshape
 from smks_core.utils.maya.attributes import lock_attributes, set_default_value
@@ -176,6 +178,14 @@ def patch_dvs():
             set_default_value(full_attr, dv)
             LOGGER.info('')
 
+def limit_ik_limbs():
+    settings = (('clavicle', 'r', ((), (0, 0), (0, 0))),
+                ('hip', 'r', ((), (0, 0), ())))
+    for limb_type, channel, limb_settings in settings:
+        for side in 'lr':
+            item = f'{side}_{limb_type}_1_ik'
+            set_limits(item, channel, limb_settings)
+
 
 def patch_generic():
     constrain_facial()
@@ -185,6 +195,7 @@ def patch_generic():
     unlock_rig_root_grp()
     unlock_lineup_size()
     patch_dvs()
+    limit_ik_limbs()
 
 
 def connect_blendshapes():
