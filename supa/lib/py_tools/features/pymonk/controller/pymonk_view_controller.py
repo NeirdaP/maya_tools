@@ -281,6 +281,7 @@ class PymonkViewController(PymonkModelController):
         """
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
+        LOGGER.flush_log_file()
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Building asset rig')
         asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
