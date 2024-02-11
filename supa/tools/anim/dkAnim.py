@@ -125,7 +125,7 @@ class DKAnimErwin(RunMELTool):
 
     def run(self, session, environment, context_oid):
         import maya.mel as mel
-        super(DKAnimErwin, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
         mel.eval('dkAnimErwin')
 
 
