@@ -34,3 +34,16 @@ class PymonkBaseController(_PymonkGuidesController):
         :rtype: str
         """
         return self.maya_controller.get_item_color(item)
+
+    def _select_all_asset_controllers(self, asset):
+        assert asset, f'Expected an asset, got: {asset}'
+        all_asset_controllers = asset.recursive_child_anims
+        self.maya_controller.select_items(all_asset_controllers)
+        self.message(f'Selected {len(all_asset_controllers)} animation '
+                     f'controllers.')
+
+    def select_all(self):
+        """
+        Select all asset's controllers
+        """
+        self._select_all_asset_controllers(self.asset)

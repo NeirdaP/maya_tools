@@ -709,12 +709,7 @@ class PymonkViewController(PymonkModelController):
         """
         Select all asset's controllers
         """
-        asset = self.current_asset
-        assert asset, f'Expected an asset, got: {asset}'
-        all_asset_controllers = asset.recursive_child_anims
-        self.maya_controller.select_items(all_asset_controllers)
-        self.message(f'Selected {len(all_asset_controllers)} animation '
-                     f'controllers.')
+        self._select_all_asset_controllers(self.current_asset)
 
     @undoable
     @measure_elapsed_time

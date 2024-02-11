@@ -17,11 +17,9 @@ class ViewController(MayaMVCController):
     Holds every attribute, method and property relative to the Pymonk view
     """
 
-    COLOR_DICT = {
-        'orange': (230, 100, 0),
-        'green': (0, 230, 100),
-        'blue': (0, 100, 230),
-    }
+    COLOR_DICT = {'orange': (230, 100, 0),
+                  'green': (0, 230, 100),
+                  'blue': (0, 100, 230)}
 
     def __init__(self, view):
         super().__init__(view=view)

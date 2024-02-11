@@ -2,6 +2,8 @@ import warnings
 
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
@@ -65,6 +67,10 @@ class _PymonkSubControllersManager(object):
         return self._maya_controller
 
     @property
+    def ignore_referenced_roots(self):
+        return True
+
+    @property
     def root_limb_models(self):
         """
         Store limb_models in a class attribute.
@@ -73,7 +79,8 @@ class _PymonkSubControllersManager(object):
         if not self._root_limb_models:
             _root_limb_models = (
                 MayaLimbModelManager.get_limb_models_of_type(
-                    PymonkEnum.ROOT, side=None))
+                    PymonkEnum.ROOT, side=None,
+                    ignore_referenced=self.ignore_referenced_roots))
             self._remove_ghost_root_limb_models()
             for root_limb_model in _root_limb_models:
                 if root_limb_model not in self._root_limb_models:

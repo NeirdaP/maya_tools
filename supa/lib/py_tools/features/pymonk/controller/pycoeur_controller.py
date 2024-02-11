@@ -238,11 +238,7 @@ class PycoeurAssetController(PycoeurGraphController):
         """
         Select all asset's controllers
         """
-        asset = self._asset
-        assert asset, f'Expected an asset, got: {asset}'
-        all_asset_controllers = asset.recursive_child_anims
-        self.maya_controller.select_items(all_asset_controllers)
-        self.message(f'Selected {len(all_asset_controllers)} animation controllers.')
+        self._select_all_asset_controllers(self._asset)
 
     def reset_all(self):
         """
