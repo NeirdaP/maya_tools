@@ -179,11 +179,13 @@ def patch_dvs():
             LOGGER.info('')
 
 def limit_ik_limbs():
-    settings = (('clavicle', 'r', ((), (0, 0), (0, 0))),
-                ('hip', 'r', ((), (0, 0), ())))
+    settings = (('hand_clavicle', 'r', ((), (0, 0), (0, 0))),
+                # ('hip', 'r', ((), (0, 0), ()))
+                )
     for limb_type, channel, limb_settings in settings:
         for side in 'lr':
-            item = f'{side}_{limb_type}_1_ik'
+            # item = f'{side}_{limb_type}_1_ik'
+            item = f'{side}_{limb_type}_ik_connected_null'
             set_limits(item, channel, limb_settings)
 
 
