@@ -69,7 +69,7 @@ def patch_jaw():
 
 def patch_spine(lock_and_hide=False):
     """
-    Lock and Hide spine1 anim
+    Lock and Hide spine1 anim. DEPRECATED PATCH
     """
     # re-parent spine_2_anim to cog_1_anim
     spine_2_anim = pm.PyNode('spine_2_anim')
@@ -192,7 +192,7 @@ def limit_ik_limbs():
 def patch_generic():
     constrain_facial()
     patch_jaw()
-    patch_spine()
+    # patch_spine()
     # connect_female_attr()
     unlock_rig_root_grp()
     unlock_lineup_size()
