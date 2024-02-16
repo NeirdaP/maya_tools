@@ -197,7 +197,7 @@ def patch_generic():
     unlock_rig_root_grp()
     unlock_lineup_size()
     patch_dvs()
-    limit_ik_limbs()
+    # limit_ik_limbs()
 
 
 def connect_blendshapes():
