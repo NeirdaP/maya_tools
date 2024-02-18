@@ -1,0 +1,85 @@
+from smks_core.rigging.pymonk.pymonk_exceptions import ExistingGuidesError
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.python.decorators import measure_elapsed_time
+from supa.lib.py_tools.features.pymonk.controller.\
+    _pymonk_view_asset_controller import (_PymonkViewAssetController)
+from supa.lib.py_tools.qt.decorators import notify_user
+
+
+class _PymonkViewGuidesControllers(_PymonkViewAssetController):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    def _build_asset_guides(self, asset, rebuild=False):
+        """
+        Create asset guides for every limb of the asset.
+        """
+        particle = 're -' if rebuild else ''
+        self.maya_controller.close_node_editor()
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Building asset guides')
+
+        asset.build_all_guides()
+        self.progress_dialog.end_progress(f'Asset Guides have been '
+                                          f'successfully {particle}built.')
+        # self.maya_controller.set_maya_to_guides_mode()
+
+    @undoable
+    @notify_user
+    def _delete_asset_guides(self, asset):
+        """
+        Delete asset guides for every limb of the asset.
+        """
+        self.maya_controller.close_node_editor()
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Deleting asset guides')
+        asset.delete_all_guides()
+        self.progress_dialog.end_progress(f'Asset Guides have been '
+                                          f'successfully deleted.')
+        # self.maya_controller.set_maya_to_limbs_mode()
+
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def build_asset_guides(self, rebuild=False):
+        """
+        Create asset guides for every limb of the asset.
+        """
+        particle = 're -' if rebuild else ''
+        self.maya_controller.close_node_editor()
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.size,
+                                            status='Building asset guides')
+
+        asset.build_all_guides()
+        self.progress_dialog.end_progress(f'Asset Guides have been '
+                                          f'successfully {particle}built.')
+        # self.maya_controller.set_maya_to_guides_mode()
+
+    @undoable
+    @notify_user
+    def delete_asset_guides(self):
+        """
+        Delete asset guides for every limb of the asset.
+        """
+        self._delete_asset_guides(asset=self.asset)
+
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def build_or_rebuild_asset_guides(self):
+        """
+        Create or rebuild asset guides for every limb of the asset.
+        """
+        asset = self.asset
+        try:
+            self._build_asset_guides(asset=asset)
+        except ExistingGuidesError as e:
+            rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
+                                             f'them?')
+            if rebuild:
+                self._delete_asset_guides(asset=asset)
+                self._build_asset_guides(asset=asset, rebuild=True)
+            else:
+                raise e

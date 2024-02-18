@@ -218,7 +218,8 @@ class PycoeurLimbController(PycoeurGraphController):
         """
         all_limb_controllers = self.limb.anims
         self.maya_controller.reset_anim_controllers(all_limb_controllers)
-        self.message(f'Reset {all_limb_controllers} controllers from {self.limb.label}.')
+        self.message(f'Reset {all_limb_controllers} controllers from '
+                     f'{self.limb.label}.')
 
 
 class PycoeurAssetController(PycoeurGraphController):
@@ -238,16 +239,10 @@ class PycoeurAssetController(PycoeurGraphController):
         """
         Select all asset's controllers
         """
-        self._select_all_asset_controllers(self._asset)
+        self._select_all_asset_controllers(self.asset)
 
     def reset_all(self):
         """
         Reset all asset's controllers
         """
-        asset = self._asset
-        assert asset, f'Expected an asset, got: {asset}'
-
-        all_asset_controllers = asset.recursive_child_anims
-        self.maya_controller.reset_anim_controllers(all_asset_controllers)
-
-        self.message(f'Reset {all_asset_controllers} controllers.')
+        self._reset_all(self.asset)

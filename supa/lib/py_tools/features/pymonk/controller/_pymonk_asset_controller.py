@@ -9,8 +9,8 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from supa.lib.py_tools.qt.decorators import notify_user
 
-from supa.lib.py_tools.features.pymonk.controller._pymonk_sub_controllers_manager import \
-    _PymonkSubControllersManager
+from supa.lib.py_tools.features.pymonk.controller.\
+    _pymonk_sub_controllers_manager import _PymonkSubControllersManager
 
 
 class _PymonkAssetController(_PymonkSubControllersManager):

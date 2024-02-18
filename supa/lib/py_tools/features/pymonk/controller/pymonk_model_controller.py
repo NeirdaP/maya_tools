@@ -46,6 +46,22 @@ class PymonkModelController(PymonkBaseController):
     def create_fly(self):
         return self.model.create_fly
 
+    @property
+    def memory_locs(self):
+        return self.model.memory_locs
+
+    @property
+    def protected_groups(self):
+        return self.model.protected_groups
+
+    @property
+    def from_side(self):
+        return self.model.from_side
+
+    @property
+    def mirror_from_side(self):
+        return self.model.from_side
+
     def set_follower_limbs(self):
         """
         Set each selected limb as a follower of the last limb selected.

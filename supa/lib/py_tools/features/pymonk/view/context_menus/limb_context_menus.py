@@ -29,36 +29,9 @@ class LimbEditMenu(_AbstractLimbMenu):
         # LOGGER.debug(f'hovered_limb_models: {hovered_limb_models}')
         # self.model.set_target_limb_models(hovered_limb_models)
 
-        controller.set_hovered_as_target()
+        self.controller.set_hovered_as_target()
 
-        action_settings = (
-            (controller.add_child_limb_on_hovered, 'add'),
-            (controller.parent_selected_limbs, 'parent'),
-            (controller.set_follower_limbs, 'follower'),
-            (controller.add_limb_geometries_on_hovered, 'geometries'),
-            (controller.remove_limb_geometries_from_hovered, 'geometries'),
-            # (self.controller.mirror_limb, 'mirror_limb'),
-            (controller.delete_hovered_limbs, 'delete'),
-            ('Guides', 'asset_guides'),
-            (controller.create_or_rebuild_guides_on_hovered, 'add'),
-            (controller.mirror_limb_guides, 'mirror_limb_guides'),
-            (controller.mirror_limb_guides_with_custom_shapes,
-             'mirror_limb_guides_with_custom_shapes'),
-            (controller.delete_target_limbs_guides, 'delete'),
-            ('Mod', 'eye'),
-            (controller.create_limb_mod, 'eye'),
-            ('Rig', 'rig'),
-            (controller.build_limb_rig, 'add'),
-            (controller.connect_selected_anims_as_fk, 'fk'),
-            (controller.connect_selected_anims_as_ik, 'ik'),
-            (controller.connect_selected_anims_as_leader, 'leader'),
-            (controller.connect_selected_anims_as_follower, 'follower'),
-            (controller.reset_connected_fk_anims, 'fk'),
-            (controller.reset_connected_ik_anims, 'fk'),
-            (controller.reset_connected_leader_anims, 'leader'),
-            (controller.reset_connected_follower_anims, 'follower'),
-            (controller.delete_hovered_limbs_rig, 'delete'),
-        )
+        action_settings = self.controller.get_limb_edit_action_settings()
         self._add_actions(action_settings)
 
 

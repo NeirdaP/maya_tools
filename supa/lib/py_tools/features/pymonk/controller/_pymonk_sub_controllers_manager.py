@@ -67,6 +67,10 @@ class _PymonkSubControllersManager(object):
         return self._maya_controller
 
     @property
+    def selected_fk_anims(self):
+        return self.maya_controller.selected_controllers
+
+    @property
     def ignore_referenced_roots(self):
         return True
 

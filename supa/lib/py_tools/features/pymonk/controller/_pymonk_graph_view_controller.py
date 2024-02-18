@@ -8,8 +8,8 @@ from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
-    MayaLimbModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.rigging.pymonk.pymonk_exceptions import (ParentingError,
                                                         ExistingGuidesError )
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
@@ -112,10 +112,6 @@ class _PymonkGraphViewController(PymonkViewController):
         return self.get_hovered_limb_models()
 
     @property
-    def from_side(self):
-        return self.model.from_side
-
-    @property
     def mirror_vector(self):
         return -1, 1, 1
 
@@ -202,10 +198,6 @@ class _PymonkGraphViewController(PymonkViewController):
         if not models:
             return None
         return models[self.model.current_root_limb_model_index]
-
-    @property
-    def mirror_from_side(self):
-        return self.model.from_side
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
