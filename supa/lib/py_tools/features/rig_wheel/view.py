@@ -32,20 +32,13 @@ class RigWheelWidget(AbstractMVCWidget):
         validator = QtGui.QDoubleValidator()
         validator.setDecimals(6)
 
-        settings = (
-            (
-                self._update_translate_attribute, 'attribute',
-                'translate_attribute'),
-            (
-                self._update_rotation_attribute, 'attribute',
-                'rotation_attribute'),
-            (self._update_blend_controller, 'transform', 'blend_controller'),
-        )
+        settings = (('attribute', 'translate_attribute'),
+                    ('attribute', 'rotation_attribute'),
+                    ('transform', 'blend_controller'))
         row = 1
         holders = []
-        for callback, item_type, label in settings:
-            holder = smart_holders.SmartHolder(
-                callback=callback, item_type=item_type, label=label)
+        for item_type, label in settings:
+            holder = smart_holders.SmartHolder(item_type=item_type, label=label)
             grid_layout.addWidget(holder, row, 0)
             holders.append(holder)
             row += 1
@@ -120,31 +113,34 @@ class RigWheelWidget(AbstractMVCWidget):
         """
         self.controller.blend_attr_name = text
 
-    def _update_translate_attribute(self):
+    def _update_translate_attribute(self, attribute):
         """
         Update Translate Attribute.
 
         Translate controller that will input its translation value to the auto
         roll system.
         """
-        self.controller.wheel_translate_attr = self.translate_attribute_line.get()
+        LOGGER.info(f'attribute: {attribute}')
+        self.controller.wheel_translate_attr = attribute
 
-    def _update_rotation_attribute(self):
+    def _update_rotation_attribute(self, attribute):
         """
         Update Rotation Attribute.
 
         Rotation attribute that should become driven by the auto roll system.
         """
-        self.controller.wheel_rot_attr = self.rotation_attribute_line.get()
+        LOGGER.info(f'attribute: {attribute}')
+        self.controller.wheel_rot_attr = attribute
 
-    def _update_blend_controller(self):
+    def _update_blend_controller(self, transform):
         """
         Update Blend Controller.
 
         controller Item that should hold the blend attribute to allow disabling
         of the auto roll feature.
         """
-        self.controller.wheel_blend_ctrl = self.blend_controller_line.get()
+        LOGGER.info(f'transform: {transform}')
+        self.controller.wheel_blend_ctrl = transform
 
     def _update_sign(self, index):
         if index:
@@ -157,10 +153,17 @@ class RigWheelWidget(AbstractMVCWidget):
     def set_controller(self, controller):
         self._controller = controller
 
+        self.translate_attribute_line.subscribe(self._update_translate_attribute)
+        self.rotation_attribute_line.subscribe(self._update_rotation_attribute)
+        self.blend_controller_line.subscribe(self._update_blend_controller)
+        self.button.subscribe(self.controller.rig_wheel)
+
         self.translate_attribute_line.set(
             self.default_wheel_translate_attr)
         self.rotation_attribute_line.set(self.default_wheel_rot_attr)
         self.blend_controller_line.set(self.default_wheel_blend_ctrl)
         self.radius_line.setText(str(self.default_wheel_radius))
         self.blend_attr_line.setText(self.default_blend_attr_name)
-        self.button.subscribe(self.controller.rig_wheel)
+
+
+

@@ -24,7 +24,7 @@ class SmartHolder(QWidget):
     def __init__(self, icon='', label='', item_type='', button_left=False,
                  multi=False, callback=None, parent=None):
         """Constructor."""
-        super(SmartHolder, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         self._icon = None
         self._label = None
         self._callback = None
@@ -191,10 +191,16 @@ class SmartHolder(QWidget):
             items = self._get_items_of_type()
             self.set(items)
             if not self.instances:
-                display.display_hud_message(f"No item of type '{self.item_type}' found from"
-                                f" selection.")
+                display.display_hud_message(f"No item of type "
+                                            f"'{self.item_type}' found from"
+                                            f" selection.")
             if self.callback:
-                self.callback(items)
+                if self.multi:
+                    self.callback(items)
+                else:
+                    assert len(items) == 1, (f'Expected only one item for a '
+                                             f'non multi holder, got: {items}.')
+                    self.callback(items[0])
         except Exception as e:
             raise e
 
@@ -220,6 +226,7 @@ class SmartHolder(QWidget):
 
     def get(self):
         """Return long_name version of held data."""
+        LOGGER.info(f'Returning value from {self} (multi: {self.multi})')
         if self.item_type in ('frame', ):
             if type(self.instances) not in (float, int):
                 raise TypeError(f'Frame should be of type float or int, got '
@@ -227,6 +234,8 @@ class SmartHolder(QWidget):
             return float(self.instances)
         else:
             if self.multi:
+                LOGGER.info(f'returning instances: {self.instances}')
                 return self.instances
             else:
+                LOGGER.info(f'returning instance: {self.instance}')
                 return self.instance
