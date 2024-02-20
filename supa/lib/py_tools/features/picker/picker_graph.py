@@ -1,6 +1,8 @@
 import math
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
+
+from smks_core.utils.python.math_tools import SIGNS
 from . import model, graph_items
 
 
@@ -117,7 +119,7 @@ class PickerGraph(QtWidgets.QGraphicsView):
             self.grid_step, grid_size + self.grid_step, self.grid_step))
         for i in grid_range:
             for axis in [(1, 0), (0, 1)]:
-                for direction in (1, -1):
+                for direction in SIGNS:
                     value = i * direction
                     x_factor, y_factor = axis
                     x_coordinate = value * x_factor

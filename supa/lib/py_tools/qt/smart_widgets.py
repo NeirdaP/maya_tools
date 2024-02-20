@@ -15,6 +15,7 @@ from qtpy.QtWidgets import QSizePolicy
 from qtpy.QtWidgets import QGraphicsPixmapItem
 from smks_core.logging import LOGGER
 from smks_core.utils.maya.display import display_hud_message
+from smks_core.utils.python.math_tools import SIGNS
 
 from supa.resources import get_icon_path_from_name
 from supa.resources import MissingResourceError
@@ -413,7 +414,7 @@ class GridGraphicsView(SortedGraphicsView):
         # Draw Grid
         for i in range(grid_step, grid_size + grid_step, grid_step):
             for axis in [(1, 0), (0, 1)]:
-                for direction in (1, -1):
+                for direction in SIGNS:
                     value = i * direction
                     x_factor, y_factor = axis
                     x_coordinate = value * x_factor
