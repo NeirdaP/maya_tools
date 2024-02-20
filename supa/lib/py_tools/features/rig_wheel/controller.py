@@ -6,7 +6,14 @@ from smks_core.rigging import rig_wheel
 
 class RigWheelController(MayaMVCController):
     def __init__(self, model, view):
-        super(RigWheelController, self).__init__(model, view)
+        super().__init__(model, view)
+        self.wheel_radius = None
+        self.wheel_translate_attr = None
+        self.wheel_rot_attr = None
+        self.wheel_blend_ctrl = None
+        self.wheel_rot_sign = None
+        self.blend_attr_name = None
+
         self.view.set_controller(self)
 
         self.print_model()
