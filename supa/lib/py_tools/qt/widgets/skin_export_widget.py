@@ -74,6 +74,11 @@ class SkinExportWidget(QWidget):
     def deformable_item(self):
         return self.controller.deformable_item
 
+    @property
+    def increment(self):
+        return True
+        # return self.increment_check_box.isChecked()
+
     @deformable_item.setter
     def deformable_item(self, item_name):
         self.controller.deformable_item = item_name
