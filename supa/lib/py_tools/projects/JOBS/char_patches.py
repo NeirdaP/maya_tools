@@ -192,6 +192,7 @@ def limit_ik_limbs():
 def patch_generic():
     constrain_facial()
     patch_jaw()
+    patch_teeth()
     # patch_spine()
     # connect_female_attr()
     unlock_rig_root_grp()
