@@ -189,18 +189,6 @@ def limit_ik_limbs():
             set_limits(item, channel, limb_settings)
 
 
-def patch_generic():
-    constrain_facial()
-    patch_jaw()
-    patch_teeth()
-    # patch_spine()
-    # connect_female_attr()
-    unlock_rig_root_grp()
-    unlock_lineup_size()
-    patch_dvs()
-    # limit_ik_limbs()
-
-
 def connect_blendshapes():
     """
     Connect blendshapes with a bs_geo suffix into their corresponding _msh
@@ -223,3 +211,28 @@ def connect_blendshapes():
                                  blendshape_weight=1)
     except Exception:
         traceback.print_exc()
+
+def get_dk_anim_path():
+    import os
+    from supa.tools.anim import dkAnim
+    path = dkAnim.__file__
+    print(path)
+    dirname = os.path.dirname(path)
+    print(f'dirname: {dirname}')
+    mel_path = os.path.join(dirname, 'dkAnimErwin.mel')
+    return mel_path.replace('\\', '/')
+
+def import_dk_anim(file_path):
+    LOGGER.info(f'importing dk anim data from file path: {file_path}...')
+    import pymel.core as pm
+    dk_anim_source_path = get_dk_anim_path()
+    pm.mel.source(dk_anim_source_path)
+    pm.mel.dkAnimErwin()  # run the interface to initialize global variables
+
+    all_asset_controllers = pm.ls('*_anim', type='transform')
+    pm.select(all_asset_controllers, r=True)
+
+    explicit_node_path = False
+    maya_path = file_path.replace('\\', '/')
+    pm.mel.dk_animRead_progress(maya_path, explicit_node_path)
+    LOGGER.info(f'dkAnim data imported.')

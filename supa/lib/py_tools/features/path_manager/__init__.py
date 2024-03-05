@@ -1,19 +1,20 @@
 import os
-from smks_core.logging import LOGGER, Indent
-from smks_core.pipe import path_tools
+
 from maya import cmds as mc
+
+from smks_core.pipe import path_tools
 from smks_core.pipe import SKIN_DATA_EXT
+
 from supa.lib.py_tools.qt import lib
 from supa.lib.py_tools.qt import qt_tools as qtl
 
 
 class PaletteController(object):
     def __init__(self):
-        super(PaletteController, self).__init__()
+        super().__init__()
 
     @staticmethod
     def get_color_from_path(path, enabled, indent=0):
-        ind = Indent(indent)
         if enabled:
             exists = path_tools.check_file_exists(path)
             if exists:
@@ -26,7 +27,7 @@ class PaletteController(object):
 
 class PathController(PaletteController):
     def __init__(self, label='Path'):
-        super(PathController, self).__init__()
+        super().__init__()
         self._view = qtl.FilePath(controller=self, label=label)
         self._default_file_path = None
         self._scene_type = ''
@@ -62,13 +63,9 @@ class PathController(PaletteController):
         return self.view.file_path
 
     def _set_default_file_path(self):
-        LOGGER.info('Setting default_file_path...')
-        LOGGER.info(self.default_file_path)
         self.view.set_text(str(self.default_file_path))
 
     def _set_user_file_path(self):
-        LOGGER.info('Setting user_file_path...')
-        LOGGER.info(self.user_file_path)
         self.view.set_text(str(self.user_file_path))
 
     def reset(self):
@@ -83,15 +80,11 @@ class PathController(PaletteController):
     def set_scene_type(self, scene_type):
         self._scene_type = scene_type
         self._default_file_path = self.get_default_file_path()
-        LOGGER.info('self._default_file_path: {}'.format(
-            self._default_file_path))
         self._set_default_file_path()
 
     def set_version(self, version_name):
         self._version = version_name
         self._default_file_path = self.get_default_file_path()
-        LOGGER.info('self._default_file_path: {}'.format(
-            self._default_file_path))
         self._set_default_file_path()
 
 
@@ -101,17 +94,11 @@ class TaskPathController(PathController):
     """
 
     def __init__(self, label='Task Path'):
-        LOGGER.info('TaskPathController: {}'.format(TaskPathController))
-        LOGGER.info('self: {}'.format(self))
-        LOGGER.info('super(TaskPathController, self): {}'.format(
-            super(TaskPathController, self)))
-        super(TaskPathController, self).__init__(label=label)
+        super().__init__(label=label)
 
     def get_default_file_path(self):
-        LOGGER.info('Getting default file path: \'{}\'')
         dvfp = path_tools.get_default_file_path(
             self.scene_type, version=self.version, item=None)
-        LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
         return dvfp
 
     def browse(self):
@@ -149,17 +136,12 @@ class XportPathController(PathController):
         # self.update_default_file_path_line(self._item)
         if self.item is not None:
             self._default_file_path = self.get_default_file_path()
-        LOGGER.info('self._default_file_path: {}'.format(
-            self._default_file_path))
         self._set_default_file_path()
 
     def get_default_file_path(self):
-        LOGGER.info('Getting default file path from self.item: \'{}\''.format(
-            self.item))
         if self.item:
             dvfp = path_tools.get_default_versionned_file_path(
                 self.scene_type, version=self.version, item=self.item)
-            LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
             return dvfp
         else:
             return ''

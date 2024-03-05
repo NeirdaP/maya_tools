@@ -54,12 +54,14 @@ class _AbstractViewDialog(MayaDialog):
         refresh_icon = sw.SmartIcon('refresh')
         fit_icon = sw.SmartIcon('fit_view', color='yellow')
         image_icon = sw.SmartIcon('character_image', color='yellow')
+        patch_icon = sw.SmartIcon('patch', color='yellow')
         select_icon = sw.SmartIcon('select', color='yellow')
         update_pymel_limbs_icon = sw.SmartIcon('update2', color='yellow')
 
         self.refresh_button = sw.SmartButton(icon=refresh_icon, label=None)
         self.fit_view_button = sw.SmartButton(icon=fit_icon, label=None)
         self.set_background_button = sw.SmartButton(icon=image_icon, label=None)
+        self.set_patch_button = sw.SmartButton(icon=patch_icon, label=None)
         self.update_pymel_limbs_button = sw.SmartButton(
             icon=update_pymel_limbs_icon, label=None)
         self.select_additional_anims_button = sw.SmartButton(icon=select_icon,

@@ -44,6 +44,10 @@ class PymonkViewController(_PymonkViewAnimController):
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
 
+        self._patch_file = None
+
+
+
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
@@ -360,3 +364,7 @@ class PymonkViewController(_PymonkViewAnimController):
     def get_asset_animate_action_settings(self):
         return ((self.select_all, 'select'),
                 (self.reset_all, 'reset'))
+
+    def set_patch_file_path(self):
+        """Set a patch file path"""
+        self.asset.patch_file = self.maya_controller.get_file_path()

@@ -41,6 +41,7 @@ class PymonkView(_AbstractGraphViewDialog):
                        None,
                        # self.hierarchy_check_box,
                        self.set_background_button,
+                       self.set_patch_button,
                        self.update_pymel_limbs_button,
                        self.select_additional_anims_button,
                        self.fit_view_button,

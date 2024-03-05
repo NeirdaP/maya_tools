@@ -65,4 +65,5 @@ class _AbstractGraphViewDialog(_AbstractViewDialog):
         self.refresh_button.subscribe(controller.update_current_asset_display)
         self.fit_view_button.subscribe(controller.fit_view)
         self.set_background_button.subscribe(controller.set_background_path)
+        self.set_patch_button.subscribe(controller.set_patch_file_path)
         self.asset_edit_widget.set_controller(controller)
