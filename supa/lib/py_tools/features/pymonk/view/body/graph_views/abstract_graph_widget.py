@@ -115,14 +115,8 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         assert isinstance(path, str), f'Expected a path of type str, got: ' \
                                       f'{path} of type: {type(path)}.'
         scene = self.scene()  # Assuming self is a QGraphicsView instance
-        LOGGER.info(f'Creating pixmap from path \'{path}\'...')
         image = QPixmap(path)
-
         pixmap_item = BackgroundGraphicsPixmapItem(image)
-        LOGGER.info(f'pixmap_item: \'{pixmap_item}\'.')
-
-        LOGGER.info(f'pos: \'{pos}\'.')
-        LOGGER.info(f'scale: \'{scale}\'.')
         pixmap_item.setPos(*pos)
         pixmap_item.setScale(scale)
 

@@ -41,7 +41,6 @@ class PymonkView(_AbstractGraphViewDialog):
                        None,
                        # self.hierarchy_check_box,
                        self.set_background_button,
-                       self.set_patch_button,
                        self.update_pymel_limbs_button,
                        self.select_additional_anims_button,
                        self.fit_view_button,
@@ -61,8 +60,7 @@ class PymonkView(_AbstractGraphViewDialog):
 
     def set_controller(self, controller):
         super().set_controller(controller)
-        self.lock_guides_button.subscribe(self.controller.lock_selected_guides)
-        self.unlock_guides_button.subscribe(
-            self.controller.unlock_selected_guides)
-        self.dev_layout.set_controller(self.controller)
+        self.lock_guides_button.subscribe(controller.lock_selected_guides)
+        self.unlock_guides_button.subscribe(controller.unlock_selected_guides)
+        self.dev_layout.set_controller(controller)
         self.mass_skin_import_widget.set_controller(controller.skin_controller)

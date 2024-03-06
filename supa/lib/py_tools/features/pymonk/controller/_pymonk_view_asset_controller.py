@@ -37,7 +37,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
             pre_filled_name = asset_name
         else:
             try:
-                pre_filled_name = self.pipe_controller.get_kabaret_asset_name()
+                pre_filled_name = self.pipe_controller.asset_name
             except Exception as e:
                 LOGGER.warning(str(e))
         return self.view_controller.get_asset_name(pre_filled_name)

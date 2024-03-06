@@ -1,3 +1,5 @@
+import subprocess
+
 from smks_core.logging import LOGGER
 
 from smks_core.utils.maya.bounding_boxes import (get_max_bounding_size,
@@ -25,6 +27,7 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import (
     MirrorLimbsDialog)
+from supa.lib.py_tools.projects import get_asset_patch_function
 from supa.lib.py_tools.qt.decorators import notify_user
 
 
@@ -124,6 +127,29 @@ class PymonkViewController(_PymonkViewAnimController):
         if result:
             return result
 
+    @staticmethod
+    def run_script_from_filepath(script_filepath):
+        LOGGER.info(f'Running patch_file from: {script_filepath}.')
+        try:
+            with open(script_filepath, 'r') as script_file:
+                script_content = script_file.read()
+                # exec(script_content)
+                # Use subprocess to run the script
+                subprocess.run(['python', '-c', script_content], check=True)
+
+        except subprocess.CalledProcessError as e:
+            LOGGER.error(f"Error executing script '{script_filepath}': {e}")
+        except Exception as e:
+            LOGGER.error(f"Error reading script '{script_filepath}': {e}")
+
+    def _run_asset_patch(self, asset_name):
+        patch = get_asset_patch_function(self.pipe_controller.project_name,
+                                         asset_name)
+        if patch:
+            LOGGER.info(f'A patch function has been found: {patch}.')
+            LOGGER.info('Running patch_function...')
+            patch()
+
     def _build_asset_rig(self, asset, rebuild=False):
         """
         - Build the rig controllers for every limb of the asset
@@ -136,6 +162,9 @@ class PymonkViewController(_PymonkViewAnimController):
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Building asset rig')
         asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
+
+        self._run_asset_patch(asset.name)
+
         self.set_animation_mode()
         self.progress_dialog.end_progress('Asset Rig has been successfully '
                                           f'{particle}built.')
@@ -364,7 +393,3 @@ class PymonkViewController(_PymonkViewAnimController):
     def get_asset_animate_action_settings(self):
         return ((self.select_all, 'select'),
                 (self.reset_all, 'reset'))
-
-    def set_patch_file_path(self):
-        """Set a patch file path"""
-        self.asset.patch_file = self.maya_controller.get_file_path()

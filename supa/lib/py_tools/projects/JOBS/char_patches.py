@@ -1,3 +1,4 @@
+import os
 import traceback
 
 import pymel.core as pm
@@ -10,7 +11,7 @@ from smks_core.rigging.attribute_switches import create_switch_attribute
 from smks_core.rigging.blendshape_tools import add_input_blendshape
 from smks_core.utils.maya.attributes import lock_attributes, set_default_value
 from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
-
+from supa.lib.py_tools.features.pymonk.controller import pymonk_view_controller
 
 TEETH_ATTR = 'teeth_design'
 
@@ -107,10 +108,11 @@ def patch_spine(lock_and_hide=False):
 
 
 def constrain_facial(namespace=''):
-    args = ('head_1_anim', f'{namespace}facial_anim_grp')
-    kwargs = {'mo': True}
-    pm.parentConstraint(*args, **kwargs)
-    pm.scaleConstraint(*args, **kwargs)
+    LOGGER.info('running constrain_facial...')
+    # args = ('head_1_anim', f'{namespace}facial_anim_grp')
+    # kwargs = {'mo': True}
+    # pm.parentConstraint(*args, **kwargs)
+    # pm.scaleConstraint(*args, **kwargs)
 
 def connect_female_attr(namespace=''):
     female_attr = pm.PyNode('gender_anim.female')
@@ -236,3 +238,31 @@ def import_dk_anim(file_path):
     maya_path = file_path.replace('\\', '/')
     pm.mel.dk_animRead_progress(maya_path, explicit_node_path)
     LOGGER.info(f'dkAnim data imported.')
+
+
+def patch_generic(namespace='facial:'):
+
+    LOGGER.info('Running patch_generic...')
+    constrain_facial(namespace=namespace)
+    patch_jaw()
+    # patch_teeth()
+    # patch_spine()
+    # connect_female_attr()
+    unlock_rig_root_grp()
+    unlock_lineup_size()
+    patch_dvs()
+    # limit_ik_limbs()
+    root_path = os.path.join('M:', os.path.sep, 'KABARET_PROJECTS', 'JOBS',
+                             'USERS', 'simonk', 'generic', 'calisthenics')
+    import_dk_anim(os.path.join(root_path, 'calisthenics05.dkAnim'))
+    LOGGER.info('patch_generic done.')
+
+
+LOGGER.info(f'__name__ : {__name__}')
+if __name__ == pymonk_view_controller.__name__:
+    LOGGER.info('__name__ == pymonk_view_controller.__name__')
+    LOGGER.info('Executing run function...')
+    LOGGER.info(f'patch_generic: {patch_generic}')
+    LOGGER.info(f'constrain_facial: {constrain_facial}')
+    LOGGER.info(f'patch_jaw: {patch_jaw}')
+    patch_generic()
