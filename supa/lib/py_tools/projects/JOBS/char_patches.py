@@ -13,7 +13,10 @@ from smks_core.utils.maya.attributes import lock_attributes, set_default_value
 from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from supa.lib.py_tools.features.pymonk.controller import pymonk_view_controller
 
+
+# Project Settings
 TEETH_ATTR = 'teeth_design'
+ADULT_SIZE = 1.2
 
 
 def _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=''):
@@ -68,6 +71,7 @@ def patch_jaw():
     for null in nulls:
         pm.parentConstraint(rivet, null, mo=True)
 
+
 def patch_spine(lock_and_hide=False):
     """
     Lock and Hide spine1 anim. DEPRECATED PATCH
@@ -114,6 +118,7 @@ def constrain_facial(namespace=''):
     # pm.parentConstraint(*args, **kwargs)
     # pm.scaleConstraint(*args, **kwargs)
 
+
 def connect_female_attr(namespace=''):
     female_attr = pm.PyNode('gender_anim.female')
     pm.connectAttr(female_attr, f'{namespace}ctrl_anim.Woman')
@@ -124,13 +129,16 @@ def connect_female_attr(namespace=''):
 def unlock_rig_root_grp():
     pm.lockNode('rig_root_grp', l=False)
 
+
 def unlock_lineup_size():
     LOGGER.info('Unlocking lineup size...')
     pm.setAttr('position_anim.lineupSize', lock=False)
 
+
 def set_lineup_size(value):
     LOGGER.info(f'Setting lineup size to: {value} and locking it...')
     pm.setAttr('generic_id1:position_anim.lineupSize', value, lock=True)
+
 
 def lock_lineup_size():
     LOGGER.info('Locking lineup size...')
@@ -138,6 +146,7 @@ def lock_lineup_size():
     assert len(lineup_attrs) == 1, ('Expected only one lineup attribute, '
                                     f'got: {lineup_attrs}.')
     lineup_attrs[0].set(lock=True)
+
 
 def lock_rig():
     nulls = pm.ls('*_null', r=True)
@@ -180,6 +189,7 @@ def patch_dvs():
             set_default_value(full_attr, dv)
             LOGGER.info('')
 
+
 def limit_ik_limbs():
     settings = (('hand_clavicle', 'r', ((), (0, 0), (0, 0))),
                 # ('hip', 'r', ((), (0, 0), ()))
@@ -214,6 +224,7 @@ def connect_blendshapes():
     except Exception:
         traceback.print_exc()
 
+
 def get_dk_anim_path():
     import os
     from supa.tools.anim import dkAnim
@@ -223,6 +234,7 @@ def get_dk_anim_path():
     print(f'dirname: {dirname}')
     mel_path = os.path.join(dirname, 'dkAnimErwin.mel')
     return mel_path.replace('\\', '/')
+
 
 def import_dk_anim(file_path):
     LOGGER.info(f'importing dk anim data from file path: {file_path}...')
@@ -256,6 +268,15 @@ def patch_generic(namespace='facial:'):
                              'USERS', 'simonk', 'generic', 'calisthenics')
     import_dk_anim(os.path.join(root_path, 'calisthenics05.dkAnim'))
     LOGGER.info('patch_generic done.')
+
+
+def patch_character(tags):
+    if 'adult' in tags:
+        logger.info(f'Current asset is tagged as an adult and will be '
+                    f'upscale to: {ADULT_SIZE}.)')
+        set_lineup_size(ADULT_SIZE)
+    lock_lineup_size()
+    lock_rig()
 
 
 LOGGER.info(f'__name__ : {__name__}')

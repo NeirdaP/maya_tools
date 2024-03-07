@@ -14,7 +14,7 @@ class CopySkin(AMTool):
     """
 
     def __init__(self, toolbox):
-        super(CopySkin, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     @property
     def selected_items(self):
@@ -44,13 +44,12 @@ class CopySkin(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(CopySkin, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
-        from smks_core.rigging import skinning
+        from smks_core.rigging.skinning import copy_skin
         source_geo = self.source_geo
         for destination_geo in self.destination_geometries:
-            skinning.copy_skin(
-                source_geo=source_geo, destination_geo=destination_geo)
+            copy_skin(source_geo=source_geo, destination_geo=destination_geo)
 
 
 CopySkin(get_toolbox_for(__file__))

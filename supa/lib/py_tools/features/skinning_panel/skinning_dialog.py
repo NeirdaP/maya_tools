@@ -1,22 +1,24 @@
-"""Skinning Panel View."""
+"""Skinning Dialog."""
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget, QWidget, QHBoxLayout
 
-from smks_core.utils.maya import skinning
+from smks_core.utils.maya.skinning.reset import reset_skin
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import \
-    MassSkinExportWidget
+from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import (
+    MassSkinExportWidget)
+from supa.lib.py_tools.qt.widgets.skin_proxy_copy_widget import \
+    SkinProxyCopyWidget
 from supa.lib.py_tools.qt.widgets.skinning_widget import SkinTools
 from supa.lib.py_tools.qt.widgets.skin_export_widget import SkinExportWidget
 
 
-class SkinningPanelView(MayaDialog):
-    """Build Rigging Panel."""
+class SkinningDialog(MayaDialog):
+    """Build Skinning Dialog."""
 
-    ui_name = 'Skinning_Panel'
+    ui_name = 'Skinning_Dialog'
 
     def __init__(self, *args, **kwargs):
         """Constructor."""
@@ -33,6 +35,7 @@ class SkinningPanelView(MayaDialog):
         self.skin_tools_widget = SkinTools()
         self.skin_export_widget = SkinExportWidget()
         self.mass_skin_export_widget = MassSkinExportWidget()
+        self.skin_proxy_widget = SkinProxyCopyWidget()
 
         # layouts
         import_export_widget = QWidget()
@@ -41,7 +44,8 @@ class SkinningPanelView(MayaDialog):
             import_export_widget.layout().addWidget(widget)
 
         feature_settings = ((self.skin_tools_widget, 'copy'),
-                            (import_export_widget, 'export'))
+                            (import_export_widget, 'export'),
+                            (self.skin_proxy_widget, 'proxy'))
         for i, (widget, icon_name) in enumerate(feature_settings):
             container = QWidget()
             container_layout = QHBoxLayout()
@@ -115,7 +119,7 @@ class SkinningPanelView(MayaDialog):
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
     @decorators.notify_user
     def _reset_skin(self):
-        skinning.reset_skin()
+        reset_skin()
 
     def get_deformable_item(self):
         return self.skin_export_widget.get_deformable_item()
@@ -128,6 +132,7 @@ class SkinningPanelView(MayaDialog):
 
     def set_controller(self, controller):
         self._controller = controller
-        self.skin_tools_widget.set_controller(self.controller)
-        self.skin_export_widget.set_controller(self.controller)
-        self.mass_skin_export_widget.set_controller(self.controller)
+        self.skin_tools_widget.set_controller(controller)
+        self.skin_export_widget.set_controller(controller)
+        self.mass_skin_export_widget.set_controller(controller)
+        self.skin_proxy_widget.set_controller(controller)

@@ -1,15 +1,16 @@
 from maya import cmds as mc
 
+import pymel.core as pm
+
 from smks_core.logging import LOGGER
 
 from smks_core.pipe import tools, path_tools
 from smks_core.pipe import versioning
 
 from smks_core.exceptions import NoSkinClusterError
-from smks_core.shared_controllers.maya_rigging_controller import \
-    MayaRiggingController
+from smks_core.shared_controllers.maya_rigging_controller import (
+    MayaRiggingController)
 
-from smks_core.utils.maya.skinning.get import get_skin_cluster
 from smks_core.utils.python.properties import model_property
 from smks_core.utils.maya import naming as maya_name
 from smks_core.utils.maya import selection
@@ -22,7 +23,8 @@ from smks_core.rigging.skinning import (INFLUENCE_ASSOCIATIONS, copy_skin,
                                         import_skin, restore_skin)
 from smks_core.rigging import skinning as rig_skin
 from smks_core.rigging.skinning import copy_skin_vertices
-from supa.lib.py_tools.features.skinning_panel.skin_view import SkinningPanelView
+from supa.lib.py_tools.features.skinning_panel.skinning_dialog import (
+    SkinningDialog)
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
@@ -30,8 +32,6 @@ from supa.lib.py_tools.qt.widgets.skin_proxy_ui import SkinProxyNameInputDialog
 
 from supa.lib.py_tools.features.skinning_panel.skin_dialogs import (
     SelectionDialog)
-from supa.third_party.Biomes.biomes.controller.maya.maya_controller import \
-    MayaController
 
 
 class SkinningPanelController(MayaRiggingController):
@@ -56,8 +56,8 @@ class SkinningPanelController(MayaRiggingController):
         self.post_inter = 0
 
         self.confirm_dialog = None
-        self.maya_controller = MayaController()
-        self.view = SkinningPanelView()
+        # self.maya_controller = MayaRiggingController()
+        self.view = SkinningDialog()
         self.view.set_controller(self)
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -294,6 +294,20 @@ class SkinningPanelController(MayaRiggingController):
         selected_transforms = selection.get_selected_transforms()
         restore_skin(geometry=self.deformable_item,
                      skin_backup=selected_transforms[0])
+
+    def copy_skin_from_proxy(self, source_skin_proxy, mirror=None):
+        assert isinstance(source_skin_proxy, pm.nt.Transform), (
+            f'Expected a transform node, got: {source_skin_proxy}')
+        selected_deformables = self.selected_deformables
+
+        for destination_geo in selected_deformables:
+            LOGGER.info(f'Copying skin weights from {source_skin_proxy} to '
+                        f'{destination_geo}...')
+            copy_skin(source_geo=source_skin_proxy,
+                      destination_geo=destination_geo,
+                      mirror=mirror,
+                      surface_association=self.surface_association,
+                      influence_association=self.influence_association)
 
     def set_source_item(self, items):
         amounts = len(items)
