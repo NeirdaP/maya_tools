@@ -21,6 +21,6 @@ if __name__ == "__main__":
     try:
         model = Model()
         view = View()
-        controller = Controller(model, view)
+        controller = CreateFromComponentsController(model, view)
     except Exception:
         traceback.print_exc()

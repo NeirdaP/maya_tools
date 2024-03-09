@@ -1,17 +1,12 @@
 """Holders Module."""
-from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QSizePolicy, QLabel
+from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QLabel
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.utils.maya import animation
 from smks_core.utils.maya import display
-from smks_core.utils.maya.selection import get_selected_deformers, \
-    get_selected_transforms, get_selected_sets, get_selected_meshes, \
-    get_selected_non_linears, get_selected_non_linear_handles, \
-    get_selected_deformables, get_selected_attributes, get_selected_edges, \
-    get_selected_components, get_selected_items
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
-from . import smart_widgets, decorators
+from .decorators import notify_user
+from .smart_widgets import SmartIcon, SmartButton
 
 
 class SmartHolder(QWidget):
@@ -25,40 +20,40 @@ class SmartHolder(QWidget):
                  multi=False, callback=None, parent=None):
         """Constructor."""
         super().__init__(parent=parent)
+        self._controller = None
         self._icon = None
         self._label = None
         self._callback = None
         self._instances = None
 
         # Set item_type
-        LOGGER.debug(f'item_type: {item_type}')
         if not item_type:
             self.item_type = 'item'
         else:
             self.item_type = item_type
-        LOGGER.debug(f'self.item_type: {self.item_type}')
 
         self.multi = multi
 
         self.setLayout(QGridLayout())
-        self.layout().setContentsMargins(0, 0, 0, 3)
+        self.layout().setContentsMargins(0, 0, 0, 0)
+        self.layout().setSpacing(0)
 
         # Button
         button_label = -1
         if icon:
-            LOGGER.debug(f'Adding icon {icon}')
-            self._icon = smart_widgets.SmartIcon(icon)
+            self._icon = SmartIcon(icon)
             button_label = False
-        self.button = smart_widgets.SmartButton(self._clicked,
-                                                icon=self._icon,
-                                                label=button_label)
+        if not icon and not label:
+            self._icon = SmartIcon('select')
+        self.button = SmartButton(self._clicked, icon=self._icon,
+                                  label=button_label)
         plural = 's' * (self.multi is True)
         self.button.setToolTip(f'Get selected item{plural} of {self.item_type} '
                                f'type')
         # Line
         self.line = QLineEdit()
-        self.line.setMinimumWidth(100)
-        self.line.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        # self.line.setMinimumWidth(100)
+        # self.line.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         btn_col = 0 if button_left else 2
         label_col = 2 if button_left else 0
@@ -72,11 +67,13 @@ class SmartHolder(QWidget):
 
         if self.item_type:
             self._set_tool_tip()
-        LOGGER.debug(f'self.item_type: {self.item_type}')
 
-        LOGGER.debug(f"Declaring self._callback: '{callback}'...")
         if callback:
             self.subscribe(callback)
+
+    @property
+    def controller(self):
+        return self._controller
 
     @property
     def instances(self):
@@ -158,23 +155,6 @@ class SmartHolder(QWidget):
     # |  __/ | '__|| |\ \ / / / _` || __| / _ \
     # | |    | |   | | \ V / | (_| || |_ |  __/
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
-    def _get_items_of_type(self):
-        LOGGER.info('Getting items of type: {}'.format(self.item_type))
-        callback_dict = {'deformer': get_selected_deformers,
-                         'transform': get_selected_transforms,
-                         'objectSet': get_selected_sets,
-                         'mesh': get_selected_meshes,
-                         'nonLinear': get_selected_non_linears,
-                         'non_linear_handles': get_selected_non_linear_handles,
-                         'deformable': get_selected_deformables,
-                         'attribute': get_selected_attributes,
-                         'edge': get_selected_edges,
-                         'frame': animation.get_selected_time_range,
-                         'component': get_selected_components}
-        callback = callback_dict.get(self.item_type, get_selected_items)
-        items = callback()
-        return items
-
     def _set_tool_tip(self):
         """Set default tooltip."""
         for widget in [_f for _f in [self._label, self.line] if _f]:
@@ -184,11 +164,11 @@ class SmartHolder(QWidget):
         self.line.setText(self.text)
         self._set_tool_tip()
 
-    @decorators.notify_user
+    @notify_user
     def _clicked(self):
         """Load selected item."""
         try:
-            items = self._get_items_of_type()
+            items = self.controller.get_item_of_type(self.item_type)
             self.set(items)
             if not self.instances:
                 display.display_hud_message(f"No item of type "
@@ -239,3 +219,6 @@ class SmartHolder(QWidget):
             else:
                 LOGGER.info(f'returning instance: {self.instance}')
                 return self.instance
+
+    def set_controller(self, controller):
+        self._controller = controller

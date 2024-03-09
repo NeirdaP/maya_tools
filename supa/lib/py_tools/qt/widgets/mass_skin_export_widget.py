@@ -1,7 +1,4 @@
-from qtpy.QtWidgets import (QWidget,
-                            QVBoxLayout,
-                            QHBoxLayout,
-                            QGridLayout,
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
 from smks_core.pipe.versioning import increment_path
@@ -9,6 +6,8 @@ from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
 class MassSkinExportWidget(QWidget):
+    icone_name = 'export'
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self._controller = None
@@ -34,7 +33,10 @@ class MassSkinExportWidget(QWidget):
 
         # layouts
         self.setLayout(QVBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
+
         buttons_layout = QHBoxLayout()
+        buttons_layout.setContentsMargins(0, 0, 0, 0)
 
         options_layout = QGridLayout()
         options_layout.setColumnStretch(0, 50)

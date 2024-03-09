@@ -67,7 +67,15 @@ class SmartButton(QPushButton):
     """Smart Button."""
 
     def __init__(self, callback=None, icon=-1, label=-1, *args, **kwargs):
-        """Constructor."""
+        """
+        Constructor
+        Args:
+            callback: optional callback to connect to the clicked event
+            icon: set to -1 for auto
+            label: set to -1 for auto
+            *args:
+            **kwargs:
+        """
         self._callback = None
         self._icon = icon
         self._label = label

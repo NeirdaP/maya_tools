@@ -28,7 +28,7 @@ from supa.lib.py_tools.features.skinning_panel.skinning_dialog import (
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt.widgets.skin_proxy_ui import SkinProxyNameInputDialog
+from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import SkinProxyNameInputDialog
 
 from supa.lib.py_tools.features.skinning_panel.skin_dialogs import (
     SelectionDialog)

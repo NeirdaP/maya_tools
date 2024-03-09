@@ -1,49 +1,55 @@
 """Skin Export Widget."""
-from smks_core.logging import LOGGER
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
+
 from supa.lib.py_tools.features import path_manager
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
-from supa.lib.py_tools.qt import holders
+from supa.lib.py_tools.qt.holders import SmartHolder
 
 
 class SkinExportWidget(QWidget):
-    """Copy Skin."""
+    """Skin Weights import/export tools."""
 
     ui_name = 'SkinExportWidget'
+    icon_name = 'save_weights'
 
     def __init__(self, parent=None):
-        """Constructor."""
+        """
+        Please make sure to use the set_controller method after instantiating
+        this class.
+        Args:
+            parent:
+        """
         super().__init__(parent=parent)
         self._controller = None
 
         self.setLayout(QVBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
 
         ie_group_box = QGroupBox('Single Item')
 
         # Import / Export -----------------------------------------------------
         import_export_layout = QVBoxLayout()
+        ie_group_box.setLayout(import_export_layout)
 
-        self.deformable_item_holder = holders.SmartHolder(
-            icon='select', item_type='deformable')
+        self.deformable_item_holder = SmartHolder(icon='select',
+                                                  item_type='deformable')
 
         # File path module
         self.xport_path_controller = path_manager.XportPathController(
             label='Import/Export file path')
 
-        import_export_layout.addWidget(self.deformable_item_holder)
-        import_export_layout.addWidget(self.xport_path_controller.view)
-
-        # Add buttons
-        ie_btns_layout = QHBoxLayout()
-        import_export_layout.addLayout(ie_btns_layout)
-        ie_group_box.setLayout(import_export_layout)
-        # ---------------------------------------------------------------------
-
         self.import_skin_button = SmartButton(icon=SmartIcon('import'))
         self.export_skin_button = SmartButton(icon=SmartIcon('export'))
 
+        # Add buttons
+        ie_btns_layout = QHBoxLayout()
         ie_btns_layout.addWidget(self.import_skin_button)
         ie_btns_layout.addWidget(self.export_skin_button)
+
+        import_export_layout.addWidget(self.deformable_item_holder)
+        import_export_layout.addWidget(self.xport_path_controller.view)
+        import_export_layout.addLayout(ie_btns_layout)
+        # ---------------------------------------------------------------------
 
         self.layout().addWidget(ie_group_box)
         self.layout().addStretch()
@@ -98,11 +104,9 @@ class SkinExportWidget(QWidget):
     def set_controller(self, controller):
         self._controller = controller
 
-        settings = ((self.import_skin_button, self.controller.import_skin),
-                    (self.export_skin_button, self.controller.export_skin))
-        for widget, callback in settings:
-            widget.subscribe(callback)
+        self.import_skin_button.subscribe(controller.import_skin)
+        self.export_skin_button.subscribe(controller.export_skin)
 
-        self.deformable_item_holder.subscribe(
-            self.controller.update_deformable_item)
+        self.deformable_item_holder.set_controller(controller)
+        self.deformable_item_holder.subscribe(controller.update_deformable_item)
         self.xport_path_controller.set_scene_type(self.scene_type)

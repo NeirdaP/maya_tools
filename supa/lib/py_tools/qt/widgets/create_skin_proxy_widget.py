@@ -1,4 +1,7 @@
-from qtpy import QtCore, QtGui, QtWidgets
+from qtpy import QtCore
+from qtpy.QtGui import QDoubleValidator
+from qtpy.QtWidgets import (QVBoxLayout, QWidget, QInputDialog, QLabel,
+                            QGridLayout, QDoubleSpinBox)
 
 from smks_core.utils.python.properties import model_property
 from supa.lib.py_tools.qt import utils
@@ -6,38 +9,38 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import combo_boxes
 
 
-class SkinProxyNameInputDialog(QtWidgets.QInputDialog):
-    """Skin Proxy Name Input Dialog."""
+class SkinProxyNameInputDialog(QInputDialog):
+    """Skin Proxy Name Input Dialog"""
 
     def __init__(self, pre_filled_text=''):
         """Constructor."""
-        super(SkinProxyNameInputDialog, self).__init__()
+        super().__init__()
 
         self.setLabelText('Please enter rivet name')
         if pre_filled_text:
             self.setTextValue(pre_filled_text)
 
 
-class SkinProxyUi(QtWidgets.QWidget):
-    """Skin Proxy Ui."""
+class CreateSkinProxyWidget(QWidget):
+    """Create Skin Proxy geometry from selected items"""
+    icon_name = 'skin_proxy'
 
     def __init__(self, parent=None):
         """Constructor."""
-        super(SkinProxyUi, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
         self._controller = None
 
         # Skin Proxy ----------------------------------------------------------
-        layout = QtWidgets.QVBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
+        self.setLayout(QVBoxLayout())
 
-        options_layout = QtWidgets.QGridLayout()
-        validator = QtGui.QDoubleValidator()
+        options_layout = QGridLayout()
+        validator = QDoubleValidator()
 
-        self.pre_inter_label = QtWidgets.QLabel()
-        self.post_inter_label = QtWidgets.QLabel()
-        self.pre_inter_spin_box = QtWidgets.QDoubleSpinBox()
-        self.post_inter_spin_box = QtWidgets.QDoubleSpinBox()
+        self.pre_inter_label = QLabel()
+        self.post_inter_label = QLabel()
+        self.pre_inter_spin_box = QDoubleSpinBox()
+        self.post_inter_spin_box = QDoubleSpinBox()
 
         settings = ((self.pre_inter_label, self.pre_inter_spin_box),
                     (self.post_inter_label, self.post_inter_spin_box))
@@ -50,7 +53,7 @@ class SkinProxyUi(QtWidgets.QWidget):
 
         # Axis Combo Box ------------------------------------------------------
         # ----------------------------------------------------------------------
-        chain_axis_label = QtWidgets.QLabel('Chain Axis')
+        chain_axis_label = QLabel('Chain Axis')
         chain_axis_label.setAlignment(QtCore.Qt.AlignCenter)
         self.axis_combo_box = combo_boxes.OptionalAxisComboBox()
         options_layout.addWidget(chain_axis_label, 0, 2)
@@ -63,10 +66,9 @@ class SkinProxyUi(QtWidgets.QWidget):
         self.create_skin_proxy_button = sw.SmartButton()
         # ----------------------------------------------------------------------
 
-        layout.addLayout(options_layout)
-        layout.addWidget(self.create_skin_proxy_button)
-
-        self.setLayout(layout)
+        self.layout().addLayout(options_layout)
+        self.layout().addWidget(self.create_skin_proxy_button)
+        self.layout().addStretch()
 
     @property
     def controller(self):
@@ -106,4 +108,4 @@ class SkinProxyUi(QtWidgets.QWidget):
             q_double_spin_box.setValue(model_var)
             label.setText(utils.get_nice_name(callback))
             q_double_spin_box.valueChanged.connect(callback)
-        self.create_skin_proxy_button.subscribe(self.controller.create_skin_proxy)
+        self.create_skin_proxy_button.subscribe(controller.create_skin_proxy)

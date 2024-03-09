@@ -3,63 +3,53 @@ from qtpy.QtWidgets import QVBoxLayout, QTabWidget, QWidget, QHBoxLayout
 
 from smks_core.utils.maya.skinning.reset import reset_skin
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import (
-    MassSkinExportWidget)
-from supa.lib.py_tools.qt.widgets.skin_proxy_copy_widget import \
-    SkinProxyCopyWidget
-from supa.lib.py_tools.qt.widgets.skinning_widget import SkinTools
-from supa.lib.py_tools.qt.widgets.skin_export_widget import SkinExportWidget
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.utils import get_tool_tip
+
+from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import CopySkinWeightsWidget
+from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import CreateSkinProxyWidget
+from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import (
+    SaveSkinWeightsWidget)
 
 
 class SkinningDialog(MayaDialog):
-    """Build Skinning Dialog."""
+    """Build Skinning Dialog"""
 
     ui_name = 'Skinning_Dialog'
+    icon_name = 'copy'
 
     def __init__(self, *args, **kwargs):
         """Constructor."""
         super().__init__(*args, **kwargs)
         self._controller = None
 
-        self.setWindowIcon(sw.SmartIcon('skin'))
+        self.setWindowIcon(SmartIcon('skin'))
         self.setLayout(QVBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
+        self.layout().setSpacing(0)
 
         create_layout = QVBoxLayout()
 
         # Features ------------------------------------------------------------
-        create_tab = QTabWidget()
-        self.skin_tools_widget = SkinTools()
-        self.skin_export_widget = SkinExportWidget()
-        self.mass_skin_export_widget = MassSkinExportWidget()
-        self.skin_proxy_widget = SkinProxyCopyWidget()
+        tab_widget = QTabWidget()
+        self.copy_skin_weights_widget = CopySkinWeightsWidget()
+        self.create_skin_proxy_widget = CreateSkinProxyWidget()
+        self.save_skin_weights_widget = SaveSkinWeightsWidget()
 
-        # layouts
-        import_export_widget = QWidget()
-        import_export_widget.setLayout(QVBoxLayout())
-        for widget in (self.skin_export_widget, self.mass_skin_export_widget):
-            import_export_widget.layout().addWidget(widget)
+        for i, widget in enumerate((self.copy_skin_weights_widget,
+                                    self.create_skin_proxy_widget,
+                                    self.save_skin_weights_widget)):
+            icon = SmartIcon(widget.icon_name)
+            tab_widget.addTab(widget, icon, '')
+            tab_widget.setTabToolTip(i, get_tool_tip(widget))
 
-        feature_settings = ((self.skin_tools_widget, 'copy'),
-                            (import_export_widget, 'export'),
-                            (self.skin_proxy_widget, 'proxy'))
-        for i, (widget, icon_name) in enumerate(feature_settings):
-            container = QWidget()
-            container_layout = QHBoxLayout()
-            container.setLayout(container_layout)
-            icon = sw.SmartIcon(icon_name)
-            container_layout.addWidget(widget)
-            create_tab.addTab(container, icon, '')
-            create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
-
-        create_layout.addWidget(create_tab)
-        create_layout.addStretch(100)
+        create_layout.addWidget(tab_widget)
+        create_layout.addStretch(1)
 
         self.layout().addLayout(create_layout)
-        self.layout().addStretch(100)
+        self.layout().addStretch(1)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -97,11 +87,11 @@ class SkinningDialog(MayaDialog):
 
     @property
     def deformable_item(self):
-        return self.skin_tools_widget.source_item_holder.get()
+        return self.copy_skin_weights_widget.source_item_holder.get()
 
     @property
     def source_item(self):
-        return self.skin_tools_widget.source_item_holder.get()
+        return self.copy_skin_weights_widget.source_item_holder.get()
 
         #  __                  ___      __   __   __  ___
         # /__` |__/ | |\ |    |__  \_/ |__) /  \ |__)  |
@@ -125,14 +115,13 @@ class SkinningDialog(MayaDialog):
         return self.skin_export_widget.get_deformable_item()
 
     def set_item(self, item):
-        self.skin_export_widget.set_item(item)
+        self.save_skin_weights_widget.set_item(item)
 
     def initialize(self):
-        self.skin_export_widget.initialize()
+        self.save_skin_weights_widget.initialize()
 
     def set_controller(self, controller):
         self._controller = controller
-        self.skin_tools_widget.set_controller(controller)
-        self.skin_export_widget.set_controller(controller)
-        self.mass_skin_export_widget.set_controller(controller)
-        self.skin_proxy_widget.set_controller(controller)
+        self.copy_skin_weights_widget.set_controller(controller)
+        self.create_skin_proxy_widget.set_controller(controller)
+        self.save_skin_weights_widget.set_controller(controller)
