@@ -1,7 +1,7 @@
 from PySide2.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QSizePolicy
 
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton, ExpandingButton
 
 
 class CopySkinWeightsButtonsWidget(QWidget):
@@ -15,26 +15,28 @@ class CopySkinWeightsButtonsWidget(QWidget):
         super().__init__(parent=parent)
         self._controller = None
 
-        self.setLayout(QGridLayout())
+        self.setLayout(QVBoxLayout())
+
+        grid_layout = QGridLayout()
+
         for column, stretch in enumerate([20, 20, 80]):
-            self.layout().setColumnStretch(column, stretch)
+            grid_layout.setColumnStretch(column, stretch)
 
         # Copy Skin vertices Layout -------------------------------------------
         copy_skin_vertices_layout = QVBoxLayout()
-        copy_skin_vertices_layout.setContentsMargins(0, 0, 0, 0)
-        copy_skin_vertices_layout.setSpacing(0)
+        # copy_skin_vertices_layout.setContentsMargins(0, 0, 0, 0)
 
         # Buttons ----------------------------------------------------
         copy_icon = SmartIcon('copy')
         mirror_icon = SmartIcon('mirror')
         copy_vertices = SmartIcon('copy_vertices')
-        self.copy_skin_btn = SmartButton(icon=copy_icon, label=0)
-        self.copy_skin_btn.setSizePolicy(QSizePolicy.Expanding,
-                                         QSizePolicy.Expanding)
+        self.copy_skin_btn = ExpandingButton(icon=copy_icon, label=0)
+        # self.copy_skin_btn.setSizePolicy(QSizePolicy.Expanding,
+        #                                  QSizePolicy.Expanding)
 
-        self.mirror_skin_btn = SmartButton(icon=mirror_icon, label=0)
-        self.mirror_skin_btn.setSizePolicy(QSizePolicy.Expanding,
-                                           QSizePolicy.Expanding)
+        self.mirror_skin_btn = ExpandingButton(icon=mirror_icon, label=0)
+        # self.mirror_skin_btn.setSizePolicy(QSizePolicy.Expanding,
+        #                                    QSizePolicy.Expanding)
 
         self.copy_skin_vertices_btn = SmartButton(icon=copy_vertices)
         self.copy_skin_vertices_btn.enable_icon()
@@ -51,11 +53,16 @@ class CopySkinWeightsButtonsWidget(QWidget):
         copy_skin_vertices_layout.addWidget(self.dest_items_holder)
         copy_skin_vertices_layout.addWidget(self.copy_skin_vertices_btn)
 
-        self.layout().setColumnStretch(0, 1)
-        self.layout().setColumnStretch(1, 1)
-        self.layout().addWidget(self.copy_skin_btn, 0, 1)
-        self.layout().addWidget(self.mirror_skin_btn, 0, 3)
-        self.layout().addLayout(copy_skin_vertices_layout, 0, 4)
+        grid_layout.setColumnStretch(0, 1)
+        grid_layout.setColumnStretch(1, 1)
+        grid_layout.setColumnStretch(2, 0)
+
+        grid_layout.addWidget(self.copy_skin_btn, 0, 0)
+        grid_layout.addWidget(self.mirror_skin_btn, 0, 1)
+        grid_layout.addLayout(copy_skin_vertices_layout, 0, 2)
+
+        self.layout().addLayout(grid_layout)
+        self.layout().addStretch(1)
 
     def set_controller(self, controller):
         """

@@ -1,6 +1,6 @@
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import (QWidget, QGridLayout, QVBoxLayout, QRadioButton,
-                               QComboBox, QLabel, )
+from qtpy.QtWidgets import (QWidget, QGridLayout, QVBoxLayout, QHBoxLayout,
+                            QRadioButton, QComboBox, QLabel, )
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.skinning import (SurfaceAssociationsEnum,
@@ -15,8 +15,11 @@ class CopySkinWeightsOptionsWidget(QWidget):
         super().__init__(parent=parent)
         self._controller = None
 
-        self.setLayout(QGridLayout())
+        self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
+        h_layout = QHBoxLayout()
+
+        main_grid_layout = QGridLayout()
 
         # Surface association -------------------------------------------------
         surface_association_layout = QVBoxLayout()
@@ -26,27 +29,41 @@ class CopySkinWeightsOptionsWidget(QWidget):
         self.closest_component_rb = QRadioButton(
             SurfaceAssociationsEnum.CLOSEST_COMPONENT)
 
+        surface_association_layout.addWidget(QLabel('Surface Association:'))
         surface_association_layout.addWidget(self.closest_point_rb)
         surface_association_layout.addWidget(self.ray_cast_rb)
         surface_association_layout.addWidget(self.closest_component_rb)
+        surface_association_layout.addStretch()
 
         # Influence association -----------------------------------------------
-        influence_association_layout = QGridLayout()
+        influence_association_layout = QVBoxLayout()
+        grid_layout = QGridLayout()
         self.inf_ass1_cb_box = QComboBox()
         self.inf_ass2_cb_box = QComboBox()
         self.inf_ass3_cb_box = QComboBox()
 
-        label = 'Influence Association '
+        label = QLabel('Influence Association:')
         for i, widget in enumerate((self.inf_ass1_cb_box,
                                     self.inf_ass2_cb_box,
                                     self.inf_ass3_cb_box)):
-            q_label = QLabel(f'{label}{i + 1}:')
-            influence_association_layout.addWidget(q_label, i, 0)
-            influence_association_layout.addWidget(widget, i, 1)
+            num = i + 1
+            grid_layout.addWidget(QLabel(f'{num}:'), num, 0)
+            grid_layout.addWidget(widget, num, 1)
+
+        influence_association_layout.addWidget(label)
+        influence_association_layout.addLayout(grid_layout)
+        influence_association_layout.addStretch()
         # ---------------------------------------------------------------------
 
-        self.layout().addLayout(surface_association_layout, 0, 0)
-        self.layout().addLayout(influence_association_layout, 0, 1)
+        main_grid_layout.setColumnStretch(0, 0)
+        main_grid_layout.setColumnStretch(1, 0)
+        main_grid_layout.addLayout(surface_association_layout, 0, 0)
+        main_grid_layout.addLayout(influence_association_layout, 0, 1)
+        # main_grid_layout.addWidget(QWidget(), 0, 2)
+
+        h_layout.addLayout(main_grid_layout)
+        h_layout.addStretch()
+        self.layout().addLayout(h_layout)
         LOGGER.info(f'self.closest_point_rb: {self.closest_point_rb}')
 
     @property

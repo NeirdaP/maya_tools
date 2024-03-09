@@ -21,29 +21,28 @@ class CopySkinWeightsWidget(QWidget):
         super().__init__(parent=parent)
         self._controller = None
 
+        self.options_widget = CopySkinWeightsOptionsWidget()
+        self.buttons_widget = CopySkinWeightsButtonsWidget()
+        self.skin_proxy_widget = SkinProxyCopyWidget()
+
         self.setLayout(QVBoxLayout())
 
         # Options #############################################################
-        self.options_widget = CopySkinWeightsOptionsWidget()
-
         options_group_box = QGroupBox('Copy Skin Weights Options')
         options_layout = QVBoxLayout()
         options_group_box.setLayout(options_layout)
         options_layout.addWidget(self.options_widget)
 
-        # Tools ###############################################################
-        tab_widget = QTabWidget()
-        self.buttons_widget = CopySkinWeightsButtonsWidget()
-        self.skin_proxy_widget = SkinProxyCopyWidget()
 
+        # Tabs ###############################################################
+        tab_widget = QTabWidget()
         for i, widget in enumerate((self.buttons_widget,
                                     self.skin_proxy_widget)):
             tab_widget.addTab(widget, SmartIcon(widget.icon_name), '')
             tab_widget.setTabToolTip(i, get_tool_tip(widget))
 
-        self.layout().addWidget(options_group_box)
-        self.layout().addWidget(tab_widget)
-        self.layout().addStretch()
+        self.layout().addWidget(options_group_box, stretch=0)
+        self.layout().addWidget(tab_widget, stretch=1)
 
     @property
     def controller(self):

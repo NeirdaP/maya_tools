@@ -27,7 +27,7 @@ class SkinProxyCopyWidget(QWidget):
         header_layout = QGridLayout()
         refresh_button = SmartButton(self._refresh_proxy_buttons, label=0,
                                      icon=SmartIcon('refresh'))
-        header_layout.addWidget(QLabel('Skin proxy geometries with suffix: '),
+        header_layout.addWidget(QLabel('Geometries with suffix: '),
                                 0, 0)
         self.suffix_line_edit = QLineEdit('suffix')
         # self.suffix_line_edit.setReadOnly(True)

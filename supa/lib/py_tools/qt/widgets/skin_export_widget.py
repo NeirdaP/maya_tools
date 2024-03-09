@@ -1,6 +1,7 @@
 """Skin Export Widget."""
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
+from smks_core.utils.python.properties import ctrl_property
 from supa.lib.py_tools.features import path_manager
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 from supa.lib.py_tools.qt.holders import SmartHolder
@@ -54,6 +55,10 @@ class SkinExportWidget(QWidget):
         self.layout().addWidget(ie_group_box)
         self.layout().addStretch()
 
+    scene_type = ctrl_property('scene_type', None)
+    deformable_item = ctrl_property('deformable_item', None)
+    file_export_path = ctrl_property('file_export_path', None)
+
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -67,18 +72,6 @@ class SkinExportWidget(QWidget):
     @property
     def file_path(self):
         return self.xport_path_controller.file_path
-
-    @property
-    def file_export_path(self):
-        return self.controller.file_export_path
-
-    @property
-    def scene_type(self):
-        return self.controller.scene_type
-
-    @property
-    def deformable_item(self):
-        return self.controller.deformable_item
 
     @property
     def increment(self):

@@ -46,10 +46,10 @@ class SkinningDialog(MayaDialog):
             tab_widget.setTabToolTip(i, get_tool_tip(widget))
 
         create_layout.addWidget(tab_widget)
-        create_layout.addStretch(1)
+        # create_layout.addStretch(1)
 
         self.layout().addLayout(create_layout)
-        self.layout().addStretch(1)
+        # self.layout().addStretch(1)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

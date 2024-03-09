@@ -30,7 +30,7 @@ class SaveSkinWeightsWidget(QWidget):
         return self._controller
 
     def initialize(self):
-        self.deformable_item_holder.set(self.deformable_item)
+        self.skin_export_widget.initialize()
 
     def set_item(self, item):
         self.skin_export_widget.set_item(item)

@@ -36,15 +36,12 @@ class SmartHolder(QWidget):
 
         self.setLayout(QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
-        self.layout().setSpacing(0)
 
         # Button
-        button_label = -1
-        if icon:
-            self._icon = SmartIcon(icon)
-            button_label = False
-        if not icon and not label:
-            self._icon = SmartIcon('select')
+        icon_name = icon if icon else 'select'
+        self._icon = SmartIcon(icon_name)
+        button_label = False if self._icon else -1
+
         self.button = SmartButton(self._clicked, icon=self._icon,
                                   label=button_label)
         plural = 's' * (self.multi is True)

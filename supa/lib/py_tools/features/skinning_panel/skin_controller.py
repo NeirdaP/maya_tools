@@ -235,8 +235,7 @@ class SkinningPanelController(MayaRiggingController):
         will be created for it if none deforms it yet.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        rig_skin.restore_skin(item=self.deformable_item,
-                              file_path=self.file_path)
+        restore_skin(item=self.deformable_item, file_path=self.file_path)
 
     @notify_user
     def export_skin(self):
