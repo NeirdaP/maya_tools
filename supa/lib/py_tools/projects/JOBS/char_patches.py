@@ -4,6 +4,7 @@ import traceback
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.pipe.versioning import get_latest_version
 
 from smks_core.utils.maya.xforms import set_limits
 
@@ -236,6 +237,12 @@ def get_dk_anim_path():
     return mel_path.replace('\\', '/')
 
 
+def get_latest_calisthenics(root_path, ext='dkAnim'):
+    filename = get_latest_version(root_path, ext)
+    file_path = os.path.join(root_path, f'{filename}.{ext}')
+    return file_path
+
+
 def import_dk_anim(file_path):
     LOGGER.info(f'importing dk anim data from file path: {file_path}...')
     import pymel.core as pm
@@ -252,6 +259,14 @@ def import_dk_anim(file_path):
     LOGGER.info(f'dkAnim data imported.')
 
 
+def auto_animate(ext='dkAnim'):
+    root_path = os.path.join('M:', os.path.sep, 'KABARET_PROJECTS', 'JOBS',
+                             'ASSETS', 'CHARS', 'generic', 'sources', 'Rig',
+                             'calisthenics')
+    file_path = get_latest_calisthenics(root_path, ext)
+    import_dk_anim(file_path)
+
+
 def patch_generic(namespace='facial:'):
 
     LOGGER.info('Running patch_generic...')
@@ -264,9 +279,7 @@ def patch_generic(namespace='facial:'):
     unlock_lineup_size()
     patch_dvs()
     # limit_ik_limbs()
-    root_path = os.path.join('M:', os.path.sep, 'KABARET_PROJECTS', 'JOBS',
-                             'USERS', 'simonk', 'generic', 'calisthenics')
-    import_dk_anim(os.path.join(root_path, 'calisthenics05.dkAnim'))
+    auto_animate()
     LOGGER.info('patch_generic done.')
 
 
