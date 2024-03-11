@@ -1,5 +1,5 @@
 """Skinning Dialog."""
-from qtpy.QtWidgets import QVBoxLayout, QTabWidget, QWidget, QHBoxLayout
+from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 from smks_core.utils.maya.skinning.reset import reset_skin
 
@@ -8,13 +8,15 @@ from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon
 from supa.lib.py_tools.qt.utils import get_tool_tip
 
-from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import CopySkinWeightsWidget
-from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import CreateSkinProxyWidget
+from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
+    CopySkinWeightsWidget)
+from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
+    CreateSkinProxyWidget)
 from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import (
     SaveSkinWeightsWidget)
 
 
-class SkinningDialog(MayaDialog):
+class SkinningPanelDialog(MayaDialog):
     """Build Skinning Dialog"""
 
     ui_name = 'Skinning_Dialog'

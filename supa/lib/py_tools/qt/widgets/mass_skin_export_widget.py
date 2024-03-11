@@ -83,6 +83,6 @@ class MassSkinExportWidget(QWidget):
         settings = (
             (self.mass_import_skin_button, self._mass_import_skin),
             (self.mass_export_skin_button,
-             self.controller.mass_skin_export_from_selected))
+             controller.mass_skin_export_from_selected))
         for widget, callback in settings:
             widget.subscribe(callback)

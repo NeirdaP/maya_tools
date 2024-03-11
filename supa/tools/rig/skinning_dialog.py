@@ -11,8 +11,9 @@ class SkinningDialog(AMTool):
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(SkinningDialog, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
+        self._view = None
 
     def title(self):
         """Define title."""
@@ -25,7 +26,6 @@ class SkinningDialog(AMTool):
     def color(self):
         """Define color."""
         return self.get_color('yellow')
-        # return 240, 220, 0
 
     @property
     def model(self):
@@ -35,13 +35,25 @@ class SkinningDialog(AMTool):
             self._model = skin_model.Model()
         return self._model
 
+    @property
+    def view(self):
+        from supa.lib.py_tools.features.skinning_panel.skinning_panel_dialog \
+            import SkinningPanelDialog
+        self._view = None
+        if not self._view:
+            self._view = SkinningPanelDialog()
+        return self._view
+
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(SkinningDialog, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
+        from supa.lib.py_tools.features.skinning_panel.\
+            skinning_panel_controller import SkinningPanelController
 
-        from supa.lib.py_tools.features.skinning_panel import skin_controller
-        controller = skin_controller.SkinningPanelController(self.model)
+        controller = SkinningPanelController(self.model)
+        controller.view = self.view
         controller.show()
+
 
 
 SkinningDialog(get_toolbox_for(__file__))

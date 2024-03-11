@@ -27,10 +27,16 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     @undoable
     @notify_user
-    def _delete_asset_guides(self, asset):
+    def _delete_asset_guides(self, asset, auto_backup=True):
         """
-        Delete asset guides for every limb of the asset.
+        Delete asset guides for every limb of the asset. If auto_backup is
+        set to True, the asset structure and the guide matrices are first
+        automatically exported as new incremented json files.
         """
+        if auto_backup:
+            self.export_asset_structure(auto=True)
+            self.export_guides_matrix(auto=True)
+            self.export_anim_shapes(auto=True)
         self.maya_controller.close_node_editor()
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Deleting asset guides')

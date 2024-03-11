@@ -6,7 +6,7 @@ class ExtendableModel(object):
 
     def __init__(self):
         """Constructor."""
-        super(ExtendableModel, self).__init__()
+        super().__init__()
 
     def extend_model(self, new_model):
         """Extend Model."""

@@ -23,13 +23,11 @@ from smks_core.rigging.skinning import (INFLUENCE_ASSOCIATIONS, copy_skin,
                                         import_skin, restore_skin)
 from smks_core.rigging import skinning as rig_skin
 from smks_core.rigging.skinning import copy_skin_vertices
-from supa.lib.py_tools.features.skinning_panel.skinning_dialog import (
-    SkinningDialog)
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import SkinProxyNameInputDialog
-
+from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
+    SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.skinning_panel.skin_dialogs import (
     SelectionDialog)
 
@@ -48,6 +46,8 @@ class SkinningPanelController(MayaRiggingController):
     def __init__(self, model):
         super().__init__()
         self._model = model
+        self._view = None
+
         self.influence_association1 = InfluenceAssociationsEnum.LABEL
         self.influence_association2 = InfluenceAssociationsEnum.NAME
         self.influence_association3 = InfluenceAssociationsEnum.ONE_TO_ONE
@@ -57,8 +57,7 @@ class SkinningPanelController(MayaRiggingController):
 
         self.confirm_dialog = None
         # self.maya_controller = MayaRiggingController()
-        self.view = SkinningDialog()
-        self.view.set_controller(self)
+
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -76,6 +75,15 @@ class SkinningPanelController(MayaRiggingController):
     @property
     def model(self):
         return self._model
+
+    @property
+    def view(self):
+        return self._view
+
+    @view.setter
+    def view(self, view):
+        self._view = view
+        self._view.set_controller(self)
 
     @property
     def scene_type(self):

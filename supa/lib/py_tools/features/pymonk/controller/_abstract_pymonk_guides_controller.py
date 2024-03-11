@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER
+from smks_core.pipe import GUIDES_DATA_EXT
+from smks_core.pipe.versioning import get_incremented_file_path
 
 from smks_core.utils.python.json_tools import write_file
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
@@ -26,29 +28,15 @@ class _PymonkGuidesController(_PymonkAssetController):
     def constraint_msh_grp(self):
         return False
 
-    def _get_guides_export_file_path(self, load=False):
-        default_path = get_task_guides_file_path()
-        if default_path is None:
-            raise UserCancelledWarning('No path selected.')
-        LOGGER.info(f'default_path: {default_path}')
-        prepare_directory(default_path)
-        return self.maya_controller.get_json_file_path(load, default_path)
-
-    def _get_shapes_export_file_path(self, load=False):
-        default_path = get_task_shapes_file_path()
-        if default_path is None:
-            raise UserCancelledWarning('No path selected.')
-        LOGGER.info(f'default_path: {default_path}')
-        prepare_directory(default_path)
-        return self.maya_controller.get_json_file_path(load, default_path)
-
     @undoable
     @notify_user
     def import_guides_placement(self):
         """
         Import guides placement
         """
-        user_file_path = self._get_guides_export_file_path(load=True)
+        directory = self.pipe_controller.get_guides_matrix_default_directory()
+        user_file_path = self.maya_controller.get_user_file_path(True,
+                                                                 directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
 
@@ -86,27 +74,57 @@ class _PymonkGuidesController(_PymonkAssetController):
             self.asset.guide_builder.unlock_guide(guide)
 
     @notify_user
-    def export_guides_matrix(self):
+    def export_guides_matrix(self, auto=False) -> None:
         """
         Export guides position
-        """
-        user_file_path = self._get_guides_export_file_path(load=False)
-        LOGGER.info(f'user_file_path: {user_file_path}')
-        write_file(self.asset.get_guides_matrix(recursive=True), user_file_path)
+        Args:
+            auto (bool):
 
-    @notify_user
-    def export_anim_shapes(self):
-        """
-        Export guide_joints shape data into a json file
         Returns:
 
         """
-        user_file_path = self._get_shapes_export_file_path(load=False)
-        LOGGER.info(f'user_file_path: {user_file_path}')
+        directory = self.pipe_controller.get_guides_matrix_default_directory()
+
+        if auto:
+            data_type = 'guides_matrix'
+            ext = GUIDES_DATA_EXT
+            file_path = get_incremented_file_path(directory, data_type, ext)
+        else:
+            # user_file_path = self._get_guides_export_file_path(load=False)
+            # LOGGER.info(f'user_file_path: {user_file_path}')
+            # file_path = user_file_path
+            file_path = self.maya_controller.get_user_file_path(False,
+                                                                directory)
+        LOGGER.info(f'file_path: {file_path}')
+        write_file(self.asset.get_guides_matrix(recursive=True), file_path)
+
+    @notify_user
+    def export_anim_shapes(self, auto=False) -> None:
+        """
+        Export guide_joints shape data into a json file
+        Args:
+            auto (bool): if set to True, define an incremented file_path and
+            export the custom anim shapes as a json file to this location.
+
+        Returns:
+
+        """
+        directory = self.pipe_controller.get_anim_shapes_default_directory()
+        if auto:
+            data_type = 'anim_shapes'
+            ext = GUIDES_DATA_EXT
+            file_path = get_incremented_file_path(directory, data_type, ext)
+        else:
+            # user_file_path = self._get_shapes_export_file_path(load=False)
+            # LOGGER.info(f'user_file_path: {user_file_path}')
+            # file_path = user_file_path
+            file_path = self.maya_controller.get_user_file_path(False,
+                                                                directory)
+        LOGGER.info(f'file_path: {file_path}')
         shape_data = self.asset.get_guide_joints_shape_data(recursive=True)
         if not shape_data:
             raise ValueError('No shape_data to write. File writing aborted.')
-        write_file(shape_data, user_file_path)
+        write_file(shape_data, file_path)
 
     @undoable
     @notify_user
@@ -114,7 +132,9 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import shape data from a json file.
         """
-        user_file_path = self._get_shapes_export_file_path(load=True)
+        directory = self.pipe_controller.get_anim_shapes_default_directory()
+        user_file_path = self.maya_controller.get_user_file_path(True,
+                                                                 directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         shape_data_dict = get_ordered_dict_from_file(user_file_path)
 

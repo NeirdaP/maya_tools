@@ -1,12 +1,12 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QGridLayout, QGroupBox, QHBoxLayout
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
-class DevLayout(QtWidgets.QGridLayout):
+class DevLayout(QGridLayout):
     """Edit Panel Class."""
 
     def __init__(self, *args, **kwargs):
-        super(DevLayout, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._controller = None
 
@@ -45,8 +45,8 @@ class DevLayout(QtWidgets.QGridLayout):
             )
         )
         for column, (group_label, widgets) in enumerate(settings):
-            group = QtWidgets.QGroupBox(group_label)
-            group.setLayout(QtWidgets.QHBoxLayout())
+            group = QGroupBox(group_label)
+            group.setLayout(QHBoxLayout())
             for widget in widgets:
                 group.layout().addWidget(widget)
             self.addWidget(group, 0, column)

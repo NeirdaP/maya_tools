@@ -26,7 +26,6 @@ class PymonkView(_AbstractGraphViewDialog):
 
         self.header = PymonkHeader()
         self.asset_edit_widget = AssetEditWidget()
-
         self.mass_skin_import_widget = MassSkinExportWidget()
 
         # Buttons

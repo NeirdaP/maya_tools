@@ -3,6 +3,7 @@ import warnings
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.pipe.path_tools import get_task_guides_file_path
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
@@ -185,7 +186,3 @@ class _PymonkSubControllersManager(object):
             updater.check_missing_attributes()
             updater.run()
             updater.add_missing_guide_attributes()
-
-    def _get_asset_structure_export_file_path(self, load=False):
-        directory = self.pipe_controller.get_asset_structure_default_directory()
-        return self.maya_controller.get_json_file_path(load, directory)
