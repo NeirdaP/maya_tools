@@ -60,7 +60,9 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
-        user_file_path = self._get_asset_structure_export_file_path(load=True)
+        directory = self.pipe_controller.get_asset_structure_default_directory()
+        user_file_path = self.maya_controller.get_user_file_path(True,
+                                                                 directory)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Applying asset structure')
