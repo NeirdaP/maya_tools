@@ -685,7 +685,9 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         Create given limb's guide
         """
-        target_limbs = self.model.limbs.target_limbs
+        # target_limbs = self.model.limbs.target_limbs
+        target_limbs = self.target_limbs
+
         for limb in target_limbs:
             try:
                 limb.build_guides(recursive=False)

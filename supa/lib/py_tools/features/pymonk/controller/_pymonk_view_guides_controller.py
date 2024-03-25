@@ -1,3 +1,5 @@
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_view_controller import \
+    PymonkMayaViewController
 from smks_core.rigging.pymonk.pymonk_exceptions import ExistingGuidesError
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.python.decorators import measure_elapsed_time
@@ -10,6 +12,7 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._maya_controller = PymonkMayaViewController()
 
     def _build_asset_guides(self, asset, rebuild=False):
         """

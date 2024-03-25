@@ -12,13 +12,19 @@ from smks_core.rigging.attribute_switches import create_switch_attribute
 from smks_core.rigging.blendshape_tools import add_input_blendshape
 from smks_core.utils.maya.attributes import lock_attributes, set_default_value
 from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
-from supa.lib.py_tools.features.pymonk.controller import pymonk_view_controller
+
+try:
+    from supa.lib.py_tools.features.pymonk.controller import pymonk_view_controller
+except Exception as e:
+    print(str(e))
+    pymonk_view_controller = None
 
 
 # Project Settings
 TEETH_ATTR = 'teeth_design'
 ADULT_SIZE = 1.2
-
+NAMESPACE = 'generic02_id1:'
+LINEUP_SIZE_ATTR = f'{NAMESPACE}position_anim.lineupSize'
 
 def _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=''):
     # check that anim_ctrl exists
@@ -133,17 +139,17 @@ def unlock_rig_root_grp():
 
 def unlock_lineup_size():
     LOGGER.info('Unlocking lineup size...')
-    pm.setAttr('position_anim.lineupSize', lock=False)
+    pm.setAttr(LINEUP_SIZE_ATTR, lock=False)
 
 
 def set_lineup_size(value):
     LOGGER.info(f'Setting lineup size to: {value} and locking it...')
-    pm.setAttr('generic_id1:position_anim.lineupSize', value, lock=True)
+    pm.setAttr(LINEUP_SIZE_ATTR, value, lock=True)
 
 
 def lock_lineup_size():
     LOGGER.info('Locking lineup size...')
-    lineup_attrs = pm.ls('position_anim.lineupSize', r=True)
+    lineup_attrs = pm.ls(LINEUP_SIZE_ATTR, r=True)
     assert len(lineup_attrs) == 1, ('Expected only one lineup attribute, '
                                     f'got: {lineup_attrs}.')
     lineup_attrs[0].set(lock=True)
@@ -285,7 +291,7 @@ def patch_generic(namespace='facial:'):
 
 def patch_character(tags):
     if 'adult' in tags:
-        logger.info(f'Current asset is tagged as an adult and will be '
+        LOGGER.info(f'Current asset is tagged as an adult and will be '
                     f'upscale to: {ADULT_SIZE}.)')
         set_lineup_size(ADULT_SIZE)
     lock_lineup_size()
@@ -293,7 +299,7 @@ def patch_character(tags):
 
 
 LOGGER.info(f'__name__ : {__name__}')
-if __name__ == pymonk_view_controller.__name__:
+if pymonk_view_controller and __name__ == pymonk_view_controller.__name__:
     LOGGER.info('__name__ == pymonk_view_controller.__name__')
     LOGGER.info('Executing run function...')
     LOGGER.info(f'patch_generic: {patch_generic}')

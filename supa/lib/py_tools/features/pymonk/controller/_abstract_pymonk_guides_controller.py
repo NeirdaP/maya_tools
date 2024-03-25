@@ -7,17 +7,12 @@ from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.pipe.path_tools import (get_task_guides_file_path,
-                                       prepare_directory,
-                                       get_task_shapes_file_path, )
-
 from smks_core.rigging.pymonk.pymonk_exceptions import NoGuidesError
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_asset_controller \
     import _PymonkAssetController
 
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 
 class _PymonkGuidesController(_PymonkAssetController):

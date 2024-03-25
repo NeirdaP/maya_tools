@@ -1,6 +1,4 @@
-
-from .JOBS.char_patches import patch_generic
-
+from supa.lib.py_tools.projects.JOBS.char_patches import patch_generic
 
 PROJECT_PATCHES = {'JOBS': {'generic': patch_generic},
                    '': {}}

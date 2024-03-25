@@ -2,8 +2,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.exceptions import MissingInfluencesError
 from smks_core.pipe.skinning import mass_skin_restore
-from supa.lib.py_tools.shared_controllers.MayaUIController import (
-    MayaUIController)
+from smks_core.shared_controllers.maya_rigging_controller import (
+    MayaRiggingController)
 
 from supa.lib.py_tools.features.remap_dialog.remap_influences_dialog import \
     RemapInfluencesDialog
@@ -14,7 +14,7 @@ from supa.lib.py_tools.features.remap_dialog.remape_influences_model import \
 from supa.lib.py_tools.qt.decorators import notify_user
 
 
-class SkinController(MayaUIController):
+class SkinController(MayaRiggingController):
     def __init__(self):
         super().__init__()
 

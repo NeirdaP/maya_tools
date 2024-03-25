@@ -4,10 +4,7 @@ import os
 
 from smks_core.logging import LOGGER
 from smks_core.pipe import ASSET_STRUCTURE_DATA_EXT
-from smks_core.pipe.versioning import (get_versions, get_latest_version,
-                                       increment_path,
-                                       get_three_digits_number,
-                                       get_incremented_file_path, )
+from smks_core.pipe.versioning import (get_incremented_file_path, )
 
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.python.json_tools import write_file
