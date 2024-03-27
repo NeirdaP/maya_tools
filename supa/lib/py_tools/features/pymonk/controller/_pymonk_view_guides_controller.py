@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_view_controller import \
+from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller import \
     PymonkMayaViewController
 from smks_core.rigging.pymonk.pymonk_exceptions import ExistingGuidesError
 from smks_core.utils.maya.decorators import undoable

@@ -1,4 +1,6 @@
 from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller import \
+    PymonkMayaViewController
 from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller import \
     PymonkModelController
 from supa.lib.py_tools.features.pymonk.controller._view_controller import (
@@ -15,6 +17,7 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
         super().__init__(model)
         self._view_controller = ViewController(view)
         self._progress_dialog = ProgressDialog(self.view)
+        self._maya_controller = PymonkMayaViewController()
 
     @property
     def view_controller(self):
