@@ -24,7 +24,7 @@ except Exception as e:
 TEETH_ATTR = 'teeth_design'
 ADULT_SIZE = 1.2
 NAMESPACE = 'generic02_id1:'
-LINEUP_SIZE_ATTR = f'{NAMESPACE}position_anim.lineupSize'
+LINEUP_SIZE_ATTR = 'position_anim.lineupSize'
 
 def _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=''):
     # check that anim_ctrl exists
@@ -120,10 +120,10 @@ def patch_spine(lock_and_hide=False):
 
 def constrain_facial(namespace=''):
     LOGGER.info('running constrain_facial...')
-    # args = ('head_1_anim', f'{namespace}facial_anim_grp')
-    # kwargs = {'mo': True}
-    # pm.parentConstraint(*args, **kwargs)
-    # pm.scaleConstraint(*args, **kwargs)
+    args = ('head_1_anim', f'{namespace}facial_anim_grp')
+    kwargs = {'mo': True}
+    pm.parentConstraint(*args, **kwargs)
+    pm.scaleConstraint(*args, **kwargs)
 
 
 def connect_female_attr(namespace=''):
@@ -137,19 +137,19 @@ def unlock_rig_root_grp():
     pm.lockNode('rig_root_grp', l=False)
 
 
-def unlock_lineup_size():
+def unlock_lineup_size(namespace=''):
     LOGGER.info('Unlocking lineup size...')
-    pm.setAttr(LINEUP_SIZE_ATTR, lock=False)
+    pm.setAttr(f'{namespace}{LINEUP_SIZE_ATTR}', lock=False)
 
 
-def set_lineup_size(value):
+def set_lineup_size(value, namespace=NAMESPACE):
     LOGGER.info(f'Setting lineup size to: {value} and locking it...')
-    pm.setAttr(LINEUP_SIZE_ATTR, value, lock=True)
+    pm.setAttr(f'{namespace}{LINEUP_SIZE_ATTR}', value, lock=True)
 
 
-def lock_lineup_size():
+def lock_lineup_size(namespace=NAMESPACE):
     LOGGER.info('Locking lineup size...')
-    lineup_attrs = pm.ls(LINEUP_SIZE_ATTR, r=True)
+    lineup_attrs = pm.ls(f'{namespace}{LINEUP_SIZE_ATTR}', r=True)
     assert len(lineup_attrs) == 1, ('Expected only one lineup attribute, '
                                     f'got: {lineup_attrs}.')
     lineup_attrs[0].set(lock=True)

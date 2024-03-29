@@ -29,6 +29,14 @@ class SaveSkinWeightsWidget(QWidget):
     def controller(self):
         return self._controller
 
+    @property
+    def increment(self):
+        return self.mass_skin_export_widget.increment
+
+    @property
+    def file_path(self):
+        return self.skin_export_widget.file_path
+
     def initialize(self):
         self.skin_export_widget.initialize()
 

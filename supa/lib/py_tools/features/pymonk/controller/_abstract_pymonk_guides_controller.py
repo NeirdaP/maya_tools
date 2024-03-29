@@ -117,9 +117,11 @@ class _PymonkGuidesController(_PymonkAssetController):
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
         shape_data = self.asset.get_guide_joints_shape_data(recursive=True)
-        if not shape_data:
-            raise ValueError('No shape_data to write. File writing aborted.')
-        write_file(shape_data, file_path)
+        if shape_data:
+            write_file(shape_data, file_path)
+            return
+        LOGGER.info(f'No shape_data to write for {self.asset}. File writing '
+                    f'aborted.')
 
     @undoable
     @notify_user

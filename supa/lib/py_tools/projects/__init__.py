@@ -1,6 +1,6 @@
 from supa.lib.py_tools.projects.JOBS.char_patches import patch_generic
 
-PROJECT_PATCHES = {'JOBS': {'generic': patch_generic},
+PROJECT_PATCHES = {'JOBS': {'generic02': patch_generic},
                    '': {}}
 
 def get_asset_patch_function(project, asset):

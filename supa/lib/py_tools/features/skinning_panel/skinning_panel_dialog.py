@@ -100,11 +100,11 @@ class SkinningPanelDialog(MayaDialog):
         # .__/ |  \ | | \|    |___ / \ |    \__/ |  \  |
     @property
     def increment(self):
-        return self.skin_export_widget.increment
+        return self.save_skin_weights_widget.increment
 
     @property
     def file_path(self):
-        return self.skin_export_widget.file_path
+        return self.save_skin_weights_widget.file_path
 
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
