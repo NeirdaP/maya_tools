@@ -1,7 +1,8 @@
 """File Ui Podule."""
 from smks_core.logging import LOGGER
 import traceback
-from qtpy import QtWidgets
+from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
+                            QLineEdit, QPushButton)
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import smart_dialogs
@@ -36,38 +37,29 @@ class FileDialog(MayaDialog):
     def __init__(self, model_instance, parent=None):
         self.model = model_instance
 
-        # Delete any previous instances that is detected.
-        # (Do this before parenting self to main window!)
-        self.delete_instances()
-
-        super(FileDialog, self).__init__(parent=parent)
+        super().__init__()
 
         # Qt Layout Content
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
-        settings_layout = QtWidgets.QHBoxLayout()
+        settings_layout = QHBoxLayout()
         self.layout().addLayout(settings_layout)
 
         # Import Mode ---------------------------------------------------------
-        combo_box_setings = (
-            (
-                'Scene Type', ('facial', 'mod'),
-                self._scene_type_combo_box_activated),
-            (
-                'Version', ('VALID', 'WORK'),
-                self._version_combo_box_activated),
-            (
-                'Import Mode', ('import', 'reference'),
-                self._import_mode_combo_box_activated),
-        )
+        combo_box_setings = (('Scene Type', ('facial', 'mod'),
+                              self._scene_type_combo_box_activated),
+                             ('Version', ('VALID', 'WORK'),
+                              self._version_combo_box_activated),
+                             ('Import Mode', ('import', 'reference'),
+                              self._import_mode_combo_box_activated))
         combo_boxes = []
         for label, items, callback in combo_box_setings:
-            combo_box_layout = QtWidgets.QVBoxLayout()
+            combo_box_layout = QVBoxLayout()
 
-            combo_box_label = QtWidgets.QLabel(label)
+            combo_box_label = QLabel(label)
             combo_box_layout.addWidget(combo_box_label)
 
-            combo_box = QtWidgets.QComboBox()
+            combo_box = QComboBox()
             for item in items:
                 combo_box.addItem(item)
             combo_box.activated[str].connect(callback)
@@ -85,23 +77,23 @@ class FileDialog(MayaDialog):
 
         self.layout().addWidget(self.file_path_controller.view)
 
-        self.replace_line = QtWidgets.QLineEdit('Replace')
+        self.replace_line = QLineEdit('Replace')
         self.layout().addWidget(self.replace_line)
 
-        self.replace_by_line = QtWidgets.QLineEdit('By')
+        self.replace_by_line = QLineEdit('By')
         self.layout().addWidget(self.replace_by_line)
 
-        buttons_layout = QtWidgets.QHBoxLayout()
+        buttons_layout = QHBoxLayout()
 
         # Import Button -------------------------------------------------------
-        import_file_button = QtWidgets.QPushButton('Import File')
+        import_file_button = QPushButton('Import File')
         import_file_button.setPalette(qtl.CustomPalette(lib.YELLOW).get())
         import_file_button.clicked.connect(self._import_file_button_clicked)
         buttons_layout.addWidget(import_file_button)
         # ---------------------------------------------------------------------
 
         # Remove Button -------------------------------------------------------
-        remove_file_button = QtWidgets.QPushButton('Remove File')
+        remove_file_button = QPushButton('Remove File')
         remove_file_button.setPalette(qtl.CustomPalette(lib.ORANGE).get())
         remove_file_button.clicked.connect(self._remove_file_button_clicked)
         buttons_layout.addWidget(remove_file_button)

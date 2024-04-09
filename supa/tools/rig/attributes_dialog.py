@@ -29,16 +29,17 @@ class AttributesDialog(AMTool):
     @property
     def model(self):
         if not self._model:
-            from supa.lib.py_tools.qt.dialogs import attributes_dialog as ad
-            self._model = ad.AttributesDialogModel()
+            from supa.lib.py_tools.qt.extendable_model import ExtendableModel
+            self._model = ExtendableModel()
         return self._model
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(AttributesDialog, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
-        from supa.lib.py_tools.qt.dialogs import attributes_dialog as ad
-        controller = ad.AttributesDialog(self.model)
+        from supa.lib.py_tools.qt.dialogs.attributes_dialog import (
+            AttributesDialog)
+        controller = AttributesDialog(self.model)
         controller.show()
 
 

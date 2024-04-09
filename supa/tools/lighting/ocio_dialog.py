@@ -34,7 +34,7 @@ class OCIOConvertUi(MayaDialog):
     def __init__(self, textures_to_convert, parent=None):
         import maya.cmds as cmds
 
-        super(OCIOConvertUi, self).__init__(parent=parent)
+        super().__init__()
 
         self.scroll_area = QtWidgets.QScrollArea()
         main_layout = QtWidgets.QVBoxLayout()

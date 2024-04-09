@@ -1,5 +1,4 @@
 """Smart Widgets."""
-import os
 from datetime import datetime
 
 from qtpy.QtCore import Qt, QSize, QPoint
@@ -15,7 +14,7 @@ from qtpy.QtWidgets import QSizePolicy
 from qtpy.QtWidgets import QGraphicsPixmapItem
 from smks_core.logging import LOGGER
 from smks_core.utils.maya.display import display_hud_message
-from smks_core.utils.python.math_tools import SIGNS
+from smks_core.python.math_tools import SIGNS
 
 from supa.resources import get_icon_path_from_name
 from supa.resources import MissingResourceError

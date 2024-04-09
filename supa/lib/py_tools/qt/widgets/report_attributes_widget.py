@@ -17,7 +17,7 @@ class ReportAttributesWidget(QWidget):
     """Report Attributes Widget."""
     def __init__(self, model, *args, **kwargs):
         """Constructor."""
-        super(ReportAttributesWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.model = model
         self.controller.extend_model(ReportAttributesWidgetModel())

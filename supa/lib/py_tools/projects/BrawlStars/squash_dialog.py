@@ -1,46 +1,42 @@
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout, QCheckBox
+
+from supa.lib.py_tools.projects.BrawlStars.patches import (squash_scale_patch,
+                                                           squash_patch, )
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import holders
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.projects.BrawlStars import patches
+from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
 class SquashDialog(MayaDialog):
     ui_name = 'Squash_Dialog'
 
-    def __init__(self, parent=None):
-        # self.model = model
-        super(SquashDialog, self).__init__(parent=parent)
+    def __init__(self):
+        super().__init__()
 
-        self.setLayout(QtWidgets.QVBoxLayout())
-        self.icon = sw.SmartIcon('squash')
+        self.setLayout(QVBoxLayout())
+        self.icon = SmartIcon('squash')
         self.setWindowIcon(self.icon)
 
-        self.meshes_holder = holders.SmartHolder(
-            label='Squashable Geometries',
-            icon='mesh',
-            item_type='mesh',
-            multi=True,
-        )
+        self.meshes_holder = SmartHolder(label='Squashable Geometries',
+                                         icon='mesh',
+                                         item_type='mesh',
+                                         multi=True)
 
-        self.edges_holder = holders.SmartHolder(
-            label='Rivet Edges',
-            icon='rivet',
-            item_type='edge',
-            multi=True,
-        )
+        self.edges_holder = SmartHolder(label='Rivet Edges',
+                                        icon='rivet',
+                                        item_type='edge',
+                                        multi=True)
 
-        self.apply_patch_check_box = QtWidgets.QCheckBox('Apply Scale Patch')
+        self.apply_patch_check_box = QCheckBox('Apply Scale Patch')
         self.apply_patch_check_box.setChecked(True)
 
-        self.layout().addWidget(
-            sw.SmartButton(self._run_patch_only, icon=sw.SmartIcon('patch')))
+        self.layout().addWidget(SmartButton(self._run_patch_only,
+                                            icon=SmartIcon('patch')))
         self.layout().addWidget(self.meshes_holder)
         self.layout().addWidget(self.edges_holder)
         self.layout().addWidget(self.apply_patch_check_box)
-        self.layout().addWidget(
-            sw.SmartButton(self._add_squash, icon=self.icon))
+        self.layout().addWidget(SmartButton(self._add_squash, icon=self.icon))
         self.layout().addStretch(1)
 
     @property
@@ -54,9 +50,9 @@ class SquashDialog(MayaDialog):
     def _add_squash(self):
         LOGGER.info('Selected meshes: {}'.format(self.selected_meshes))
         LOGGER.info('Selected edges: {}'.format(self.selected_edges))
-        patches.squash_patch(
-            self.selected_meshes, edges=self.selected_edges,
-            apply_patch=self.apply_patch_check_box.isChecked())
+        squash_patch(self.selected_meshes, edges=self.selected_edges,
+                     apply_patch=self.apply_patch_check_box.isChecked())
 
-    def _run_patch_only(self):
-        patches.squash_scale_patch()
+    @staticmethod
+    def _run_patch_only():
+        squash_scale_patch()

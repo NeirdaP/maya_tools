@@ -1,27 +1,30 @@
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt import decorators, smart_dialogs
-from supa.lib.py_tools.qt import smart_widgets as sw
+from qtpy.QtWidgets import QCheckBox, QVBoxLayout
+
+from smks_core.utils.maya.selection import get_selected_transforms
+from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from smks_core.utils.maya import selection, xforms
+from smks_core.utils.maya.xforms import matrix_constraint
+
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
 class MatrixConstraintUi(MayaDialog):
     """
-    Perfrom a MatrixConstraint between selected items. Select leader item
+    Perform a MatrixConstraint between selected items. Select leader item
     first and follower items last.
     """
 
     ui_name = 'Matrix Constraint'
 
-    def __init__(self, parent=None):
+    def __init__(self):
         """Constructor."""
-        super(MatrixConstraintUi, self).__init__(parent=parent)
+        super().__init__()
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
-        self.mo_check_box = QtWidgets.QCheckBox('Maintain offset')
-        button = sw.SmartButton(self._matrix_constraint, icon=sw.SmartIcon(
-            'constraint', color='yellow'))
+        self.mo_check_box = QCheckBox('Maintain offset')
+        button = SmartButton(self._matrix_constraint,
+                             icon=SmartIcon('constraint', color='yellow'))
 
         for _ in (self.mo_check_box, button):
             layout.addWidget(_)
@@ -29,7 +32,7 @@ class MatrixConstraintUi(MayaDialog):
 
     @property
     def selected_transforms(self):
-        return selection.get_selected_transforms()
+        return get_selected_transforms()
 
     @property
     def leader(self):
@@ -51,4 +54,4 @@ class MatrixConstraintUi(MayaDialog):
 
     @decorators.notify_user
     def _matrix_constraint(self):
-        xforms.matrix_constraint(self.leader, self.followers)
+        matrix_constraint(self.leader, self.followers)

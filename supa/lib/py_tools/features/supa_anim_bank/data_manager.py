@@ -1,7 +1,7 @@
 import os
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.supa_anim_bank import model
-from smks_core.utils.python import json_tools
+from smks_core.python import json_tools
 from supa.lib.py_tools.supa_anim_bank import path
 
 

@@ -10,8 +10,8 @@ from smks_core.utils.maya.xforms import set_limits
 
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.utils.maya.attributes import lock_attributes, set_default_value
-from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.attributes import lock_attributes, set_default_value
+from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 
 try:
     from supa.lib.py_tools.features.pymonk.controller import pymonk_view_controller

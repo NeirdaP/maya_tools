@@ -10,11 +10,11 @@ from smks_core.utils.maya.axes \
     import get_axis_from_vector, get_axis_from_vector_2d
 from smks_core.utils.maya.shapes import SHAPE_TYPES
 from smks_core.utils.maya.xforms import TRANSFORM_TYPES
-from smks_core.utils.maya.attributes.attribute_types import DISPLAY_TYPES
+from smks_core.maya.attributes.attribute_types import DISPLAY_TYPES
 
 from smks_core.maya.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from . import smart_widgets as sw
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 
 
 COLORS = (Qt.red, Qt.green, Qt.blue)

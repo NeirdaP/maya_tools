@@ -2,7 +2,8 @@ from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.projects.minuscule2 import eye_shader
-from smks_core.utils.maya import attributes as maya_attr
+from smks_core.maya import attributes as maya_attr
+
 
 # reload(dialogs)
 # reload(eye_shader)

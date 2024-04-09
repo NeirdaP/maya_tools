@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import holders
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 
 
 class OptionsGroupBox(QtWidgets.QGroupBox):

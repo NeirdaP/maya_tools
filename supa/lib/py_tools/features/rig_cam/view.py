@@ -6,7 +6,7 @@ from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 
 from supa.lib.py_tools.qt.smart_widgets import SmartButton
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 from smks_core.logging import LOGGER
 
 

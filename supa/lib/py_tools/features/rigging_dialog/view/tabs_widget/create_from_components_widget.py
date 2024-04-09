@@ -1,7 +1,7 @@
 """Create From Loops Ui Module."""
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 from smks_core.utils.maya import maya_qt
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import decorators

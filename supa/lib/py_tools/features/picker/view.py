@@ -21,7 +21,7 @@ class View(MayaDialog):
 
     def __init__(self, control_center, model, parent=None):
 
-        super(View, self).__init__(parent=parent)
+        super().__init__()
         self.control_center = control_center
         self.model = model
 

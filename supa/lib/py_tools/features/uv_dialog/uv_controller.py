@@ -1,6 +1,6 @@
 from smks_core.exceptions import TooManyShapesError
 
-from smks_core.utils.python.properties import model_property
+from smks_core.python.properties import model_property
 
 from smks_core.utils.maya.selection import select_items
 from smks_core.utils.maya import shapes
@@ -8,7 +8,7 @@ from smks_core.utils.maya.uvs import get_valid_source_shape
 from smks_core.utils.maya.uvs import get_valid_dest_shape
 from smks_core.utils.maya.uvs import transfert_shape_uvs
 
-from smks_core.shared_controllers.maya_scene_controller import \
+from smks_core.maya.maya_scene_controller import \
     MayaSceneController
 
 from supa.lib.py_tools.qt import smart_dialogs

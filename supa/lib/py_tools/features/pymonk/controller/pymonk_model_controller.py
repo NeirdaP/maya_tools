@@ -7,7 +7,7 @@ from smks_core.utils.maya.decorators import undoable
 
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import ParentingError
 
-from smks_core.shared_controllers.naming_convention_controller import (
+from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
 
 

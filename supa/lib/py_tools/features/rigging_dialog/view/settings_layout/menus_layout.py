@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 
 
 class MenusLayout(QtWidgets.QVBoxLayout):

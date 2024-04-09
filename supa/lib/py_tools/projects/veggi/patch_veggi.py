@@ -1,12 +1,12 @@
 import os
 
-import smks_core.utils.maya.attributes.add
+import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER
 import maya.cmds
 import maya.mel
 from smks_core.pipe import tools
 from smks_core.maya.rigging import squash, connections, rivet
-from smks_core.utils.maya import attributes
+from smks_core.maya import attributes
 from smks_core.utils.maya import deformers
 from smks_core.utils.maya import skinning
 from supa.lib.py_tools.projects.veggi import veggiHairControl
@@ -362,7 +362,7 @@ def patch_arms_blendshape(character):
                 bs_attr_name = '.'.join((switch_anim, attr_name))
                 if not maya.cmds.objExists(bs_attr_name):
                     print('Adding attr {} ...'.format(bs_attr_name))
-                    bs_attr = smks_core.utils.maya.attributes.add.add_attr(
+                    bs_attr = smks_core.maya.attributes.add.add_attr(
                         switch_anim, 'double', attr_name, min_value=0.0,
                         max_value=2)
                 else:

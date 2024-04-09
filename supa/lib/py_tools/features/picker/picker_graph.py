@@ -2,7 +2,7 @@ import math
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
-from smks_core.utils.python.math_tools import SIGNS
+from smks_core.python.math_tools import SIGNS
 from . import model, graph_items
 
 

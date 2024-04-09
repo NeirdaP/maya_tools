@@ -1,6 +1,6 @@
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
-from smks_core.utils.python.properties import model_property
+from smks_core.python.properties import model_property
 
 
 class ModelController(object):

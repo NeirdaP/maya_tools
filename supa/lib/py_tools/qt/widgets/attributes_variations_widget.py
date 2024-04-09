@@ -1,7 +1,7 @@
 import pprint
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import extendable_model, holders, smart_widgets as sw
-from smks_core.utils.maya import attributes
+from smks_core.maya import attributes
 from smks_core.maya.rigging import attributes as rig_attributes
 
 

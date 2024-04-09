@@ -1,10 +1,8 @@
-import smks_core.utils.maya.attributes.add
+import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 # from smks_core.utils.maya import skinning
 from smks_core.utils.maya import hierarchy
-from smks_core.utils.maya import attributes
-
 
 CONNECT_MAPPING = {
     'c_root_anim': {
@@ -450,5 +448,5 @@ def convert_skeleton(root_joint='mixamorig:Hips'):
     maya.cmds.parent(am_skeleton[0], template_jnt_grp)
     for am_item in am_skeleton:
         radius = maya.cmds.getAttr('{}.radius'.format(am_item))
-        smks_core.utils.maya.attributes.add.add_attr(am_item, 'double', 'animRadius', dv=radius)
+        smks_core.maya.attributes.add.add_attr(am_item, 'double', 'animRadius', dv=radius)
         maya.cmds.setAttr('{}.animRadius'.format(am_item), radius)

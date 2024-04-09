@@ -2,10 +2,10 @@ import os
 import traceback
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.pipe import path_tools
-from smks_core.shared_controllers.maya_rigging_controller import \
+from smks_core.maya.maya_rigging_controller import \
     MayaRiggingController
 from smks_core.utils.maya import naming
-from smks_core.utils.maya import attributes
+from smks_core.maya import attributes
 from smks_core.utils.maya import axes
 from smks_core.utils.maya import joints
 from smks_core.utils.maya.deformers import MirrorFfd
@@ -29,7 +29,7 @@ from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.maya.rigging.create_placed_item import create_placed_items
 from smks_core.utils.maya.maya_qt import warn_symmetry
-from smks_core.shared_controllers.naming_convention_controller import NamingConventionController
+from smks_core.maya.naming_conventions.naming_convention_controller import NamingConventionController
 
 
 class RiggingDialogController(ModelController):

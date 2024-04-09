@@ -2,8 +2,8 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import GUIDES_DATA_EXT
 from smks_core.pipe.versioning import get_incremented_file_path
 
-from smks_core.utils.python.json_tools import write_json_file
-from smks_core.utils.python.json_tools import get_ordered_dict_from_file
+from smks_core.python.json_tools import write_json_file
+from smks_core.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.utils.maya.decorators import undoable
 

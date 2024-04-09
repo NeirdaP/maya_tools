@@ -6,7 +6,7 @@ from smks_core.utils.maya.bounding_boxes import (get_max_bounding_size,
                                                  get_items_bounding_box,
                                                  get_dimensions_from_b_box, )
 
-from smks_core.utils.python.decorators import measure_elapsed_time
+from smks_core.python.decorators import measure_elapsed_time
 
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.hierarchy import get_transforms_recursive

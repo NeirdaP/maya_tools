@@ -6,9 +6,9 @@ from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_script
 from smks_core.maya.rigging.shapes_lib import (clashing_shape_definition,
                                                update_shapes_lib, )
-from smks_core.shared_controllers.maya_scene_controller import (
+from smks_core.maya.maya_scene_controller import (
     MayaSceneController)
-from smks_core.utils.python.properties import model_property
+from smks_core.python.properties import model_property
 
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog

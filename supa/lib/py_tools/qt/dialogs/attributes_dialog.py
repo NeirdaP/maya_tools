@@ -1,20 +1,22 @@
-# from smks_core.logging import LOGGER
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-import smks_core.utils.maya.attributes.add
-# from supa.lib.py_tools.qt import smart_dialogs
+import smks_core.maya.attributes.add
+from smks_core.pipe.attributes import get_vray_attr_value
+from smks_core.utils.maya.selection import (get_selected_attributes,
+                                            get_selected_transforms, )
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.reset_attributes_dialog import (
+    ResetAttributesDialog, ResetAttributesModel, )
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import extendable_model
-from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
-from supa.lib.py_tools.qt.widgets import report_attributes_widget as raw
-from supa.lib.py_tools.qt.widgets import attributes_variations_widget as avw
-from smks_core.utils.maya import attributes, selection
-from smks_core.pipe import tools
 from smks_core.pipe import VRAY_ATTR
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.attributes_variations_widget import (
+    AttributesVariationsWidget)
+from supa.lib.py_tools.qt.widgets.report_attributes_widget import (
+    ReportAttributesWidget)
 
 
 class AttributesDialogModel(extendable_model.ExtendableModel):
@@ -28,24 +30,20 @@ class AttributesDialog(MayaDialog):
     """Attributes Dialog."""
     ui_name = 'Attributes Dialog'
 
-    def __init__(self, model, *args, **kwargs):
+    def __init__(self, model):
         """Constructor."""
-        super(AttributesDialog, self).__init__(*args, **kwargs)
+        super().__init__()
 
         self.model = model
-        self.model.extend_model(reset_attributes_dialog.ResetAttributesModel())
+        self.model.extend_model(ResetAttributesModel())
 
         # Layout ##############################################################
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
-        settings = (
-            [raw.ReportAttributesWidget, 'Report Attributes'],
-            [avw.AttributesVariationsWidget, 'Attributes Variations'],
-            [
-                reset_attributes_dialog.ResetAttributesDialog,
-                'Reset Attributes'],
-        )
-        tab_widget = QtWidgets.QTabWidget()
+        settings = ([ReportAttributesWidget, 'Report Attributes'],
+                    [AttributesVariationsWidget, 'Attributes Variations'],
+                    [ResetAttributesDialog, 'Reset Attributes'])
+        tab_widget = QTabWidget()
         for widget, label in settings:
             tab_widget.addTab(widget(self.model), label)
         self.layout().addWidget(tab_widget)
@@ -54,8 +52,9 @@ class AttributesDialog(MayaDialog):
                 [self._add_separator_attribute, 'separator'],
                 [self._update_vray_user_attribute, 'update'],
                 [self._get_vray_user_attribute, 'get']):
-            self.layout().addWidget(sw.SmartButton(
-                callback, icon=sw.SmartIcon(icon_name, color='yellow')))
+            button = SmartButton(callback, icon=SmartIcon(icon_name,
+                                                          color='yellow'))
+            self.layout().addWidget(button)
         self.layout().addStretch()
 
 #  ____                            _   _
@@ -66,13 +65,13 @@ class AttributesDialog(MayaDialog):
 #                 |_|
     @property
     def selected_attrs(self):
-        return selection.get_selected_attributes()
+        return get_selected_attributes()
 
     @property
     def selected_transforms(self):
-        if not selection.get_selected_transforms():
+        if not get_selected_transforms():
             raise RuntimeError('Please select at least one transform first.')
-        return selection.get_selected_transforms()
+        return get_selected_transforms()
 
     def _query_name(self):
         """Ask User to Provide System Base Name."""
@@ -91,7 +90,7 @@ class AttributesDialog(MayaDialog):
         if self.selected_transforms:
             name = self._query_name()
             for item in self.selected_transforms:
-                smks_core.utils.maya.attributes.add.add_attr(item, 'separator', name)
+                smks_core.maya.attributes.add.add_attr(item, 'separator', name)
 
     @decorators.notify_user
     def _update_vray_user_attribute(self):
@@ -99,7 +98,7 @@ class AttributesDialog(MayaDialog):
         Create a new vrayUserAttributes, or update its value for selected items
         """
         for transform in self.selected_transforms:
-            tools.update_vray_attr_from_asset(transform)
+            update_vray_attr_from_asset(transform)
 
     @decorators.notify_user
     def _get_vray_user_attribute(self):
@@ -108,6 +107,6 @@ class AttributesDialog(MayaDialog):
         for transform in self.selected_transforms:
             message.append('- {}.{}:\n{}{}'.format(
                 str(transform), VRAY_ATTR, ' ' * 8,
-                tools.get_vray_attr_value(transform)))
+                get_vray_attr_value(transform)))
         info_dialog = InfoDialog('\n'.join(message))
         info_dialog.exec_()

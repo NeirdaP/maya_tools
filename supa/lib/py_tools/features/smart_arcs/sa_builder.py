@@ -1,9 +1,8 @@
 """Smart Arcs."""
-import smks_core.utils.maya.attributes.add
+import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.utils.maya import attributes
-from smks_core.utils.maya.attributes import connections
+from smks_core.maya.attributes import connections
 from smks_core.utils.maya import display
 # from . import sa_system
 
@@ -15,7 +14,7 @@ class SmartArcsBuilder(object):
     def _add_rotate_offset_attr(item, base_offset):
         mc.undoInfo(chunkName='add_rotate_offset_attr', openChunk=True)
         try:
-            rotate_offset_attr = smks_core.utils.maya.attributes.add.add_attr(
+            rotate_offset_attr = smks_core.maya.attributes.add.add_attr(
                 item, 'double', '_'.join(['rotate', 'offset']))
 
             mult = mc.createNode(
@@ -117,7 +116,7 @@ class SmartArcsBuilder(object):
                 ctrl_line, base_offset)
             for direction in ('positive', 'negative'):
                 LOGGER.debug('{}direction: {}'.format(SPACE * 2, direction))
-                attr = smks_core.utils.maya.attributes.add.add_attr(
+                attr = smks_core.maya.attributes.add.add_attr(
                     ctrl_line, 'double', '_'.join([direction, 'sweep']))
 
                 node_base_name = '_'.join([ctrl_line, direction])

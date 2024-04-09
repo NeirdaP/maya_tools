@@ -11,7 +11,7 @@ from supa.lib.py_tools.supa_anim_bank import model
 from supa.lib.py_tools.supa_anim_bank import import_widget
 from supa.lib.py_tools.supa_anim_bank import export_widget
 
-# Import satics methods
+# Import statics methods
 Style = style.Style
 
 
@@ -27,7 +27,7 @@ class Ui(MayaDialog):
                 'Current project could not be detected from file name.')
             warning_dialog.exec_()
 
-        super(Ui, self).__init__(parent=parent)
+        super().__init__()
 
         # QBrush
         self.locked_brush = None

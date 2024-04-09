@@ -1,4 +1,4 @@
-from smks_core.utils.python.properties import model_property
+from smks_core.python.properties import model_property
 from smks_core.logging import LOGGER
 # from smks_core.utils.maya.selection import get_selected_shape
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller \

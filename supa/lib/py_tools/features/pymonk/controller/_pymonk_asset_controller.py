@@ -5,7 +5,7 @@ from smks_core.pipe import ASSET_STRUCTURE_DATA_EXT
 from smks_core.pipe.versioning import (get_incremented_file_path, )
 
 from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.python.json_tools import write_json_file
+from smks_core.python.json_tools import write_json_file
 
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 

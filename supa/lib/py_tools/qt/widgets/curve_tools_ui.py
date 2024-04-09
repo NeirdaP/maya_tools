@@ -1,6 +1,6 @@
 """Curve Tools Ui."""
 from qtpy import QtWidgets
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import selection

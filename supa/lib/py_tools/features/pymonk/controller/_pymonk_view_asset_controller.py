@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
-from smks_core.utils.python.dict_tools import count_key_occurrences
+from smks_core.python.dict_tools import count_key_occurrences
 
-from smks_core.utils.python.json_tools import get_ordered_dict_from_file
+from smks_core.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.utils.maya.decorators import undoable
 

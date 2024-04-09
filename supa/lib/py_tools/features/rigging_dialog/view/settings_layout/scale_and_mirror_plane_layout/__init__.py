@@ -1,8 +1,7 @@
 from qtpy import QtWidgets
-from smks_core.logging import LOGGER
 from .shape_scale_layout import ShapeScaleLayout
 from supa.lib.py_tools.qt.combo_boxes import MirrorPlaneComboBox
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 # from supa.lib.py_tools.qt.widgets.resize_controller_ui import ResizeControllerLayout
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import ResizeDialog
 from supa.lib.py_tools.qt.dialogs.color_dialog import ColorDialog

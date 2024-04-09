@@ -8,7 +8,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater impo
     MayaLimbModelUpdater)
 
 
-from smks_core.shared_controllers.pipe_controller import PipeController
+from smks_core.pipe.pipe_controller import PipeController
 
 from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import MultipleRootsError

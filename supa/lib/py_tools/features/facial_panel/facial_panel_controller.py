@@ -6,7 +6,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_cont
 from smks_core.maya.rigging.selection_sets import create_set
 from smks_core.tests import test_facial_scene
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.utils.python.properties import model_property
+from smks_core.python.properties import model_property
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
 from supa.third_party.max_scripts.modrig_duplicate import for_rig_naming

@@ -1,13 +1,13 @@
 """Reset Attributes Ui."""
 from smks_core.logging import LOGGER, SPACE
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QGridLayout, QVBoxLayout, QCheckBox
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import selection
 from smks_core.maya.rigging import reset_attributes
-
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 BASE_XFORMS = 'trs'
 AXES = 'xyz'
@@ -19,7 +19,7 @@ class ResetAttributesModel(object):
 
     def __init__(self):
         """Constructor."""
-        super(ResetAttributesModel, self).__init__()
+        super().__init__()
         self.ignored_xforms = str(BASE_XFORMS)
         self.exceptions = []
 
@@ -32,26 +32,26 @@ class ResetAttributesDialog(MayaDialog):
 
     def __init__(self, model, parent=None):
         """Constructor."""
-        super(ResetAttributesDialog, self).__init__(parent=parent)
+        super().__init__()
 
         self.model = model
 
-        self.setLayout(QtWidgets.QGridLayout())
+        self.setLayout(QGridLayout())
         self.layout().setContentsMargins(10, 10, 10, 10)
 
         # self.check_boxes = []
-        check_boxes_layout = QtWidgets.QVBoxLayout()
+        check_boxes_layout = QVBoxLayout()
 
-        self.t_checkbox = QtWidgets.QCheckBox('Translates')
+        self.t_checkbox = QCheckBox('Translates')
         check_boxes_layout.addWidget(self.t_checkbox)
 
-        self.r_checkbox = QtWidgets.QCheckBox('Rotates')
+        self.r_checkbox = QCheckBox('Rotates')
         check_boxes_layout.addWidget(self.r_checkbox)
 
-        self.s_checkbox = QtWidgets.QCheckBox('Scales')
+        self.s_checkbox = QCheckBox('Scales')
         check_boxes_layout.addWidget(self.s_checkbox)
 
-        self.user_defined_checkbox = QtWidgets.QCheckBox('User defined')
+        self.user_defined_checkbox = QCheckBox('User defined')
         check_boxes_layout.addWidget(self.user_defined_checkbox)
 
         # for channel in BASE_XFORMS:
@@ -63,10 +63,9 @@ class ResetAttributesDialog(MayaDialog):
 
         self.layout().addLayout(check_boxes_layout, 0, 0)
 
-        self.layout().addWidget(
-            sw.SmartButton(
-                callback=self._reset_attributes,
-                icon=sw.SmartIcon('reset_attributes'), label=-1), 1, 0)
+        self.layout().addWidget(SmartButton(callback=self._reset_attributes,
+                                            icon=SmartIcon('reset_attributes'),
+                                            label=-1), 1, 0)
 
         self._init_ui()
 
@@ -79,30 +78,24 @@ class ResetAttributesDialog(MayaDialog):
         if self.t_checkbox.isChecked():
             return None
         else:
-            return [
-                channel + axis
-                for axis in AXES
-                for channel in ['t', 'Translate']]
+            return [channel + axis for axis in AXES
+                    for channel in ['t', 'Translate']]
 
     @property
     def reset_rotates(self):
         if self.r_checkbox.isChecked():
             return None
         else:
-            return [
-                channel + axis
-                for axis in AXES
-                for channel in ['r', 'Rotate']]
+            return [channel + axis for axis in AXES
+                    for channel in ['r', 'Rotate']]
 
     @property
     def reset_scales(self):
         if self.s_checkbox.isChecked():
             return None
         else:
-            return [
-                channel + axis
-                for axis in AXES
-                for channel in ['s', 'Scale']]
+            return [channel + axis for axis in AXES
+                    for channel in ['s', 'Scale']]
 
     @property
     def reset_custom_attributes(self):
@@ -209,10 +202,9 @@ class ResetAttributesRigDialog(ResetAttributesDialog):
 
     def __init__(self, model, parent=None):
         """Constructor."""
-        super(ResetAttributesRigDialog, self).__init__(
-            model=model, parent=parent)
+        super().__init__(model=model, parent=parent)
 
-        buttons_layout = QtWidgets.QVBoxLayout()
+        buttons_layout = QVBoxLayout()
 
         buttons_layout.addWidget(sw.SmartButton(
             callback=self._query_reset_data,

@@ -6,7 +6,7 @@ from qtpy.QtGui import QPen, QPolygonF
 from qtpy.QtWidgets import QGraphicsItem
 
 
-from smks_core.utils.python.math_tools import PI
+from smks_core.python.math_tools import PI
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 

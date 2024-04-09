@@ -1,34 +1,34 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
-    import \
-    display_widget
-from supa.lib.py_tools.qt.widgets import resize_controller_ui as resize_ui
-from supa.lib.py_tools.qt.widgets import set_members_display_ui
+from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget \
+    import (DisplayWidget, )
+from supa.lib.py_tools.qt.widgets.resize_controller_ui import (
+    ResizeControllerLayout)
+from supa.lib.py_tools.qt.widgets.set_members_display_ui import (
+    SetMembersDisplayUi)
 
 
 class DisplayDialogModel(object):
     def __init__(self):
-        super(DisplayDialogModel, self).__init__()
+        super().__init__()
 
 
 class DisplayDialog(MayaDialog):
     ui_name = 'Display_Dialog'
 
-    def __init__(self, model, parent=None):
+    def __init__(self, model):
         self.model = model
-        super(DisplayDialog, self).__init__(parent=parent)
+        super().__init__()
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
         # Resize Controller ---------------------------------------------------
-        self.layout().addWidget(resize_ui.ResizeControllerLayout())
+        self.layout().addLayout(ResizeControllerLayout())
 
         # Shape Color Display -------------------------------------------------
         # layout.addWidget(shape_color_display_ui.ShapeColorDisplayUi())
 
         # Set Members Display -------------------------------------------------
-        self.layout().addWidget(
-            set_members_display_ui.SetMembersDisplayUi(model=self.model))
-        self.layout().addWidget(display_widget.DisplayWidget())
+        self.layout().addWidget(SetMembersDisplayUi(model=self.model))
+        self.layout().addWidget(DisplayWidget())
         self.layout().addStretch(1)

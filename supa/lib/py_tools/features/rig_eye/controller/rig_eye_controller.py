@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
+    AttributesEnum
 
 from smks_core.utils.maya import display
 from smks_core.utils.maya import selection
@@ -6,7 +8,6 @@ from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.maya.rigging.pymonk import AttributesEnum
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ExistingGuidesError,
                                                              ExistingModError,
                                                              EyeLocSelectionError, )
@@ -15,8 +16,8 @@ from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
     import PymonkBaseController
-from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
-    ConfirmDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
+    ConfirmDialog)
 
 
 class RigEyeController(PymonkBaseController):

@@ -28,7 +28,7 @@ class View(MayaDialog):
     ui_name = 'stickerFace_attribute_manager'
 
     def __init__(self, controller, *args, **kwargs):
-        super(View, self).__init__(*args, **kwargs)
+        super().__init__()
 
         self.controller = controller
         self.window = window.Window(

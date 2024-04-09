@@ -1,9 +1,11 @@
 import warnings
 
 from smks_core.logging import LOGGER
+from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
+    AttributesEnum
 
-from smks_core.utils.python.dict_tools import get_dict_key_from_value
-from smks_core.utils.python.decorators import measure_elapsed_time
+from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.dict_tools import get_dict_key_from_value
 from smks_core.utils.maya.decorators import undoable
 
 from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
@@ -13,8 +15,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ParentingError,
                                                              ExistingGuidesError)
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.maya.rigging.pymonk import (
-    AttributesEnum)
+
 from smks_core.maya.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum

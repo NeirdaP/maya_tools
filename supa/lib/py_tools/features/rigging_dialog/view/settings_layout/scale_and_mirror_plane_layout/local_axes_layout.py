@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 
 
 class LocalAxesLayout(QtWidgets.QHBoxLayout):

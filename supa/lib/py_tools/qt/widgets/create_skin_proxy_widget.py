@@ -3,7 +3,7 @@ from qtpy.QtGui import QDoubleValidator
 from qtpy.QtWidgets import (QVBoxLayout, QWidget, QInputDialog, QLabel,
                             QGridLayout, QDoubleSpinBox)
 
-from smks_core.utils.python.properties import model_property
+from smks_core.python.properties import model_property
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import combo_boxes

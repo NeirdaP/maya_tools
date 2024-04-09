@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QAction
 
-from smks_core.utils.python.decorators import measure_elapsed_time
+from smks_core.python.decorators import measure_elapsed_time
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
     import _AbstractLimbMenu
 

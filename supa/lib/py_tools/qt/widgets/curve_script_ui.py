@@ -3,8 +3,6 @@ from qtpy import QtWidgets
 
 from smks_core.logging import LOGGER
 
-from smks_core.utils.python.properties import model_property
-
 from supa.lib.py_tools.exceptions import NoControllerError
 
 from supa.lib.py_tools.qt import smart_widgets as sw

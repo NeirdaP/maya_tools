@@ -2,7 +2,7 @@ import os
 import maya.cmds
 import maya.mel
 from smks_core.logging import LOGGER
-from smks_core.utils.python import json_tools
+from smks_core.python import json_tools
 from smks_core.utils.maya import animation, name, scene
 from smks_core.pipe import get_item_candidate
 

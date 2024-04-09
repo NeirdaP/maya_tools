@@ -3,7 +3,7 @@ import maya.cmds
 from smks_core.pipe import tools
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import display
-from smks_core.utils.python import math_tools as s_math
+from smks_core.python import math_tools as s_math
 
 
 class Test(object):

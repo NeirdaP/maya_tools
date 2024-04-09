@@ -1,6 +1,6 @@
 """Rig Fk Ui Module."""
 from qtpy import QtWidgets
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 from smks_core.maya.rigging import rig_fk_chain
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 

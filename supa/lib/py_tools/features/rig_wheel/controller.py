@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions import DEFAULT_WHEEL_BLEND_ATTR_NAME
-from smks_core.utils.python.math_tools import SIGNS
-from smks_core.utils.python.properties import model_property
+from smks_core.python.math_tools import SIGNS
+from smks_core.python.properties import model_property
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller import MayaMVCController
 from smks_core.maya.rigging import rig_wheel
 

@@ -1,7 +1,7 @@
 """Rivets Ui."""
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 from smks_core.utils.maya import selection
 from smks_core.maya.rigging import rivet, riveted_controllers
 from supa.lib.py_tools.qt import utils

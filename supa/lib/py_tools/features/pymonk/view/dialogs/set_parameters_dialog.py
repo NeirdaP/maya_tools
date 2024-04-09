@@ -7,10 +7,10 @@ from qtpy.QtWidgets import QSpinBox
 
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.maya.rigging.pymonk import (
-    AttributesEnum as Ae)
+from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
+    AttributesEnum as Ae
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
+from smks_core.maya.attributes.attribute_types import MayaAttributeTypes
 
 from supa.lib.py_tools.qt.combo_boxes import (AxisComboBox, SidesComboBox,
                                               Axis2DComboBox)

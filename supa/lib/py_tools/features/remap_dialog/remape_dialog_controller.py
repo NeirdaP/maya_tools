@@ -1,4 +1,4 @@
-from smks_core.shared_controllers.maya_rigging_controller import \
+from smks_core.maya.maya_rigging_controller import \
     MayaRiggingController
 
 

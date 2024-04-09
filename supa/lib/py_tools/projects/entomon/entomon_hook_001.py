@@ -77,7 +77,8 @@ try:
     # -------------------------------------------------------------------------
 
     # Lock Joints -------------------------------------------------------------
-    from smks_core.utils.maya import attributes
+    from smks_core.maya import attributes
+
     reload(attributes)
 
     joints = maya.cmds.ls('FK*_?', type='joint', sn=True)

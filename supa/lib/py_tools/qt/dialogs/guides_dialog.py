@@ -27,7 +27,7 @@ class GuidesDialog(MayaDialog):
         """Constructor."""
         self.model = model
 
-        super(GuidesDialog, self).__init__(parent=parent)
+        super().__init__()
 
         self.setObjectName(self.__class__.ui_name)
         self.setWindowTitle(self.__class__.ui_name)

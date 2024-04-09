@@ -1,8 +1,11 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout, QCheckBox
+
+from smks_core.utils.maya.sets import get_non_set_members_by_pattern
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from smks_core.utils.maya import sets
-from smks_core.maya.rigging.automonk import character_sets
-from supa.lib.py_tools.qt import smart_widgets as sw
+from smks_core.maya.rigging.automonk.character_sets import \
+    (create_character_sets, additionnal_set, facial_additionnal_set, )
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
 class ObjectSetsDialogModel():
@@ -16,24 +19,24 @@ class ObjectSetsDialog(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Object_Sets_Dialog'
 
-    def __init__(self, parent=None):
-        super(ObjectSetsDialog, self).__init__(parent=parent)
-        self.setLayout(QtWidgets.QVBoxLayout())
+    def __init__(self):
+        super().__init__()
+        self._controller = None
 
-        self.select_non_set_members_cb = QtWidgets.QCheckBox(
-            'Select non-set Members')
+        self.setLayout(QVBoxLayout())
+
+        self.select_non_set_members_cb = QCheckBox('Select non-set Members')
         self.layout().addWidget(self.select_non_set_members_cb)
-        for callback, icon_name in (
-                (self._create_skin_character_sets, None),
-                (self._create_anim_character_sets, None),
-                (self._additionnal_set, None),
-                (self._facial_additionnal_set, None),
-                (self._get_non_set_members_by_pattern, 'none'),
-        ):
+        self.buttons = []
+        for icon_name in (None,
+                          None,
+                          None,
+                          None,
+                          'none'):
             if icon_name is None:
                 icon_name = 'objectSet'
-            self.layout().addWidget(sw.SmartButton(
-                callback, icon=sw.SmartIcon(icon_name)))
+            self.buttons.append(SmartButton(icon=SmartIcon(icon_name)))
+            self.layout().addWidget(self.buttons[-1])
 
     @property
     def select_non_set_members(self):
@@ -43,24 +46,26 @@ class ObjectSetsDialog(MayaDialog):
     def patterns(self):
         return ('*anim', 'facial:*anim')
 
-    def _create_skin_character_sets(self):
+    @staticmethod
+    def _create_skin_character_sets():
         """Create all_anim_set and all its children"""
-        character_sets.create_character_sets('skin')
+        create_character_sets('skin')
 
-    def _create_anim_character_sets(self):
+    @staticmethod
+    def _create_anim_character_sets():
         """Create all_anim_set and all its children"""
-        character_sets.create_character_sets('anim')
-
-    def _additionnal_set(self):
-        """Create additionnal_anim_set"""
-        character_sets.additionnal_set()
-
-    def _facial_additionnal_set(self):
-        """Create facial:additionnal_anim_set"""
-        character_sets.facial_additionnal_set()
+        create_character_sets('anim')
 
     def _get_non_set_members_by_pattern(self):
         """Get a list of non set members base on given name pattern"""
-        sets.get_non_set_members_by_pattern(
-            patterns=self.patterns,
-            select=self.select_non_set_members)
+        get_non_set_members_by_pattern(patterns=self.patterns,
+                                       select=self.select_non_set_members)
+
+    def set_controller(self, controller):
+        self._controller = controller
+        for i, callback in enumerate([self._create_skin_character_sets,
+                                      self._create_anim_character_sets,
+                                      additionnal_set,
+                                      facial_additionnal_set,
+                                      self._get_non_set_members_by_pattern]):
+            self.button[i].subscribe(callback)

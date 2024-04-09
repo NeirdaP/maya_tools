@@ -10,8 +10,8 @@ class AbstractMVCDialog(MayaDialog):
     ui_name = 'abstract_mvc_dialog'
     icon_name = 'tool'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
         self.setLayout(QtWidgets.QVBoxLayout())
         self.setWindowIcon(sw.SmartIcon(self.icon_name))
         self.widget = None

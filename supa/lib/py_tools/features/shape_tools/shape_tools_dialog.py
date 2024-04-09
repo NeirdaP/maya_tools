@@ -7,21 +7,22 @@ from smks_core.utils.maya import shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.smart_widgets import SmartButton
 from supa.lib.py_tools.qt.widgets import curve_script_ui
 
 
 class ShapeToolsDialog(MayaDialog):
     ui_name = 'Shape_Tools_Dialog'
 
-    def __init__(self, *args, **kwargs):
-        super(ShapeToolsDialog, self).__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
         self._controller = None
 
         layout = QtWidgets.QVBoxLayout()
 
         self.curve_script_ui = curve_script_ui.CurveScriptUi()
 
-        select_ghost_shapes_button = sw.SmartButton(
+        select_ghost_shapes_button = SmartButton(
             callback=self._select_ghost_shapes, icon=sw.SmartIcon('ghost'))
         layout.addWidget(self.curve_script_ui)
         layout.addWidget(select_ghost_shapes_button)

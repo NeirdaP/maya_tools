@@ -22,9 +22,9 @@ class SkinningPanelDialog(MayaDialog):
     ui_name = 'Skinning_Dialog'
     icon_name = 'copy'
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self):
         """Constructor."""
-        super().__init__(*args, **kwargs)
+        super().__init__()
         self._controller = None
 
         self.setWindowIcon(SmartIcon('skin'))

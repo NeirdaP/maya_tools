@@ -32,7 +32,7 @@ class MixamoToolsDialog(MayaDialog):
     def __init__(self, model, parent=None):
         self.model = model
 
-        super(MixamoToolsDialog, self).__init__(parent=parent)
+        super().__init__()
 
         self.icon = sw.SmartIcon('mixamo')
         self.setWindowIcon(self.icon)

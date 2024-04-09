@@ -3,7 +3,7 @@ from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCDialog
 from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCWidget
-from smks_core.utils.python.properties import ctrl_property
+from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt import smart_widgets as sw
 from .settings_layout import SettingsLayout
 from .tabs_widget import TabsWidget
