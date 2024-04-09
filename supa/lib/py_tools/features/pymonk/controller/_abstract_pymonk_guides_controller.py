@@ -2,12 +2,12 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import GUIDES_DATA_EXT
 from smks_core.pipe.versioning import get_incremented_file_path
 
-from smks_core.utils.python.json_tools import write_file
+from smks_core.utils.python.json_tools import write_json_file
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.rigging.pymonk.pymonk_exceptions import NoGuidesError
+from smks_core.maya.rigging.pymonk.pymonk_exceptions import NoGuidesError
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_asset_controller \
     import _PymonkAssetController
@@ -91,7 +91,7 @@ class _PymonkGuidesController(_PymonkAssetController):
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
-        write_file(self.asset.get_guides_matrix(recursive=True), file_path)
+        write_json_file(self.asset.get_guides_matrix(recursive=True), file_path)
 
     @notify_user
     def export_anim_shapes(self, auto=False) -> None:
@@ -118,7 +118,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         LOGGER.info(f'file_path: {file_path}')
         shape_data = self.asset.get_guide_joints_shape_data(recursive=True)
         if shape_data:
-            write_file(shape_data, file_path)
+            write_json_file(shape_data, file_path)
             return
         LOGGER.info(f'No shape_data to write for {self.asset}. File writing '
                     f'aborted.')

@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.pymonk_exceptions \
+from smks_core.maya.rigging.pymonk.pymonk_exceptions \
     import PymonkException
 
 

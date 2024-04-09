@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from smks_core.utils.maya import references, selection, name
 from smks_core.pipe import tools, path_tools
-from smks_core.rigging import actor, clean
+from smks_core.maya.rigging import actor, clean
 
 # Logger ----------------------------------------------------------------------
 logger = LOGGER.getLogger('hook')

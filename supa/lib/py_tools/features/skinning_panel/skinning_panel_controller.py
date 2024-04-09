@@ -8,21 +8,21 @@ from smks_core.pipe import tools, path_tools
 from smks_core.pipe import versioning
 
 from smks_core.exceptions import NoSkinClusterError
+from smks_core.maya.rigging.deformers import (export_skin,
+                                              import_skin_weights_from_file, )
 from smks_core.shared_controllers.maya_rigging_controller import (
     MayaRiggingController)
 
 from smks_core.utils.python.properties import model_property
 from smks_core.utils.maya import naming as maya_name
-from smks_core.utils.maya import selection
 
-from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
+from smks_core.maya.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
-from smks_core.rigging.skinning import (INFLUENCE_ASSOCIATIONS, copy_skin,
-                                        InfluenceAssociationsEnum,
-                                        SurfaceAssociationsEnum, export_skin,
-                                        import_skin, restore_skin)
-from smks_core.rigging import skinning as rig_skin
-from smks_core.rigging.skinning import copy_skin_vertices
+from smks_core.maya.rigging.deformers.skinning import (INFLUENCE_ASSOCIATIONS,
+                                                       copy_skin,
+                                                       InfluenceAssociationsEnum,
+                                                       SurfaceAssociationsEnum)
+from smks_core.maya.rigging.deformers.skinning import copy_skin_vertices
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
@@ -243,7 +243,8 @@ class SkinningPanelController(MayaRiggingController):
         will be created for it if none deforms it yet.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        restore_skin(item=self.deformable_item, file_path=self.file_path)
+        import_skin_weights_from_file(item=self.deformable_item,
+                                      file_path=self.file_path)
 
     @notify_user
     def export_skin(self):
@@ -259,10 +260,7 @@ class SkinningPanelController(MayaRiggingController):
             if not self.confirm_dialog.exec_():
                 raise RuntimeError('Export aborted by user.')
 
-        skin_backup = rig_skin.export_skin(
-            self.skinned_item, self.file_export_path)
-        if not skin_backup:
-            raise RuntimeError('Export Failed: No Skin Backup created.')
+        export_skin(self.skinned_item, self.file_export_path)
 
         self.select_items([self.deformable_item])
         self.update_deformable_item([self.deformable_item, ])
@@ -273,9 +271,12 @@ class SkinningPanelController(MayaRiggingController):
         """Load source items and destination items to copy skin."""
         copy_skin_vertices(self.source_item, self.destination_items)
 
-    def _export_skin(self):
-        export_skin(self.deformable_item, self._get_file_path(),
-                    progress_dialog=self.progress_dialog)
+    def _export_skin(self, file_path=None):
+        item = self.deformable_item
+        if not file_path:
+            file_path = self.file_path
+        export_skin(item, file_path, progress_dialog=self.progress_dialog)
+
         return True
 
     def _run_export_skin(self):
@@ -292,15 +293,17 @@ class SkinningPanelController(MayaRiggingController):
 
         mc.evalDeferred(self._export_skin)
 
-    def _import_skin(self):
+    def _import_skin(self, file_path=None):
         """Import Skin Weights."""
-        import_skin(self.deformable_item, self.file_path)
+        if not file_path:
+            file_path = self.file_path
+        import_skin_weights_from_file(self.deformable_item, file_path)
 
-    def _restore_skin(self):
+    def _restore_skin(self, file_path=None):
         """Apply skin data from selected skin backup null item."""
-        selected_transforms = selection.get_selected_transforms()
-        restore_skin(geometry=self.deformable_item,
-                     skin_backup=selected_transforms[0])
+        if not file_path:
+            file_path = self.file_path
+        import_skin_weights_from_file(self.deformable_item, file_path)
 
     def copy_skin_from_proxy(self, source_skin_proxy, mirror=None):
         assert isinstance(source_skin_proxy, pm.nt.Transform), (

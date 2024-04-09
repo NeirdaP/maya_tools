@@ -5,7 +5,7 @@ from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning

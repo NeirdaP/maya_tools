@@ -7,9 +7,9 @@ from smks_core.utils.maya import constraint
 from smks_core.utils.maya import decorators, deformers as maya_deformers
 from smks_core.utils.maya import display, joints
 
-from smks_core.rigging import deformers as rig_deformers, rig_tools
-from smks_core.rigging import mass_conservation, name, rivet, squash
-
+from smks_core.maya.rigging import (deformers as rig_deformers, rig_tools,
+                                    squash, rivet, mass_conservation, )
+from smks_core.maya.rigging import name
 
 DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 

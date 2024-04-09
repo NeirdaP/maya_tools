@@ -1,8 +1,6 @@
-import maya.cmds as cmds
 import pymel.core as pm
-from smks_core.rigging import create
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.rigging import rig_tools
+from smks_core.maya.rigging import create, rig_tools
+
 
 def get_sorted_mcv_list(mcv, wire_type):
     mcv_tx_list = []
@@ -224,7 +222,7 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
     for i, mcv in enumerate(sorted_middle_cvs):
         mcv_pos = pm.xform(mcv, query=True, t=True, ws=True)
         pm.select(cl=True)
-        my_ctrl = create.controller(core_name=wire_name, shape_preset='Square',extra_part=name_list[i], side=sides[i],
+        my_ctrl = create.controller(core_name=wire_name, shape_preset='Square', extra_part=name_list[i], side=sides[i],
                                     scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
         my_ctrl.getShape().overrideEnabled.set(1)
         my_ctrl.getShape().overrideColor.set(get_color_from_pos(mcv))

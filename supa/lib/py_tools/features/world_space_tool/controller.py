@@ -1,6 +1,6 @@
 from smks_core.shared_controllers.maya_scene_controller import MayaSceneController
-from smks_core.animation.helpers import add_world_space_leader
-from smks_core.animation.helpers import remove_world_space_leader
+from smks_core.maya.animation import add_world_space_leader
+from smks_core.maya.animation import remove_world_space_leader
 
 
 class Controller(MayaSceneController):

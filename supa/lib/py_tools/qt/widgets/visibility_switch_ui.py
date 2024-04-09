@@ -4,8 +4,7 @@ from qtpy import QtWidgets
 from smks_core.logging import LOGGER
 
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
-from smks_core.rigging import attribute_switches
-
+from smks_core.maya.rigging import attribute_switches
 
 
 class VisibilitySwitchModel(object):

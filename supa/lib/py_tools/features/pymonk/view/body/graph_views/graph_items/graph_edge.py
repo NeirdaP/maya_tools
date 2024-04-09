@@ -7,7 +7,7 @@ from qtpy.QtWidgets import QGraphicsItem
 
 
 from smks_core.utils.python.math_tools import PI
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class Edge(QGraphicsItem):

@@ -2,23 +2,19 @@ import warnings
 
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
-from smks_core.pipe.path_tools import get_task_guides_file_path
-
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
+from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
+from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
     MayaLimbModelUpdater)
 
 
 from smks_core.shared_controllers.pipe_controller import PipeController
 
-from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
-from smks_core.rigging.pymonk.pymonk_exceptions import MultipleRootsError
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymonk_maya_controller import PymonkMayaController
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.assets.asset_controller import AssetController
+from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.maya.rigging.pymonk.pymonk_exceptions import MultipleRootsError
+from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import PymonkMayaController
+from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.assets.asset_controller import AssetController
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.shared_controllers.skin_controller import SkinController

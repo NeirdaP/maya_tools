@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER
 import maya.cmds
-from smks_core.rigging import xforms
-from smks_core.rigging import create_placed_item
+from smks_core.maya.rigging import xforms, create_placed_item
+
+
 # reload(snap_items)
 # reload(create_placed_item)
 

@@ -8,8 +8,8 @@ from smks_core.pipe.versioning import get_latest_version
 
 from smks_core.utils.maya.xforms import set_limits
 
-from smks_core.rigging.attribute_switches import create_switch_attribute
-from smks_core.rigging.blendshape_tools import add_input_blendshape
+from smks_core.maya.rigging.attribute_switches import create_switch_attribute
+from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.utils.maya.attributes import lock_attributes, set_default_value
 from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 
@@ -294,6 +294,18 @@ def patch_character(tags):
         LOGGER.info(f'Current asset is tagged as an adult and will be '
                     f'upscale to: {ADULT_SIZE}.)')
         set_lineup_size(ADULT_SIZE)
+
+    if 'moustache' in tags:
+        LOGGER.info(f'Current asset is tagged to wear a moustache hence '
+                    f'moustache controllers will be kept.')
+        LOGGER.error('Please implement moustache patch.')
+
+    if 'heels' in tags:
+        LOGGER.error('Please implement heels patch.')
+
+    if 'woman_lips' in tags:
+        LOGGER.error('Please implement woman lips patch.')
+
     lock_lineup_size()
     lock_rig()
 

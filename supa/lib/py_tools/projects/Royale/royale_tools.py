@@ -7,12 +7,13 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.exceptions import GlobalScaleError, NoSkinClusterError
+from smks_core.maya.rigging.deformers import transfer_skin
 
 from smks_core.utils.python import math_tools
 
 from smks_core.utils.maya.skinning.create import create_skin_cluster
-from smks_core.utils.maya.skinning.get import get_skin_cluster, \
-    get_skin_influences
+from smks_core.utils.maya.skinning.get import (get_skin_cluster,
+                                               get_skin_influences)
 from smks_core.utils.maya.skinning.influences import remove_unused_influences
 from smks_core.utils.maya.skinning.skin_weights import normalize_weights
 
@@ -26,10 +27,9 @@ from smks_core.pipe import GLM_SUFFIX
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.pipe import kabaret_tools as kbt
 
-from smks_core.rigging.connections import get_out_msh
-from smks_core.rigging.naming import get_parent_name_from_digits
-from smks_core.rigging import safe_duplicate
-from smks_core.rigging import skinning as rig_skin
+from smks_core.maya.rigging.connections import get_out_msh
+from smks_core.maya.rigging.naming import get_parent_name_from_digits, \
+    safe_duplicate
 
 GRP_SUFFIX = 'grp'
 COLOR_ATTR_NAME = 'color'
@@ -468,7 +468,7 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
             skin_cluster = create_skin_cluster(
                 glm_geo, skin_influences)
 
-            rig_skin.transfer_skin(geo, glm_geo)
+            transfer_skin(geo, glm_geo)
             # raise RuntimeError('transferred skin')
 
             normalize_weights(glm_geo, skin_cluster)

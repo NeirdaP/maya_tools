@@ -35,7 +35,7 @@ def updateHoofsSkin():
                     dg.dPrint (5, debug, "Looking for deformers of type: '%s'...\n" % (deformer_type) )
 
 
-                    source_geo_deformers = deformers.get_related_deformer(item=source_geo, deformer_type=deformer_type)
+                    source_geo_deformers = deformers.get_connected_deformers(item=source_geo, deformer_type=deformer_type)
                     if source_geo_deformers:
                         dg.dPrint (6, debug, "Found %d '%s' deformer(s) on source_geo '%s'" % (len(source_geo_deformers), deformer_type, source_geo))
                         for source_geo_deformer in source_geo_deformers:
@@ -44,7 +44,7 @@ def updateHoofsSkin():
                             # dg.dPrint (8, debug, "Disabling source_geo_deformer '%s' on source_geo '%s'...\n" % (source_geo_deformer, source_geo) )
 
 
-                    destination_geo_deformers = deformers.get_related_deformer(item=destination_geo, deformer_type=deformer_type)
+                    destination_geo_deformers = deformers.get_connected_deformers(item=destination_geo, deformer_type=deformer_type)
                     if destination_geo_deformers:
                         dg.dPrint (6, debug, "Found %d '%s' deformer(s) on destination_geo '%s'" % (len(destination_geo_deformers), deformer_type, destination_geo))
                         for destination_geo_deformer in destination_geo_deformers:

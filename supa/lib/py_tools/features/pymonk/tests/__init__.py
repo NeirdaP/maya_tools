@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.tests import run_tests
+from smks_core.maya.rigging import run_tests
 from ...test_dialog import ReportDialog
 
 

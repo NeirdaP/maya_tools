@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller import \
     PymonkMayaViewController
 from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller import \

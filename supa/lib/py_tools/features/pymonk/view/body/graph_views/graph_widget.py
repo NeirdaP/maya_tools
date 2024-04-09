@@ -5,7 +5,7 @@ from .abstract_graph_widget import AbstractGraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     graph_edge import Edge
 from .graph_items.limb_graph_nodes import LimbNode
-from smks_core.rigging.pymonk.limbs.settings.limb_settings import (
+from smks_core.maya.rigging.pymonk.limbs.settings.limb_settings import (
     AttributesEnum as Ae)
 
 

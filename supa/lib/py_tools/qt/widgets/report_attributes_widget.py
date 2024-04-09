@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
 from supa.lib.py_tools.qt.holders import SmartHolder
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
-from smks_core.rigging.deformers import report_deformer_attributes
+from smks_core.maya.rigging.deformers import report_deformer_attributes
 
 
 class ReportAttributesWidgetModel(ExtendableModel):

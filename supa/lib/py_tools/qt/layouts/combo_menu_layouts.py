@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QMenuBar, QLabel, QLineEdit
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME, \
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME, \
     get_convention_names
 
 from smks_core.utils.maya.xforms import TRANSFORM_TYPES
@@ -13,8 +13,7 @@ from smks_core.utils.maya.axes import ALL_AXES, ALL_AXES_VEC
 
 from smks_core.utils.python.properties import ctrl_property
 
-from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
-from smks_core.rigging import shapes_lib
+from smks_core.maya.rigging import DEFAULT_CONTROLLER, RIG_MODES, shapes_lib
 
 from supa.lib.py_tools.qt import smart_widgets as sw
 

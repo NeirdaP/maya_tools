@@ -2,8 +2,7 @@ import os
 import maya.cmds
 import maya.mel
 import supa.lib.py_tools.maya.attributes as maya_attr
-from smks_core.rigging import attributes as rig_attributes
-from smks_core.rigging import connections
+from smks_core.maya.rigging import attributes as rig_attributes, connections
 from smks_core.utils.maya import bounding_boxes
 from smks_core.utils.python import math_tools
 from smks_core.logging import SPACE

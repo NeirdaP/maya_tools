@@ -15,23 +15,19 @@ from smks_core.utils.maya.shapes import get_atomic_components
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.display import set_items_display_type
-from smks_core.rigging import curve_tools
-from smks_core.rigging import orient
-from smks_core.rigging.shapes import update_with_nurbs
-from smks_core.rigging import smart_create
-from smks_core.rigging import update_item_shape
-from smks_core.rigging.display import set_auto_color
-from smks_core.rigging.rig_tools import rig_items
-from smks_core.rigging.xforms import snap_items
+from smks_core.maya.rigging import (curve_tools, rig_ffd, orient, smart_create,
+                                    rig_tools, update_item_shape, )
+from smks_core.maya.rigging.shapes import update_with_nurbs
+from smks_core.maya.rigging.display import set_auto_color
+from smks_core.maya.rigging.rig_tools import rig_items
+from smks_core.maya.rigging.xforms import snap_items
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
 from .model_controller import ModelController
 from ..view.dialogs import SelectionDialog
 from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_items_of_type
-from smks_core.rigging import rig_ffd
-from smks_core.rigging.create_placed_item import create_placed_items
-from smks_core.rigging import rig_tools
+from smks_core.maya.rigging.create_placed_item import create_placed_items
 from smks_core.utils.maya.maya_qt import warn_symmetry
 from smks_core.shared_controllers.naming_convention_controller import NamingConventionController
 

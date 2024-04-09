@@ -4,7 +4,7 @@ from supa.lib.py_tools.qt.dialogs import qt_tools as qtl
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import lib
 from smks_core.utils.maya import selection
-from smks_core.rigging import optimize
+from smks_core.maya.rigging import optimize
 
 
 class OptimizeDialog(MayaDialog):

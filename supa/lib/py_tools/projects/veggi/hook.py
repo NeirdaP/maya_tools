@@ -6,7 +6,7 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_studio.flow.organ.project.bank import asset as kbr_asset
 from smks_core.pipe import tools
-from smks_core.rigging import attributes
+from smks_core.maya.rigging import attributes, selection_sets, rig_tools
 from smks_core.pipe import kabaret_tools
 
 # GLOBAL VARIABLES ############################################################
@@ -65,7 +65,6 @@ logger.setLevel(LOGGER.INFO)
 
 try:
     from smks_core.utils.maya import animation, references
-    from smks_core.rigging import rig_tools, selection_sets
     from supa.lib.py_tools.projects.veggi import teeth_visibility_patch
 
     logger.info('file: {}'.format(__file__))

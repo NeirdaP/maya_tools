@@ -6,7 +6,7 @@ from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.rigging import guides, orient
+from smks_core.maya.rigging import guides, orient
 
 
 

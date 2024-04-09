@@ -1,15 +1,13 @@
 import pprint
 
-import os
-
 from smks_core.logging import LOGGER
 from smks_core.pipe import ASSET_STRUCTURE_DATA_EXT
 from smks_core.pipe.versioning import (get_incremented_file_path, )
 
 from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.python.json_tools import write_file
+from smks_core.utils.python.json_tools import write_json_file
 
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from supa.lib.py_tools.qt.decorators import notify_user
 
@@ -51,7 +49,7 @@ class _PymonkAssetController(_PymonkSubControllersManager):
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
-        write_file(self.asset.get_structure_dict(config=True), file_path)
+        write_json_file(self.asset.get_structure_dict(config=True), file_path)
 
     def export_preset_from_asset_structure(self):
         """
@@ -62,7 +60,7 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         user_file_path = self.maya_controller.get_user_file_path(False,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_file(self.asset.get_structure_dict(config=False), user_file_path)
+        write_json_file(self.asset.get_structure_dict(config=False), user_file_path)
 
     def print_asset_structure(self):
         """

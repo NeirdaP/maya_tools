@@ -2,7 +2,7 @@
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPainter
 
-from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
+from smks_core.maya.rigging.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     _abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
 

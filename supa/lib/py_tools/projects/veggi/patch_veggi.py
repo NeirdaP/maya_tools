@@ -5,13 +5,11 @@ from smks_core.logging import LOGGER
 import maya.cmds
 import maya.mel
 from smks_core.pipe import tools
-from smks_core.rigging import squash
+from smks_core.maya.rigging import squash, connections, rivet
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import deformers
 from smks_core.utils.maya import skinning
 from supa.lib.py_tools.projects.veggi import veggiHairControl
-from smks_core.rigging import rivet
-from smks_core.rigging import connections
 
 # reload(tools)
 # reload(squash)

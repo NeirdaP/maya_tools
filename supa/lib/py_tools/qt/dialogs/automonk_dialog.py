@@ -5,15 +5,6 @@ from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 import pprint
 
-from smks_core.rigging.eye.exceptions import EditUvAlreadyActiveError
-from smks_core.logging import LOGGER
-from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt.styles import Style
-from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt import combo_boxes
-from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import holders
-
 
 class AutomonkDialog(MayaDialog):
     """Automonk Dialog."""

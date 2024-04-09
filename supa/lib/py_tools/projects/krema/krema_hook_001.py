@@ -19,7 +19,7 @@ try:
 
     from smks_core.pipe import tools
     from smks_core.utils.maya import animation, references
-    from smks_core.rigging import clean, selection_sets
+    from smks_core.maya.rigging import clean, selection_sets
     from supa.lib.py_tools.projects.krema import maps, vray_tools
 
     logger.info('file: {}'.format(__file__))

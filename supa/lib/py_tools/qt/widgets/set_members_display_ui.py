@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from smks_core.rigging import sets
+from smks_core.maya.rigging import sets
 
 
 class SetMembersDisplayUi(QtWidgets.QGroupBox):

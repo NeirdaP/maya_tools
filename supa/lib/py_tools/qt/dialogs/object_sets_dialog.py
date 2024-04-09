@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from smks_core.utils.maya import sets
-from smks_core.rigging.automonk import character_sets
+from smks_core.maya.rigging.automonk import character_sets
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 

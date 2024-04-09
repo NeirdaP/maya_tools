@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+from smks_core.maya.rigging.pymonk import (
     AttributesEnum as Ae)
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\

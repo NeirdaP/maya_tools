@@ -39,7 +39,7 @@ class CreatePuppet(AMTool):
 
     def run(self, session, environment, context_oid):
         super(CreatePuppet, self).run(session, environment, context_oid)
-        from smks_core.rigging import puppet_geo
+        from smks_core.maya.rigging import puppet_geo
         puppet_geo.create_puppets_from_skins(self.selected_deformables)
 
 

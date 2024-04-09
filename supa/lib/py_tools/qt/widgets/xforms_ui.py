@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging import create_placed_item, xforms
-from smks_core.rigging import scale_tools
+from smks_core.maya.rigging import create_placed_item, xforms
+from smks_core.maya.rigging import scale_tools
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 
 

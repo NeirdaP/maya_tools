@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import bounding_boxes
-from smks_core.rigging import create, rig_tools
+from smks_core.maya.rigging import rig_tools
+from smks_core.maya.rigging import create
 
 
 def add_cores(items):

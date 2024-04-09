@@ -1,11 +1,11 @@
 from collections import OrderedDict
 
-from qtpy.QtWidgets import QGraphicsItem, QStyle
+from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt, QRectF
-from qtpy.QtGui import QBrush, QColor, QPen, QFont, QTextOption, QPainter
+from qtpy.QtGui import QPen, QTextOption
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
+from smks_core.maya.rigging.pymonk.settings.graph_settings import GraphSettings
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     _abstract_graph_node import _AbstractGraphNode

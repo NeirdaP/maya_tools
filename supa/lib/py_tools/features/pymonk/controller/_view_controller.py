@@ -1,5 +1,4 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya.uvs import get_valid_source_shape
 from smks_core.utils.maya.uvs import get_valid_dest_shape

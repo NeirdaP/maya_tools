@@ -2,10 +2,10 @@ import pprint
 
 from smks_core.logging import LOGGER
 
-from smks_core.rigging.curve_tools import build_curve
-from smks_core.rigging.script_curve import get_curve_script
-from smks_core.rigging.shapes_lib import (clashing_shape_definition,
-                                          update_shapes_lib, )
+from smks_core.maya.rigging.curve_tools import build_curve
+from smks_core.maya.rigging.script_curve import get_curve_script
+from smks_core.maya.rigging.shapes_lib import (clashing_shape_definition,
+                                               update_shapes_lib, )
 from smks_core.shared_controllers.maya_scene_controller import (
     MayaSceneController)
 from smks_core.utils.python.properties import model_property

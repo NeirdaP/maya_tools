@@ -1,4 +1,4 @@
-from smks_core.rigging import attributes as rig_attributes
+from smks_core.maya.rigging import attributes as rig_attributes
 
 
 def rig_caterpillar_paw(first_anim, last_anim, first_ribbonJnt, last_ribbonJnt, root_anim):

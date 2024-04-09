@@ -1,6 +1,6 @@
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller import \
     PymonkMayaViewController
-from smks_core.rigging.pymonk.pymonk_exceptions import ExistingGuidesError
+from smks_core.maya.rigging.pymonk.pymonk_exceptions import ExistingGuidesError
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.python.decorators import measure_elapsed_time
 from supa.lib.py_tools.features.pymonk.controller.\

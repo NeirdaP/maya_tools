@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 from smks_core.utils.python.properties import ctrl_property
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import selection
-from smks_core.rigging import curve_tools, rig_ik_chain
+from smks_core.maya.rigging import curve_tools, rig_ik_chain
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
 
 

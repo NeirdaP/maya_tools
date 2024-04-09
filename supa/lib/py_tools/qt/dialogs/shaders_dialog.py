@@ -10,7 +10,7 @@ from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.utils.maya import shaders, shapes
 from smks_core.exceptions import ReferencedShadingError
 from smks_core.utils.maya import pymel_tools
-from smks_core.rigging import shaders as rig_shaders
+from smks_core.maya.rigging import shaders as rig_shaders
 
 
 class Dialog(QDialog):

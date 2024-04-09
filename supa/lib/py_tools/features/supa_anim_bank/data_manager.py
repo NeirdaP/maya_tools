@@ -319,7 +319,7 @@ def get_saved_data(
             if extention == '.json':
                 icon_path = saved_data_file_path.replace(extention, '.jpg')
 
-                saved_data = json_tools.get_dict_from_file(
+                saved_data = json_tools.get_json_content(
                     saved_data_file_path)
 
                 asset_name = saved_data.get('asset_name', None)
@@ -488,7 +488,7 @@ def lock_data(data_file=None, project=None):
     locked_data_files.append(data_file)
 
     locked_data = {'locked_files': locked_data_files}
-    if json_tools.write_file(locked_data, locked_data_file_path):
+    if json_tools.write_json_file(locked_data, locked_data_file_path):
         return True
     else:
         return False
@@ -515,7 +515,7 @@ def unlock_data(data_file=None, project=None):
     locked_data_files.remove(data_file)
 
     locked_data = {'locked_files': locked_data_files}
-    if json_tools.write_file(locked_data, locked_data_file_path):
+    if json_tools.write_json_file(locked_data, locked_data_file_path):
         return True
     else:
         return False
@@ -540,7 +540,7 @@ def publish_data(data_file=None, project=None):
     public_data_files.append(data_file)
 
     public_data = {'public_files': public_data_files}
-    if json_tools.write_file(public_data, public_data_file_path):
+    if json_tools.write_json_file(public_data, public_data_file_path):
         return True
     else:
         return False
@@ -567,7 +567,7 @@ def unpublish_data(data_file=None, project=None):
     public_data_files.remove(data_file)
 
     public_data = {'public_files': public_data_files}
-    if json_tools.write_file(public_data, public_data_file_path):
+    if json_tools.write_json_file(public_data, public_data_file_path):
         return True
     else:
         return False

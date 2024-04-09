@@ -19,3 +19,6 @@
 [submodule "supa/third_party/Biomes"]
 	path = supa/third_party/Biomes
 	url = http://supa-git.supamonks.lan/smks/Biomes.git
+[submodule "supa/third_party/HodoRig"]
+	path = supa/third_party/HodoRig
+	url = https://github.com/RDelet/HodoRig.git

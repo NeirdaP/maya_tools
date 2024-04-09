@@ -11,7 +11,7 @@ from smks_core.pipe import path_tools
 from smks_core.pipe import RESULT_PART
 from supa.lib.py_tools.features import path_manager
 from smks_core.utils.maya import files, scene
-from smks_core.rigging.facial import connect
+from smks_core.maya.rigging.facial import connect
 
 
 class FileDialogModel():

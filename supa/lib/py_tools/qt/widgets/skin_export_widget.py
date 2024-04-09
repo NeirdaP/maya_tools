@@ -1,6 +1,7 @@
 """Skin Export Widget."""
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
+import smks_core.maya.rigging.deformers
 from smks_core.utils.python.properties import ctrl_property
 from supa.lib.py_tools.features import path_manager
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
@@ -97,7 +98,8 @@ class SkinExportWidget(QWidget):
     def set_controller(self, controller):
         self._controller = controller
 
-        self.import_skin_button.subscribe(controller.import_skin)
+        self.import_skin_button.subscribe(
+            smks_core.rigging.deformers.import_skin_weights_from_file)
         self.export_skin_button.subscribe(controller.export_skin)
 
         self.deformable_item_holder.set_controller(controller)

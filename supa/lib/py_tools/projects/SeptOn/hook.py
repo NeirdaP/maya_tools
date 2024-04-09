@@ -20,7 +20,7 @@ logger.setLevel(LOGGER.INFO)
 try:
     from smks_core.pipe import path_tools, tools
     from smks_core.utils.maya import animation
-    from smks_core.rigging import rig_tools
+    from smks_core.maya.rigging import rig_tools
 
     # Animation Curves --------------------------------------------------------
     animation.remove_items_anim_curves(mc.ls('*_anim', 'facial:*_anim'))

@@ -30,8 +30,7 @@ try:
     from smks_core.utils.maya import references
     from smks_core.utils.maya import animation
     from smks_core.pipe import path_tools
-    from smks_core.rigging import rig_tools
-    from smks_core.rigging import squash
+    from smks_core.maya.rigging import rig_tools, squash
     from supa.projects.DISNEYBOUNCE import sticker_switch
 
     # Set Env Variables from Project.Lib --------------------------------------

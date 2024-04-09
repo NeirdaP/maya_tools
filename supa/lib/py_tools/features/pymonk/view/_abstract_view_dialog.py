@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QHBoxLayout, QVBoxLayout, QRadioButton
 from qtpy.QtGui import QCursor
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog

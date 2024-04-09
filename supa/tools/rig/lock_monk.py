@@ -28,7 +28,7 @@ class LockMonk(AMTool):
 
     def run(self, session, environment, context_oid):
         super(LockMonk, self).run(session, environment, context_oid)
-        from smks_core.rigging import rig_tools
+        from smks_core.maya.rigging import rig_tools
         rig_tools.lock_rig()
 
 

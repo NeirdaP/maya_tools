@@ -30,7 +30,7 @@ try:
     from supa.projects.CPNEF import lib
     from smks_core.utils.maya import animation, references
     from smks_core.pipe import tools
-    from smks_core.rigging import rig_tools, selection_sets
+    from smks_core.maya.rigging import rig_tools, selection_sets
     from pipe import path_tools
 
     # Set Env Variables from Project.Lib --------------------------------------

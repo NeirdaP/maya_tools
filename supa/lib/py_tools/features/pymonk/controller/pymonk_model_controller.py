@@ -1,11 +1,11 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.rigging.pymonk.pymonk_exceptions import ParentingError
+from smks_core.maya.rigging.pymonk.pymonk_exceptions import ParentingError
 
 from smks_core.shared_controllers.naming_convention_controller import (
     NamingConventionController)

@@ -1,4 +1,4 @@
-from smks_core.rigging import selection_sets
+from smks_core.maya.rigging import selection_sets
 
 
 class SelectionSets(selection_sets.SelectionSets):

@@ -35,7 +35,7 @@ class ProfileFrame(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        from smks_core.rigging import profiler
+        from smks_core.maya.rigging import profiler
         profiler.profile_frame()
 
 

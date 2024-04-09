@@ -2,7 +2,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QComboBox
 from qtpy.QtGui import QPixmap, QColor, QIcon
 
-from smks_core import naming_conventions
+from smks_core.maya import naming_conventions
 
 from smks_core.utils.maya.axes import ALL_AXES, ALL_AXES_VEC, MIRROR_PLANES
 from smks_core.utils.maya.axes import AXES_VEC, ALL_AXES_2D, ALL_AXES_VEC_2D
@@ -12,7 +12,7 @@ from smks_core.utils.maya.shapes import SHAPE_TYPES
 from smks_core.utils.maya.xforms import TRANSFORM_TYPES
 from smks_core.utils.maya.attributes.attribute_types import DISPLAY_TYPES
 
-from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
+from smks_core.maya.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from . import smart_widgets as sw
 from smks_core.utils.python.properties import ctrl_property
 

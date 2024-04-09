@@ -9,14 +9,14 @@ from smks_core.pipe import get_item_candidate
 
 # sab_json
 def get_property_from_json_file(property_key, json_file_path):
-    json_dictionnary = json_tools.get_dict_from_file(json_file_path)
+    json_dictionnary = json_tools.get_json_content(json_file_path)
     property_value = json_dictionnary.get(property_key, None)
 
     return property_value
 
 
 def get_duration_from_json_file(json_file_path):
-    json_dictionnary = json_tools.get_dict_from_file(json_file_path)
+    json_dictionnary = json_tools.get_json_content(json_file_path)
 
     min_time = 0
     max_time = 0
@@ -51,7 +51,7 @@ def get_anim_data_from_file(source_file_path=None):
             "source_file_path '{}' doesn't exist."
             .format(source_file_path))
 
-    anim_data = json_tools.get_dict_from_file(source_file_path)
+    anim_data = json_tools.get_json_content(source_file_path)
     return anim_data
 
 
@@ -344,7 +344,7 @@ def export_items(
             maximum=10000,
             progress=9000,
             label_text='Writing file...')
-    if json_tools.write_file(
+    if json_tools.write_json_file(
             anim_data,
             destination_file_path,
             progress_callback=progress_callback):
