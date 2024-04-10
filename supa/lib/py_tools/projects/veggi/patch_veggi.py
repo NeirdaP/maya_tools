@@ -6,9 +6,7 @@ import maya.cmds
 import maya.mel
 from smks_core.pipe import tools
 from smks_core.maya.rigging import squash, connections, rivet
-from smks_core.maya import attributes
-from smks_core.utils.maya import deformers
-from smks_core.utils.maya import skinning
+from smks_core.maya import attributes, deformers, skinning
 from supa.lib.py_tools.projects.veggi import veggiHairControl
 
 # reload(tools)

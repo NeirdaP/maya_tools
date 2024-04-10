@@ -14,8 +14,8 @@ def json_buffer_file_path():
 def export_shader(geometries, export_file):
     import maya.cmds as cmds
 
-    from smks_core.utils.maya.surfacing import shading
-    from smks_core.utils.maya import naming
+    from smks_core.maya.surfacing import shading
+    from smks_core.maya import naming
 
     result = dict()
     for shader, assignations in list(shading.get_shaders_assignations(
@@ -35,7 +35,7 @@ def export_shader(geometries, export_file):
 
 def execute_export(*args):
     import maya.cmds as cmds
-    from smks_core.utils.maya import shapes
+    from smks_core.maya import shapes
 
     current_selection = cmds.ls(selection=True)
     current_selection = [
@@ -61,7 +61,7 @@ def execute_export(*args):
 
 def import_shaders(file):
     import maya.cmds as cmds
-    from smks_core.utils.maya.surfacing import shading
+    from smks_core.maya.surfacing import shading
     # import tempfile
     import json
 

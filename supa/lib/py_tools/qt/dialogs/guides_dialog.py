@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets, QtCore
-from smks_core.utils.maya import selection
+from smks_core.maya import selection
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators

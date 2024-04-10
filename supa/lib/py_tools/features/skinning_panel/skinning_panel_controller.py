@@ -10,11 +10,11 @@ from smks_core.pipe import versioning
 from smks_core.exceptions import NoSkinClusterError
 from smks_core.maya.rigging.deformers import (export_skin,
                                               import_skin_weights_from_file, )
-from smks_core.maya.maya_rigging_controller import (
+from smks_core.maya.rigging_controller import (
     MayaRiggingController)
 
 from smks_core.python.properties import model_property
-from smks_core.utils.maya import naming as maya_name
+from smks_core.maya import naming as maya_name
 
 from smks_core.maya.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)

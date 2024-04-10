@@ -2,10 +2,8 @@ from smks_core.logging import LOGGER, SPACE
 # import math
 # import numpy
 # from scipy.spatial.distance import cdist
-from smks_core.utils.maya import bounding_boxes
-from smks_core.utils.maya import display
-from smks_core.utils.maya.naming import get_items_from_name_pattern
-from smks_core.utils.maya import selection, shapes
+from smks_core.maya import display, selection, bounding_boxes, shapes
+from smks_core.maya.naming import get_items_from_name_pattern
 
 
 def get_controllers(asset=None, prefix='', suffix='_anim'):

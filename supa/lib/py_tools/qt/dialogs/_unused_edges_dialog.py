@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from smks_core.utils.maya import get_closest_edges, selection
+from smks_core.maya import selection, get_closest_edges
 
 
 class EdgesModel(object):

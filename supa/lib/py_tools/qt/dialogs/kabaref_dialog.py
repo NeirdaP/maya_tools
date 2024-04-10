@@ -1,9 +1,7 @@
 """References Ui Module."""
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
-from smks_core.utils.maya import references
-from smks_core.utils.maya import selection
-from smks_core.utils.maya import naming
+from smks_core.maya import selection, naming, references
 from smks_core.pipe import tools, path_tools, lib as pipe_lib
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw

@@ -1,7 +1,6 @@
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.utils.maya import selection
-from smks_core.utils.maya import shapes
+from smks_core.maya import selection, shapes
 
 
 class ResizeControllerLayout(QtWidgets.QVBoxLayout):

@@ -17,9 +17,6 @@ try:
     logger = LOGGER.getLogger('HOOK')
 
     from smks_core.pipe import tools
-    from smks_core.utils.maya import cameras
-    from smks_core.utils.maya import animation
-    from smks_core.utils.maya import scene
     from supa.lib.py_tools.projects.entomon import restore_sprite_atlas_path
     from supa.lib.py_tools.projects.entomon import disable_dynamics
 
@@ -77,7 +74,7 @@ try:
     # -------------------------------------------------------------------------
 
     # Lock Joints -------------------------------------------------------------
-    from smks_core.maya import attributes
+    from smks_core.maya import attributes, animation, cameras, scene
 
     reload(attributes)
 

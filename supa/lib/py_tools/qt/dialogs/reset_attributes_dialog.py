@@ -5,7 +5,7 @@ from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
-from smks_core.utils.maya import selection
+from smks_core.maya import selection
 from smks_core.maya.rigging import reset_attributes
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 

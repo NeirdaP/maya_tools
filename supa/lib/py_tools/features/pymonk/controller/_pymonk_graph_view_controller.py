@@ -6,7 +6,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
 
 from smks_core.python.decorators import measure_elapsed_time
 from smks_core.python.dict_tools import get_dict_key_from_value
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
 

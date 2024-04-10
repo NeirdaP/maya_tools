@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
-from smks_core.utils.maya import blendshapes, selection
+from smks_core.maya import blendshapes, selection
 from smks_core.maya.rigging import extract_blendshapes, blendshape_tools
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_dialogs

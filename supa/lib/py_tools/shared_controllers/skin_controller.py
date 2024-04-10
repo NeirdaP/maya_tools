@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.exceptions import MissingInfluencesError
 from smks_core.pipe.skinning import mass_skin_restore
-from smks_core.maya.maya_rigging_controller import (
+from smks_core.maya.rigging_controller import (
     MayaRiggingController)
 
 from supa.lib.py_tools.features.remap_dialog.remap_influences_dialog import \

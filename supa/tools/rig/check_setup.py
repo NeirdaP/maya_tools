@@ -27,7 +27,7 @@ class CheckSetup(AMTool):
 
     def run(self, session, environment, context_oid):
         super(CheckSetup, self).run(session, environment, context_oid)
-        from smks_core.utils.maya import animation
+        from smks_core.maya import animation
         from smks_core.pipe import sanity_check, tools
 
         errors = []

@@ -27,8 +27,7 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from smks_core.utils.maya import references
-    from smks_core.utils.maya import animation
+    from smks_core.maya import animation, references
     from smks_core.maya.rigging import rig_tools
     # from smks_core.pipe import tools
     # from smks_core.utils.maya import create_items

@@ -18,7 +18,7 @@ try:
     logger = LOGGER.getLogger('HOOK')
 
     from smks_core.pipe import tools
-    from smks_core.utils.maya import animation, references
+    from smks_core.maya import animation, references
     from smks_core.maya.rigging import rig_tools, selection_sets
 
     logger.info('file: {}'.format(__file__))

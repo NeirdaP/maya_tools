@@ -27,11 +27,9 @@ try:
     # START ###################################################################
     LOGGER.info('Start...')
     from supa.projects.CPNEF import lib
-    from smks_core.utils.maya import references
-    from smks_core.utils.maya import animation
+    from smks_core.maya import animation, references, scene
     from smks_core.pipe import tools, path_tools
     from smks_core.maya.rigging import rig_tools
-    from smks_core.utils.maya import scene
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)

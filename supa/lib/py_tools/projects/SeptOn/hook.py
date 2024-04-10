@@ -19,7 +19,7 @@ logger.setLevel(LOGGER.INFO)
 
 try:
     from smks_core.pipe import path_tools, tools
-    from smks_core.utils.maya import animation
+    from smks_core.maya import animation
     from smks_core.maya.rigging import rig_tools
 
     # Animation Curves --------------------------------------------------------

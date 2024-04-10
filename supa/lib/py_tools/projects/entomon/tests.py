@@ -1,8 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from smks_core.pipe import tools
-from smks_core.utils.maya import naming
-from smks_core.utils.maya import display
+from smks_core.maya import display, naming
 from smks_core.python import math_tools as s_math
 
 

@@ -2,9 +2,7 @@ import os
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 from smks_core.pipe import tools as pipe_tools
-from smks_core.utils.maya import scene
-from smks_core.utils.maya import selection
-from smks_core.utils.maya import animation
+from smks_core.maya import animation, selection, scene
 from supa.lib.py_tools.supa_anim_bank import model
 from supa.lib.py_tools.supa_anim_bank import data_manager
 from supa.lib.py_tools.supa_anim_bank import path

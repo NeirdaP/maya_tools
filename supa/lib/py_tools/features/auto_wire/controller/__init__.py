@@ -1,6 +1,5 @@
-import maya.cmds as cmds
 import pymel.core as pm
-from smks_core.utils.maya import decorators
+from smks_core.maya import decorators
 from supa.lib.py_tools.features.auto_wire.builder import my_functions
 from supa.lib.py_tools.features.auto_wire.view import MyWidget
 from supa.lib.py_tools.features.auto_wire.builder import create_joints_and_ctrls

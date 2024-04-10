@@ -30,7 +30,7 @@ class CopyCvPosition(AMTool):
     def run(self, session, environment, context_oid):
         super(CopyCvPosition, self).run(session, environment, context_oid)
         from smks_core.maya.rigging import curve_tools
-        from smks_core.utils.maya import selection
+        from smks_core.maya import selection
 
         # selection.track_select_order()
         # logger.info('selected_curves: {}'.format(selected_curves))

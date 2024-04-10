@@ -2,14 +2,14 @@ import subprocess
 
 from smks_core.logging import LOGGER
 
-from smks_core.utils.maya.bounding_boxes import (get_max_bounding_size,
-                                                 get_items_bounding_box,
-                                                 get_dimensions_from_b_box, )
+from smks_core.maya.bounding_boxes import (get_max_bounding_size,
+                                           get_items_bounding_box,
+                                           get_dimensions_from_b_box, )
 
 from smks_core.python.decorators import measure_elapsed_time
 
-from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.maya.hierarchy import get_transforms_recursive
+from smks_core.maya.decorators import undoable
+from smks_core.maya.hierarchy import get_transforms_recursive
 
 from smks_core.maya.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ExistingRigError, )

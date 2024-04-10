@@ -1,6 +1,6 @@
 """Squash Ui Module."""
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
-from smks_core.utils.maya import selection
+from smks_core.maya import selection
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 

@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER
 import sys
 from smks_core.maya.rigging import rig_tools
 from smks_core.pipe import path_tools, tools
-from smks_core.utils.maya import animation
+from smks_core.maya import animation
 from supa.lib.py_tools.projects.BrawlStars import patches
 
 #  _                                  ____       _   _   _

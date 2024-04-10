@@ -1,9 +1,9 @@
 from qtpy.QtWidgets import QCheckBox, QVBoxLayout
 
-from smks_core.utils.maya.selection import get_selected_transforms
+from smks_core.maya.selection import get_selected_transforms
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from smks_core.utils.maya.xforms import matrix_constraint
+from smks_core.maya.xforms import matrix_constraint
 
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 

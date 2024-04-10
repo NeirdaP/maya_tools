@@ -2,7 +2,7 @@ from qtpy import QtWidgets
 
 from smks_core.logging import LOGGER
 
-from smks_core.utils.maya.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
+from smks_core.maya.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 from supa.lib.py_tools.abstract_mvc_package.view import \

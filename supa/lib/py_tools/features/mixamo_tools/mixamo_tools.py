@@ -2,7 +2,7 @@ import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 # from smks_core.utils.maya import skinning
-from smks_core.utils.maya import hierarchy
+from smks_core.maya import hierarchy
 
 CONNECT_MAPPING = {
     'c_root_anim': {

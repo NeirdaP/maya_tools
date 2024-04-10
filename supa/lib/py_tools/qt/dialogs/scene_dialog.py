@@ -4,8 +4,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import smart_dialogs
-from smks_core.utils.maya import naming, references
-from smks_core.utils.maya import shapes, scene, display
+from smks_core.maya import display, naming, references, scene, shapes
 
 
 class SceneDialog(MayaDialog):

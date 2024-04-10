@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 
-from smks_core.utils.maya.uvs import get_valid_source_shape
-from smks_core.utils.maya.uvs import get_valid_dest_shape
+from smks_core.maya.uvs import get_valid_source_shape
+from smks_core.maya.uvs import get_valid_dest_shape
 from smks_core.exceptions import TooManyShapesError
 
 from supa.lib.py_tools.qt import smart_dialogs

@@ -13,7 +13,7 @@ from qtpy.QtWidgets import QStyleOptionButton
 from qtpy.QtWidgets import QSizePolicy
 from qtpy.QtWidgets import QGraphicsPixmapItem
 from smks_core.logging import LOGGER
-from smks_core.utils.maya.display import display_hud_message
+from smks_core.maya.display import display_hud_message
 from smks_core.python.math_tools import SIGNS
 
 from supa.resources import get_icon_path_from_name

@@ -4,7 +4,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import decorators
-from smks_core.utils.maya import selection
+from smks_core.maya import selection
 from smks_core.python.properties import ctrl_property
 
 

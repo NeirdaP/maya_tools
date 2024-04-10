@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya.decorators import undoable
 from smks_core.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_mod_controller import \

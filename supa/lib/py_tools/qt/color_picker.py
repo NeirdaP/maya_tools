@@ -1,7 +1,7 @@
 """Color Picker Module."""
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets, QtGui
-from smks_core.utils.maya import display, lib, selection
+from smks_core.maya import display, selection, lib
 
 
 class ColorButton(QtWidgets.QPushButton):

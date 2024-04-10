@@ -18,7 +18,7 @@ class CopySkin(AMTool):
 
     @property
     def selected_items(self):
-        from smks_core.utils.maya import selection
+        from smks_core.maya import selection
         selected_items = selection.get_selected_items()
         if not selected_items:
             raise RuntimeError(

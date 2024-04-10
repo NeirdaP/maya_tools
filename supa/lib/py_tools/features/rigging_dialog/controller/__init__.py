@@ -2,19 +2,16 @@ import os
 import traceback
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.pipe import path_tools
-from smks_core.maya.maya_rigging_controller import \
+from smks_core.maya.rigging_controller import \
     MayaRiggingController
-from smks_core.utils.maya import naming
-from smks_core.maya import attributes
-from smks_core.utils.maya import axes
-from smks_core.utils.maya import joints
-from smks_core.utils.maya.deformers import MirrorFfd
-from smks_core.utils.maya.selection import select_items
-from smks_core.utils.maya.selection import track_select_order
-from smks_core.utils.maya.shapes import get_atomic_components
-from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.maya.display import set_color
-from smks_core.utils.maya.display import set_items_display_type
+from smks_core.maya import attributes, axes, joints, naming
+from smks_core.maya.deformers import MirrorFfd
+from smks_core.maya.selection import select_items
+from smks_core.maya.selection import track_select_order
+from smks_core.maya.shapes import get_atomic_components
+from smks_core.maya.decorators import undoable
+from smks_core.maya.display import set_color
+from smks_core.maya.display import set_items_display_type
 from smks_core.maya.rigging import (curve_tools, rig_ffd, orient, smart_create,
                                     rig_tools, update_item_shape, )
 from smks_core.maya.rigging.shapes import update_with_nurbs
@@ -25,10 +22,10 @@ from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
 from .model_controller import ModelController
 from ..view.dialogs import SelectionDialog
-from smks_core.utils.maya.selection import get_selected_items
-from smks_core.utils.maya.selection import get_selected_items_of_type
+from smks_core.maya.selection import get_selected_items
+from smks_core.maya.selection import get_selected_items_of_type
 from smks_core.maya.rigging.create_placed_item import create_placed_items
-from smks_core.utils.maya.maya_qt import warn_symmetry
+from smks_core.maya.settings import warn_symmetry
 from smks_core.maya.naming_conventions.naming_convention_controller import NamingConventionController
 
 

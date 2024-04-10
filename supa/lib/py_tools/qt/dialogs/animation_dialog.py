@@ -5,7 +5,7 @@ from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import tangent_ui, time_offset_ui
 from supa.lib.py_tools.qt.widgets import mass_constrain_ui
-from smks_core.utils.maya import animation, create_items, selection
+from smks_core.maya import animation, selection, create_items
 from smks_core.maya.rigging import rig_tools
 
 

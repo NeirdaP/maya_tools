@@ -1,4 +1,4 @@
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya.decorators import undoable
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_guides_controller import \
     _PymonkViewGuidesControllers
 from supa.lib.py_tools.qt.decorators import notify_user

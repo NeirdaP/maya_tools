@@ -2,11 +2,8 @@ from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
     AttributesEnum
 
-from smks_core.utils.maya import display
-from smks_core.utils.maya import selection
-from smks_core.utils.maya import uis
-from smks_core.utils.maya import xforms
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya import xforms, display, selection, uis
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ExistingGuidesError,
                                                              ExistingModError,

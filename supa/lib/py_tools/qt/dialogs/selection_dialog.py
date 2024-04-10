@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.utils.maya import selection, get_type_objects
+from smks_core.maya import selection, get_type_objects
 
 ITEM_TYPES = (
     ('objectSet', 'out_objectSet.png'),

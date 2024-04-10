@@ -3,7 +3,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import ParentingError
 

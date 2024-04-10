@@ -1,7 +1,7 @@
 """Smart Arcs Controllers."""
 from smks_core.logging import LOGGER
 import pprint
-from smks_core.utils.maya import selection
+from smks_core.maya import selection
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from . import sa_builder

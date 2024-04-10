@@ -8,20 +8,20 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.exceptions import GlobalScaleError, NoSkinClusterError
 from smks_core.maya.rigging.deformers import transfer_skin
+from smks_core.maya.skinning.create import create_skin_cluster
 
 from smks_core.python import math_tools
 
-from smks_core.utils.maya.skinning.create import create_skin_cluster
-from smks_core.utils.maya.skinning.get import (get_skin_cluster,
-                                               get_skin_influences)
-from smks_core.utils.maya.skinning.influences import remove_unused_influences
-from smks_core.utils.maya.skinning.skin_weights import normalize_weights
+from smks_core.maya.skinning import (get_skin_cluster,
+                                     get_skin_influences)
+from smks_core.maya.skinning.influences import remove_unused_influences
+from smks_core.maya.skinning.skin_weights import normalize_weights
 
 from smks_core.maya.attributes import add_attr, lock_attributes
-from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.maya.shapes import is_mesh
-from smks_core.utils.maya.hierarchy import get_all_parents
-from smks_core.utils.maya.joints import set_draw_style
+from smks_core.maya.decorators import undoable
+from smks_core.maya.shapes import is_mesh
+from smks_core.maya.hierarchy import get_all_parents
+from smks_core.maya.joints import set_draw_style
 
 from smks_core.pipe import GLM_SUFFIX
 from smks_core.pipe import attributes as pipe_attributes

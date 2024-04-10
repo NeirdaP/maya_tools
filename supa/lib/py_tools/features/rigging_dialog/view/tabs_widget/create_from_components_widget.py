@@ -1,9 +1,10 @@
 """Create From Loops Ui Module."""
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
+
+from smks_core.maya.settings import warn_symmetry
 from smks_core.python.properties import ctrl_property
-from smks_core.utils.maya import maya_qt
-from smks_core.utils.maya import selection
+from smks_core.maya import selection
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 
@@ -131,7 +132,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         self.loops_selection_line.setText(
             str(len(self.center_selection_seq)))
 
-    @maya_qt.warn_symmetry
+    @warn_symmetry
     def _add_loop_selection(self):
         """
         Add a new selection group.
@@ -170,7 +171,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
             'self.ups_selection_line: {}'.format(self.ups_selection_line))
         self.ups_selection_line.setText(str(len(self.ups_selection_seq)))
 
-    @maya_qt.warn_symmetry
+    @warn_symmetry
     def _add_up_selection(self):
         """
         Add a new selection group which center will be the up of the

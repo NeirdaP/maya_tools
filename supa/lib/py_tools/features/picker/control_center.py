@@ -2,7 +2,9 @@ import sys
 import math
 from smks_core.logging import LOGGER, SPACE
 from . import model, view, grid_tools, ctrl_tools as ctrl_t
-from smks_core.utils.maya import references
+from smks_core.maya import references
+
+
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 
 

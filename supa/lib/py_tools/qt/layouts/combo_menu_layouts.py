@@ -7,9 +7,9 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME, \
     get_convention_names
 
-from smks_core.utils.maya.xforms import TRANSFORM_TYPES
-from smks_core.utils.maya.shapes import SHAPE_TYPES
-from smks_core.utils.maya.axes import ALL_AXES, ALL_AXES_VEC
+from smks_core.maya.xforms import TRANSFORM_TYPES
+from smks_core.maya.shapes import SHAPE_TYPES
+from smks_core.maya.axes import ALL_AXES, ALL_AXES_VEC
 
 from smks_core.python.properties import ctrl_property
 

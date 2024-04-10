@@ -28,7 +28,7 @@ class ResetSkin(AMTool):
 
     def run(self, session, environment, context_oid):
         super(ResetSkin, self).run(session, environment, context_oid)
-        from smks_core.utils.maya.skinning.reset import reset_skin
+        from smks_core.maya.skinning.reset import reset_skin
         reset_skin()
 
 

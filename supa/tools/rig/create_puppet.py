@@ -29,7 +29,7 @@ class CreatePuppet(AMTool):
 
     @property
     def selected_deformables(self):
-        from smks_core.utils.maya import selection
+        from smks_core.maya import selection
         selected_deformables = selection.get_selected_deformables()
         if not selected_deformables:
             raise RuntimeError(

@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.utils.maya.animation import set_default_tangent
-from smks_core.utils.maya.animation import IN_TAN_TYPES
-from smks_core.utils.maya.animation import OUT_TAN_TYPES
+from qtpy import QtWidgets, QtCore
+from smks_core.maya.animation import set_default_tangent
+from smks_core.maya.animation import IN_TAN_TYPES
+from smks_core.maya.animation import OUT_TAN_TYPES
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 

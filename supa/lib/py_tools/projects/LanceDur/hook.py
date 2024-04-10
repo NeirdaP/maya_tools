@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 import sys
-from smks_core.utils.maya import animation
+from smks_core.maya import animation
 
 #  _                                  ____       _   _   _
 # | |    ___   __ _  __ _  ___ _ __  / ___|  ___| |_| |_(_)_ __   __ _ ___

@@ -1,6 +1,6 @@
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
-from smks_core.utils.maya import animation
+from smks_core.maya import animation
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_dialogs
 import pymel.core as pm

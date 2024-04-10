@@ -26,7 +26,7 @@ class SelectAnimCurves(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super(SelectAnimCurves, self).run(session, environment, context_oid)
-        from smks_core.utils.maya import animation
+        from smks_core.maya import animation
         import maya.cmds
         amount = animation.select_anim_curves()
         maya.cmds.headsUpMessage(

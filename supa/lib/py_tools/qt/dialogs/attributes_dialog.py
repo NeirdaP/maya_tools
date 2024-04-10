@@ -2,8 +2,8 @@ from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 import smks_core.maya.attributes.add
 from smks_core.pipe.attributes import get_vray_attr_value
-from smks_core.utils.maya.selection import (get_selected_attributes,
-                                            get_selected_transforms, )
+from smks_core.maya.selection import (get_selected_attributes,
+                                      get_selected_transforms, )
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.dialogs.reset_attributes_dialog import (
     ResetAttributesDialog, ResetAttributesModel, )

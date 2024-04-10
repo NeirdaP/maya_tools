@@ -22,7 +22,7 @@ try:
     logger.addHandler(handler)
 
     from smks_core.pipe import tools
-    from smks_core.utils.maya import animation, references
+    from smks_core.maya import animation, references
     from smks_core.maya.rigging import rig_tools, selection_sets
     # from supa.lib.py_tools.projects.veggi import teeth_visibility_patch
 

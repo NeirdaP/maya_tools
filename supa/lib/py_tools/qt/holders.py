@@ -3,8 +3,8 @@ from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QLabel
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.utils.maya import display
-from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.maya import display
+from smks_core.maya.xforms import PM_TRANSFORM_TYPES
 from .decorators import notify_user
 from .smart_widgets import SmartIcon, SmartButton
 

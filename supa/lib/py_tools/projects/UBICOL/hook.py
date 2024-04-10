@@ -28,7 +28,7 @@ try:
     # START ###################################################################
     logger.info('Start...')
     from supa.projects.CPNEF import lib
-    from smks_core.utils.maya import animation, references
+    from smks_core.maya import animation, references
     from smks_core.pipe import tools
     from smks_core.maya.rigging import rig_tools, selection_sets
     from pipe import path_tools

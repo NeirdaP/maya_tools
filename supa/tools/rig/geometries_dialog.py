@@ -1,3 +1,4 @@
+
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -29,7 +30,7 @@ class GeometriesDialog(AMTool):
         super().run(session, environment, context_oid)
         from supa.lib.py_tools.qt.dialogs.geometries_dialog import (
             GeometriesDialog)
-        from smks_core.maya.maya_rigging_controller import MayaRiggingController
+        from smks_core.maya.rigging_controller import MayaRiggingController
 
         self.dialog = GeometriesDialog()
         controller = MayaRiggingController()

@@ -42,7 +42,7 @@ try:
 
     logger.info('Imports...')
     from smks_studio.flow.organ.project.bank import asset as kbr_asset
-    from smks_core.utils.maya import animation
+    from smks_core.maya import animation
     from smks_core.pipe import kabaret_tools as kbt
 
     logger.info('Getting asset...')

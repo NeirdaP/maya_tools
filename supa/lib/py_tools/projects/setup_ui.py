@@ -5,7 +5,7 @@ import maya
 from qtpy import QtGui, QtWidgets, QtCore
 from shiboken import wrapInstance
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
-from smks_core.utils.maya import hierarchy
+from smks_core.maya import hierarchy
 from supa.lib.py_tools.projects.entomon import tests
 from supa.lib.py_tools.qt import supa_dialog
 

@@ -5,7 +5,7 @@ from smks_core.pipe.versioning import get_incremented_file_path
 from smks_core.python.json_tools import write_json_file
 from smks_core.python.json_tools import get_ordered_dict_from_file
 
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import NoGuidesError
 

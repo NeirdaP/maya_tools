@@ -1,7 +1,8 @@
 """EMIRATES HOOK SCRIPT Module."""
 import maya.cmds
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import references, name, animation
+from smks_core.utils.maya import name
+from smks_core.maya import animation, references
 from smks_core.pipe import tools
 from smks_core.maya.rigging import actor, rig_tools
 

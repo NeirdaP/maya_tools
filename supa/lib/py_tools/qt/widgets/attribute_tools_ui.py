@@ -3,8 +3,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from smks_core.utils.maya import scene
-from smks_core.maya import attributes
+from smks_core.maya import attributes, scene
 
 
 class AttributeToolsUi(MayaDialog):

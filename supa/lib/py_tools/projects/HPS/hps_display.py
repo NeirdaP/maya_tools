@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.utils.maya import decorators, display
+from smks_core.maya import display, decorators
 from smks_core.maya.rigging import COLORS, DEFAULT_COLOR
 from . import hps_tools
 

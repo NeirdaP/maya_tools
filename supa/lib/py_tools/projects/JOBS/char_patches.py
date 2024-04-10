@@ -6,7 +6,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.pipe.versioning import get_latest_version
 
-from smks_core.utils.maya.xforms import set_limits
+from smks_core.maya.xforms import set_limits
 
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape

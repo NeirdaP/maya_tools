@@ -64,7 +64,7 @@ logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
 
 try:
-    from smks_core.utils.maya import animation, references
+    from smks_core.maya import animation, references
     from supa.lib.py_tools.projects.veggi import teeth_visibility_patch
 
     logger.info('file: {}'.format(__file__))

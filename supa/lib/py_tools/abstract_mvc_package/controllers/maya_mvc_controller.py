@@ -1,12 +1,11 @@
-from smks_core.utils.maya import display
+from smks_core.maya import display
 
-from smks_core.utils.maya.selection import get_selected_transforms
-from smks_core.utils.maya.selection import get_selected_joints
-from smks_core.utils.maya.selection import get_selected_items
-from smks_core.utils.maya.selection import get_selected_curves
-from smks_core.utils.maya.selection import get_selected_items_of_type
-from smks_core.utils.maya.selection import get_selected_items_of_shape_type
-from smks_core.utils.maya.selection import track_select_order
+from smks_core.maya.selection import get_selected_transforms
+from smks_core.maya.selection import get_selected_joints
+from smks_core.maya.selection import get_selected_items
+from smks_core.maya.selection import get_selected_curves
+from smks_core.maya.selection import get_selected_items_of_type
+from smks_core.maya.selection import get_selected_items_of_shape_type
 from smks_core.exceptions import SelectionError
 
 from supa.lib.py_tools.abstract_mvc_package.controllers.base_mvc_controller \

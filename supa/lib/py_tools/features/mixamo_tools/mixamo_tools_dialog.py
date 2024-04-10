@@ -2,8 +2,8 @@ from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 from ...qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.utils.maya import selection, hierarchy, files
-from smks_core.utils.maya.skinning import get
+from smks_core.maya import files, selection, hierarchy
+from smks_core.maya.skinning import get
 from . import mixamo_tools
 from supa import resources
 

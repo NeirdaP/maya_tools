@@ -7,9 +7,8 @@ from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import smart_dialogs
-from smks_core.utils.maya import shaders, shapes
 from smks_core.exceptions import ReferencedShadingError
-from smks_core.utils.maya import pymel_tools
+from smks_core.maya import pymel_tools, shaders, shapes
 from smks_core.maya.rigging import shaders as rig_shaders
 
 

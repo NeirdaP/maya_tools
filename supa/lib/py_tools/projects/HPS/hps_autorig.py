@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 from . import hps_tools, hps_rigging, hps_display, hps_lib
-from smks_core.utils.maya import axes, decorators, joints, lib, xforms
+from smks_core.maya import axes, xforms, joints, decorators, lib
 from smks_core.maya.rigging import (axes as rig_axes, constraint_switches,
                                     rig_tools, update_item_shape, )
 from smks_core.maya.rigging import create, autorig

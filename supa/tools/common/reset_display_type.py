@@ -24,7 +24,7 @@ class ResetDisplayType(AMTool):
 
     def run(self, session, environment, context_oid):
         super(ResetDisplayType, self).run(session, environment, context_oid)
-        from smks_core.utils.maya import display
+        from smks_core.maya import display
         results = display.get_items_with_display_type()
         display.set_items_display_type(results, 0, ignore_disabled=False)
 

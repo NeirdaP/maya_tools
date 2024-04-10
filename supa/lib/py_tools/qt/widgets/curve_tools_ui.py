@@ -1,9 +1,7 @@
 """Curve Tools Ui."""
 from qtpy import QtWidgets
 from smks_core.python.properties import ctrl_property
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import shapes
-from smks_core.utils.maya import selection
+from smks_core.maya import selection, decorators, shapes
 from smks_core.maya.rigging import rig_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import generate_from_curve_ui as g_crv_ui

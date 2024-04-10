@@ -6,7 +6,7 @@ from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_script
 from smks_core.maya.rigging.shapes_lib import (clashing_shape_definition,
                                                update_shapes_lib, )
-from smks_core.maya.maya_scene_controller import (
+from smks_core.maya.scene_controller import (
     MayaSceneController)
 from smks_core.python.properties import model_property
 

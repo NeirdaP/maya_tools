@@ -2,7 +2,7 @@ from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
-from smks_core.utils.maya import references
+from smks_core.maya import references
 
 
 class CustomList(QtWidgets.QListWidget):

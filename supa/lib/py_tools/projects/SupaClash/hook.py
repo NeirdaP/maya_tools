@@ -29,8 +29,7 @@ try:
     logger.info('Start...')
     # from . import lib
     # from smks_core.utils.maya import scene
-    from smks_core.utils.maya import references
-    from smks_core.utils.maya import animation
+    from smks_core.maya import animation, references
     # from smks_core.utils.maya import create_items
     from smks_core.pipe import tools
     # from smks_core.rigging import selection_sets

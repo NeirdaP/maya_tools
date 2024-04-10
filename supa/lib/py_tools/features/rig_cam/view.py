@@ -3,7 +3,7 @@ from supa.lib.py_tools.abstract_mvc_package.view import \
 from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCWidget
 from qtpy import QtCore, QtWidgets
-from smks_core.utils.maya import selection
+from smks_core.maya import selection
 
 from supa.lib.py_tools.qt.smart_widgets import SmartButton
 from smks_core.python.properties import ctrl_property

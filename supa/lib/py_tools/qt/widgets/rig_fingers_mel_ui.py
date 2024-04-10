@@ -1,13 +1,12 @@
 import os
 import traceback
 from smks_core.logging import LOGGER, SPACE
-import maya.utils
+from maya import cmds, mel
 from qtpy import QtWidgets
-import maya.mel
+
+from supa.lib.mel_tools.utils import convertListToMelStringArr
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
-from smks_core.utils.maya import hierarchy
-from supa.lib.mel_tools import utils
-from smks_core.utils.maya import lists
+from smks_core.maya import hierarchy
 
 
 class RigFingersMelUiModel(object):
@@ -74,7 +73,7 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
         if all([self.controller.wrist_joint, self.controller.elbow_joint]):
             LOGGER.debug('Launching amRigFingers...')
             try:
-                maya.mel.eval(
+                mel.eval(
                     'source "am/amRigFingers.mel"; amRigFingers("{}", "{}");'
                     .format(self.controller.wrist_joint, self.controller.elbow_joint))
             except Exception:
@@ -97,7 +96,7 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
 
         self._get_inputs()
         item_hierarchy = hierarchy.get_full_hierarchy(self.controller.wrist_joint)
-        pure_hierarchy = lists.list_items(item_hierarchy, typ='joint')
-        item_hierarchy_mel = utils.convertListToMelStringArr(pure_hierarchy)
-        maya.mel.eval(
+        pure_hierarchy = cmds.ls(item_hierarchy, typ='joint')
+        item_hierarchy_mel = convertListToMelStringArr(pure_hierarchy)
+        mel.eval(
             'source "am/amRigFk.mel"; amRigFk({});'.format(item_hierarchy_mel))

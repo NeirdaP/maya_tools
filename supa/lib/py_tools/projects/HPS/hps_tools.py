@@ -3,9 +3,7 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import JOINTS_XFORM_ATTS_EXTENDED
 from smks_core.maya.attributes import connections
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import references
-from smks_core.utils.maya import scene
+from smks_core.maya import decorators, references, scene
 from smks_core.pipe import path_tools
 
 LINE = '-' * 80

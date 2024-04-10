@@ -3,7 +3,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import qt_tools as qtl
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import lib
-from smks_core.utils.maya import selection
+from smks_core.maya import selection
 from smks_core.maya.rigging import optimize
 
 
