@@ -13,6 +13,8 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     exceptions import NodeDirectionError
 
 
+AXES_2D = 'xy'
+
 class _AbstractOrientedGraphNode(_AbstractGraphNode):
     """
     Extended AbstractGraphNode that has a direction and variable width a height
@@ -45,8 +47,12 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         self._secondary_direction_y = limb.secondary_graph_direction[1]
         self._segments = limb.segments
         self._sub_parts = limb.sub_parts
+        self._guide_sub_parts = limb.guide_sub_parts
         self._x_units = limb.get_x_units()
         self._y_units = limb.get_y_units()
+        self._x_guide_units = limb.get_x_guide_units()
+        self._y_guide_units = limb.get_y_guide_units()
+
 
         # dimensions property's private attribute
         self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
@@ -83,8 +89,20 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         return self._y_units
 
     @property
+    def x_guide_units(self):
+        return self._x_guide_units
+
+    @property
+    def y_guide_units(self):
+        return self._y_guide_units
+
+    @property
     def sub_parts(self):
         return self._sub_parts
+
+    @property
+    def guide_sub_parts(self):
+        return self._guide_sub_parts
 
     @property
     def dimensions(self):
@@ -130,16 +148,8 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         max_y = self.get_height() * .5
         return max_y
 
-    @property
-    def slots(self):
-        """
-        Return a list of slots centers in node's direction order
-        :return: slot centers
-        :rtype: [QpointF, QPointF, etc...]
-        """
-        x_centers = self.get_x_centers()
-        y_centers = self.get_y_centers()
-        sub_parts = self.sub_parts.keys()
+    def _get_slots_from_centers_and_sub_parts(self, x_centers, y_centers,
+                                              sub_parts):
         direction_x = self.direction_x
         direction_y = self.direction_y
         secondary_direction_x = self.secondary_direction_x
@@ -163,6 +173,30 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
             NodeDirectionError(f'Expected one direction x or y, got: '
                                f'{direction_x}, {direction_y}.')
         return slots
+
+
+
+    @property
+    def slots(self):
+        """
+        Return a list of slots centers in node's direction order
+        :return: slot centers
+        :rtype: [QpointF, QPointF, etc...]
+        """
+        return self._get_slots_from_centers_and_sub_parts(self.get_x_centers(),
+                                                          self.get_y_centers(),
+                                                          self.sub_parts.keys())
+
+    @property
+    def guide_slots(self):
+        """
+        Return a list of slots centers in node's direction order
+        :return: slot centers
+        :rtype: [QpointF, QPointF, etc...]
+        """
+        return self._get_slots_from_centers_and_sub_parts(
+            self.get_guide_x_centers(), self.get_guide_y_centers(),
+            self.guide_sub_parts)
 
     def set_position_callback(self, callback):
         """
@@ -260,9 +294,26 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         :return:
         :rtype:
         """
-        axis_name = 'xy'[axis]
+        axis_name = AXES_2D[axis]
         axis_min = (self.min_x, self.min_y)[axis]
         axis_units = (self.x_units, self.y_units)[axis]
+        grid_unit = self.unit
+        step = grid_unit
+        first_center = axis_min + (step // 2)
+        centers = [first_center + (step * i) for i in range(axis_units)]
+        return centers
+
+    def get_guide_axis_centers(self, axis):
+        """
+        Get a list of center on specified axis based on the same axis units.
+        :param axis: axis index (0 for x, 1 for y)
+        :type axis: int
+        :return:
+        :rtype:
+        """
+        axis_name = AXES_2D[axis]
+        axis_min = (self.min_x, self.min_y)[axis]
+        axis_units = (self.x_guide_units, self.y_guide_units)[axis]
         grid_unit = self.unit
         step = grid_unit
         first_center = axis_min + (step // 2)
@@ -274,6 +325,12 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
 
     def get_y_centers(self):
         return self.get_axis_centers(1)
+
+    def get_guide_x_centers(self):
+        return self.get_guide_axis_centers(0)
+
+    def get_guide_y_centers(self):
+        return self.get_guide_axis_centers(1)
 
     def boundingRect(self):
         return QRectF(*self._get_center(), *self._get_dimensions())

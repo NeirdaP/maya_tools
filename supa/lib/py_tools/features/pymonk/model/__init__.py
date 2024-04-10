@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import \
     BasePymonkModel

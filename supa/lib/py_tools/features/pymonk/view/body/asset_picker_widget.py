@@ -4,7 +4,7 @@ from supa.lib.py_tools.features.pymonk.view.body._abstract_asset_edit_widget \
 
 class AssetPickerWidget(_AbstractAssetEditWidget):
     def __init__(self, *args, **kwargs):
-        super(AssetPickerWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.graphs = (self.anim_picker_graph, )
 

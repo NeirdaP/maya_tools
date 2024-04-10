@@ -94,6 +94,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         self._model = model
 
     def _selection_changed(self):
+        LOGGER.info(f'selection_changed: {self.sorted_selected_items}')
         self.model.set_selected_graph_nodes(self.sorted_selected_items)
         self.controller.select_limb_models_from_graph_nodes()
 

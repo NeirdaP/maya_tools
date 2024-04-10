@@ -5,8 +5,8 @@ from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 class DevLayout(QGridLayout):
     """Edit Panel Class."""
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
 
         self._controller = None
 

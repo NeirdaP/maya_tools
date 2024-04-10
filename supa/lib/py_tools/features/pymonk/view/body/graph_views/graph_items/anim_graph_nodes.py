@@ -10,7 +10,7 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
 class AnimGraphNode(_AbstractGraphNodeSubPart):
 
     def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super(AnimGraphNode, self).__init__(graph_widget, limb, color, *args,
+        super().__init__(graph_widget, limb, color, *args,
                                             **kwargs)
         self.pen.setStyle(Qt.SolidLine)
         self._color = Qt.darkGray
@@ -18,7 +18,7 @@ class AnimGraphNode(_AbstractGraphNodeSubPart):
 
 class FkAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
-        super(FkAnim, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.blue
         self.unit = GraphSettings.GRID_UNIT
 
@@ -36,7 +36,7 @@ class FkAnim(AnimGraphNode):
 
 class IkAnim(AnimGraphNode):
     def __init__(self, *args, **kwargs):
-        super(IkAnim, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.cyan
         self.unit = GraphSettings.GRID_UNIT
 
@@ -56,7 +56,7 @@ class IkAnim(AnimGraphNode):
 
 class IkPvAnim(IkAnim):
     def __init__(self, *args, **kwargs):
-        super(IkPvAnim, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._color = Qt.cyan
 
     def paint(self, painter, option, widget):

@@ -65,6 +65,9 @@ class PycoeurView(_AbstractGraphViewDialog):
 
     def set_controller(self, controller):
         super().set_controller(controller)
+
+        self.mirror_direction_radio_button_layout.set_controller(controller)
+
         self.lod_slider.valueChanged.connect(self.controller.
                                              set_level_of_detail)
         self.hierarchy_check_box.stateChanged.connect(self.set_edges_display)
@@ -72,3 +75,4 @@ class PycoeurView(_AbstractGraphViewDialog):
         self.flip_selected_btn.subscribe(controller.flip_selected)
         self.mirror_selected_btn.subscribe(controller.mirror_selected)
         self.reset_selected_btn.subscribe(controller.reset_selected)
+

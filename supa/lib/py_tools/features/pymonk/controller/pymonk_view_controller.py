@@ -14,7 +14,7 @@ from smks_core.maya.hierarchy import get_transforms_recursive
 from smks_core.maya.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ExistingRigError, )
 from smks_core.maya.rigging.pymonk.limbs.settings import LimbSettingsManager
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller import \
     _PymonkViewAnimController
 

@@ -18,7 +18,9 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 
 from smks_core.maya.rigging.pymonk.limbs.settings import LimbSettingsManager
 
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.guide_graph_nodes import \
+    GuideGraphNode
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -293,6 +295,10 @@ class _PymonkGraphViewController(PymonkViewController):
         selected_graph_nodes = self.current_model.selected_graph_nodes
         return self.get_anim_from_nodes(selected_graph_nodes)
 
+    def get_selected_guides(self):
+        selected_graph_nodes = self.current_model.selected_graph_nodes
+        return self.get_guides_from_nodes(selected_graph_nodes)
+
     def get_last_selected_limb_model(self):
         try:
             return self.get_selected_limb_models()[-1]
@@ -438,6 +444,38 @@ class _PymonkGraphViewController(PymonkViewController):
                                f'got {anim}.')
         return anim
 
+    def get_guide_from_node(self,  node):
+        """
+        Return the Maya Anim Controller associated with given graph node
+        instance in self._nodes dict.
+        :param node: graph node.
+        :type node: Node
+        :return: LimbModel instance.
+        :rtype: LimbModel
+        """
+        if node is None:
+            return None
+        assert self.current_model, f'Expected a current_model, got: ' \
+                                   f'{self.current_model}'
+        model = self.current_model
+        assert isinstance(node, GuideGraphNode), \
+            f'Expected a node of type {GuideGraphNode}, got: {node} (type: ' \
+            f'{type(node)}.'
+        try:
+            # anim = get_dict_key_from_value(model.nodes, node)
+            guide = model.nodes.get(node)
+        except StopIteration:
+            LOGGER.warning('model.nodes:')
+            for key, value in model.nodes.items():
+                LOGGER.warning(f'    - {key}: {value}')
+            raise UnregisteredNodeError(f'Unable to get anim from node '
+                                        f'{node}. Please register node with '
+                                        f'the register_node() method.')
+        if guide is None:
+            raise RuntimeError(f'Expected a guide from node {node}, got '
+                               f'{guide}.')
+        return guide
+
     def get_anim_from_nodes(self, nodes):
         """
         Retrieves the Maya Animation Controllers associated with a list of
@@ -459,6 +497,28 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         return [self.get_anim_from_node(node) for node in nodes
                 if isinstance(node, AnimGraphNode)]
+
+    def get_guides_from_nodes(self, nodes):
+        """
+        Retrieves the Maya Animation Controllers associated with a list of
+        nodes.
+
+        This method takes a list of nodes and returns a list of Maya Animation
+        Controllers
+        associated with each valid node. Nodes must be instances of
+        AnimGraphNode.
+
+        :param nodes: A list of nodes for which to retrieve Animation
+        Controllers.
+                      Nodes should be instances of AnimGraphNode.
+        :type nodes: list[AnimGraphNode] or iterable
+
+        :return: A list of Maya Animation Controllers associated with the
+        provided nodes.
+        :rtype: list[MayaAnimController]
+        """
+        return [self.get_guide_from_node(node) for node in nodes
+                if isinstance(node, GuideGraphNode)]
 
     @staticmethod
     def get_edge_color(limb):
@@ -589,8 +649,8 @@ class _PymonkGraphViewController(PymonkViewController):
             if isinstance(node, GraphNode):
                 limb = MayaLimb(limb_model)
                 parent_limb = limb.parent
-                parent_limb_model = limb.parent.model
-                if parent_limb_model is None:
+                # parent_limb_model = limb.parent.model
+                if parent_limb is None:
                     parent_position = (0, 0)
                 else:
                     parent_position = parent_limb.graph_position
@@ -671,6 +731,14 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         selected_anims = self.get_selected_anims()
         self.maya_controller.select_items(selected_anims)
+
+    def select_guides_from_graph_nodes(self):
+        """
+        Select animation controllers based on graph_nodes currently selected in
+        the view.
+        """
+        selected_guides = self.get_selected_guides()
+        self.maya_controller.select_items(selected_guides)
 
     @update_asset_display
     def select_and_apply_preset(self):

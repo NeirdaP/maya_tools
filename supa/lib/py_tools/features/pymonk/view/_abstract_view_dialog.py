@@ -1,10 +1,10 @@
 import warnings
 
-from qtpy.QtWidgets import QHBoxLayout, QVBoxLayout, QRadioButton
+from qtpy.QtWidgets import QHBoxLayout, QVBoxLayout
 from qtpy.QtGui import QCursor
 
-from smks_core.logging import LOGGER
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from supa.lib.py_tools.features.pymonk.view._mirror_direction_radio_button_layout import \
+    _MirrorDirectionRadioButtonLayout
 from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
@@ -39,8 +39,8 @@ class _AbstractViewDialog(MayaDialog):
     ui_name = '_abstract_view_dialog'
     icon_name = 'pymonk_yellow'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
         self._controller = None
         self.menu = None
         self.lod_slider = LodSlider()
@@ -66,17 +66,8 @@ class _AbstractViewDialog(MayaDialog):
         self.select_additional_anims_button = sw.SmartButton(icon=select_icon,
                                                              label=None)
 
-        self.mirror_direction_radio_button_layout = QVBoxLayout()
-        for label, value in PymonkEnum.MIRROR_FROM_SIDE.items():
-            radio_btn = QRadioButton(label, self)
-            radio_btn.toggled.connect(self._on_radio_button_toggle)
-            self.mirror_direction_radio_button_layout.addWidget(radio_btn)
-            if value == PymonkEnum.LEFT:
-                self.left_to_right_btn = radio_btn
-
-            elif value == PymonkEnum.RIGHT:
-                self.right_to_left_btn = radio_btn
-        self.left_to_right_btn.setChecked(True)
+        self.mirror_direction_radio_button_layout = (
+            _MirrorDirectionRadioButtonLayout())
 
         self.footer_layout = QHBoxLayout()
 
@@ -87,17 +78,6 @@ class _AbstractViewDialog(MayaDialog):
     @property
     def controller(self):
         return self._controller
-
-    def _on_radio_button_toggle(self):
-        # Identify which radio button triggered the slot
-        sender = self.sender()
-        if sender.isChecked():
-            print(f'{sender.text()} selected')
-            side = PymonkEnum.MIRROR_FROM_SIDE.get(sender.text())
-            LOGGER.info(f'side: {side}')
-            self.controller.model.from_side = side
-            LOGGER.info(f'self.controller.model.from_side: '
-                        f'{self.controller.model.from_side}')
 
     def set_controller(self, _controller):
         self._controller = _controller

@@ -13,7 +13,7 @@ from smks_core.pipe.pipe_controller import PipeController
 from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import MultipleRootsError
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import PymonkMayaController
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.rigging.pymonk.assets.asset_controller import AssetController
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning

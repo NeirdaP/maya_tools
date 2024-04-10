@@ -10,6 +10,7 @@ class LimbsGraphWidget(GraphWidget):
         super().__init__(asset_name, *args, **kwargs)
         self.setDragMode(QGraphicsView.ScrollHandDrag)
 
+
     def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
         node = super().draw_limb(limb_model, limb, edge_color,
                                  parent_node=parent_node)

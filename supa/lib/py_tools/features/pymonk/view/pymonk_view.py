@@ -1,9 +1,10 @@
 import warnings
+from qtpy.QtWidgets import QWidget
 
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import \
-    MassSkinExportWidget
+from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import (
+    MassSkinExportWidget)
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
@@ -37,6 +38,7 @@ class PymonkView(_AbstractGraphViewDialog):
         for widget in (self.lock_guides_button,
                        self.unlock_guides_button,
                        self.lod_slider,
+                       self.mirror_direction_radio_button_layout,
                        None,
                        # self.hierarchy_check_box,
                        self.set_background_button,
@@ -47,7 +49,10 @@ class PymonkView(_AbstractGraphViewDialog):
             if widget is None:
                 self.footer_layout.addStretch(1)
             else:
-                self.footer_layout.addWidget(widget)
+                if isinstance(widget, QWidget):
+                    self.footer_layout.addWidget(widget)
+                else:
+                    self.footer_layout.addLayout(widget)
 
         self.dev_layout = DevLayout()
 
@@ -59,6 +64,7 @@ class PymonkView(_AbstractGraphViewDialog):
 
     def set_controller(self, controller):
         super().set_controller(controller)
+        self.mirror_direction_radio_button_layout.set_controller(controller)
         self.lock_guides_button.subscribe(controller.lock_selected_guides)
         self.unlock_guides_button.subscribe(controller.unlock_selected_guides)
         self.dev_layout.set_controller(controller)

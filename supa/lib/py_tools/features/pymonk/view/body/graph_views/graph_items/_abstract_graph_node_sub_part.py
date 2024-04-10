@@ -11,8 +11,7 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
 class _AbstractGraphNodeSubPart(_AbstractGraphNode):
 
     def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super(_AbstractGraphNodeSubPart, self).__init__(graph_widget, limb,
-                                                        color, *args, **kwargs)
+        super().__init__(graph_widget, limb, color, *args, **kwargs)
         self.margin = 1
         self.setFlag(QGraphicsItem.ItemIsMovable, False)
         self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, False)
@@ -39,7 +38,7 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         :return: inherited return value from mother class.itemChange method
         :rtype: Unknown
         """
-        return super(_AbstractGraphNodeSubPart, self).itemChange(change, value)
+        return super().itemChange(change, value)
 
     def _get_label_width(self):
         """

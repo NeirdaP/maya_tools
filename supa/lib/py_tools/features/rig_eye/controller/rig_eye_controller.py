@@ -8,7 +8,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ExistingGuidesError,
                                                              ExistingModError,
                                                              EyeLocSelectionError, )
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
