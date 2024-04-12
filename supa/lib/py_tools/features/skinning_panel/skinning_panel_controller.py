@@ -2,30 +2,30 @@ from maya import cmds as mc
 
 import pymel.core as pm
 
+from smks_core.exceptions import NoSkinClusterError
+
 from smks_core.logging import LOGGER
 
-from smks_core.pipe import tools, path_tools
-from smks_core.pipe import versioning
-
-from smks_core.exceptions import NoSkinClusterError
+from smks_core.maya import naming as maya_name
 from smks_core.maya.rigging.deformers import (export_skin,
                                               import_skin_weights_from_file, )
-from smks_core.maya.rigging_controller import (
-    MayaRiggingController)
-
-from smks_core.python.properties import model_property
-from smks_core.maya import naming as maya_name
-
-from smks_core.maya.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyBuilder)
+from smks_core.maya.rigging_controller import MayaRiggingController
 from smks_core.maya.rigging.deformers.skinning import (INFLUENCE_ASSOCIATIONS,
                                                        copy_skin,
                                                        InfluenceAssociationsEnum,
                                                        SurfaceAssociationsEnum)
 from smks_core.maya.rigging.deformers.skinning import copy_skin_vertices
 
+from smks_core.maya.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
+    SkinProxyBuilder)
+
+from smks_core.pipe.path_tools import check_file_exists, prepare_directory
+from smks_core.pipe.versioning import increment_path
+
+from smks_core.python.properties import model_property
+
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.skinning_panel.skin_dialogs import (
@@ -107,15 +107,15 @@ class SkinningPanelController(MayaRiggingController):
     @property
     def file_export_path(self):
         if self.view.increment:
-            return versioning.increment_path(self.file_path)
+            return increment_path(self.file_path)
         else:
             return self.file_path
 
     @property
     def influence_association(self):
-        return [_ for _ in (self.influence_association1,
-                            self.influence_association2,
-                            self.influence_association3) if _]
+        return tuple([_ for _ in (self.influence_association1,
+                                  self.influence_association2,
+                                  self.influence_association3) if _])
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -145,7 +145,7 @@ class SkinningPanelController(MayaRiggingController):
                           f'{message} then?'
             else:
                 message = f'\'{items[0]}\' is {message} it?'
-            confirm_dialog = smart_dialogs.ConfirmDialog(message)
+            confirm_dialog = ConfirmDialog(message)
             if not confirm_dialog.exec_():
                 raise RuntimeError('Operation cancelled. :)')
 
@@ -253,17 +253,19 @@ class SkinningPanelController(MayaRiggingController):
         file path may be incremented if "Incremental Export" is checked.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        if path_tools.check_file_exists(self.file_export_path):
+        deformable_item = self.deformable_item
+        deformable_items = (deformable_item, )
+        if check_file_exists(self.file_export_path):
             message = "File Already Exists.\nDo you want to override it?"
             LOGGER.warning(message)
-            self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
+            self.confirm_dialog = ConfirmDialog(message)
             if not self.confirm_dialog.exec_():
                 raise RuntimeError('Export aborted by user.')
 
         export_skin(self.skinned_item, self.file_export_path)
 
-        self.select_items([self.deformable_item])
-        self.update_deformable_item([self.deformable_item, ])
+        self.select_items(deformable_items)
+        self.update_deformable_item(deformable_items)
         LOGGER.info('Successfully exported skin.')
 
     @notify_user
@@ -275,17 +277,17 @@ class SkinningPanelController(MayaRiggingController):
         item = self.deformable_item
         if not file_path:
             file_path = self.file_path
-        export_skin(item, file_path, progress_dialog=self.progress_dialog)
+        export_skin(item, file_path)
 
         return True
 
     def _run_export_skin(self):
         """Export skin weights."""
         # file_path = self._get_file_path()
-        if tools.check_file_exists(self.file_path):
+        if check_file_exists(self.file_path):
             message = "File Already Exists.\nDo you want to override it?"
             LOGGER.warning(message)
-            self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
+            self.confirm_dialog = ConfirmDialog(message)
             confirm_export = self.confirm_dialog.exec_()
             if not confirm_export:
                 LOGGER.warning('Export cancelled.')
@@ -331,3 +333,7 @@ class SkinningPanelController(MayaRiggingController):
     @notify_user
     def mass_skin_export_from_selected(self):
         super().mass_skin_export_from_selected()
+
+    @notify_user
+    def mass_skin_import_from_selected(self):
+        super().mass_skin_import_from_selected()

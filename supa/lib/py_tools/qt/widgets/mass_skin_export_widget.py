@@ -81,7 +81,8 @@ class MassSkinExportWidget(QWidget):
     def set_controller(self, controller):
         self._controller = controller
         settings = (
-            (self.mass_import_skin_button, self._mass_import_skin),
+            (self.mass_import_skin_button,
+             controller.mass_skin_import_from_selected),
             (self.mass_export_skin_button,
              controller.mass_skin_export_from_selected))
         for widget, callback in settings:

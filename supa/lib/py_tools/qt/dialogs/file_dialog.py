@@ -1,18 +1,23 @@
-"""File Ui Podule."""
-from smks_core.logging import LOGGER
+"""File Ui Module."""
 import traceback
+
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+
+from smks_core.logging import LOGGER
+from smks_core.pipe import RESULT_PART
+from smks_core.maya.files import import_file, reference_file
+from smks_core.pipe.path_tools import check_file
+from smks_core.maya.rigging.facial import connect
+from smks_core.maya.scene import check_namespace, delete_namespace
+
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import lib
 from supa.lib.py_tools.qt import decorators
-from smks_core.pipe import path_tools
-from smks_core.pipe import RESULT_PART
-from supa.lib.py_tools.features import path_manager
-from smks_core.maya import files, scene
-from smks_core.maya.rigging.facial import connect
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.features.path_manager.task_path_controller import (
+    TaskPathController)
 
 
 class FileDialogModel():
@@ -71,7 +76,7 @@ class FileDialog(MayaDialog):
         self.import_mode_cb = combo_boxes[2]
         # ---------------------------------------------------------------------
 
-        self.file_path_controller = path_manager.TaskPathController()
+        self.file_path_controller = TaskPathController()
         self.file_path_controller.set_scene_type(self.scene_type)
         # self.file_path_module.set_input_path()
 
@@ -179,17 +184,17 @@ class FileDialog(MayaDialog):
 
         report = []
         try:
-            if not path_tools.check_file(import_file_path):
+            if not check_file(import_file_path):
                 raise RuntimeError('Import path does not exist.')
 
-            if scene.check_namespace(namespace):
+            if check_namespace(namespace):
                 if not self._confirm_namespace_removal(namespace):
                     raise RuntimeError('Namespace removal aborted by user.')
-                scene.delete_namespace(namespace)
+                delete_namespace(namespace)
                 report.append('delete_namespace complete.')
             if self.import_mode == 'import':
                 try:
-                    files.import_file(
+                    import_file(
                         file_path=import_file_path, namespace=namespace)
                     report.append('import_file complete.')
                 except Exception as e:
@@ -226,7 +231,7 @@ class FileDialog(MayaDialog):
             elif self.import_mode == 'reference':
                 # files.reference_file(
                 #     file_path=self.file_path_module.get(), namespace=namespace)
-                files.reference_file(
+                reference_file(
                     file_path=self.file_path_controller.file_path,
                     namespace=namespace)
             else:
@@ -242,4 +247,4 @@ class FileDialog(MayaDialog):
 
     def _remove_file_button_clicked(self):
         LOGGER.debug('Removing File...')
-        scene.delete_namespace(self.scene_type)
+        delete_namespace(self.scene_type)

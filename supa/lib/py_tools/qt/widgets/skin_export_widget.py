@@ -3,7 +3,8 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
 from smks_core.maya.rigging.deformers import import_skin_weights_from_file
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.features import path_manager
+from supa.lib.py_tools.features.path_manager.xport_path_controller import (
+    XportPathController)
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 from supa.lib.py_tools.qt.holders import SmartHolder
 
@@ -37,7 +38,7 @@ class SkinExportWidget(QWidget):
                                                   item_type='deformable')
 
         # File path module
-        self.xport_path_controller = path_manager.XportPathController(
+        self.xport_path_controller = XportPathController(
             label='Import/Export file path')
 
         self.import_skin_button = SmartButton(icon=SmartIcon('import'))
@@ -98,7 +99,7 @@ class SkinExportWidget(QWidget):
     def set_controller(self, controller):
         self._controller = controller
 
-        self.import_skin_button.subscribe(import_skin_weights_from_file)
+        self.import_skin_button.subscribe(controller.import_skin)
         self.export_skin_button.subscribe(controller.export_skin)
 
         self.deformable_item_holder.set_controller(controller)
