@@ -1,19 +1,23 @@
 import shiboken2
+from qtpy.QtWidgets import QMainWindow, QWidget
 from maya import OpenMayaUI
-from PySide2 import QtWidgets
 import pymel.core as pm
 from smks_core.logging import LOGGER
 
-MAYA_MAIN_WINDOW_PTR = OpenMayaUI.MQtUtil.mainWindow()
-MAYA_MAIN_WINDOW = shiboken2.wrapInstance(int(MAYA_MAIN_WINDOW_PTR),
-                                              QtWidgets.QMainWindow)
 
+def get_maya_main_window():
+    maya_main_window_ptr = OpenMayaUI.MQtUtil.mainWindow()
+    if maya_main_window_ptr is None:
+        return None
+    return shiboken2.wrapInstance(int(maya_main_window_ptr),
+                                  QMainWindow)
 
 def get_node_editor_widgets():
     # Get Maya main window
+    maya_main_window = get_maya_main_window()
 
     # List NodeEditor panels
-    child_widgets = MAYA_MAIN_WINDOW.findChildren(QtWidgets.QWidget)
+    child_widgets = maya_main_window.findChildren(QWidget)
     node_editor_widgets = []
     for widget in child_widgets:
         if widget.windowTitle() == 'Node Editor':

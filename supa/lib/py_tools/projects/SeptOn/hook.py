@@ -1,7 +1,10 @@
-from smks_core.logging import LOGGER, SPACE
-import traceback
-import maya.cmds as mc
 import sys
+import traceback
+
+import maya.cmds as mc
+
+from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.animation import remove_items_anim_curves
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -18,16 +21,14 @@ logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
 
 try:
-    from smks_core.pipe import path_tools, tools
-    from smks_core.maya import animation
-    from smks_core.maya.rigging import rig_tools
+    from smks_core.maya.rigging.rig_tools import lock_rig, set_rotate_orders
 
     # Animation Curves --------------------------------------------------------
-    animation.remove_items_anim_curves(mc.ls('*_anim', 'facial:*_anim'))
+    remove_items_anim_curves(mc.ls('*_anim', 'facial:*_anim'))
     # -------------------------------------------------------------------------
 
     # Update BKSN
-    asset = path_tools.get_scene_info('asset')
+    asset = get_scene_info('asset')
     LOGGER.info('Looking for BKSN...')
     bksns = mc.ls('*_BKSN')
     if not bksns:
@@ -39,7 +40,7 @@ try:
             raise RuntimeError("No object nammed '{}' in the scene.".format(
                 msh_grp))
         # Create BKSN if missing
-        bksns.append(tools.add_to_BKSN(msh_grp))
+        bksns.append(add_to_BKSN(msh_grp))
     elif len(bksns) > 1:
         raise RuntimeError(
             'More than one BKSN ({}) were found in the scene'.format(bksns))
@@ -52,8 +53,8 @@ try:
     # Update VrayUserAttr
     # tools.update_vray_attr_from_asset()  # Done when baking Anim
 
-    rig_tools.lock_rig()
-    rig_tools.set_rotate_orders()
+    lock_rig()
+    set_rotate_orders()
 
 
 except Exception:

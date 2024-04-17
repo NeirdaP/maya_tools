@@ -2,10 +2,10 @@
 import sys
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.utils.maya import name
 from smks_core.maya import selection, references
-from smks_core.pipe import tools, path_tools
-from smks_core.maya.rigging import actor, clean
+from smks_core.maya.rigging.actor import actorize
+from smks_core.maya.naming import remove_all_namespaces
+from smks_core.maya.rigging.clean import delete_hidden_items
 
 # Logger ----------------------------------------------------------------------
 logger = LOGGER.getLogger('hook')
@@ -21,12 +21,12 @@ references.import_references()
 
 # Remove Namespaces -----------------------------------------------------------
 logger.info('Removing all Namespaces...')
-name.remove_all_namespaces()
+remove_all_namespaces()
 
 model_grp = 'MODEL__grp'
 # Remove hidden meshes
 if maya.cmds.objExists(model_grp):
-    clean.delete_hidden_items(
+    delete_hidden_items(
         [model_grp, ], children=True, object_type='mesh')
 
 items = (
@@ -44,10 +44,10 @@ for item in items:
             maya.cmds.scaleConstraint('skull_up_02', item, mo=1)
 
 # Actorize when necessary -----------------------------------------------------
-asset = path_tools.get_scene_info('asset')
+asset = get_scene_info('asset')
 logger.info("Asset: '{}'".format(asset))
 
-asset_type = path_tools.get_scene_info('asset_type')
+asset_type = get_scene_info('asset_type')
 logger.info("{}type: '{}'".format(SPACE, asset_type))
 
 if asset_type in ('PROPS',):
@@ -68,17 +68,18 @@ if asset_type in ('PROPS',):
         transforms = maya.cmds.ls(type='transform')
         maya.cmds.select(transforms, replace=True)
         meshes = selection.get_selected_meshes()
-        actor.actorize(meshes)
+        actorize(meshes)
 
 # Update BKSN -----------------------------------------------------------------
 logger.info('Updating BKSN...')
 if asset_type == 'SETS':
     # Create an empty BKSN
-    bksn = tools.add_type_to_static_bksn(item_type='mesh')
+    # bksn = tools.add_type_to_static_bksn(item_type='mesh')
     logger.info('static bksn content: {}'.format(maya.cmds.sets(bksn, q=True)))
 else:
-    bksn = tools.add_type_to_BKSN(item_type='mesh')
-logger.info('bksn: {}'.format(bksn))
+    pass
+    # bksn = tools.add_type_to_BKSN(item_type='mesh')
+# logger.info('bksn: {}'.format(bksn))
 
 # logger.info('set_members: {}'.format(maya.cmds.sets(bksn, q=True)))
 # logger.info('select: {}'.format(maya.cmds.select(bksn)))

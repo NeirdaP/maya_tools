@@ -7,8 +7,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager impo
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
     MayaLimbModelUpdater)
 
-
-from smks_core.pipe.pipe_controller import PipeController
+from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
 
 from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import MultipleRootsError
@@ -41,7 +40,7 @@ class _PymonkSubControllersManager(object):
         self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
         self._skin_controller = SkinController()
-        self._pipe_controller = PipeController()
+        self._pipe_controller = BurrowController()
 
     # @property
     # def asset_properties(self):

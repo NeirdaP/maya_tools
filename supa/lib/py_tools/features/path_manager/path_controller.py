@@ -73,9 +73,8 @@ class PathController(PaletteController):
         """
         from maya import cmds
         file_filter = '*ma'
-        user_choice = cmds.fileDialog2(
-            startingDirectory=self.default_dirname, fileFilter=file_filter,
-            fileMode=1)
+        user_choice = cmds.fileDialog2(startingDirectory=self.default_dirname,
+                                       fileFilter=file_filter, fileMode=1)
         if user_choice:
             self._user_file_path = user_choice[0]
             self._set_user_file_path()

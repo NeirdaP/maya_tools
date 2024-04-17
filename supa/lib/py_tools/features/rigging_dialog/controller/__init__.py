@@ -1,32 +1,50 @@
 import os
 import traceback
+
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.pipe import path_tools
-from smks_core.maya.rigging_controller import \
-    MayaRiggingController
-from smks_core.maya import attributes, axes, joints, naming
+
+from smks_core.maya.attributes.set import (show_items_joint_orient,
+                                           set_items_rotate_order_for_anim, )
+from smks_core.maya.axes import show_items_local_axes, hide_items_local_axes
+from smks_core.maya.joints import set_draw_style
+from smks_core.maya.naming import filter_name
+
+from smks_core.pipe.path_tools import DataTypes
+
+from smks_core.python.list_tools import plural
+
+
+from smks_core.maya.rigging.update_item_shape import add_shape_to_items
+from smks_core.pipe.directories import (get_default_file_path,
+                                        get_asset_data_directory, )
+
+from smks_core.maya.rigging_controller import MayaRiggingController
 from smks_core.maya.deformers import MirrorFfd
 from smks_core.maya.selection import select_items
 from smks_core.maya.selection import track_select_order
 from smks_core.maya.shapes import get_atomic_components
 from smks_core.maya.decorators import undoable
-from smks_core.maya.display import set_color
-from smks_core.maya.display import set_items_display_type
-from smks_core.maya.rigging import (curve_tools, rig_ffd, orient, smart_create,
+from smks_core.maya.display import set_color, set_items_display_type
+from smks_core.maya.rigging import (rig_ffd, orient, smart_create,
                                     rig_tools, update_item_shape, )
+from smks_core.maya.rigging.curve_tools import (curve_from_vertices,
+                                                export_curve_scripts,
+                                                import_curve_scripts, )
 from smks_core.maya.rigging.shapes import update_with_nurbs
 from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.rig_tools import rig_items
 from smks_core.maya.rigging.xforms import snap_items
+
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog, ProgressDialog
 from .model_controller import ModelController
 from ..view.dialogs import SelectionDialog
 from smks_core.maya.selection import get_selected_items
 from smks_core.maya.selection import get_selected_items_of_type
 from smks_core.maya.rigging.create_placed_item import create_placed_items
 from smks_core.maya.settings import warn_symmetry
-from smks_core.maya.naming_conventions.naming_convention_controller import NamingConventionController
+from smks_core.maya.naming_conventions.naming_convention_controller import (
+    NamingConventionController)
 
 
 class RiggingDialogController(ModelController):
@@ -95,10 +113,8 @@ class RiggingDialogController(ModelController):
             shape = first_selected_item.node()
             # Get transform from shape
             base_name = shape.getParent()
-        base_name = naming.filter_name(
-            base_name,
-            show_namespace=False,
-            search_replace={'_msh': '', '_geo': ''})
+        base_name = filter_name(base_name, show_namespace=False,
+                                search_replace={'_msh': '', '_geo': ''})
         return base_name
 
     def get_item_type(self):
@@ -219,10 +235,10 @@ class RiggingDialogController(ModelController):
                 naming_convention=self.ui_naming_convention,
             )
 
-            LOGGER.debug('self.controller.auto_rig: {}'.format(self.auto_rig))
+            LOGGER.debug(f'self.controller.auto_rig: {self.auto_rig}')
             if self.auto_rig:
-                LOGGER.debug("{}Auto_rigging {} placed_items...".format(
-                    SPACE, len(placed_items)))
+                LOGGER.debug(f"{SPACE}Auto_rigging {len(placed_items)} "
+                             f"placed_items...")
                 controllers = rig_items(
                     placed_items,
                     shape_preset=self.shape_preset,
@@ -233,12 +249,11 @@ class RiggingDialogController(ModelController):
                     rig_mode=self.rig_mode,
                     auto_color=self.auto_color,
                     naming_convention=self.ui_naming_convention,
-                    reparent=True
-                )
+                    reparent=True)
 
                 LOGGER.debug('controllers:')
                 for controller in controllers:
-                    LOGGER.debug('{}- {}'.format(SPACE, controller))
+                    LOGGER.debug(f'{SPACE}- {controller}')
 
                 if controllers:
                     if self.auto_color:
@@ -247,24 +262,17 @@ class RiggingDialogController(ModelController):
                     return True
 
     def snap_items(self):
-        if not self.selected_items:
-            raise RuntimeError(
-                'Please select at least one item that you want to snap')
-
-        if not self.snap_targets:
-            raise RuntimeError(
-                'Please load at least one snap_target before '
-                'snaping'.format(
-                    self.snap_targets))
-
-        snap_items(
-            items_to_snap=self.selected_items,
-            target_items=self.snap_targets)
+        selected = self.selected_items
+        targets = self.snap_targets
+        assert selected, (f'Expected at least one selected item got: '
+                          f'{selected}.')
+        assert targets, f'Expected at least one snap_target, got: {targets}.'
+        snap_items(items_to_snap=selected, target_items=targets)
 
     def set_draw_style(self, index):
         """Set Selected Joints' Draw Style."""
         LOGGER.debug('index: {}'.format(index))
-        joints.set_draw_style(self.selected_joints, index)
+        set_draw_style(self.selected_joints, index)
 
     def set_normal_display(self):
         """Set normal display."""
@@ -286,26 +294,26 @@ class RiggingDialogController(ModelController):
 
     def show_jo(self):
         """Display Joint Orient Attributes."""
-        attributes.show_items_joint_orient(self.selected_joints, True)
+        show_items_joint_orient(self.selected_joints, True)
 
     def hide_jo(self):
         """Hide Joint Orient Attributes."""
-        attributes.show_items_joint_orient(self.selected_joints, False)
+        show_items_joint_orient(self.selected_joints, False)
 
     def show_laxis(self):
         """Display Selected Items' Local Rotation Axes."""
-        axes.show_items_local_axes(self.selected_transforms)
+        show_items_local_axes(self.selected_transforms)
 
     def hide_laxis(self):
         """Hide Selected Items' Local Rotation Axes."""
-        axes.hide_items_local_axes(self.selected_transforms)
+        hide_items_local_axes(self.selected_transforms)
 
     def show_ro(self):
         """
         Set Selected Items' Rotation Order attribute to Visible in the
         ChannelBox and Non-Keyable.
         """
-        attributes.set_items_rotate_order_for_anim(self.selected_transforms)
+        set_items_rotate_order_for_anim(self.selected_transforms)
 
     @notify_user
     def select_cvs(self):
@@ -352,12 +360,14 @@ class RiggingDialogController(ModelController):
 
     @notify_user
     def update_shape_from_selected_vertices(self):
-        """Update shape from selected vertices (Selection Order Sensitive)."""
+        """
+        Update shape from selected vertices (Selection Order Sensitive).
+        TODO - Debug statiblity Issue.
+        """
         raise RuntimeError('Temporarily disabled for stability issue.')
-        curve_tools.curve_from_vertices(
-            transform_ref=self.controller_holder.get(),
-            components_selection=self.ordered_selected_items,
-            delete_original_shapes=self.replace_shape)
+        curve_from_vertices(transform_ref=self.controller_holder.get(),
+                            components_selection=self.ordered_selected_items,
+                            delete_original_shapes=self.replace_shape)
 
     @notify_user
     def update_shape_with_locator_shape(self):
@@ -376,9 +386,8 @@ class RiggingDialogController(ModelController):
         LOGGER.debug('Created item: {}'.format(ref_shape_item))
 
         try:
-            update_item_shape.add_shape_to_items(
-                selected_items, ref_shape_item,
-                replace_shape=self.replace_shape)
+            add_shape_to_items(selected_items, ref_shape_item,
+                               replace_shape=self.replace_shape)
             select_items(selected_items, replace=True)
         except Exception as e:
             traceback.print_exc()
@@ -389,7 +398,7 @@ class RiggingDialogController(ModelController):
         """Export Shape data from selected items."""
         items_amount = len(self.selected_curves)
 
-        self.confirm_dialog = smart_dialogs.ConfirmDialog(
+        self.confirm_dialog = ConfirmDialog(
             '{} items selected.\n\n'
             'Do you want to export these shapes data?'.format(items_amount))
         confirm_export = self.confirm_dialog.exec_()
@@ -397,8 +406,7 @@ class RiggingDialogController(ModelController):
             raise RuntimeError('Export cancelled.')
 
         if self.check_export_items():
-            destination_file_path = path_tools.get_default_file_path(
-                scene_type='shapes')
+            destination_file_path = get_default_file_path(scene_type='shapes')
             LOGGER.debug('destination_file_path: {}'.format(
                 destination_file_path))
 
@@ -412,7 +420,7 @@ class RiggingDialogController(ModelController):
             # Save animation as a json file
             save = 1
             if os.path.isfile(destination_file_path):
-                self.confirm_dialog = smart_dialogs.ConfirmDialog(
+                self.confirm_dialog = ConfirmDialog(
                     "destination_file_path already exists:\n{}\n\nDo  you "
                     "want to override it?".format(destination_file_path))
 
@@ -422,15 +430,10 @@ class RiggingDialogController(ModelController):
                     LOGGER.debug('Export cancelled by User.')
 
             if save:
-                progress_dialog = smart_dialogs.ProgressDialog(
-                    'Saving animation data...')
+                progress_dialog = ProgressDialog('Saving animation data...')
 
-                def progress_callback(
-                        progress=None,
-                        maximum=None,
-                        label_text=None,
-                        query=None
-                ):
+                def progress_callback(progress=None, maximum=None,
+                                      label_text=None, query=None):
 
                     if query:
                         LOGGER.debug("querying '{}'...".format(query))
@@ -460,7 +463,7 @@ class RiggingDialogController(ModelController):
                                     label_text))
                             progress_dialog.setLabelText(label_text)
 
-                if curve_tools.export_curve_scripts(
+                if export_curve_scripts(
                         items=self.selected_curves,
                         destination_file_path=destination_file_path,
                         progress_callback=progress_callback):
@@ -478,35 +481,26 @@ class RiggingDialogController(ModelController):
 
         # Ask User for Action Confirmation
         items_amount = len(self.selected_curves)
-        plural = False
-        if items_amount > 1:
-            plural = True
-
-        self.confirm_dialog = smart_dialogs.ConfirmDialog(
-            "Do you want to import shape data on {} selected item{}?".format(
-                items_amount, 's' * plural))
+        plr = plural(self.selected_curves)
+        self.confirm_dialog = ConfirmDialog(f"Do you want to import shape data "
+                                            f"on {items_amount} selected item"
+                                            f"{plr}?")
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
             LOGGER.debug('Export cancelled.')
             return False
 
-        LOGGER.debug('Importing shape data on {} item{}...'.format(
-            items_amount, 's' * plural))
+        LOGGER.debug(f"Importing shape data on {items_amount} item {plr}...")
 
-        source_file_path = path_tools.get_default_file_path(
-            scene_type='shapes')
-        LOGGER.debug('source_file_path: {}'.format(source_file_path))
+        asset_data_directory = get_asset_data_directory()
+        source_file_path = get_default_file_path(asset_data_directory,
+                                                 scene_type=DataTypes.SHAPES)
+        LOGGER.debug(f'source_file_path: {source_file_path}')
 
-        progress_dialog = smart_dialogs.ProgressDialog(
-            'Saving animation data...')
+        progress_dialog = ProgressDialog('Saving animation data...')
 
-        def progress_callback(
-                progress=None,
-                maximum=None,
-                label_text=None,
-                query=None
-        ):
-
+        def progress_callback(progress=None, maximum=None, label_text=None,
+                              query=None):
             if query:
                 LOGGER.debug("querying '{}'...".format(query))
                 if query == 'progress':
@@ -514,11 +508,9 @@ class RiggingDialogController(ModelController):
                 elif query == 'maximum':
                     queried_value = progress_dialog.maximum()
                 else:
-                    raise RuntimeError(
-                        'Non-valid query {}.'.format(query))
+                    raise RuntimeError(f'Non-valid query {query}.')
 
-                LOGGER.debug(
-                    "Found: '{}'...".format(queried_value))
+                LOGGER.debug(f"Found: '{queried_value}'...")
 
                 return queried_value
             else:
@@ -526,18 +518,15 @@ class RiggingDialogController(ModelController):
                     LOGGER.debug('setting maximum...')
                     progress_dialog.setMaximum(maximum)
                 if progress:
-                    LOGGER.debug(
-                        'setting progress value...{}'.format(progress))
+                    LOGGER.debug(f'setting progress value...{progress}')
                     progress_dialog.setValue(progress)
                 if label_text:
-                    LOGGER.debug('setting label_text value...{}'.format(
-                        label_text))
+                    LOGGER.debug(f'setting label_text value...{label_text}')
                     progress_dialog.setLabelText(label_text)
 
-        curve_tools.import_curve_scripts(
-            items=self.selected_curves,
-            source_file_path=source_file_path,
-            progress_callback=progress_callback)
+        import_curve_scripts(items=self.selected_curves,
+                             source_file_path=source_file_path,
+                             progress_callback=progress_callback)
 
     # Public methods ##########################################################
     @staticmethod
@@ -745,7 +734,7 @@ class RiggingDialogController(ModelController):
 
                 LOGGER.debug('controllers:')
                 for controller in controllers:
-                    LOGGER.debug('{}- {}'.format(SPACE, controller))
+                    LOGGER.debug(f'{SPACE}- {controller}')
 
                 if controllers:
                     if self.auto_color:
@@ -766,8 +755,7 @@ class RiggingDialogController(ModelController):
 
     # Up Selection
     def _update_ups(self):
-        LOGGER.debug(
-            'self.ups_selection_line: {}'.format(self.ups_selection_line))
+        LOGGER.debug(f'self.ups_selection_line: {self.ups_selection_line}')
         self.ups_selection_line.setText(str(len(self.ups_selection_seq)))
 
     def _reselect_up_selection(self):

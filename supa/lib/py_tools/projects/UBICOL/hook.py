@@ -1,9 +1,14 @@
 """Hook Module."""
 import sys
-from smks_core.logging import LOGGER, SPACE
 import traceback
+
 import maya.cmds
 
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.maya.animation import remove_anim_curves
+from smks_core.maya.references import import_references
+from smks_core.maya.rigging.selection_sets import create_pattern_set
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -28,10 +33,7 @@ try:
     # START ###################################################################
     logger.info('Start...')
     from supa.projects.CPNEF import lib
-    from smks_core.maya import animation, references
-    from smks_core.pipe import tools
-    from smks_core.maya.rigging import rig_tools, selection_sets
-    from pipe import path_tools
+    from smks_core.maya.rigging.rig_tools import lock_rig, clean_rig
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -46,21 +48,21 @@ try:
     anim_set = ''
     if not maya.cmds.objExists(ANIM_SET_NAME):
         # Update anim_set with facial controllers
-        anim_set = selection_sets.create_pattern_set(
+        anim_set = create_pattern_set(
             '*_anim', set_name=ANIM_SET_NAME,
             remove_name_pattern=None, fill_existing=True, delete_old=False)
     else:
         anim_set = str(ANIM_SET_NAME)
     logger.info('Created anim_set: {}'.format(anim_set))
 
-    all_anim_set = selection_sets.create_pattern_set(
+    all_anim_set = create_pattern_set(
         anim_set, set_name=ALL_ANIM_SET_NAME,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
     logger.info('Created all_anim_set: {}'.format(all_anim_set))
 
     if maya.cmds.objExists("facial:*"):
         # Update anim_set with facial controllers
-        facial_anim_set = selection_sets.create_pattern_set(
+        facial_anim_set = create_pattern_set(
             'facial:*_anim', set_name='facial:anim_set',
             remove_name_pattern=None, fill_existing=True, delete_old=False)
         try:
@@ -71,15 +73,15 @@ try:
 
     # Animation Curves
     logger.info('all_anim_set: {}'.format(all_anim_set))
-    animation.remove_anim_curves(anim_set_name=all_anim_set)
+    remove_anim_curves(anim_set_name=all_anim_set)
     # -------------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------
     logger.info('Importing references...')
-    references.import_references()
+    import_references()
 
-    rig_tools.clean_rig()
-    rig_tools.lock_rig()
+    clean_rig()
+    lock_rig()
 
 except Exception:
     traceback.print_exc()

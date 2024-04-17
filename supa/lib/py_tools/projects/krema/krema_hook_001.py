@@ -17,7 +17,6 @@ for path in sys.path:
 try:
     logger = LOGGER.getLogger('HOOK')
 
-    from smks_core.pipe import tools
     from smks_core.maya import animation, references
     from smks_core.maya.rigging import clean, selection_sets
     from supa.lib.py_tools.projects.krema import maps, vray_tools
@@ -25,7 +24,7 @@ try:
     logger.info('file: {}'.format(__file__))
 
     # Update Vray User Attribute
-    tools.update_vray_attr_from_asset()
+    update_vray_attr_from_asset()
 
     anim_set_name = 'all_anim_set'
     anim_set = selection_sets.create_pattern_set(
@@ -56,7 +55,7 @@ try:
     else:
         bksn_content = maya.cmds.spaceLocator(n='default_bksn_content')
 
-    tools.add_to_BKSN(bksn_content)
+    add_to_BKSN(bksn_content)
     # -------------------------------------------------------------------------
 
     maps.assign_proper_map()

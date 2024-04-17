@@ -4,41 +4,34 @@ from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
 
+from smks_core.maya.animation import remove_anim_curves
+from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.maya.cameras import get_scene_image_planes, get_scene_cameras
+
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
     '__init__.py')
-execfile(file_path)
 
-print 'sys.path:'
+print('sys.path:')
 for path in sys.path:
-    print path
+    print(path)
 
 try:
     logger = LOGGER.getLogger('HOOK')
 
-    from smks_core.pipe import tools
     from supa.lib.py_tools.projects.entomon import restore_sprite_atlas_path
     from supa.lib.py_tools.projects.entomon import disable_dynamics
-
-    # from update_face_atlas_infos import update_face_atlas_infos
-
-    reload(tools)
-    reload(restore_sprite_atlas_path)
-    reload(disable_dynamics)
-    reload(cameras)
-    reload(animation)
-    reload(scene)
 
     logger.info('file: {}'.format(__file__))
 
     # Clean Image Planes
-    image_planes = cameras.get_scene_image_planes()
+    image_planes = get_scene_image_planes()
     logger.info("Deleting '{}' image plane.".format(len(image_planes)))
     maya.cmds.delete(image_planes)
     # -------------------------------------------------------------------------
 
     # Clean Cameras
-    cameras = cameras.get_scene_cameras()
+    cameras = get_scene_cameras()
     for camera in cameras:
         logger.info("setting '{}' camera's visiblity to 0".format(camera))
         maya.cmds.setAttr('{}.v'.format(camera), 0)
@@ -49,7 +42,7 @@ try:
     # -------------------------------------------------------------------------
 
     # Animation Curves
-    animation.remove_anim_curves(anim_set_name='control_set')
+    remove_anim_curves(anim_set_name='control_set')
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
@@ -70,27 +63,24 @@ try:
     else:
         bksn_content = maya.cmds.spaceLocator(n='default_bksn_content')
 
-    tools.add_to_BKSN(bksn_content)
+    add_to_BKSN(bksn_content)
     # -------------------------------------------------------------------------
 
     # Lock Joints -------------------------------------------------------------
-    from smks_core.maya import attributes, animation, cameras, scene
-
-    reload(attributes)
 
     joints = maya.cmds.ls('FK*_?', type='joint', sn=True)
     set_members = maya.cmds.sets('control_set', q=True)
     logger.info('joints: {}'.format(joints))
     logger.info('set_members: {}'.format(set_members))
 
-        for jnt in joints:
-        print '{}- {}'.format(SPACE, jnt)
+    for jnt in joints:
+        print('{}- {}'.format(SPACE, jnt))
         if jnt not in set_members:
             for attr in ('t', 'r', 's'):
                 for axis in ('x', 'y', 'z'):
                     attr_name = '{}.{}{}'.format(jnt, attr, axis)
                     logger.info('{}- {}'.format(SPACE * 2, attr_name))
-                    attributes.lock_attributes((attr_name,))
+                    lock_attributes((attr_name,))
     # -------------------------------------------------------------------------
 
     # Restore sprite atlas path -----------------------------------------------

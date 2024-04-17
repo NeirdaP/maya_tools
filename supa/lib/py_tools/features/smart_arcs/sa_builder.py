@@ -1,9 +1,9 @@
 """Smart Arcs."""
-import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.maya.attributes import connections
-from smks_core.maya import display
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.display import set_color
+from smks_core.maya.attributes.connections import break_connections
 
 
 # from . import sa_system
@@ -16,7 +16,7 @@ class SmartArcsBuilder(object):
     def _add_rotate_offset_attr(item, base_offset):
         mc.undoInfo(chunkName='add_rotate_offset_attr', openChunk=True)
         try:
-            rotate_offset_attr = smks_core.maya.attributes.add.add_attr(
+            rotate_offset_attr = add_attr(
                 item, 'double', '_'.join(['rotate', 'offset']))
 
             mult = mc.createNode(
@@ -69,7 +69,7 @@ class SmartArcsBuilder(object):
                     name='_'.join([joint, 'motion', 'path']),
                     worldUpType='object',
                     worldUpObject=self.center_loc)
-                connections.break_connections('.'.join([mo_path, 'uValue']))
+                break_connections('.'.join([mo_path, 'uValue']))
                 mc.setAttr('.'.join([mo_path, 'uValue']), i * 1.0 / max_value)
                 self.joints.append(joint)
         finally:
@@ -104,12 +104,12 @@ class SmartArcsBuilder(object):
                 p=[[0, 0, 0], [0, 0, z]],
                 n='_'.join([side, 'ctrl', 'crv']))
             mc.setAttr('.'.join([ctrl_line, 'ry']), base_offset)
-            display.set_color(ctrl_line, color)
+            set_color(ctrl_line, color)
 
             arc_base_name = '_'.join([side, 'arc', 'crv'])
             arc, node = mc.circle(
                 nr=(0, 1, 0), n='_'.join([arc_base_name, 'crv']))
-            display.set_color(arc, color)
+            set_color(arc, color)
             mc.parent(arc, ctrl_line, r=True)
 
             arc_joints = self._create_joints_from_arc(arc)
@@ -118,16 +118,14 @@ class SmartArcsBuilder(object):
                 ctrl_line, base_offset)
             for direction in ('positive', 'negative'):
                 LOGGER.debug('{}direction: {}'.format(SPACE * 2, direction))
-                attr = smks_core.maya.attributes.add.add_attr(
-                    ctrl_line, 'double', '_'.join([direction, 'sweep']))
+                attr = add_attr(ctrl_line, 'double', f'{direction}_sweep')
 
                 node_base_name = '_'.join([ctrl_line, direction])
 
                 attr_to_connect = rotate_offset_attr
                 if direction == 'negative':
-                    mult = mc.createNode(
-                        'multDoubleLinear',
-                        n='_'.join([node_base_name, 'mult']))
+                    mult = mc.createNode('multDoubleLinear',
+                                         n='_'.join([node_base_name, 'mult']))
                     mc.connectAttr(
                         rotate_offset_attr, '.'.join([mult, 'input1']))
                     mc.setAttr('.'.join([mult, 'input2']), -1)

@@ -1,18 +1,21 @@
 import os
 import maya.cmds
 import maya.mel
-import supa.lib.py_tools.maya.attributes as maya_attr
-from smks_core.maya.rigging import attributes as rig_attributes, connections
-from smks_core.maya import bounding_boxes
-from smks_core.python import math_tools
-from smks_core.logging import SPACE
+
+from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.attributes.connect import connect_attributes
+from smks_core.maya.attributes.copy import copy_attributes
+from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.maya.bounding_boxes import get_dimensions
+from smks_core.maya.rigging.attributes import (connect_similar_attributes,
+                                               update_similar_attributes, )
+from smks_core.python.list_tools import print_list
+from smks_core.python.math_tools import get_higher_val
 
 
 def create_locators_from_attributes(source_item):
     if maya.cmds.objExists(source_item) == 0:
-        raise NameError(
-            "Error: source_item '{}' doesn't exist".format(source_item)
-        )
+        raise NameError(f"Error: source_item '{source_item}' doesn't exist")
 
     # Create a group to hold locators
     group_name = '_'.join((source_item, 'eyeShader', 'locators', 'grp'))
@@ -125,10 +128,7 @@ def create_cgfx_shader(shader_name):
         print('shader_scene: {}'.format(shader_scene))
 
         print("\nApplying shader_scene to shader '{}' ...".format(shader))
-        maya.mel.eval(
-            'cgfxShader -e -fx "{}" {};'
-            .format(shader_scene, shader)
-        )
+        maya.mel.eval(f'cgfxShader -e -fx "{shader_scene}" {shader};')
         print("Created shader: '{}'.".format(shader))
 
         return shader, shader_set
@@ -139,16 +139,16 @@ def create_cgfx_shader(shader_name):
 
 def apply_cgfx_shader(item):
         if maya.cmds.objExists(item) == 0:
-            raise NameError("Error: item '{}' doesn't exist".format(item))
+            raise NameError(f"Error: item '{item}' doesn't exist")
 
-        shader_name = '{}_cgfxShader'.format(item)
+        shader_name = f'{item}_cgfxShader'
         shader, shader_set = create_cgfx_shader(shader_name)
 
         if maya.cmds.objExists(shader) == 0:
-            print("Error: shader '{}' doesn't exist".format(shader))
+            LOGGER.error(f"shader '{shader}' doesn't exist")
 
         if maya.cmds.objExists(shader_set) == 0:
-            print("Error: shader_set '{}' doesn't exist".format(shader_set))
+            LOGGER.error(f"shader_set '{shader_set}' doesn't exist")
 
         maya.cmds.sets(item, e=True, fe=shader_set)
 
@@ -156,19 +156,16 @@ def apply_cgfx_shader(item):
 
 
 def connect_locator_position(locator, shader, attr_target):
-    locator_translate_attrs = maya.cmds.listAttr('{}.t'.format(locator))
-    locator_translates = [
-        locator + '.' + attr for attr in locator_translate_attrs
-    ]
-    logger.debug('{}locator_translates: {}'.format(SPACE, locator_translates))
+    locator_translate_attrs = maya.cmds.listAttr(f'{locator}.t')
+    locator_translates = [locator + '.' + attr
+                          for attr in locator_translate_attrs]
+    LOGGER.debug(f'{SPACE}locator_translates: {locator_translates}')
 
-    shader_specific_attrs = maya.cmds.listAttr(
-        '{}.{}'.format(shader, attr_target))
+    shader_specific_attrs = maya.cmds.listAttr(f'{shader}.{attr_target}')
     shader_attributes = [shader + '.' + attr for attr in shader_specific_attrs]
-    logger.debug('{}shader_attributes: {}'.format(shader_attributes))
+    LOGGER.debug(f'shader_attributes: {shader_attributes}')
 
-    connections.connect_attributes(
-        locator_translates, shader_attributes, force=True)
+    connect_attributes(locator_translates, shader_attributes, force=True)
 
 
 def create_shader_anim(eye_anim):
@@ -182,21 +179,18 @@ def create_shader_anim(eye_anim):
     for eye_anim_part in eye_anim_parts:
         part = eye_anim_part
         if eye_anim_part == 'anim':
-            part = 'shader_{}'.format(eye_anim_part)
+            part = f'shader_{eye_anim_part}'
         shader_anim_parts.append(part)
-    print("shader_anim_parts: '{}'".format(shader_anim_parts))
+    LOGGER.info(f"shader_anim_parts: '{shader_anim_parts}'")
 
     shader_anim_name = '_'.join(shader_anim_parts)
-    print("shader_anim_name: '{}'".format(shader_anim_name))
+    LOGGER.info(f"shader_anim_name: '{shader_anim_name}'")
 
-    dimensions = bounding_boxes.get_dimensions(eye_anim)
-    radius = math_tools.get_higher_val(dimensions) * 0.5
+    dimensions = get_dimensions(eye_anim)
+    radius = get_higher_val(dimensions) * 0.5
 
-    shader_anim = maya.cmds.circle(
-        radius=radius,
-        normal=(1, 0, 0),
-        n=shader_anim_name
-    )[0]
+    shader_anim = maya.cmds.circle(radius=radius, normal=(1, 0, 0),
+                                   n=shader_anim_name)[0]
     maya.cmds.parent(shader_anim, eye_anim, r=True)
     attributes_to_lock = []
     for channel in ('t', 'r', 's'):
@@ -206,42 +200,34 @@ def create_shader_anim(eye_anim):
     full_name_attributes_to_lock = [
         shader_anim + '.' + attr for attr in attributes_to_lock
     ]
-    dg.dPrint(
-        1,
-        debug,
-        'full_name_attributes_to_lock: {}'
-        .format(full_name_attributes_to_lock)
-    )
-    maya_attr.lock_attributes(full_name_attributes_to_lock)
+    print_list(full_name_attributes_to_lock)
+    lock_attributes(full_name_attributes_to_lock)
 
     return shader_anim
 
 
 def connect_shader_anim_to_shader(shader_anim, shader):
-    rig_attributes.connect_similar_attributes(
-        shader_anim,
-        shader,
+    connect_similar_attributes(
+        shader_anim, shader,
         ('0', '1', '2', 'R', 'G', 'B', 'CorneaIndexOfRefraction'),
-        ('X', 'Y', 'Z', 'X', 'Y', 'Z', 'CorneaRefractIOR')
-    )
+        (
+            'X', 'Y', 'Z', 'X', 'Y', 'Z', 'CorneaRefractIOR'))
 
 
 def connect_shader_attributes_to_item_attributes(shader, item):
-    rig_attributes.connect_similar_attributes(
+    connect_similar_attributes(
         shader,
         item,
         ('X', 'Y', 'Z', 'X', 'Y', 'Z', 'CorneaRefractIOR'),
-        ('0', '1', '2', 'R', 'G', 'B', 'CorneaIndexOfRefraction')
-    )
+        ('0', '1', '2', 'R', 'G', 'B', 'CorneaIndexOfRefraction'))
 
 
 def update_shader_anim_from_eye_geo_attributes(shader_anim, item):
-    rig_attributes.update_similar_attributes(
+    update_similar_attributes(
         item,
         shader_anim,
         ('0', '1', '2', 'R', 'G', 'B', 'CorneaIndexOfRefraction'),
-        ('X', 'Y', 'Z', 'X', 'Y', 'Z', 'CorneaRefractIOR'),
-    )
+        ('X', 'Y', 'Z', 'X', 'Y', 'Z', 'CorneaRefractIOR'))
 
 
 def connect_locators_to_shader_attributes(locators, shader):
@@ -261,18 +247,14 @@ def connect_locators_to_shader_attributes(locators, shader):
 
 
 def lock_shader_anim_attributes(shader_anim):
-    debug = 1
     for attr in ('Center', 'Front', 'Up'):
-        attributes = maya.cmds.listAttr('{}.{}'.format(shader_anim, attr))
+        attributes = maya.cmds.listAttr(f'{shader_anim}.{attr}')
         for attr in attributes:
-            full_name_attr = '{}.{}'.format(shader_anim, attr)
-            dg.dPrint(3, debug, 'Looking if {} exists'.format(full_name_attr))
+            full_name_attr = f'{shader_anim}.{attr}'
+            print_list(full_name_attr)
             if maya.cmds.objExists(full_name_attr):
-                dg.dPrint(4, debug, 'Yes.')
-                dg.dPrint(
-                    4, debug,
-                    "Deleting attr '{}'...".format(full_name_attr)
-                )
+                LOGGER.info(f'Yes.')
+                LOGGER.info(f"Deleting attr '{full_name_attr}'...")
                 maya.cmds.deleteAttr(full_name_attr)
 
 
@@ -281,7 +263,7 @@ def create_eye_shader_setup(item, eye_anim, head_anim):
     constrain_locators(locators, eye_anim, head_anim)
     shader = apply_cgfx_shader(item)
     shader_anim = create_shader_anim(eye_anim)
-    maya_attr.copy_attributes(item, shader_anim, copy_value=True)
+    copy_attributes(item, shader_anim, copy_value=True)
     connect_shader_anim_to_shader(shader_anim, shader)
     connect_locators_to_shader_attributes(locators, shader)
     connect_shader_attributes_to_item_attributes(shader, item)
@@ -290,34 +272,34 @@ def create_eye_shader_setup(item, eye_anim, head_anim):
 def patch_eye_shader_connections():
     debug = 1
 
-    dg.dPrint(1, debug, "\n\n")
-    dg.dPrint(1, debug, "[ patch_eye_shader_connections ] script...")
+    LOGGER.info("\n\n")
+    LOGGER.info("[ patch_eye_shader_connections ] script...")
 
     # list CGFX shaders
-    dg.dPrint(1, debug, "\n")
-    dg.dPrint(1, debug, 'Looking for cgfx_shaders...')
+    LOGGER.info("\n")
+    LOGGER.info('Looking for cgfx_shaders...')
     cgfx_shaders = maya.cmds.ls('*_eye_geo_cgfxShader', sn=True)
     if cgfx_shaders:
-        dg.dPrint(2, debug, 'cgfx_shaders:')
+        LOGGER.info('cgfx_shaders:')
         for cgfx_shader in cgfx_shaders:
-            dg.dPrint(3, debug, cgfx_shader)
+            LOGGER.info(cgfx_shader)
 
     # list eye geometries
-    dg.dPrint(1, debug, "\n")
-    dg.dPrint(1, debug, 'Looking for eye_transforms...')
+    LOGGER.info("\n")
+    LOGGER.info('Looking for eye_transforms...')
     eye_transforms = maya.cmds.ls('*_eye_geo', type='transform', sn=True)
     if eye_transforms:
-        dg.dPrint(2, debug, 'eye_transforms:')
+        LOGGER.info('eye_transforms:')
         for eye_transform in eye_transforms:
-            dg.dPrint(3, debug, eye_transform)
+            LOGGER.info(eye_transform)
 
     for eye_transform, cgfx_shader in zip(eye_transforms, cgfx_shaders):
-        dg.dPrint(2, debug, "\n")
-        dg.dPrint(2, debug, "eye_transform: {}".format(eye_transform))
-        dg.dPrint(2, debug, "cgfx_shader:   {}".format(cgfx_shader))
+        LOGGER.info("\n")
+        LOGGER.info("eye_transform: {}".format(eye_transform))
+        LOGGER.info("cgfx_shader:   {}".format(cgfx_shader))
 
         # check if eye is connected to cgfx_shader
-        dg.dPrint(2, debug, 'check if eye is connected to cgfx_shader...')
+        LOGGER.info('check if eye is connected to cgfx_shader...')
 
-    dg.dPrint(1, debug, "\n")
-    dg.dPrint(1, debug, "[ patch_eye_shader_connections ] Done.")
+    LOGGER.info("\n")
+    LOGGER.info("[ patch_eye_shader_connections ] Done.")

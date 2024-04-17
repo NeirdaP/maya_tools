@@ -1,8 +1,10 @@
-import smks_core.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-# from smks_core.utils.maya import skinning
-from smks_core.maya import hierarchy
+
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.hierarchy import get_full_hierarchy
+from smks_core.maya.skinning.get import get_skin_cluster
 
 CONNECT_MAPPING = {
     'c_root_anim': {
@@ -266,7 +268,7 @@ def set_bind_pose(
     root_src_pos = maya.cmds.xform(root_joint, query=True, ws=True, t=True)
 
     # Disable skinCluster
-    skin_clusters = skin.get_skin_cluster(mesh)
+    skin_clusters = get_skin_cluster(mesh)
     if not skin_clusters:
         raise RuntimeError('Given mesh has no skin_cluster'.format())
 
@@ -412,7 +414,7 @@ def convert_skeleton(root_joint='mixamorig:Hips'):
     # Function that creates a duplicate skeleton compatible with the automonk
     # from a generic mixamo generated skeleton.
     '''
-    relatives = hierarchy.get_full_hierarchy(root_joint)
+    relatives = get_full_hierarchy(root_joint)
     LOGGER.debug('relatives:')
 
     am_skeleton = []
@@ -448,5 +450,5 @@ def convert_skeleton(root_joint='mixamorig:Hips'):
     maya.cmds.parent(am_skeleton[0], template_jnt_grp)
     for am_item in am_skeleton:
         radius = maya.cmds.getAttr('{}.radius'.format(am_item))
-        smks_core.maya.attributes.add.add_attr(am_item, 'double', 'animRadius', dv=radius)
+        add_attr(am_item, 'double', 'animRadius', dv=radius)
         maya.cmds.setAttr('{}.animRadius'.format(am_item), radius)

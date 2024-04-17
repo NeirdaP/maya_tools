@@ -1,5 +1,4 @@
-"""fix_skin Module."""
-
+"""Reset Attrs Rig Dialog Module."""
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -30,13 +29,15 @@ class ResetAttrsRigDialog(AMTool):
         """Run Tool."""
         print('Attributes')
         from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
+        from supa.lib.py_tools.qt.dialogs.reset_attributes_dialog import (
+            ResetAttributesRigDialog)
 
         force_init_model = False
 
         if not self.model or force_init_model:
             print('creating new model')
             self.model = reset_attributes_dialog.ResetAttributesModel()
-        my_ui = reset_attributes_dialog.ResetAttributesRigDialog(self.model)
+        my_ui = ResetAttributesRigDialog(self.model)
         my_ui.show()
         # maya.cmds.headsUpMessage(
         #     'Selected {} animation curves.'.format(amount))

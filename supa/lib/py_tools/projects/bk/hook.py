@@ -1,8 +1,13 @@
 import os
 import sys
-from smks_core.logging import LOGGER
 import traceback
+
 import maya.cmds
+
+from smks_core.logging import LOGGER
+from smks_core.maya.animation import remove_anim_curves
+from smks_core.maya.references import import_references
+from smks_core.maya.rigging.selection_sets import create_pattern_set
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
@@ -16,23 +21,18 @@ for path in sys.path:
 
 try:
     logger = LOGGER.getLogger('HOOK')
-    # logger.setLevel(LOGGER.INFO)
     handler = LOGGER.StreamHandler(sys.stdout)
     handler.setLevel(LOGGER.INFO)
     logger.addHandler(handler)
 
-    from smks_core.pipe import tools
-    from smks_core.maya import animation, references
-    from smks_core.maya.rigging import rig_tools, selection_sets
-    # from supa.lib.py_tools.projects.veggi import teeth_visibility_patch
+    from smks_core.maya.rigging.rig_tools import lock_rig
 
-    # logger.info('file: {}'.format(__file__))
 
     # Import from Ref ---------------------------------------------------------
-    references.import_references()
+    import_references()
 
     # Update Vray User Attribute ----------------------------------------------
-    tools.update_vray_attr_from_asset()
+    update_vray_attr_from_asset()
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
@@ -52,7 +52,7 @@ try:
     else:
         bksn_content = maya.cmds.spaceLocator(n='default_bksn_content')
 
-    tools.add_to_BKSN(bksn_content)
+    add_to_BKSN(bksn_content)
     # -------------------------------------------------------------------------
 
     # Selection sets ----------------------------------------------------------
@@ -66,33 +66,33 @@ try:
     anim_set = ''
     if not maya.cmds.objExists(anim_set_name):
         # Update anim_set with facial controllers
-        anim_set = selection_sets.create_pattern_set(
+        anim_set = create_pattern_set(
             '*_anim', set_name=anim_set_name,
             remove_name_pattern=None, fill_existing=True, delete_old=False)
     else:
         anim_set = str(anim_set_name)
     logger.info('Created anim_set: {}'.format(anim_set))
 
-    all_anim_set = selection_sets.create_pattern_set(
+    all_anim_set = create_pattern_set(
         anim_set, set_name=all_anim_set_name,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
 
     if maya.cmds.objExists("facial:*"):
         # Update anim_set with facial controllers
-        facial_anim_set = selection_sets.create_pattern_set(
+        facial_anim_set = create_pattern_set(
             'facial:*_anim', set_name='facial:anim_set',
             remove_name_pattern=None, fill_existing=True, delete_old=False)
         maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
     # -------------------------------------------------------------------------
 
     # Animation Curves
-    animation.remove_anim_curves(anim_set_name=all_anim_set_name)
+    remove_anim_curves(anim_set_name=all_anim_set_name)
     # -------------------------------------------------------------------------
 
     # print ('[HOOK] Applying teeth_visiblity_patch...')
     # teeth_visibility_patch.run()
 
-    rig_tools.lock_rig()
+    lock_rig()
 
 except Exception:
     traceback.print_exc()

@@ -1,52 +1,59 @@
 import pprint
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt import extendable_model, holders, smart_widgets as sw
-from smks_core.maya import attributes
-from smks_core.maya.rigging import attributes as rig_attributes
+
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
+
+from smks_core.maya.attributes.get import get_default_value
+from smks_core.maya.attributes.set import set_default_value
+
+from smks_core.maya.rigging.attributes import reverse_attributes
+
+from supa.lib.py_tools.qt.extendable_model import ExtendableModel
+from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
-class AttributesVariationsWidgetModel(extendable_model.ExtendableModel):
+class AttributesVariationsWidgetModel(ExtendableModel):
     def __init__(self):
+        super().__init__()
         self.source_attr = ''
         self.dest_attr = ''
 
 
-class AttributesVariationsWidget(QtWidgets.QWidget):
+class AttributesVariationsWidget(QWidget):
     """Report Attributes Widget."""
     def __init__(self, model, *args, **kwargs):
         """Constructor."""
-        super(AttributesVariationsWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
+        self._controller = None
+        self._model = model
+        self.model.extend_model(AttributesVariationsWidgetModel())
 
-        self.model = model
-        self.controller.extend_model(AttributesVariationsWidgetModel())
+        self.setLayout(QVBoxLayout())
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        sub_layout = QGridLayout()
 
-        sub_layout = QtWidgets.QGridLayout()
+        self.source_attr_holder = SmartHolder(icon='export',
+                                              item_type='attribute',
+                                              callback=self.update_source_attr)
+        self.dest_attr_holder = SmartHolder(label=' -> ', icon='import',
+                                            item_type='attribute',
+                                            callback=self.update_dest_attr)
 
-        self.source_attr_holder = holders.SmartHolder(
-            icon='export', item_type='attribute',
-            callback=self.update_source_attr)
-        self.dest_attr_holder = holders.SmartHolder(
-            label=' -> ', icon='import', item_type='attribute',
-            callback=self.update_dest_attr)
+        self.get_attribute_variations_btn = SmartButton(icon=SmartIcon(
+            'variation'))
+        self.set_default_value_btn = SmartButton(icon=SmartIcon(
+            'default'))
+
+        self.blend_attributes_btn = SmartButton(icon=SmartIcon(
+            'blend_attributes'))
 
         sub_layout.addWidget(self.source_attr_holder, 0, 0)
         sub_layout.addWidget(self.dest_attr_holder, 0, 1)
-
-        callbacks = (
-            (self._get_attribute_variations, 'variation'),
-            (self._set_default_value, 'default'))
-        for i, (callback, icon_name) in enumerate(callbacks):
-            button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
-            sub_layout.addWidget(button, i + 1, 0)
+        sub_layout.addWidget(self.get_attribute_variations_btn, 1, 0)
+        sub_layout.addWidget(self.set_default_value_btn, 2, 0)
 
         self.layout().addLayout(sub_layout)
-        self.layout().addWidget(
-            sw.SmartButton(self._blend_attributes, icon=sw.SmartIcon(
-                'blend_attributes')))
-
-        self._initialize()
+        self.layout().addWidget(self.blend_attributes_btn)
 
 #  ____                            _   _
 # |  _ \ _ __ ___  _ __   ___ _ __| |_(_) ___  ___
@@ -54,6 +61,14 @@ class AttributesVariationsWidget(QtWidgets.QWidget):
 # |  __/| | | (_) | |_) |  __/ |  | |_| |  __/\__ \
 # |_|   |_|  \___/| .__/ \___|_|   \__|_|\___||___/
 #                 |_|
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def controller(self):
+        return self._controller
+
     @property
     def use_explicit_long_names(self):
         return self.explicit_name_box.state()
@@ -71,9 +86,16 @@ class AttributesVariationsWidget(QtWidgets.QWidget):
 # | |_) | '__| \ \ / / _` | __/ _ \ | |\/| |/ _ \ __| '_ \ / _ \ / _` / __|
 # |  __/| |  | |\ V / (_| | ||  __/ | |  | |  __/ |_| | | | (_) | (_| \__ \
 # |_|   |_|  |_| \_/ \__,_|\__\___| |_|  |_|\___|\__|_| |_|\___/ \__,_|___/
-    def _initialize(self):
-        self.source_attr_holder.set(self.controller.source_attr)
-        self.dest_attr_holder.set(self.controller.dest_attr)
+    def set_controller(self, controller):
+        self._controller = controller
+
+        self.source_attr_holder.set(controller.source_attr)
+        self.dest_attr_holder.set(controller.dest_attr)
+
+        self.get_attribute_variations_btn.subscribe(
+            controller.get_attribute_variations)
+        self.set_default_value_btn.subscribe(controller.set_default_value)
+        self.blend_attributes_btn.subscribe(controller.blend_attributes)
 
     def update_source_attr(self):
         """Update Source Attribute."""
@@ -82,34 +104,3 @@ class AttributesVariationsWidget(QtWidgets.QWidget):
     def update_dest_attr(self):
         """Update Destination Attribute."""
         self.controller.dest_attr = self.dest_attr_holder.get()
-
-#  ____        _   _                 ____      _ _ _                _
-# | __ ) _   _| |_| |_ ___  _ __    / ___|__ _| | | |__   __ _  ___| | _____
-# |  _ \| | | | __| __/ _ \| '_ \  | |   / _` | | | '_ \ / _` |/ __| |/ / __|
-# | |_) | |_| | |_| || (_) | | | | | |__| (_| | | | |_) | (_| | (__|   <\__ \
-# |____/ \__,_|\__|\__\___/|_| |_|  \____\__,_|_|_|_.__/ \__,_|\___|_|\_\___/
-    def _blend_attributes(self):
-        """
-        Blend Attributes.
-
-        Drive destination attribute so that its value is 1 - source's value.
-        """
-        # raise RuntimeError('Not implemented yet.')
-        rig_attributes.reverse_attributes(self.source_attr, self.dest_attr)
-
-    def _set_default_value(self):
-        """Set Default Value."""
-        for attr in self.selected_attrs:
-            attributes.set_default_value(attr, attr.get())
-
-    def _get_default_value(self):
-        """Set Default Value."""
-        dv_dict = {}
-        for attr in self.selected_attrs:
-            dv_dict[attr] = attributes.get_default_value(attr, attr.get())
-        pprint.pprint(dv_dict)
-        return dv_dict
-
-    def _get_attribute_variations(self):
-        """Get Attribute Variations over time."""
-        raise RuntimeError('Not implemented yet.')

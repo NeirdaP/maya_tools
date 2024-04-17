@@ -8,7 +8,7 @@ class FacialPanelTool(AMTool):
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(FacialPanelTool, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
         self._controller = None
         self._view = None
@@ -18,7 +18,6 @@ class FacialPanelTool(AMTool):
         if not self._model:
             from supa.lib.py_tools.features.facial_panel.facial_panel_model \
                 import FacialPanelModel
-            from supa.lib.py_tools.qt.dialogs import facial_dialog
             self._model = FacialPanelModel()
         return self._model
 
@@ -30,10 +29,9 @@ class FacialPanelTool(AMTool):
 
     def color(self):
         return self.get_color('yellow')
-        # return 255, 255, 0
 
     def run(self, session, environment, context_oid):
-        super(FacialPanelTool, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
         print('Creating FacialPanelDialog() instance...')
         from supa.lib.py_tools.features.facial_panel.facial_panel_controller \
             import FacialPanelController
@@ -42,8 +40,8 @@ class FacialPanelTool(AMTool):
         print(FacialPanelDialog)
         model = self.model
         self._view = FacialPanelDialog()
-        self._controller = FacialPanelController()
-        self._controller.show_view()
+        self._controller = FacialPanelController(model, self._view)
+        self._view.show()
 
 
 FacialPanelTool(get_toolbox_for(__file__))

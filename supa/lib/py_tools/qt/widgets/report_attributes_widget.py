@@ -3,7 +3,6 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
 from supa.lib.py_tools.qt.holders import SmartHolder
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
-from smks_core.maya.rigging.deformers import report_deformer_attributes
 
 
 class ReportAttributesWidgetModel(ExtendableModel):
@@ -18,33 +17,34 @@ class ReportAttributesWidget(QWidget):
     def __init__(self, model, *args, **kwargs):
         """Constructor."""
         super().__init__(*args, **kwargs)
+        self._controller = None
+        self._model = model
 
-        self.model = model
-        self.controller.extend_model(ReportAttributesWidgetModel())
+        self.model.extend_model(ReportAttributesWidgetModel())
 
         self.setLayout(QVBoxLayout())
 
         sub_layout = QHBoxLayout()
-        self.deformer_holder = SmartHolder(icon='export', item_type='non_linear_handles',
+        self.deformer_holder = SmartHolder(icon='export',
+                                           item_type='non_linear_handles',
                                            multi=False)
-        self.dest_item_holder = SmartHolder(label=' -> ', icon='import', item_type='transforms')
+        self.dest_item_holder = SmartHolder(label=' -> ', icon='import',
+                                            item_type='transforms')
         sub_layout.addWidget(self.deformer_holder)
         sub_layout.addWidget(self.dest_item_holder)
 
         self.explicit_name_box = QCheckBox('Use Explicit Long Name')
         self.explicit_name_box.setChecked(True)
 
+        self.report_deformer_attributes_btn = SmartButton(icon=SmartIcon(
+            'deformer'))
+        self._report_blendshape_attributes_btn = SmartButton(icon=SmartIcon(
+            'blendshape'))
+
         self.layout().addLayout(sub_layout)
         self.layout().addWidget(self.explicit_name_box)
-
-        callbacks = (
-            (self._report_deformer_attributes, 'deformer'),
-            (self._report_blendshape_attributes, 'blendshape'))
-        for callback, icon_name in callbacks:
-            button = SmartButton(callback, icon=SmartIcon(icon_name))
-            self.layout().addWidget(button)
-
-        self._initialize()
+        self.layout().addWidget(self.report_deformer_attributes_btn)
+        self.layout().addWidget(self._report_blendshape_attributes_btn)
 
 #  ____                            _   _
 # |  _ \ _ __ ___  _ __   ___ _ __| |_(_) ___  ___
@@ -52,6 +52,14 @@ class ReportAttributesWidget(QWidget):
 # |  __/| | | (_) | |_) |  __/ |  | |_| |  __/\__ \
 # |_|   |_|  \___/| .__/ \___|_|   \__|_|\___||___/
 #                 |_|
+    @property
+    def controller(self):
+        return self._controller
+
+    @property
+    def model(self):
+        return self._model
+
     @property
     def use_explicit_long_names(self):
         return self.explicit_name_box.isChecked()
@@ -69,27 +77,20 @@ class ReportAttributesWidget(QWidget):
 # | |_) | '__| \ \ / / _` | __/ _ \ | |\/| |/ _ \ __| '_ \ / _ \ / _` / __|
 # |  __/| |  | |\ V / (_| | ||  __/ | |  | |  __/ |_| | | | (_) | (_| \__ \
 # |_|   |_|  |_| \_/ \__,_|\__\___| |_|  |_|\___|\__|_| |_|\___/ \__,_|___/
-    def _initialize(self):
-        self.deformer_holder.set(self.controller.deformer)
-        self.dest_item_holder.set(self.controller.dest_item)
 
-    def _update_deformer(self):
-        """Update Deformer."""
-        self.controller.deformer = self.deformer
-
-    def _update_dest_item(self):
-        """Update Destination Item."""
-        self.controller.dest_item = self.dest_item
 
 #  ____        _   _                 ____      _ _ _                _
 # | __ ) _   _| |_| |_ ___  _ __    / ___|__ _| | | |__   __ _  ___| | _____
 # |  _ \| | | | __| __/ _ \| '_ \  | |   / _` | | | '_ \ / _` |/ __| |/ / __|
 # | |_) | |_| | |_| || (_) | | | | | |__| (_| | | | |_) | (_| | (__|   <\__ \
 # |____/ \__,_|\__|\__\___/|_| |_|  \____\__,_|_|_|_.__/ \__,_|\___|_|\_\___/
-    def _report_deformer_attributes(self):
-        """Report Deformer Attributes."""
-        report_deformer_attributes(handle_transform=self.deformer, leader_transform=self.dest_item)
 
-    def _report_blendshape_attributes(self):
-        """Report Blendshape Attributes."""
-        raise RuntimeError('Not implemented yet.')
+    def set_controller(self, controller):
+        self._controller = controller
+
+        self.deformer_holder.set(self.model.deformer)
+        self.dest_item_holder.set(self.model.dest_item)
+        self.report_deformer_attributes_btn.subscribe(
+            self.controller.report_deformer_attributes)
+        self._report_blendshape_attributes_btn.subscribe(
+            self.controller.report_blendshape_attributes)

@@ -1,4 +1,4 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout
 
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
 from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.\
@@ -9,8 +9,8 @@ class FacialPanelDialog(AbstractMVCDialog):
     ui_name = 'facial_dialog'
     icon_name = 'facial'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.setLayout(QtWidgets.QVBoxLayout())
+    def __init__(self):
+        super().__init__()
+        self.setLayout(QVBoxLayout())
         self.widget = FacialPanelWidget()
         self.layout().addWidget(self.widget)

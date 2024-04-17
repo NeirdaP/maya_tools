@@ -2,8 +2,6 @@ import maya.cmds
 import maya.mel
 import traceback
 import re
-from smks_core.pipe import tools
-# reload(tools)
 
 
 # ============================================
@@ -64,7 +62,7 @@ def create_transfer_ctrl(transfer_ctrl_name):
     maya.cmds.setAttr('.'.join((transfer_ctrl, 'translateY')), -1000)
 
     if False:
-        asset_name = tools.get_scene_info('asset')
+        asset_name = get_scene_info('asset')
         set_name = '{}_BKSN'.format(asset_name)
         maya.cmds.sets(transfer_ctrl, addElement=set_name)
     else:

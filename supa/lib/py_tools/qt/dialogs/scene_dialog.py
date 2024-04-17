@@ -1,10 +1,12 @@
 """Scene Ui Module."""
+from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy
+
 from smks_core.logging import LOGGER, SPACE
-from qtpy import QtWidgets
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.maya import display, naming, references, scene, shapes
+from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
+from supa.lib.py_tools.qt.smart_widgets import ExpandingButton, SmartIcon
 
 
 class SceneDialog(MayaDialog):
@@ -12,38 +14,35 @@ class SceneDialog(MayaDialog):
 
     ui_name = 'scene_dialog'
 
-    def __init__(self, parent=None):
+    def __init__(self):
         """Constructor."""
-        super(SceneDialog, self).__init__(parent=parent)
+        super().__init__()
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
-        h_layout = QtWidgets.QHBoxLayout()
+        h_layout = QHBoxLayout()
 
-        clean_scene_button = sw.ExpandingButton(
-            self._clean_scene, sw.SmartIcon('clean'))
+        clean_scene_button = ExpandingButton(self._clean_scene,
+                                             SmartIcon('clean'))
         clean_scene_button.setText('')
-        clean_scene_button.setSizePolicy(
-            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        clean_scene_button.setSizePolicy(QSizePolicy.Expanding,
+                                         QSizePolicy.Expanding)
         clean_scene_button.setMinimumWidth(100)
 
         # Side Buttons --------------------------------------------------------
-        buttons_layout = QtWidgets.QVBoxLayout()
-        self.callbacks = (
-            self._delete_unused_nodes,
-            self._remove_unkown_plugins,
-            self._delete_ghost_shapes,
-            self._delete_ref_nodes
-        )
-        icons_dict = {
-            self._delete_unused_nodes: 'unused_node',
-            self._remove_unkown_plugins: 'unknown',
-            self._delete_ghost_shapes: 'ghost_shape',
-            self._delete_ref_nodes: 'reference',
-        }
+        buttons_layout = QVBoxLayout()
+        self.callbacks = (self._delete_unused_nodes,
+                          self._remove_unkown_plugins,
+                          self._delete_ghost_shapes,
+                          self._delete_ref_nodes
+                          )
+        icons_dict = {self._delete_unused_nodes: 'unused_node',
+                      self._remove_unkown_plugins: 'unknown',
+                      self._delete_ghost_shapes: 'ghost_shape',
+                      self._delete_ref_nodes: 'reference'}
         for callback in self.callbacks:
             icon_name = icons_dict.get(callback)
-            button = sw.ExpandingButton(callback, icon=sw.SmartIcon(icon_name))
+            button = ExpandingButton(callback, icon=SmartIcon(icon_name))
             buttons_layout.addWidget(button)
         # ---------------------------------------------------------------------
 
@@ -66,16 +65,15 @@ class SceneDialog(MayaDialog):
         targets = ' '.join(parts[1:])
         LOGGER.debug('callbacks:')
         for callback in callbacks:
-            LOGGER.debug('{}- {}'.format(SPACE, callback))
-        confirm_dialog = smart_dialogs.ConfirmDialog(
-            'The Following actions will be performed:\n\n- {}'
-            '\n\nDo you want to continue?'
-            .format(message))
+            LOGGER.debug(f'{SPACE}- {callback}')
+        confirm_dialog = ConfirmDialog(f'The Following actions will be '
+                                       f'performed:\n\n- {message}\n\nDo you '
+                                       f'want to continue?')
         if not confirm_dialog.exec_():
             LOGGER.debug('cleaning cancelled.')
             return False
         for callback in callbacks:
-            LOGGER.debug('{}- callback: {}'.format(SPACE, callback))
+            LOGGER.debug(f'{SPACE}- callback: {callback}')
             amount = callback()
             if amount is not None:
                 display.display_hud_message('{}d {} {}{}'.format(

@@ -1,17 +1,13 @@
 import os
 from smks_core.logging import LOGGER
 import maya.cmds
-from smks_core.pipe import tools
-
-# reload(tools)
-
 
 
 def assign_proper_map():
     logger = LOGGER.getLogger('maya_tools.maps')
 
     # Get current asset
-    current_asset = tools.get_scene_info('asset')
+    current_asset = get_scene_info('asset')
     logger.debug('current_asset: {}'.format(current_asset))
 
     path = os.path.join(

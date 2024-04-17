@@ -28,12 +28,8 @@ try:
     # START ###################################################################
     logger.info('Start...')
     # from . import lib
-    # from smks_core.utils.maya import scene
     from smks_core.maya import animation, references
-    # from smks_core.utils.maya import create_items
-    from smks_core.pipe import tools
-    # from smks_core.rigging import selection_sets
-    from smks_core.maya.rigging import rig_tools
+    from smks_core.maya.rigging.rig_tools import lock_rig
     from supa.projects.SupaClash import selection_sets
 
     # # Set Env Variables from Project.Lib ------------------------------------
@@ -103,10 +99,10 @@ try:
         # 'Tree': 10.0,
         'Camp': 10.0,
     }
-    asset = tools.get_scene_info('asset')
+    asset = get_scene_info('asset')
     logger.info('asset: {}'.format(asset))
 
-    asset_type = tools.get_scene_info('asset_type')
+    asset_type = get_scene_info('asset_type')
     logger.info('asset_type: {}'.format(asset_type))
 
     logger.info('Getting scale_value from SCALE_TABLE...')
@@ -141,7 +137,7 @@ try:
                         '{}.{}'.format(item_name, channel),
                         keyable=True, lock=False)
 
-    rig_tools.lock_rig()
+    lock_rig()
 
 except Exception:
     traceback.print_exc()

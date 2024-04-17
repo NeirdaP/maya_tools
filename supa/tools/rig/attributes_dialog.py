@@ -11,7 +11,7 @@ class AttributesDialog(AMTool):
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(AttributesDialog, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
 
     def title(self):
@@ -39,8 +39,11 @@ class AttributesDialog(AMTool):
 
         from supa.lib.py_tools.qt.dialogs.attributes_dialog import (
             AttributesDialog)
-        controller = AttributesDialog(self.model)
-        controller.show()
+        from supa.lib.py_tools.features.attributes.attributes_controller import \
+            AttributesController
+        view = AttributesDialog(self.model)
+        controller = AttributesController(self.model, view)
+        view.show()
 
 
 AttributesDialog(get_toolbox_for(__file__))

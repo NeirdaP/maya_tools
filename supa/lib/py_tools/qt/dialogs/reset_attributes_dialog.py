@@ -1,12 +1,7 @@
 """Reset Attributes Ui."""
-from smks_core.logging import LOGGER, SPACE
 from qtpy.QtWidgets import QGridLayout, QVBoxLayout, QCheckBox
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import decorators
-from smks_core.maya import selection
-from smks_core.maya.rigging import reset_attributes
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 BASE_XFORMS = 'trs'
@@ -30,11 +25,12 @@ class ResetAttributesDialog(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Reset_Attributes_Dialog'
 
-    def __init__(self, model, parent=None):
+    def __init__(self, model):
         """Constructor."""
         super().__init__()
+        self._controller = None
 
-        self.model = model
+        self._model = model
 
         self.setLayout(QGridLayout())
         self.layout().setContentsMargins(10, 10, 10, 10)
@@ -62,67 +58,19 @@ class ResetAttributesDialog(MayaDialog):
         # # check_boxes_layout.addStretch(10)
 
         self.layout().addLayout(check_boxes_layout, 0, 0)
-
-        self.layout().addWidget(SmartButton(callback=self._reset_attributes,
-                                            icon=SmartIcon('reset_attributes'),
-                                            label=-1), 1, 0)
+        self.reset_attr_btn = SmartButton(icon=SmartIcon('reset_attributes'),
+                                          label=-1)
+        self.layout().addWidget(self.reset_attr_btn)
 
         self._init_ui()
 
     @property
-    def selected_transforms(self):
-        return selection.get_selected_transforms()
+    def model(self):
+        return self._model
 
-    @property
-    def reset_translates(self):
-        if self.t_checkbox.isChecked():
-            return None
-        else:
-            return [channel + axis for axis in AXES
-                    for channel in ['t', 'Translate']]
-
-    @property
-    def reset_rotates(self):
-        if self.r_checkbox.isChecked():
-            return None
-        else:
-            return [channel + axis for axis in AXES
-                    for channel in ['r', 'Rotate']]
-
-    @property
-    def reset_scales(self):
-        if self.s_checkbox.isChecked():
-            return None
-        else:
-            return [channel + axis for axis in AXES
-                    for channel in ['s', 'Scale']]
-
-    @property
-    def reset_custom_attributes(self):
-        if self.user_defined_checkbox.isChecked():
-            return None
-        else:
-            True
-
-    @property
-    def _ignored_channels(self):
-        # xforms = self.model.ignored_xforms
-        # axes = 'xyz'
-
-        # xforms_short = [xform + axis for axis in axes for xform in xforms]
-        # xforms_long = [
-        #     XFORMS_DICT.get(xform) + axis.capitalize()
-        #     for axis in axes for xform in xforms]
-        # ['t', 'r', 's', 'Translate', 'Rotate', 'Scale', 'Custom_Attributes']
-        # return xforms_short + xforms_long
-        ignored_channels = []
-        for _ in (
-                self.reset_translates, self.reset_rotates, self.reset_scales,
-                self.reset_custom_attributes):
-            if _:
-                ignored_channels.extend(_)
-        LOGGER.info('ignored_channels: {}'.format(ignored_channels))
-        return ignored_channels
+    def set_controller(self, controller):
+        self._controller = controller
+        self.reset_attr_btn.subscribe(controller.reset_attributes)
 
     def _init_ui(self):
         # LOGGER.debug(
@@ -147,12 +95,6 @@ class ResetAttributesDialog(MayaDialog):
         self.user_defined_checkbox.setChecked(True)
 
     # QPushButton clicked callbacks
-    @decorators.notify_user
-    def _store_reset_data(self):
-        """Store reset data values."""
-        LOGGER.debug('self.selected_transforms: {}'.format(
-            self.selected_transforms))
-        reset_attributes.store_items_reset_attr_data(self.selected_transforms)
 
     # def _update_ignored_xforms(self):
     #     self.model.ignored_xforms = ''
@@ -166,32 +108,9 @@ class ResetAttributesDialog(MayaDialog):
     # def _get_exceptions(self):
     #     return self.model.exceptions + self.ignored_channels()
 
-    def _reset_attributes(self):
-        reset_attributes.reset_items_attrs(
-            self.selected_transforms, self._ignored_channels)
-
-    @decorators.notify_user
-    def _query_reset_data(self):
-        """Query reset data stored on selected items."""
-        for item in self.selected_transforms:
-            LOGGER.debug('item: {}'.format(item))
-            reset_attrs_data = self._get_reset_attr_data(item)
-            LOGGER.info('reset_attrs_data: {}'.format(reset_attrs_data))
-            message = ''
-            if reset_attrs_data:
-                for key, value in sorted(reset_attrs_data.items()):
-                    line = '{}{}: {}'.format(SPACE, key, value)
-                    message += '\n{}'.format(line)
-                    LOGGER.info(line)
-            info_dialog = smart_dialogs.InfoDialog(message)
-            info_dialog.exec_()
-
     # QCheckBox stateChanged callbacks
     # @decorators.notify_user
-    def _get_reset_attr_data(self, item):
-        reset_attr_data = reset_attributes.get_stored_reset_attr_data(item)
-        LOGGER.info('{}: {}'.format(item, reset_attr_data))
-        return reset_attr_data
+
 
 
 class ResetAttributesRigDialog(ResetAttributesDialog):
@@ -200,18 +119,23 @@ class ResetAttributesRigDialog(ResetAttributesDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Reset_Attributes_Rig_Dialog'
 
-    def __init__(self, model, parent=None):
+    def __init__(self, model):
         """Constructor."""
-        super().__init__(model=model, parent=parent)
+        super().__init__(model=model)
 
         buttons_layout = QVBoxLayout()
 
-        buttons_layout.addWidget(sw.SmartButton(
-            callback=self._query_reset_data,
-            icon=sw.SmartIcon('query'), label=False))
-
-        buttons_layout.addWidget(sw.SmartButton(
-            callback=self._store_reset_data,
-            icon=sw.SmartIcon('store'), label=False))
+        self.query_reset_data_btn = SmartButton(icon=SmartIcon('query'),
+                                                label=False)
+        self.store_reset_data_btn = SmartButton(icon=SmartIcon('store'),
+                                                label=False)
+        buttons_layout.addWidget(self.store_reset_data_btn)
+        buttons_layout.addWidget(self.store_reset_data_btn)
 
         self.layout().addLayout(buttons_layout, 0, 1)
+
+    def set_controller(self, controller):
+        super().set_controller(controller)
+        self.store_reset_data_btn.subscribe(controller.store_reset_data)
+        self.query_reset_data_btn.subscribe(controller.query_reset_data)
+

@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER
+from smks_core.pipe.kabaret.burrow.assets import get_asset_name
 from smks_core.python.dict_tools import count_key_occurrences
 
 from smks_core.python.json_tools import get_ordered_dict_from_file
@@ -40,7 +41,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
                 pre_filled_name = self.pipe_controller.asset_name
             except Exception as e:
                 LOGGER.warning(str(e))
-        return self.view_controller.get_asset_name(pre_filled_name)
+        return get_asset_name(pre_filled_name)
 
     def _create_asset(self):
         """

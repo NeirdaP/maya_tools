@@ -4,7 +4,7 @@ from supa.tools import Tool, get_toolbox_for
 class prSelectionUi(Tool):
 
     def __init__(self, toolbox):
-        super(prSelectionUi, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return "prSelectionUi"
@@ -17,8 +17,7 @@ class prSelectionUi(Tool):
         # return 255, 200, 255
 
     def run(self, session, environment, context_oid):
-        # import imp
-        from supa.third_party.samy import prSelectionUi
+        from supa.third_party import prSelectionUi
         prSelectionUi.UI()
 
 

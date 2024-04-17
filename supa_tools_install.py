@@ -7,9 +7,7 @@ import importlib
 import functools
 
 from module_tools import remove_modules_from_packages
-from smks_core.logging import LOGGER
 
-from six.moves import reload_module
 from six import exec_
 
 
@@ -27,92 +25,20 @@ from layout import FlowLayout
 
 
 tool_view = None
-existing_tools = [
-    'common',
-    'mod',
-    'rig',
-    'facial',
-    'anim',
-    'enviro',
-    'surfacing',
-    'lighting',
-    'render',
-    'dev',
-]
+existing_tools = ['common',
+                  'mod',
+                  'rig',
+                  'facial',
+                  'anim',
+                  'enviro',
+                  'surfacing',
+                  'lighting',
+                  'render',
+                  'dev']
 supa_tools_module_names = existing_tools
 
 SPACE = ' ' * 4
 TOOL_WIDTH = 300
-
-
-# def rreload(module, loaded=None):
-#     import sys
-#     from importlib import import_module
-#     from types import ModuleType
-
-#     # logger = logging.getLogger('maya_tools')
-
-#     if loaded is None:
-#         loaded = set()
-
-#     # if type(module) is not ModuleType:
-#     if not isinstance(module, ModuleType):
-#         if module in sys.modules:
-#             module = sys.modules[module]
-#         else:
-#             return
-
-#     to_reload = dict()
-#     """Recursively reload modules."""
-#     parent_module = module.__name__ + '.'
-
-#     module_name = module.__name__
-#     logging.debug('module_name: {}'.format(module_name))
-#     logging.debug('{}deleting module_name from sys.modules...'.format(SPACE))
-#     del sys.modules[module_name]
-#     logging.debug('{}importing module_name...'.format(SPACE))
-#     import_module(module_name)
-#     logging.debug('')
-
-#     for k, sub_module in sys.modules.items():
-#         if sub_module and sub_module.__name__ not in loaded and k.startswith(
-#                 parent_module):
-#             to_reload[sub_module.__name__] = dir(sub_module)
-#             loaded.add(sub_module.__name__)
-#     logging.debug('')
-
-#     logging.debug("{}deleting sub_modules from sys.modules...".format(SPACE))
-#     for sub_module in to_reload:
-#         logging.debug("{}- {}".format(SPACE * 2, sub_module))
-#         del sys.modules[sub_module]
-#     logging.debug('')
-
-#     logging.debug("{}reloading sub_modules...".format(SPACE))
-#     count = 0
-#     for sub_module, attributes in to_reload.items():
-#         logging.debug("{}- sub_module: {}".format(SPACE * 2, sub_module))
-#         logging.debug("{}- attributes: {}".format(SPACE * 3, attributes))
-#         if sub_module not in sys.modules.keys():
-#             logging.debug(
-#                 "{}- sub_module: {} not yet in sys.modules.keys()".format(
-#                     SPACE * 4, sub_module))
-#             logging.debug("{}importing sub_module: {} ...".format(
-#                 SPACE * 5, sub_module))
-#             tmp_module = import_module(sub_module)
-#             logging.debug("{}tmp_module: {} ...".format(SPACE * 6, tmp_module))
-#             # logging.debug("Reload %r" % tmp_module)
-#             logging.debug("{}Reloading tmp_module: {} ...".format(
-#                 SPACE * 7, tmp_module))
-#             reload_module(tmp_module)
-#             count += 1
-#         else:
-#             logging.debug(
-#                 "{}- sub_module: {} already in sys.modules.keys()".format(
-#                     SPACE * 4, sub_module))
-#     logging.debug('')
-#     logging.debug('Reloaded {}/{} sub_modules from {}.'.format(
-#         count, len(to_reload), module.__name__))
-#     logging.debug('')
 
 
 def get_html_from_value(value):
@@ -579,12 +505,8 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         self.allow_drag = False
 
-        # self.refresh()
-        # from supa import tools
         import importlib
-        # import fnmatch
 
-        # logger = logging.getLogger("maya_tools")
         if self._block_refresh:
             return
         self._block_refresh = False
@@ -599,49 +521,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
     def refresh(self):
-        # from supa import tools
-        # from supa import lib
-        # import smks_core
-
-        # if self._block_refresh:
-        #     return
-        # self._block_refresh = False
-
-        # loaded = set()
-        # for _ in (smks_core, tools, lib):
-        #     rreload(_, loaded)
-
-        # self.project_toolbox()
-
-        # if self._tools_tabs:
-        #     self._tools_tabs.rebuild()
-        # self._block_refresh = False
-        import sys
-        # logger = logging.getLogger("maya_tools")
-        # log_handler = logging.StreamHandler(sys.stdout)
-        # log_handler.setFormatter(
-        #     logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
-        # logger.addHandler(log_handler)
-
         remove_modules_from_packages(module_exceptions='supa_tools_install')
-
-        # for key in sys.modules.keys():
-        #     LOGGER.debug(f'{key}: {sys.modules.get(key)}')
-        #     for module_name in ('smks_core', 'supa.lib', 'supa.tools'):
-        #         if key.startswith(module_name):
-        #             LOGGER.debug(f'key {key} start with module_name '
-        #                         f'{module_name}')
-        #             if 'supa_tools_install' not in key:
-        #                 modules_to_remove.append(key)
-        #             else:
-        #                 LOGGER.info(f'Ignoring key {key}...')
-        #
-        # for module in modules_to_remove:
-        #     try:
-        #         LOGGER.info(f'removing key {module} from sys.modules...')
-        #         sys.modules.pop(module)
-        #     except Exception as e:
-        #         LOGGER.warning(e)
         self.project_toolbox()
 
         if self._tools_tabs:

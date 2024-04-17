@@ -20,7 +20,7 @@ class ConvertRoationOrder(AMTool):
     </p>
     '''
     def __init__(self, toolbox):
-        super(ConvertRoationOrder, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return 'Convert_RO'
@@ -33,9 +33,9 @@ class ConvertRoationOrder(AMTool):
         # return 220, 55, 55
 
     def run(self, session, environment, context_oid):
-        super(ConvertRoationOrder, self).run(session, environment, context_oid)
-        from supa.third_party.samy import ml_utilities
-        from supa.third_party.samy import ml_convertRotationOrder
+        super().run(session, environment, context_oid)
+        from supa.third_party.ml_tools.scripts.ml_puppet import (
+            ml_convertRotationOrder)
         ml_convertRotationOrder.ui()
 
 

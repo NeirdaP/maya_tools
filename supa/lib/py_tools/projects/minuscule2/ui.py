@@ -1,29 +1,33 @@
 from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets, QtCore
+
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QGridLayout, QGroupBox, QLabel, QLineEdit,
+                            QPushButton, QVBoxLayout)
+from qtpy.QtGui import QMessageBox
+
+from smks_core.maya.attributes.copy import copy_attributes
+from supa.lib.py_tools.projects.minuscule2.eye_shader import (
+    constrain_locators,
+    create_locators_from_attributes, apply_cgfx_shader, create_shader_anim,
+    connect_shader_anim_to_shader,
+    connect_shader_attributes_to_item_attributes,
+    update_shader_anim_from_eye_geo_attributes, )
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.projects.minuscule2 import eye_shader
-from smks_core.maya import attributes as maya_attr
-
-
-# reload(dialogs)
-# reload(eye_shader)
-# reload(maya_attr)
 
 
 class Ui(MayaDialog):
-    def __init__(self, parent=None):
-        super(Ui, self).__init__(parent)
+    def __init__(self):
+        super().__init__()
 
-        grid = QtWidgets.QGridLayout()
+        grid = QGridLayout()
         grid.addWidget(self.user_input_interface(), 0, 0)
         grid.addWidget(self.eye_shader_interface(), 1, 0)
         self.setLayout(grid)
         self.debug = 1
 
         self.setWindowTitle("Minuscule 2 Tools")
-        self.setWindowFlags(
-            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
-        )
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
 
     def _init_logger(self, function_name):
         logger = LOGGER.getLogger(''.join([__name__, function_name]))
@@ -32,60 +36,46 @@ class Ui(MayaDialog):
     def _display_message(self, message):
         logger = self._init_logger()
         logger.debug(message)
-        msg_box = QtGui.QMessageBox()
-        msg_box.addButton(QtGui.QMessageBox.Ok)
+        msg_box = QMessageBox()
+        msg_box.addButton(QMessageBox.Ok)
         msg_box.setWindowTitle('Error')
         msg_box.setText(message)
         msg_box.exec_()
 
     def create_locators_from_attributes(self):
-        self.locators = eye_shader.create_locators_from_attributes(
-            self.get_eye_geo()
-        )
+        self.locators = create_locators_from_attributes(self.get_eye_geo())
 
     def constraint_locators(self):
-        eye_shader.constrain_locators(
-            self.locators,
-            self.get_eye_anim(),
-            self.get_head_anim()
-        )
+        constrain_locators(self.locators, self.get_eye_anim(),
+                           self.get_head_anim())
 
     def apply_cgfx_shader(self):
-        shader = eye_shader.apply_cgfx_shader(self.get_eye_geo())
+        shader = apply_cgfx_shader(self.get_eye_geo())
         self.shader_line.setText(shader)
 
     def create_shader_anim(self):
-        shader_anim = eye_shader.create_shader_anim(self.get_eye_anim())
+        shader_anim = create_shader_anim(self.get_eye_anim())
         self.shader_anim_line.setText(shader_anim)
 
     def copy_attributes(self):
-        maya_attr.copy_attributes(
-            self.get_eye_geo(), self.get_shader_anim(), copy_value=True
-        )
+        copy_attributes(self.get_eye_geo(), self.get_shader_anim(),
+                        copy_value=True)
 
     def connect_shader_anim_to_shader(self):
-        eye_shader.connect_shader_anim_to_shader(
-            self.get_shader_anim(), self.get_shader()
-        )
+        connect_shader_anim_to_shader(self.get_shader_anim(), self.get_shader())
 
     def connect_locators_to_shader_attributes(self):
-        eye_shader.connect_locators_to_shader_attributes(
-            self.locators,
-            self.get_shader()
-        )
+        eye_shader.connect_locators_to_shader_attributes(self.locators,
+                                                         self.get_shader())
 
     def connect_shader_attributes_to_item_attributes(self):
-        eye_shader.connect_shader_attributes_to_item_attributes(
-            self.get_shader(),
-            self.get_eye_geo()
-        )
+        connect_shader_attributes_to_item_attributes(self.get_shader(),
+                                                     self.get_eye_geo())
 
     def update_shader_anim_from_eye_geo_attributes(self):
-        logger = self._init_logger(
-            'update_shader_anim_from_eye_geo_attributes')
-        eye_shader.update_shader_anim_from_eye_geo_attributes(
-            self.get_shader_anim(),
-            self.get_eye_geo())
+        logger = self._init_logger('update_shader_anim_from_eye_geo_attributes')
+        update_shader_anim_from_eye_geo_attributes(self.get_shader_anim(),
+                                                   self.get_eye_geo())
         return logger
 
     def fill_eye_geo(self):
@@ -119,25 +109,25 @@ class Ui(MayaDialog):
         return self.shader_line.displayText()
 
     def user_input_interface(self):
-        groupBox = QtWidgets.QGroupBox("User Inputs")
+        groupBox = QGroupBox("User Inputs")
 
-        eye_geo_label = QtWidgets.QLabel('eye_geo')
-        eye_anim_label = QtWidgets.QLabel('eye_anim')
-        head_anim_label = QtWidgets.QLabel('head_anim')
-        shader_label = QtWidgets.QLabel('shader')
-        shader_anim_label = QtWidgets.QLabel('shader_anim')
+        eye_geo_label = QLabel('eye_geo')
+        eye_anim_label = QLabel('eye_anim')
+        head_anim_label = QLabel('head_anim')
+        shader_label = QLabel('shader')
+        shader_anim_label = QLabel('shader_anim')
 
-        self.eye_geo_line = QtWidgets.QLineEdit()
-        self.eye_anim_line = QtWidgets.QLineEdit()
-        self.head_anim_line = QtWidgets.QLineEdit()
-        self.shader_line = QtWidgets.QLineEdit()
-        self.shader_anim_line = QtWidgets.QLineEdit()
+        self.eye_geo_line = QLineEdit()
+        self.eye_anim_line = QLineEdit()
+        self.head_anim_line = QLineEdit()
+        self.shader_line = QLineEdit()
+        self.shader_anim_line = QLineEdit()
 
-        eye_geo_button = QtWidgets.QPushButton('add selected')
-        eye_anim_button = QtWidgets.QPushButton('add selected')
-        head_anim_button = QtWidgets.QPushButton('add selected')
-        shader_button = QtWidgets.QPushButton('add selected')
-        shader_anim_button = QtWidgets.QPushButton('add selected')
+        eye_geo_button = QPushButton('add selected')
+        eye_anim_button = QPushButton('add selected')
+        head_anim_button = QPushButton('add selected')
+        shader_button = QPushButton('add selected')
+        shader_anim_button = QPushButton('add selected')
 
         eye_geo_button.clicked.connect(self.fill_eye_geo)
         eye_anim_button.clicked.connect(self.fill_eye_anim)
@@ -145,7 +135,7 @@ class Ui(MayaDialog):
         shader_button.clicked.connect(self.fill_shader)
         shader_anim_button.clicked.connect(self.fill_shader_anim)
 
-        grid = QtWidgets.QGridLayout()
+        grid = QGridLayout()
         # eye _geo
         grid.addWidget(eye_geo_label, 0, 0)
         grid.addWidget(self.eye_geo_line, 0, 1)
@@ -171,56 +161,46 @@ class Ui(MayaDialog):
         return groupBox
 
     def eye_shader_interface(self):
-        groupBox = QtWidgets.QGroupBox("Eye Shader Tools")
+        groupBox = QGroupBox("Eye Shader Tools")
 
-        create_locators_from_attributes_button = QtWidgets.QPushButton(
-            "create_locators_from_attributes"
-        )
+        create_locators_from_attributes_button = QPushButton(
+            "create_locators_from_attributes")
         create_locators_from_attributes_button.clicked.connect(
-            self.create_locators_from_attributes
-        )
+            self.create_locators_from_attributes)
 
-        constraint_locators_button = QtWidgets.QPushButton("constraint_locators")
+        constraint_locators_button = QPushButton("constraint_locators")
         constraint_locators_button.clicked.connect(self.constraint_locators)
 
-        apply_cgfx_shader_button = QtWidgets.QPushButton("apply_cgfx_shader")
+        apply_cgfx_shader_button = QPushButton("apply_cgfx_shader")
         apply_cgfx_shader_button.clicked.connect(self.apply_cgfx_shader)
 
-        create_shader_anim_button = QtWidgets.QPushButton("create_shader_anim")
+        create_shader_anim_button = QPushButton("create_shader_anim")
         create_shader_anim_button.clicked.connect(self.create_shader_anim)
 
-        copy_attributes_button = QtWidgets.QPushButton("copy_attributes")
+        copy_attributes_button = QPushButton("copy_attributes")
         copy_attributes_button.clicked.connect(self.copy_attributes)
 
-        connect_shader_anim_to_shader_button = QtWidgets.QPushButton(
-            "connect_shader_anim_to_shader"
-        )
+        connect_shader_anim_to_shader_button = QPushButton(
+            "connect_shader_anim_to_shader")
         connect_shader_anim_to_shader_button.clicked.connect(
-            self.connect_shader_anim_to_shader
-        )
+            self.connect_shader_anim_to_shader)
 
-        connect_locators_to_shader_attributes_button = QtWidgets.QPushButton(
-            "connect_locators_to_shader_attributes"
-        )
+        connect_locators_to_shader_attributes_button = QPushButton(
+            "connect_locators_to_shader_attributes")
         connect_locators_to_shader_attributes_button.clicked.connect(
-            self.connect_locators_to_shader_attributes
-        )
+            self.connect_locators_to_shader_attributes)
 
-        connect_shader_attrs_to_item_attrs_button = QtWidgets.QPushButton(
-            "connect_shader_attributes_to_item_attributes"
-        )
+        connect_shader_attrs_to_item_attrs_button = QPushButton(
+            "connect_shader_attributes_to_item_attributes")
         connect_shader_attrs_to_item_attrs_button.clicked.connect(
-            self.connect_shader_attributes_to_item_attributes
-        )
+            self.connect_shader_attributes_to_item_attributes)
 
-        update_shader_anim_from_eye_geo_attributes_button = QtWidgets.QPushButton(
-            "update_shader_anim_from_eye_geo_attributes"
-        )
+        update_shader_anim_from_eye_geo_attributes_button = QPushButton(
+            "update_shader_anim_from_eye_geo_attributes")
         update_shader_anim_from_eye_geo_attributes_button.clicked.connect(
-            self.update_shader_anim_from_eye_geo_attributes
-        )
+            self.update_shader_anim_from_eye_geo_attributes)
 
-        vbox = QtWidgets.QVBoxLayout()
+        vbox = QVBoxLayout()
         vbox.addWidget(create_locators_from_attributes_button)
         vbox.addWidget(constraint_locators_button)
         vbox.addWidget(apply_cgfx_shader_button)

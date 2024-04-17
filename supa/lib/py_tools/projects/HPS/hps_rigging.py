@@ -1,6 +1,8 @@
-import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
+
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.attributes.add import add_separator
 from smks_core.maya.rigging import rig_tools
 from smks_core.maya.rigging import create
 from . import hps_tools
@@ -92,7 +94,7 @@ def create_ik_switch(side, parent_anim, jnt_switches):
     attr_name = 'fk_ik_{}'.format(side)
     if side in parent_anim:
         attr_name = 'fk_ik'
-    switch_attr = smks_core.maya.attributes.add.add_attr(
+    switch_attr = add_attr(
         parent_anim,
         attr_type='double',
         ln=attr_name,
@@ -340,7 +342,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     # end_rf = mc.parent(end_rf, anim, absolute=True)[0]
 
     # Create Reverse Foot Attributes
-    smks_core.maya.attributes.add.add_separator(anim, 'foot_ctrls')
+    add_separator(anim, 'foot_ctrls')
     attrs = []
     connections = (
         ('foot_roll', None, 'rz'),
@@ -353,12 +355,8 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
 
     )
     for attr_name, rf, dest_attr in connections:
-        attr = smks_core.maya.attributes.add.add_attr(
-            anim,
-            attr_type='double',
-            ln=attr_name,
-            min_value=-180,
-            max_value=180)
+        attr = add_attr(anim, attr_type='double', ln=attr_name,
+                        min_value=-180, max_value=180)
         attrs.append(attr)
         if rf:
             pm.connectAttr(attr, '{}.{}'.format(rf, dest_attr))
@@ -385,9 +383,9 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
         ['out_offset', out_rf, out_inv_rf, 'x'])
     # anim_null = mc.listRelatives(anim, p=True)[0]
     anim_null = anim.getParent()
-    smks_core.maya.attributes.add.add_separator(anim_null, 'reverse_foot_settings')
+    add_separator(anim_null, 'reverse_foot_settings')
     for attr_name, rf, inv_rf, axis in settings:
-        attr = smks_core.maya.attributes.add.add_attr(anim_null, attr_type='double', ln=attr_name)
+        attr = add_attr(anim_null, attr_type='double', ln=attr_name)
         pm.connectAttr(attr, '{}.t{}'.format(rf, axis))
         mult = pm.createNode('multDoubleLinear', n='{}_mult'.format(inv_rf))
         pm.connectAttr(attr, mult.input1)

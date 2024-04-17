@@ -1,7 +1,7 @@
 import pprint
 
 from smks_core.logging import LOGGER
-from smks_core.pipe import ASSET_STRUCTURE_DATA_EXT
+from smks_core.pipe.directories import ASSET_STRUCTURE_DATA_EXT
 from smks_core.pipe.versioning import (get_incremented_file_path, )
 
 from smks_core.maya.decorators import undoable

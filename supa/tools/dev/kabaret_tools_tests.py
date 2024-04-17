@@ -9,7 +9,7 @@ class KabaretToolsTest(AMTool):
     <h3>Kabaret Tools Tests</h3>
     <br>
     <b><i>
-    Run unit tests on smks_core.pipe.kabaret_tools package to tests current
+    Run unit tests on smks_core.pipe.kabaret package to tests current
     Kabaret Flow.
     </b></i>
     </p>

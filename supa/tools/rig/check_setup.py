@@ -1,4 +1,7 @@
 import traceback
+
+from smks_core.maya.animation import get_anim_curves
+from smks_core.pipe.sanity_check import check_bksn, check_msh_grp
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -14,7 +17,7 @@ class CheckSetup(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(CheckSetup, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return self.__class__.__name__
@@ -26,18 +29,16 @@ class CheckSetup(AMTool):
         return self.get_color('blue')
 
     def run(self, session, environment, context_oid):
-        super(CheckSetup, self).run(session, environment, context_oid)
-        from smks_core.maya import animation
-        from smks_core.pipe import sanity_check, tools
+        super().run(session, environment, context_oid)
 
         errors = []
         try:
-            sanity_check.check_bksn(bksn_name=tools.get_bksn_name())
+            check_bksn(bksn_name=get_bksn_name())
         except Exception as e:
             errors.append(e)
 
         try:
-            sanity_check.check_msh_grp()
+            check_msh_grp()
         except Exception as e:
             errors.append(e)
 
@@ -47,7 +48,7 @@ class CheckSetup(AMTool):
         #     errors.append(e)
 
         try:
-            curves = animation.get_anim_curves()
+            curves = get_anim_curves()
             if curves:
                 raise RuntimeError(
                     'Scene contains {} animation curves'.format(len(curves)))

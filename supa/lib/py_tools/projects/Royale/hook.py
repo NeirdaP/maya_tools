@@ -1,30 +1,35 @@
 """Hook Module."""
 import sys
 import traceback
-from smks_core.logging import LOGGER, SPACE
+
 import maya.cmds as mc
-from supa.lib.py_tools.projects.Royale import royale_tools
+
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.pipe.kabaret.burrow import get_asset
+from smks_core.pipe.kabaret.burrow.assets import get_asset_type, get_asset_name
+
+from supa.lib.py_tools.projects.Royale.royale_tools import (rig_color_switch,
+                                                            set_script_node)
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
 
-SCALE_TABLE = {
-    'Giant': 11.5,
-    'SkeletonKing': 12,
-    'Goblin': 7.0,
-    'SpearGoblin': 7.0,
-    'Barbarian': 10.0,
-    'Barbarian_LGT': 10.0,
-    'King': 9.5,
-    'ArcherQueen': 10.7,
-    'HogRider': 10.0,
-    'Skeleton': 7,
-    'BabyDragon': 6.5,
-    'Hog': 10.0,
-    'Musketeer': 10.0,
-    'GoldenKnight': 12.5,
-}
+SCALE_TABLE = {'Giant': 11.5,
+               'SkeletonKing': 12,
+               'Goblin': 7.0,
+               'SpearGoblin': 7.0,
+               'Barbarian': 10.0,
+               'Barbarian_LGT': 10.0,
+               'King': 9.5,
+               'ArcherQueen': 10.7,
+               'HogRider': 10.0,
+               'Skeleton': 7,
+               'BabyDragon': 6.5,
+               'Hog': 10.0,
+               'Musketeer': 10.0,
+               'GoldenKnight': 12.5}
 
 print(BALISE)
 
@@ -41,62 +46,58 @@ try:
     logger.info('Start...')
 
     logger.info('Imports...')
-    from smks_studio.flow.organ.project.bank import asset as kbr_asset
+    from smks_studio.flow.organ.project.bank.asset import Prop, Char, Set, Cam
     from smks_core.maya import animation
-    from smks_core.pipe import kabaret_tools as kbt
+    from smks_core.pipe import kabaret as kbt
 
     logger.info('Getting asset...')
 
     animation.remove_all_anim_curves()
 
-    asset = kbt.get_asset(flow_shad_anim)
-    asset_name = kbt.get_asset_name(asset)
-    asset_type = kbt.get_asset_type(asset)
-    logger.info('Current Asset is named {} (type: {})'.format(
-        asset_name, asset_type))
-    if asset_type is kbr_asset.Prop:
-        logger.info('{}Type {} detected'.format(SPACE, asset_type))
-    if asset_type is kbr_asset.Char:
-        logger.info('{}Type {} detected'.format(SPACE, asset_type))
-
+    asset = get_asset(flow_shad_anim)
+    asset_name = get_asset_name(asset)
+    asset_type = get_asset_type(asset)
+    logger.info(f'Current Asset is named {asset_name} (type: {asset_type})')
+    if asset_type is Prop:
+        logger.info(f'{SPACE}Type {asset_type} detected')
+    if asset_type is Char:
+        logger.info(f'{SPACE}Type {asset_type} detected')
         scale_value = SCALE_TABLE.get(asset_name, None)
         if scale_value is None:
-            logger.info('{}Could not find {} in scale_table...'.format(
-                SPACE * 2, asset_name))
-        logger.info('{}Applying Scale...'.format(SPACE * 2))
+            logger.info(f'{SPACE * 2}Could not find {asset_name} in '
+                        f'scale_table...')
+        logger.info(f'{SPACE * 2}Applying Scale...')
 
-        scale_attrs = {
-            'placer_Ctrl': 'Character_Scale',
-            'superROOT': 'globalScale',
-            'c_position_anim': 'lineupSize',
-        }
+        scale_attrs = {'placer_Ctrl': 'Character_Scale',
+                       'superROOT': 'globalScale',
+                       'c_position_anim': 'lineupSize'}
         for controller in list(scale_attrs.keys()):
             if mc.objExists(controller):
 
                 # Set Global Scale
-                attribute = '{}.{}'.format(
-                    controller, scale_attrs.get(controller))
+                attr = scale_attrs.get(controller)
+                attribute = f'{controller}.{attr}'
                 if not mc.objExists(attribute):
                     raise AttributeError(
                         'Controller \'{}\' has no \'{}\' attribute'.format(
                             controller, attribute))
                 mc.setAttr(attribute, scale_value)
-                logger.info('{}Applied scale {} to {}'.format(
-                    SPACE * 2, scale_value, attribute))
+                logger.info(f'{SPACE * 2}Applied scale {scale_value} to '
+                            f'{attribute}')
 
                 # royale_tools.set_script_job(
                 #     color_attribute, vray_attr_holder, asset)
                 if mc.objExists('switchcolor'):
-                    royale_tools.rig_color_switch(asset)
-                    royale_tools.set_script_node()
+                    rig_color_switch(asset)
+                    set_script_node()
 
             else:
-                logger.info('{}Controller \'{}\' does not exist.'.format(
-                    SPACE * 2, controller))
-    if asset_type is kbr_asset.Set:
-        logger.info('{}Type {} detected'.format(SPACE, asset_type))
-    if asset_type is kbr_asset.Cam:
-        logger.info('{}Type {} detected'.format(SPACE, asset_type))
+                logger.info(f'{SPACE * 2}Controller \'{controller}\' does not '
+                            f'exist.')
+    if asset_type is Set:
+        logger.info(f'{SPACE}Type {asset_type} detected')
+    if asset_type is Cam:
+        logger.info(f'{SPACE}Type {asset_type} detected')
 
 except Exception:
     traceback.print_exc()

@@ -1,10 +1,12 @@
 import maya.cmds as mc
 from smks_core.logging import LOGGER
 import sys
-from smks_core.maya.rigging import rig_tools
-from smks_core.pipe import path_tools, tools
-from smks_core.maya import animation
+
+from smks_core.maya.animation import remove_all_anim_curves
+from smks_core.maya.rigging.rig_tools import create_controller
 from supa.lib.py_tools.projects.BrawlStars import patches
+from supa.lib.py_tools.projects.BrawlStars.patches import (lamp_patch,
+                                                           resize_character, )
 
 #  _                                  ____       _   _   _
 # | |    ___   __ _  __ _  ___ _ __  / ___|  ___| |_| |_(_)_ __   __ _ ___
@@ -27,18 +29,18 @@ logger.setLevel(LOGGER.INFO)
 #  \____\___/|_|  \___| |____/ \___|_|  |_| .__/ \__|
 #                                         |_|
 logger.info('Start...')
-asset = path_tools.get_scene_info('asset')
+asset = get_scene_info('asset')
 logger.info('Asset is: {}'.format(asset))
-if path_tools.get_scene_info('asset_type') == 'CHARS':
+if get_scene_info('asset_type') == 'CHARS':
 
-    animation.remove_all_anim_curves()
+    remove_all_anim_curves()
 
     if asset == 'Bot':
         LOGGER.info("Ignoring Character exception 'Bot'.")
     elif asset == 'Lamp':
         LOGGER.info("Applying lamp_patch...")
-        patches.lamp_patch()
-        patches.resize_character()
+        lamp_patch()
+        resize_character()
     else:
         facial_exceptions = (
             'Spike',
@@ -68,7 +70,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             bounding_box = mc.exactWorldBoundingBox(pupil_null%'L', pupil_null%'R')
             distance = abs(bounding_box[0]-bounding_box[3])
 
-            pupils_anim = rig_tools.create_controller(
+            pupils_anim = create_controller(
               'Eyes', name='pupils', suffix='', direction='z',
               scale=(0.8*distance,0.8*distance,0.8*distance)).name()
 
@@ -91,10 +93,6 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             for side in ('L', 'R'):
 
                 mc.parentConstraint(pupils_anim, pupil_null%side, mo=1)
-
-
-
-
 
 
         # rotate orders
@@ -156,7 +154,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             # Update BKSN
             logger.info(
                 'Updating BKSN with stickerFace locators and baking_proxy...')
-            tools.add_to_BKSN([
+            add_to_BKSN([
                 baking_proxy,
                 'face_center_loc',
                 'face_front_loc',

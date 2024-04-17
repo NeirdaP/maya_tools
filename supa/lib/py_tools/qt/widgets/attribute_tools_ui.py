@@ -2,8 +2,10 @@
 
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from smks_core.maya import attributes, scene
+from smks_core.maya.attributes.get import get_attr_variations
+from smks_core.maya.scene import get_selection
 
 
 class AttributeToolsUi(MayaDialog):
@@ -106,14 +108,14 @@ class AttributeToolsUi(MayaDialog):
         logger.debug('self.time_step: {}'.format(self.time_step))
 
     def get_item_button_clicked(self):
-        selected_items = scene.get_selection()
+        selected_items = get_selection()
         self.item_line.setText(selected_items[0])
 
     def get_variations_button_clicked(self):
         logger = LOGGER.getLogger('get_variations_button_clicked')
         logger.setLevel(LOGGER.INFO)
 
-        attr_variations = attributes.get_attr_variations(
+        attr_variations = get_attr_variations(
             item=self.item,
             attr=self.attr,
             time_range=[self.min_time, self.max_time],

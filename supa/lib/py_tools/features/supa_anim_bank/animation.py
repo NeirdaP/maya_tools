@@ -1,23 +1,28 @@
 import os
 import maya.cmds
 import maya.mel
+
 from smks_core.logging import LOGGER
-from smks_core.python import json_tools
-from smks_core.utils.maya import name
-from smks_core.maya import animation, scene
+
+from smks_core.maya.animation import (apply_anim_data_on_item,
+                                      get_selected_time_range,
+                                      get_items_anim_data, )
+from smks_core.maya.naming import check_item_candidate
+from smks_core.maya.scene import mPrint
 from smks_core.pipe import get_item_candidate
+from smks_core.python.json_tools import get_json_content, write_json_file
 
 
 # sab_json
 def get_property_from_json_file(property_key, json_file_path):
-    json_dictionnary = json_tools.get_json_content(json_file_path)
+    json_dictionnary = get_json_content(json_file_path)
     property_value = json_dictionnary.get(property_key, None)
 
     return property_value
 
 
 def get_duration_from_json_file(json_file_path):
-    json_dictionnary = json_tools.get_json_content(json_file_path)
+    json_dictionnary = get_json_content(json_file_path)
 
     min_time = 0
     max_time = 0
@@ -52,38 +57,40 @@ def get_anim_data_from_file(source_file_path=None):
             "source_file_path '{}' doesn't exist."
             .format(source_file_path))
 
-    anim_data = json_tools.get_json_content(source_file_path)
+    anim_data = get_json_content(source_file_path)
     return anim_data
 
 
 # Misc
 def get_selected_time_range_min(playback_slider=None):
-    return animation.get_selected_time_range(
-        playback_slider=playback_slider)[0]
+    return get_selected_time_range(playback_slider=playback_slider)[0]
 
 
 def get_selected_time_range_max(playback_slider=None):
-    return animation.get_selected_time_range(
-        playback_slider=playback_slider)[1]
+    return get_selected_time_range(playback_slider=playback_slider)[1]
 
 
-def apply_anim_data(
-        anim_data,
-        replace_asset=None,
-        replace_id=None,
-        use_short_name=True,
-        ignore_namespace=False,
-        time_offset=0.0,
-        on_selection_only=[],
-        progress_callback=None):
+def apply_anim_data(anim_data, replace_asset=None, replace_id=None,
+                    use_short_name=True, ignore_namespace=False,
+                    time_offset=0.0, on_selection_only=(),
+                    progress_callback=None):
+    """
 
-    '''
-    - Set use_short_name to True to increase matching controller rate or
-    False to avoid hierarchy mistakes
-    - Set ignore_namespace to True to paste on controllers that are out of
-    any namespace (Warning: may lead to name clash).
-    '''
+    Args:
+        anim_data:
+        replace_asset:
+        replace_id:
+        use_short_name: Set to True to increase matching controller rate or
+        False to avoid hierarchy mistakes
+        ignore_namespace: Set to True to paste on controllers that are out of
+        any namespace (Warning: may lead to name clash).
+        time_offset:
+        on_selection_only:
+        progress_callback:
 
+    Returns:
+
+    """
     LOGGER.debug('anim_data: {}'.format(anim_data))
     LOGGER.debug('replace_id: {}'.format(replace_id))
     LOGGER.debug('use_short_name: {}'.format(use_short_name))
@@ -98,8 +105,7 @@ def apply_anim_data(
     if progress_callback:
         progress_callback(progress=0, maximum=saved_items_amount)
 
-    LOGGER.debug(
-        'saved_items_amount: {}'.format(saved_items_amount))
+    LOGGER.debug('saved_items_amount: {}'.format(saved_items_amount))
 
     read_items = 0
     missing_items = []
@@ -115,9 +121,7 @@ def apply_anim_data(
             maya.cmds.undoInfo(openChunk=True)
             for saved_item_long, data in general_data.items():
 
-                LOGGER.debug(
-                    'saved_item_long: {}'
-                    .format(saved_item_long))
+                LOGGER.debug('saved_item_long: {}'.format(saved_item_long))
                 LOGGER.debug('data: {}'.format(data))
 
                 item_candidate = get_item_candidate.get_best_item_candidate(
@@ -129,19 +133,17 @@ def apply_anim_data(
                     use_short_name=use_short_name,
                     ignore_namespace=ignore_namespace,
                     on_selection_only=on_selection_only)
-                LOGGER.debug(
-                    'item_candidate: {}'.format(item_candidate))
+                LOGGER.debug(f'item_candidate: {item_candidate}')
 
-                item_candidate_amount = name.check_item_candidate(
-                    item_candidate=item_candidate)
+                item_candidate_amount = check_item_candidate(item_candidate)
 
                 if not item_candidate_amount:
                     missing_items.append(item_candidate)
                 elif item_candidate_amount > 1:
                     name_clashing_items.append(item_candidate)
                 elif item_candidate_amount == 1:
-                    LOGGER.debug('time_offset: {}'.format(time_offset))
-                    apply_success = animation.apply_anim_data_on_item(
+                    LOGGER.debug(f'time_offset: {time_offset}')
+                    apply_success = apply_anim_data_on_item(
                         item=item_candidate,
                         data=data,
                         replace_asset=replace_asset,
@@ -158,7 +160,7 @@ def apply_anim_data(
                             # emit progress signal...
                             progress_callback(progress=read_items)
 
-    LOGGER.debug('Total items read from file: {}'.format(read_items))
+    LOGGER.debug(f'Total items read from file: {read_items}')
 
     # Close maya undo chunk
     maya.cmds.undoInfo(closeChunk=True)
@@ -212,145 +214,113 @@ def apply_anim_data(
             for item in not_animated_items:
                 LOGGER.debug('    {}'.format(item))
     else:
-        result = (
-            '\nSuccesfully imported all the saved animation data ({}/{}).'
-            .format(read_items, saved_items_amount))
+        result = (f'\nSuccesfully imported all the saved animation data '
+                  f'({read_items}/{saved_items_amount}).')
 
     return result
 
 
 # Import
-def import_from_file(
-        source_file_path,
-        replace_asset=None,
-        replace_id=None,
-        ignore_namespace=False,
-        time_offset=0.0,
-        on_selection_only=[],
-        progress_callback=None):
+def import_from_file(source_file_path, replace_asset=None, replace_id=None,
+                     ignore_namespace=False, time_offset=0.0,
+                     on_selection_only=[], progress_callback=None):
 
     LOGGER.debug('Importing Animation Data...')
-    LOGGER.debug("source_file_path: '{}'".format(source_file_path))
-    LOGGER.debug('replace_id: {}'.format(replace_id))
-    LOGGER.debug('ignore_namespace: {}'.format(ignore_namespace))
-    LOGGER.debug('time_offset: {}'.format(time_offset))
+    LOGGER.debug(f"source_file_path: '{source_file_path}'")
+    LOGGER.debug(f'replace_id: {replace_id}')
+    LOGGER.debug(f'ignore_namespace: {ignore_namespace}')
+    LOGGER.debug(f'time_offset: {time_offset}')
 
     # Verify that source_file_path is not empty
     if not source_file_path:
-        raise RuntimeError(
-            "Can't import animation from an empty location.")
+        raise RuntimeError("Can't import animation from an empty location.")
 
     # Check if source_file_path exists
     if not os.path.isfile(source_file_path):
-        raise RuntimeError(
-            "source_file_path '{}' doesn't exist."
-            "\nImport aborted.".format(source_file_path))
+        raise RuntimeError(f"source_file_path '{source_file_path}' doesn't "
+                           f"exist.\nImport aborted.")
 
     # Get data from file
     anim_data = get_anim_data_from_file(source_file_path)
-    LOGGER.debug('anim_data: {}'.format(anim_data))
+    LOGGER.debug(f'anim_data: {anim_data}')
 
     # Get Import Settings - (WIP: use a dict for all the settings?)
     # import_settings = None
 
     if anim_data:
         # Apply data to current scene
-        result = apply_anim_data(
-            anim_data=anim_data,
-            replace_asset=replace_asset,
-            replace_id=replace_id,
-            use_short_name=False,
-            ignore_namespace=ignore_namespace,
-            time_offset=time_offset,
-            on_selection_only=on_selection_only,
-            progress_callback=progress_callback)
-
+        result = apply_anim_data(anim_data=anim_data,
+                                 replace_asset=replace_asset,
+                                 replace_id=replace_id,
+                                 use_short_name=False,
+                                 ignore_namespace=ignore_namespace,
+                                 time_offset=time_offset,
+                                 on_selection_only=on_selection_only,
+                                 progress_callback=progress_callback)
         return result
 
 
 # Export
-def export_items(
-        destination_file_path=None,
-        author=None,
-        user_input=None,
-        asset_name=None,
-        asset_id=None,
-        items_to_save=None,
-        min_time=None,
-        max_time=None,
-        progress_callback=None):
+def export_items(destination_file_path=None, author=None, user_input=None,
+                 asset_name=None, asset_id=None, items_to_save=None,
+                 min_time=None, max_time=None, progress_callback=None):
 
     LOGGER.debug('Exporting Animation Data...')
     LOGGER.debug('export_animation()...')
-    LOGGER.debug(
-        'destination_file_path:'.format(destination_file_path))
-    LOGGER.debug('items_to_save', items_to_save)
-    LOGGER.debug('min_time:'.format(min_time))
-    LOGGER.debug('max_time:'.format(max_time))
+    LOGGER.debug(f'destination_file_path: {destination_file_path}')
+    LOGGER.debug(f'items_to_save: {items_to_save}')
+    LOGGER.debug(f'min_time: {min_time}')
+    LOGGER.debug(f'max_time: {max_time}')
 
     # Verify that destination_file_path is not empty
     if not destination_file_path:
-        raise RuntimeError(
-            "Can't export animation to an empty location.")
+        raise RuntimeError("Can't export animation to an empty location.")
 
     # Check if destination_file_path already exists
     override = 1
     if os.path.isfile(destination_file_path):
         if override:
-            maya.cmds.warning(
-                "destination_file_path '{}' already exists."
-                "\nOverriding it..."
-                .format(destination_file_path))
+            maya.cmds.warning(f"destination_file_path '{destination_file_path}'"
+                              f" already exists.\n"
+                              f"Overriding it...")
         else:
-            raise RuntimeError(
-                "destination_file_path '{}' already exists."
-                "\nSaving aborted."
-                .format(destination_file_path))
+            raise RuntimeError(f"destination_file_path "
+                               f"'{destination_file_path}' already exists.\n"
+                               "Saving aborted.")
 
     # Get items to save
     if not items_to_save:
-        raise RuntimeError(
-            "No item given to export animation from.")
+        raise RuntimeError("No item given to export animation from.")
 
     # get_items_anim_data #################################################
     if progress_callback:
         # 1: get_items_anim_data
-        LOGGER.debug(
-            'progress_callback: {}'.format(progress_callback))
-        progress_callback(
-            maximum=10000,
-            progress=0,
-            label_text='Getting items animation data...')
+        LOGGER.debug(f'progress_callback: {progress_callback}')
+        progress_callback(maximum=10000, progress=0,
+                          label_text='Getting items animation data...')
 
-    anim_data = {}
-    anim_data['author'] = author
-    anim_data['user_input'] = user_input
-    anim_data['asset_name'] = asset_name
-    anim_data['asset_id'] = asset_id
-    # anim_data['space'] = space
-    anim_data['min_time'] = min_time
-    anim_data['max_time'] = max_time
-    anim_data['items'] = animation.get_items_anim_data(
-        items=items_to_save,
-        min_time=min_time,
-        max_time=max_time,
-        progress_callback=progress_callback)
-
-    LOGGER.debug('anim_data: {}'.format(anim_data))
+    anim_data = {
+        'author': author,
+        'user_input': user_input,
+        'asset_name': asset_name,
+        'asset_id': asset_id,
+        'min_time': min_time,
+        'max_time': max_time,
+        'items': get_items_anim_data(items=items_to_save,
+                                     min_time=min_time,
+                                     max_time=max_time,
+                                     progress_callback=progress_callback)}
+    LOGGER.debug(f'anim_data: {anim_data}')
 
     # Write file ##########################################################
     if progress_callback:
         # 2: file
-        progress_callback(
-            maximum=10000,
-            progress=9000,
-            label_text='Writing file...')
-    if json_tools.write_json_file(
-            anim_data,
-            destination_file_path,
-            progress_callback=progress_callback):
-        print('Succesfully Exported Animation Data.')
-        scene.mPrint(destination_file_path)
+        progress_callback(maximum=10000, progress=9000, label_text='Writing '
+                                                                   'file...')
+    if write_json_file(anim_data, destination_file_path,
+                       progress_callback=progress_callback):
+        print('Successfully Exported Animation Data.')
+        mPrint(destination_file_path)
         return True
     else:
         return False

@@ -1,4 +1,5 @@
 """References Ui Module."""
+from smks_core.maya.tidy_items import tidy_asset
 from smks_core.logging import LOGGER
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
@@ -12,7 +13,7 @@ from smks_core.maya.references import (edit_ref, get_ref_root_nodes,
                                        get_ref_file_path, get_ref_namespace, )
 from smks_core.maya.selection import (get_selected_transforms,
                                       get_selected_reference, )
-from smks_core.pipe import tools, ASSET_TYPES
+from smks_core.pipe import ASSET_TYPES
 
 from smks_core.pipe.path_tools import get_asset_file_path, check_file
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
@@ -141,7 +142,7 @@ class KabarefDialog(MayaDialog):
         if not selected_items:
             LOGGER.error('Please select a root item first!')
         for item in selected_items:
-            tools.tidy_asset(item)
+            tidy_asset(item)
 
     @staticmethod
     def _rename_ref_nodes_from_namespace():
@@ -444,7 +445,7 @@ class KabarefDialog(MayaDialog):
             if self.auto_tidy_asset:
                 root_nodes = get_ref_root_nodes(new_ref_node)
                 for root_node in root_nodes:
-                    tools.tidy_asset(root_node)
+                    tidy_asset(root_node)
             self._update_button_state()
         else:
             LOGGER.warning('Cancelled by user.')

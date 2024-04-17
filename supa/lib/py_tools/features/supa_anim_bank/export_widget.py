@@ -1,18 +1,41 @@
 import os
+
+from qtpy.QtGui import QPixmap, QIcon, QDoubleValidator, QIntValidator
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QGroupBox,
+                            QLineEdit, QComboBox, QGridLayout, QHBoxLayout,
+                            QLabel)
+
 from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets
-from smks_core.pipe import tools as pipe_tools
-from smks_core.maya import animation, selection, scene
-from supa.lib.py_tools.supa_anim_bank import model
-from supa.lib.py_tools.supa_anim_bank import data_manager
-from supa.lib.py_tools.supa_anim_bank import path
-from supa.lib.py_tools.supa_anim_bank import dialog
-from supa.lib.py_tools.supa_anim_bank import animation as sab_animation
+
+from smks_core.maya.animation import (get_current_frame,
+                                      get_current_time_range_min,
+                                      get_current_time_range_max,
+                                      get_global_time_range_min,
+                                      get_global_time_range_max,
+                                      get_playback_slider, )
+
+from smks_core.maya.scene import mPrint, get_selection
+
+from smks_core.maya.selection import select_controllers
+
+from smks_core.pipe.kabaret.organ.organ_tools import get_selected_assets
+
+from supa.lib.py_tools.features.supa_anim_bank import model
+from supa.lib.py_tools.features.supa_anim_bank.animation import (
+    get_selected_time_range_min, get_selected_time_range_max,
+    create_generic_bank_items, export_items, )
+from supa.lib.py_tools.features.supa_anim_bank.data_manager import (
+    compute_destination_file_path)
+from supa.lib.py_tools.features.supa_anim_bank.dialog import (ThumbnailDialog,
+                                                              ConfirmDialog,
+                                                              ProgressDialog,
+                                                              ErrorDialog, )
+from supa.lib.py_tools.features.supa_anim_bank.path import get_default_icon_path
 
 
-class ExportWidget(QtWidgets.QWidget):
+class ExportWidget(QWidget):
     def __init__(self, parent, model_instance):
-        super(ExportWidget, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
         # Attributes ----------------------------------------------------------
         self.model = model_instance
@@ -27,19 +50,19 @@ class ExportWidget(QtWidgets.QWidget):
 
         LOGGER.debug('default_icon_path: {}'.format(
             self.model.default_icon_path))
-        default_icon_path = path.get_default_icon_path()
-        default_pixmap = QtGui.QPixmap(default_icon_path)
-        default_icon = QtGui.QIcon(default_pixmap)
+        default_icon_path = get_default_icon_path()
+        default_pixmap = QPixmap(default_icon_path)
+        default_icon = QIcon(default_pixmap)
         self._main_widget.setWindowIcon(default_icon)
         self._main_widget.default_icon = default_icon
 
         # Qt ------------------------------------------------------------------
-        export_layout = QtWidgets.QVBoxLayout()
+        export_layout = QVBoxLayout()
 
-        export_settings_widget = QtWidgets.QWidget()
+        export_settings_widget = QWidget()
         export_settings_widget.setLayout(self.create_export_settings_layout())
 
-        self.export_button = QtWidgets.QPushButton('Export')
+        self.export_button = QPushButton('Export')
         self.export_button.setStyleSheet(
             self._main_widget.export_button_style)
         self.export_button.clicked.connect(self.export_button_clicked)
@@ -59,13 +82,13 @@ class ExportWidget(QtWidgets.QWidget):
     # Create ------------------------------------------------------------------
     def create_export_settings_layout(self):
         # debug = self.debug
-        export_settings_layout = QtWidgets.QVBoxLayout()
+        export_settings_layout = QVBoxLayout()
 
         export_settings_layout.setContentsMargins(0, 0, 0, 0)
         export_settings_layout.setSpacing(5)
         # export_settings_layout.setSizeConstraint(QtGui.QLayout.SetFixedSize)
 
-        time_range_group_box = QtWidgets.QGroupBox('Time Range')
+        time_range_group_box = QGroupBox('Time Range')
         time_range_group_box.setContentsMargins(0, 0, 0, 0)
         time_range_main_layout = self.create_time_range_main_layout()
         time_range_main_layout.setContentsMargins(0, 0, 0, 0)
@@ -94,7 +117,7 @@ class ExportWidget(QtWidgets.QWidget):
 
         for label, callback in button_settings:
             style = self._main_widget.select_all_controllers_button_style
-            button = QtWidgets.QPushButton(label)
+            button = QPushButton(label)
             button.setStyleSheet(style)
             button.clicked.connect(callback)
             buttons.append(button)
@@ -105,23 +128,22 @@ class ExportWidget(QtWidgets.QWidget):
             get_selected_asset_button, \
             create_generic_bank_items_button = buttons
 
-        export_name_group_box = QtWidgets.QGroupBox('Export Name')
+        export_name_group_box = QGroupBox('Export Name')
         export_name_group_box.setContentsMargins(0, 0, 0, 0)
-        export_name_layout = QtWidgets.QVBoxLayout()
+        export_name_layout = QVBoxLayout()
         export_name_layout.setContentsMargins(0, 0, 0, 0)
         export_name_layout.sizeHint()
-        self.user_input_line = QtWidgets.QLineEdit()
+        self.user_input_line = QLineEdit()
         export_name_layout.addWidget(self.user_input_line)
         export_name_group_box.setLayout(export_name_layout)
 
-        thumbnail_group_box = QtWidgets.QGroupBox(
-            'Thumbnail (click to change)')
+        thumbnail_group_box = QGroupBox('Thumbnail (click to change)')
         thumbnail_group_box.setContentsMargins(0, 0, 0, 0)
-        thumbnail_layout = QtWidgets.QVBoxLayout()
+        thumbnail_layout = QVBoxLayout()
         thumbnail_layout.setContentsMargins(0, 0, 0, 0)
         thumbnail_group_box.setLayout(thumbnail_layout)
 
-        self._main_widget.thumbnail_button = QtWidgets.QPushButton()
+        self._main_widget.thumbnail_button = QPushButton()
         self._main_widget.thumbnail_button.setIcon(
             self._main_widget.default_icon)
         self._main_widget.thumbnail_button.setIconSize(
@@ -146,10 +168,10 @@ class ExportWidget(QtWidgets.QWidget):
         return export_settings_layout
 
     def create_time_range_main_layout(self):
-        time_range_main_layout = QtWidgets.QVBoxLayout()
+        time_range_main_layout = QVBoxLayout()
         # time_range_main_layout.setContentsMargins(0, 0, 0, 0)
 
-        combo_box = QtWidgets.QComboBox()
+        combo_box = QComboBox()
         combo_box.activated[str].connect(
             self.time_mode_combo_box_activated)
         combo_box.currentIndexChanged[str].connect(
@@ -158,7 +180,7 @@ class ExportWidget(QtWidgets.QWidget):
 
         # time_range_widget = QtWidgets.QWidget()
 
-        time_range_layout = QtWidgets.QGridLayout()
+        time_range_layout = QGridLayout()
         time_range_layout.setContentsMargins(0, 0, 0, 0)
         time_range_layout.setSpacing(0)
 
@@ -166,8 +188,8 @@ class ExportWidget(QtWidgets.QWidget):
         field_layouts = []
         for field in ['Min', 'Max', 'Duration']:
 
-            field_layout = QtWidgets.QHBoxLayout()
-            field_label = QtWidgets.QLabel(field)
+            field_layout = QHBoxLayout()
+            field_label = QLabel(field)
             field_label.setMargin(0)
             field_layout.addStretch(1)
             field_layout.addWidget(field_label)
@@ -178,26 +200,26 @@ class ExportWidget(QtWidgets.QWidget):
         time_min_layout, time_max_layout, time_duration_layout = field_layouts
 
         if model.Model.SETTINGS.get('allow_inter_frames'):
-            validator = QtGui.QDoubleValidator()
+            validator = QDoubleValidator()
             validator.setDecimals(2)
         else:
-            validator = QtGui.QIntValidator()
+            validator = QIntValidator()
 
-        self.min_time_line = QtWidgets.QLineEdit()
+        self.min_time_line = QLineEdit()
         self.min_time_line.setValidator(validator)
         self.min_time_line.setTextMargins(0, 0, 0, 0)
         self.min_time_line.textChanged.connect(self.min_time_changed)
 
-        self.max_time_line = QtWidgets.QLineEdit()
+        self.max_time_line = QLineEdit()
         self.max_time_line.setValidator(validator)
         self.max_time_line.setTextMargins(0, 0, 0, 0)
         self.max_time_line.textChanged.connect(self.max_time_changed)
 
-        duration_time_line_widget = QtWidgets.QWidget()
+        duration_time_line_widget = QWidget()
 
-        duration_time_line_layout = QtWidgets.QHBoxLayout()
+        duration_time_line_layout = QHBoxLayout()
 
-        self.duration_time_line = QtWidgets.QLabel()
+        self.duration_time_line = QLabel()
         self.duration_time_line.setMargin(0)
         self.duration_time_line.setStyleSheet(
             self._main_widget.duration_time_line_style)
@@ -225,21 +247,21 @@ class ExportWidget(QtWidgets.QWidget):
         return time_range_main_layout
 
     # Get ---------------------------------------------------------------------
-    def get_selected_asset_info(self, get_ids=False):
-        '''
+    @staticmethod
+    def get_selected_asset_info(get_ids=False):
+        """
         Get the selected asset name or id info (if only one is selected)
         or raises and error
-        '''
-        selected_assets_info = pipe_tools.get_selected_assets(get_ids=get_ids)
+        """
+        selected_assets_info = get_selected_assets(get_ids=get_ids)
         if selected_assets_info:
-            LOGGER.debug(
-                "selected_assets_info: '{}'".format(selected_assets_info))
+            LOGGER.debug(f"selected_assets_info: '{selected_assets_info}'")
 
             if len(selected_assets_info) < 1:
-                scene.mPrint('No asset selected.')
+                mPrint('No asset selected.')
                 return selected_assets_info
             elif len(selected_assets_info) > 1:
-                scene.mPrint('More than one asset is selected.')
+                mPrint('More than one asset is selected.')
                 return selected_assets_info
             else:
                 selected_asset_info = selected_assets_info[0]
@@ -248,22 +270,27 @@ class ExportWidget(QtWidgets.QWidget):
             return 'Unkown'
 
     def get_selected_asset_name(self):
-        '''
-        Get the selected asset (if only one is selected) or raises and error
-        '''
+        """
+        Returns:
+            the selected asset.
+        Raises:
+            Error if more than one selected.
+        """
         return self.get_selected_asset_info()
 
     def get_selected_asset_id(self):
-        '''
-        Get the selected asset id (if only one is selected) or raises and error
-        '''
-
+        """
+        Returns:
+            the selected asset id.
+        Raises:
+            Error if more than one selected.
+        """
         return self.get_selected_asset_info(get_ids=True)
 
     # Callbacks ---------------------------------------------------------------
     # Update callbacks
-    def update_time_range(
-            self, min_value=0.0, max_value=0.0, min_state=0, max_state=0):
+    def update_time_range(self, min_value=0.0, max_value=0.0, min_state=0,
+                          max_state=0):
         LOGGER.debug(
             'update_time_range(min_value={}, max_value={}, min_state={}, '
             'max_state={})...'.format(
@@ -284,66 +311,57 @@ class ExportWidget(QtWidgets.QWidget):
         LOGGER.debug('time_mode_combo_box_activated({})...'.format(
             time_mode))
 
-        current_frame = animation.get_current_frame()
-        current_time_min = animation.get_current_time_range_min()
-        current_time_max = animation.get_current_time_range_max()
+        current_frame = get_current_frame()
+        current_time_min = get_current_time_range_min()
+        current_time_max = get_current_time_range_max()
 
-        global_time_range_min = animation.get_global_time_range_min()
-        global_time_range_max = animation.get_global_time_range_max()
+        global_time_range_min = get_global_time_range_min()
+        global_time_range_max = get_global_time_range_max()
 
         if time_mode == 'Current Frame':
             LOGGER.debug('current_frame: {}'.format(current_frame))
-            self.update_time_range(
-                min_value=current_frame, max_value=current_frame)
+            self.update_time_range(min_value=current_frame,
+                                   max_value=current_frame)
 
         elif time_mode == 'Selected Range':
             if not self.playback_slider:
-                self.playback_slider = animation.get_playback_slider()
+                self.playback_slider = get_playback_slider()
 
-            selected_range_time_min = \
-                sab_animation.get_selected_time_range_min(
-                    playback_slider=self.playback_slider)
-            selected_range_time_max = \
-                sab_animation.get_selected_time_range_max(
-                    playback_slider=self.playback_slider)
+            selected_range_time_min = get_selected_time_range_min(
+                playback_slider=self.playback_slider)
+            selected_range_time_max = get_selected_time_range_max(
+                playback_slider=self.playback_slider)
 
-            LOGGER.debug('selected_time_range: {} : {}'.format(
-                selected_range_time_min, selected_range_time_max))
-            self.update_time_range(
-                min_value=selected_range_time_min,
-                max_value=selected_range_time_max)
+            LOGGER.debug(f'selected_time_range: {selected_range_time_min} :'
+                         f' {selected_range_time_max}')
+            self.update_time_range(min_value=selected_range_time_min,
+                                   max_value=selected_range_time_max)
 
         elif time_mode == 'Scene Range':
-            LOGGER.debug('current_time_range: {} : {}'.format(
-                current_time_min, current_time_max))
-            self.update_time_range(
-                min_value=current_time_min,
-                max_value=current_time_max)
+            LOGGER.debug(f'current_time_range: {current_time_min} : '
+                         f'{current_time_max}')
+            self.update_time_range(min_value=current_time_min,
+                                   max_value=current_time_max)
 
         elif time_mode == 'Global Scene Range':
-            LOGGER.debug('global_time_range: {} : {}'.format(
-                global_time_range_min, global_time_range_max))
-            self.update_time_range(
-                min_value=global_time_range_min,
-                max_value=global_time_range_max)
+            LOGGER.debug(f'global_time_range: {global_time_range_min} : '
+                         f'{global_time_range_max}')
+            self.update_time_range(min_value=global_time_range_min,
+                                   max_value=global_time_range_max)
 
         elif time_mode == 'Custom Range':
             LOGGER.debug('Custom time range')
-            LOGGER.debug('current_time_range: {} : {}'.format(
-                current_time_min, current_time_max))
-            self.update_time_range(
-                min_value=current_time_min,
-                max_value=current_time_max,
-                min_state=True,
-                max_state=True)
-
+            LOGGER.debug(f'current_time_range: {current_time_min} : '
+                         f'{current_time_max}')
+            self.update_time_range(min_value=current_time_min,
+                                   max_value=current_time_max,
+                                   min_state=True, max_state=True)
         else:
-            LOGGER.warning(
-                "Unrecognized time_mode: '{}'".format(time_mode))
+            LOGGER.warning(f"Unrecognized time_mode: '{time_mode}'")
 
     # QLineEdit.text_changed signal
     def min_time_changed(self, text):
-        LOGGER.debug('text: {}'.format(text))
+        LOGGER.debug(f'text: {text}')
         if not text:
             LOGGER.warning('min_time_changed() text is empty.')
             return False
@@ -351,70 +369,64 @@ class ExportWidget(QtWidgets.QWidget):
         self.model.min_time = float(text)
         self.model.duration_time = self.model.max_time -\
             self.model.min_time + 1
-        duration_text = '{} frame'.format(str(self.model.duration_time))
+        duration_text = f'{self.model.duration_time} frame'
         if self.model.duration_time > 1:
             duration_text += 's'
         self.duration_time_line.setText(duration_text)
         return True
 
     def max_time_changed(self, text):
-        LOGGER.debug('text: {}'.format(text))
+        LOGGER.debug(f'text: {text}')
         self.model.max_time = float(text)
         self.model.duration_time = self.model.max_time - \
             self.model.min_time + 1
-        duration_text = '{} frame'.format(str(self.model.duration_time))
+        duration_text = f'{self.model.duration_time} frame'
         if self.model.duration_time > 1:
             duration_text += 's'
         self.duration_time_line.setText(duration_text)
 
     # QPushButtons.clicked
-    def select_all_controllers_button_clicked(self):
+    @staticmethod
+    def select_all_controllers_button_clicked():
         LOGGER.debug('Selecting All Controllers...')
-        selection.select_controllers('all')
+        select_controllers('all')
 
-    def select_facial_controllers_button_clicked(self):
+    @staticmethod
+    def select_facial_controllers_button_clicked():
         LOGGER.debug('Selecting Facial Controllers...')
-        selection.select_controllers('facial')
+        select_controllers('facial')
 
-    def select_body_controllers_button_clicked(self):
+    @staticmethod
+    def select_body_controllers_button_clicked():
         LOGGER.debug('Selecting Body Controllers...')
-        selection.select_controllers('body')
+        select_controllers('body')
 
     def get_selected_asset_button_clicked(self):
         LOGGER.debug(self.get_selected_asset_name())
 
-    def create_generic_bank_items_button_clicked(self):
+    @staticmethod
+    def create_generic_bank_items_button_clicked():
         LOGGER.debug('Generating Generic Bank Items...')
-        sab_animation.create_generic_bank_items()
+        create_generic_bank_items()
 
     def select_animated_controllers_button_clicked(self):
-        selection.select_animated_controllers()
+        select_animated_controllers()
 
     def thumbnail_button_clicked(self):
         LOGGER.debug('thumbnail_button_clicked...')
-        self.thumbnail_dialog = dialog.ThumbnailDialog(self)
+        self.thumbnail_dialog = ThumbnailDialog(self)
         result = self.thumbnail_dialog.exec_()
         if result == self.thumbnail_dialog.Accepted:
             thumbnail_pixmap = self.thumbnail_dialog.get_thumbnail()
-            self._main_widget.thumbnail_icon = QtGui.QIcon(
-                thumbnail_pixmap)
-            LOGGER.debug(
-                'self.model.thumbnail_icon: {}'
-                .format(self._main_widget.thumbnail_icon))
+            self._main_widget.thumbnail_icon = QIcon(thumbnail_pixmap)
+            LOGGER.debug(f'self.model.thumbnail_icon: '
+                         f'{self._main_widget.thumbnail_icon}')
             self._main_widget.thumbnail_button.setIcon(
                 self._main_widget.thumbnail_icon)
 
-    def check_export_items(
-            self,
-            project=None,
-            asset_name=None,
-            asset_id=None,
-            user=None,
-            user_input=None,
-            items_to_save=None,
-            min_time=None,
-            max_time=None):
-
+    def check_export_items(self, project=None, asset_name=None, asset_id=None,
+                           user=None, user_input=None, items_to_save=None,
+                           min_time=None, max_time=None):
         raise_error = 0
         message = '\nSome requirements are missing for the Export:\n'
         if not project:
@@ -454,7 +466,7 @@ class ExportWidget(QtWidgets.QWidget):
                 'equal to the max_time value.\n')
 
         if raise_error:
-            error_dialog = dialog.ErrorDialog(message)
+            error_dialog = ErrorDialog(message)
             error_dialog.exec_()
             raise RuntimeError(message)
 
@@ -478,71 +490,58 @@ class ExportWidget(QtWidgets.QWidget):
             'self._main_widget.thumbnail_icon: {}'
             .format(self._main_widget.thumbnail_icon))
 
-        items_to_save = scene.get_selection()
+        items_to_save = get_selection()
         items_amount = len(items_to_save)
         duration_time = self.model.max_time - self.model.min_time + 1
         frame_text = 'frame'
         if duration_time > 1.0:
             frame_text = 'frames'
-        duration_text = "{} {}".format(duration_time, frame_text)
+        duration_text = f"{duration_time} {frame_text}"
 
-        self.confirm_dialog = dialog.ConfirmDialog(
-            "{} items selected."
-            "\nTime range:"
-            "\nFrom {} to {} ({})"
-            "\n\nDo you want to export these animation data?"
-            .format(
-                items_amount, self.model.min_time, self.model.max_time,
-                duration_text)
-        )
+        self.confirm_dialog = ConfirmDialog(f"{items_amount} items selected."
+                                            f"\nTime range:\nFrom "
+                                            f"{self.model.min_time} to "
+                                            f"{self.model.max_time} "
+                                            f"({duration_text})\n\nDo you want "
+                                            f"to export these animation data?")
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
             LOGGER.debug('Export cancelled.')
             return False
 
-        if self.check_export_items(
-                project=project,
-                asset_name=asset_name,
-                asset_id=asset_id,
-                user=user,
-                user_input=user_input,
-                items_to_save=items_to_save,
-                min_time=self.model.min_time,
-                max_time=self.model.max_time
-        ):
+        if self.check_export_items(project=project,
+                                   asset_name=asset_name,
+                                   asset_id=asset_id,
+                                   user=user,
+                                   user_input=user_input,
+                                   items_to_save=items_to_save,
+                                   min_time=self.model.min_time,
+                                   max_time=self.model.max_time):
 
-            anim_destination_file_path = \
-                data_manager.compute_destination_file_path(
-                    project, asset_name, user, user_input, '.json')
+            anim_destination_file_path = compute_destination_file_path(
+                project, asset_name, user, user_input, '.json')
 
-            icon_destination_file_path = \
-                data_manager.compute_destination_file_path(
-                    project, asset_name, user, user_input, '.jpg')
+            icon_destination_file_path = compute_destination_file_path(
+                project, asset_name, user, user_input, '.jpg')
 
             # Save animation as a json file
             save = 1
             if os.path.isfile(anim_destination_file_path):
-                self.confirm_dialog = dialog.ConfirmDialog(
-                    "destination_file_path already exists:"
-                    "\n{}"
-                    "\n\nDo you want to override it?"
-                    .format(anim_destination_file_path))
+                self.confirm_dialog = ConfirmDialog(
+                    f"destination_file_path already exists:\n"
+                    f"{anim_destination_file_path}\n\nDo you want to override "
+                    f"it?")
 
                 override = self.confirm_dialog.exec_()
                 if not override:
                     save = 0
-                    scene.mPrint("Export cancelled by User.")
+                    mPrint("Export cancelled by User.")
 
             if save:
-                progress_dialog = dialog.ProgressDialog(
-                    'Saving animation data...')
+                progress_dialog = ProgressDialog('Saving animation data...')
 
-                def progress_callback(
-                        progress=None,
-                        maximum=None,
-                        label_text=None,
-                        query=None):
-
+                def progress_callback(progress=None, maximum=None,
+                                      label_text=None, query=None):
                     if query:
                         LOGGER.debug("querying '{}'...".format(query))
                         if query == 'progress':
@@ -550,11 +549,9 @@ class ExportWidget(QtWidgets.QWidget):
                         elif query == 'maximum':
                             queried_value = progress_dialog.maximum()
                         else:
-                            raise RuntimeError(
-                                'Non-valid query {}.'.format(query))
+                            raise RuntimeError(f'Non-valid query {query}.')
 
-                        LOGGER.debug(
-                            "Found: '{}'...".format(queried_value))
+                        LOGGER.debug(f"Found: '{queried_value}'...")
 
                         return queried_value
                     else:
@@ -562,16 +559,14 @@ class ExportWidget(QtWidgets.QWidget):
                             LOGGER.debug('setting maximum...')
                             progress_dialog.setMaximum(maximum)
                         if progress:
-                            LOGGER.debug(
-                                'setting progress value...{}'.format(progress))
+                            LOGGER.debug(f'setting progress value...{progress}')
                             progress_dialog.setValue(progress)
                         if label_text:
-                            LOGGER.debug(
-                                'setting label_text value...{}'
-                                .format(label_text))
+                            LOGGER.debug(f'setting label_text value...'
+                                         f'{label_text}')
                             progress_dialog.setLabelText(label_text)
 
-                if sab_animation.export_items(
+                if export_items(
                     destination_file_path=anim_destination_file_path,
                     author=user,
                     user_input=user_input,

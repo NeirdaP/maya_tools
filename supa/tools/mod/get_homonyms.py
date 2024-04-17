@@ -27,9 +27,9 @@ class GetHomonyms(AMTool):
     def run(self, session, environment, context_oid):
         super(GetHomonyms, self).run(session, environment, context_oid)
 
-        from smks_core.pipe import tools
+        from smks_core.maya.naming import sort_homonyms
         from supa.lib.py_tools.qt import smart_dialogs
-        message = tools.sort_homonyms()
+        message = sort_homonyms()
         info_dialog = smart_dialogs.InfoDialog(message)
         info_dialog.exec_()
 

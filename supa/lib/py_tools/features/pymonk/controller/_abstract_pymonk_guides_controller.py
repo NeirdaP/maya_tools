@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.pipe import GUIDES_DATA_EXT
+from smks_core.pipe.directories import GUIDES_DATA_EXT
 from smks_core.pipe.versioning import get_incremented_file_path
 
 from smks_core.python.json_tools import write_json_file
@@ -104,7 +104,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         Returns:
 
         """
-        directory = self.pipe_controller.get_anim_shapes_default_directory()
+        directory = self.pipe_controller.get_anim_shapes_data_directory()
         if auto:
             data_type = 'anim_shapes'
             ext = GUIDES_DATA_EXT
@@ -129,7 +129,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import shape data from a json file.
         """
-        directory = self.pipe_controller.get_anim_shapes_default_directory()
+        directory = self.pipe_controller.get_anim_shapes_data_directory()
         user_file_path = self.maya_controller.get_user_file_path(True,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')

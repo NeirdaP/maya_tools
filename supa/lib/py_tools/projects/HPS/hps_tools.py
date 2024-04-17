@@ -1,10 +1,11 @@
-import smks_core.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.utils.maya import JOINTS_XFORM_ATTS_EXTENDED
+
+from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes import connections
 from smks_core.maya import decorators, references, scene
-from smks_core.pipe import path_tools
+from smks_core.maya.attributes.attribute_types import JOINTS_XFORM_ATTS_EXTENDED
+from smks_core.pipe.path_tools import split_path
 
 LINE = '-' * 80
 
@@ -83,7 +84,7 @@ def get_item_side(item):
 def get_asset_name():
     scene_path = scene.get_scene_full_path()
     LOGGER.debug('scene_path: {}'.format(scene_path))
-    scene_path_parts = path_tools.split_path(scene_path)
+    scene_path_parts = split_path(scene_path)
     LOGGER.debug('scene_path_parts: {}'.format(scene_path_parts))
     file_name = scene_path_parts[-1]
     file_name_parts = file_name.split('_')
@@ -204,10 +205,10 @@ def place_like_jnt(item, jnt):
         src_attr = '{}.{}'.format(jnt, attr)
         dest_attr = '{}.{}'.format(item, attr)
         if pm.objExists(src_attr):
-            src_attr = pm.Attribute(src_attr)
+            src_attr = pm.PyNode(src_attr)
             # value = mc.getAttr(src_attr)[0]
             if pm.objExists(dest_attr):
-                dest_attr = pm.Attribute(dest_attr)
+                dest_attr = pm.PyNode(dest_attr)
                 # mc.setAttr(dest_attr, *src_attr.get())
                 dest_attr.set(*src_attr.get())
 
@@ -234,8 +235,8 @@ def mimic_matrix(src_item, dest_itemn):
 
 
 def mimic_radius(item, jnt, attr='radius'):
-    jnt_attr = pm.Attribute('{}.{}'.format(jnt, attr))
-    item_attr = pm.Attribute('{}.{}'.format(item, attr))
+    jnt_attr = pm.PyNode('{}.{}'.format(jnt, attr))
+    item_attr = pm.PyNode('{}.{}'.format(item, attr))
     # return pm.setAttr(
     #     '{}.{}'.format(item, attr), pm.getAttr('{}.{}'.format(jnt, attr)))
     return item_attr.set(jnt_attr.get())
@@ -312,7 +313,7 @@ def connect_items(input_jnt, anim_null, anim_output, jnt):
 
 
 def store_text_data(item, data_name, text):
-    smks_core.maya.attributes.add.add_attr(item, 'string', data_name, nn=None, dv=text)
+    add_attr(item, 'string', data_name, nn=None, dv=text)
 
 
 #  __   __   ___      ___    __

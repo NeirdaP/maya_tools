@@ -13,7 +13,7 @@ class DreamWallPicker(AMTool):
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(DreamWallPicker, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         """Define title."""
@@ -29,19 +29,20 @@ class DreamWallPicker(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(DreamWallPicker, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
         from supa import third_party
         import sys
         import os
+
         root_path = os.path.dirname(third_party.__file__)
         dwpicker_path = os.path.join(root_path, 'dwpicker')
         print(dwpicker_path)
         if dwpicker_path not in sys.path:
             sys.path.append(dwpicker_path)
 
-        from . import dream_wall_picker
-        dream_wall_picker.show()
+        from dwpicker import show
+        show()
 
 
 DreamWallPicker(get_toolbox_for(__file__))

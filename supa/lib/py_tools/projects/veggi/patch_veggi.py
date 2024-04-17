@@ -1,21 +1,14 @@
 import os
 
-import smks_core.maya.attributes.add
-from smks_core.logging import LOGGER
 import maya.cmds
 import maya.mel
-from smks_core.pipe import tools
-from smks_core.maya.rigging import squash, connections, rivet
-from smks_core.maya import attributes, deformers, skinning
-from supa.lib.py_tools.projects.veggi import veggiHairControl
 
-# reload(tools)
-# reload(squash)
-# reload(attributes)
-# reload(deformers)
-# reload(skin)
-# reload(rivet)
-# reload(veggiHairControl)
+from smks_core.logging import LOGGER
+from smks_core.maya.attributes.set import set_default_value
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.rigging import squash, connections, rivet
+from smks_core.maya.rigging.deformers import add_wave_deformer
+from supa.lib.py_tools.projects.veggi import veggiHairControl
 
 
 SIDES = ('l', 'r')
@@ -165,9 +158,8 @@ def patch_cloud():
     geometry = 'cloud_msh'
     controller = 'c_pelvis_anim'
     name = 'cloud_wave'
-    wave_handle = deformers.add_wave_deformer(
-        geometry, name=name, controller=controller,
-        remove_list=['cloud'])
+    wave_handle = add_wave_deformer(geometry, name=name, controller=controller,
+                                    remove_list=['cloud'])
     maya.cmds.parent(wave_handle, controller)
     presets = (
         ('wave_amplitude', 0.01),
@@ -234,7 +226,7 @@ def patch_eye(side, character):
     for attr, default_value in settings:
         attribute = '.'.join((eye_anim, attr))
         maya.cmds.setAttr(attribute, default_value)
-        attributes.set_default_value(attribute, default_value)
+        set_default_value(attribute, default_value)
 
     # Set Iris/Pupil default values
     eye_position = maya.cmds.xform(
@@ -360,7 +352,7 @@ def patch_arms_blendshape(character):
                 bs_attr_name = '.'.join((switch_anim, attr_name))
                 if not maya.cmds.objExists(bs_attr_name):
                     print('Adding attr {} ...'.format(bs_attr_name))
-                    bs_attr = smks_core.maya.attributes.add.add_attr(
+                    bs_attr = add_attr(
                         switch_anim, 'double', attr_name, min_value=0.0,
                         max_value=2)
                 else:
@@ -447,7 +439,7 @@ def patch_restore_skin(character):
             print((
                 "Restoring skin on geometry '{}' from skin_backup '{}'"
                 .format(geometry, skin_backup)))
-            skinning.restore_skin(geometry, skin_backup)
+            restore_skin(geometry, skin_backup)
 
             # Delete imported skin backup
             maya.cmds.namespace(
@@ -588,7 +580,7 @@ def patch_delete_useless_meshes(character):
 
 def get_character():
     # Get Asset Name (Ignore whatever version that may stand before the name)
-    character = tools.get_scene_info('asset').split('=')[-1]
+    character = get_scene_info('asset').split('=')[-1]
     return character
 
 

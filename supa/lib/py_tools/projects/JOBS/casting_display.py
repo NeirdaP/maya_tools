@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.pipe.kabaret_tools import (get_asset_casting, get_assets, )
+from smks_core.pipe.kabaret.burrow.assets import get_assets, get_asset_casting
 
 RIG_COMPOUND_GRP_NAME = 'rig_compound_grp'
 

@@ -1,18 +1,25 @@
-from smks_core.logging import LOGGER
-from qtpy import QtCore, QtGui, QtWidgets
-from supa.lib.py_tools.qt.dialogs import style
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from smks_core.maya import scene
-from supa.lib.py_tools.supa_anim_bank import controller
-from supa.lib.py_tools.supa_anim_bank import path
-from supa.lib.py_tools.supa_anim_bank import dialog
-from supa.lib.py_tools.supa_anim_bank import data_manager
-from supa.lib.py_tools.supa_anim_bank import model
-from supa.lib.py_tools.supa_anim_bank import import_widget
-from supa.lib.py_tools.supa_anim_bank import export_widget
+from qtpy.QtCore import Qt, QSize
+from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLabel,
+                            QGridLayout, QComboBox, QPushButton, QGroupBox,
+                            QTabWidget)
+from qtpy.QtGui import QIcon, QPixmap
 
-# Import statics methods
-Style = style.Style
+from smks_core.logging import LOGGER
+
+from smks_core.maya import scene
+
+from smks_core.python import get_current_user
+
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.styles import Style
+
+from supa.lib.py_tools.features.supa_anim_bank import controller
+from supa.lib.py_tools.features.supa_anim_bank import path
+from supa.lib.py_tools.features.supa_anim_bank import dialog
+from supa.lib.py_tools.features.supa_anim_bank import data_manager
+from supa.lib.py_tools.features.supa_anim_bank import model
+from supa.lib.py_tools.features.supa_anim_bank import import_widget
+from supa.lib.py_tools.features.supa_anim_bank import export_widget
 
 
 class Ui(MayaDialog):
@@ -56,16 +63,16 @@ class Ui(MayaDialog):
         self.thumbnail_button = None
 
         # Setup window's properties
-        self.setWindowFlags(QtCore.Qt.Window)
+        self.setWindowFlags(Qt.Window)
         self.setObjectName(self.__class__.ui_name)
         self.setWindowTitle(self.__class__.ui_name)
 
         logger = self._init_logger('__init__')
         logger.setLevel(LOGGER.INFO)
 
-        logger.debug('self: {}'.format(self))
+        logger.debug(f'self: {self}')
         logger.debug('Initializing self.model...')
-        logger.debug('self.model: {}'.format(self.model))
+        logger.debug(f'self.model: {self.model}')
 
         # Settings ############################################################
         # Styles
@@ -131,8 +138,7 @@ class Ui(MayaDialog):
         logger.debug('Defining thumbnail_size...')
         thumbnail_width = model.Model.SETTINGS.get('thumbnail_width', None)
         thumbnail_height = model.Model.SETTINGS.get('thumbnail_height', None)
-        self.model.thumbnail_size = QtCore.QSize(
-            thumbnail_width, thumbnail_height)
+        self.model.thumbnail_size = QSize(thumbnail_width, thumbnail_height)
 
         # Initialize the state of the attributes from current scene
         # self.set_default_data()
@@ -142,14 +148,14 @@ class Ui(MayaDialog):
         self.setStyleSheet(self.ui_style)
 
         logger.debug('Creating main_layout...')
-        main_layout = QtWidgets.QVBoxLayout()
+        main_layout = QVBoxLayout()
         main_layout.setContentsMargins(2, 2, 2, 2)
 
-        user_widget = QtWidgets.QWidget()
-        user_layout = QtWidgets.QHBoxLayout()
+        user_widget = QWidget()
+        user_layout = QHBoxLayout()
         user_layout.setContentsMargins(0, 0, 0, 0)
-        current_user_title_label = QtWidgets.QLabel('Current User: ')
-        self.current_user_label = QtWidgets.QLabel()
+        current_user_title_label = QLabel('Current User: ')
+        self.current_user_label = QLabel()
         self.current_user_label.setStyleSheet(self.author_info_style)
 
         user_layout.addWidget(current_user_title_label)
@@ -157,12 +163,12 @@ class Ui(MayaDialog):
         user_widget.setLayout(user_layout)
 
         logger.debug('Creating Project Group Box...')
-        project_setting_box = QtWidgets.QGroupBox('Project')
+        project_setting_box = QGroupBox('Project')
         project_setting_box.setContentsMargins(0, 0, 0, 0)
         project_setting_box.setLayout(self.create_project_layout())
 
         logger.debug('Creating Tab Widget...')
-        self.tabs = QtWidgets.QTabWidget()
+        self.tabs = QTabWidget()
         self.tabs.currentChanged.connect(self.current_tab_changed)
 
         # import_tab = QtWidgets.QWidget()  # Before Split
@@ -187,7 +193,7 @@ class Ui(MayaDialog):
 
         logger.debug('Setting Window Flags...')
         self.setWindowFlags(
-            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
+            self.windowFlags() | Qt.WindowStaysOnTopHint
         )
 
         self.set_window_icon()
@@ -218,12 +224,12 @@ class Ui(MayaDialog):
 
         # Get current project
         logger.debug('Getting current_project...')
-        current_project = self.controller.get_current_project()
+        current_project = self.controller.get_current_project_from_scene_name()
         logger.info('current_project: {}'.format(current_project))
 
         # Get current user
         logger.debug('Getting current_user...')
-        current_user = self.controller.get_current_user()
+        current_user = get_current_user()
         logger.info('current_user: {}'.format(current_user))
         current_user_text = current_user
         registered_admins = data_manager.get_registered_admins()
@@ -288,7 +294,7 @@ class Ui(MayaDialog):
 
     def set_window_icon(self):
         logger = self._init_logger('set_window_icon')
-        window_icon = QtGui.QIcon(self.model.default_icon_path)
+        window_icon = QIcon(self.model.default_icon_path)
         logger.debug('Defining Window Icon...')
         self.setWindowIcon(window_icon)
 
@@ -345,11 +351,11 @@ class Ui(MayaDialog):
 
     # Layout blocks Creation --------------------------------------------------
     def create_project_layout(self):
-        project_layout = QtWidgets.QGridLayout()
+        project_layout = QGridLayout()
         project_layout.setContentsMargins(0, 0, 0, 0)
 
         # Project Combo Box
-        self.project_combo_box = QtWidgets.QComboBox()
+        self.project_combo_box = QComboBox()
         self.project_combo_box.activated[str].connect(
             self.project_combo_box_activated)
         # self.project_combo_box.currentIndexChanged[unicode].connect(
@@ -357,7 +363,7 @@ class Ui(MayaDialog):
         # self.update_project_combo_box()
 
         # Add Project Button
-        self.add_project_button = QtWidgets.QPushButton('Add Project')
+        self.add_project_button = QPushButton('Add Project')
         self.add_project_button.setStyleSheet(self.add_project_button_style)
         self.add_project_button.pressed.connect(
             self.add_project_button_clicked)
@@ -379,8 +385,7 @@ class Ui(MayaDialog):
         # Set export_name_line to data_name
         export_name = self.model.anim_data[self.model.selected_data_file].get(
             'user_input')
-        logger.info(
-            'export_name: {}'.format(export_name))
+        logger.info('export_name: {}'.format(export_name))
 
         self.export_tab.user_input_line.setText(export_name)
 
@@ -404,8 +409,8 @@ class Ui(MayaDialog):
             'icon')
         logger.info(
             'thumbnail: {}'.format(thumbnail))
-        thumbnail_pixmap = QtGui.QPixmap(thumbnail)
-        self.thumbnail_icon = QtGui.QIcon(thumbnail_pixmap)
+        thumbnail_pixmap = QPixmap(thumbnail)
+        self.thumbnail_icon = QIcon(thumbnail_pixmap)
         self.thumbnail_button.setIcon(thumbnail_pixmap)
 
     # Update methods
@@ -462,9 +467,8 @@ class Ui(MayaDialog):
             .format(self.model.registered_projects))
 
         if not self.model.registered_projects:
-            message = (
-                'No self.model.registered_projects: {}'
-                .format(self.model.registered_projects))
+            message = (f'No self.model.registered_projects: '
+                       f'{self.model.registered_projects}')
             logger.warning(message)
             # raise RuntimeError(message)
 
@@ -483,18 +487,17 @@ class Ui(MayaDialog):
         # user combo box
         logger.debug('Looking for user_combo_box...')
         if not self.user_combo_box:
-            logger.debug("user_combo_box '{}' doesn't exist.".format(
-                self.user_combo_box))
-        logger.debug("user_combo_box: '{}'.".format(self.user_combo_box))
+            logger.debug(f"user_combo_box '{self.user_combo_box}' doesn't "
+                         f"exist.")
+        logger.debug(f"user_combo_box: '{self.user_combo_box}'.")
 
-        current_user = self.controller.get_current_user()
+        current_user = get_current_user()
         selected_user = self.controller.get_selected_user()
 
         # registered_users
         logger.debug('Getting registered users...')
         registered_users = self.model.registered_users
-        logger.debug(
-            'registered_users: {}'.format(registered_users))
+        logger.debug(f'registered_users: {registered_users}')
 
         if not registered_users:
             message = ('registered_users: {}'.format(registered_users))

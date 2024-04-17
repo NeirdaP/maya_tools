@@ -10,7 +10,8 @@ from smks_core.maya.xforms import set_limits
 
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.maya.attributes import lock_attributes, set_default_value
+from smks_core.maya.attributes.set import set_default_value
+from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 
 try:

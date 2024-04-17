@@ -3,6 +3,7 @@ from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
 
+from smks_core.maya.rigging.selection_sets import create_pattern_set
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -27,9 +28,7 @@ try:
     # START ###################################################################
     LOGGER.info('Start...')
     from supa.projects.CPNEF import lib
-    # from smks_core.utils.maya import create_items
     from smks_core.maya import animation, references
-    from smks_core.pipe import tools
     from smks_core.maya.rigging import rig_tools
 
     # reload(lib)
@@ -45,27 +44,27 @@ try:
     MSH_GRP = str(lib.MSH_GRP)
 
     # Update Vray User Attribute ----------------------------------------------
-    tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
+    update_vray_attr_from_asset(msh_grp=MSH_GRP)
     # -------------------------------------------------------------------------
 
     anim_set = ''
     if not maya.cmds.objExists(ANIM_SET_NAME):
         # Update anim_set with facial controllers
-        anim_set = selection_sets.create_pattern_set(
+        anim_set = create_pattern_set(
             '*_anim', set_name=ANIM_SET_NAME,
             remove_name_pattern=None, fill_existing=True, delete_old=False)
     else:
         anim_set = str(ANIM_SET_NAME)
     LOGGER.info('Created anim_set: {}'.format(anim_set))
 
-    all_anim_set = selection_sets.create_pattern_set(
+    all_anim_set = create_pattern_set(
         anim_set, set_name=ALL_ANIM_SET_NAME,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
     LOGGER.info('Created all_anim_set: {}'.format(all_anim_set))
 
     if maya.cmds.objExists("facial:*"):
         # Update anim_set with facial controllers
-        facial_anim_set = selection_sets.create_pattern_set(
+        facial_anim_set = create_pattern_set(
             'facial:*_anim', set_name='facial:anim_set',
             remove_name_pattern=None, fill_existing=True, delete_old=False)
         maya.cmds.sets(facial_anim_set, addElement=all_anim_set)

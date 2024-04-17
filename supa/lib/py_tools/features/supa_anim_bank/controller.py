@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
-from smks_core.pipe.path_tools import get_current_project
-from smks_core.pipe.tools import get_current_user
+from smks_core.pipe.path_tools import get_current_project_from_scene_name
+from smks_core.python import get_current_user
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import model
 from supa.lib.py_tools.supa_anim_bank import data_manager
@@ -25,7 +25,7 @@ class Controller(object):
             'locked_texture_path: {}'.format(self.model.locked_texture_path))
 
         # from scene name
-        self.model.current_project = get_current_project()
+        self.model.current_project = get_current_project_from_scene_name()
         LOGGER.debug(
             'current_project: {}'.format(self.model.current_project))
 

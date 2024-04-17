@@ -8,7 +8,7 @@ class View(MayaDialog):
     ui_name = 'Supa_World_Space_Tool'
 
     def __init__(self):
-        super().__init__(parent=self.get_maya_window())
+        super().__init__()
         self._controller = None
 
         self.setLayout(QVBoxLayout())
@@ -24,5 +24,6 @@ class View(MayaDialog):
 
     def set_controller(self, controller):
         self._controller = controller
-        self.add_button.subscribe(self.controller.add_world_constraint_on_selected)
-        self.remove_button.subscribe(self.controller.remove_world_constraint_on_selected)
+        self.add_button.subscribe(controller.add_world_constraint_on_selected)
+        self.remove_button.subscribe(
+            controller.remove_world_constraint_on_selected)

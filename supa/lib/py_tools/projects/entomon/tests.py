@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.pipe import tools
 from smks_core.maya import display, naming
+from smks_core.maya.attributes.attribute_types import CHANNELS
 from smks_core.python import math_tools as s_math
 
 
@@ -129,7 +129,7 @@ class ColoredShaderTest(Test):
             if shaders:
                 for shader in shaders:
                     self.logger.debug('Checking {} shader...'.format(shader))
-                    for channel in tuple('rgb'):
+                    for channel in CHANNELS:
                         value = maya.cmds.getAttr(
                             '{}.c{}'.format(shader, channel))
                         delta = 0.001
@@ -588,7 +588,7 @@ def run_tests():
     )
     # print('\n\nEntomon Character Check...')
 
-    current_character = tools.get_scene_info('asset')
+    current_character = get_scene_info('asset')
     if not current_character:
         current_character = "Unknown"
 

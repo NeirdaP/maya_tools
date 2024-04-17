@@ -7,29 +7,35 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.exceptions import GlobalScaleError, NoSkinClusterError
+
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.attributes.attribute_types import JointDisplayModes
+from smks_core.maya.attributes.lock import lock_attributes
+
+from smks_core.maya.decorators import undoable
+
+from smks_core.maya.hierarchy import get_all_parents
+
+from smks_core.maya.joints import set_draw_style
+
+from smks_core.maya.rigging.connections import get_out_msh
+from smks_core.maya.rigging.naming import get_parent_name_from_digits
+from smks_core.maya.rigging.safe_duplicate import safe_duplicate
 from smks_core.maya.rigging.deformers import transfer_skin
+
+from smks_core.maya.shapes import is_mesh
+
 from smks_core.maya.skinning.create import create_skin_cluster
-
-from smks_core.python import math_tools
-
-from smks_core.maya.skinning import (get_skin_cluster,
-                                     get_skin_influences)
+from smks_core.maya.skinning.get import get_skin_cluster, get_skin_influences
 from smks_core.maya.skinning.influences import remove_unused_influences
 from smks_core.maya.skinning.skin_weights import normalize_weights
 
-from smks_core.maya.attributes import add_attr, lock_attributes
-from smks_core.maya.decorators import undoable
-from smks_core.maya.shapes import is_mesh
-from smks_core.maya.hierarchy import get_all_parents
-from smks_core.maya.joints import set_draw_style
+from smks_core.maya.naming_conventions import GLM_SUFFIX
 
-from smks_core.pipe import GLM_SUFFIX
 from smks_core.pipe import attributes as pipe_attributes
-from smks_core.pipe import kabaret_tools as kbt
 
-from smks_core.maya.rigging.connections import get_out_msh
-from smks_core.maya.rigging.naming import get_parent_name_from_digits, \
-    safe_duplicate
+from smks_core.python import math_tools
+
 
 GRP_SUFFIX = 'grp'
 COLOR_ATTR_NAME = 'color'
@@ -37,12 +43,13 @@ ENUM_LIST = 'blue:red'
 SWITCH_ATTR = 'switchcolor.inputs[0].alpha'
 CONTROLLERS = ('placer_Ctrl', 'superROOT', 'c_position_anim')
 VRAY_HOLDERS = ('msh_grp', 'DEFORM')
-source_path = os.path.join(
-    'P:', os.path.sep, 'KABARET_PROJECTS', 'Royale', 'TOOLS', 'MAYA',
-    'SCRIPTS', 'lib.mel')
-LOGGER.info('source_path: {}'.format(source_path))
+source_path = os.path.join('P:', os.path.sep, 'KABARET_PROJECTS', 'Royale',
+                           'TOOLS', 'MAYA', 'SCRIPTS', 'lib.mel')
 MAYA_SOURCE_PATH = source_path.replace('\\', '/')
-LOGGER.info('MAYA_SOURCE_PATH: {}'.format(MAYA_SOURCE_PATH))
+
+
+LOGGER.info(f'source_path: {source_path}')
+LOGGER.info(f'MAYA_SOURCE_PATH: {MAYA_SOURCE_PATH}')
 
 
 class GmlGeoError(Exception):
@@ -223,7 +230,7 @@ def rig_color_switch(asset):
     # asset = kbt.get_asset()
     # item = mc.ls('msh_grp', 'DEFORM', type='transform')[0]
     item = get_item_from_list(VRAY_HOLDERS)
-    kbt.update_vray_attr(item, asset)
+    # kbt.update_vray_attr(item, asset)
 
     # Set Script Job
     # set_script_job(color_attribute, item)
@@ -375,7 +382,7 @@ def create_glm_influences(all_influences):
                             channel_box=True)
         else:
             glm_influence = pm.PyNode(glm_influence_name)
-        set_draw_style([glm_influence], 0)
+        set_draw_style([glm_influence], JointDisplayModes.BONE)
         glm_influences[influence] = glm_influence
 
     return glm_influences
@@ -392,10 +399,10 @@ def get_glm_geometry(geometry, use_out_msh=True):
             raise GmlGeoError('out_msh is None!')
         elif not is_mesh(out_msh):
             raise GmlGeoError('out_msh is not a mesh!')
-        return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
+        return safe_duplicate(out_msh, suffix=GLM_SUFFIX)
     else:
-        return safe_duplicate.safe_duplicate(
-            geometry, suffix=GLM_SUFFIX, disable_deformers=False)
+        return safe_duplicate(geometry, suffix=GLM_SUFFIX,
+                              disable_deformers=False)
 
 
 def create_constraints(glm_influences):
@@ -483,6 +490,3 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
                            f'{e.display_hud_message}.')
 
     pm.select(skinned_geometries, replace=True)
-
-
-# crowd_root_jnt = 'crowd_root_jnt'

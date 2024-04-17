@@ -1,26 +1,27 @@
-from qtpy import QtCore
-from qtpy.QtWidgets import QDialog, QVBoxLayout, QLabel, QListWidget, QWidget, \
-    QHBoxLayout, QPushButton, QListWidgetItem, QGridLayout
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QDialog, QVBoxLayout, QLabel, QListWidget,
+                            QWidget, QHBoxLayout, QPushButton, QListWidgetItem,
+                            QGridLayout)
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import holders
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.exceptions import ReferencedShadingError
 from smks_core.maya import pymel_tools, shaders, shapes
 from smks_core.maya.rigging import shaders as rig_shaders
 
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
+from supa.lib.py_tools.qt.smart_widgets import (SmartIcon, SmartButton,
+                                                IconWidget, )
+
 
 class Dialog(QDialog):
     def __init__(self, shaders, message='', *args, **kwargs):
-        super(Dialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.setWindowFlags(
-            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
+            self.windowFlags() | Qt.WindowStaysOnTopHint)
         self.setModal(True)
-
-        # self.setStyleSheet(Style.get_style(font='bold'))
 
         self.setLayout(QVBoxLayout())
 
@@ -29,13 +30,10 @@ class Dialog(QDialog):
         self.layout().addWidget(label)
 
         self.shaders_list_wid = QListWidget()
-        # self.shaders_list_wid.addItems(shaders)
         if type(shaders) in (list, tuple):
             for shader in shaders:
                 shader_item = ShaderItem(shader)
-                # shader_item.shaded_shapes = shaded_shapes
                 self.shaders_list_wid.addItem(shader_item)
-                # self.shader_items.append(shader_item)
         else:
             self.shaders_list_wid.addItem(shaders)
         self.layout().addWidget(self.shaders_list_wid)
@@ -47,15 +45,9 @@ class Dialog(QDialog):
 
         self.accept_button = QPushButton('Ok')
         self.accept_button.clicked.connect(self.ok_button_clicked)
-        # self.accept_button.setStyleSheet(
-        #     Style.get_style(
-        #         bg_color='green', text_color='dark grey', font='bold'))
 
         self.reject_button = QPushButton('Cancel')
         self.reject_button.clicked.connect(self.reject)
-        # self.reject_button.setStyleSheet(
-        #     Style.get_style(
-        #         bg_color='red', text_color='dark grey', font='bold'))
 
         buttons_widget.layout().addWidget(self.accept_button)
 
@@ -97,14 +89,14 @@ class ShapeItem(QListWidgetItem):
     def __init__(self, shape, *args, **kwargs):
 
         super(ShapeItem, self).__init__(str(shape), *args, **kwargs)
-        self.mesh_icon = sw.SmartIcon('mesh')
-        self.ghost_shape_icon = sw.SmartIcon('ghost_shape')
-        self.intermediate_shape_icon = sw.SmartIcon('intermediate_shape')
+        self.mesh_icon = SmartIcon('mesh')
+        self.ghost_shape_icon = SmartIcon('ghost_shape')
+        self.intermediate_shape_icon = SmartIcon('intermediate_shape')
 
-        self.mesh_icon_y = sw.SmartIcon('mesh', color='yellow')
-        self.ghost_shape_icon_y = sw.SmartIcon('ghost_shape', color='yellow')
-        self.intermediate_shape_icon_y = sw.SmartIcon(
-            'intermediate_shape', color='yellow')
+        self.mesh_icon_y = SmartIcon('mesh', color='yellow')
+        self.ghost_shape_icon_y = SmartIcon('ghost_shape', color='yellow')
+        self.intermediate_shape_icon_y = SmartIcon('intermediate_shape',
+                                                   color='yellow')
 
         # self.yellow_icon = sw.SmartIcon('ref_position')
         self.shape = shape
@@ -135,9 +127,9 @@ class ShaderItem(QListWidgetItem):
     def __init__(self, shader, *args, **kwargs):
 
         super(ShaderItem, self).__init__(str(shader), *args, **kwargs)
-        self.shader_icon = sw.SmartIcon('shader')
-        self.shader_icon_y = sw.SmartIcon('shader', color='yellow')
-        self.assigned_shader_icon = sw.SmartIcon('assigned_shader')
+        self.shader_icon = SmartIcon('shader')
+        self.shader_icon_y = SmartIcon('shader', color='yellow')
+        self.assigned_shader_icon = SmartIcon('assigned_shader')
         # self.yellow_icon = sw.SmartIcon('ref_position')
         self.shader = shader
         self.shaded_shapes = []
@@ -154,27 +146,25 @@ class ShaderItem(QListWidgetItem):
 class ShadersDialog(MayaDialog):
     ui_name = 'Shaders_Dialog'
 
-    def __init__(self, parent=None):
-        super(ShadersDialog, self).__init__(parent=parent)
+    def __init__(self):
+        super().__init__()
 
         self.shader_items = []
         self.shape_items = []
         self.shaders = []
 
-        self.shader_icon = sw.SmartIcon('shader')
-        self.warning_icon = sw.SmartIcon('warning')
+        self.shader_icon = SmartIcon('shader')
+        self.warning_icon = SmartIcon('warning')
 
         self.setWindowIcon(self.shader_icon)
         self.setLayout(QVBoxLayout())
 
-        self.shaded_geometry_holder = holders.SmartHolder(
-            label=None,
-            button_left=False,
-            icon='mesh',
-            item_type='mesh',
-            multi=False,
-            callback=self._updates_lists,
-        )
+        self.shaded_geometry_holder = SmartHolder(label=None,
+                                                  button_left=False,
+                                                  icon='mesh',
+                                                  item_type='mesh',
+                                                  multi=False,
+                                                  callback=self._updates_lists)
 
         list_layout = QGridLayout()
 
@@ -188,14 +178,14 @@ class ShadersDialog(MayaDialog):
 
         for i, label in enumerate(['Shapes', 'Shaders']):
             label_wid = QLabel(label)
-            label_wid.setAlignment(QtCore.Qt.AlignCenter)
+            label_wid.setAlignment(Qt.AlignCenter)
             list_layout.addWidget(label_wid, 0, i)
         list_layout.addWidget(self.shapes_list_wid, 1, 0)
         list_layout.addWidget(self.shaders_list_wid, 1, 1)
 
         diagnosis_layout = QGridLayout()
         diagnosis_icon_layout = QVBoxLayout()
-        self.diagnosis_icon = sw.IconWidget()
+        self.diagnosis_icon = IconWidget()
         diagnosis_icon_layout.addWidget(self.diagnosis_icon)
         diagnosis_icon_layout.addStretch()
         self.diagnosis_label = QLabel()
@@ -213,8 +203,8 @@ class ShadersDialog(MayaDialog):
                          self._assign_shader,
                          self._unassign_shader,
                          self._restore_shaders):
-            buttons_layout.addWidget(sw.SmartButton(
-                callback, icon=sw.SmartIcon(callback.__name__[1:])))
+            buttons_layout.addWidget(
+                SmartButton(callback, icon=SmartIcon(callback.__name__[1:])))
         self.layout().addLayout(buttons_layout)
         self.layout().addStretch(1)
         self.setMinimumWidth(600)
@@ -317,7 +307,7 @@ class ShadersDialog(MayaDialog):
             else:
                 shape_item.set_shader(None)
 
-    @decorators.notify_user
+    @notify_user
     def _assign_shader(self):
         dialog = Dialog(shaders=self.shaders,
                         message='please select shader to assign')
@@ -332,7 +322,7 @@ class ShadersDialog(MayaDialog):
                                              shader=self.shaders[shader_index])
 
         except ReferencedShadingError as e:
-            dialog = smart_dialogs.ConfirmDialog(
+            dialog = ConfirmDialog(
                 message=f'Selected geometry "{e.shape}" is assigned to a shader'
                         f', which does not longer exist, from a previous '
                         f'version of the reference "{e.reference}".\nThis '
@@ -347,9 +337,9 @@ class ShadersDialog(MayaDialog):
                     objList=[self.selected_shape],
                     shader=pymel_tools.cast_node(shader_to_assign))
 
-    @decorators.notify_user
+    @notify_user
     def _unassign_shader(self):
-        dialog = smart_dialogs.ConfirmDialog(message='Are you sure you want to '
+        dialog = ConfirmDialog(message='Are you sure you want to '
                                                      'unassign shader from '
                                                      f'shape '
                                                      f'{self.selected_shape}?')
@@ -357,10 +347,10 @@ class ShadersDialog(MayaDialog):
             raise RuntimeError('Aborted by user')
         shaders.unassign_shader(self.selected_shape)
 
-    @decorators.notify_user
+    @notify_user
     def _delete_ghost_shape(self):
         """Delete selected shape (only if it's a real ghost shape)"""
-        dialog = smart_dialogs.ConfirmDialog(message=f'Are you sure you want '
+        dialog = ConfirmDialog(message=f'Are you sure you want '
                                                      f'to delete shape '
                                                      f'{self.selected_shape} ?')
         if not dialog.exec_():
@@ -372,15 +362,14 @@ class ShadersDialog(MayaDialog):
                 'be a ghost shape.'
                 '\nDelete aborted.'.format(self.selected_shape))
         if not self.shapes_list_wid.currentItem().ghost:
-            raise RuntimeError(
-                'Selected shape {} is not identified as a ghost shape.'
-                '\nDelete aborted.'.format(self.selected_shape))
+            raise RuntimeError(f'Selected shape {self.selected_shape} is not '
+                               f'identified as a ghost shape.\nDelete aborted.')
         # else:
         #     raise RuntimeError(
         #         'Selected shape {} has connections and is not a ghost shape.'
         #         '\nDelete aborted.'
         #         .format(self.selected_shape))
 
-    @decorators.notify_user
+    @notify_user
     def _restore_shaders(self):
         raise RuntimeError('Not implemented yet.')

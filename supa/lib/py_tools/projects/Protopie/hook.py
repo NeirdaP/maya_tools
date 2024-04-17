@@ -2,10 +2,8 @@ from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds as mc
 import sys
-from smks_core.utils.maya import ROTATE_ORDERS
-from smks_core.pipe.path_tools import get_scene_info
-from smks_core.pipe.tools import add_to_BKSN
-from smks_core.pipe.tools import update_vray_attr_from_asset
+
+from smks_core.maya.xforms import ROTATE_ORDERS
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
