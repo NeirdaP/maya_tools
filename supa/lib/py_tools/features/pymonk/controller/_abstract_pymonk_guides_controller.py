@@ -1,18 +1,20 @@
 from smks_core.logging import LOGGER
-from smks_core.pipe.directories import GUIDES_DATA_EXT
+from smks_core.pipe.config import DataTypesExtensions
 from smks_core.pipe.versioning import get_incremented_file_path
+from smks_core.pymonk.pymonk_exceptions import NoGuidesError
 
 from smks_core.python.json_tools import write_json_file
 from smks_core.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.rigging.pymonk.pymonk_exceptions import NoGuidesError
-
 from supa.lib.py_tools.features.pymonk.controller._pymonk_asset_controller \
     import _PymonkAssetController
 
 from supa.lib.py_tools.qt.decorators import notify_user
+
+
+GUIDES_DATA_EXT = DataTypesExtensions.GUIDES
 
 
 class _PymonkGuidesController(_PymonkAssetController):
@@ -29,7 +31,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import guides placement
         """
-        directory = self.pipe_controller.get_guides_matrix_default_directory()
+        directory = self.pipe_controller.get_guides_matrix_data_file_path()
         user_file_path = self.maya_controller.get_user_file_path(True,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
@@ -78,7 +80,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         Returns:
 
         """
-        directory = self.pipe_controller.get_guides_matrix_default_directory()
+        directory = self.pipe_controller.get_guides_matrix_data_file_path()
 
         if auto:
             data_type = 'guides_matrix'
@@ -104,7 +106,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         Returns:
 
         """
-        directory = self.pipe_controller.get_anim_shapes_data_directory()
+        directory = self.pipe_controller.get_anim_shapes_data_file_path()
         if auto:
             data_type = 'anim_shapes'
             ext = GUIDES_DATA_EXT
@@ -129,7 +131,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import shape data from a json file.
         """
-        directory = self.pipe_controller.get_anim_shapes_data_directory()
+        directory = self.pipe_controller.get_anim_shapes_data_file_path()
         user_file_path = self.maya_controller.get_user_file_path(True,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')

@@ -1,24 +1,25 @@
 import warnings
 
 from smks_core.logging import LOGGER
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
+from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import \
     AttributesEnum
+from smks_core.pymonk.pymonk_exceptions import (ParentingError,
+                                                ExistingGuidesError, )
 
 from smks_core.python.decorators import measure_elapsed_time
 from smks_core.python.dict_tools import get_dict_key_from_value
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
 
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import (
+from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)
-from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ParentingError,
-                                                             ExistingGuidesError)
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 
-from smks_core.maya.rigging.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 
-from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.limbs.settings import LimbSettingsManager
+
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.guide_graph_nodes import \
     GuideGraphNode
 
@@ -115,10 +116,6 @@ class _PymonkGraphViewController(PymonkViewController):
         return self.get_hovered_limb_models()
 
     @property
-    def mirror_vector(self):
-        return -1, 1, 1
-
-    @property
     def hovered_fk_anims(self):
         return [node for node in self.model.hovered_graph_nodes
                 if isinstance(node, FkAnim)]
@@ -202,19 +199,19 @@ class _PymonkGraphViewController(PymonkViewController):
             return None
         return models[self.model.current_root_limb_model_index]
 
+    @property
+    def current_asset(self):
+        model = self.current_root_limb_model
+        current_asset = MayaAsset(model) if model else None
+        return current_asset
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     # create methods
     @update_asset_display
     def create_asset(self):
-        """
-        Check if no asset_root already exists in the scene. If not,
-        ask user to input a new original character name and order model to
-        create a new character instance named accordingly.
-        Triggers character representation in the graph view as well.
-        """
-        super().create_asset()
+        return super().create_asset()
         
     @update_asset_display
     def create_asset_guides_and_msh_grp(self):
@@ -800,57 +797,8 @@ class _PymonkGraphViewController(PymonkViewController):
     def set_follower_limbs(self):
         super().set_follower_limbs()
 
-    @undoable
-    @notify_user
-    def mirror_limb_guides(self):
-        for target_limb in self.model.limbs.target_limbs:
-            target_limb.mirror_guides(from_side=self.from_side,
-                                      mirror_vector=self.mirror_vector,
-                                      custom_shapes=False,
-                                      recursive=True)
-            # self.asset_controller.mirror_limb_guides(target_limb,
-            #                                          custom_shapes=False)
 
-    @undoable
-    @notify_user
-    def mirror_limb_guides_with_custom_shapes(self):
-        for target_limb in self.model.limbs.target_limbs:
-            target_limb.mirror_guides(from_side=self.from_side,
-                                      mirror_vector=self.mirror_vector,
-                                      custom_shapes=True,
-                                      recursive=False)
-            # self.asset_controller.mirror_limb_guides(target_limb,
-            #                                          custom_shapes=True)
 
-    @undoable
-    @notify_user
-    def mirror_asset_guides(self):
-        asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.size)
-        asset.mirror_all_guides(from_side=self.from_side,
-                                mirror_vector=self.mirror_vector,
-                                custom_shapes=False)
-        self.progress_dialog.end_progress('Asset Guides have been '
-                                           'successfully mirrored.')
-        # root = self.root_limb_model
-        # self.asset_controller.recursive_mirror_limb_guides(
-        #     root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
-        #     custom_shapes=False)
-
-    @undoable
-    @notify_user
-    def mirror_asset_guides_with_custom_shapes(self):
-        asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.size)
-        asset.mirror_all_guides(from_side=self.from_side,
-                                mirror_vector=self.mirror_vector,
-                                custom_shapes=True)
-        self.progress_dialog.end_progress('Asset Guides have been '
-                                           'successfully mirrored.')
-        # root = self.root_limb_model
-        # self.asset_controller.recursive_mirror_limb_guides(
-        #     root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
-        #     custom_shapes=True)
 
     @update_asset_display
     def import_asset_structure(self):
@@ -871,6 +819,34 @@ class _PymonkGraphViewController(PymonkViewController):
     # |    |  |\/| |__) /__`
     # |___ |  |  | |__) .__/
 
+    @staticmethod
+    def is_custom_limb_type(limb_type):
+        return limb_type in (PymonkEnum.CUSTOM, PymonkEnum.PYCOEUR)
+
+    def _get_normalized_limb_type(self, limb_type):
+        """
+        Args:
+            limb_type:
+
+        Returns:
+            any valid limb type that is not Custom or Pycoeur.
+        """
+        if not self.is_custom_limb_type(limb_type):
+            return limb_type
+        user_custom_limb_type = self._get_user_limb_type_input()
+        return user_custom_limb_type
+
+    def _get_user_limb_settings(self):
+        """
+        Asks user for a Limb Type and then returns Limb Settings based on
+        user's choice.
+        Returns (LimbSettings):
+            LimbSettings instance to create a new limb from.
+        """
+        user_limb_type = self._get_user_limb_type()
+        normalized_limb_type = self._get_normalized_limb_type(user_limb_type)
+        return self._get_limb_settings(normalized_limb_type)
+
     @undoable
     @notify_user
     @update_asset_display
@@ -882,16 +858,8 @@ class _PymonkGraphViewController(PymonkViewController):
         a child of hovered limb.
         """
         asset = self.current_asset
-        user_limb_type = self._get_user_limb_type()
 
-        if user_limb_type in (PymonkEnum.CUSTOM, PymonkEnum.PYCOEUR):
-            user_custom_limb_type = self._get_user_limb_type_input()
-            child_limb_settings = LimbSettingsManager.get_from_name(
-                user_custom_limb_type)
-        else:
-            child_limb_settings = LimbSettingsManager.get_from_name(
-                user_limb_type)
-
+        child_limb_settings = self._get_user_limb_settings()
         self.progress_dialog.start_progress(asset, len(self.target_limbs))
         for limb in self.target_limbs:
             asset.add_child_limb(limb, child_limb_settings)
@@ -999,3 +967,38 @@ class _PymonkGraphViewController(PymonkViewController):
         background_scale_dialog = BackgroundScaleDialog(asset, pixmap_item,
                                                         self.view)
         background_scale_dialog.exec_()
+
+    def get_limb_edit_action_settings(self) -> tuple:
+        """
+        Subclassed get_limb_edit_action_settings method with hovered (from
+        graph) methods.
+        Returns tuple: (callback, icon_name) tuples.
+
+        """
+        return ((self.add_child_limb_on_hovered, 'add'),
+                (self.parent_selected_limbs, 'parent'),
+                (self.set_follower_limbs, 'follower'),
+                (self.add_limb_geometries_on_hovered, 'geometries'),
+                (self.remove_limb_geometries_from_hovered, 'geometries'),
+                # (self.controller.mirror_limb, 'mirror_limb'),
+                (self.delete_hovered_limbs, 'delete'),
+                ('Guides', 'asset_guides'),
+                (self.create_or_rebuild_guides_on_hovered, 'add'),
+                (self.mirror_limb_guides, 'mirror_limb_guides'),
+                (self.mirror_limb_guides_with_custom_shapes,
+                 'mirror_limb_guides_with_custom_shapes'),
+                (self.delete_target_limbs_guides, 'delete'),
+                ('Mod', 'eye'),
+                (self.create_limb_mod, 'eye'),
+                ('Rig', 'rig'),
+                (self.build_limb_rig, 'add'),
+                (self.connect_selected_anims_as_fk, 'fk'),
+                (self.connect_selected_anims_as_ik, 'ik'),
+                (self.connect_selected_anims_as_leader, 'leader'),
+                (self.connect_selected_anims_as_follower, 'follower'),
+                (self.reset_connected_fk_anims, 'fk'),
+                (self.reset_connected_ik_anims, 'fk'),
+                (self.reset_connected_leader_anims, 'leader'),
+                (self.reset_connected_follower_anims, 'follower'),
+                (self.delete_hovered_limbs_rig, 'delete'),
+                )

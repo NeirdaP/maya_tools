@@ -11,8 +11,8 @@ from smks_core.maya.rigging.reset_attributes import (reset_items_attrs,
                                                      get_stored_reset_attr_data, )
 from smks_core.maya.selection import (get_selected_attributes,
                                       get_selected_transforms, )
-from smks_core.pipe import VRAY_ATTR
-from smks_core.pipe.attributes import get_vray_attr_value
+from smks_core.pipe.config import VRAY_ATTR
+from smks_core.maya.rigging.attributes.vray import get_vray_attr_value
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog

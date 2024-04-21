@@ -1,19 +1,21 @@
 import pprint
 
 from smks_core.logging import LOGGER
-from smks_core.pipe.directories import ASSET_STRUCTURE_DATA_EXT
+from smks_core.pipe.config import DataTypesExtensions
 from smks_core.pipe.versioning import (get_incremented_file_path, )
 
 from smks_core.maya.decorators import undoable
 from smks_core.python.json_tools import write_json_file
 
-from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from supa.lib.py_tools.qt.decorators import notify_user
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_sub_controllers_manager import _PymonkSubControllersManager
 
+
+ASSET_STRUCTURE_DATA_EXT = DataTypesExtensions.ASSET_STRUCTURE
 
 class _PymonkAssetController(_PymonkSubControllersManager):
     _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
@@ -37,17 +39,17 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         """
         Export asset structure
         """
-        directory = self.pipe_controller.get_asset_structure_default_directory()
-        if auto:
-            data_type = 'asset_structure'
-            ext = ASSET_STRUCTURE_DATA_EXT
-            file_path = get_incremented_file_path(directory, data_type, ext)
-        else:
-            # user_file_path = self._get_asset_structure_export_file_path(load=False)
-            # LOGGER.info(f'user_file_path: {user_file_path}')
-            # file_path = user_file_path
-            file_path = self.maya_controller.get_user_file_path(False,
-                                                                directory)
+        file_path = self.pipe_controller.get_asset_structure_data_file_path()
+        # if auto:
+        #     data_type = 'asset_structure'
+        #     ext = ASSET_STRUCTURE_DATA_EXT
+        #     file_path = get_incremented_file_path(directory, data_type, ext)
+        # else:
+        #     # user_file_path = self._get_asset_structure_export_file_path(load=False)
+        #     # LOGGER.info(f'user_file_path: {user_file_path}')
+        #     # file_path = user_file_path
+        #     file_path = self.maya_controller.get_user_file_path(False,
+        #                                                         directory)
         LOGGER.info(f'file_path: {file_path}')
         write_json_file(self.asset.get_structure_dict(config=True), file_path)
 
@@ -55,12 +57,13 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         """
         Export a new preset from current asset structure.
         """
-        directory = self.pipe_controller.get_asset_structure_default_directory()
+        directory = self.pipe_controller.get_asset_structure_data_file_path()
         # user_file_path = self._get_asset_structure_export_file_path(load=False)
         user_file_path = self.maya_controller.get_user_file_path(False,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_json_file(self.asset.get_structure_dict(config=False), user_file_path)
+        write_json_file(self.asset.get_structure_dict(config=False),
+                        user_file_path)
 
     def print_asset_structure(self):
         """

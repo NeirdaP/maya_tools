@@ -1,4 +1,6 @@
 import sys
+
+import smks_core.pipe.config
 from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
@@ -41,7 +43,7 @@ try:
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
     ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
-    MSH_GRP = str(lib.MSH_GRP)
+    MSH_GRP = str(smks_core.pipe.config.MSH_GRP)
 
     # Update Vray User Attribute ----------------------------------------------
     update_vray_attr_from_asset(msh_grp=MSH_GRP)

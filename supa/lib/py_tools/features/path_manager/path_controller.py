@@ -1,5 +1,7 @@
 import os
 
+from smks_core.pipe.config import get_data_type_from_name
+from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
 from supa.lib.py_tools.features.path_manager.palette_controller import (
     PaletteController)
 from supa.lib.py_tools.qt.qt_tools import FilePath
@@ -13,6 +15,7 @@ class PathController(PaletteController):
         self._scene_type = ''
         self._version = ''
         self._user_file_path = None
+        self.burrow_controller = BurrowController()
 
     @property
     def view(self):
@@ -21,6 +24,10 @@ class PathController(PaletteController):
     @property
     def scene_type(self):
         return self._scene_type
+
+    @property
+    def data_type(self):
+        return get_data_type_from_name(self.scene_type)
 
     @property
     def version(self):
@@ -59,12 +66,14 @@ class PathController(PaletteController):
 # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def set_scene_type(self, scene_type):
         self._scene_type = scene_type
-        self._default_file_path = self.get_default_file_path()
+        self._default_file_path = self.burrow_controller.get_data_file_path(
+            self.data_type)
         self._set_default_file_path()
 
     def set_version(self, version_name):
         self._version = version_name
-        self._default_file_path = self.get_default_file_path()
+        self._default_file_path = self.burrow_controller.get_data_file_path(
+            self.data_type)
         self._set_default_file_path()
 
     def browse(self, file_filter='*'):

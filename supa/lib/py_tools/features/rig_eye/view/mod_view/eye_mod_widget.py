@@ -1,9 +1,10 @@
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
+
+from smks_core.pymonk.pymonk_exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.maya.rigging.pymonk.pymonk_exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCWidget
 from smks_core.python.properties import ctrl_property

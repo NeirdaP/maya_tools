@@ -6,11 +6,13 @@ from qtpy.QtWidgets import QCheckBox
 from qtpy.QtWidgets import QSpinBox
 
 from smks_core.logging import LOGGER
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum as Ae
-from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
+
 from smks_core.maya.attributes.attribute_types import MayaAttributeTypes
+
+from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from supa.lib.py_tools.qt.combo_boxes import (AxisComboBox, SidesComboBox,
                                               Axis2DComboBox)
@@ -30,7 +32,7 @@ class SetParametersDialog(QDialog):
                     MayaAttributeTypes.STRING: SidesComboBox}
 
     def __init__(self, *args, **kwargs):
-        super(SetParametersDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
         self._model = None
 
@@ -108,23 +110,17 @@ class SetParametersDialog(QDialog):
         :raises
             ValueError: if widget is of an unexpected type.
         """
-        # if hasattr(widget, 'set_current_axis'):
         widget.setVisible(True)
         if isinstance(widget, (AxisComboBox, Axis2DComboBox)):
             return widget.set_current_axis(value)
-        # elif hasattr(widget, 'setCurrentText'):
         elif isinstance(widget, SidesComboBox):
             value = value.capitalize()
             return widget.setCurrentText(value)
-        # elif hasattr(widget, 'setValue'):
         elif isinstance(widget, QSpinBox):
             return widget.setValue(value)
-        # elif hasattr(widget, 'setChecked'):
         elif isinstance(widget, QCheckBox):
             return widget.setChecked(value)
-        else:
-            raise ValueError(f'Unable to set value {value} for widget'
-                             f' {widget}.')
+        raise ValueError(f'Unable to set value {value} for widget {widget}.')
 
 
     def _validate_params(self):
@@ -187,7 +183,6 @@ class SetParametersDialog(QDialog):
             self._set_widget_value(self.widgets.get(attribute), value)
             label = self.labels.get(attribute)
             label.setVisible(True)
-
 
     def set_model(self, model):
         self._model = model

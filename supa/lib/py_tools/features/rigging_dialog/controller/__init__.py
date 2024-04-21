@@ -9,14 +9,14 @@ from smks_core.maya.axes import show_items_local_axes, hide_items_local_axes
 from smks_core.maya.joints import set_draw_style
 from smks_core.maya.naming import filter_name
 
-from smks_core.pipe.path_tools import DataTypes
+from smks_core.pipe.config import DataTypes
 
 from smks_core.python.list_tools import plural
 
 
 from smks_core.maya.rigging.update_item_shape import add_shape_to_items
-from smks_core.pipe.directories import (get_default_file_path,
-                                        get_asset_data_directory, )
+from smks_core.pipe.directories import (get_asset_data_directory, )
+from smks_core.pipe.file_paths import get_default_file_path
 
 from smks_core.maya.rigging_controller import MayaRiggingController
 from smks_core.maya.deformers import MirrorFfd

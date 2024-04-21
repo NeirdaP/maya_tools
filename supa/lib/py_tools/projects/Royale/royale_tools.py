@@ -4,6 +4,7 @@ from maya import cmds as mc
 from maya import mel
 import pymel.core as pm
 
+import smks_core.maya.rigging.attributes.vray
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.exceptions import GlobalScaleError, NoSkinClusterError
@@ -31,8 +32,6 @@ from smks_core.maya.skinning.influences import remove_unused_influences
 from smks_core.maya.skinning.skin_weights import normalize_weights
 
 from smks_core.maya.naming_conventions import GLM_SUFFIX
-
-from smks_core.pipe import attributes as pipe_attributes
 
 from smks_core.python import math_tools
 
@@ -162,7 +161,7 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
             continue
 
         vray_holder = get_item_from_list(VRAY_HOLDERS, ns=ns)
-        vray_user_attr = pipe_attributes.get_item_vray_user_attr_name(
+        vray_user_attr = smks_core.maya.rigging.attributes.vray.get_item_vray_user_attr_name(
             vray_holder)
         LOGGER.info('{}vray_user_attr: {}'.format(SPACE * 3, vray_user_attr))
 

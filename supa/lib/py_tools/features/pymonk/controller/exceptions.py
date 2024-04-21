@@ -1,5 +1,4 @@
-from smks_core.maya.rigging.pymonk.pymonk_exceptions \
-    import PymonkException
+from smks_core.pymonk.pymonk_exceptions import PymonkException
 
 
 class MoreThaOneLimbError(PymonkException):

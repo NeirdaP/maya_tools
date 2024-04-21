@@ -16,10 +16,10 @@ from smks_core.maya.rigging.deformers.skinning import (INFLUENCE_ASSOCIATIONS,
                                                        SurfaceAssociationsEnum)
 from smks_core.maya.rigging.deformers.skinning import copy_skin_vertices
 
-from smks_core.maya.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
+from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
 
-from smks_core.pipe.path_tools import check_file_exists, prepare_directory
+from smks_core.pipe.path_tools import check_file_exists
 from smks_core.pipe.versioning import increment_path
 
 from smks_core.python.properties import model_property

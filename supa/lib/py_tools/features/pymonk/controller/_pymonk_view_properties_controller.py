@@ -1,4 +1,4 @@
-from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.assets.maya_asset import MayaAsset
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller import \
     PymonkMayaViewController
 from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller import \
@@ -38,9 +38,12 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
 
     @property
     def current_asset(self):
-        model = self.current_root_limb_model
-        current_asset = MayaAsset(model) if model else None
-        return current_asset
+        root_limb_models = self.root_limb_models
+        assert len(root_limb_models) == 1, ('Expected only one root_limb_model,'
+                                            f' got: {root_limb_models}.')
+        if not root_limb_models:
+            return None
+        return MayaAsset(root_limb_models[0])
 
     @staticmethod
     def _get_user_confirm(message):

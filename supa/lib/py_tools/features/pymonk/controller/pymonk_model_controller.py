@@ -1,15 +1,14 @@
 from smks_core.logging import LOGGER
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.rigging.pymonk.pymonk_exceptions import ParentingError
-
 from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
-
+from smks_core.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.pymonk.pymonk_exceptions import ParentingError
 
 from supa.lib.py_tools.qt.decorators import notify_user
 
@@ -157,3 +156,7 @@ class PymonkModelController(PymonkBaseController):
         Delete given limb's guide
         """
         self.model.limbs.target_limb.delete_guides()
+
+    @staticmethod
+    def _get_limb_settings(limb_type):
+        return LimbSettingsManager.get_from_name(limb_type)

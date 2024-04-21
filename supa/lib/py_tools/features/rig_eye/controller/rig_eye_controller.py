@@ -1,14 +1,14 @@
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import \
     AttributesEnum
 
 from smks_core.maya import xforms, display, selection, uis
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ExistingGuidesError,
-                                                             ExistingModError,
-                                                             EyeLocSelectionError, )
-from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.pymonk_exceptions import (ExistingGuidesError,
+                                                ExistingModError,
+                                                EyeLocSelectionError, )
 from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller import \
     PymonkViewController
 
@@ -249,6 +249,21 @@ class RigEyeController(PymonkViewController):
     #             'Please always edit UVs from a non referenced scene '
     #             '(Mod scene).'.format(self.eye_loc))
 
+    def _create_eye_limb(self):
+        """
+        Create a new eye limb based on given side and naming_convention name.
+        Returns EyeMayaLimb: MayaLimb instance of type eye.
+
+        """
+        side = self.ui_side
+        LOGGER.info(f'Creating {side} eye...')
+        asset = self.current_asset
+        eye_limb_settings = self._get_limb_settings(PymonkEnum.EYE)
+        eye_limb_settings.set_side(side)
+        naming_conv_name = self.ui_naming_convention_name
+        eye_limb_settings.naming_convention_name = naming_conv_name
+        return asset.add_child_limb(asset.root, eye_limb_settings)
+
     @undoable
     @notify_user
     def create_eye(self):
@@ -259,19 +274,10 @@ class RigEyeController(PymonkViewController):
         :return:
         :rtype:
         """
-        side = self.ui_side
-        if not self.root_limb_model:
+        if not self.asset:
             self.create_asset()
+        self._create_eye_limb()
 
-        LOGGER.info('Creating {} eye...'.format(side))
-        child_limb_type = PymonkEnum.EYE
-        child_limb_settings = self.asset_controller.get_limb_settings(
-            child_limb_type)
-        child_limb_settings.set_side(side)
-        eye_pymel_limb = self.asset_controller.add_child_limb_of_type(
-            self.root_limb_model,
-            child_limb_settings=child_limb_settings,
-            position=None)
         try:
             self.build_asset_guides()
         except ExistingGuidesError as e:
@@ -279,7 +285,7 @@ class RigEyeController(PymonkViewController):
             dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
             if dialog.exec_():
                 # If yes, delete guides then run create function
-                self.delete_target_limbs_guides()
+                self.delete_asset_guides()
                 self.build_asset_guides()
             else:
                 # Otherwise, raise the error
@@ -291,7 +297,7 @@ class RigEyeController(PymonkViewController):
             dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
             if dialog.exec_():
                 # If yes, delete guides then run create function
-                self.delete_limb_mod()
+                # self.delete_limb_mod()
                 self.build_asset_mod()
             else:
                 # Otherwise, raise the error

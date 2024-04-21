@@ -2,18 +2,18 @@ import warnings
 
 import pymel.core as pm
 
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
+from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
+from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
     MayaLimbModelUpdater)
 
 from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
 
-from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
-from smks_core.maya.rigging.pymonk.pymonk_exceptions import MultipleRootsError
-from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import PymonkMayaController
-from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.maya.rigging.pymonk.assets.asset_controller import AssetController
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import PymonkMayaController
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.assets.asset_controller import AssetController
+from smks_core.pymonk.pymonk_exceptions import MultipleRootsError
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.shared_controllers.skin_controller import SkinController
@@ -176,7 +176,7 @@ class _PymonkSubControllersManager(object):
 
     def update_pymel_limbs(self):
         """Run a check and a convert action on every pymel limbs in the scene"""
-        for pymel_limb in self.asset_controller.get_pymel_limbs():
+        for pymel_limb in self.asset.get_limb_models(ignore_referenced=True):
             updater = MayaLimbModelUpdater(pymel_limb)
             updater.check_missing_attributes()
             updater.run()

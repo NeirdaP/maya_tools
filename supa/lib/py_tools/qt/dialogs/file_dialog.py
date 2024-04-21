@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
 
 from smks_core.logging import LOGGER
-from smks_core.pipe import RESULT_PART
+from smks_core.pipe.config import RESULT_PART
 from smks_core.maya.files import import_file, reference_file
 from smks_core.pipe.path_tools import check_file
 from smks_core.maya.rigging.facial import connect

@@ -8,8 +8,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtCore import QRectF
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 
-from smks_core.maya.rigging.pymonk.settings.graph_settings import GraphSettings
-
+from smks_core.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.qt.smart_widgets import SortableGraphicsItem
 
 

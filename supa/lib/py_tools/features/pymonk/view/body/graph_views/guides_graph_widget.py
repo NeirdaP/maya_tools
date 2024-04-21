@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 from .graph_items.badge_graph_nodes import FkBadge
 from .graph_widget import GraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.guide_graph_nodes import \
-    (BaseGuide, TipGuide, UpGuide, SplitGuide, )
+    (BaseGuideGraphNode, TipGuideGraphNode, UpGuideGraphNode, SplitGuideGraphNode, )
 
 
 class GuidesGraphWidget(GraphWidget):
@@ -36,7 +36,7 @@ class GuidesGraphWidget(GraphWidget):
 
     def draw_guides(self, limb, parent_node=None) -> list:
         if not limb:
-            raise ValueError('Expected a limb, got {}'.format(limb))
+            raise ValueError(f'Expected a limb, got {limb}')
         # if not color:
         #     raise ValueError('Expected a color, got {}'.format(color))
         # Create node
@@ -47,42 +47,39 @@ class GuidesGraphWidget(GraphWidget):
         controller = self.controller
         model = self.model
 
-        color = limb.color
+        guide_nodes_list = []
 
-        guide_nodes = []
+        guides_list = limb.guides
+        if not guides_list:
+            return []
 
-        guides = limb.guides
-        if not guides:
-            return
-        guide_joints = limb.guide_joints
+        base_guide = limb.base_guide
+        split_guides_list = limb.split_guides
+        tip_guide = limb.tip_guide
+        up_guide = limb.up_guide
+
+        guide_joints_list = limb.guide_joints
         slots = parent_node.guide_slots
-        LOGGER.info(f'slots: {slots}')
-
-        # all_guides = (guides, guide_joints)
 
         for n, (sub_type, slots) in enumerate(slots.items()):
-            # sub_guides = all_guides[n]
             if sub_type == 'guides':
-                LOGGER.info(f'sub_type {sub_type}, slots: {slots}')
-                settings = [(limb.base_guide, BaseGuide), ]
-                for guide in limb.split_guides:
-                    settings.append((guide, SplitGuide))
-                settings.append((limb.tip_guide, TipGuide))
-                settings.append((limb.up_guide, UpGuide))
+                settings = [(base_guide, BaseGuideGraphNode), ]
+                for guide in split_guides_list:
+                    settings.append((guide, SplitGuideGraphNode))
+                settings.append((tip_guide, TipGuideGraphNode))
+                settings.append((up_guide, UpGuideGraphNode))
 
-                for i, (guide, guide_node_type) in enumerate(settings):
+                for i, (guide, guide_graph_node_class) in enumerate(settings):
                     slot = slots[i]
                     label = f'{sub_type}{i}'
 
-                    LOGGER.info(f'Drawing guide_node (guide: {guide}, '
-                                f'parent_node: {parent_node}).')
-                    guide_node = guide_node_type(self, limb,
-                                                 parent=parent_node)
-                    guide_node.set_controller(self.controller)
-                    guide_node.set_model(self.model)
+                    guide_node = guide_graph_node_class(self, limb,
+                                                        parent=parent_node)
+                    guide_node.set_controller(controller)
+                    guide_node.set_model(model)
 
                     guide_node.setToolTip(guide.nodeName())
-                    color_name = self.controller.get_item_color(guide)
+                    color_name = controller.get_item_color(guide)
                     q_color = self.get_q_color(color_name)
                     guide_node.set_node_color(q_color)
 
@@ -94,9 +91,9 @@ class GuidesGraphWidget(GraphWidget):
                     if parent_node:
                         guide_node.setParentItem(parent_node)
 
-                    guide_nodes.append(guide_node)
+                    guide_nodes_list.append(guide_node)
 
-        return guide_nodes
+        return guide_nodes_list
 
     def _selection_changed(self):
         self.model.set_selected_graph_nodes(self.sorted_selected_items)

@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QVBoxLayout, QRadioButton
 from smks_core.logging import LOGGER
 
-from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class _MirrorDirectionRadioButtonLayout(QVBoxLayout):

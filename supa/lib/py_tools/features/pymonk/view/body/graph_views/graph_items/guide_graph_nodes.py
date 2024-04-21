@@ -1,7 +1,6 @@
 from qtpy.QtCore import Qt
-from qtpy.QtGui import QBrush
 
-from smks_core.maya.rigging.pymonk.enums.guides_enum import GuideTypes
+from smks_core.pymonk.enums.guides_enum import GuideTypes
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items._abstract_graph_node_sub_part import \
     _AbstractGraphNodeSubPart
 
@@ -30,25 +29,25 @@ class GuideGraphNode(_AbstractGraphNodeSubPart):
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
-class BaseGuide(GuideGraphNode):
+class BaseGuideGraphNode(GuideGraphNode):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.label = GuideTypes.BASE
 
 
-class TipGuide(GuideGraphNode):
+class TipGuideGraphNode(GuideGraphNode):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.label = GuideTypes.TIP
 
 
-class UpGuide(GuideGraphNode):
+class UpGuideGraphNode(GuideGraphNode):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.label = GuideTypes.UP
 
 
-class SplitGuide(GuideGraphNode):
+class SplitGuideGraphNode(GuideGraphNode):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.label = GuideTypes.SPLIT

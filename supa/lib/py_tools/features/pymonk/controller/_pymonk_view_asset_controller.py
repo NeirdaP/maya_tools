@@ -1,12 +1,11 @@
 from smks_core.logging import LOGGER
 from smks_core.pipe.kabaret.burrow.assets import get_asset_name
+from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.python.dict_tools import count_key_occurrences
 
 from smks_core.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.maya.decorators import undoable
-
-from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -41,9 +40,9 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
                 pre_filled_name = self.pipe_controller.asset_name
             except Exception as e:
                 LOGGER.warning(str(e))
-        return get_asset_name(pre_filled_name)
+        return self.view_controller.get_asset_name(pre_filled_name)
 
-    def _create_asset(self):
+    def _create_asset(self) -> MayaAsset:
         """
         Check if no asset_root already exists in the scene. If not,
         ask user to input a new original character name and order model to
@@ -61,7 +60,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
-        directory = self.pipe_controller.get_asset_structure_default_directory()
+        directory = self.pipe_controller.get_asset_structure_data_file_path()
         user_file_path = self.maya_controller.get_user_file_path(True,
                                                                  directory)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
@@ -108,14 +107,14 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
 
     @undoable
     @notify_user
-    def create_asset(self):
+    def create_asset(self) -> MayaAsset:
         """
         Check if no asset_root already exists in the scene. If not,
         ask user to input a new original character name and order model to
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        self._create_asset()
+        return self._create_asset()
 
     @undoable
     @notify_user

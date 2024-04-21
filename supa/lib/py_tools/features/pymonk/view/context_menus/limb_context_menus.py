@@ -25,13 +25,8 @@ class LimbEditMenu(_AbstractLimbMenu):
         super().set_controller(controller)
         assert self.model, 'Please set a model using set_model() method first.'
 
-        # hovered_limb_models = self.model.get_hovered_limb_models()
-        # LOGGER.debug(f'hovered_limb_models: {hovered_limb_models}')
-        # self.model.set_target_limb_models(hovered_limb_models)
-
-        self.controller.set_hovered_as_target()
-
-        action_settings = self.controller.get_limb_edit_action_settings()
+        controller.set_hovered_as_target()
+        action_settings = controller.get_limb_edit_action_settings()
         self._add_actions(action_settings)
 
 

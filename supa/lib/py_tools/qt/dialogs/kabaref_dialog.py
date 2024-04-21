@@ -13,7 +13,7 @@ from smks_core.maya.references import (edit_ref, get_ref_root_nodes,
                                        get_ref_file_path, get_ref_namespace, )
 from smks_core.maya.selection import (get_selected_transforms,
                                       get_selected_reference, )
-from smks_core.pipe import ASSET_TYPES
+from smks_core.pipe.config import ASSET_TYPES
 
 from smks_core.pipe.path_tools import get_asset_file_path, check_file
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog

@@ -5,16 +5,16 @@ from smks_core.logging import LOGGER
 from smks_core.maya.bounding_boxes import (get_max_bounding_size,
                                            get_items_bounding_box,
                                            get_dimensions_from_b_box, )
+from smks_core.pymonk.pymonk_exceptions import ExistingRigError
 
 from smks_core.python.decorators import measure_elapsed_time
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.hierarchy import get_transforms_recursive
 
-from smks_core.maya.rigging.pymonk.assets.asset_structures import AssetStructures
-from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ExistingRigError, )
-from smks_core.maya.rigging.pymonk.limbs.settings import LimbSettingsManager
-from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.assets.asset_structures import AssetStructures
+from smks_core.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller import \
     _PymonkViewAnimController
 
@@ -49,7 +49,9 @@ class PymonkViewController(_PymonkViewAnimController):
 
         self._patch_file = None
 
-
+    @property
+    def mirror_vector(self):
+        return -1, 1, 1
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -342,7 +344,60 @@ class PymonkViewController(_PymonkViewAnimController):
         self.asset.set_animation_mode()
         # self.maya_controller.set_maya_to_animation_mode()
 
-    def get_asset_edit_action_settings(self):
+    @undoable
+    @notify_user
+    def mirror_limb_guides(self):
+        for target_limb in self.model.limbs.target_limbs:
+            target_limb.mirror_guides(from_side=self.from_side,
+                                      mirror_vector=self.mirror_vector,
+                                      custom_shapes=False,
+                                      recursive=True)
+            # self.asset_controller.mirror_limb_guides(target_limb,
+            #                                          custom_shapes=False)
+
+    @undoable
+    @notify_user
+    def mirror_limb_guides_with_custom_shapes(self):
+        for target_limb in self.model.limbs.target_limbs:
+            target_limb.mirror_guides(from_side=self.from_side,
+                                      mirror_vector=self.mirror_vector,
+                                      custom_shapes=True,
+                                      recursive=False)
+            # self.asset_controller.mirror_limb_guides(target_limb,
+            #                                          custom_shapes=True)
+
+    @undoable
+    @notify_user
+    def mirror_asset_guides(self):
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.size)
+        asset.mirror_all_guides(from_side=self.from_side,
+                                mirror_vector=self.mirror_vector,
+                                custom_shapes=False)
+        self.progress_dialog.end_progress('Asset Guides have been '
+                                          'successfully mirrored.')
+        # root = self.root_limb_model
+        # self.asset_controller.recursive_mirror_limb_guides(
+        #     root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+        #     custom_shapes=False)
+
+    @undoable
+    @notify_user
+    def mirror_asset_guides_with_custom_shapes(self):
+        asset = self.asset
+        self.progress_dialog.start_progress(asset, asset.size)
+        asset.mirror_all_guides(from_side=self.from_side,
+                                mirror_vector=self.mirror_vector,
+                                custom_shapes=True)
+        self.progress_dialog.end_progress('Asset Guides have been '
+                                          'successfully mirrored.')
+        # root = self.root_limb_model
+        # self.asset_controller.recursive_mirror_limb_guides(
+        #     root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+        #     custom_shapes=True)
+
+
+    def get_asset_edit_action_settings(self) -> tuple:
         return ((self.rename_asset, 'set_value'),
                 (self.select_and_apply_preset, 'preset'),
                 (self.mirror_asset_limbs, 'mirror_asset_limbs'),
@@ -361,16 +416,16 @@ class PymonkViewController(_PymonkViewAnimController):
                 (self.delete_asset_rig, 'delete'),
                 )
 
-    def get_limb_edit_action_settings(self):
-        return ((self.add_child_limb_on_hovered, 'add'),
+    def get_limb_edit_action_settings(self) -> tuple:
+        return ((self.add_child_limb_on_selected, 'add'),
                 (self.parent_selected_limbs, 'parent'),
                 (self.set_follower_limbs, 'follower'),
-                (self.add_limb_geometries_on_hovered, 'geometries'),
-                (self.remove_limb_geometries_from_hovered, 'geometries'),
+                (self.add_limb_geometries_on_selected, 'geometries'),
+                (self.remove_limb_geometries_from_selected, 'geometries'),
                 # (self.controller.mirror_limb, 'mirror_limb'),
-                (self.delete_hovered_limbs, 'delete'),
+                (self.delete_selected_limbs, 'delete'),
                 ('Guides', 'asset_guides'),
-                (self.create_or_rebuild_guides_on_hovered, 'add'),
+                (self.create_or_rebuild_guides_on_selected, 'add'),
                 (self.mirror_limb_guides, 'mirror_limb_guides'),
                 (self.mirror_limb_guides_with_custom_shapes,
                  'mirror_limb_guides_with_custom_shapes'),
@@ -387,9 +442,9 @@ class PymonkViewController(_PymonkViewAnimController):
                 (self.reset_connected_ik_anims, 'fk'),
                 (self.reset_connected_leader_anims, 'leader'),
                 (self.reset_connected_follower_anims, 'follower'),
-                (self.delete_hovered_limbs_rig, 'delete'),
+                (self.delete_selected_limbs_rig, 'delete'),
                 )
 
-    def get_asset_animate_action_settings(self):
+    def get_asset_animate_action_settings(self) -> tuple:
         return ((self.select_all, 'select'),
                 (self.reset_all, 'reset'))
