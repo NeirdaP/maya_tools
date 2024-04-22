@@ -276,7 +276,7 @@ class RigEyeController(PymonkViewController):
         """
         if not self.asset:
             self.create_asset()
-        self._create_eye_limb()
+        eye_limb = self._create_eye_limb()
 
         try:
             self.build_asset_guides()
@@ -303,19 +303,8 @@ class RigEyeController(PymonkViewController):
                 # Otherwise, raise the error
                 raise e
 
-        visibility_settings = ((AttributesEnum.SYSTEM_GRP, True),
-                               (AttributesEnum.GUIDE_HELPERS_GRP, False),
-                               (AttributesEnum.GUIDE_JOINTS_GRP, False))
-        for attr_name, visibility_value in visibility_settings:
-            group = self.root_limb_model.get_connected_element(attr_name)
-            group.visibility.set(visibility_value)
-
-        frame_guide = self.root_limb_model.get_connected_elements(
-            AttributesEnum.GUIDES)[0]
-        frame_guide.getShape().visibility.set(False)
-
-        LOGGER.info(f'Created new {eye_pymel_limb}')
-        return eye_pymel_limb
+        LOGGER.info(f'Created new eye_limb: {eye_limb}')
+        return eye_limb
 
     def create_eye_guide(self):
         pass

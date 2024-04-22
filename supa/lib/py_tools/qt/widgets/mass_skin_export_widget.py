@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
-from smks_core.pipe.versioning import increment_path
+from smks_core.pipe.file_paths import increment_file_path
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
@@ -74,7 +74,7 @@ class MassSkinExportWidget(QWidget):
     @property
     def file_export_path(self):
         if self.increment:
-            return increment_path(self.file_path)
+            return increment_file_path(self.file_path)
         else:
             return self.file_path
 

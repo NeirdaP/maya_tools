@@ -6,8 +6,9 @@ import maya.cmds as mc
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.pipe.kabaret.burrow import get_asset
-from smks_core.pipe.kabaret.burrow.assets import get_asset_type, get_asset_name
+from smks_core.pipe.kabaret.burrow.assets import (get_asset_type,
+                                                  get_asset_name,
+                                                  get_asset, )
 
 from supa.lib.py_tools.projects.Royale.royale_tools import (rig_color_switch,
                                                             set_script_node)

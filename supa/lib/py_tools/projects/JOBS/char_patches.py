@@ -4,7 +4,9 @@ import traceback
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.pipe.versioning import get_latest_version
+
+from smks_core.pipe.config import FilExtensions
+from smks_core.pipe.file_paths import get_latest_file_path_from_directory
 
 from smks_core.maya.xforms import set_limits
 
@@ -15,7 +17,8 @@ from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 
 try:
-    from supa.lib.py_tools.features.pymonk.controller import pymonk_view_controller
+    from supa.lib.py_tools.features.pymonk.controller import (
+        pymonk_view_controller)
 except Exception as e:
     print(str(e))
     pymonk_view_controller = None
@@ -71,12 +74,16 @@ def patch_teeth():
 
 
 def patch_jaw():
+    LOGGER.info('Running patch_jaw...')
     nulls = pm.ls('tongue_1_null', 'lowerteeth_1_null')
+    LOGGER.info(f'nulls: {nulls}')
     rivets = pm.ls('jaw_rivet')
+    LOGGER.info(f'rivets: {rivets}')
     assert len(nulls) == 2, f'Expected 2 nulls, got: {nulls}.'
     assert len(rivets) == 1, f'Expected only 1 rivet, got: {rivets}.'
     rivet = rivets[0]
     for null in nulls:
+        LOGGER.info(f'parentConstraining: {rivet} -> {null}')
         pm.parentConstraint(rivet, null, mo=True)
 
 
@@ -244,12 +251,6 @@ def get_dk_anim_path():
     return mel_path.replace('\\', '/')
 
 
-def get_latest_calisthenics(root_path, ext='dkAnim'):
-    filename = get_latest_version(root_path, ext)
-    file_path = os.path.join(root_path, f'{filename}.{ext}')
-    return file_path
-
-
 def import_dk_anim(file_path):
     LOGGER.info(f'importing dk anim data from file path: {file_path}...')
     import pymel.core as pm
@@ -266,11 +267,12 @@ def import_dk_anim(file_path):
     LOGGER.info(f'dkAnim data imported.')
 
 
-def auto_animate(ext='dkAnim'):
-    root_path = os.path.join('M:', os.path.sep, 'KABARET_PROJECTS', 'JOBS',
+def auto_animate():
+    directory_path = os.path.join('M:', os.path.sep, 'KABARET_PROJECTS', 'JOBS',
                              'ASSETS', 'CHARS', 'generic', 'sources', 'Rig',
                              'calisthenics')
-    file_path = get_latest_calisthenics(root_path, ext)
+    file_path = get_latest_file_path_from_directory(directory_path,
+                                                    FilExtensions.DKANIM)
     import_dk_anim(file_path)
 
 

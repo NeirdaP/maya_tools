@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.cam import rig_cams
-from smks_core.pipe.kabaret.burrow import get_asset
+from smks_core.pipe.kabaret.burrow.assets import get_asset, get_asset_name
 
 from smks_core.python.properties import model_property
 
@@ -28,6 +28,8 @@ class RigCamController(MayaMVCController):
         cam_dialog = ConfirmDialog(self.selected_cameras)
         if cam_dialog.exec_():
             LOGGER.info('rigging cams...')
-            rig_cams(asset=get_asset(), cams=self.selected_cameras,
+            asset = get_asset()
+            asset_name = get_asset_name(asset)
+            rig_cams(asset=asset_name, cams=self.selected_cameras,
                      aim_system=self.ui_add_aim)
             LOGGER.info('Successfully created Cam Rig.')

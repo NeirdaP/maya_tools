@@ -20,7 +20,7 @@ from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
 
 from smks_core.pipe.path_tools import check_file_exists
-from smks_core.pipe.versioning import increment_path
+from smks_core.pipe.file_paths import increment_file_path
 
 from smks_core.python.properties import model_property
 
@@ -107,7 +107,7 @@ class SkinningPanelController(MayaRiggingController):
     @property
     def file_export_path(self):
         if self.view.increment:
-            return increment_path(self.file_path)
+            return increment_file_path(self.file_path)
         else:
             return self.file_path
 

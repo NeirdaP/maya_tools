@@ -66,9 +66,9 @@ try:
     from smks_core.maya.rigging.attributes import add_scale_attributes
     from smks_core.maya.rigging.rig_tools import lock_rig
     from smks_core.maya.rigging.selection_sets import create_pattern_set
-    from smks_core.pipe.kabaret.burrow import get_asset
-    from smks_core.pipe.kabaret.burrow.assets import get_asset_type, \
-        get_asset_name
+    from smks_core.pipe.kabaret.burrow.assets import (get_asset_type,
+                                                      get_asset_name,
+                                                      get_asset, )
 
     from supa.lib.py_tools.projects.veggi.teeth_visibility_patch import run
 

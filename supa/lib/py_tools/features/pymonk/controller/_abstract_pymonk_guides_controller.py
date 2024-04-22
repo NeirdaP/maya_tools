@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 from smks_core.pipe.config import DataTypesExtensions
-from smks_core.pipe.versioning import get_incremented_file_path
+from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.pymonk_exceptions import NoGuidesError
 
 from smks_core.python.json_tools import write_json_file
@@ -71,50 +71,35 @@ class _PymonkGuidesController(_PymonkAssetController):
             self.asset.guide_builder.unlock_guide(guide)
 
     @notify_user
-    def export_guides_matrix(self, auto=False) -> None:
-        """
-        Export guides position
-        Args:
-            auto (bool):
-
-        Returns:
-
-        """
-        directory = self.pipe_controller.get_guides_matrix_data_file_path()
-
+    def export_guides_matrix(self, auto: bool=False,
+                             ext: str=DataTypesExtensions.GUIDES) -> None:
+        """Export guides position"""
+        directory = self.pipe_controller.get_guides_matrix_data_directory()
         if auto:
-            data_type = 'guides_matrix'
-            ext = GUIDES_DATA_EXT
-            file_path = get_incremented_file_path(directory, data_type, ext)
+            file_path = get_incremented_file_path(directory, ext)
         else:
-            # user_file_path = self._get_guides_export_file_path(load=False)
-            # LOGGER.info(f'user_file_path: {user_file_path}')
-            # file_path = user_file_path
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
-        write_json_file(self.asset.get_guides_matrix(recursive=True), file_path)
+        data = self.asset.get_guides_matrix(recursive=True)
+        write_json_file(data, file_path)
 
     @notify_user
-    def export_anim_shapes(self, auto=False) -> None:
+    def export_anim_shapes(self, auto: bool=False,
+                           ext: str=DataTypesExtensions.GUIDES) -> None:
         """
         Export guide_joints shape data into a json file
         Args:
-            auto (bool): if set to True, define an incremented file_path and
-            export the custom anim shapes as a json file to this location.
+            auto: if set to True, define an incremented file_path and export
+            the custom anim shapes as a json file to this location.
+            ext: file extension
 
-        Returns:
-
+        Returns: None
         """
-        directory = self.pipe_controller.get_anim_shapes_data_file_path()
+        directory = self.pipe_controller.get_anim_shapes_data_directory()
         if auto:
-            data_type = 'anim_shapes'
-            ext = GUIDES_DATA_EXT
-            file_path = get_incremented_file_path(directory, data_type, ext)
+            file_path = get_incremented_file_path(directory, ext)
         else:
-            # user_file_path = self._get_shapes_export_file_path(load=False)
-            # LOGGER.info(f'user_file_path: {user_file_path}')
-            # file_path = user_file_path
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
