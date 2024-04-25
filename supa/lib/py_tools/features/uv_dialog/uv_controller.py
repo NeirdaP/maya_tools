@@ -8,8 +8,7 @@ from smks_core.maya.uvs import get_valid_source_shape
 from smks_core.maya.uvs import get_valid_dest_shape
 from smks_core.maya.uvs import transfert_shape_uvs
 
-from smks_core.maya.scene_controller import \
-    MayaSceneController
+from smks_core.maya.scene_controller import MayaSceneController
 
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import decorators
@@ -17,7 +16,7 @@ from supa.lib.py_tools.qt import decorators
 
 class UvController(MayaSceneController):
     def __init__(self, model, view):
-        super(UvController, self).__init__()
+        super().__init__()
         self._view = view
         self._model = model
         self._choice_dialog = None

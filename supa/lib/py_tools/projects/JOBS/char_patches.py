@@ -15,6 +15,7 @@ from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.maya.attributes.set import set_default_value
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.python.list_tools import print_list
 
 try:
     from supa.lib.py_tools.features.pymonk.controller import (
@@ -292,21 +293,34 @@ def patch_generic(namespace='facial:'):
     LOGGER.info('patch_generic done.')
 
 
+class JobsTags:
+    ADULT = 'adult'
+    MOUSTACHE = 'moustache'
+    HEELS = 'heels'
+    WOMAN_LIPS = 'woman_lips'
+
+
 def patch_character(tags):
-    if 'adult' in tags:
+    if JobsTags.ADULT in tags:
         LOGGER.info(f'Current asset is tagged as an adult and will be '
                     f'upscale to: {ADULT_SIZE}.)')
         set_lineup_size(ADULT_SIZE)
 
-    if 'moustache' in tags:
+    removable_parts = {}
+    if JobsTags.MOUSTACHE in tags:
         LOGGER.info(f'Current asset is tagged to wear a moustache hence '
                     f'moustache controllers will be kept.')
         LOGGER.error('Please implement moustache patch.')
+        moustache_parts = removable_parts.pop(JobsTags.MOUSTACHE)
+        LOGGER.info('Keeping moustache_parts:')
+        for moustache_part in moustache_parts:
+         LOGGER.info()
+        print_list()
 
-    if 'heels' in tags:
+    if JobsTags.HEELS in tags:
         LOGGER.error('Please implement heels patch.')
 
-    if 'woman_lips' in tags:
+    if JobsTags.WOMAN_LIPS in tags:
         LOGGER.error('Please implement woman lips patch.')
 
     lock_lineup_size()

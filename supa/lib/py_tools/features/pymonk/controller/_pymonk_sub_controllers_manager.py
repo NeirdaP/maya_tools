@@ -13,7 +13,7 @@ from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import PymonkMayaController
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.assets.asset_controller import AssetController
-from smks_core.pymonk.pymonk_exceptions import MultipleRootsError
+from smks_core.pymonk.exceptions import MultipleRootsError
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.shared_controllers.skin_controller import SkinController

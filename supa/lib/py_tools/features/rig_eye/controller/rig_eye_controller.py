@@ -1,27 +1,23 @@
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum
 
-from smks_core.maya import xforms, display, selection, uis
+from smks_core.maya import xforms
+
 from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.pymonk_exceptions import (ExistingGuidesError,
-                                                ExistingModError,
-                                                EyeLocSelectionError, )
-from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller import \
-    PymonkViewController
+from smks_core.pymonk.exceptions import EyeLocSelectionError
+
+from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller import(
+    PymonkViewController)
 
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
-    ConfirmDialog)
+
 
 
 class RigEyeController(PymonkViewController):
     """
     Class that deals with User's actions in the view, and updates the UI
-    model and the Maya scene accordingly
-     (the model)
+    model and the Maya scene accordingly (the model)
     """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -276,32 +272,11 @@ class RigEyeController(PymonkViewController):
         """
         if not self.asset:
             self.create_asset()
+        asset = self.asset
         eye_limb = self._create_eye_limb()
 
-        try:
-            self.build_asset_guides()
-        except ExistingGuidesError as e:
-            # If an ExistingModError occurs, ask user if rebuild is wanted
-            dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
-            if dialog.exec_():
-                # If yes, delete guides then run create function
-                self.delete_asset_guides()
-                self.build_asset_guides()
-            else:
-                # Otherwise, raise the error
-                raise e
-        try:
-            self.build_asset_mod()
-        except ExistingModError as e:
-            # If an ExistingModError occurs, ask user if rebuild is wanted
-            dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
-            if dialog.exec_():
-                # If yes, delete guides then run create function
-                # self.delete_limb_mod()
-                self.build_asset_mod()
-            else:
-                # Otherwise, raise the error
-                raise e
+        self._build_or_rebuild_asset_guides(asset)
+        self._build_or_rebuild_asset_mod(asset)
 
         LOGGER.info(f'Created new eye_limb: {eye_limb}')
         return eye_limb
@@ -320,16 +295,29 @@ class RigEyeController(PymonkViewController):
                 part.edit_uvs()
             self.edit_uvs()
 
+    def display_items_uvs(self, items: list):
+        """
+        Fit maya viewport to show given items, display uv editor and then
+        select items.
+        Args:
+            items:
+
+        Returns:
+
+        """
+        self.maya_controller.view_fit(items)
+        self.maya_controller.uv_editor()
+        self.maya_controller.select_items(items)
+
     @undoable
     @notify_user
     def edit_uvs(self):
         LOGGER.debug('uv_mshs:')
         for _ in self.uv_mshs:
-            LOGGER.debug('{}- {}'.format(SPACE, _))
+            LOGGER.debug(f'{SPACE}- {_}')
 
-        display.focus(self.uv_mshs)
-        uis.uv_editor()
-        selection.select_items(self.uv_mshs)
+        self.display_items_uvs(self.uv_mshs)
+
 
     @undoable
     @notify_user
@@ -341,16 +329,14 @@ class RigEyeController(PymonkViewController):
         """
         LOGGER.debug('uv_mshs:')
         for _ in self.uv_mshs:
-            LOGGER.debug('{}- {}'.format(SPACE, _))
+            LOGGER.debug(f'{SPACE}- {_}')
 
         for part in self.buildable_parts:
-            LOGGER.info('self.global_setup_grp (after set model): {}'.format(
-                self.global_setup_grp))
+            LOGGER.info(f'self.global_setup_grp (after set model): '
+                        f'{self.global_setup_grp}')
             part.update_uvs()
 
         for part in self.buildable_parts:
             part.delete_uv_msh()
 
-        display.focus(self.mshs)
-        uis.uv_editor()
-        selection.select_items(self.mshs)
+        self.display_items_uvs(self.mshs)

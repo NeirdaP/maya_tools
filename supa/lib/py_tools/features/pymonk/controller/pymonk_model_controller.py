@@ -8,7 +8,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
-from smks_core.pymonk.pymonk_exceptions import ParentingError
+from smks_core.pymonk.exceptions import ParentingError
 
 from supa.lib.py_tools.qt.decorators import notify_user
 

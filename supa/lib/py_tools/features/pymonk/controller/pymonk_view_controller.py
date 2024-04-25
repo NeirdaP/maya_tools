@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.bounding_boxes import (get_max_bounding_size,
                                            get_items_bounding_box,
                                            get_dimensions_from_b_box, )
-from smks_core.pymonk.pymonk_exceptions import ExistingRigError
+from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.python.decorators import measure_elapsed_time
 
@@ -210,7 +210,7 @@ class PymonkViewController(_PymonkViewAnimController):
             radius = (size * .5) * 1.1
             guide_jnt.radius.set(radius)
 
-        self._build_asset_mod()
+        self._build_asset_mod(asset)
         asset.add_msh_grp_content(selected_transforms)
 
         return asset
@@ -230,6 +230,24 @@ class PymonkViewController(_PymonkViewAnimController):
             if rebuild:
                 self._delete_asset_rig(asset=asset)
                 self._build_asset_rig(asset=asset, rebuild=True)
+            else:
+                raise e
+
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def _build_or_rebuild_asset_mod(self, asset):
+        """
+        Create or rebuild asset rig for every limb of the asset.
+        """
+        try:
+            self._build_asset_mod(asset=asset)
+        except ExistingModError as e:
+            rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
+                                             f'them?')
+            if rebuild:
+                self._delete_asset_mod(asset=asset)
+                self._build_asset_mod(asset=asset, rebuild=True)
             else:
                 raise e
 
@@ -265,6 +283,15 @@ class PymonkViewController(_PymonkViewAnimController):
         Create or rebuild asset rig for every limb of the asset.
         """
         self._build_or_rebuild_asset_rig(asset=self.asset)
+
+    @measure_elapsed_time
+    @undoable
+    @notify_user
+    def build_or_rebuild_asset_mod(self):
+        """
+        Create or rebuild asset mod for every limb of the asset.
+        """
+        self._build_or_rebuild_asset_mod(asset=self.asset)
 
     def delete_asset_rig(self):
         """
@@ -409,7 +436,7 @@ class PymonkViewController(_PymonkViewAnimController):
                  'mirror_asset_guides_with_custom_shapes'),
                 (self.delete_asset_guides, 'delete'),
                 ('Mod', 'eye'),
-                (self.build_asset_mod, 'eye'),
+                (self.build_or_rebuild_asset_mod, 'eye'),
                 (self.delete_asset_mod, 'delete'),
                 ('Rig', 'rig'),
                 (self.build_or_rebuild_asset_rig, 'rig'),

@@ -4,8 +4,8 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import \
     AttributesEnum
-from smks_core.pymonk.pymonk_exceptions import (ParentingError,
-                                                ExistingGuidesError, )
+from smks_core.pymonk.exceptions import (ParentingError,
+                                         ExistingGuidesError, )
 
 from smks_core.python.decorators import measure_elapsed_time
 from smks_core.python.dict_tools import get_dict_key_from_value

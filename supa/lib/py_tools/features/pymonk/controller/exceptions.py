@@ -1,4 +1,4 @@
-from smks_core.pymonk.pymonk_exceptions import PymonkException
+from smks_core.pymonk.exceptions import PymonkException
 
 
 class MoreThaOneLimbError(PymonkException):

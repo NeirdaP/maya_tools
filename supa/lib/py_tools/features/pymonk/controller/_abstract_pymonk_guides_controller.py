@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.pipe.config import DataTypesExtensions
 from smks_core.pipe.file_paths import get_incremented_file_path
-from smks_core.pymonk.pymonk_exceptions import NoGuidesError
+from smks_core.pymonk.exceptions import NoGuidesError
 
 from smks_core.python.json_tools import write_json_file
 from smks_core.python.json_tools import get_ordered_dict_from_file

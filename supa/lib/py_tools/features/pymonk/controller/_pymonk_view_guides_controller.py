@@ -1,4 +1,4 @@
-from smks_core.pymonk.pymonk_exceptions import ExistingGuidesError
+from smks_core.pymonk.exceptions import ExistingGuidesError
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller import \
     PymonkMayaViewController
 from smks_core.maya.decorators import undoable
@@ -48,6 +48,18 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
                                           f'successfully deleted.')
         # self.maya_controller.set_maya_to_limbs_mode()
 
+    def _build_or_rebuild_asset_guides(self, asset):
+        try:
+            self._build_asset_guides(asset=asset)
+        except ExistingGuidesError as e:
+            rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
+                                             f'them?')
+            if rebuild:
+                self._delete_asset_guides(asset=asset)
+                self._build_asset_guides(asset=asset, rebuild=True)
+            else:
+                raise e
+
     @measure_elapsed_time
     @undoable
     @notify_user
@@ -81,14 +93,4 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         """
         Create or rebuild asset guides for every limb of the asset.
         """
-        asset = self.asset
-        try:
-            self._build_asset_guides(asset=asset)
-        except ExistingGuidesError as e:
-            rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
-                                             f'them?')
-            if rebuild:
-                self._delete_asset_guides(asset=asset)
-                self._build_asset_guides(asset=asset, rebuild=True)
-            else:
-                raise e
+        self._build_or_rebuild_asset_guides(self.asset)

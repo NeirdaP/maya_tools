@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 
-from smks_core.pymonk.pymonk_exceptions import EditUvAlreadyActiveError
+from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
