@@ -19,9 +19,9 @@ from smks_core.python.list_tools import print_list
 
 try:
     from supa.lib.py_tools.features.pymonk.controller import (
-        pymonk_view_controller)
+    pymonk_view_controller)
 except Exception as e:
-    print(str(e))
+    LOGGER.error(str(e))
     pymonk_view_controller = None
 
 
@@ -30,6 +30,7 @@ TEETH_ATTR = 'teeth_design'
 ADULT_SIZE = 1.2
 NAMESPACE = 'generic02_id1:'
 LINEUP_SIZE_ATTR = 'position_anim.lineupSize'
+
 
 def _teeth_visibility_patch(anim_ctrl, visibility_attrs, replace=''):
     # check that anim_ctrl exists
@@ -300,28 +301,47 @@ class JobsTags:
     WOMAN_LIPS = 'woman_lips'
 
 
+def get_removable_parts_dict(tags):
+    removable_parts_dict = {}
+
+    if JobsTags.MOUSTACHE in tags:
+        LOGGER.info(f'Current asset is tagged to wear a moustache hence '
+                    f'moustache controllers will be kept.')
+        LOGGER.error('Please implement moustache patch.')
+        moustache_parts = removable_parts_dict.pop(JobsTags.MOUSTACHE)
+        print_list(moustache_parts, 'Keeping moustache_parts')
+
+    return removable_parts_dict
+
+def heels_patch(namespace='generic02_id1:', sides='lr',
+                core_name=f'foot_ik_null',
+                attr_name='roll_offset', offset=20):
+    """Apply roll offset to the foot ik nulls in order to lift the heels at
+    a proper height for high heels shoes."""
+    for side in sides:
+        pm.PyNode(f'{namespace}{side}_{core_name}.{attr_name}').set(offset)
+
+
+def woman_lips_patch(namespace='generic02_id1:', core_name=f'gender_ctrl',
+                attr_name='female'):
+    """Apply roll offset to the foot ik nulls in order to lift the heels at
+        a proper height for high heels shoes."""
+    pm.PyNode(f'{namespace}{core_name}.{attr_name}').set(True)
+
+
 def patch_character(tags):
     if JobsTags.ADULT in tags:
         LOGGER.info(f'Current asset is tagged as an adult and will be '
                     f'upscale to: {ADULT_SIZE}.)')
         set_lineup_size(ADULT_SIZE)
 
-    removable_parts = {}
-    if JobsTags.MOUSTACHE in tags:
-        LOGGER.info(f'Current asset is tagged to wear a moustache hence '
-                    f'moustache controllers will be kept.')
-        LOGGER.error('Please implement moustache patch.')
-        moustache_parts = removable_parts.pop(JobsTags.MOUSTACHE)
-        LOGGER.info('Keeping moustache_parts:')
-        for moustache_part in moustache_parts:
-         LOGGER.info()
-        print_list()
+    removable_parts = get_removable_parts_dict(tags)
 
     if JobsTags.HEELS in tags:
-        LOGGER.error('Please implement heels patch.')
+        heels_patch()
 
     if JobsTags.WOMAN_LIPS in tags:
-        LOGGER.error('Please implement woman lips patch.')
+        woman_lips_patch()
 
     lock_lineup_size()
     lock_rig()
