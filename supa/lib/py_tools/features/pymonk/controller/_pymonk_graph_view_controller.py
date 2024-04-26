@@ -1,11 +1,8 @@
-import warnings
-
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya_asset import MayaAsset
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum
-from smks_core.pymonk.exceptions import (ParentingError,
-                                         ExistingGuidesError, )
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.pymonk.exceptions import (ParentingError, ExistingGuidesError, )
 
 from smks_core.python.decorators import measure_elapsed_time
 from smks_core.python.dict_tools import get_dict_key_from_value
@@ -16,8 +13,6 @@ from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)
 
 from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-
-from smks_core.pymonk.limbs.settings import LimbSettingsManager
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.guide_graph_nodes import \
@@ -35,7 +30,7 @@ from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller \
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     background_pixmap import BackgroundGraphicsPixmapItem
-from supa.lib.py_tools.features.pymonk.controller.exceptions import (
+from supa.lib.py_tools.features.pymonk.exceptions import (
     MoreThaOneLimbError, MoreThaOneAnimError)
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     exceptions import UnregisteredNodeError
@@ -53,9 +48,6 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
 from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
     import SetParametersDialog
-
-
-warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class _PymonkGraphViewController(PymonkViewController):
@@ -183,12 +175,12 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @property
     def guides_grp(self):
-        return self.asset.get_element(AttributesEnum.GUIDES_GRP)
+        return self.asset.get_element(Ae.GUIDES_GRP)
         # return self.root_limb_model.get_connected_element()
 
     @property
     def system_grp(self):
-        return self.asset.get_element(AttributesEnum.SYSTEM_GRP)
+        return self.asset.get_element(Ae.SYSTEM_GRP)
         # return self.root_limb_model.get_connected_element(
         #     AttributesEnum.SYSTEM_GRP)
 
@@ -268,6 +260,7 @@ class _PymonkGraphViewController(PymonkViewController):
         for follower in followers:
             leader.add_follower(follower)
 
+    @notify_user
     @update_asset_display
     def reparent_limb(self, *args, **kwargs):
         """
@@ -692,7 +685,7 @@ class _PymonkGraphViewController(PymonkViewController):
                 f'{type(limb_model)}.')
 
             asset = MayaAsset(limb_model)
-            limb_model.set_locked_attribute(AttributesEnum.BACKGROUND_POS,
+            limb_model.set_locked_attribute(Ae.BACKGROUND_POS,
                                             (0, 0))
         self.model.clear_positions_to_update()
 

@@ -1,5 +1,3 @@
-import warnings
-
 from qtpy.QtWidgets import QHBoxLayout, QVBoxLayout
 from qtpy.QtGui import QCursor
 
@@ -9,8 +7,6 @@ from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-
-warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class _AbstractViewDialog(MayaDialog):

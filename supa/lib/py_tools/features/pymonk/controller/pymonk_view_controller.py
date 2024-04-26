@@ -7,16 +7,17 @@ from smks_core.maya.bounding_boxes import (get_max_bounding_size,
                                            get_dimensions_from_b_box, )
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
-from smks_core.python.decorators import measure_elapsed_time
-
 from smks_core.maya.decorators import undoable
 from smks_core.maya.hierarchy import get_transforms_recursive
 
 from smks_core.pymonk.assets.asset_structures import AssetStructures
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller import \
-    _PymonkViewAnimController
+
+from smks_core.python.decorators import measure_elapsed_time
+
+from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller \
+    import _PymonkViewAnimController
 
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
     import AssetEditMenu
@@ -29,6 +30,8 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import (
     MirrorLimbsDialog)
 from supa.lib.py_tools.projects import get_asset_patch_function
 from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.shared_controllers.skin_view_controller import (
+    SkinViewController)
 
 
 class PymonkViewController(_PymonkViewAnimController):
@@ -40,6 +43,8 @@ class PymonkViewController(_PymonkViewAnimController):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        self._skin_controller = SkinViewController()
+
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
 
@@ -48,6 +53,10 @@ class PymonkViewController(_PymonkViewAnimController):
                                self.ModesEnum.ANIMS: self.set_animation_mode}
 
         self._patch_file = None
+
+    @property
+    def skin_controller(self):
+        return self._skin_controller
 
     @property
     def mirror_vector(self):

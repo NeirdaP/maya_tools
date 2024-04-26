@@ -13,7 +13,7 @@ from supa.lib.py_tools.features.remap_dialog.remape_influences_model import (
 from supa.lib.py_tools.qt.decorators import notify_user
 
 
-class SkinController(MayaRiggingController):
+class SkinViewController(MayaRiggingController):
     def __init__(self):
         super().__init__()
 

@@ -1,5 +1,3 @@
-import warnings
-
 from smks_core.logging import LOGGER
 
 from supa.lib.py_tools.features.pymonk.controller.\
@@ -8,11 +6,6 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus\
     import AssetEditMenu
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
     import LimbEditMenu
-
-from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-
-
-warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class PymonkController(_PymonkGraphViewController):

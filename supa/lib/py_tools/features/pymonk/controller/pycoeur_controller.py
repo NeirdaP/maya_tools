@@ -1,5 +1,3 @@
-import warnings
-
 from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.constraint_switches import get_control_attrs
@@ -10,7 +8,7 @@ from smks_core.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_graph_view_controller import _PymonkGraphViewController
-from supa.lib.py_tools.features.pymonk.controller.exceptions \
+from supa.lib.py_tools.features.pymonk.exceptions \
     import GraphFocusError
 from supa.lib.py_tools.features.pymonk.view.context_menus.anim_context_menu \
     import AnimAnimateMenu
@@ -18,10 +16,7 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
     import AssetAnimateMenu
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
     import LimbAnimateMenu
-from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.qt.widgets.message_widget import MessageWidget
-
-warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class PycoeurGraphController(_PymonkGraphViewController):

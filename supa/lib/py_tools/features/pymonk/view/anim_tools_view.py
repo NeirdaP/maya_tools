@@ -1,15 +1,9 @@
-import warnings
-
 from qtpy.QtWidgets import QLabel, QCheckBox, QHBoxLayout
 
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
-from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.features.pymonk.view._headers import PycoeurHeader
 
 from ._abstract_view_dialog import _AbstractViewDialog
-
-
-warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class AnimToolsView(_AbstractViewDialog):

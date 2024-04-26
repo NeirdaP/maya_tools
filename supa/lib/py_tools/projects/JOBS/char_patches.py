@@ -15,6 +15,8 @@ from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.maya.attributes.set import set_default_value
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
+    MayaLimbModelManager)
 from smks_core.python.list_tools import print_list
 
 try:
@@ -296,20 +298,30 @@ def patch_generic(namespace='facial:'):
 
 class JobsTags:
     ADULT = 'adult'
-    MOUSTACHE = 'moustache'
+    MUSTACHE = 'mustache'
     HEELS = 'heels'
     WOMAN_LIPS = 'woman_lips'
+
+
+def delete_limb():
+    maya_limb_model_manager = MayaLimbModelManager()
+    mustache_limbs = maya_limb_model_manager.filter_limbs(JobsTags.MUSTACHE,
+                                                          side=None,
+                                                          increment=None,
+                                                          namespace=None)
+    for limb in mustache_limbs:
+        limb.delete()
 
 
 def get_removable_parts_dict(tags):
     removable_parts_dict = {}
 
-    if JobsTags.MOUSTACHE in tags:
-        LOGGER.info(f'Current asset is tagged to wear a moustache hence '
-                    f'moustache controllers will be kept.')
-        LOGGER.error('Please implement moustache patch.')
-        moustache_parts = removable_parts_dict.pop(JobsTags.MOUSTACHE)
-        print_list(moustache_parts, 'Keeping moustache_parts')
+    if JobsTags.MUSTACHE in tags:
+        LOGGER.info(f'Current asset is tagged to wear a mustache hence mustache'
+                    f' controllers will be kept.')
+        LOGGER.error('Please implement mustache patch.')
+        mustache_parts = removable_parts_dict.pop(JobsTags.MUSTACHE)
+        print_list(mustache_parts, 'Keeping mustache_parts')
 
     return removable_parts_dict
 

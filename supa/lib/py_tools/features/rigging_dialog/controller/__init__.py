@@ -6,34 +6,36 @@ from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.maya.attributes.set import (show_items_joint_orient,
                                            set_items_rotate_order_for_anim, )
 from smks_core.maya.axes import show_items_local_axes, hide_items_local_axes
+from smks_core.maya.decorators import undoable
+from smks_core.maya.deformers import MirrorFfd
+from smks_core.maya.display import set_color, set_items_display_type
 from smks_core.maya.joints import set_draw_style
 from smks_core.maya.naming import filter_name
 
-from smks_core.pipe.config import DataTypes
-
-from smks_core.python.list_tools import plural
-
-
-from smks_core.maya.rigging.update_item_shape import add_shape_to_items
-from smks_core.pipe.directories import (get_asset_data_directory, )
-from smks_core.pipe.file_paths import get_default_file_path
-
-from smks_core.maya.rigging_controller import MayaRiggingController
-from smks_core.maya.deformers import MirrorFfd
-from smks_core.maya.selection import select_items
-from smks_core.maya.selection import track_select_order
-from smks_core.maya.shapes import get_atomic_components
-from smks_core.maya.decorators import undoable
-from smks_core.maya.display import set_color, set_items_display_type
-from smks_core.maya.rigging import (rig_ffd, orient, smart_create,
-                                    rig_tools, update_item_shape, )
 from smks_core.maya.rigging.curve_tools import (curve_from_vertices,
                                                 export_curve_scripts,
                                                 import_curve_scripts, )
-from smks_core.maya.rigging.shapes import update_with_nurbs
 from smks_core.maya.rigging.display import set_auto_color
+from smks_core.maya.rigging.orient import reorient_items
+from smks_core.maya.rigging.rig_ffd import rig_ffd
 from smks_core.maya.rigging.rig_tools import rig_items
+from smks_core.maya.rigging.shapes import update_with_nurbs
+from smks_core.maya.rigging.smart_create import smart_create_items
+from smks_core.maya.rigging.update_item_shape import (add_shape_to_items,
+                                                      update_items_shape, )
 from smks_core.maya.rigging.xforms import snap_items
+
+from smks_core.maya.rigging_controller import MayaRiggingController
+
+from smks_core.maya.selection import select_items
+from smks_core.maya.selection import track_select_order
+from smks_core.maya.shapes import get_atomic_components
+
+from smks_core.pipe.config import DataTypes
+from smks_core.pipe.directories import (get_asset_data_directory, )
+from smks_core.pipe.file_paths import get_default_file_path
+
+from smks_core.python.list_tools import plural
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog, ProgressDialog
@@ -63,7 +65,7 @@ class RiggingDialogController(ModelController):
             return user_choice
 
     def __init__(self, model, view):
-        super(RiggingDialogController, self).__init__(model, view)
+        super().__init__(model, view)
 
         self._naming_convention_controller = NamingConventionController(model)
 
@@ -151,15 +153,13 @@ class RiggingDialogController(ModelController):
         except Exception as e:
             LOGGER.warning(str(e))
 
-        smart_create.smart_create_items(
-            transform_type=self.transform_type,
-            shape_type=self.shape_type,
-            shape_preset=self.shape_preset,
-            shape_direction=self.aim_axis,
-            ref_transforms=selected_transforms,
-            selected_items=selected_items,
-            mode=mode,
-        )
+        smart_create_items(transform_type=self.transform_type,
+                           shape_type=self.shape_type,
+                           shape_preset=self.shape_preset,
+                           shape_direction=self.aim_axis,
+                           ref_transforms=selected_transforms,
+                           selected_items=selected_items,
+                           mode=mode)
 
     def create_multiple_items(self):
         """
@@ -171,15 +171,13 @@ class RiggingDialogController(ModelController):
             mode = self._get_creation_mode(self.selected_items)
 
         for item in self.selected_items:
-            smart_create.smart_create_items(
-                transform_type=self.transform_type,
-                shape_type=self.shape_type,
-                shape_preset=self.shape_preset,
-                shape_direction=self.aim_axis,
-                ref_transforms=self.selected_transforms,
-                selected_items=[item],
-                mode=mode,
-            )
+            smart_create_items(transform_type=self.transform_type,
+                               shape_type=self.shape_type,
+                               shape_preset=self.shape_preset,
+                               shape_direction=self.aim_axis,
+                               ref_transforms=self.selected_transforms,
+                               selected_items=[item],
+                               mode=mode)
 
     def create_from_components(self):
         if not self.transform_type:
@@ -353,10 +351,9 @@ class RiggingDialogController(ModelController):
 
         LOGGER.debug('items: {}'.format(items))
         LOGGER.debug('shape_ref_item: {}'.format(shape_ref_item))
-        update_item_shape.update_items_shape(
-            items, shape_ref_item,
-            replace_shape=self.replace_shape,
-            scale=self.scale_vec)
+        update_items_shape(items, shape_ref_item,
+                           replace_shape=self.replace_shape,
+                           scale=self.scale_vec)
 
     @notify_user
     def update_shape_from_selected_vertices(self):
@@ -569,12 +566,10 @@ class RiggingDialogController(ModelController):
         aim first selected item toward second selected item with an optional
         third item as an up object
         """
-        orient.reorient_items(
-            items=self.selected_transforms,
-            aim_axis=self.aim_axis,
-            up_axis=self.up_axis,
-            auto_up_axis=self.auto_up_axis,
-        )
+        reorient_items(items=self.selected_transforms,
+                       aim_axis=self.aim_axis,
+                       up_axis=self.up_axis,
+                       auto_up_axis=self.auto_up_axis)
 
     @notify_user
     def generate_items_from_ffd(self, indent=0):
@@ -598,16 +593,15 @@ class RiggingDialogController(ModelController):
         LOGGER.debug('{}self.rig_mode: {}'.format(ind.nt(1), self.rig_mode))
         LOGGER.debug('{}base_name: {}'.format(ind.nt(1), base_name))
 
-        created_items = rig_ffd.rig_ffd(
-            self.selected_ffd,
-            axis=self.right_to_left_axis,
-            shape_aspect=self.shape_preset,
-            add_nulls=self.add_nulls,
-            auto_skin=self.auto_skin,
-            auto_rig=self.auto_rig,
-            auto_color=self.auto_color,
-            rig_mode=self.rig_mode,
-            base_name=base_name)
+        created_items = rig_ffd(self.selected_ffd,
+                                axis=self.right_to_left_axis,
+                                shape_aspect=self.shape_preset,
+                                add_nulls=self.add_nulls,
+                                auto_skin=self.auto_skin,
+                                auto_rig=self.auto_rig,
+                                auto_color=self.auto_color,
+                                rig_mode=self.rig_mode,
+                                base_name=base_name)
         if not created_items:
             raise RuntimeError('No items created during rig_ffd!')
 
@@ -723,7 +717,7 @@ class RiggingDialogController(ModelController):
                 LOGGER.debug(
                     "{}Auto_rigging {} placed_items...".format(
                         SPACE, len(placed_items)))
-                controllers = rig_tools.rig_items(
+                controllers = rig_items(
                     placed_items,
                     shape_preset=self.selected_shape,
                     add_nulls=self.add_nulls,

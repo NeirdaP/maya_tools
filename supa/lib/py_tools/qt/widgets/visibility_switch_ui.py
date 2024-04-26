@@ -2,9 +2,9 @@
 from qtpy import QtWidgets
 
 from smks_core.logging import LOGGER
+from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
-from smks_core.maya.rigging import attribute_switches
 
 
 class VisibilitySwitchModel(object):
@@ -122,8 +122,7 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         inputs = ['{}.v'.format(_) for _ in self.controller.input_items]
         labels = self.controller.switch_labels.split(',')
 
-        attribute_switches.create_switch_attribute(
-            master_item=self.controller.switch_holder,
-            attr_name=self.controller.switch_name,
-            inputs=inputs,
-            labels=labels)
+        create_switch_attribute(master_item=self.controller.switch_holder,
+                                attr_name=self.controller.switch_name,
+                                inputs=inputs,
+                                labels=labels)

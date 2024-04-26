@@ -78,7 +78,6 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
                                           f'successfully {particle}built.')
         # self.maya_controller.set_maya_to_guides_mode()
 
-    @undoable
     @notify_user
     def delete_asset_guides(self):
         """
@@ -94,3 +93,27 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         Create or rebuild asset guides for every limb of the asset.
         """
         self._build_or_rebuild_asset_guides(self.asset)
+
+    @notify_user
+    def import_guides_placement(self):
+        super().import_guides_placement()
+        
+    @notify_user
+    def lock_selected_guides(self):
+        super().lock_selected_guides()
+
+    @notify_user
+    def unlock_selected_guides(self):
+        super().unlock_selected_guides()
+
+    @notify_user
+    def export_guides_matrix(self, *args, **kwargs):
+        super().export_guides_matrix(*args, **kwargs)
+
+    @notify_user
+    def export_anim_shapes(self, *args, **kwargs):
+        super().export_anim_shapes(*args, **kwargs)
+
+    @notify_user
+    def import_anim_shapes(self, *args, **kwargs):
+        super().import_anim_shapes(*args, **kwargs)

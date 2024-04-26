@@ -7,13 +7,14 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
+
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.exceptions import ParentingError
 
+from smks_core.pymonk.controller.pymonk_controller import PymonkBaseController
+
 from supa.lib.py_tools.qt.decorators import notify_user
 
-from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
-    import PymonkBaseController
 
 
 class PymonkModelController(PymonkBaseController):
@@ -110,13 +111,13 @@ class PymonkModelController(PymonkBaseController):
         self._connect_selected_anims(Ae.IK_ANIMS)
 
     def connect_selected_anims_as_leader(self):
-        LOGGER.info(f'self.model.limbs.target_limb_model'
-                    f': {self.model.limbs.target_limb_model}')
+        LOGGER.info(f'self.model.limbs.target_limb_model: '
+                    f'{self.model.limbs.target_limb_model}')
         self._connect_selected_anims(Ae.LEADER_ANIMS)
 
     def connect_selected_anims_as_follower(self):
-        LOGGER.info(f'self.model.limbs.target_limb_model'
-                    f': {self.model.limbs.target_limb_model}')
+        LOGGER.info(f'self.model.limbs.target_limb_model: '
+                    f'{self.model.limbs.target_limb_model}')
         self._connect_selected_anims(Ae.MICRO_ANIMS)
 
     def reset_connected_fk_anims(self):
@@ -149,13 +150,13 @@ class PymonkModelController(PymonkBaseController):
         """
         self.model.create_fly = state
 
-    @undoable
+
     @notify_user
     def delete_target_limbs_guides(self):
         """
         Delete given limb's guide
         """
-        self.model.limbs.target_limb.delete_guides()
+        self.delete_limb_guides(self.model.limbs.target_limb)
 
     @staticmethod
     def _get_limb_settings(limb_type):

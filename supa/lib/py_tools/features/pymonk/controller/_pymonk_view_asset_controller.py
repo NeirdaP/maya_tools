@@ -1,5 +1,4 @@
 from smks_core.logging import LOGGER
-from smks_core.pipe.kabaret.burrow.assets import get_asset_name
 from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.python.dict_tools import count_key_occurrences
 
