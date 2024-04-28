@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 
+
 def connect_visibility_grps(pattern='pose*', dv=0):
     master_item = pm.PyNode('position_anim')
 
