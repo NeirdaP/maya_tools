@@ -151,17 +151,18 @@ def unlock_rig_root_grp():
 
 def unlock_lineup_size(namespace=''):
     LOGGER.info('Unlocking lineup size...')
-    pm.setAttr(f'{namespace}{LINEUP_SIZE_ATTR}', lock=False)
+    pm.setAttr(f'{LINEUP_SIZE_ATTR}', lock=False)
 
 
 def set_lineup_size(value, namespace=NAMESPACE):
     LOGGER.info(f'Setting lineup size to: {value} and locking it...')
-    pm.setAttr(f'{namespace}{LINEUP_SIZE_ATTR}', value, lock=True)
+    unlock_lineup_size()
+    pm.setAttr(f'{LINEUP_SIZE_ATTR}', value, lock=True)
 
 
 def lock_lineup_size(namespace=NAMESPACE):
     LOGGER.info('Locking lineup size...')
-    lineup_attrs = pm.ls(f'{namespace}{LINEUP_SIZE_ATTR}', r=True)
+    lineup_attrs = pm.ls(f'{LINEUP_SIZE_ATTR}', r=True)
     assert len(lineup_attrs) == 1, ('Expected only one lineup attribute, '
                                     f'got: {lineup_attrs}.')
     lineup_attrs[0].set(lock=True)
