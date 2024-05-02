@@ -1,4 +1,3 @@
-from qtpy.QtWidgets import QDialog
 from qtpy.QtWidgets import QGridLayout
 from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtWidgets import QTableWidget
@@ -12,16 +11,17 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from supa.lib.py_tools.qt.buttons.default_buttons import OkButton, CancelButton
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 
 
-class RemapInfluencesDialog(QDialog):
+class RemapInfluencesDialog(MayaDialog):
     """
     Dialog that lists every given missing influence, and allows user to define
     a remapped influence for it. This can be used to facilitate creation of
     skin cluster with old missing influences.
     """
     def __init__(self, *args, **kwargs):
-        super(RemapInfluencesDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._controller = None
         self.completer = None

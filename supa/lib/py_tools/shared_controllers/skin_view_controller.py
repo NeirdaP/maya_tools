@@ -31,6 +31,7 @@ class SkinViewController(MayaRiggingController):
         model = RemapDialogModel()
         dialog = RemapInfluencesDialog()
         remap_controller = RemapDialogController(model, dialog)
+        dialog.set_controller(remap_controller)
         remap_controller.set_missing_influences(missing_influences)
         remap_table = None
         if remap_controller.run_dialog():
@@ -39,6 +40,14 @@ class SkinViewController(MayaRiggingController):
             for original, remapped in remap_table.items():
                 LOGGER.info(f'{original}    >    {remapped}')
         return remap_table
+
+    @classmethod
+    def mass_skin_import(cls, selected_skinned_items):
+        try:
+            super().mass_skin_import(selected_skinned_items)
+        except MissingInfluencesError as e:
+            cls._remap_missing_influences(e.missing_influences)
+
 
     @notify_user
     def mass_import_skin(self, **kwargs):

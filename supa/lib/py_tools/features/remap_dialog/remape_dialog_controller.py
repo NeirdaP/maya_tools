@@ -1,5 +1,4 @@
-from smks_core.maya.rigging_controller import \
-    MayaRiggingController
+from smks_core.maya.rigging_controller import MayaRiggingController
 
 
 class RemapDialogController(MayaRiggingController):
@@ -45,6 +44,7 @@ class RemapDialogController(MayaRiggingController):
         :return: result from view.exec_()
         :rtype: int
         """
-        result = self.view.exec_()
+        result = self.view.show()
+        # result = self.view.exec_()
         self.view.completer.popup().show()
         return result
