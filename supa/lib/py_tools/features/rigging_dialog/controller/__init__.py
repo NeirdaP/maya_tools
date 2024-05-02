@@ -7,7 +7,7 @@ from smks_core.maya.attributes.set import (show_items_joint_orient,
                                            set_items_rotate_order_for_anim, )
 from smks_core.maya.axes import show_items_local_axes, hide_items_local_axes
 from smks_core.maya.decorators import undoable
-from smks_core.maya.deformers import MirrorFfd
+from smks_core.maya.deformers.tools import MirrorFfd
 from smks_core.maya.display import set_color, set_items_display_type
 from smks_core.maya.joints import set_draw_style
 from smks_core.maya.naming import filter_name

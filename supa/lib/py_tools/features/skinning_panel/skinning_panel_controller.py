@@ -7,20 +7,20 @@ from smks_core.exceptions import NoSkinClusterError
 from smks_core.logging import LOGGER
 
 from smks_core.maya import naming as maya_name
-from smks_core.maya.rigging.deformers import (export_skin,
-                                              import_skin_weights_from_file, )
 from smks_core.maya.rigging_controller import MayaRiggingController
-from smks_core.maya.rigging.deformers.skinning import (INFLUENCE_ASSOCIATIONS,
-                                                       copy_skin,
-                                                       InfluenceAssociationsEnum,
-                                                       SurfaceAssociationsEnum)
-from smks_core.maya.rigging.deformers.skinning import copy_skin_vertices
+from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
+                                                          copy_skin_vertices,
+                                                          export_skin,
+                                                          import_skin_weights_from_file)
+from smks_core.maya.deformers.skin_clusters.config import (
+    SurfaceAssociationsEnum, InfluenceAssociationsEnum, INFLUENCE_ASSOCIATIONS)
 
 from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
 
 from smks_core.pipe.path_tools import check_file_exists
 from smks_core.pipe.file_paths import increment_file_path
+from smks_core.python.decorators import measure_elapsed_time
 
 from smks_core.python.properties import model_property
 
@@ -247,6 +247,7 @@ class SkinningPanelController(MayaRiggingController):
                                       file_path=self.file_path)
 
     @notify_user
+    @measure_elapsed_time
     def export_skin(self):
         """
         Export skin Weights into a Json file at given Import / Export file path

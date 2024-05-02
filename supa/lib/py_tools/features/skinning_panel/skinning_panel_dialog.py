@@ -6,7 +6,7 @@ from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon
 from supa.lib.py_tools.qt.utils import get_tool_tip
 
-from smks_core.maya.skinning.reset import reset_skin
+from smks_core.maya.deformers.skin_clusters.tools import reset_skin
 
 from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
     CopySkinWeightsWidget)

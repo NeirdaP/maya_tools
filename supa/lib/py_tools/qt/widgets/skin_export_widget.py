@@ -1,7 +1,8 @@
 """Skin Export Widget."""
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
-from smks_core.maya.rigging.deformers import import_skin_weights_from_file
+from smks_core.maya.deformers.skin_clusters.tools import (import_skin,
+                                                          export_skin)
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.features.path_manager.xport_path_controller import (
     XportPathController)

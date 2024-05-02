@@ -11,6 +11,7 @@ from PySide2.QtWidgets import QMainWindow
 
 from functools import partial
 
+import smks_core.maya.deformers.skin_clusters.tools
 
 root = os.path.dirname(__file__).replace('\\', '/')
 icon_path = os.path.join(root + '/', 'icons')
@@ -341,7 +342,7 @@ class ToolBox(form_class, base_class):
         for node in mc.ls(sl=True, fl=True):
             skincluster = mel.eval('findRelatedSkinCluster ' + node)
             if skincluster:
-                ReM_lib.SkinCluster(skincluster).reset_skin()
+                smks_core.maya.deformers.skin_clusters.tools.reset_skin()
 
     @staticmethod
     def copySkin():
@@ -349,7 +350,7 @@ class ToolBox(form_class, base_class):
         if mc.ls(sl=True):
             skincluster = mel.eval('findRelatedSkinCluster ' + mc.ls(sl=True, fl=True)[0])
             if skincluster:
-                ReM_lib.SkinCluster(skincluster).copy_skin(mc.ls(sl=True, fl=True)[1::])
+                smks_core.maya.deformers.skin_clusters.tools.copy_skin(mc.ls(sl=True, fl=True)[1::])
 
     @staticmethod
     def lockJoints():

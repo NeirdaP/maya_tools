@@ -1,11 +1,17 @@
+import smks_core.maya.deformers.skin_clusters.get
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
+
+from smks_core.maya.files import (get_scene_path, import_mixamo_file,
+                                  import_automonk_file)
+from smks_core.maya.hierarchy import check_root_joint
+from smks_core.maya.selection import get_selected_meshes, get_selected_joints
+from .mixamo_tools import set_bind_pose
 from ...qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.maya import files, selection, hierarchy
-from smks_core.maya.skinning import get
 from . import mixamo_tools
 from supa import resources
+from ...qt.smart_dialogs import ErrorDialog, WarningDialog
 
 
 class MixamoToolsDialogModel():
@@ -236,18 +242,18 @@ class MixamoToolsDialog(MayaDialog):
         self.connect_mode_combo_box.setCurrentIndex(self.model.connect_mode)
 
     def _load_mesh(self):
-        selected_meshes = selection.get_selected_meshes()
+        selected_meshes = get_selected_meshes()
         if selected_meshes:
             amount = len(selected_meshes)
             LOGGER.debug('amount: {}'.format(amount))
             if amount > 1:
-                warning_dialog = dialogs.ErrorDialog(
+                warning_dialog = ErrorDialog(
                     'Only one single mesh can be provided at a time.\nLast '
                     'selected mesh will be used as reference mesh by default.')
                 warning_dialog.exec_()
             self.model.mesh = selected_meshes[-1]
             for mesh in selected_meshes:
-                if not get.get_skin_cluster(mesh):
+                if not smks_core.maya.deformers.skin_clusters.get.get_skin_cluster(mesh):
                     LOGGER.warning(
                         "mesh '{}' is not deformed by a skinCluster".format(
                             mesh))
@@ -258,13 +264,13 @@ class MixamoToolsDialog(MayaDialog):
         self.mesh_line.setText(self.model.mesh)
 
     def _load_root_joint(self):
-        selected_joints = selection.get_selected_joints()
+        selected_joints = get_selected_joints()
         if selected_joints:
             LOGGER.debug('{} joints selected'.format(len(selected_joints)))
             amount = len(selected_joints)
             LOGGER.debug('amount: {}'.format(amount))
             if amount > 1:
-                warning_dialog = dialogs.WarningDialog(
+                warning_dialog = WarningDialog(
                     'Only one single root_joint can be provided at a time.\n'
                     'Last selected mesh will be used as reference mesh by '
                     'default.')
@@ -273,12 +279,12 @@ class MixamoToolsDialog(MayaDialog):
 
             message = 'Every selected joint seems to have a joint parent.'
             for joint in selected_joints:
-                if not hierarchy.check_root_joint(joint):
+                if not check_root_joint(joint):
                     self.model.root_joint = joint
                     message = None
             if message:
                 LOGGER.error(message)
-                error_dialog = dialogs.ErrorDialog(message)
+                error_dialog = ErrorDialog(message)
                 error_dialog.exec_()
         else:
             LOGGER.error('Please select root_joint first.')
@@ -305,41 +311,39 @@ class MixamoToolsDialog(MayaDialog):
             'self.model.connect_mode: {}'.format(self.model.connect_mode))
 
     def import_mixamo_scene(self):
-        scene_path = files.get_scene_path(self.model.start_dir)
+        scene_path = get_scene_path(self.model.start_dir)
         LOGGER.debug('scene_path: {}'.format(scene_path))
         if not scene_path:
             LOGGER.error('Wrong scene_path: {}'.format(scene_path))
             return False
-        files.import_mixamo_file(scene_path)
+        import_mixamo_file(scene_path)
 
     def import_automonk_scene(self):
-        scene_path = files.get_scene_path(self.model.start_dir)
+        scene_path = get_scene_path(self.model.start_dir)
         LOGGER.debug('scene_path: {}'.format(scene_path))
         if not scene_path:
             LOGGER.error('Wrong scene_path: {}'.format(scene_path))
             return False
-        files.import_automonk_file(scene_path)
+        import_automonk_file(scene_path)
 
     def set_bind_pose(self):
         LOGGER.debug('self.model.mesh: {}'.format(self.model.mesh))
         if not self.model.mesh:
-            error_dialog = dialogs.ErrorDialog(
+            error_dialog = ErrorDialog(
                 'Please Provide a Mesh which is bound to a mixamo skeleton '
                 'first')
             error_dialog.exec_()
             return False
         if not self.model.root_joint:
-            error_dialog = dialogs.ErrorDialog(
+            error_dialog = ErrorDialog(
                 'Please Provide a mixamo skeleton Root Joint'
                 'first')
             error_dialog.exec_()
             return False
 
-        if not mixamo_tools.set_bind_pose(
-                self.model.mesh,
-                root_joint=self.model.root_joint,
-                rest_frame=self.model.rest_frame,
-                bind_pose_frame=self.model.bind_pose_frame):
+        if not set_bind_pose(self.model.mesh, root_joint=self.model.root_joint,
+                             rest_frame=self.model.rest_frame,
+                             bind_pose_frame=self.model.bind_pose_frame):
             return False
         return True
 
@@ -349,7 +353,7 @@ class MixamoToolsDialog(MayaDialog):
         message = mixamo_tools.connect_mixamo(mode=self.model.connect_mode)
         if message:
             LOGGER.error(message)
-            error_dialog = dialogs.ErrorDialog(message)
+            error_dialog = ErrorDialog(message)
             error_dialog.exec_()
 
     def convert(self):

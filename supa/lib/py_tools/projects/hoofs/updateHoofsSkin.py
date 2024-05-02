@@ -1,3 +1,5 @@
+import smks_core.maya.deformers.get
+import smks_core.maya.deformers.skin_clusters.tools
 from smks_core.maya import deformers
 from smks_core.logging import LOGGER
 import maya.cmds
@@ -34,7 +36,7 @@ def updateHoofsSkin():
                     dg.dPrint (5, debug, "Looking for deformers of type: '%s'...\n" % (deformer_type) )
 
 
-                    source_geo_deformers = deformers.get_connected_deformers(item=source_geo, deformer_type=deformer_type)
+                    source_geo_deformers = smks_core.maya.deformers.get.get_connected_deformers(item=source_geo, deformer_type=deformer_type)
                     if source_geo_deformers:
                         dg.dPrint (6, debug, "Found %d '%s' deformer(s) on source_geo '%s'" % (len(source_geo_deformers), deformer_type, source_geo))
                         for source_geo_deformer in source_geo_deformers:
@@ -43,7 +45,7 @@ def updateHoofsSkin():
                             # dg.dPrint (8, debug, "Disabling source_geo_deformer '%s' on source_geo '%s'...\n" % (source_geo_deformer, source_geo) )
 
 
-                    destination_geo_deformers = deformers.get_connected_deformers(item=destination_geo, deformer_type=deformer_type)
+                    destination_geo_deformers = smks_core.maya.deformers.get.get_connected_deformers(item=destination_geo, deformer_type=deformer_type)
                     if destination_geo_deformers:
                         dg.dPrint (6, debug, "Found %d '%s' deformer(s) on destination_geo '%s'" % (len(destination_geo_deformers), deformer_type, destination_geo))
                         for destination_geo_deformer in destination_geo_deformers:
@@ -63,7 +65,7 @@ def updateHoofsSkin():
             maya.cmds.refresh()                 # refresh maya to let time for shape modifications to take effect
 
             dg.dPrint (3, debug, "Copying skin from '%s' to '%s'...\n" % (source_geo, destination_geo) )
-            skin.copy_skin(source_geo=source_geo, destination_geo=destination_geo)                                  # Copy Skin
+            smks_core.maya.deformers.skin_clusters.tools.copy_skin(source_geo=source_geo, destination_geo=destination_geo)                                  # Copy Skin
 
 
             if deformers_to_disable:

@@ -7,7 +7,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.attributes.set import set_default_value
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.rigging import squash, connections, rivet
-from smks_core.maya.rigging.deformers import add_wave_deformer
+from smks_core.maya.deformers.add import add_wave_deformer
 from supa.lib.py_tools.projects.veggi import veggiHairControl
 
 

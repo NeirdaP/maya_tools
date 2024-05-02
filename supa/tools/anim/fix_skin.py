@@ -1,4 +1,5 @@
 """fix_skin Module."""
+import smks_core.maya.deformers.tools
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -31,7 +32,7 @@ class FixSkin(AMTool):
         """Run Tool."""
         super(FixSkin, self).run(session, environment, context_oid)
         from smks_core.maya import deformers
-        deformers.force_eval()
+        smks_core.maya.deformers.tools.force_eval()
         print("Done")
 
 

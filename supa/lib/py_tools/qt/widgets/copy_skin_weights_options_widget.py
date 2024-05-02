@@ -3,8 +3,8 @@ from qtpy.QtWidgets import (QWidget, QGridLayout, QVBoxLayout, QHBoxLayout,
                             QRadioButton, QComboBox, QLabel, )
 
 from smks_core.logging import LOGGER
-from smks_core.maya.rigging.deformers.skinning import (SurfaceAssociationsEnum,
-                                                       INFLUENCE_ASSOCIATIONS, )
+from smks_core.maya.deformers.skin_clusters.config import (
+    SurfaceAssociationsEnum, INFLUENCE_ASSOCIATIONS)
 
 
 class CopySkinWeightsOptionsWidget(QWidget):

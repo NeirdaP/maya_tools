@@ -1,5 +1,6 @@
 from PySide2.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QSizePolicy
 
+import smks_core.maya.deformers.skin_clusters.tools
 from supa.lib.py_tools.qt.holders import SmartHolder
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton, ExpandingButton
 
@@ -73,9 +74,12 @@ class CopySkinWeightsButtonsWidget(QWidget):
         """
         self._controller = controller
 
-        self.copy_skin_btn.subscribe(controller.copy_skin)
-        self.mirror_skin_btn.subscribe(controller.copy_skin)
-        self.copy_skin_vertices_btn.subscribe(controller.copy_skin_vertices)
+        self.copy_skin_btn.subscribe(
+            smks_core.maya.deformers.skin_clusters.tools.copy_skin)
+        self.mirror_skin_btn.subscribe(
+            smks_core.maya.deformers.skin_clusters.tools.copy_skin)
+        self.copy_skin_vertices_btn.subscribe(
+            smks_core.maya.deformers.skin_clusters.tools.copy_skin_vertices)
 
         self.source_item_holder.subscribe(controller.set_source_item)
         self.dest_items_holder.subscribe(controller.set_destination_items)

@@ -1,17 +1,24 @@
-class ShapeSelector(QtWidgets.QGroupBox):
+from qtpy.QtWidgets import QGroupBox, QVBoxLayout, QComboBox
+
+from smks_core.logging import LOGGER
+from smks_core.maya.selection import select_items
+from smks_core.maya.shapes import get_shapes
+from supa.lib.py_tools.qt.holders import SmartHolder
+
+
+class ShapeSelector(QGroupBox):
     def __init__(self, item_type, *args, **kwargs):
-        super(ShapeSelector, self).__init__(
-            '{} Item'.format(item_type.capitalize()), *args, **kwargs)
-        layout = QtWidgets.QVBoxLayout()
+        super().__init__(f'{item_type.capitalize()} Item', *args, **kwargs)
+        layout = QVBoxLayout()
         layout.setContentsMargins(2, 2, 2, 2)
 
-        self.transform_holder = holders.SmartHolder(
+        self.transform_holder = SmartHolder(
             # label='{} item'.format(item_type),
             icon='select',
             item_type='transform',
             callback=self._update_shapes,
         )
-        self.shapes_combo_box = QtWidgets.QComboBox()
+        self.shapes_combo_box = QComboBox()
         self.shapes_combo_box.currentIndexChanged.connect(self._select_shape)
 
         for widget in (self.transform_holder, self.shapes_combo_box):
@@ -25,7 +32,7 @@ class ShapeSelector(QtWidgets.QGroupBox):
 
     @property
     def shapes(self):
-        return shapes.get_shapes(self.transform)
+        return get_shapes(self.transform)
 
     @property
     def shapes_short(self):
@@ -42,4 +49,4 @@ class ShapeSelector(QtWidgets.QGroupBox):
         self.shapes_combo_box.addItems(self.shapes_short)
 
     def _select_shape(self):
-        selection.select_items([self.selected_shape, ])
+        select_items([self.selected_shape, ])
