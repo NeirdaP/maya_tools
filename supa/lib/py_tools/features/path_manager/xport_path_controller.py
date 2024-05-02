@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 
-from smks_core.pipe.directories import (get_asset_data_directory, )
-from smks_core.pipe.file_paths import (get_default_versioned_file_path,
-                                       )
+from smks_core.pipe.directories import get_asset_data_directory
+from smks_core.pipe.file_paths import get_default_versioned_file_path
+
 from smks_core.pipe.config import DataTypesExtensions
 from supa.lib.py_tools.features.path_manager.path_controller import (
     PathController)

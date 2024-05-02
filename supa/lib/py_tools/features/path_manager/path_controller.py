@@ -76,12 +76,11 @@ class PathController(PaletteController):
             self.data_type)
         self._set_default_file_path()
 
-    def browse(self, file_filter='*'):
+    def browse(self, file_filter='*ma'):
         """
         Browse directory
         """
         from maya import cmds
-        file_filter = '*ma'
         user_choice = cmds.fileDialog2(startingDirectory=self.default_dirname,
                                        fileFilter=file_filter, fileMode=1)
         if user_choice:
