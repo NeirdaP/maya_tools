@@ -140,6 +140,8 @@ class PymonkModelController(PymonkBaseController):
         by the fly anim controller (bool).
         """
         self.model.constraint_msh_grp = state
+        LOGGER.info(f'self.model.constraint_msh_grp: '
+                    f'{self.model.constraint_msh_grp}')
 
     def set_create_fly_state(self, state):
         """

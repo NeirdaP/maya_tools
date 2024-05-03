@@ -1,5 +1,4 @@
-import warnings
-from qtpy.QtWidgets import QWidget
+from qtpy.QtWidgets import QWidget, QCheckBox
 
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import (
@@ -30,12 +29,15 @@ class PymonkView(_AbstractGraphViewDialog):
         unlock_icon = SmartIcon('unlock', color='light green')
         self.lock_guides_button = SmartButton(icon=lock_icon, label=None)
         self.unlock_guides_button = SmartButton(icon=unlock_icon, label=None)
+        self.constraint_msh_grp_check_box = QCheckBox()
+        self.constraint_msh_grp_check_box.setToolTip('Constrain msh_grp')
 
         for widget in (self.lock_guides_button,
                        self.unlock_guides_button,
                        self.lod_slider,
                        self.mirror_direction_radio_button_layout,
                        None,
+                       self.constraint_msh_grp_check_box,
                        # self.hierarchy_check_box,
                        self.set_background_button,
                        self.update_pymel_limbs_button,
@@ -65,3 +67,6 @@ class PymonkView(_AbstractGraphViewDialog):
         self.unlock_guides_button.subscribe(controller.unlock_selected_guides)
         self.dev_layout.set_controller(controller)
         self.mass_skin_import_widget.set_controller(controller.skin_controller)
+        self.constraint_msh_grp_check_box.stateChanged.connect(
+                controller.set_constraint_msh_grp_state)
+        self.constraint_msh_grp_check_box.setChecked(False)
