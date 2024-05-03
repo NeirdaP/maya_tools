@@ -1,9 +1,9 @@
 import sys
 
-import smks_core.pipe.config
 from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
+
 
 
 # GLOBAL VARIABLES ############################################################
@@ -28,7 +28,8 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from supa.projects.CPNEF import lib
+    from smks_core.pipe.config import MSH_GRP
+    from supa.lib.py_tools.projects.CPNEF import lib
     from smks_core.maya.animation import remove_anim_curves
     from smks_core.maya.references import import_references
     from smks_core.maya.rigging.rig_tools import lock_rig
@@ -38,7 +39,6 @@ try:
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
     ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
-    MSH_GRP = str(smks_core.pipe.config.MSH_GRP)
 
     # Import from Ref ---------------------------------------------------------
     LOGGER.info('Importing references...')
@@ -83,7 +83,7 @@ try:
     # Add character mod into ActorBase msh_grp
     set_members = maya.cmds.sets(base_bksn, q=True)
     for member in set_members:
-        if member != 'msh_grp':
+        if member != MSH_GRP:
             maya.cmds.sets(member, rm=base_bksn)
             maya.cmds.parent(member, msh_grp)
 

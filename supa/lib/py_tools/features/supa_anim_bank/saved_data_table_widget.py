@@ -1,20 +1,19 @@
 from smks_core.logging import LOGGER
-from qtpy import QtCore, QtGui, QtWidgets
+
+from qtpy import QtGui
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import QTableWidget, QTableWidgetItem, QWidget
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import dialog
 from supa.lib.py_tools.supa_anim_bank import data_manager
-# reload(scene)
-# reload(path)
-# reload(dialog)
-# reload(data_manager)
 
 
-class SavedDataTableWidget(QtWidgets.QTableWidget):
+class SavedDataTableWidget(QTableWidget):
     # tableItem = QtWidgets.QTableWidgetItem()
     # display saved data
 
     def __init__(self, parent, model_instance):
-        super(SavedDataTableWidget, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
         # Inherit from Sab ##############################################
         self.model = model_instance
@@ -40,8 +39,7 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
         #     self.saved_data_item_changed)
 
         # Context Menu Policy
-        self.setContextMenuPolicy(
-            QtCore.Qt.CustomContextMenu)
+        self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(
             self.create_context_menu)
 
@@ -96,7 +94,7 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
         logger.debug('nativeParentWidget: {}'.format(parent))
 
         # Get Project
-        selected_project = parent.controller.get_selected_project()
+        selected_project = self.controller.get_selected_project()
         if not selected_project:
             logger.warning(
                 "No project selected")
@@ -203,13 +201,12 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
                 edit_action.setDisabled(True)
                 edit_thumbnail_action.setDisabled(True)
             else:
-                menu.addAction(
-                    'Lock', self._import_widget.confirm_lock_anim_data)
+                menu.addAction('Lock',
+                               self._import_widget.confirm_lock_anim_data)
 
         menu.addSeparator()
         menu.addAction('Delete', self._import_widget.confirm_delete_anim_data)
-        menu.exec_(
-            QtWidgets.QWidget().mapToGlobal(QtGui.QCursor.pos()))
+        menu.exec_(QWidget().mapToGlobal(QtGui.QCursor.pos()))
 
         return True
 
@@ -257,7 +254,7 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
                 self.setRowCount(len(rows))
                 self.setColumnCount(len(['Items']))
 
-                table_widget_item = QtWidgets.QTableWidgetItem('No anim data.')
+                table_widget_item = QTableWidgetItem('No anim data.')
                 self.setItem(table_widget_item, 0, 0)
 
             else:
@@ -300,7 +297,7 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
                     column = 0
                     for column_label, color in columns:
                         value = anim_datum.get(column_label, None)
-                        table_widget_item = QtWidgets.QTableWidgetItem()
+                        table_widget_item = QTableWidgetItem()
                         if color:
                             q_color = QtGui.QColor(
                                 color[0], color[1], color[2])
@@ -309,9 +306,8 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
                             brush.setColor(q_color)
                             logger.debug('brush.color: '.format(brush.color()))
                             table_widget_item.setForeground(brush)
-                        table_widget_item.setTextAlignment(
-                            QtCore.Qt.AlignHCenter |
-                            QtCore.Qt.AlignVCenter)
+                        table_widget_item.setTextAlignment(Qt.AlignHCenter |
+                                                           Qt.AlignVCenter)
                         if column_label == 'icon' or value:
                             if value:
                                 if column_label == 'icon':

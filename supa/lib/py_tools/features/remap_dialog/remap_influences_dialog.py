@@ -1,12 +1,6 @@
-from qtpy.QtWidgets import QGridLayout
-from qtpy.QtWidgets import QVBoxLayout
-from qtpy.QtWidgets import QTableWidget
-from qtpy.QtWidgets import QTableWidgetItem
-from qtpy.QtWidgets import QAbstractScrollArea
-from qtpy.QtWidgets import QCompleter
 from qtpy import QtCore
-
-import pymel.core as pm
+from qtpy.QtWidgets import (QGridLayout, QVBoxLayout, QTableWidget,
+                            QTableWidgetItem, QAbstractScrollArea, QCompleter)
 
 from smks_core.logging import LOGGER
 
@@ -20,10 +14,13 @@ class RemapInfluencesDialog(MayaDialog):
     a remapped influence for it. This can be used to facilitate creation of
     skin cluster with old missing influences.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    ui_name = 'Remap Influences Dialog'
+
+    def __init__(self):
+        super().__init__()
 
         self._controller = None
+
         self.completer = None
 
         self.remap_table = dict()
@@ -46,8 +43,7 @@ class RemapInfluencesDialog(MayaDialog):
         # Set the table headers
         self.table.setHorizontalHeaderLabels(["Missing influences",
                                               "Remapped influences"])
-        self.table.itemPressed.connect(self.change_remapped_influence)
-        self.table.itemChanged.connect(self.check_remapped_influence)
+
 
         # Buttons ------------------------------------------------------------
         self.accept_button = OkButton(self.accept)
@@ -69,13 +65,11 @@ class RemapInfluencesDialog(MayaDialog):
     def model(self):
         return self.controller.model
 
-    def update_missing_influences(self):
+    def update_missing_influences(self, missing_influences, scene_joints):
         """
         Update the missing influences list widget from the
         model.missing_influences attribute
         """
-        missing_influences = self.model.missing_influences
-        scene_joints = self.model.scene_joints
         self.table.setRowCount(len(missing_influences))
 
         self.completer = QCompleter(scene_joints)
@@ -99,20 +93,6 @@ class RemapInfluencesDialog(MayaDialog):
         self.table.resizeColumnToContents(0)
         self.table.resizeColumnToContents(1)
 
-    def change_remapped_influence(self, item):
-        LOGGER.info(f'signal: {item}')
-        index = self.model.remapped_influence_items.index(item)
-        LOGGER.info(f'index: {index}')
-
-    def check_remapped_influence(self, item):
-        LOGGER.info(f'signal: {item}')
-        index = self.model.remapped_influence_items.index(item)
-        LOGGER.info(f'index: {index}')
-        text = item.text()
-        LOGGER.info(f'text: {text}')
-        if pm.objExists(text):
-            LOGGER.info('green')
-
     def get_remap_table(self):
         """
         :return: remapped influences dict.
@@ -130,3 +110,6 @@ class RemapInfluencesDialog(MayaDialog):
 
     def set_controller(self, controller):
         self._controller = controller
+
+        self.table.itemPressed.connect(controller.change_remapped_influence)
+        self.table.itemChanged.connect(controller.check_remapped_influence)

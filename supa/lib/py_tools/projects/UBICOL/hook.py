@@ -4,7 +4,6 @@ import traceback
 
 import maya.cmds
 
-import smks_core.pipe.config
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.animation import remove_anim_curves
@@ -33,13 +32,14 @@ for path in sys.path:
 try:
     # START ###################################################################
     logger.info('Start...')
-    from supa.projects.CPNEF import lib
+    from supa.lib.py_tools.projects.CPNEF import lib
     from smks_core.maya.rigging.rig_tools import lock_rig, clean_rig
+    from smks_core.pipe.config import MSH_GRP
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
     ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
-    MSH_GRP = str(smks_core.pipe.config.MSH_GRP)
+    MSH_GRP = str(MSH_GRP)
 
     # Update Vray User Attribute ----------------------------------------------
     # if 'prime' not in path_tools.get_scene_info('asset'):  # Done by Organ

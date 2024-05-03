@@ -282,7 +282,7 @@ class PymonkViewController(_PymonkViewAnimController):
         - constrain the msh_grp to the fly anim controller (optional).
     (you need to create an asset and build its guides first).
         """
-        self._build_asset_rig(asset=self.asset, rebuild=rebuild)
+        self._build_asset_rig(self.asset, rebuild=rebuild)
 
     @measure_elapsed_time
     @undoable

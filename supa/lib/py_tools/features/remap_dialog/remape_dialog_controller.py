@@ -1,3 +1,7 @@
+import pymel.core as pm
+
+from smks_core.logging import LOGGER
+
 from smks_core.maya.rigging_controller import MayaRiggingController
 
 
@@ -25,11 +29,8 @@ class RemapDialogController(MayaRiggingController):
         :return:
         :rtype:
         """
-        assert isinstance(missing_influences, (tuple, list)), \
-            f'Expected a tuple or list, got: {type(missing_influences)}'
-        self.model.missing_influences = missing_influences
-        self.model.scene_joints = self.scene_joints
-        self.view.update_missing_influences()
+        self.view.update_missing_influences(missing_influences,
+                                            self.scene_joints)
 
     def get_remap_table(self):
         """
@@ -48,3 +49,17 @@ class RemapDialogController(MayaRiggingController):
         # result = self.view.exec_()
         self.view.completer.popup().show()
         return result
+
+    def check_remapped_influence(self, item):
+        LOGGER.info(f'signal: {item}')
+        index = self.model.remapped_influence_items.index(item)
+        LOGGER.info(f'index: {index}')
+        text = item.text()
+        LOGGER.info(f'text: {text}')
+        if pm.objExists(text):
+            LOGGER.info('green')
+
+    def change_remapped_influence(self, item):
+        LOGGER.info(f'signal: {item}')
+        index = self.model.remapped_influence_items.index(item)
+        LOGGER.info(f'index: {index}')

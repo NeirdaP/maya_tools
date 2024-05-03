@@ -1,22 +1,27 @@
 import os
+
+from qtpy.QtGui import QPixmap, QBrush, QPushButton, QIcon
+from qtpy.QtWidgets import QWidget, QVBoxLayout
+
 from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets
+
+from smks_core.maya.animation import get_current_frame
+from smks_core.maya.scene import mPrint, get_selection
+from supa.lib.py_tools.features.supa_anim_bank.animation import (
+    import_from_file)
+
 from supa.lib.py_tools.supa_anim_bank import data_manager
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import dialog
 from supa.lib.py_tools.supa_anim_bank import model
-from supa.lib.py_tools.supa_anim_bank import animation
 from supa.lib.py_tools.supa_anim_bank import saved_data_filter_widget
-# from supa.lib.py_tools.supa_anim_bank import saved_data_widget
-# from supa.lib.py_tools.supa_anim_bank import saved_data_properties_widget
 from supa.lib.py_tools.supa_anim_bank import saved_data_table_widget
 from supa.lib.py_tools.supa_anim_bank import import_option_group_box
-from smks_core.maya import animation as maya_anim, scene
 
 
-class ImportWidget(QtWidgets.QWidget):
+class ImportWidget(QWidget):
     def __init__(self, parent, model_instance):
-        super(ImportWidget, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
         # Inherit from arguments ##############################################
         self.model = model_instance
@@ -38,20 +43,18 @@ class ImportWidget(QtWidgets.QWidget):
 
         # Create Qt instances #################################################
         # QPixmap
-        self.model.locked_pixmap = QtGui.QPixmap(
-            self.model.locked_texture_path)
+        self.model.locked_pixmap = QPixmap(self.model.locked_texture_path)
 
         # QBrush
-        self.model.locked_brush = QtGui.QBrush()
+        self.model.locked_brush = QBrush()
         self.model.locked_brush.setTexture(self.model.locked_pixmap)
-        self.model.unlocked_brush = QtGui.QBrush()
+        self.model.unlocked_brush = QBrush()
 
         # QVBoxLayout
-        import_layout = QtWidgets.QVBoxLayout()
+        import_layout = QVBoxLayout()
 
-        import_button = QtWidgets.QPushButton('Import')
-        import_button.setStyleSheet(
-            self._main_widget.import_button_style)
+        import_button = QPushButton('Import')
+        import_button.setStyleSheet(self._main_widget.import_button_style)
         import_button.clicked.connect(self.import_button_clicked)
 
         self.saved_data_filter_widget = \
@@ -92,9 +95,8 @@ class ImportWidget(QtWidgets.QWidget):
     def update_datum_properties(self):
         logging = self._init_logging('update_datum_properties')
 
-        LOGGER.debug(
-            'self.model.selected_file_name: {}'
-            .format(self.model.selected_file_name))
+        LOGGER.debug(f'self.model.selected_file_name: '
+                     f'{self.model.selected_file_name}')
 
         for key, anim_datum in self.model.anim_data.items():
             if anim_datum['anim_file'] == self.model.selected_file_name:
@@ -306,7 +308,7 @@ class ImportWidget(QtWidgets.QWidget):
         if delete_data:
             self.delete_anim_data()
         else:
-            scene.mPrint("Deleting Cancelled.")
+            mPrint("Deleting Cancelled.")
 
     def confirm_publish_anim_data(self):
         logging = self._init_logging('confirm_publish_anim_data')
@@ -320,7 +322,7 @@ class ImportWidget(QtWidgets.QWidget):
         if publish_data:
             self.publish_anim_data()
         else:
-            scene.mPrint("Cancelled Data Publishing.")
+            mPrint("Cancelled Data Publishing.")
 
     def confirm_unpublish_anim_data(self):
         LOGGER.setLevel(LOGGER.INFO)
@@ -334,7 +336,7 @@ class ImportWidget(QtWidgets.QWidget):
             LOGGER.debug('Unpublishing data...')
             self.unpublish_anim_data()
         else:
-            scene.mPrint("Unpublish Cancelled.")
+            mPrint("Unpublish Cancelled.")
 
     def confirm_lock_anim_data(self):
         logging = self._init_logging('confirm_lock_anim_data')
@@ -342,9 +344,8 @@ class ImportWidget(QtWidgets.QWidget):
             LOGGER.debug(
                 'self.model.selected_data_file {} is already locked.'
                 .format(self.model.selected_data_file))
-            scene.mPrint(
-                'This file is already locked.'
-                .format(self.model.selected_data_file))
+            mPrint('This file is already locked.'.format(
+                    self.model.selected_data_file))
             return False
 
         self.confirm_dialog = dialog.ConfirmDialog(
@@ -354,7 +355,7 @@ class ImportWidget(QtWidgets.QWidget):
         if lock_data:
             self.lock_anim_data()
         else:
-            scene.mPrint("Lock Cancelled.")
+            mPrint("Lock Cancelled.")
 
     def confirm_unlock_anim_data(self):
         logging = self._init_logging('confirm_unlock_anim_data')
@@ -366,7 +367,7 @@ class ImportWidget(QtWidgets.QWidget):
         if unlock_data:
             self.unlock_anim_data()
         else:
-            scene.mPrint("Unlock Cancelled.")
+            mPrint("Unlock Cancelled.")
 
     def confirm_edit_anim_data(self):
         logging = self._init_logging('confirm_edit_anim_data')
@@ -375,11 +376,11 @@ class ImportWidget(QtWidgets.QWidget):
         self.confirm_dialog = dialog.ConfirmDialog(message)
 
         if self.confirm_dialog.exec_():
-            self._main_widget.controller.edit_anim_data()
+            self.controller.edit_anim_data()
         else:
             message = "Editing Cancelled."
             LOGGER.debug(message)
-            scene.mPrint(message)
+            mPrint(message)
 
     # anim_data actions (delete, publish, lock, etc...)
     def delete_anim_data(self):
@@ -466,7 +467,7 @@ class ImportWidget(QtWidgets.QWidget):
         result = self.thumbnail_dialog.exec_()
         if result == self.thumbnail_dialog.Accepted:
             thumbnail_pixmap = self.thumbnail_dialog.get_thumbnail()
-            self.model.thumbnail_icon = QtGui.QIcon(thumbnail_pixmap)
+            self.model.thumbnail_icon = QIcon(thumbnail_pixmap)
             LOGGER.debug(
                 'self.model.thumbnail_icon: {}'
                 .format(self.model.thumbnail_icon))
@@ -492,7 +493,7 @@ class ImportWidget(QtWidgets.QWidget):
                         'Successfully written thumbnail file: \n{}'
                         .format(icon_destination_file_path))
                     LOGGER.debug(message)
-                    scene.mPrint(message)
+                    mPrint(message)
                     item = self.model.table_data_dict[
                         self.model.selected_data_file].get('icon')
                     item.setIcon(
@@ -539,19 +540,19 @@ class ImportWidget(QtWidgets.QWidget):
             start_frame = data.get('min_time')
             LOGGER.debug('start_frame: {}'.format(start_frame))
             if self.model.at_current_frame:
-                time_offset = maya_anim.get_current_frame() - start_frame
+                time_offset = get_current_frame() - start_frame
                 LOGGER.debug(
                     'Importing animation data with a {} frames time offset...'
                     .format(time_offset))
 
             selection = []
             if self.model.on_selection_only:
-                selection = scene.get_selection()
+                selection = get_selection()
                 print('selection:')
                 for item in selection:
                     print(item)
 
-            import_result = animation.import_from_file(
+            import_result = import_from_file(
                 self.model.selected_data_file,
                 replace_id=self.model.replace_id,
                 replace_asset=self.model.replace_asset,
@@ -560,4 +561,4 @@ class ImportWidget(QtWidgets.QWidget):
                 on_selection_only=selection,
                 progress_callback=progress_callback,
             )
-            scene.mPrint(import_result)
+            mPrint(import_result)

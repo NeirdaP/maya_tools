@@ -4,7 +4,6 @@ from maya import cmds as mc
 from maya import mel
 import pymel.core as pm
 
-import smks_core.maya.rigging.attributes.vray
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.exceptions import GlobalScaleError, NoSkinClusterError
@@ -18,6 +17,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.hierarchy import get_all_parents
 
 from smks_core.maya.joints import set_draw_style
+from smks_core.maya.rigging.attributes.vray import get_item_vray_user_attr_name
 
 from smks_core.maya.rigging.connections import get_out_msh
 from smks_core.maya.rigging.naming import get_parent_name_from_digits
@@ -162,8 +162,7 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
             continue
 
         vray_holder = get_item_from_list(VRAY_HOLDERS, ns=ns)
-        vray_user_attr = smks_core.maya.rigging.attributes.vray.get_item_vray_user_attr_name(
-            vray_holder)
+        vray_user_attr = get_item_vray_user_attr_name(vray_holder)
         LOGGER.info('{}vray_user_attr: {}'.format(SPACE * 3, vray_user_attr))
 
         LOGGER.info(

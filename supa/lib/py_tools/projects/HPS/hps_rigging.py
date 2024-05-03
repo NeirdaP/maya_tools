@@ -1,10 +1,12 @@
-from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes.add import add_separator
 from smks_core.maya.rigging import rig_tools
-from smks_core.maya.rigging import create
+from smks_core.maya.rigging.create.rig_elements import (create_pole_vector,
+                                                        create_locator)
 from . import hps_tools
 
 
@@ -39,12 +41,9 @@ def create_fk_pv(jnts, base_name):
     side = None
     if side is None:
         raise ValueError('side is {}'.format(side))
-    middle_loc = create.locator(
-        core_name='{}_fk_middle'.format(base_name),
-        side=side)
-    fk_pv = create.pole_vector(
-        core_name='{}_fk'.format(base_name),
-        side=side)
+    middle_loc = create_locator(core_name='{}_fk_middle'.format(base_name),
+                                side=side)
+    fk_pv = create_pole_vector(core_name='{}_fk'.format(base_name), side=side)
     pm.parent(fk_pv, middle_loc)
     hps_tools.place_like_jnt(middle_loc, jnts[0])
     pt_const = pm.pointConstraint(jnts[0], jnts[2], middle_loc)

@@ -1,7 +1,7 @@
-import smks_core.maya.deformers.skin_clusters.get
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 
+from smks_core.maya.deformers.skin_clusters.get import get_skin_cluster
 from smks_core.maya.files import (get_scene_path, import_mixamo_file,
                                   import_automonk_file)
 from smks_core.maya.hierarchy import check_root_joint
@@ -253,7 +253,7 @@ class MixamoToolsDialog(MayaDialog):
                 warning_dialog.exec_()
             self.model.mesh = selected_meshes[-1]
             for mesh in selected_meshes:
-                if not smks_core.maya.deformers.skin_clusters.get.get_skin_cluster(mesh):
+                if not get_skin_cluster(mesh):
                     LOGGER.warning(
                         "mesh '{}' is not deformed by a skinCluster".format(
                             mesh))

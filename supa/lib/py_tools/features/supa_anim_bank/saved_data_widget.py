@@ -1,13 +1,13 @@
-from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
+
+from smks_core.logging import LOGGER
+
 from smks_core.maya import scene
+
 from supa.lib.py_tools.supa_anim_bank import dialog
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import data_manager
-# reload(scene)
-# reload(dialog)
-# reload(path)
-# reload(data_manager)
+
 
 
 class SavedDataWidget(QtWidgets.QListWidget):
@@ -187,7 +187,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
         parent = self._main_widget
         # Settings
         LOGGER.debug('nativeParentWidget: {}'.format(parent))
-        selected_project = parent.controller.get_selected_project()
+        selected_project = self.controller.get_selected_project()
         anim_data = self.model.anim_data
         update_saved_data_required = self.model.update_saved_data_required
 

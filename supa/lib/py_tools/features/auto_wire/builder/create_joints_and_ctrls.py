@@ -1,5 +1,6 @@
 import pymel.core as pm
-from smks_core.maya.rigging import create, rig_tools
+
+from smks_core.maya.rigging import rig_tools
 
 
 def get_sorted_mcv_list(mcv, wire_type):
@@ -161,7 +162,7 @@ def create_joints(curve_from_msh, wire_name, wire_type):
 
                 ecv_pos = pm.xform(ecv, query=True, t=True, ws=True)
                 pm.select(cl=True)
-                my_joint = create.joint(wire_type.lower(), extra_part=extreme_name_list[i], side=extreme_side[i])
+                my_joint = smks_core.maya.rigging.create.transforms.create_joint(wire_type.lower(), extra_part=extreme_name_list[i], side=extreme_side[i])
                 pm.xform(my_joint, t=ecv_pos, ws=True)
                 skin_joints.append(my_joint)
                 corner_skin_joints.append(corner_name)
@@ -171,7 +172,7 @@ def create_joints(curve_from_msh, wire_name, wire_type):
     for i, mcv in enumerate(sorted_middle_cvs):
         mcv_pos = pm.xform(mcv, query=True, t=True, ws=True)
         pm.select(cl=True)
-        my_joint = create.joint(wire_name, extra_part=name_list[i], side=sides[i])
+        my_joint = smks_core.maya.rigging.create.transforms.create_joint(wire_name, extra_part=name_list[i], side=sides[i])
         pm.xform(my_joint, t=mcv_pos, ws=True)
 
         skin_joints.append(my_joint)
@@ -208,9 +209,9 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
             else:
                 ecv_pos = pm.xform(e, query=True, t=True, ws=True)
                 pm.select(cl=True)
-                my_ctrl = create.controller(core_name=wire_type.lower(), shape_preset='Square', extra_part=extreme_name_list[i],
-                                            side=extreme_side[i],
-                                            scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
+                my_ctrl = smks_core.maya.rigging.create.animation_controllers.create_controller(core_name=wire_type.lower(), shape_preset='Square', extra_part=extreme_name_list[i],
+                                                                                                side=extreme_side[i],
+                                                                                                scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
                 my_ctrl.getShape().overrideEnabled.set(1)
                 my_ctrl.getShape().overrideColor.set(get_color_from_pos(e))
 
@@ -222,8 +223,8 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
     for i, mcv in enumerate(sorted_middle_cvs):
         mcv_pos = pm.xform(mcv, query=True, t=True, ws=True)
         pm.select(cl=True)
-        my_ctrl = create.controller(core_name=wire_name, shape_preset='Square', extra_part=name_list[i], side=sides[i],
-                                    scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
+        my_ctrl = smks_core.maya.rigging.create.animation_controllers.create_controller(core_name=wire_name, shape_preset='Square', extra_part=name_list[i], side=sides[i],
+                                                                                        scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
         my_ctrl.getShape().overrideEnabled.set(1)
         my_ctrl.getShape().overrideColor.set(get_color_from_pos(mcv))
 

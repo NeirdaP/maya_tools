@@ -1,17 +1,26 @@
 from smks_core.logging import LOGGER, SPACE
-# import pprint
-# import maya.cmds as mc
+
 import pymel.core as pm
+
+from smks_core.maya.attributes.attribute_types import JointDisplayModes
+from smks_core.maya.axes import hide_items_local_axes
+from smks_core.maya.decorators import undoable_break
+from smks_core.maya.joints import set_draw_style
+from smks_core.maya.rigging.autorig import AutoRig
+from smks_core.maya.rigging.axes import get_closest_axis
+from smks_core.maya.rigging.constraint_switches import add_constraint_switch
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_preset_curve)
+from smks_core.maya.rigging.rig_tools import (create_controller, lock_items,
+                                              get_suffix_items)
+from smks_core.maya.rigging.update_item_shape import add_shape_to_item
+from smks_core.maya.xforms import get_distance_between_items
 from . import hps_tools, hps_rigging, hps_display, hps_lib
-from smks_core.maya import axes, xforms, joints, decorators, lib
-from smks_core.maya.rigging import (axes as rig_axes, constraint_switches,
-                                    rig_tools, update_item_shape, )
-from smks_core.maya.rigging import create, autorig
 
 LINE = '-' * 80
 
 
-class HpsAutoRig(autorig.AutoRig):
+class HpsAutoRig(AutoRig):
 
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -178,7 +187,7 @@ class HpsAutoRig(autorig.AutoRig):
                             SPACE * 4, ik_fingers_jnt))
                 LOGGER.debug('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
-            anim = rig_tools.create_controller(
+            anim = create_controller(
                 'Circle', name=jnt, suffix='anim', direction=self.primary_axis,
                 scale=(scale_factor,) * 3)
 
@@ -262,13 +271,12 @@ class HpsAutoRig(autorig.AutoRig):
                     for item in leader_items:
                         LOGGER.debug('{}- {} ({})'.format(
                             SPACE * 3, item, type(item)))
-                    constraint_switches.add_constraint_switch(
-                        constraint_types=['orient', 'scale'],
-                        leader_items=leader_items,
-                        constrained_items=[anim_null, ],
-                        control_object=anim,
-                        default_leader_index=0,
-                        maintain_offset=True)
+                    add_constraint_switch(constraint_types=['orient', 'scale'],
+                                          leader_items=leader_items,
+                                          constrained_items=[anim_null, ],
+                                          control_object=anim,
+                                          default_leader_index=0,
+                                          maintain_offset=True)
                     if not pm.objExists('world_parent_grp'):
                         raise RuntimeError('world_parent_grp does not exist.')
 
@@ -306,11 +314,10 @@ class HpsAutoRig(autorig.AutoRig):
         self.anims['Pelvis'] = pelvis_anim
 
         # Create new Hips_anim
-        hips_anim = create.preset_curve(
-            shape_preset='Square',
-            shape_direction=self.primary_axis,
-            scale=[hips_radius, ] * 3,
-            name=hips_anim)
+        hips_anim = create_preset_curve(shape_preset='Square',
+                                        shape_direction=self.primary_axis,
+                                        scale=[hips_radius, ] * 3,
+                                        name=hips_anim)
         self.anims['Hips'] = hips_anim
         # hips_anim = mc.parent(hips_anim, pelvis_anim, r=True)[0]
         pm.parent(hips_anim, pelvis_anim, r=True)
@@ -339,14 +346,13 @@ class HpsAutoRig(autorig.AutoRig):
 
         # Add Square shape to Reference_anim
         reference_anim = self.anims.get(self.root)
-        ref_shape_item = create.preset_curve(
-            shape_preset='Square',
-            shape_direction=self.world_up,
-            scale=[hips_radius, ] * 3,
-            name='new_preset_curve#')
-        update_item_shape.add_shape_to_item(
-            reference_anim, ref_shape_item,
-            replace_shape=True, scale=(1, ) * 3, smart_resize=False)
+        ref_shape_item = create_preset_curve(shape_preset='Square',
+                                             shape_direction=self.world_up,
+                                             scale=[hips_radius, ] * 3,
+                                             name='new_preset_curve#')
+        add_shape_to_item(reference_anim, ref_shape_item,
+                          replace_shape=True, scale=(1, ) * 3,
+                          smart_resize=False)
         pm.select(clear=True)
         pm.delete(ref_shape_item)
 
@@ -392,15 +398,14 @@ class HpsAutoRig(autorig.AutoRig):
             pm.parent(items, hps_tools.get_system_grp(grp))
 
         # Lock items
-        items_to_lock = rig_tools.get_suffix_items(
-            ['skin', 'grp', 'null', 'ik_handle'])
-        axes.hide_items_local_axes(items_to_lock)
-        rig_tools.lock_items(items_to_lock)
+        items_to_lock = get_suffix_items(['skin', 'grp', 'null', 'ik_handle'])
+        hide_items_local_axes(items_to_lock)
+        lock_items(items_to_lock)
 
         # Set Joint Draw Style to None
-        joints.set_draw_style(
+        set_draw_style(
             list(self.anim_input_nulls.values()) + list(self.anim_nulls.values()),
-            lib.JOINT_DISPLAY_NONE)
+            JointDisplayModes.NONE)
         pm.select(clear=True)
 
     def _override_arms_axes(self):
@@ -417,21 +422,19 @@ class HpsAutoRig(autorig.AutoRig):
             item_children = sided_limb.getChildren()
             item_child = item_children[0]
 
-            distance = xforms.get_distance_between_items(
-                sided_limb, item_child)
+            distance = get_distance_between_items(sided_limb, item_child)
             world_aim_axis = self.primary_axis
             world_up_axis = self.secondary_axis
 
             # get primary axis
-            aim_axis_vec = rig_axes.get_closest_axis(
-                sided_limb, ignore_axis=(0, 0, 0),
-                target_world_axis=world_aim_axis)
+            aim_axis_vec = get_closest_axis(sided_limb, ignore_axis=(0, 0, 0),
+                                            target_world_axis=world_aim_axis)
             LOGGER.debug('aim_axis_vec: {}'.format(aim_axis_vec))
 
             # get secondary axis
-            up_axis_vec = rig_axes.get_closest_axis(
-                sided_limb, ignore_axis=aim_axis_vec,
-                target_world_axis=world_up_axis)
+            up_axis_vec = get_closest_axis(sided_limb,
+                                           ignore_axis=aim_axis_vec,
+                                           target_world_axis=world_up_axis)
             LOGGER.debug('up_axis_vec: {}'.format(up_axis_vec))
 
             item_pos = pm.xform(sided_limb, q=True, ws=True, t=True)
@@ -476,7 +479,7 @@ class HpsAutoRig(autorig.AutoRig):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @decorators.undoable_break
+    @undoable_break
     def run(self):
         self.progress = self._init_progress()
         try:

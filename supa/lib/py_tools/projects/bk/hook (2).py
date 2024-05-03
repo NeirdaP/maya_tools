@@ -1,11 +1,8 @@
 import sys
 
-import smks_core.pipe.config
 from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
-
-from smks_core.maya.rigging.selection_sets import create_pattern_set
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -29,21 +26,18 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from supa.projects.CPNEF import lib
-    from smks_core.maya import animation, references
-    from smks_core.maya.rigging import rig_tools
+    from smks_core.maya.rigging.selection_sets import create_pattern_set
+    from smks_core.maya.animation import remove_anim_curves
+    from smks_core.maya.references import import_references
+    from smks_core.maya.rigging.rig_tools import lock_rig
 
-    # reload(lib)
-    # reload(references)
-    # reload(create_items)
-    # reload(animation)
-    # reload(tools)
-    # reload(rig_tools)
+    from smks_core.pipe.config import MSH_GRP
+
+    from supa.lib.py_tools.projects.CPNEF import lib
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
     ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
-    MSH_GRP = str(smks_core.pipe.config.MSH_GRP)
 
     # Update Vray User Attribute ----------------------------------------------
     update_vray_attr_from_asset(msh_grp=MSH_GRP)
@@ -73,14 +67,14 @@ try:
     # -------------------------------------------------------------------------
 
     # Animation Curves
-    animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
+    remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
     # -------------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------
     LOGGER.info('Importing references...')
-    references.import_references()
+    import_references()
 
-    rig_tools.lock_rig()
+    lock_rig()
 
 except Exception:
     traceback.print_exc()
