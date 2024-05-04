@@ -84,9 +84,8 @@ class _PymonkViewAnimController(_PymonkViewModController):
                                                    f'{filtered_amount} '
                                                    f'filtered controllers')
         mirrored = asset.mirror_anims_from_table(mirror_table)
-        self.progress_dialog.end_progress(
-            f'{mirrored}/{amount} controllers '
-            f'have been successfully mirrored.')
+        self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
+                                          f'have been successfully mirrored.')
 
         # self.message(f'Mirrored {all_asset_controllers} controllers.')
 
@@ -94,7 +93,7 @@ class _PymonkViewAnimController(_PymonkViewModController):
         """
         Select all asset's controllers
         """
-        self._select_all_asset_controllers(self.current_asset)
+        self.select_all_asset_controllers(self.current_asset)
 
     def select_additional_anims(self):
         assets = self.assets

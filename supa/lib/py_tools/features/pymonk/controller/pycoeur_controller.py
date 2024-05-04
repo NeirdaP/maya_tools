@@ -2,8 +2,11 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.constraint_switches import get_control_attrs
 from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.controller._pymonk_sub_controllers_manager import (
+    _PymonkSubControllersManager)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_switch_kinematics import SwitchKinematics
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_switch_kinematics\
+    import SwitchKinematics
 from smks_core.python.decorators import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller.\
@@ -53,7 +56,7 @@ class PycoeurGraphController(_PymonkGraphViewController):
         if anim:
             context_menu = AnimAnimateMenu()
             context_menu.set_model(self.view.current_graph.model)
-            controller = PycoeurAnimController(anim, self.model, self.view)
+            controller = PycoeurAnimController(anim)
             context_menu.set_controller(controller)
             return context_menu
 
@@ -62,7 +65,7 @@ class PycoeurGraphController(_PymonkGraphViewController):
         if limb:
             context_menu = LimbAnimateMenu()
             context_menu.set_model(self.view.current_graph.model)
-            controller = PycoeurLimbController(limb, self.model, self.view)
+            controller = PycoeurLimbController(limb)
             context_menu.set_controller(controller)
             return context_menu
 
@@ -78,15 +81,15 @@ class PycoeurGraphController(_PymonkGraphViewController):
                               'Where the fuck did you click?!')
 
 
-class PycoeurAnimController(PycoeurGraphController):
+class PycoeurAnimController(_PymonkSubControllersManager):
     """
     Anim actions
     """
-    def __init__(self, anim, *args, **kwargs):
+    def __init__(self, anim):
         import pymel.core as pm
-        super().__init__(*args, **kwargs)
-        assert isinstance(anim, pm.nt.Transform), (f'Expected a transform, got '
-                                                   f': {anim}.')
+        super().__init__()
+        assert isinstance(anim, pm.nt.Transform), (f'Expected a transform, '
+                                                   f'got: {anim}.')
         self._anim = anim
         self.message_widget = None
 
@@ -135,8 +138,8 @@ class PycoeurAnimController(PycoeurGraphController):
         """
         self.maya_controller.orient_switch_anim_controller(self.anim, index)
         # self.message(f'{self.anim} is now oriented like {label}')
-        self.message_widget = MessageWidget(f'{self.anim} is now oriented like '
-                                            f'{label}')
+        self.message_widget = MessageWidget(f'{self.anim} is now oriented '
+                                            f'like {label}')
         self.message_widget.show()
         self.message_widget.center_message()
 
@@ -152,12 +155,12 @@ class PycoeurAnimController(PycoeurGraphController):
         self.message_widget.center_message()
 
 
-class PycoeurLimbController(PycoeurGraphController):
+class PycoeurLimbController(_PymonkSubControllersManager):
     """
     Limb actions
     """
-    def __init__(self, limb, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__()
         assert isinstance(limb, MayaLimb), f'Expected a limb, got {limb}.'
         LOGGER.info(f'Initializing PycoeurLimbController with limb: {limb}')
         self._limb = limb
@@ -176,7 +179,8 @@ class PycoeurLimbController(PycoeurGraphController):
         """
         all_limb_controllers = self.limb.anims
         self.maya_controller.select_items(all_limb_controllers)
-        self.message(f'Selected {len(all_limb_controllers)} animation controllers.')
+        self.message(f'Selected {len(all_limb_controllers)} animation '
+                     f'controllers.')
 
     def select_limb(self):
         """
@@ -233,7 +237,7 @@ class PycoeurAssetController(PycoeurGraphController):
         """
         Select all asset's controllers
         """
-        self._select_all_asset_controllers(self.asset)
+        self.select_all_asset_controllers(self.asset)
 
     def reset_all(self):
         """
