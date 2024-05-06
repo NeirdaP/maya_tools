@@ -4,7 +4,8 @@ import maya.OpenMayaUI as omui
 import maya
 from shiboken import wrapInstance
 from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.maya import hierarchy
+
+from smks_core.maya.hierarchy import MayaItem
 from supa.lib.py_tools.qt.dialogs import supa_dialog
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.projects.entomon import tests
@@ -34,12 +35,10 @@ class SetupUi(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Entomon_Setup_Ui'
 
-    def __init__(self, parent=None):
+    def __init__(self):
         # Delete any previous instances that is detected.
         # (Do this before parenting self to main window!)
-        self.delete_instances()
-
-        super(SetupUi, self).__init__(parent=parent)
+        super().__init__()
 
         # Setup window's properties
         LOGGER.debug('Setting Window Flags...')
@@ -71,46 +70,6 @@ class SetupUi(MayaDialog):
 
         self.setLayout(layout)
 
-    # If it's floating or docked, this will run and delete it self when it
-    # closes.
-    # You can choose not to delete it here so that you can still re-open it
-    # through the right-click menu, but do disable any callbacks/timers that
-    # will eat memory.
-    def dockCloseEventTriggered(self):
-        self.delete_instances()
-
-    # Delete any instances of this class
-    def delete_instances(self):
-        self.logger.debug('delete_instances')
-        mayaMainWindowPtr = maya.OpenMayaUI.MQtUtil.mainWindow()
-
-        # Important that it's QMainWindow, and not QWidget/QDialog
-        mayaMainWindow = wrapInstance(
-            int(mayaMainWindowPtr), QtWidgets.QMainWindow)
-
-        # Go through main window's children to find any previous instances
-        for obj in mayaMainWindow.children():
-            if type(obj) == maya.app.general.mayaMixin.MayaQDockWidget:
-
-                # Alternatively we can check with this, but it will fail if
-                # we re-evaluate the class
-                # if obj.widget().__class__ == self.__class__:
-
-                # Compare object names
-                if obj.widget().objectName() == self.__class__.ui_name:
-                    # If they share the same name then remove it
-                    self.logger.debug('Deleting instance {0}\n\n'.format(obj))
-
-                    # This will remove from right-click menu, but won't
-                    # actually delete it! ( still under mainWindow.children() )
-                    mayaMainWindow.removeDockWidget(obj)
-                    # Delete it for good
-                    obj.setParent(None)
-                    obj.deleteLater()
-
-    def maya_main_window():
-        main_window_ptr = omui.MQtUtil.mainWindow()
-        return wrapInstance(int(main_window_ptr), QtWidgets.QWidget)
 
     # QPushButton clicked callbacks
     def character_tests_button_pushed(self):
@@ -118,7 +77,7 @@ class SetupUi(MayaDialog):
         tests.run_tests()
 
     def export_face_config_button_pushed(self):
-        root_instance = hierarchy.MayaItem('face_anim_root')
+        root_instance = MayaItem('face_anim_root')
 
         # Save config as a json file
         save = 1
@@ -139,7 +98,7 @@ class SetupUi(MayaDialog):
             root_instance.export_xform()
 
     def import_face_config_button_pushed(self):
-        root_instance = hierarchy.MayaItem('face_anim_root')
+        root_instance = MayaItem('face_anim_root')
         root_instance.import_xform()
         root_instance.apply_xform()
 

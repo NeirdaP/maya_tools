@@ -2,10 +2,12 @@
 import sys
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.maya import selection, references
+
+from smks_core.maya.references import import_references
 from smks_core.maya.rigging.actor import actorize
 from smks_core.maya.naming import remove_all_namespaces
 from smks_core.maya.rigging.clean import delete_hidden_items
+from smks_core.maya.selection import get_selected_meshes
 
 # Logger ----------------------------------------------------------------------
 logger = LOGGER.getLogger('hook')
@@ -17,7 +19,7 @@ logger.setLevel(LOGGER.INFO)
 
 # Import References -----------------------------------------------------------
 logger.info('Importing references...')
-references.import_references()
+import_references()
 
 # Remove Namespaces -----------------------------------------------------------
 logger.info('Removing all Namespaces...')
@@ -67,7 +69,7 @@ if asset_type in ('PROPS',):
     else:
         transforms = maya.cmds.ls(type='transform')
         maya.cmds.select(transforms, replace=True)
-        meshes = selection.get_selected_meshes()
+        meshes = get_selected_meshes()
         actorize(meshes)
 
 # Update BKSN -----------------------------------------------------------------

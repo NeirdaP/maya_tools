@@ -1,9 +1,10 @@
 import pymel.core as pm
 
-from smks_core.maya.rigging import rig_tools
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller)
 from smks_core.maya.rigging.create.transforms import create_joint
+from smks_core.maya.rigging.rig_tools import (add_null, add_cancel_null,
+                                              connect_items)
 
 
 def get_sorted_mcv_list(mcv, wire_type):
@@ -221,7 +222,7 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
                 my_ctrl.getShape().overrideEnabled.set(1)
                 my_ctrl.getShape().overrideColor.set(get_color_from_pos(e))
 
-                parent_null = rig_tools.add_null(my_ctrl)
+                parent_null = add_null(my_ctrl)
                 pm.xform(parent_null, t=ecv_pos, ws=True)
                 ctrls.append(my_ctrl)
                 parent_nulls.append(parent_null)
@@ -236,7 +237,7 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
         my_ctrl.getShape().overrideEnabled.set(1)
         my_ctrl.getShape().overrideColor.set(get_color_from_pos(mcv))
 
-        parent_null = rig_tools.add_null(my_ctrl)
+        parent_null = add_null(my_ctrl)
         pm.xform(parent_null, t=mcv_pos, ws=True)
         ctrls.append(my_ctrl)
         parent_nulls.append(parent_null)
@@ -254,9 +255,9 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
         pm.parent(pm.PyNode('skin_anim_grp'), pm.PyNode('anim_grp'))
 
     for i, c in enumerate(ctrls):
-        rig_tools.add_cancel_null(c)
+        add_cancel_null(c)
         if skin_joints:
-            rig_tools.connect_items(skin_joints[i], c)
+            connect_items(skin_joints[i], c)
 
     for p in parent_nulls:
         pm.delete(p)

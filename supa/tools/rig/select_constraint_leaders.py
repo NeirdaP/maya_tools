@@ -13,7 +13,7 @@ class SelectConstraintLeaders(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(SelectConstraintLeaders, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return 'ConstLead'
@@ -25,11 +25,10 @@ class SelectConstraintLeaders(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(SelectConstraintLeaders, self).run(
-            session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
-        from smks_core.maya import constraint
-        constraint.select_constraint_leaders()
+        from smks_core.maya.constraint import select_constraint_leaders
+        select_constraint_leaders()
 
 
 SelectConstraintLeaders(get_toolbox_for(__file__))

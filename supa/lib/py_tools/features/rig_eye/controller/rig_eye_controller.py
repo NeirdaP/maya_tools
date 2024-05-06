@@ -1,14 +1,13 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 
-from smks_core.maya import xforms
-
 from smks_core.maya.decorators import undoable
+from smks_core.maya.xforms import get_distance_between_items
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import EyeLocSelectionError
 
-from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller import(
-    PymonkViewController)
+from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller\
+    import PymonkViewController
 
 from supa.lib.py_tools.qt.decorators import notify_user
 
@@ -26,8 +25,8 @@ class RigEyeController(PymonkViewController):
     def selected_eye_locs(self):
         # selected_eye_locs = get_selected_eye_locs()
         # selected_eye_loc = get_selected_limb_locs()
-        selected_eye_locs = \
-            self.limb_loc_controller.get_selected_limb_locs_of_type('eye')
+        selected_eye_locs = (
+            self.limb_loc_controller.get_selected_limb_locs_of_type('eye'))
         if not selected_eye_locs:
             raise EyeLocSelectionError('Select at least one Eye Locator first.')
         return selected_eye_locs
@@ -42,8 +41,8 @@ class RigEyeController(PymonkViewController):
         if self.center_item and self.tip_item:
             LOGGER.debug(
                 "Getting radius and axis from center and tip items...")
-            self.radius = xforms.get_distance_between_items(
-                self.center_item, self.tip_item)
+            self.radius = get_distance_between_items(self.center_item,
+                                                     self.tip_item)
         else:
             self.radius = self.default_radius
         LOGGER.debug('{}self.radius: {}'.format(SPACE, self.radius))

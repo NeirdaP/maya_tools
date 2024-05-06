@@ -1,8 +1,8 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout
 
+from smks_core.maya.selection import get_selected_transforms
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.maya import selection
+from supa.lib.py_tools.qt.smart_widgets import SmartButton
 
 
 class GeometriesDialog(MayaDialog):
@@ -13,19 +13,19 @@ class GeometriesDialog(MayaDialog):
 
     @property
     def selected_transforms(self):
-        return selection.get_selected_transforms()
+        return get_selected_transforms()
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
+    def __init__(self):
+        super().__init__()
 
-        self.select_in_mesh_btn = sw.SmartButton()
-        self.select_out_mesh_btn = sw.SmartButton()
-        self.connect_btn = sw.SmartButton()
+        self.select_in_mesh_btn = SmartButton()
+        self.select_out_mesh_btn = SmartButton()
+        self.connect_btn = SmartButton()
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
         self.layout().addWidget(self.select_in_mesh_btn)
         self.layout().addWidget(self.select_out_mesh_btn)
         self.layout().addWidget(self.connect_btn)

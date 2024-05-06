@@ -1,10 +1,11 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import utils
+
+from smks_core.maya.rigging.constraint_switches import add_constraint_switch
+from smks_core.maya.selection import get_selected_transforms
 from smks_core.python.properties import ctrl_property
-from smks_core.maya import selection
-from smks_core.maya.rigging import constraint_switches
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, ExpandingButton
+from supa.lib.py_tools.qt.utils import get_tool_tip
 
 
 class ConstraintSwitchUi(QtWidgets.QGroupBox):
@@ -81,12 +82,12 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             label = QtWidgets.QLabel(
                 callback.__name__.split('_')[-1].capitalize())
 
-            label.setToolTip(utils.get_tool_tip(callback))
+            label.setToolTip(get_tool_tip(callback))
 
             check_box = QtWidgets.QCheckBox()
             check_box.setChecked(model_variable)
             check_box.stateChanged.connect(callback)
-            check_box.setToolTip(utils.get_tool_tip(callback))
+            check_box.setToolTip(get_tool_tip(callback))
 
             constraint_type_layout.addWidget(check_box)
             constraint_type_layout.addWidget(label)
@@ -108,14 +109,14 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             nice_name = ' '.join(
                 self.get_nice_name_parts(callback.__name__)[2:])
             label = QtWidgets.QLabel(nice_name)
-            label.setToolTip(utils.get_tool_tip(callback))
+            label.setToolTip(get_tool_tip(callback))
 
             line = QtWidgets.QLineEdit(self._get_line_text(model_variable))
-            line.setToolTip(utils.get_tool_tip(callback))
+            line.setToolTip(get_tool_tip(callback))
 
             button = QtWidgets.QPushButton('<<')
             button.clicked.connect(callback)
-            button.setToolTip(utils.get_tool_tip(callback))
+            button.setToolTip(get_tool_tip(callback))
 
             grid_layout.addWidget(label, row, 0)
             grid_layout.addWidget(line, row, 1)
@@ -167,8 +168,8 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
 
         # Add Constraint Switch Button
         callback = self._add_constraint_switch
-        add_constraint_switch_button = sw.ExpandingButton(
-            callback, sw.SmartIcon('constraint_switch'))
+        add_constraint_switch_button = ExpandingButton(
+                callback, SmartIcon('constraint_switch'))
 
         horizontal_layout = QtWidgets.QHBoxLayout()
         horizontal_layout.addLayout(grid_layout)
@@ -238,7 +239,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         '''
         Item that will hold the enum attribute that allows the switching
         '''
-        control_objects = selection.get_selected_transforms()
+        control_objects = get_selected_transforms()
         if control_objects:
             if len(control_objects) > 1:
                 LOGGER.warning(
@@ -250,7 +251,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             # self.control_object_line.setToolTip(self.control_object)
 
     def _update_constrained_objects(self):
-        constrained_objects = selection.get_selected_transforms()
+        constrained_objects = get_selected_transforms()
         if constrained_objects:
             self.constrained_objects = constrained_objects
         self._update_constrained_objects_line()
@@ -346,13 +347,12 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             'self.leader_objects (before):')
         for leader_object in self.leader_items:
             LOGGER.debug('{}- {}'.format(SPACE, leader_object))
-        constraint_switches.add_constraint_switch(
-            constraint_types=constraint_types,
-            leader_items=self.leader_items,
-            constrained_items=self.constrained_objects,
-            control_object=self.control_object,
-            default_leader_index=self.default_leader,
-            maintain_offset=self.maintain_offset)
+        add_constraint_switch(constraint_types=constraint_types,
+                              leader_items=self.leader_items,
+                              constrained_items=self.constrained_objects,
+                              control_object=self.control_object,
+                              default_leader_index=self.default_leader,
+                              maintain_offset=self.maintain_offset)
         LOGGER.debug('self.leader_objects (after):')
         for leader_object in self.leader_items:
             LOGGER.debug('{}- {}'.format(SPACE, leader_object))

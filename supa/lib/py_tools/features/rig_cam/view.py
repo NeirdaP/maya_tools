@@ -1,37 +1,39 @@
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCWidget
-from qtpy import QtCore, QtWidgets
-from smks_core.maya import selection
 
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
-from smks_core.python.properties import ctrl_property
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
+                            QPushButton, QCheckBox)
+
 from smks_core.logging import LOGGER
+from smks_core.maya.selection import get_selected_items_of_type
+from smks_core.python.properties import ctrl_property
+
+from supa.lib.py_tools.abstract_mvc_package.view import (AbstractMVCDialog,
+                                                         AbstractMVCWidget)
+from supa.lib.py_tools.qt.smart_widgets import SmartButton
 
 
-class ConfirmDialog(QtWidgets.QDialog):
+class ConfirmDialog(QDialog):
 
     def __init__(self, cams=None, parent=None):
         super(ConfirmDialog, self).__init__(parent=parent)
-        self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+        self.setWindowFlags(Qt.FramelessWindowHint)
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
         plural = ''
         if len(cams) > 1:
             plural = 's'
 
         # Rigging Label -------------------------------------------------------
-        rigging_layout = QtWidgets.QHBoxLayout()
+        rigging_layout = QHBoxLayout()
 
-        rigging_label = QtWidgets.QLabel('Rigging')
+        rigging_label = QLabel('Rigging')
         rigging_label.setStyleSheet('QLabel {font: bold}')
 
-        amount_label = QtWidgets.QLabel(str(len(cams)))
+        amount_label = QLabel(str(len(cams)))
         amount_label.setStyleSheet('QLabel {color: yellow; font: bold}')
 
-        sel_cam_label = QtWidgets.QLabel('selected camera{}'.format(plural))
+        sel_cam_label = QLabel('selected camera{}'.format(plural))
         sel_cam_label.setStyleSheet('QLabel {font: bold}')
 
         rigging_layout.addStretch()
@@ -41,27 +43,26 @@ class ConfirmDialog(QtWidgets.QDialog):
         rigging_layout.addStretch()
         # ----------------------------------------------------------------------
 
-        warning_label = QtWidgets.QLabel(
-            '\nAll animation on the following channels will be lost:\n- '
-            'Translate\n- Rotate\n- Scale')
+        warning_label = QLabel('\nAll animation on the following channels '
+                               'will be lost:\n- Translate\n- Rotate\n- Scale')
         warning_label.setStyleSheet('QLabel {color: orange; font: bold}')
         # ----------------------------------------------------------------------
 
         # Continue Label ------------------------------------------------------
-        continue_label = QtWidgets.QLabel('Do you wish to continue?')
+        continue_label = QLabel('Do you wish to continue?')
         continue_label.setStyleSheet('QLabel {color: orange; font: bold}')
-        continue_label.setAlignment(QtCore.Qt.AlignCenter)
+        continue_label.setAlignment(Qt.AlignCenter)
         # ----------------------------------------------------------------------
 
         # Buttons Layout ------------------------------------------------------
-        buttons_layout = QtWidgets.QHBoxLayout()
+        buttons_layout = QHBoxLayout()
 
-        ok_button = QtWidgets.QPushButton('Ok')
+        ok_button = QPushButton('Ok')
         ok_button.setStyleSheet(
             'QPushButton {background-color: green; font: bold}')
         ok_button.clicked.connect(self.accept)
 
-        cancel_button = QtWidgets.QPushButton('Cancel')
+        cancel_button = QPushButton('Cancel')
         cancel_button.setStyleSheet(
             'QPushButton {background-color: orange; font: bold}')
         cancel_button.clicked.connect(self.reject)
@@ -88,7 +89,7 @@ class RigCamDialog(AbstractMVCDialog):
 
     def __init__(self, *args, **kwargs):
         super(RigCamDialog, self).__init__(*args, **kwargs)
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
         self.widget = RigCamWidget()
         self.layout().addWidget(self.widget)
 
@@ -97,13 +98,13 @@ class RigCamWidget(AbstractMVCWidget):
 
     def __init__(self, cams=None, parent=None):
         super(RigCamWidget, self).__init__(parent=parent)
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
         # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         # self.icon = sw.SmartIcon('rig_cam')
         # self.setWindowIcon(self.icon)
 
-        self.add_aim_check_box = QtWidgets.QCheckBox('Add Aim')
+        self.add_aim_check_box = QCheckBox('Add Aim')
         self.button = SmartButton()
 
         self.layout().addWidget(self.add_aim_check_box)
@@ -117,7 +118,7 @@ class RigCamWidget(AbstractMVCWidget):
 
     @property
     def selected_cameras(self):
-        return selection.get_selected_items_of_type('camera')
+        return get_selected_items_of_type('camera')
 
     def set_controller(self, controller):
         super(RigCamWidget, self).set_controller(controller)

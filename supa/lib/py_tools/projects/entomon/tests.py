@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.maya import display, naming
 from smks_core.maya.attributes.attribute_types import CHANNELS
+from smks_core.maya.display import get_viewport_visiblity
+from smks_core.maya.naming import get_scene_homonyms
 from smks_core.python import math_tools as s_math
 
 
@@ -179,7 +180,7 @@ class HideBonesTest(Test):
                 if '.'.join((bone, 'drawStyle')) != 2:
                     unhideable_bones.append(bone)
 
-        always_visible_bones = display.get_viewport_visiblity(unhideable_bones)
+        always_visible_bones = get_viewport_visiblity(unhideable_bones)
 
         if always_visible_bones:
             self.add_issue(
@@ -249,7 +250,7 @@ class NoHomonymsTest(Test):
             'No item has the same name as any other item in the scene')
 
     def run_test(self):
-        homonyms_dict = naming.get_scene_homonyms()
+        homonyms_dict = get_scene_homonyms()
         if homonyms_dict:
             homonyms = []
             for item, amount in homonyms_dict.items():

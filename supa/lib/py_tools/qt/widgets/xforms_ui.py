@@ -1,12 +1,15 @@
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QWidget, QVBoxLayout
+
+from smks_core.maya.rigging.create_placed_item import create_replace_locators
+from smks_core.maya.rigging.scale_tools import get_scale_from_frames
+from smks_core.maya.rigging.xforms import snap_by_name_pattern
 from smks_core.python.properties import ctrl_property
-from smks_core.maya.rigging import create_placed_item, xforms
-from smks_core.maya.rigging import scale_tools
-from supa.lib.py_tools.qt import smart_widgets as sw, holders
+from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
-class XformsUi(QtWidgets.QWidget):
+class XformsUi(QWidget):
     """
     Xforms Widget
     """
@@ -17,32 +20,26 @@ class XformsUi(QtWidgets.QWidget):
 
     def __init__(self, controller, *args, **kwargs):
 
-        super(XformsUi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.controller = controller
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
-        v_layout = QtWidgets.QVBoxLayout()
+        v_layout = QVBoxLayout()
 
         LOGGER.debug('Creating ref_frame_holder')
         LOGGER.debug('self.default_ref_frame: {}'.format(
             self.default_ref_frame))
-        self.ref_frame_holder = holders.SmartHolder(
-            label='Ref Frame', item_type='frame',
-            # callback=self.update_ref_frame
-        )
+        self.ref_frame_holder = SmartHolder(label='Ref Frame',
+                                            item_type='frame')
 
         LOGGER.debug('Creating scaled_frame_holder')
-        self.scaled_frame_holder = holders.SmartHolder(
-            label='Scaled Frame', item_type='frame',
-            # callback=self.update_scaled_frame
-        )
+        self.scaled_frame_holder = SmartHolder(label='Scaled Frame',
+                                               item_type='frame')
 
         LOGGER.debug('Creating center_item_holder')
-        self.center_item_holder = holders.SmartHolder(
-            label='Center item', item_type='transform',
-            # callback=self.update_center_item
-        )
+        self.center_item_holder = SmartHolder(label='Center item',
+                                              item_type='transform')
 
         v_layout.addWidget(self.ref_frame_holder)
         v_layout.addWidget(self.scaled_frame_holder)
@@ -54,7 +51,7 @@ class XformsUi(QtWidgets.QWidget):
             (self._create_replace_locators, 'locator'),
             (self._constrain_matching_items, 'constraint'))
         for callback, icon in settings:
-            button = sw.SmartButton(callback, icon=sw.SmartIcon(icon))
+            button = SmartButton(callback, icon=SmartIcon(icon))
             self.layout().addWidget(button)
 
         self.layout().addStretch()
@@ -87,17 +84,14 @@ class XformsUi(QtWidgets.QWidget):
             return False
         vertex = self.selected_vertices[0]
         LOGGER.debug('vertex: {}'.format(vertex))
-        scale_tools.get_scale_from_frames(
-            vertex,
-            self.ref_frame,
-            self.scaled_frame,
-            self.center_item)
+        get_scale_from_frames(vertex, self.ref_frame, self.scaled_frame,
+                              self.center_item)
 
     def _create_replace_locators(self):
-        create_placed_item.create_replace_locators(self.selected_transforms)
+        create_replace_locators(self.selected_transforms)
 
     def _constrain_matching_items(self):
         if not self.selected_transforms:
             raise RuntimeError('Nothing selected.')
-        xforms.snap_by_name_pattern(
-            constraint=True, force_unlock=True, delete_const=False)
+        snap_by_name_pattern(constraint=True, force_unlock=True,
+                             delete_const=False)

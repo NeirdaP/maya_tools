@@ -1,6 +1,6 @@
-from supa.tools import Tool, get_toolbox_for
 import os
-from smks_core.maya import scene
+
+from supa.tools import Tool, get_toolbox_for
 
 
 class AnimSchoolPicker(Tool):
@@ -22,7 +22,7 @@ class AnimSchoolPicker(Tool):
     """
 
     def __init__(self, toolbox):
-        super(AnimSchoolPicker, self).__init__(toolbox)
+        super().__init__(toolbox)
         import supa.third_party as lib
         self.path = os.path.join(
             os.path.dirname(lib.__file__), "AnimSchoolPickerPC")
@@ -38,11 +38,10 @@ class AnimSchoolPicker(Tool):
         return "AnimSchoolLogoIcon"
 
     def run(self, session, environment, context_oid):
-
         import sys
         import maya.mel
-
-        maya_version = scene.maya_version()
+        from smks_core.maya.scene import get_maya_version
+        maya_version = get_maya_version()
         # print('Current Maya version is: {}'.format(maya_version))
 
         picker_version_path = os.path.join(self.path, maya_version)

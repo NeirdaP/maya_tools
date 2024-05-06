@@ -1,7 +1,8 @@
 """restore_shaders module."""
+from smks_core.maya.decorators import undoable
+from smks_core.maya.shaders import restore_shaders
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
-from smks_core.maya import decorators, shaders
 
 
 class RestoreShaders(AMTool):
@@ -32,10 +33,10 @@ class RestoreShaders(AMTool):
         """Label Color."""
         return self.get_color('green')
 
-    @decorators.undoable
+    @undoable
     def restore_shaders(self):
-        from smks_core.maya import selection
-        shaders.restore_shaders(selection.get_selected_transforms())
+        from smks_core.maya.selection import get_selected_transforms
+        restore_shaders(get_selected_transforms())
         print("Done")
 
     def run(self, session, environment, context_oid):

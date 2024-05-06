@@ -1,18 +1,21 @@
-from qtpy import QtWidgets, QtCore
+from qtpy.QtCore import QSize, Qt
+from qtpy.QtWidgets import (QListWidget, QHBoxLayout, QVBoxLayout, QLabel,
+                            QGridLayout, QGroupBox, QLineEdit, )
+from smks_core.maya.references import (get_references, get_ref_namespace,
+                                       rename_reference)
+from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import decorators
-from smks_core.maya import references
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
-class CustomList(QtWidgets.QListWidget):
+class CustomList(QListWidget):
     def __init__(self, parent=None):
         """Constructor."""
-        super(CustomList, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
     # subclassed methods
     def sizeHint(self):
-        size = QtCore.QSize()
+        size = QSize()
         # initial_size_hint = super(QtWidgets.QListWidget, self).sizeHint()
         # size.setHeight(initial_size_hint.height())
         size.setWidth(self.sizeHintForColumn(0))
@@ -25,39 +28,39 @@ class View(MayaDialog):
 
     ui_name = 'Ref_Manager'
 
-    def __init__(self, controller, model, parent=None):
+    def __init__(self, controller, model):
         """Constructor."""
-        super(View, self).__init__(parent=parent)
-        self.setWindowIcon(sw.SmartIcon('reference'))
+        super(View, self).__init__()
+        self.setWindowIcon(SmartIcon('reference'))
 
         self.controller = controller
 
         # Update Model --------------------------------------------------------
         self.model = model
 
-        self.setLayout(QtWidgets.QHBoxLayout())
+        self.setLayout(QHBoxLayout())
         # for column, stretch in enumerate([95, 5]):
         #     self.layout().setColumnStretch(column, stretch)
 
-        properties_layout = QtWidgets.QVBoxLayout()
+        properties_layout = QVBoxLayout()
 
         self.list_view = CustomList()
         self.list_view.currentTextChanged.connect(self._update_ref_properties)
 
-        rename_group = QtWidgets.QGroupBox('Rename')
-        sr_grid_layout = QtWidgets.QGridLayout()
-        rename_group.setLayout(QtWidgets.QVBoxLayout())
+        rename_group = QGroupBox('Rename')
+        sr_grid_layout = QGridLayout()
+        rename_group.setLayout(QVBoxLayout())
 
-        self.namespace_display = QtWidgets.QLabel('')
+        self.namespace_display = QLabel('')
         self.namespace_display.setStyleSheet(
             'QLabel {color: lime; font: bold}')
-        self.namespace_display.setAlignment(QtCore.Qt.AlignCenter)
+        self.namespace_display.setAlignment(Qt.AlignCenter)
 
-        namespace_group = QtWidgets.QGroupBox('Namespace')
-        namespace_group.setLayout(QtWidgets.QVBoxLayout())
+        namespace_group = QGroupBox('Namespace')
+        namespace_group.setLayout(QVBoxLayout())
         namespace_group.layout().addWidget(self.namespace_display)
 
-        namespace_layout = QtWidgets.QHBoxLayout()
+        namespace_layout = QHBoxLayout()
         namespace_layout.addStretch()
         namespace_layout.addWidget(namespace_group)
         namespace_layout.addStretch()
@@ -65,26 +68,24 @@ class View(MayaDialog):
 
         line_edits = []
         for col, field in enumerate(['Search', 'Replace']):
-            field_layout = QtWidgets.QHBoxLayout()
-            field_layout.addWidget(QtWidgets.QLabel(field))
-            line_edit = QtWidgets.QLineEdit()
+            field_layout = QHBoxLayout()
+            field_layout.addWidget(QLabel(field))
+            line_edit = QLineEdit()
             field_layout.addWidget(line_edit)
             line_edits.append(line_edit)
             sr_grid_layout.addLayout(field_layout, 0, col)
             rename_group.layout().addLayout(sr_grid_layout)
         self.search_line, self.replace_line = line_edits
 
-        refresh_btn = sw.SmartButton(
-            self._refresh, icon=sw.SmartIcon('refresh'))
-        rename_btn = sw.SmartButton(
-            self._rename_ref, icon=sw.SmartIcon('rename'))
+        refresh_btn = SmartButton(self._refresh, icon=SmartIcon('refresh'))
+        rename_btn = SmartButton(self._rename_ref, icon=SmartIcon('rename'))
 
         rename_group.layout().addWidget(rename_btn)
 
         for _ in (namespace_group, rename_group):
             properties_layout.addWidget(_)
 
-        v_layout = QtWidgets.QVBoxLayout()
+        v_layout = QVBoxLayout()
         v_layout.addWidget(self.list_view)
         v_layout.addWidget(refresh_btn)
 
@@ -96,7 +97,7 @@ class View(MayaDialog):
     # Properties
     @property
     def ref_nodes(self):
-        return references.get_references(2)
+        return get_references(2)
 
     @property
     def selected_items(self):
@@ -118,7 +119,7 @@ class View(MayaDialog):
     @staticmethod
     def selected_ref_namespace(ref_node):
         if ref_node:
-            return references.get_ref_namespace(ref_node)
+            return get_ref_namespace(ref_node)
         return ''
 
     @property
@@ -136,7 +137,7 @@ class View(MayaDialog):
     def _update_ref_properties(self, text):
         self.namespace_display.setText(self.selected_ref_namespace(text))
 
-    @decorators.notify_user
+    @notify_user
     def _rename_ref(self):
         """
         Rename a selected reference node and associated namespace through
@@ -153,8 +154,7 @@ class View(MayaDialog):
             raise RuntimeError(
                 'Please Specify at least a search string to rename selected '
                 'reference.')
-        references.rename_reference(
-            self.selected_ref, self.search, self.replace)
+        rename_reference(self.selected_ref, self.search, self.replace)
         self._refresh()
 
     def _refresh(self):

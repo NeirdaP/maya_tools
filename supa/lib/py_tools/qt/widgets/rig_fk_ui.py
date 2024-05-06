@@ -1,7 +1,8 @@
 """Rig Fk Ui Module."""
 from qtpy import QtWidgets
+
+from smks_core.maya.rigging.rig_fk_chain import RigFkChain
 from smks_core.python.properties import ctrl_property
-from smks_core.maya.rigging import rig_fk_chain
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 
 
@@ -96,10 +97,9 @@ class RigFkChainUi(QtWidgets.QWidget):
         Create controllers for selected joints that drive the entire chain
         example: Drive a chain of 30 joints with only 5 leader controllers
         """
-        builder = rig_fk_chain.RigFkChain(
-            masters=self.controller.leader_items,
-            root_override=self.controller.root_item,
-            items_sequence=self.controller.items_sequence,
-            add_mult=self.controller.add_mult,
-            add_controllers=self.controller.add_controllers)
+        builder = RigFkChain(masters=self.controller.leader_items,
+                             root_override=self.controller.root_item,
+                             items_sequence=self.controller.items_sequence,
+                             add_mult=self.controller.add_mult,
+                             add_controllers=self.controller.add_controllers)
         builder.run()

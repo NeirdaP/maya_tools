@@ -4,9 +4,9 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes.add import add_separator
-from smks_core.maya.rigging import rig_tools
 from smks_core.maya.rigging.create.rig_elements import (create_pole_vector,
                                                         create_locator)
+from smks_core.maya.rigging.rig_tools import create_controller
 from . import hps_tools
 
 
@@ -76,12 +76,8 @@ def create_ik_pv(fk_pv, anim_grp):
     # fk_pv_shape = mc.listRelatives(fk_pv, s=True)[0]
     # scale_factor = mc.getAttr('{}.lsx'.format(fk_pv_shape))
     scale_factor = fk_pv.getShapes()[0].lsx.get()
-    ik_pv = rig_tools.create_controller(
-        'Sphere',
-        name=ik_pv_name,
-        suffix='anim',
-        direction=(1, 0, 0),
-        scale=(scale_factor,) * 3)
+    ik_pv = create_controller('Sphere', name=ik_pv_name, suffix='anim',
+                              direction=(1, 0, 0), scale=(scale_factor,) * 3)
     null = pm.createNode('transform', n='{}_null'.format(ik_pv))
     pm.parent(null, anim_grp)
     pm.parent(ik_pv, null)

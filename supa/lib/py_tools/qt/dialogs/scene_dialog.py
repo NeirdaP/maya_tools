@@ -2,9 +2,13 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.display import display_hud_message
+from smks_core.maya.naming import get_scene_homonyms
+from smks_core.maya.references import delete_ref_nodes
+from smks_core.maya.scene import delete_unused_nodes, wipe_plugins
+from smks_core.maya.shapes import delete_items_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from smks_core.maya import display, naming, references, scene, shapes
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 from supa.lib.py_tools.qt.smart_widgets import ExpandingButton, SmartIcon
 
@@ -76,7 +80,7 @@ class SceneDialog(MayaDialog):
             LOGGER.debug(f'{SPACE}- callback: {callback}')
             amount = callback()
             if amount is not None:
-                display.display_hud_message('{}d {} {}{}'.format(
+                display_hud_message('{}d {} {}{}'.format(
                     action, amount, targets[:-2], 's' * (amount > 1)))
         return True
 
@@ -93,24 +97,24 @@ class SceneDialog(MayaDialog):
     def _delete_unused_nodes(self):
         """Delete unused nodes."""
         self._confirm_and_run(
-            self._delete_unused_nodes.__doc__, [scene.delete_unused_nodes])
+            self._delete_unused_nodes.__doc__, [delete_unused_nodes])
 
     def _remove_unkown_plugins(self):
         """Remove unkown plugins."""
         self._confirm_and_run(
-            self._remove_unkown_plugins.__doc__, [scene.wipe_plugins])
+            self._remove_unkown_plugins.__doc__, [wipe_plugins])
 
     def _delete_ghost_shapes(self):
         """Delete ghost shapes."""
         self._confirm_and_run(
             self._delete_ghost_shapes.__doc__,
-            [shapes.delete_items_ghost_shapes])
+            [delete_items_ghost_shapes])
 
     def _get_scene_homonyms(self):
         """Get scene homonyms."""
-        print(naming.get_scene_homonyms())
+        print(get_scene_homonyms())
 
     def _delete_ref_nodes(self):
         """Delete Reference Nodes."""
         self._confirm_and_run(
-            self._delete_ref_nodes.__doc__, [references.delete_ref_nodes])
+            self._delete_ref_nodes.__doc__, [delete_ref_nodes])

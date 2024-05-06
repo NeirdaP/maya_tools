@@ -1,11 +1,15 @@
 from smks_core.logging import LOGGER
 from qtpy.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QCheckBox,
                             QWidget)
-from smks_core.maya.selection import get_selected_items
-from supa.lib.py_tools.qt import decorators, combo_boxes
+
+from smks_core.maya.display import set_items_display_type
+from smks_core.maya.history import make_interesting
+from smks_core.maya.scene import get_all_transforms, lock_nodes
+from smks_core.maya.selection import (get_selected_items,
+                                      get_selected_transforms)
+from supa.lib.py_tools.qt.combo_boxes import DisplayTypeComboBox
+from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.maya import display, selection, history, scene
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
@@ -16,12 +20,11 @@ class DisplayTypeUi(QGroupBox):
         self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 
-        self.display_type_combo_box = combo_boxes.DisplayTypeComboBox()
+        self.display_type_combo_box = DisplayTypeComboBox()
 
         options_layout = QHBoxLayout()
         self.ignore_disabled_check_box = QCheckBox('Ignore Disabled')
-        self.ignore_connected_check_box = QCheckBox(
-            'Ignore Connected')
+        self.ignore_connected_check_box = QCheckBox('Ignore Connected')
         self.force_locked_check_box = QCheckBox('Force Locked')
 
         options_layout.addWidget(self.ignore_disabled_check_box)
@@ -38,7 +41,7 @@ class DisplayTypeUi(QGroupBox):
 
     @property
     def selected_transforms(self):
-        return selection.get_selected_transforms()
+        return get_selected_transforms()
 
     @property
     def display_type(self):
@@ -58,9 +61,9 @@ class DisplayTypeUi(QGroupBox):
 
     @property
     def all_transforms(self):
-        return scene.get_all_transforms()
+        return get_all_transforms()
 
-    @decorators.notify_user
+    @notify_user
     def _set_display_type(self):
         if self.selected_transforms:
             items = self.selected_transforms
@@ -70,11 +73,10 @@ class DisplayTypeUi(QGroupBox):
         LOGGER.info('self.ignore_disabled: {}'.format(self.ignore_disabled))
         LOGGER.info('self.force_locked: {}'.format(self.force_locked))
         LOGGER.info('self.ignore_connected: {}'.format(self.ignore_connected))
-        display.set_items_display_type(
-            items, value=self.display_type,
-            ignore_disabled=self.ignore_disabled,
-            force=self.force_locked,
-            ignore_connected=self.ignore_connected)
+        set_items_display_type(items, value=self.display_type,
+                               ignore_disabled=self.ignore_disabled,
+                               force=self.force_locked,
+                               ignore_connected=self.ignore_connected)
 
 
 class LockNodeUi(QWidget):
@@ -91,13 +93,13 @@ class LockNodeUi(QWidget):
                 SmartButton(callback, icon=SmartIcon(icon_name,
                                                      color=icon_color)))
 
-    @decorators.notify_user
+    @notify_user
     def _lock_nodes(self):
-        scene.lock_nodes(get_selected_items(), True)
+        lock_nodes(get_selected_items(), True)
 
-    @decorators.notify_user
+    @notify_user
     def _unlock_nodes(self):
-        scene.lock_nodes(get_selected_items(), False)
+        lock_nodes(get_selected_items(), False)
 
 
 class HistoryUi(QWidget):
@@ -106,13 +108,12 @@ class HistoryUi(QWidget):
         super().__init__(*args, **kwargs)
         self.setLayout(QHBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
-        self.layout().addWidget(
-            SmartButton(self._reveal_history,
-                        icon=sw.SmartIcon('reveal_history')))
+        self.layout().addWidget(SmartButton(self._reveal_history,
+                                            icon=SmartIcon('reveal_history')))
 
-    @decorators.notify_user
+    @notify_user
     def _reveal_history(self):
-        history.make_interesting()
+        make_interesting()
 
 
 class MaterKeyUi(MayaDialog):

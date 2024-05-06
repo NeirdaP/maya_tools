@@ -1,7 +1,8 @@
 """Squash Ui Module."""
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
-from smks_core.maya import selection
-from supa.lib.py_tools.qt import smart_widgets as sw
+
+from smks_core.maya.selection import get_selected_transforms
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
 class SquashUi(QWidget):
@@ -19,7 +20,7 @@ class SquashUi(QWidget):
         h_layout = QHBoxLayout()
         h_layout.setContentsMargins(0, 0, 0, 0)
 
-        self.add_squash_button = sw.SmartButton(icon=sw.SmartIcon('squash'))
+        self.add_squash_button = SmartButton(icon=SmartIcon('squash'))
         h_layout.addWidget(self.add_squash_button)
         self.layout().addLayout(h_layout)
 
@@ -29,9 +30,10 @@ class SquashUi(QWidget):
 
     @property
     def selected_transforms(self):
-        if not selection.get_selected_transforms():
+        selected_transforms = get_selected_transforms()
+        if not selected_transforms:
             raise RuntimeError('Please select transforms first.')
-        return selection.get_selected_transforms()
+        return selected_transforms
 
     def set_controller(self, controller):
         self._controller = controller

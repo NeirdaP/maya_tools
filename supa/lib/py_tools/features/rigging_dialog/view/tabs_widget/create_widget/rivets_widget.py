@@ -1,15 +1,18 @@
 """Rivets Ui."""
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets
+
+from smks_core.maya.rigging.rivet import create_rivet
+from smks_core.maya.rigging.riveted_controllers import (
+    create_riveted_controllers)
+from smks_core.maya.selection import get_selected_items, get_selected_edges
 from smks_core.python.properties import ctrl_property
-from smks_core.maya import selection
-from smks_core.maya.rigging import rivet, riveted_controllers
-from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt import holders
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.holders import SmartHolder
 from supa.lib.py_tools.qt.input_dialogs import bank
 from supa import resources
+from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
+from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
 
 
 # class RivetsUiModel(object):
@@ -45,7 +48,7 @@ class RivetsWidget(QtWidgets.QWidget):
         # icon_path = ressources_manager.get_icon_path(icon_name)
         # pixmap = QtGui.QPixmap(icon_path)
         # return QtGui.QIcon(pixmap)
-        return sw.SmartIcon(icon_name)
+        return SmartIcon(icon_name)
 
     def __init__(self, *args, **kwargs):
         """Constructor."""
@@ -64,13 +67,10 @@ class RivetsWidget(QtWidgets.QWidget):
         callback = self._add_ref_pos_item
         # tooltip = utils.get_tool_tip(callback)
 
-        self.ref_item_holder = holders.SmartHolder(
-            label=False,
-            icon='ref_position',
-            item_type='Ref Position Item',
-        )
+        self.ref_item_holder = SmartHolder(label=False, icon='ref_position',
+                                           item_type='Ref Position Item')
 
-        load_ref_item_button = sw.SmartButton(callback, sw.SmartIcon(
+        load_ref_item_button = SmartButton(callback, SmartIcon(
             'ref_position'), label=False)
 
         check_box_layout.addWidget(load_ref_item_button)
@@ -80,9 +80,9 @@ class RivetsWidget(QtWidgets.QWidget):
 
         # Add Cancel Null
         callback = self._add_cancel_null
-        name = utils.get_nice_name(callback)
+        name = get_nice_name(callback)
         self.cancel_null_check_box = QtWidgets.QCheckBox(name)
-        self.cancel_null_check_box.setToolTip(utils.get_tool_tip(callback))
+        self.cancel_null_check_box.setToolTip(get_tool_tip(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)
 
         h_layout.addWidget(self.ref_item_holder)
@@ -96,7 +96,7 @@ class RivetsWidget(QtWidgets.QWidget):
         )
         buttons = []
         for column, (callback, icon_name) in enumerate(settings):
-            button = sw.SmartButton(callback, sw.SmartIcon(icon_name))
+            button = SmartButton(callback, SmartIcon(icon_name))
             buttons_layout.addWidget(button, 1, column)
             buttons.append(button)
         # ----------------------------------------------------------------------
@@ -124,7 +124,7 @@ class RivetsWidget(QtWidgets.QWidget):
         Load a 'reference position item' if you want to make the rivet find
         the closest possible position from it during creation.
         """
-        selected_items = selection.get_selected_items()
+        selected_items = get_selected_items()
         if selected_items:
             self.item_ref_position = selected_items[0]
         else:
@@ -132,14 +132,14 @@ class RivetsWidget(QtWidgets.QWidget):
         self._update_ref_item_position_line()
 
     def _check_input_edges(self):
-        self.edges = selection.get_selected_edges()
+        self.edges = get_selected_edges()
         message = 'Please Select 2 edges.'
         if self.edges:
             if len(self.edges) == 2:
                 return True
 
         LOGGER.error(message)
-        smart_dialogs.ErrorDialog(message).exec_()
+        ErrorDialog(message).exec_()
         return False
 
     def _create_rivet(self):
@@ -158,18 +158,14 @@ class RivetsWidget(QtWidgets.QWidget):
             name = name_dialog.textValue()
 
             LOGGER.debug('Creating rivet...')
-            rivet.create_rivet(
-                edges=self.edges,
-                transform_type=self.transform_type,
-                shape_type=self.shape_type,
-                shape_preset=self.shape_preset,
-                shape_direction=self.aim_axis,
-                item_ref_position=self.item_ref_position,
-                check_twist=self.check_twist,
-                name=name,
-                delete_tmp_curves=self.delete_tmp_curves,
-                rivet_suffix=self.rivet_suffix,
-            )
+            create_rivet(edges=self.edges, transform_type=self.transform_type,
+                         shape_type=self.shape_type,
+                         shape_preset=self.shape_preset,
+                         shape_direction=self.aim_axis,
+                         item_ref_position=self.item_ref_position,
+                         check_twist=self.check_twist, name=name,
+                         delete_tmp_curves=self.delete_tmp_curves,
+                         rivet_suffix=self.rivet_suffix, )
 
     def _create_riveted_controller(self):
         """
@@ -183,16 +179,14 @@ class RivetsWidget(QtWidgets.QWidget):
             my_instance = bank.NameInputDialog(parent=self)
             if my_instance.exec_():
                 name = my_instance.textValue()
-                riveted_controllers.create_riveted_controllers(
-                    edges=self.edges,
-                    transform_type=self.transform_type,
-                    shape_type=self.shape_type,
-                    shape_preset=self.shape_preset,
-                    shape_direction=self.aim_axis,
-                    item_ref_position=self.ref_item_holder.get(),
-                    name=name,
-                    cancel_null=self.cancel_null,
-                )
+                create_riveted_controllers(edges=self.edges,
+                                           transform_type=self.transform_type,
+                                           shape_type=self.shape_type,
+                                           shape_preset=self.shape_preset,
+                                           shape_direction=self.aim_axis,
+                                           item_ref_position=self.ref_item_holder.get(),
+                                           name=name,
+                                           cancel_null=self.cancel_null, )
 
     def _add_cancel_null(self, state):
         """

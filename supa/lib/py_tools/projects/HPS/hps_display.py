@@ -1,11 +1,13 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.maya import display, decorators
-from smks_core.maya.rigging import COLORS, DEFAULT_COLOR
+
+from smks_core.maya.decorators import undoable
+from smks_core.maya.display import set_color
+from smks_core.maya.rigging.display import DEFAULT_COLOR, COLORS
 from . import hps_tools
 
 
-@decorators.undoable
+@undoable
 def set_auto_color(items):
     """Set auto color."""
     if not items:
@@ -22,7 +24,7 @@ def set_auto_color(items):
         LOGGER.debug("{}Getting corresponding color...".format(SPACE * 2))
         color = COLORS.get(side, DEFAULT_COLOR)
         LOGGER.debug("{}Setting color: '{}'".format(SPACE * 3, color))
-        display.set_color(item, color)
+        set_color(item, color)
 
 
 def add_to_display_layer(items, layer_name, color_index=None):

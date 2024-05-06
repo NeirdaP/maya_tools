@@ -14,7 +14,7 @@ class CleanItems(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(CleanItems, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return 'Clean Items'
@@ -26,13 +26,13 @@ class CleanItems(AMTool):
         return self.get_color('blue')
 
     def run(self, session, environment, context_oid):
-        super(CleanItems, self).run(session, environment, context_oid)
-        from smks_core.maya import clean
-        from smks_core.maya import selection
-        from supa.lib.py_tools.qt import smart_dialogs
+        super().run(session, environment, context_oid)
+        from smks_core.maya.clean import clean_items
+        from smks_core.maya.selection import get_selected_transforms
+        from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
 
-        message = clean.clean_items(selection.get_selected_transforms())
-        info_dialog = smart_dialogs.InfoDialog(message)
+        message = clean_items(get_selected_transforms())
+        info_dialog = InfoDialog(message)
         info_dialog.exec_()
 
 

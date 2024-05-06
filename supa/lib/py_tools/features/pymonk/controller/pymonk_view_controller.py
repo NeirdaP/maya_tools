@@ -26,8 +26,8 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
 
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import (
-    MirrorLimbsDialog)
+from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog\
+    import MirrorLimbsDialog
 from supa.lib.py_tools.projects import get_asset_patch_function
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (

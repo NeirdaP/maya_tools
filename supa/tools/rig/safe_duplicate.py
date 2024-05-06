@@ -30,9 +30,9 @@ class SafeDuplicate(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super(SafeDuplicate, self).run(session, environment, context_oid)
-        from smks_core.maya import selection
-        from smks_core.maya.rigging import safe_duplicate
-        safe_duplicate.safe_duplicates(selection.get_selected_deformables())
+        from smks_core.maya.selection import get_selected_deformables
+        from smks_core.maya.rigging.safe_duplicate import safe_duplicates
+        safe_duplicates(get_selected_deformables())
 
 
 SafeDuplicate(get_toolbox_for(__file__))

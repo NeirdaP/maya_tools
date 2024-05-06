@@ -1,9 +1,14 @@
 from smks_core.logging import LOGGER
+
 from smks_core.maya.naming_conventions import DEFAULT_WHEEL_BLEND_ATTR_NAME
+
+from smks_core.maya.rigging.rig_wheel import rig_wheel
+
 from smks_core.python.math_tools import SIGNS
 from smks_core.python.properties import model_property
-from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller import MayaMVCController
-from smks_core.maya.rigging import rig_wheel
+
+from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
+    import MayaMVCController
 
 
 class RigWheelController(MayaMVCController):
@@ -95,10 +100,9 @@ class RigWheelController(MayaMVCController):
 
         radius = self.wheel_radius
 
-        rig_wheel.rig_wheel(
-            radius_value=radius,
-            translate_input=self.wheel_translate_attr,
-            rotation_attr=self.wheel_rot_attr,
-            blend_controller=self.wheel_blend_ctrl,
-            rotation_sign=self.wheel_rot_sign,
-            blend_attr_name=self.blend_attr_name)
+        rig_wheel(radius_value=radius,
+                  translate_input=self.wheel_translate_attr,
+                  rotation_attr=self.wheel_rot_attr,
+                  blend_controller=self.wheel_blend_ctrl,
+                  rotation_sign=self.wheel_rot_sign,
+                  blend_attr_name=self.blend_attr_name)

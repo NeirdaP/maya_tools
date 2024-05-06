@@ -1,9 +1,12 @@
 """Curve Tools Ui."""
 from qtpy import QtWidgets
+
+from smks_core.maya.decorators import undoable
+from smks_core.maya.rigging.rig_tools import rig_curve
+from smks_core.maya.selection import get_selected_curves
+from smks_core.maya.shapes import get_ring_centers
 from smks_core.python.properties import ctrl_property
-from smks_core.maya import selection, decorators, shapes
-from smks_core.maya.rigging import rig_tools
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 from supa.lib.py_tools.qt.widgets import generate_from_curve_ui as g_crv_ui
 
 
@@ -37,8 +40,7 @@ class CurveToolsUi(QtWidgets.QWidget):
         )
         buttons = []
         for callback, icon_name in callbacks:
-            buttons.append(
-                sw.SmartButton(callback, icon=sw.SmartIcon(icon_name)))
+            buttons.append(SmartButton(callback, icon=SmartIcon(icon_name)))
         curve_button, joint_button, both_button, rig_curve_button = buttons
 
         h_layout = QtWidgets.QHBoxLayout()
@@ -63,32 +65,26 @@ class CurveToolsUi(QtWidgets.QWidget):
     @staticmethod
     def create_curve():
         """Create Curve."""
-        shapes.get_ring_centers(c=1, j=0)
+        get_ring_centers(c=1, j=0)
 
     @staticmethod
     def create_joints():
         """Create Joints."""
-        shapes.get_ring_centers(c=0, j=1)
+        get_ring_centers(c=0, j=1)
 
     @staticmethod
     def create_both():
         """Create Both."""
-        shapes.get_ring_centers(c=1, j=1)
+        get_ring_centers(c=1, j=1)
 
-    @decorators.undoable
+    @undoable
     def _rig_curve(self):
-        selected_curves = selection.get_selected_curves()
+        selected_curves = get_selected_curves()
         if selected_curves:
             for curve in selected_curves:
-                rig_tools.rig_curve(
-                    curve,
-                    shape_preset=self.shape_preset,
-                    add_nulls=self.add_nulls,
-                    base_name=self.base_name,
-                    direction=self.shape_direction,
-                    scale=self.scale,
-                    rig_mode=self.rig_mode,
-                    force_parent=self.force_parent,
-                    auto_color=self.auto_color,
-                    naming_convention=self.naming_convention
-                )
+                rig_curve(curve, shape_preset=self.shape_preset,
+                        add_nulls=self.add_nulls, base_name=self.base_name,
+                        direction=self.shape_direction, scale=self.scale,
+                        rig_mode=self.rig_mode, force_parent=self.force_parent,
+                        auto_color=self.auto_color,
+                        naming_convention=self.naming_convention)

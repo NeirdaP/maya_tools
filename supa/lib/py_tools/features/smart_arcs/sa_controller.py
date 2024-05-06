@@ -1,11 +1,10 @@
 """Smart Arcs Controllers."""
 from smks_core.logging import LOGGER
 import pprint
-from smks_core.maya import selection
-# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+
+from smks_core.maya.selection import get_selected_locators
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from . import sa_builder
-# from . import sa_view
 from . import sa_dialogs
 
 
@@ -69,14 +68,14 @@ class SmartArcsController(object):
 
     def load_smart_arc_system(self):
         """Load an already existing Smart Arc system."""
-        selected_locators = selection.get_selected_locators()
+        selected_locators = get_selected_locators()
         if selected_locators:
             self.model.center_loc = selected_locators[0]
         self.view.update()
 
     def select_smart_arcs_system(self):
         """Load an already existing Smart Arc system."""
-        selected_locators = selection.get_selected_locators()
+        selected_locators = get_selected_locators()
         if selected_locators:
             smart_arc_locator = selected_locators[0]
             sa_builder.SmartArcsBuilder(model=self.model)

@@ -2,9 +2,12 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes import connections
-from smks_core.maya import decorators, references, scene
 from smks_core.maya.attributes.attribute_types import JOINTS_XFORM_ATTS_EXTENDED
+from smks_core.maya.attributes.connections import break_connections
+from smks_core.maya.decorators import undoable
+from smks_core.maya.references import (get_references, import_reference,
+                                       remove_reference)
+from smks_core.maya.scene import get_scene_full_path
 from smks_core.pipe.path_tools import split_path
 
 LINE = '-' * 80
@@ -20,18 +23,18 @@ def delete_alembic_nodes():
 #  __     __   ___    ___  __   __        __
 # |__) | |__) |__      |  /  \ /  \ |    /__`
 # |    | |    |___     |  \__/ \__/ |___ .__/
-@decorators.undoable
+@undoable
 def save_declination(declination_name, base_name='ace'):
-    ref_nodes = references.get_references(2)
+    ref_nodes = get_references(2)
     LOGGER.debug('ref_nodes: {}'.format(ref_nodes))
     for ref_node in ref_nodes:
         LOGGER.debug("{}- {}".format(SPACE, ref_node))
         LOGGER.debug("{}Looking for '{}' in ref node's name...".format(
             SPACE * 2, base_name))
         if declination_name in ref_node:
-            references.import_reference(ref_node)
+            import_reference(ref_node)
         else:
-            references.remove_reference(ref_node)
+            remove_reference(ref_node)
 
 
 def get_scale_factor(jnt, scale_factor=1):
@@ -82,7 +85,7 @@ def get_item_side(item):
 
 
 def get_asset_name():
-    scene_path = scene.get_scene_full_path()
+    scene_path = get_scene_full_path()
     LOGGER.debug('scene_path: {}'.format(scene_path))
     scene_path_parts = split_path(scene_path)
     LOGGER.debug('scene_path_parts: {}'.format(scene_path_parts))
@@ -299,7 +302,7 @@ def break_input_connections(item):
     for at in JOINTS_XFORM_ATTS_EXTENDED:
         attr = '{}.{}'.format(item, at)
         if pm.objExists(attr):
-            connections.break_connections(attr, silent=True)
+            break_connections(attr, silent=True)
 
 
 def connect_items(input_jnt, anim_null, anim_output, jnt):

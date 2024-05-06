@@ -2,12 +2,11 @@ from qtpy import QtCore, QtGui, QtWidgets
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya import scene
-
 from supa.lib.py_tools.supa_anim_bank import dialog
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import data_manager
 
+from smks_core.maya.scene import mPrint
 
 
 class SavedDataWidget(QtWidgets.QListWidget):
@@ -133,7 +132,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
                 'allowed to edit or delete these animation data.'
                 .format(self.model.author_property))
             LOGGER.warning(message)
-            scene.mPrint(message)
+            mPrint(message)
             return False
 
         LOGGER.debug(

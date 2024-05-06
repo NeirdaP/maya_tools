@@ -14,18 +14,17 @@ def json_buffer_file_path():
 def export_shader(geometries, export_file):
     import maya.cmds as cmds
 
-    from smks_core.maya.surfacing import shading
-    from smks_core.maya import naming
+    from smks_core.maya.surfacing.shading import get_shaders_assignations
+    from smks_core.maya.naming import remove_namespaces_from_maya_name
 
     result = dict()
-    for shader, assignations in list(shading.get_shaders_assignations(
-            geometries)[0].items()):
+    for shader, assignations in list(
+            get_shaders_assignations(geometries)[0].items()):
         print(shader)
         result[shader] = list()
         for assigned in assignations:
             assigned = cmds.ls(assigned)[0]
-            result[shader].append(
-                naming.remove_namespaces_from_maya_name(assigned))
+            result[shader].append(remove_namespaces_from_maya_name(assigned))
 
     print(result)
     json_buffer = export_file or json_buffer_file_path()
@@ -35,11 +34,11 @@ def export_shader(geometries, export_file):
 
 def execute_export(*args):
     import maya.cmds as cmds
-    from smks_core.maya import shapes
+    from smks_core.maya.shapes import get_children_shapes
 
     current_selection = cmds.ls(selection=True)
-    current_selection = [
-        str(o) for o in shapes.get_children_shapes(current_selection)]
+    current_selection = [str(o)
+                         for o in get_children_shapes(current_selection)]
 
     if not current_selection:
         cmds.confirmDialog(title='Error', message="Please select a mesh",
@@ -61,7 +60,8 @@ def execute_export(*args):
 
 def import_shaders(file):
     import maya.cmds as cmds
-    from smks_core.maya.surfacing import shading
+    from smks_core.maya.surfacing.shading import (get_shaders_from_objects,
+                                                  assign_shader)
     # import tempfile
     import json
 
@@ -78,13 +78,13 @@ def import_shaders(file):
         assignations = cmds.ls(assignations)
         if assignations:
             print(assignations)
-            original_shaders = shading.get_shaders_from_objects(assignations)
+            original_shaders = get_shaders_from_objects(assignations)
             if original_shaders:
                 original = original_shaders[0]
                 if original in visited:
                     print(("Duplicate %s" % original))
                     original = cmds.duplicate(original)[0]
-                    shading.assign_shader(original, assignations)
+                    assign_shader(original, assignations)
                 renaming[original] = shader
                 visited.add(original)
 

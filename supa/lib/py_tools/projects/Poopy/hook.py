@@ -27,47 +27,13 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from smks_core.maya import animation, references
-    from smks_core.maya.rigging import rig_tools
-    # from smks_core.pipe import tools
-    # from smks_core.utils.maya import create_items
-    # from smks_core.rigging import squash
-    # from supa.projects.DISNEYBOUNCE import sticker_switch
+    from smks_core.maya.animation import remove_all_anim_curves
+    from smks_core.maya.references import import_references
+    from smks_core.maya.rigging.rig_tools import lock_rig
 
-    # reload(references)
-    # reload(animation)
-    # reload(rig_tools)
-    # reload(create_items)
-    # reload(tools)
-    # reload(squash)
-    # reload(sticker_switch)
-
-
-    # Set Env Variables from Project.Lib --------------------------------------
-    # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
-    # ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
-    # MSH_GRP = str(lib.MSH_GRP)
-
-    # Import from Ref ---------------------------------------------------------
-    LOGGER.info('Importing references...')
-    references.import_references()
-    # -------------------------------------------------------------------------
-
-    # Animation Curves --------------------------------------------------------
-    animation.remove_all_anim_curves()
-    # -------------------------------------------------------------------------
-
-    # Patch Squash ------------------------------------------------------------
-    # squash.patch_squash()
-    # -------------------------------------------------------------------------
-
-    # if tools.get_scene_info('asset_type') == 'CHARS':
-    #     print "Asset is a 'CHAR': Patching Twist..."
-    #     sticker_switch.patch_twist()
-
-    # Lock Rig -----------------------------------------------------------------
-    rig_tools.lock_rig()
-    # -------------------------------------------------------------------------
+    import_references()
+    remove_all_anim_curves()
+    lock_rig()
 
 except Exception:
     traceback.print_exc()

@@ -1,17 +1,16 @@
 from smks_core.exceptions import TooManyShapesError
+from smks_core.maya.shapes import get_ghost_shapes
 
 from smks_core.python.properties import model_property
 
 from smks_core.maya.selection import select_items
-from smks_core.maya import shapes
 from smks_core.maya.uvs import get_valid_source_shape
 from smks_core.maya.uvs import get_valid_dest_shape
 from smks_core.maya.uvs import transfert_shape_uvs
 
 from smks_core.maya.scene_controller import MayaSceneController
-
-from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.smart_dialogs import ChoiceDialog
 
 
 class UvController(MayaSceneController):
@@ -73,14 +72,14 @@ class UvController(MayaSceneController):
     def show_view(self):
         self.view.show()
 
-    @decorators.notify_user
+    @notify_user
     def get_ghost_shapes(self):
         ghost_shapes = []
         for shape in self.selected_deformables:
-            ghost_shapes += shapes.get_ghost_shapes(shape)
+            ghost_shapes += get_ghost_shapes(shape)
         select_items(ghost_shapes)
 
-    @decorators.notify_user
+    @notify_user
     def transfer_uvs(self):
         """
         Transfer UVs from first selected item to evey other selected item.
@@ -90,8 +89,7 @@ class UvController(MayaSceneController):
         try:
             source_shape = get_valid_source_shape(self.source_geometry)
         except TooManyShapesError as e:
-            self._choice_dialog = smart_dialogs.ChoiceDialog(message=str(e),
-                                                             items=e.shapes)
+            self._choice_dialog = ChoiceDialog(message=str(e), items=e.shapes)
             if self._choice_dialog.exec_():
                 source_shape = self._choice_dialog.user_choice
 
@@ -102,8 +100,8 @@ class UvController(MayaSceneController):
                 destination_shape = get_valid_dest_shape(dest_msh)
                 destination_shapes.append(destination_shape)
             except TooManyShapesError as e:
-                self._choice_dialog = smart_dialogs.ChoiceDialog(message=str(e),
-                                                                 items=e.shapes)
+                self._choice_dialog = ChoiceDialog(message=str(e),
+                                                   items=e.shapes)
                 if self._choice_dialog.exec_():
                     destination_shape = self._choice_dialog.user_choice
                     destination_shapes.append(destination_shape)
@@ -116,10 +114,10 @@ class UvController(MayaSceneController):
                                 delete_history=self.delete_history,
                                 relock=self.re_lock)
 
-    @decorators.notify_user
+    @notify_user
     def _import_uvs(self):
         pass
 
-    @decorators.notify_user
+    @notify_user
     def _export_uvs(self):
         pass

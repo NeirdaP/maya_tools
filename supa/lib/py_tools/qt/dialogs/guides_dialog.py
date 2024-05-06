@@ -1,20 +1,13 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets, QtCore
-from smks_core.maya import selection
+from smks_core.maya.rigging.guides import (guide_item, unguide_items,
+                                           guide_items)
+from smks_core.maya.rigging.orient import reorient_items
+from smks_core.maya.selection import get_selected_transforms
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.maya.rigging import guides, orient
-
-
-
-class GuidesDialogModel(extendable_model.ExtendableModel):
-    """Rig Ik Chain Ui Model."""
-
-    def __init__(self):
-        """Constructor."""
 
 
 class GuidesDialog(MayaDialog):
@@ -23,7 +16,7 @@ class GuidesDialog(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Guides_Dialog'
 
-    def __init__(self, model=None, parent=None):
+    def __init__(self, model=None):
         """Constructor."""
         self.model = model
 
@@ -78,7 +71,7 @@ class GuidesDialog(MayaDialog):
 
     @property
     def selected_transforms(self):
-        return selection.get_selected_transforms()
+        return get_selected_transforms()
 
     @property
     def aim_axis_vec(self):
@@ -94,9 +87,8 @@ class GuidesDialog(MayaDialog):
         Guide single item toward another guide. Ideal for clavicles or
         metacarpals
         """
-        guides.guide_item(
-            *self.selected_transforms,
-            aim_axis=self.aim_axis_vec, up_axis=self.up_axis_vec)
+        guide_item(*self.selected_transforms, aim_axis=self.aim_axis_vec,
+                   up_axis=self.up_axis_vec)
 
     @decorators.notify_user
     def _guide_items(self):
@@ -104,14 +96,13 @@ class GuidesDialog(MayaDialog):
         Guide multiple items in a single chain. Ideal for limbs like Spine,
         Arms, Legs, Fingers or Tails
         """
-        guides.guide_items(
-            self.selected_transforms,
-            aim_axis=self.aim_axis_vec, up_axis=self.up_axis_vec)
+        guide_items(self.selected_transforms, aim_axis=self.aim_axis_vec,
+                    up_axis=self.up_axis_vec)
 
     @decorators.notify_user
     def _unguide_items(self):
         """Unguide selected items"""
-        guides.unguide_items(self.selected_transforms)
+        unguide_items(self.selected_transforms)
 
     @decorators.notify_user
     def _orient_item(self):
@@ -119,6 +110,5 @@ class GuidesDialog(MayaDialog):
         Orient first selected item to aim toward second selected item along his
         aim_axis and point toward third selected item along his up axis.
         """
-        orient.reorient_items(
-            *self.selected_transforms,
-            aim_axis=self.aim_axis_vec, up_axis=self.up_axis_vec)
+        reorient_items(*self.selected_transforms, aim_axis=self.aim_axis_vec,
+                       up_axis=self.up_axis_vec)

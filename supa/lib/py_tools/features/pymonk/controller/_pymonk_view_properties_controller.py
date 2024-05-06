@@ -1,8 +1,8 @@
 from smks_core.pymonk.assets.maya_asset import MayaAsset
-from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller import \
-    PymonkMayaViewController
-from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller import \
-    PymonkModelController
+from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\
+    import PymonkMayaViewController
+from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller\
+    import PymonkModelController
 from supa.lib.py_tools.features.pymonk.controller._view_controller import (
     ViewController)
 from supa.lib.py_tools.features.pymonk.view.dialogs.progress_dialog import (

@@ -13,7 +13,7 @@ class EyeDevToolDialog(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(EyeDevToolDialog, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return 'Eye Dev'
@@ -25,8 +25,7 @@ class EyeDevToolDialog(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(EyeDevToolDialog, self).run(session, environment, context_oid)
-        from smks_core.maya.rigging import EyeController
+        super().run(session, environment, context_oid)
         self.controller = EyeController()
         self.controller.create_dev_view()
 

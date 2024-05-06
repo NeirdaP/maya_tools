@@ -1,8 +1,6 @@
 import sys
-from smks_core.logging import LOGGER, SPACE
 import traceback
-# import maya.cmds
-
+from smks_core.logging import LOGGER, SPACE
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -26,10 +24,11 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
+    from smks_core.maya.animation import remove_anim_curves
+    from smks_core.maya.references import import_references
+    from smks_core.maya.rigging.rig_tools import lock_rig
+    from smks_core.maya.rigging.squash import patch_squash
     from supa.projects.DISNEYBOUNCE import lib
-    from smks_core.maya import animation, references
-    from smks_core.pipe import path_tools
-    from smks_core.maya.rigging import rig_tools, squash
     from supa.projects.DISNEYBOUNCE import sticker_switch
 
     # Set Env Variables from Project.Lib --------------------------------------
@@ -39,7 +38,7 @@ try:
 
     # Import from Ref ---------------------------------------------------------
     LOGGER.info('Importing references...')
-    references.import_references()
+    import_references()
     # -------------------------------------------------------------------------
 
     # Update Vray User Attribute ----------------------------------------------
@@ -70,19 +69,19 @@ try:
     # # -----------------------------------------------------------------------
 
     # Animation Curves --------------------------------------------------------
-    animation.remove_anim_curves()
+    remove_anim_curves()
     # -------------------------------------------------------------------------
 
     # Patch Squash ------------------------------------------------------------
-    squash.patch_squash()
+    patch_squash()
     # -------------------------------------------------------------------------
 
-    if path_tools.get_scene_info('asset_type') == 'CHARS':
+    if get_scene_info('asset_type') == 'CHARS':
         print("Asset is a 'CHAR': Patching Twist...")
         sticker_switch.patch_twist()
 
     # Lock Rig ----------------------------------------------------------------
-    rig_tools.lock_rig()
+    lock_rig()
     # -------------------------------------------------------------------------
 
     # base_bksn = 'ActorBase_BKSN'

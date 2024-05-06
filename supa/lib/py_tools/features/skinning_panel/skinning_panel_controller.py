@@ -5,8 +5,8 @@ import pymel.core as pm
 from smks_core.exceptions import NoSkinClusterError
 
 from smks_core.logging import LOGGER
+from smks_core.maya.naming import get_base_name
 
-from smks_core.maya import naming as maya_name
 from smks_core.maya.rigging_controller import MayaRiggingController
 from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
                                                           copy_skin_vertices,
@@ -186,7 +186,7 @@ class SkinningPanelController(MayaRiggingController):
         selected_items = self.selected_items
         plural = 's' * (len(selected_items) > 1)
 
-        name = maya_name.get_base_name(selected_items[0])
+        name = get_base_name(selected_items[0])
         my_instance = SkinProxyNameInputDialog(name)
         if my_instance.exec_():
             for pymel_limb in self.selected_limb_models:

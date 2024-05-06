@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.maya import naming
+
+from smks_core.maya.naming import get_scene_homonyms
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 
 
@@ -78,7 +79,7 @@ class NameDialog(MayaDialog):
     def get_homonyms_callback(self):
         logger = LOGGER.getLogger('get_homonyms_callback')
         logger.setLevel(LOGGER.INFO)
-        self.homonyms = naming.get_scene_homonyms()
+        self.homonyms = get_scene_homonyms()
         logger.debug('self.homonyms: {}'.format(self.homonyms))
         self.update_table_widget()
 

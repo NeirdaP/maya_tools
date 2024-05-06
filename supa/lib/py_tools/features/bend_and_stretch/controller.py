@@ -1,11 +1,12 @@
+from smks_core.maya.rigging.add_bend_and_stretch import add_bend_and_stretch
 from smks_core.python.properties import model_property
-from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller import MayaMVCController
-from smks_core.maya.rigging import add_bend_and_stretch
+from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
+    import MayaMVCController
 
 
 class BendAndStretchController(MayaMVCController):
     def __init__(self, model, view):
-        super(BendAndStretchController, self).__init__(model, view)
+        super().__init__(model, view)
         self.view.set_controller(self)
 
         self.print_model()
@@ -15,5 +16,4 @@ class BendAndStretchController(MayaMVCController):
 
     def add_bend_and_stretch(self):
         """Add a Bend and Stretch system on selected base and tip joints."""
-        add_bend_and_stretch.add_bend_and_stretch(
-            self.selected_joints, splits=self.bend_splits)
+        add_bend_and_stretch(self.selected_joints, splits=self.bend_splits)

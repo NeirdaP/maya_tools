@@ -1,4 +1,3 @@
-from smks_core.maya.rigging import run_tests
 from ...test_dialog import ReportDialog
 
 

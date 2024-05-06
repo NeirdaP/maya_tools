@@ -10,7 +10,7 @@ class ResetDisplayType(AMTool):
     </h3></p><br>
     """
     def __init__(self, toolbox):
-        super(ResetDisplayType, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         # return self.__class__.__name__
@@ -23,10 +23,11 @@ class ResetDisplayType(AMTool):
         return 220, 220, 0
 
     def run(self, session, environment, context_oid):
-        super(ResetDisplayType, self).run(session, environment, context_oid)
-        from smks_core.maya import display
-        results = display.get_items_with_display_type()
-        display.set_items_display_type(results, 0, ignore_disabled=False)
+        super().run(session, environment, context_oid)
+        from smks_core.maya.display import (get_items_with_display_type,
+                                            set_items_display_type)
+        results = get_items_with_display_type()
+        set_items_display_type(results, 0, ignore_disabled=False)
 
 
 ResetDisplayType(get_toolbox_for(__file__))

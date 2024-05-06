@@ -27,63 +27,23 @@ for path in sys.path:
 try:
     # START ###################################################################
     logger.info('Start...')
-    # from . import lib
-    from smks_core.maya import animation, references
+    from smks_core.maya.animation import  remove_anim_curves
+    from smks_core.maya.references import import_references
     from smks_core.maya.rigging.rig_tools import lock_rig
-    from supa.projects.SupaClash import selection_sets
+    from supa.lib.py_tools.projects.SupaClash.selection_sets import (
+        SupaClashSelectionSetsBuilder)
 
-    # # Set Env Variables from Project.Lib ------------------------------------
-    # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
-    # ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
-    # MSH_GRP = str(lib.MSH_GRP)
-
-    # # Update Vray User Attribute --------------------------------------------
-    # if 'prime' not in tools.get_scene_info('asset'):
-    #     tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
-    # # -----------------------------------------------------------------------
-
-    # anim_set = ''
-    # ctrl_set = 'ctrl_set'
-    # anim_set = 'anim_set'
-    # all_anim_set = 'all_anil_set'
-    # if not maya.cmds.objExists(ANIM_SET_NAME):
-    #     # Update anim_set with facial controllers
-    #     anim_set = selection_sets.create_pattern_set(
-    #         '*_Ctrl', set_name=ANIM_SET_NAME,
-    #         remove_name_pattern=None, fill_existing=True, delete_old=False)
-    # else:
-    #     anim_set = str(ANIM_SET_NAME)
-    # LOGGER.info('Created anim_set: {}'.format(anim_set))
-
-    # all_anim_set = selection_sets.create_pattern_set(
-    #     anim_set, set_name=ALL_ANIM_SET_NAME,
-    #     remove_name_pattern=None, fill_existing=True, delete_old=False)
-    # LOGGER.info('Created all_anim_set: {}'.format(all_anim_set))
-
-    # if maya.cmds.objExists("facial:*"):
-    #     # Update anim_set with facial controllers
-    #     facial_anim_set = selection_sets.create_pattern_set(
-    #         'facial:*_anim', set_name='facial:anim_set',
-    #         remove_name_pattern=None, fill_existing=True, delete_old=False)
-    #     try:
-    #         maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
-    #     except Exception as e:
-    #         print e
-    # -----------------------------------------------------------------------
-    # all_anim_set = selection_sets.create_suffix_sets(
-    #     ('Ctrl', 'anim'), global_set=True, indent=1)[0]
-
-    my_inst = selection_sets.SelectionSets()
-    all_anim_set = my_inst.create_character_sets()
+    sets_builder = SupaClashSelectionSetsBuilder()
+    all_anim_set = sets_builder.create_character_sets()
 
     # Animation Curves
     LOGGER.info('all_anim_set: {}'.format(all_anim_set))
-    animation.remove_anim_curves(anim_set_name=all_anim_set)
+    remove_anim_curves(anim_set_name=all_anim_set)
     # -----------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------
     logger.info('Importing references...')
-    references.import_references()
+    import_references()
 
     SCALE_TABLE = {
         'Barbarian': 10.0,

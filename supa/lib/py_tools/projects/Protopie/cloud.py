@@ -1,10 +1,10 @@
 import maya.cmds as mc
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya import bounding_boxes
-from smks_core.maya.rigging import rig_tools
-from smks_core.maya.rigging.create.animation_controllers import \
-    create_preset_curve
+from smks_core.maya.bounding_boxes import get_dimensions
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_preset_curve)
+from smks_core.maya.rigging.rig_tools import add_null
 
 
 def add_cores(items):
@@ -103,7 +103,7 @@ def rig_blobs(loc_grps, anim_suffix='ctrl'):
         matrix = mc.xform(loc, q=True, ws=True, matrix=True)
 
         set_loc_scale(loc, 1)
-        dimensions = bounding_boxes.get_dimensions([loc, ])
+        dimensions = get_dimensions([loc, ])
         set_loc_scale(loc, 0)
 
         LOGGER.info('dimensions: {}'.format(dimensions))
@@ -112,7 +112,7 @@ def rig_blobs(loc_grps, anim_suffix='ctrl'):
         anim = create_preset_curve(shape_preset='Sphere',
                                    transform_type=transform_type, scale=scale,
                                    name=f'{base_name}_{anim_suffix}')
-        anim_null = rig_tools.add_null(anim)
+        anim_null = add_null(anim)
         mc.xform(anim_null, ws=True, t=position)
 
         sub_anim = create_preset_curve(shape_preset='Sphere',

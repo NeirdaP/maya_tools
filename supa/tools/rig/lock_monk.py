@@ -14,7 +14,7 @@ class LockMonk(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(LockMonk, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return self.__class__.__name__
@@ -27,9 +27,9 @@ class LockMonk(AMTool):
         # return 220, 50, 0
 
     def run(self, session, environment, context_oid):
-        super(LockMonk, self).run(session, environment, context_oid)
-        from smks_core.maya.rigging import rig_tools
-        rig_tools.lock_rig()
+        super().run(session, environment, context_oid)
+        from smks_core.maya.rigging.rig_tools import lock_rig
+        lock_rig()
 
 
 LockMonk(get_toolbox_for(__file__))

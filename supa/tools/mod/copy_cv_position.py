@@ -16,7 +16,7 @@ class CopyCvPosition(AMTool):
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(CopyCvPosition, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return self.__class__.__name__
@@ -28,15 +28,16 @@ class CopyCvPosition(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(CopyCvPosition, self).run(session, environment, context_oid)
-        from smks_core.maya.rigging import curve_tools
-        from smks_core.maya import selection
+        super().run(session, environment, context_oid)
+        from smks_core.maya.rigging.curve_tools import copy_cv_position
+        from smks_core.maya.selection import get_selected_items_of_shape_type
+        from smks_core.maya.node_types import NodeTypes
 
         # selection.track_select_order()
         # logger.info('selected_curves: {}'.format(selected_curves))
 
-        curve_tools.copy_cv_position(selection.get_selected_items_of_shape_type(
-                'nurbsCurve', ordered_selection=True))
+        copy_cv_position(get_selected_items_of_shape_type(
+                NodeTypes.NURBS_CURVE, ordered_selection=True))
 
         print("Done")
 

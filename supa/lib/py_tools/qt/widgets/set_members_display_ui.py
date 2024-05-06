@@ -1,6 +1,8 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from smks_core.maya.rigging import sets
+
+from smks_core.maya.rigging.sets import (hide_shapes_from_set,
+                                         show_shapes_from_set)
 
 
 class SetMembersDisplayUi(QtWidgets.QGroupBox):
@@ -8,7 +10,7 @@ class SetMembersDisplayUi(QtWidgets.QGroupBox):
             self, title='Shapes Display for set members', model=None,
             parent=None):
 
-        super(SetMembersDisplayUi, self).__init__(title, parent=parent)
+        super().__init__(title, parent=parent)
 
         self.model = model
 
@@ -51,9 +53,9 @@ class SetMembersDisplayUi(QtWidgets.QGroupBox):
     def _hide_shapes_from_set_button_clicked(self):
         logger = LOGGER.getLogger('_hide_shapes_from_set_button_clicked')
         logger.debug('start...')
-        sets.hide_shapes_from_set()
+        hide_shapes_from_set()
 
     def _show_shapes_from_set_button_clicked(self):
         logger = LOGGER.getLogger('_show_shapes_from_set_button_clicked')
         logger.debug('start...')
-        sets.show_shapes_from_set()
+        show_shapes_from_set()

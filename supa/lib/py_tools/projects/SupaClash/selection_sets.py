@@ -1,13 +1,13 @@
-from smks_core.maya.rigging import selection_sets
+from smks_core.maya.rigging.selection_sets import SelectionSetsBuilder
 
 
-class SelectionSets(selection_sets.SelectionSets):
+class SupaClashSelectionSetsBuilder(SelectionSetsBuilder):
     """
     SubClassed variation of regular SelectionSets adapted to Supercell rigs.
     """
 
     def __init__(self, *args, **kwargs):
-        super(SelectionSets, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._sides = {
             'arm': ('Lf', 'Rt'),

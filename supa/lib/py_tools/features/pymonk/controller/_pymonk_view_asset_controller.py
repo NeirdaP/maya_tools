@@ -1,15 +1,14 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya_asset import MayaAsset
-from smks_core.python.dict_tools import count_key_occurrences
-
-from smks_core.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.maya.decorators import undoable
+from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.python.dict_tools import count_key_occurrences
+from smks_core.python.json_tools import get_ordered_dict_from_file
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-from supa.lib.py_tools.features.pymonk.controller._pymonk_view_properties_controller import \
-    _PymonkViewPropertiesControllers
+from supa.lib.py_tools.features.pymonk.controller.\
+    _pymonk_view_properties_controller import _PymonkViewPropertiesControllers
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
 

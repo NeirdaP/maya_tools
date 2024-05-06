@@ -4,10 +4,12 @@ import maya.cmds
 import maya.mel
 
 from smks_core.logging import LOGGER
+from smks_core.maya.attributes.connect import connect_attributes
 from smks_core.maya.attributes.set import set_default_value
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.rigging import squash, connections, rivet
 from smks_core.maya.deformers.add import add_wave_deformer
+from smks_core.maya.rigging.rivet import create_rivet
+from smks_core.maya.rigging.squash import create_squash
 from supa.lib.py_tools.projects.veggi import veggiHairControl
 
 
@@ -257,8 +259,7 @@ def patch_eye_offset(side):
         dest = offset_jnt
         print('src: {}'.format(src))
         print('dest: {}'.format(dest))
-        connections.connect_attributes(
-            ['.'.join((src, channel))], ['.'.join((dest, channel))])
+        connect_attributes(['.'.join((src, channel))], ['.'.join((dest, channel))])
 
 
 def patch_arm(side):
@@ -517,7 +518,7 @@ def patch_teeth():
         edge2_name = 'body_msh.e[{}]'.format(edge2)
         rivet_name = 'c_teeth{}_rivet'.format(part)
         tongue_jnt_null = 'c_tongue_1_anim_jnt_null'
-        teeth_rivet = rivet.create((edge1_name, edge2_name), rivet_name)
+        teeth_rivet = create_rivet((edge1_name, edge2_name), rivet_name)
         maya.cmds.parent(teeth_rivet, 'anim_grp')
         for axis in ('X', 'Y', 'Z'):
             maya.cmds.setAttr(
@@ -625,10 +626,10 @@ def patch_veggi():
     # Add Squash Rig on Head (not undoable)
     head_anim = 'c_head_anim'
     head_skin = 'c_head_skin'
-    head_children = maya.cmds.listRelatives(
-        head_anim, c=True, type='transform')
+    head_children = maya.cmds.listRelatives(head_anim, c=True,
+                                            type='transform')
     head_children.remove(head_skin)
-    squash_null = squash.create_squash(head_skin)
+    squash_null = create_squash(head_skin)
     for child in head_children:
         maya.cmds.parent(child, squash_null)
 

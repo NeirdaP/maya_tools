@@ -5,8 +5,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLabel,
 from qtpy.QtGui import QIcon, QPixmap
 
 from smks_core.logging import LOGGER
-
-from smks_core.maya import scene
+from smks_core.maya.scene import mPrint
 
 from smks_core.python import get_current_user
 
@@ -345,9 +344,8 @@ class Ui(MayaDialog):
             path.create_directory(project_anim_data_path)
             self.update_project_combo_box()
         else:
-            scene.mPrint(
-                "Project '{}' is already registered."
-                .format(self.model.current_project))
+            mPrint(f"Project '{self.model.current_project}' is already "
+                   f"registered.")
 
     # Layout blocks Creation --------------------------------------------------
     def create_project_layout(self):

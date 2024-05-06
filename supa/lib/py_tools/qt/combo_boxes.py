@@ -2,20 +2,18 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QComboBox
 from qtpy.QtGui import QPixmap, QColor, QIcon
 
-from smks_core.maya import naming_conventions
-
-from smks_core.maya.axes import ALL_AXES, ALL_AXES_VEC, MIRROR_PLANES
-from smks_core.maya.axes import AXES_VEC, ALL_AXES_2D, ALL_AXES_VEC_2D
-from smks_core.maya.axes \
-    import get_axis_from_vector, get_axis_from_vector_2d
+from smks_core.maya.axes import (ALL_AXES, ALL_AXES_VEC, MIRROR_PLANES,
+                                 ALL_AXES_VEC_2D, AXES_VEC, ALL_AXES_2D)
+from smks_core.maya.naming_conventions import (get_convention_names,
+                                               get_conventions, get_sides)
+from smks_core.maya.rigging.config import DEFAULT_CONTROLLER, RIG_MODES
+from smks_core.maya.axes import get_axis_from_vector, get_axis_from_vector_2d
 from smks_core.maya.shapes import SHAPE_TYPES
 from smks_core.maya.xforms import TRANSFORM_TYPES
 from smks_core.maya.attributes.attribute_types import DISPLAY_TYPES
 
-from smks_core.maya.rigging import DEFAULT_CONTROLLER, RIG_MODES
-from . import smart_widgets as sw
 from smks_core.python.properties import ctrl_property
-
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon
 
 COLORS = (Qt.red, Qt.green, Qt.blue)
 
@@ -190,7 +188,7 @@ class ShapeDirectionComboBox(AxisComboBox):
 class TypeComboBox(AbstractComboBox):
     @staticmethod
     def get_icon(_type):
-        return sw.SmartIcon(_type)
+        return SmartIcon(_type)
 
     def __init__(self, parent=None):
         super(TypeComboBox, self).__init__(parent=parent)
@@ -205,7 +203,7 @@ class TypeComboBox(AbstractComboBox):
 class TransformTypeComboBox(TypeComboBox):
     """Transform Type"""
     def __init__(self, parent=None):
-        super(TransformTypeComboBox, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         self.types = list(TRANSFORM_TYPES)
         self.types.insert(0, 'none')
         self.set_items()
@@ -214,7 +212,7 @@ class TransformTypeComboBox(TypeComboBox):
 class ShapeTypeComboBox(TypeComboBox):
     """Shape Type"""
     def __init__(self, parent=None):
-        super(ShapeTypeComboBox, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         self.types = list(SHAPE_TYPES)
         self.types.insert(0, 'none')
         self.set_items()
@@ -224,12 +222,11 @@ class ShapePresetComboBox(TypeComboBox):
     """Shape Preset"""
     @staticmethod
     def get_icon(_type):
-        return sw.SmartIcon(_type)
+        return SmartIcon(_type)
 
     def __init__(self, parent=None):
-        super(ShapePresetComboBox, self).__init__(parent=parent)
-        self.types = shapes_get_ordered_shapes_list(
-            DEFAULT_CONTROLLER)
+        super().__init__(parent=parent)
+        self.types = shapes_get_ordered_shapes_list(DEFAULT_CONTROLLER)
         self.set_items()
 
     def get(self):
@@ -240,7 +237,7 @@ class ShapePresetComboBox(TypeComboBox):
 class RigModeComboBox(TypeComboBox):
     """Rig Mode"""
     def __init__(self, parent=None):
-        super(RigModeComboBox, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         self.types = list(RIG_MODES)
         self.types.insert(0, 'none')
         self.set_items()
@@ -249,16 +246,16 @@ class RigModeComboBox(TypeComboBox):
 class NamingConventionComboBox(TypeComboBox):
     """Naming Convention"""
     def __init__(self, *args, **kwargs):
-        super(NamingConventionComboBox, self).__init__(*args, **kwargs)
-        self.types = naming_conventions.get_convention_names()
-        self.conventions = naming_conventions.get_conventions()
+        super().__init__(*args, **kwargs)
+        self.types = get_convention_names()
+        self.conventions = get_conventions()
         self.set_items()
         self.setCurrentIndex(0)
 
     @staticmethod
     def get_icon(_type):
         kwargs = {'color': 'yellow'} if _type == 'supamonks' else {}
-        return sw.SmartIcon(_type, **kwargs)
+        return SmartIcon(_type, **kwargs)
 
     def get(self):
         index = self.currentIndex()
@@ -269,11 +266,11 @@ class NamingConventionComboBox(TypeComboBox):
 class SidesComboBox(AbstractComboBox):
     @staticmethod
     def get_icon(side):
-        return sw.SmartIcon(side)
+        return SmartIcon(side)
 
     def __init__(self, *args, **kwargs):
-        super(SidesComboBox, self).__init__(*args, **kwargs)
-        self.sides = naming_conventions.get_sides()
+        super().__init__(*args, **kwargs)
+        self.sides = get_sides()
         self.set_items()
 
     def set_items(self):
@@ -297,10 +294,10 @@ class DisplayTypeComboBox(TypeComboBox):
     """Rig Mode"""
     @staticmethod
     def get_icon(_type):
-        return sw.SmartIcon(f'{_type.lower()}_display')
+        return SmartIcon(f'{_type.lower()}_display')
 
     def __init__(self, parent=None):
-        super(DisplayTypeComboBox, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         self.types = list(DISPLAY_TYPES)
         self.set_items()
 

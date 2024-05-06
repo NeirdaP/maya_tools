@@ -14,7 +14,7 @@ class SelectStickerFaceConfigNulls(AMTool):
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(SelectStickerFaceConfigNulls, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
 
     def title(self):
@@ -28,10 +28,11 @@ class SelectStickerFaceConfigNulls(AMTool):
         # return 255, 255, 0
 
     def run(self, session, environment, context_oid):
-        super(SelectStickerFaceConfigNulls, self).run(
-            session, environment, context_oid)
-        from smks_core.maya.rigging import stickerface_tools
-        stickerface_tools.select_config_nulls()
+        super().run(session, environment, context_oid)
+
+        from smks_core.maya.rigging.stickerface_tools import (
+            select_config_nulls)
+        select_config_nulls()
 
 
 SelectStickerFaceConfigNulls(get_toolbox_for(__file__))

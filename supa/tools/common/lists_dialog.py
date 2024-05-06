@@ -16,7 +16,8 @@ class ListsDialog(AMTool):
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(ListsDialog, self).__init__(toolbox)
+        super().__init__(toolbox)
+        self.dialog = None
 
     def title(self):
         """Tool Title."""
@@ -32,7 +33,7 @@ class ListsDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        super(ListsDialog, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
         from supa.lib.py_tools.qt.dialogs import lists_dialog
         self.dialog = lists_dialog.ListsDialog()
         self.dialog.show()

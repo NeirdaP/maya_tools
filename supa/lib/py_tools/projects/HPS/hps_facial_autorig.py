@@ -1,15 +1,17 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.maya.rigging import guides, rig_tools
-from smks_core.maya.rigging import autorig
-from smks_core.maya import decorators
+
+from smks_core.maya.decorators import undoable
+from smks_core.maya.rigging.autorig import AbstractAutorig
+from smks_core.maya.rigging.guides import guide_items, unguide_items
+from smks_core.maya.rigging.rig_tools import create_controller
 from . import hps_tools, hps_lib
 
 
 LINE = '-' * 80
 
 
-class HpsFacialAutoRig(autorig.AbstractAutorig):
+class HpsFacialAutoRig(AbstractAutorig):
 
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -84,8 +86,9 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
             up_axis = self._get_side_axis(side, self.secondary_axis)
             LOGGER.info('up_axis: {}'.format(up_axis))
 
-            side_guides, side_guide_ups = guides.guide_items(
-                [eye_jnt, end_jnt], aim_axis=aim_axis, up_axis=up_axis)
+            side_guides, side_guide_ups = guide_items([eye_jnt, end_jnt],
+                                                      aim_axis=aim_axis,
+                                                      up_axis=up_axis)
 
             end_guide = side_guides.get(end_jnt)
             guide_up = side_guide_ups.get(eye_jnt)
@@ -110,32 +113,29 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
                 raise RuntimeError(
                     'Registered end_jnt {} does not exist'.format(end_jnt))
             # Remove guides constraint
-            guides.unguide_items(
-                [eye_jnt, end_jnt],
-                aim_axis=self.primary_axis, up_axis=self.secondary_axis)
+            unguide_items([eye_jnt, end_jnt], aim_axis=self.primary_axis,
+                          up_axis=self.secondary_axis)
 
             # Create controller
             aim_axis = self._get_side_axis(side, self.primary_axis)
             scale_factor = hps_tools.get_scale_factor(eye_jnt)
-            aim_anim = rig_tools.create_controller(
-                'Circle', name=eye_jnt, suffix='anim',
-                direction=aim_axis,
-                scale=(scale_factor,) * 3)
+            aim_anim = create_controller('Circle', name=eye_jnt,
+                                         suffix='anim', direction=aim_axis,
+                                         scale=(scale_factor,) * 3)
             up_null = mc.createNode('transform', name='{}_up'.format(eye_jnt))
             position = mc.xform(eye_jnt, q=True, ws=True, t=True)
             position = [
                 position[0], position[1] + scale_factor * 4, position[2]]
             mc.xform(up_null, ws=True, t=position)
 
-            mc.aimConstraint(
-                aim_anim, eye_jnt, o=(0, 0, 0), w=1,
-                aimVector=(0, 0, -1), upVector=(0, 1, 0),
-                worldUpType='object', worldUpObject=up_null)
+            mc.aimConstraint(aim_anim, eye_jnt, o=(0, 0, 0), w=1,
+                             aimVector=(0, 0, -1), upVector=(0, 1, 0),
+                             worldUpType='object', worldUpObject=up_null)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @decorators.undoable
+    @undoable
     def initialize(self):
         self.progress = self._init_progress()
         try:
@@ -161,7 +161,7 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
             -1 * src_position[0], src_position[1], src_position[2])
         mc.xform(dest_guide, ws=True, t=dest_position)
 
-    @decorators.undoable
+    @undoable
     def match_side(self, src, dest):
 
         LOGGER.info('src: {}'.format(src))
@@ -189,7 +189,7 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
 
                 self.match_guides(src_guide, dest_guide)
 
-    @decorators.undoable
+    @undoable
     def autorig(self):
         self.progress = self._init_progress()
         try:

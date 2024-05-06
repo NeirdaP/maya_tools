@@ -9,7 +9,7 @@ class UnlockNodes(AMTool):
     </h3></p><br>
     """
     def __init__(self, toolbox):
-        super(UnlockNodes, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return self.__class__.__name__
@@ -22,11 +22,11 @@ class UnlockNodes(AMTool):
         # return 110, 220, 110
 
     def run(self, session, environment, context_oid):
-        super(UnlockNodes, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
-        from smks_core.maya import scene
-        from smks_core.maya import selection
-        scene.lock_nodes(selection.get_selected_items(), False)
+        from smks_core.maya.scene import lock_nodes
+        from smks_core.maya.selection import get_selected_items
+        lock_nodes(get_selected_items(), False)
 
 
 UnlockNodes(get_toolbox_for(__file__))

@@ -5,12 +5,11 @@ import maya
 from qtpy import QtGui, QtWidgets, QtCore
 from shiboken import wrapInstance
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
-from smks_core.maya import hierarchy
+
+from smks_core.maya.hierarchy import MayaItem
 from supa.lib.py_tools.projects.entomon import tests
 from supa.lib.py_tools.qt import supa_dialog
 
-# reload(hierarchy)
-# reload(supa_dialog)
 
 
 ICON_PATH = os.path.join(
@@ -126,7 +125,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 
     def export_face_config_button_pushed(self):
         self.logger.debug('export_face_config_button_pushed')
-        root_instance = hierarchy.MayaItem('face_anim_root')
+        root_instance = MayaItem('face_anim_root')
 
         # Save config as a json file
         save = 1
@@ -148,7 +147,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 
     def import_face_config_button_pushed(self):
         self.logger.debug('import_face_config_button_pushed')
-        root_instance = hierarchy.MayaItem('face_anim_root')
+        root_instance = MayaItem('face_anim_root')
         root_instance.import_xform()
         root_instance.apply_xform()
 

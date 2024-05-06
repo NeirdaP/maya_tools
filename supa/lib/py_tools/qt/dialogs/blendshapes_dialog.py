@@ -1,7 +1,21 @@
 from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets
-from smks_core.maya import blendshapes, selection
-from smks_core.maya.rigging import extract_blendshapes, blendshape_tools
+from qtpy.QtGui import QDoubleValidator
+from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
+                            QCheckBox)
+
+from smks_core.maya.blendshapes import (get_blendshapes_nodes_from_item,
+                                        get_all_static_blendshapes,
+                                        get_item_blendshapes)
+
+from smks_core.maya.rigging.blendshape_tools import (remote_blendshapes,
+                                                     add_smart_input_blendshapes,
+                                                     copy_blendshape_node)
+from smks_core.maya.rigging.extract_blendshapes import (
+    extract_blendshapes_from_item)
+
+from smks_core.maya.selection import (get_selected_items, get_selected_meshes,
+                                      select_items)
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import decorators
@@ -28,21 +42,21 @@ class BlendShapesDialog(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'blendshapes_dialog'
 
-    def __init__(self, model_instance, parent=None):
+    def __init__(self, model_instance):
         self.model = model_instance
 
-        super(BlendShapesDialog, self).__init__(parent=parent)
+        super().__init__()
 
         self.resize(350, 10)
         # Main Layout ---------------------------------------------------------
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
         # Source item Layout --------------------------------------------------
-        source_item_layout = QtWidgets.QHBoxLayout()
+        source_item_layout = QHBoxLayout()
 
         source_item_btn = sw.SmartButton(self._load_source_item)
 
-        self._source_item_line = QtWidgets.QLineEdit(self.model.selected_item)
+        self._source_item_line = QLineEdit(self.model.selected_item)
         self._source_item_line.setReadOnly(True)
         self._source_item_line.textChanged.connect(
             self._source_item_line_text_changed)
@@ -51,17 +65,17 @@ class BlendShapesDialog(MayaDialog):
         # ----------------------------------------------------------------------
 
         # BsNodes Layout ------------------------------------------------------
-        bs_nodes_layout = QtWidgets.QHBoxLayout()
+        bs_nodes_layout = QHBoxLayout()
 
-        source_blendshape_label = QtWidgets.QLabel('Associated bsNodes')
+        source_blendshape_label = QLabel('Associated bsNodes')
         bs_nodes_layout.addWidget(source_blendshape_label)
 
-        self._bs_nodes_amount_line = QtWidgets.QLineEdit()
+        self._bs_nodes_amount_line = QLineEdit()
         self._bs_nodes_amount_line.setMaximumWidth(50)
         self._bs_nodes_amount_line.setReadOnly(True)
         bs_nodes_layout.addWidget(self._bs_nodes_amount_line)
 
-        self._bs_nodes_line = QtWidgets.QLineEdit()
+        self._bs_nodes_line = QLineEdit()
         self._bs_nodes_line.setReadOnly(True)
         bs_nodes_layout.addWidget(self._bs_nodes_line)
         # ----------------------------------------------------------------------
@@ -74,34 +88,34 @@ class BlendShapesDialog(MayaDialog):
             Check this if you want to keep the current weights settings, or
             uncheck if you want every shape to be reset to 0 before extraction.
         ''')
-        extract_settings_layout = QtWidgets.QHBoxLayout()
+        extract_settings_layout = QHBoxLayout()
 
-        keep_current_weights_layout = QtWidgets.QHBoxLayout()
-        self.keep_current_weights_check_box = QtWidgets.QCheckBox()
+        keep_current_weights_layout = QHBoxLayout()
+        self.keep_current_weights_check_box = QCheckBox()
         self.keep_current_weights_check_box.stateChanged.connect(
             self._update_keep_current_weights)
         self.keep_current_weights_check_box.setToolTip(current_weights_tooltip)
         self.keep_current_weights_check_box.setChecked(
             self.model.keep_current_weights)
 
-        extract_weight_values_label = QtWidgets.QLabel('Extract Weight Values')
+        extract_weight_values_label = QLabel('Extract Weight Values')
         extract_weight_values_label.setToolTip(
             self._update_extract_weight_values.__doc__)
 
         extract_weight_values_str = [
             str(v) for v in self.model.extract_weight_values]
         extract_weight_values = ','.join(extract_weight_values_str)
-        self.extract_weight_values_line = QtWidgets.QLineEdit(
+        self.extract_weight_values_line = QLineEdit(
             extract_weight_values)
         self.extract_weight_values_line.textChanged.connect(
             self._update_extract_weight_values)
         self.extract_weight_values_line.setToolTip(
             self._update_extract_weight_values.__doc__)
 
-        validator = QtGui.QDoubleValidator()
+        validator = QDoubleValidator()
         self.extract_weight_values_line.setValidator(validator)
 
-        keep_current_weights_label = QtWidgets.QLabel('Keep Current Weights')
+        keep_current_weights_label = QLabel('Keep Current Weights')
         keep_current_weights_label.setToolTip(current_weights_tooltip)
 
         keep_current_weights_layout.addWidget(
@@ -118,11 +132,11 @@ class BlendShapesDialog(MayaDialog):
         # ----------------------------------------------------------------------
 
         # bs group ------------------------------------------------------------
-        remote_bs_layout = QtWidgets.QHBoxLayout()
+        remote_bs_layout = QHBoxLayout()
 
         bs_grp_btn = sw.SmartButton(self._load_bs_grp)
 
-        self._remote_bs_grp_line = QtWidgets.QLineEdit()
+        self._remote_bs_grp_line = QLineEdit()
         self._remote_bs_grp_line.setReadOnly(True)
 
         remote_bs_layout.addWidget(bs_grp_btn)
@@ -130,11 +144,11 @@ class BlendShapesDialog(MayaDialog):
         # ----------------------------------------------------------------------
 
         # bs_layout -----------------------------------------------------------
-        base_item_layout = QtWidgets.QHBoxLayout()
+        base_item_layout = QHBoxLayout()
 
         base_item_btn = sw.SmartButton(self._load_base_item)
 
-        self._base_item_line = QtWidgets.QLineEdit()
+        self._base_item_line = QLineEdit()
         self._base_item_line.setReadOnly(True)
 
         base_item_layout.addWidget(base_item_btn)
@@ -142,11 +156,11 @@ class BlendShapesDialog(MayaDialog):
         # ----------------------------------------------------------------------
 
         # remote_item ---------------------------------------------------------
-        remote_item_layout = QtWidgets.QHBoxLayout()
+        remote_item_layout = QHBoxLayout()
 
         remote_item_btn = sw.SmartButton(self._load_remote_item)
 
-        self._remote_item_line = QtWidgets.QLineEdit()
+        self._remote_item_line = QLineEdit()
         self._remote_item_line.setReadOnly(True)
 
         remote_item_layout.addWidget(remote_item_btn)
@@ -162,11 +176,10 @@ class BlendShapesDialog(MayaDialog):
         layout.addLayout(base_item_layout)
         layout.addLayout(remote_item_layout)
 
-        for callback in (
-                self._remote_blendshapes_from_bs_node,
-                self._copy_blendshape_node,
-                self._add_input_blendshapes,
-                self._select_item_blendshapes):
+        for callback in (self._remote_blendshapes_from_bs_node,
+                         self._copy_blendshape_node,
+                         self._add_input_blendshapes,
+                         self._select_item_blendshapes):
             layout.addWidget(sw.SmartButton(callback))
         layout.addStretch()
 
@@ -176,16 +189,16 @@ class BlendShapesDialog(MayaDialog):
 
     @property
     def selected_items(self):
-        return selection.get_selected_items()
+        return get_selected_items()
 
     @property
     def selected_meshes(self):
-        return selection.get_selected_meshes()
+        return get_selected_meshes()
 
     @property
     def selected_deformables(self):
-        return selection.get_selected_meshes()
-        selected_deformables = selection.get_selected_deformables()
+        return get_selected_meshes()
+        selected_deformables = get_selected_deformables()
         LOGGER.debug('{} deformable items are selected'.format(
             len(selected_deformables)))
         if not self.selected_deformables:
@@ -255,8 +268,8 @@ class BlendShapesDialog(MayaDialog):
 
     # QLineEdit text changed callbacks ----------------------------------------
     def _source_item_line_text_changed(self):
-        self.model.bs_nodes = blendshapes.get_blendshapes_nodes_from_item(
-            self.model.selected_item)
+        self.model.bs_nodes = get_blendshapes_nodes_from_item(
+                self.model.selected_item)
         print('bs_nodes: {}'.format(len(self.model.bs_nodes)))
 
         if self.model.bs_nodes:
@@ -291,7 +304,7 @@ class BlendShapesDialog(MayaDialog):
 
     @decorators.notify_user
     def _select_bs_node(self):
-        selection.select_items(self.model.bs_nodes)
+        select_items(self.model.bs_nodes)
 
     @decorators.notify_user
     def _extract_blendshapes(self):
@@ -299,7 +312,7 @@ class BlendShapesDialog(MayaDialog):
             LOGGER.error(
                 'Please Load an item deformed by a blendShape node first!')
         for bs_node in self.model.bs_nodes:
-            bs_names = extract_blendshapes.extract_blendshapes_from_item(
+            bs_names = extract_blendshapes_from_item(
                 self.model.selected_item,
                 values=self.model.extract_weight_values,
                 keep_current_weights=self.model.keep_current_weights)
@@ -307,12 +320,11 @@ class BlendShapesDialog(MayaDialog):
 
     @decorators.notify_user
     def _remote_blendshapes_from_bs_node(self):
-        blendshape_tools.remote_blendshapes(
-            bs_node=self.model.remote_bs_node,
-            bs_grp=self.model.remote_bs_grp,
-            base_item=self.model.base_item,
-            remote_item=self.model.remote_item,
-            remote_factor=self.model.remote_factor)
+        remote_blendshapes(bs_node=self.model.remote_bs_node,
+                           bs_grp=self.model.remote_bs_grp,
+                           base_item=self.model.base_item,
+                           remote_item=self.model.remote_item,
+                           remote_factor=self.model.remote_factor)
 
     @decorators.notify_user
     def _update_keep_current_weights(self, state):
@@ -335,7 +347,7 @@ class BlendShapesDialog(MayaDialog):
     def _add_input_blendshapes(self):
         LOGGER.info('self.selected_deformables: {}'.format(
             self.selected_deformables))
-        blendshape_tools.add_smart_input_blendshapes(self.selected_deformables)
+        add_smart_input_blendshapes(self.selected_deformables)
 
     @decorators.notify_user
     def _copy_blendshape_node(self):
@@ -357,8 +369,7 @@ class BlendShapesDialog(MayaDialog):
 
         # source_bsnodes = deformers.get_related_deformer(
         #     item=source_item, deformer_type='blendshape')
-        source_bs_nodes = blendshapes.get_blendshapes_nodes_from_item(
-            source_item)
+        source_bs_nodes = get_blendshapes_nodes_from_item(source_item)
         if not source_bs_nodes:
             raise RuntimeError(
                 "No blendshape node found from source item: '{}'.".format(
@@ -374,7 +385,7 @@ class BlendShapesDialog(MayaDialog):
         if not confirm_dialog.exec_():
             raise RuntimeError('Aborted by User')
 
-        related_blendShape_nodes = blendshape_tools.copy_blendshape_node(
+        related_blendShape_nodes = copy_blendshape_node(
             blendshape_nodes=source_bs_nodes,
             destination_item=destination_item)
         for related_blendShape_node in related_blendShape_nodes:
@@ -382,9 +393,9 @@ class BlendShapesDialog(MayaDialog):
 
     @decorators.notify_user
     def _get_all_static_blendshapes(self):
-        blendshapes.get_all_static_blendshapes(create_set=self.create_set)
+        get_all_static_blendshapes(create_set=self.create_set)
 
     @decorators.notify_user
     def _select_item_blendshapes(self):
-        item_blendshapes = blendshapes.get_item_blendshapes(self.selected_item)
-        selection.select_items(item_blendshapes)
+        item_blendshapes = get_item_blendshapes(self.selected_item)
+        select_items(item_blendshapes)

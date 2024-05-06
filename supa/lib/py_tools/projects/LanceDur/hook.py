@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
 import sys
-from smks_core.maya import animation
+
+from smks_core.maya.animation import remove_all_anim_curves
 
 #  _                                  ____       _   _   _
 # | |    ___   __ _  __ _  ___ _ __  / ___|  ___| |_| |_(_)_ __   __ _ ___
@@ -25,6 +26,6 @@ logger.info('Start...')
 
 # Remove Animation Curves
 logger.info('Removing all animation curves frm the scene...')
-animation.remove_all_anim_curves()
+remove_all_anim_curves()
 
 logger.info('End.')

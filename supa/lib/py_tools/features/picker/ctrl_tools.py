@@ -1,9 +1,10 @@
 from smks_core.logging import LOGGER, SPACE
-# import math
-# import numpy
-# from scipy.spatial.distance import cdist
-from smks_core.maya import display, selection, bounding_boxes, shapes
+from smks_core.maya.bounding_boxes import get_items_bounding_box
+from smks_core.maya.display import get_index_color, get_rgb_code_from_index
+
 from smks_core.maya.naming import get_items_from_name_pattern
+from smks_core.maya.selection import get_selected_items, select_items
+from smks_core.maya.shapes import get_shapes
 
 
 def get_controllers(asset=None, prefix='', suffix='_anim'):
@@ -35,8 +36,8 @@ def sort_by_tokens_amount(items):
         tokens = item.split('_')
         tokens_dict[item] = len(tokens)
 
-    sorted_dict = sorted(
-        iter(tokens_dict.items()), key=lambda k_v: (k_v[1], k_v[0]), reverse=True)
+    sorted_dict = sorted(iter(tokens_dict.items()),
+                         key=lambda k_v: (k_v[1], k_v[0]), reverse=True)
     LOGGER.debug('sorted_dict:')
     sorted_list = []
     for key, value in sorted_dict:
@@ -49,8 +50,8 @@ def sort_by_tokens_amount(items):
     return sorted_list
 
 
-def get_best_group_from_name(
-        name, controllers, used_controllers=[], allow_full_group=False):
+def get_best_group_from_name(name, controllers, used_controllers:list = None,
+                             allow_full_group=False):
     LOGGER.debug('{}name: {}'.format(SPACE, name))
     tokens = name.split('_')
     best_group = []
@@ -104,7 +105,7 @@ def convert_to_index_groups(controllers, controllers_groups):
 
 
 def get_space_info(controllers, return_bbox=False, ignore_z=True):
-    bbox = bounding_boxes.get_items_bounding_box(controllers)
+    bbox = get_items_bounding_box(controllers)
     size_x = bbox[3] - bbox[0]
     size_y = bbox[4] - bbox[1]
     size_z = bbox[5] - bbox[2]
@@ -177,7 +178,7 @@ def get_groups_directions(controllers, controllers_groups):
 
 def get_controllers_bbox(controllers):
     # Wrap function
-    return bounding_boxes.get_items_bounding_box(controllers)
+    return get_items_bounding_box(controllers)
 
 
 def check_controllers_groups(controllers, controllers_groups):
@@ -276,10 +277,10 @@ def get_item_color(item):
     color = None
     color_index = None
     # First look through the shapes
-    item_shapes = shapes.get_shapes(item)
+    item_shapes = get_shapes(item)
     shape_color_indexes = []
     for item_shape in item_shapes:
-        shape_color_index = display.get_index_color(item_shape)
+        shape_color_index = get_index_color(item_shape)
         if shape_color_index is not None:
             if shape_color_index not in shape_color_indexes:
                 shape_color_indexes.append(shape_color_index)
@@ -288,24 +289,23 @@ def get_item_color(item):
         color_index = shape_color_indexes[0]
     # If no color could be found from the shape, look from the transform
     if color_index is None:
-        color_index = display.get_index_color(item)
+        color_index = get_index_color(item)
     if color_index is None:
         LOGGER.debug(
             'Unable to find any color for {}'.format(item))
     else:
         LOGGER.debug('Getting rgb code from index {}'.format(color_index))
-        rgb_0_1 = display.get_rgb_code_from_index(color_index)
+        rgb_0_1 = get_rgb_code_from_index(color_index)
         color = [c * 255 for c in rgb_0_1]
     return color
 
 
 def select_controllers(controllers_to_select):
     LOGGER.debug('Selecting controllers {}'.format(controllers_to_select))
-    selection.select_items(controllers_to_select)
-    selected_items = selection.get_selected_items()
+    select_items(controllers_to_select)
+    selected_items = get_selected_items()
     if selected_items:
-        LOGGER.debug(
-            '{} controllers are now selected.'.format(len(selected_items)))
+        LOGGER.debug(f'{len(selected_items)} controllers are now selected.')
     else:
         LOGGER.debug('No controller selected.')
     return selected_items

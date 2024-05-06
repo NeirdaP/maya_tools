@@ -4,8 +4,11 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QLabel, QListWidget,
                             QGridLayout)
 
 from smks_core.exceptions import ReferencedShadingError
-from smks_core.maya import pymel_tools, shaders, shapes
-from smks_core.maya.rigging import shaders as rig_shaders
+from smks_core.maya.pymel_tools import cast_node
+from smks_core.maya.rigging.shaders import remove_reference_shader_edits
+from smks_core.maya.shaders import (get_assigned_shaders,
+                                    assignObjectListToShader, unassign_shader)
+from smks_core.maya.shapes import get_intermediate_state, get_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.decorators import notify_user
@@ -19,8 +22,7 @@ class Dialog(QDialog):
     def __init__(self, shaders, message='', *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.setWindowFlags(
-            self.windowFlags() | Qt.WindowStaysOnTopHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
         self.setModal(True)
 
         self.setLayout(QVBoxLayout())
@@ -69,7 +71,7 @@ class ShapeItem(QListWidgetItem):
 
     @property
     def icon(self):
-        if shapes.get_intermediate_state(self.shape):
+        if get_intermediate_state(self.shape):
             icon = self.ghost_shape_icon if self.ghost \
                 else self.intermediate_shape_icon
         else:
@@ -77,7 +79,7 @@ class ShapeItem(QListWidgetItem):
 
         for _ in self.assigned_shaders:
             if _ is self.shader:
-                if shapes.get_intermediate_state(self.shape):
+                if get_intermediate_state(self.shape):
                     icon = self.ghost_shape_icon_y if self.ghost \
                         else self.intermediate_shape_icon_y
                 else:
@@ -219,7 +221,7 @@ class ShadersDialog(MayaDialog):
 
     @property
     def ghost_shapes(self):
-        return shapes.get_ghost_shapes(self.selected_shaded_geometry)
+        return get_ghost_shapes(self.selected_shaded_geometry)
 
     @property
     def selected_shape(self):
@@ -244,8 +246,7 @@ class ShadersDialog(MayaDialog):
         if self.selection_shapes:
             for shape in self.selection_shapes:
                 shape_item = ShapeItem(shape)
-                shape_item.assigned_shaders = shaders.get_assigned_shaders(
-                    shape)
+                shape_item.assigned_shaders = get_assigned_shaders(shape)
                 self.shapes_list_wid.addItem(shape_item)
                 self.shape_items.append(shape_item)
 
@@ -318,7 +319,7 @@ class ShadersDialog(MayaDialog):
             raise RuntimeError('Aborted by user')
         try:
             shader_to_assign = str(self.shaders[shader_index])
-            shaders.assignObjectListToShader(objList=[self.selected_shape],
+            assignObjectListToShader(objList=[self.selected_shape],
                                              shader=self.shaders[shader_index])
 
         except ReferencedShadingError as e:
@@ -331,36 +332,33 @@ class ShadersDialog(MayaDialog):
                         f'\nThis action is not undoable.\nDo you want to '
                         f'continue ?')
             if dialog.exec_():
-                rig_shaders.remove_reference_shader_edits(e.reference, e.shape)
+                remove_reference_shader_edits(e.reference, e.shape)
 
-                shaders.assignObjectListToShader(
-                    objList=[self.selected_shape],
-                    shader=pymel_tools.cast_node(shader_to_assign))
+                assignObjectListToShader(objList=[self.selected_shape],
+                                         shader=cast_node(shader_to_assign))
 
     @notify_user
     def _unassign_shader(self):
-        dialog = ConfirmDialog(message='Are you sure you want to '
-                                                     'unassign shader from '
-                                                     f'shape '
-                                                     f'{self.selected_shape}?')
+        dialog = ConfirmDialog(message='Are you sure you want to unassign '
+                                       f'shader from shape '
+                                       f'{self.selected_shape}?')
         if not dialog.exec_():
             raise RuntimeError('Aborted by user')
-        shaders.unassign_shader(self.selected_shape)
+        unassign_shader(self.selected_shape)
 
     @notify_user
     def _delete_ghost_shape(self):
         """Delete selected shape (only if it's a real ghost shape)"""
         dialog = ConfirmDialog(message=f'Are you sure you want '
-                                                     f'to delete shape '
-                                                     f'{self.selected_shape} ?')
+                                       f'to delete shape '
+                                       f'{self.selected_shape} ?')
         if not dialog.exec_():
             raise RuntimeError('Aborted by user')
 
         if not self.shapes_list_wid.currentItem().intermediate:
-            raise RuntimeError(
-                'Selected shape {} is not an intermediate shape hence cannot '
-                'be a ghost shape.'
-                '\nDelete aborted.'.format(self.selected_shape))
+            raise RuntimeError(f'Selected shape {self.selected_shape} is not '
+                               f'an intermediate shape hence cannot be a '
+                               f'ghost shape.\nDelete aborted.')
         if not self.shapes_list_wid.currentItem().ghost:
             raise RuntimeError(f'Selected shape {self.selected_shape} is not '
                                f'identified as a ghost shape.\nDelete aborted.')

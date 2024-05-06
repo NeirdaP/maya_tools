@@ -1,24 +1,22 @@
 import traceback
 from smks_core.logging import LOGGER
-try:
 
-    from smks_core.maya.rigging import attribute_switches
+try:
     import maya.cmds
-    # reload(attribute_switches)
+    from smks_core.maya.rigging.attribute_switches import (
+        create_switch_attribute)
     inputs = []
     prefix = 'mod:Hair'
     suffixes = ('msh', 'geo')
     attribute_name = 'visibility'
     asset = get_scene_info('asset')
-    LOGGER.info('asset: {}'.format(asset))
+    LOGGER.info(f'asset: {asset}')
 
     for suffix in suffixes:
-        hair_pattern = '{}{}_{}.{}'.format(
-            prefix, asset, suffix, attribute_name)
+        hair_pattern = f'{prefix}{asset}_{suffix}.{attribute_name}'
         items = maya.cmds.ls(hair_pattern)
         if not items:
-            raise RuntimeError(
-                'Unable to find Hair nammed {}'.format(hair_pattern))
+            raise RuntimeError(f'Unable to find Hair named {hair_pattern}')
         if len(items) > 1:
             raise RuntimeError(
                 'More than one object matches pattern: {}'.format(
@@ -27,10 +25,8 @@ try:
 
     labels = ['Anim', 'Render']
 
-    attribute_switches.create_switch_attribute(
-        master_item='VALID_ActorBase_setup:spine_05_ctrl',
-        attr_name='hair_switch',
-        inputs=inputs,
-        labels=labels)
+    create_switch_attribute(master_item='VALID_ActorBase_setup:spine_05_ctrl',
+                            attr_name='hair_switch', inputs=inputs,
+                            labels=labels)
 except Exception:
     traceback.print_exc()

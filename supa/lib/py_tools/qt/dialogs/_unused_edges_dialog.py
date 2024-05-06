@@ -1,6 +1,10 @@
 from qtpy import QtWidgets
+
+from smks_core.maya.get_closest_edges import (get_closest_edges,
+                                              create_closest_rivet)
+from smks_core.maya.selection import get_selected_items
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from smks_core.maya import selection, get_closest_edges
 
 
 class EdgesModel(object):
@@ -31,11 +35,11 @@ class EdgesDialog(MayaDialog):
         self.setWindowTitle("Edges Tools")
 
     def add_selected_ref_items(self):
-        self.data.set_ref_items(selection.get_selected_items())
+        self.data.set_ref_items(get_selected_items())
         self.ref_items_line.setText(str(self.data.ref_items))
 
     def add_selected_geometry(self):
-        self.data.set_geometry(selection.get_selected_items()[0])
+        self.data.set_geometry(get_selected_items()[0])
         self.geometry_line.setText(str(self.data.geometry))
 
     def get_closest_edges(self):
@@ -43,14 +47,14 @@ class EdgesDialog(MayaDialog):
         geometry = self.data.geometry
         print("getting closest edges...")
         for ref_item in ref_items:
-            get_closest_edges.get_closest_edges(ref_item, geometry)
+            get_closest_edges(ref_item, geometry)
 
     def create_closest_rivets(self):
         ref_items = self.data.ref_items
         geometry = self.data.geometry
         print("Creating closest rivets...")
         for ref_item in ref_items:
-            get_closest_edges.create_closest_rivet(ref_item, geometry)
+            create_closest_rivet(ref_item, geometry)
 
     def user_input_interface(self):
         groupBox = QtWidgets.QGroupBox("User Inputs")

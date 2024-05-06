@@ -1,22 +1,23 @@
 """Create From Loops Ui Module."""
-from smks_core.logging import LOGGER
-from qtpy import QtWidgets
+from qtpy.QtWidgets import (QWidget, QLineEdit, QVBoxLayout, QGridLayout,
+                            QLabel, QHBoxLayout)
 
+from smks_core.logging import LOGGER
+
+from smks_core.maya.selection import get_selected_items, select_items
 from smks_core.maya.settings import warn_symmetry
 from smks_core.python.properties import ctrl_property
-from smks_core.maya import selection
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
-class CreateFromComponentsWidget(QtWidgets.QWidget):
+class CreateFromComponentsWidget(QWidget):
     """Create From Loops."""
     @staticmethod
     def get_button(callback):
-        return sw.SmartButton(
-            callback,
-            sw.SmartIcon(callback.__name__.split('_')[1]),
-            label=False)
+        return SmartButton(callback,
+                           SmartIcon(callback.__name__.split('_')[1]),
+                           label=False)
 
     # Read/wright properties
     # default value is defined in this class.
@@ -44,20 +45,20 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
 
     def __init__(self, *args, **kwargs):
         """Initialize Constructor."""
-        super(CreateFromComponentsWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
         # self.layout().setContentsMargins(0, 0, 0, 0)
 
-        self.loops_selection_line = QtWidgets.QLineEdit()
-        self.ups_selection_line = QtWidgets.QLineEdit()
-        self.reselect_loop_line = QtWidgets.QLineEdit()
-        self.reselect_up_line = QtWidgets.QLineEdit()
+        self.loops_selection_line = QLineEdit()
+        self.ups_selection_line = QLineEdit()
+        self.reselect_loop_line = QLineEdit()
+        self.reselect_up_line = QLineEdit()
 
-        grid_layout = QtWidgets.QGridLayout()
+        grid_layout = QGridLayout()
 
-        grid_layout.addWidget(QtWidgets.QLabel('Loop'), 0, 0)
+        grid_layout.addWidget(QLabel('Loop'), 0, 0)
         grid_layout.addWidget(self.get_button(self._add_loop_selection),
                               0, 1)
         grid_layout.addWidget(self.loops_selection_line, 0, 2)
@@ -79,21 +80,18 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         grid_layout.addWidget(self.reselect_up_line, 1, 5)
         grid_layout.addWidget(self.get_button(self._reselect_up_selection),
                               1, 6)
-        grid_layout.addWidget(QtWidgets.QLabel('Up'), 1, 0)
+        grid_layout.addWidget(QLabel('Up'), 1, 0)
 
-        for line_edit in (
-                self.loops_selection_line,
-                self.ups_selection_line,
-                self.reselect_loop_line,
-                self.reselect_up_line):
+        for line_edit in (self.loops_selection_line, self.ups_selection_line,
+                          self.reselect_loop_line, self.reselect_up_line):
             line_edit.setEnabled(False)
 
         # Option check boxes
-        options_layout = QtWidgets.QHBoxLayout()
+        options_layout = QHBoxLayout()
 
         # Create Placed Items button ------------------------------------------
-        self.generate_items_from_loops_button = sw.SmartButton(
-            self._create_from_loops, icon=sw.SmartIcon('loops'))
+        self.generate_items_from_loops_button = SmartButton(
+                self._create_from_loops, icon=SmartIcon('loops'))
 
         self.layout().addLayout(grid_layout)
         self.layout().addLayout(options_layout)
@@ -148,7 +146,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     def _reselect_loop_selection(self):
         """Reselect each loop selection group from the stored selections."""
         i = self.reselect_loop_idx
-        selection.select_items(self.center_selection_seq[i])
+        select_items(self.center_selection_seq[i])
         self._update_reselect_loop_line()
         if i < len(self.center_selection_seq) - 1:
             self.reselect_loop_idx += 1
@@ -177,7 +175,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         Add a new selection group which center will be the up of the
         created items.
         """
-        selected_items = selection.get_selected_items()
+        selected_items = get_selected_items()
         LOGGER.debug(selected_items)
         self.ups_selection_seq.append(selected_items)
         self._update_ups()
@@ -188,7 +186,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     def _reselect_up_selection(self):
         """Reselect each up selection group from the stored selections."""
         i = self.reselect_up_idx
-        selection.select_items(self.ups_selection_seq[i])
+        select_items(self.ups_selection_seq[i])
         self._update_reselect_up_line()
         if i < len(self.ups_selection_seq) - 1:
             self.reselect_up_idx += 1
@@ -197,7 +195,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
 
     def _remove_last_up_selection(self):
         """Remove last selection group from the stored selections."""
-        selected_items = selection.get_selected_items()
+        selected_items = get_selected_items()
         LOGGER.debug('selected_items: {}'.format(selected_items))
         del self.ups_selection_seq[-1]
         self._update_ups()

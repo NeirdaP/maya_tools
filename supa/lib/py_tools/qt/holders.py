@@ -3,10 +3,11 @@ from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QLabel
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya import display
+from smks_core.maya.display import display_hud_message
 from smks_core.maya.xforms import PM_TRANSFORM_TYPES
-from .decorators import notify_user
-from .smart_widgets import SmartIcon, SmartButton
+
+from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
 class SmartHolder(QWidget):
@@ -83,8 +84,8 @@ class SmartHolder(QWidget):
     @property
     def instance(self):
         if self.multi:
-            raise AttributeError('Single item should not be called from a multi '
-                                 'holder')
+            raise AttributeError('Single item should not be called from a '
+                                 'multi holder')
         if isinstance(self.instances, (list, tuple)):
             LOGGER.warning(f'self.instances is of type {type(self.instances)} '
                            f'but self.multi is {self.multi}')
@@ -168,9 +169,8 @@ class SmartHolder(QWidget):
             items = self.controller.get_item_of_type(self.item_type)
             self.set(items)
             if not self.instances:
-                display.display_hud_message(f"No item of type "
-                                            f"'{self.item_type}' found from"
-                                            f" selection.")
+                display_hud_message(f"No item of type '{self.item_type}' "
+                                    f"found from selection.")
             if self.callback:
                 if self.multi:
                     self.callback(items)

@@ -1,14 +1,19 @@
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
+                               QCheckBox)
+
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt import utils, smart_widgets as sw
-from smks_core.maya import constraint
+
+from smks_core.maya.constraint import mass_constraint
+
+from supa.lib.py_tools.qt.smart_widgets import ExpandingButton, SmartIcon
+from supa.lib.py_tools.qt.utils import get_tool_tip
 
 
 class MassConstrainUiModel(object):
     """Mass Constrain Ui Model."""
 
     def __init__(self):
-        super(MassConstrainUiModel, self).__init__()
+        super().__init__()
         self.parent_constraint = True
         self.orient_constraint = False
         self.point_constraint = False
@@ -21,7 +26,7 @@ class MassConstrainUiModel(object):
         self.maintain_offset = 2
 
 
-class MassConstrainUi(QtWidgets.QWidget):
+class MassConstrainUi(QWidget):
     """Constraint Switch."""
 
     @staticmethod
@@ -64,7 +69,7 @@ class MassConstrainUi(QtWidgets.QWidget):
         self.model = model
 
         # Qt ##################################################################
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
         # Constraint Type
         settings = (
@@ -72,20 +77,19 @@ class MassConstrainUi(QtWidgets.QWidget):
             (self._update_model_orient, self.controller.orient_constraint),
             (self._update_model_point, self.controller.point_constraint),
             (self._update_model_scale, self.controller.scale_constraint))
-        constraint_types_layout = QtWidgets.QHBoxLayout()
+        constraint_types_layout = QHBoxLayout()
         # constraint_types_layout.addWidget(
         #     QtWidgets.QLabel('Constraint Type(s): '))
         for callback, model_variable in settings:
-            constraint_type_layout = QtWidgets.QHBoxLayout()
-            label = QtWidgets.QLabel(
-                callback.__name__.split('_')[-1].capitalize())
+            constraint_type_layout = QHBoxLayout()
+            label = QLabel(callback.__name__.split('_')[-1].capitalize())
 
-            label.setToolTip(utils.get_tool_tip(callback))
+            label.setToolTip(get_tool_tip(callback))
 
-            check_box = QtWidgets.QCheckBox()
+            check_box = QCheckBox()
             check_box.setChecked(model_variable)
             check_box.stateChanged.connect(callback)
-            check_box.setToolTip(utils.get_tool_tip(callback))
+            check_box.setToolTip(get_tool_tip(callback))
 
             constraint_type_layout.addWidget(check_box)
             constraint_type_layout.addWidget(label)
@@ -94,13 +98,13 @@ class MassConstrainUi(QtWidgets.QWidget):
         constraint_types_layout.addStretch()
         layout.addLayout(constraint_types_layout)
 
-        maintain_offset_layout = QtWidgets.QHBoxLayout()
-        maintain_offset_check_box = QtWidgets.QCheckBox()
+        maintain_offset_layout = QHBoxLayout()
+        maintain_offset_check_box = QCheckBox()
 
         maintain_offset_check_box.setChecked(self.controller.maintain_offset)
         maintain_offset_check_box.stateChanged.connect(
             self._update_maintain_offset)
-        maintain_offset_label = QtWidgets.QLabel('Maintain Offset')
+        maintain_offset_label = QLabel('Maintain Offset')
 
         maintain_offset_layout.addWidget(maintain_offset_check_box)
         maintain_offset_layout.addWidget(maintain_offset_label)
@@ -109,8 +113,8 @@ class MassConstrainUi(QtWidgets.QWidget):
 
         # Add Constraint Switch Button
         callback = self._mass_constrain_items
-        add_constraint_switch_button = sw.ExpandingButton(
-            callback, sw.SmartIcon('constraint', 'yellow'))
+        add_constraint_switch_button = ExpandingButton(
+                callback, SmartIcon('constraint', 'yellow'))
         # nice_name = ' '.join(self._get_nice_name_parts(callback.__name__))
 
         layout.addLayout(maintain_offset_layout)
@@ -144,9 +148,8 @@ class MassConstrainUi(QtWidgets.QWidget):
 
         Select all follower items you want to constrain and a leader item last.
         """
-        constraint.mass_constraint(
-            parentConstraint=self.controller.parent_constraint,
-            pointConstraint=self.controller.point_constraint,
-            orientConstraint=self.controller.orient_constraint,
-            scaleConstraint=self.controller.scale_constraint,
-            maintainOffset=self.controller.maintain_offset)
+        mass_constraint(parentConstraint=self.controller.parent_constraint,
+                        pointConstraint=self.controller.point_constraint,
+                        orientConstraint=self.controller.orient_constraint,
+                        scaleConstraint=self.controller.scale_constraint,
+                        maintainOffset=self.controller.maintain_offset)

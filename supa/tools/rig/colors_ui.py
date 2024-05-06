@@ -27,9 +27,9 @@ class ColorsUi(AMTool):
 
     def run(self, session, environment, context_oid):
         super(ColorsUi, self).run(session, environment, context_oid)
-        from smks_core.maya.rigging import display as rig_display
+        from smks_core.maya.rigging.display import set_auto_color
         import pymel.core as pm
-        rig_display.set_auto_color(pm.ls(sl=True))
+        set_auto_color(pm.ls(sl=True))
 
 
 ColorsUi(get_toolbox_for(__file__))

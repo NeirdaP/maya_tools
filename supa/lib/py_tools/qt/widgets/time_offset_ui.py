@@ -1,7 +1,13 @@
+from qtpy.QtCore import Qt
+from PySide2.QtGui import QDoubleValidator, QIntValidator
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
+                            QLineEdit, QHBoxLayout, QCheckBox)
+
 from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.maya import animation, scene
-from supa.lib.py_tools.qt import smart_widgets as sw
+
+from smks_core.maya.animation import get_anim_curves, offset_anim_curves
+from smks_core.maya.scene import offset_time_range
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
 class TimeOffsetUiModel(object):
@@ -10,57 +16,57 @@ class TimeOffsetUiModel(object):
         self.offset_time_range = True
 
 
-class TimeOffsetUi(QtWidgets.QWidget):
+class TimeOffsetUi(QWidget):
 
     def __init__(self, model, parent=None):
-        super(TimeOffsetUi, self).__init__(parent)
+        super().__init__(parent)
 
         self.model = model
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
 
-        frames_layout = QtWidgets.QGridLayout()
+        frames_layout = QGridLayout()
 
         # QLabels
         old_tooltip = 'Current frame you want to decay'
-        old_frame_label = QtWidgets.QLabel('Old')
+        old_frame_label = QLabel('Old')
         old_frame_label.setToolTip(old_tooltip)
-        old_frame_label.setAlignment(QtCore.Qt.AlignCenter)
+        old_frame_label.setAlignment(Qt.AlignCenter)
 
         new_tooltip = 'New Frame you want to put the Old frame at'
-        new_frame_label = QtWidgets.QLabel('New')
+        new_frame_label = QLabel('New')
         new_frame_label.setToolTip(new_tooltip)
-        new_frame_label.setAlignment(QtCore.Qt.AlignCenter)
+        new_frame_label.setAlignment(Qt.AlignCenter)
 
         offset_tooltip = 'Time Offset Value (in Frames)'
-        offset_label = QtWidgets.QLabel('Offset')
+        offset_label = QLabel('Offset')
         offset_label.setToolTip(offset_tooltip)
-        offset_label.setAlignment(QtCore.Qt.AlignCenter)
+        offset_label.setAlignment(Qt.AlignCenter)
         offset_label.setDisabled(True)
 
         # QLineEdits
         if self.controller.allow_inter_frames:
-            validator = QtGui.QDoubleValidator()
+            validator = QDoubleValidator()
             validator.setDecimals(2)
         else:
-            validator = QtGui.QIntValidator()
-        self.old_frame_line = QtWidgets.QLineEdit('1')
+            validator = QIntValidator()
+        self.old_frame_line = QLineEdit('1')
         self.old_frame_line.setToolTip(old_tooltip)
         self.old_frame_line.setValidator(validator)
         self.old_frame_line.textChanged.connect(self.old_frame_changed)
 
-        self.new_frame_line = QtWidgets.QLineEdit('1')
+        self.new_frame_line = QLineEdit('1')
         self.new_frame_line.setToolTip(new_tooltip)
         self.new_frame_line.setValidator(validator)
         self.new_frame_line.textChanged.connect(self.new_frame_changed)
 
         callback = self.offset_time_range
-        update_scene_range_layout = QtWidgets.QHBoxLayout()
+        update_scene_range_layout = QHBoxLayout()
         name_parts = callback.__name__.split('_')
         nice_name = ' '.join([n.capitalize() for n in name_parts])
-        update_scene_range_label = QtWidgets.QLabel(nice_name)
-        update_scene_range_check_box = QtWidgets.QCheckBox()
+        update_scene_range_label = QLabel(nice_name)
+        update_scene_range_check_box = QCheckBox()
         update_scene_range_check_box.setChecked(self.controller.offset_time_range)
         update_scene_range_check_box.stateChanged.connect(callback)
 
@@ -72,10 +78,10 @@ class TimeOffsetUi(QtWidgets.QWidget):
         # button.clicked.connect(self._apply_time_offset)
         # button.setToolTip(self._apply_time_offset.__doc__)
 
-        button = sw.SmartButton(
-            self._apply_time_offset, icon=sw.SmartIcon('time', color='yellow'))
+        button = SmartButton(self._apply_time_offset,
+                             icon=SmartIcon('time', color='yellow'))
 
-        self.offset_line = QtWidgets.QLineEdit()
+        self.offset_line = QLineEdit()
         self.offset_line.setToolTip(offset_tooltip)
         self.offset_line.setDisabled(True)
 
@@ -139,7 +145,7 @@ class TimeOffsetUi(QtWidgets.QWidget):
             plural = True
 
         # Get animation curves
-        animation_curves = animation.get_anim_curves()
+        animation_curves = get_anim_curves()
         if not animation_curves:
             raise RuntimeError(
                 'No animation curve could be found in the current scene.')
@@ -153,6 +159,6 @@ class TimeOffsetUi(QtWidgets.QWidget):
                 's' * plural,
                 len(animation_curves),
                 's' * curves_plural))
-        animation.offset_anim_curves(animation_curves, offset_value)
+        offset_anim_curves(animation_curves, offset_value)
         if self.controller.offset_time_range:
-            scene.offset_time_range(offset_value)
+            offset_time_range(offset_value)

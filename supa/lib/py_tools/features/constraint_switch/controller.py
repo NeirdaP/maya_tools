@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.rigging.constraint_switches import add_constraint_switch
 from smks_core.python.properties import model_property
-from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller import MayaMVCController
-from smks_core.maya.rigging import constraint_switches
+from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
+    import MayaMVCController
 
 
 class ConstraintSwitchController(MayaMVCController):
@@ -82,13 +83,12 @@ class ConstraintSwitchController(MayaMVCController):
         LOGGER.info('self.leader_items (before):')
         for leader_item in self.leader_items:
             LOGGER.info('{}- {}'.format(SPACE, leader_item))
-        constraint_switches.add_constraint_switch(
-            constraint_types=constraint_types,
-            leader_items=self.leader_items,
-            constrained_items=self.constrained_items,
-            control_object=self.control_item,
-            default_leader_index=self.default_leader_index,
-            maintain_offset=self.maintain_offset)
+        add_constraint_switch(constraint_types=constraint_types,
+                              leader_items=self.leader_items,
+                              constrained_items=self.constrained_items,
+                              control_object=self.control_item,
+                              default_leader_index=self.default_leader_index,
+                              maintain_offset=self.maintain_offset)
         LOGGER.info('self.leader_items (after):')
         for leader_item in self.leader_items:
             LOGGER.info('{}- {}'.format(SPACE, leader_item))

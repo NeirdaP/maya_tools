@@ -1,7 +1,9 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.maya import constraint, decorators
-from smks_core.maya.rigging import attributes
+
+from smks_core.maya.constraint import get_weight_alias_list
+from smks_core.maya.decorators import undoable
+from smks_core.maya.rigging.attributes import reverse_attributes
 
 
 def create_config_locs():
@@ -16,7 +18,7 @@ def create_config_locs():
             pm.xform(loc, matrix=pm.xform(item, q=True, matrix=True))
 
 
-@decorators.undoable
+@undoable
 def apply_config():
     trajs = pm.ls('*:c_traj_anim', type='transform')
     LOGGER.info('trajs:')
@@ -43,12 +45,12 @@ def apply_config():
         #     traj.rotate.set(loc.rotate.get())
 
         pa_const = pm.parentConstraint(locs, pos, mo=False)
-        weights = constraint.get_weight_alias_list(pa_const)
-        attributes.reverse_attributes(weights[1], weights[0])
+        weights = get_weight_alias_list(pa_const)
+        reverse_attributes(weights[1], weights[0])
         pm.connectAttr(switch_attr, weights[1])
 
 
-@decorators.undoable
+@undoable
 def connect_visibility():
     trajs = pm.ls('*:c_traj_anim', type='transform')
     LOGGER.info('trajs:')
@@ -93,7 +95,7 @@ def connect_visibility():
         # pm.connectAttr(switch_attr, weights[1])
 
 
-@decorators.undoable
+@undoable
 def connect_scales():
     positions = pm.ls('*:c_position_anim', type='transform')
     global_position = pm.PyNode('c_position_anim')

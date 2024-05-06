@@ -4,10 +4,9 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_script
-from smks_core.maya.rigging.shapes_lib import (clashing_shape_definition,
-                                               update_shapes_lib, )
-from smks_core.maya.scene_controller import (
-    MayaSceneController)
+from smks_core.maya.rigging.shapes_lib.shapes_managment import (
+    update_shapes_lib, is_available_shape_name)
+from smks_core.maya.scene_controller import MayaSceneController
 from smks_core.python.properties import model_property
 
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
@@ -16,7 +15,7 @@ from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 
 class ShapeToolsController(MayaSceneController):
     def __init__(self, view, model):
-        super(ShapeToolsController, self).__init__()
+        super().__init__()
         self._view = view
         self._model = model
 
@@ -50,7 +49,7 @@ class ShapeToolsController(MayaSceneController):
         if name_dialog.exec_():
             shape_name = name_dialog.textValue()
             update = True
-            if clashing_shape_definition(shape_name):
+            if is_available_shape_name(shape_name):
                 update = False
                 override_dialog = ConfirmDialog(
                     f'A shape named {shape_name} has already been declared into'

@@ -45,7 +45,7 @@ Supamonks MayaTools is a collection of Python tools for Autodesk Maya, designed 
    view = PycoeurView()
    controller = PycoeurGraphController(model=model, view=view)
    controller.set_controller()
-   controller.show_view(dockable=True)
+   controller.show_view(dockable=True)```
 
 2. Note: 
    - the import commands of both resources and resources.icons might seem uneffective but it actually registers the icons directory for your current Maya session and is mandatory.

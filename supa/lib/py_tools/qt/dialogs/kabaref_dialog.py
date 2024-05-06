@@ -1,26 +1,29 @@
 """References Ui Module."""
-from smks_core.maya.tidy_items import tidy_asset
-from smks_core.logging import LOGGER
 from qtpy.QtCore import Qt
+from qtpy.QtGui import QPixmap
 from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QLabel, QGroupBox, QPushButton, QComboBox,
                             QLineEdit, QSpinBox)
-from qtpy.QtGui import QPixmap
-from smks_core.maya import selection
+
+from smks_core.logging import LOGGER
+
 from smks_core.maya.naming import check_namespace
+from smks_core.maya.tidy_items import tidy_asset
 from smks_core.maya.references import (edit_ref, get_ref_root_nodes,
                                        rename_ref_node, get_ref_nodes,
                                        get_ref_file_path, get_ref_namespace, )
 from smks_core.maya.selection import (get_selected_transforms,
-                                      get_selected_reference, )
-from smks_core.pipe.config import ASSET_TYPES
+                                      get_selected_reference, select_items, )
 
+from smks_core.pipe.config import ASSET_TYPES
 from smks_core.pipe.path_tools import get_asset_file_path, check_file
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
-from supa.lib.py_tools.qt.styles import Style
+from smks_core.python.list_tools import plural
+
 from supa.resources import get_icon_path, get_icon_path_from_name
-from smks_core.pipe.path_tools import get_scene_info
+
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.styles import Style
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
 class EditDialog(QDialog):
@@ -345,18 +348,17 @@ class KabarefDialog(MayaDialog):
 
     def _select_ref_node(self):
         """Select Ref Node."""
-        selection.select_items([self.ref_combo_box.currentText()])
+        select_items([self.ref_combo_box.currentText()])
 
     def _list_root_nodes(self):
         ref_node = self.ref_combo_box.currentText()
         root_nodes = get_ref_root_nodes(ref_node)
-        plural = False
-        if root_nodes:
-            if len(root_nodes):
-                plural = True
-        LOGGER.debug(
-            "Reference '{}' has {} root node{}:".format(
-                ref_node, len(root_nodes), plural * 's'))
+        # plural = False
+        # if root_nodes:
+        #     if len(root_nodes):
+        #         plural = True
+        LOGGER.debug(f"Reference '{ref_node}' has {len(root_nodes)} root "
+                     f"node{plural(root_nodes)}:")
         for root_node in root_nodes:
             LOGGER.debug('{}- {}'.format(root_node))
 

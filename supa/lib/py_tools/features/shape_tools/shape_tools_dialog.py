@@ -1,13 +1,12 @@
 from qtpy import QtWidgets
 
 from smks_core.logging import LOGGER
-
-from smks_core.maya import selection, shapes
+from smks_core.maya.selection import select_items
+from smks_core.maya.shapes import get_items_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
-from supa.lib.py_tools.qt.widgets import curve_script_ui
+from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.curve_script_ui import CurveScriptUi
 
 
 class ShapeToolsDialog(MayaDialog):
@@ -19,10 +18,10 @@ class ShapeToolsDialog(MayaDialog):
 
         layout = QtWidgets.QVBoxLayout()
 
-        self.curve_script_ui = curve_script_ui.CurveScriptUi()
+        self.curve_script_ui = CurveScriptUi()
 
         select_ghost_shapes_button = SmartButton(
-            callback=self._select_ghost_shapes, icon=sw.SmartIcon('ghost'))
+            callback=self._select_ghost_shapes, icon=SmartIcon('ghost'))
         layout.addWidget(self.curve_script_ui)
         layout.addWidget(select_ghost_shapes_button)
         layout.addStretch(1)
@@ -48,10 +47,10 @@ class ShapeToolsDialog(MayaDialog):
     def _select_ghost_shapes(self):
         if not self.selected_items:
             raise RuntimeError('Please select items')
-        ghost_shapes = shapes.get_items_ghost_shapes(self.selected_items)
+        ghost_shapes = get_items_ghost_shapes(self.selected_items)
         LOGGER.info('Found {} ghost shapes.'.format(len(ghost_shapes)))
         if ghost_shapes:
             LOGGER.info(
                 'Selecting the {} found ghost shapes.'
                 .format(len(ghost_shapes)))
-            selection.select_items(ghost_shapes)
+            select_items(ghost_shapes)

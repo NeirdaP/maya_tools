@@ -3,6 +3,14 @@ from qtpy.QtWidgets import QDialog, QVBoxLayout, QProgressBar, QLabel
 from maya import cmds
 
 class ProgressDialog(QDialog):
+    """
+    Custom QDialog with a QProgressBar widget and methods to control it such
+    as:
+    - start_progress
+    - increment_progress
+    - end_progress
+    - update_progress_bar
+    """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setLayout(QVBoxLayout())

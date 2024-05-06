@@ -1,11 +1,21 @@
 import sys
 import math
 from smks_core.logging import LOGGER, SPACE
-from . import model, view, grid_tools, ctrl_tools as ctrl_t
-from smks_core.maya import references
 
+from smks_core.maya.references import get_references
 
-# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.smart_dialogs import ProgressDialog
+
+from supa.lib.py_tools.features.picker.ctrl_tools import (get_space_info,
+                                                          get_controllers,
+                                                          get_item_color,
+                                                          get_controllers_bbox,
+                                                          get_controllers_groups,
+                                                          get_groups_directions,
+                                                          select_controllers)
+from supa.lib.py_tools.features.picker.grid_tools import Grid
+from supa.lib.py_tools.features.picker.model import Model
+from supa.lib.py_tools.features.picker.view import InputDialog, View
 
 
 class ControlCenter(object):
@@ -23,8 +33,7 @@ class ControlCenter(object):
         # Find the next higher square value (4, 9, 16, 25, 36, etc...)
         while math.sqrt(controllers_amount) % 1:
             controllers_amount += 1
-            LOGGER.debug(
-                '{}increasing controllers_amount to {}'.format(
+            LOGGER.debug('{}increasing controllers_amount to {}'.format(
                     SPACE, controllers_amount))
 
         sqrt = math.sqrt(controllers_amount)
@@ -44,7 +53,7 @@ class ControlCenter(object):
         '''
         coordinates_dict = {}
         for controller in controllers:
-            ws_coordinates = ctrl_t.get_space_info([controller])
+            ws_coordinates = get_space_info([controller])
             LOGGER.debug('{}ws_coordinates: {}'.format(SPACE, ws_coordinates))
             local_coordinates = (
                 ws_coordinates[0] - bbox[0], ws_coordinates[1] - bbox[1])
@@ -55,10 +64,10 @@ class ControlCenter(object):
 
     @staticmethod
     def _get_assets():
-        '''
-        Returns the referenced assets found from the current scene if any.
-        '''
-        return references.get_references()
+        """
+        Returns: the referenced assets found from the current scene if any.
+        """
+        return get_references()
 
     @classmethod
     def _get_grid_size(cls, controllers, bbox):
@@ -71,16 +80,14 @@ class ControlCenter(object):
                 LOGGER.error(
                     '{} ({}) is too important! '.format(label, dimension))
                 return False
-        return (width, height)
+        return width, height
 
     @classmethod
     def _get_grid_instance(cls, asset, prefix, suffix):
         # Get controllers list
         LOGGER.debug('{}Getting controllers list...'.format(SPACE * 2))
-        controllers = ctrl_t.get_controllers(
-            asset=asset,
-            prefix=prefix,
-            suffix=suffix)
+        controllers = get_controllers(asset=asset, prefix=prefix,
+                                      suffix=suffix)
         if not controllers:
             raise RuntimeError('No controllers found!')
         LOGGER.debug('Found ({}) controllers'.format(len(controllers)))
@@ -90,10 +97,10 @@ class ControlCenter(object):
             "{}Getting controllers' color dict...".format(SPACE * 2))
         color_dict = {}
         for ctrl in controllers:
-            color_dict[ctrl] = ctrl_t.get_item_color(ctrl)
+            color_dict[ctrl] = get_item_color(ctrl)
 
         # Get controllers' bounding box
-        bbox = ctrl_t.get_controllers_bbox(controllers)
+        bbox = get_controllers_bbox(controllers)
 
         # Get grid size (width and height)
         width, height = cls._get_grid_size(controllers, bbox)
@@ -102,26 +109,24 @@ class ControlCenter(object):
         coordinates_dict = cls._get_coordinates_dict(controllers, bbox)
 
         # Get controllers_groups
-        controllers_groups = ctrl_t.get_controllers_groups(controllers)
+        controllers_groups = get_controllers_groups(controllers)
 
         # Create a grid at bounding box dimensions
-        LOGGER.debug(
-            "{}Create a grid at bounding box dimensions...".format(
-                SPACE * 2))
-        grid_instance = grid_tools.Grid(width, height)
+        LOGGER.debug(f"{SPACE * 2}Create a grid at bounding box dimensions...")
+        grid_instance = Grid(width, height)
         LOGGER.debug('grid_instance: {}'.format(grid_instance))
         grid_instance.controllers = controllers
         grid_instance.color_dict = color_dict
         grid_instance.coordinates_dict = coordinates_dict
         grid_instance.controllers_groups = controllers_groups
-        grid_instance.groups_directions = ctrl_t.get_groups_directions(
-            controllers, controllers_groups)
+        grid_instance.groups_directions = get_groups_directions(
+                controllers, controllers_groups)
         grid_instance.fill_with_empty_cells()
         return grid_instance
 
     @staticmethod
     def select_controllers(controllers_to_select):
-        ctrl_t.select_controllers(controllers_to_select)
+        select_controllers(controllers_to_select)
         plural = False
         if len(controllers_to_select) > 1:
             plural = True
@@ -132,8 +137,8 @@ class ControlCenter(object):
     def __init__(self):
         super(ControlCenter, self).__init__()
 
-        self.model = model.Model()
-        self.view = view.View(control_center=self, model=self.model)
+        self.model = Model()
+        self.view = View(control_center=self, model=self.model)
 
     def assets_combo_box_activated(self, index):
         LOGGER.debug('index: {}'.format(index))
@@ -200,9 +205,10 @@ class ControlCenter(object):
             if grid_instance.controllers:
                 if len(grid_instance.controllers) > 1:
                     plural = True
-            progress_dialog = smart_dialogs.ProgressDialog(
-                'Placing {} Controller{}...'.format(
-                    len(grid_instance.controllers), 's' * plural))
+            plural = 's' * plural
+            progress_dialog = ProgressDialog(
+                    f'Placing {len(grid_instance.controllers)} '
+                    f'Controller{plural}...')
 
             def progress_callback(
                     progress=None, maximum=None, label_text=None, query=None):
@@ -280,8 +286,7 @@ class ControlCenter(object):
         selected_asset = ''
         if self.model.selected_asset:
             selected_asset = self.model.selected_asset
-        selected_items = ctrl_t.select_controllers(
-            '{}:*_anim'.format(selected_asset))
+        selected_items = select_controllers('{}:*_anim'.format(selected_asset))
         plural = False
         if len(selected_items) > 1:
             plural = True
@@ -302,29 +307,28 @@ class ControlCenter(object):
         LOGGER.warning('Not implemented yet')
 
     def get_custom_grid_size(self):
-        width_dialog = view.InputDialog(
-            label='Please enter Width value', text='10', parent=self)
+        width_dialog = InputDialog(label='Please enter Width value', text='10',
+                                   parent=self)
         if width_dialog.exec_():
             width = width_dialog.textValue()
 
-        height_dialog = view.InputDialog(
-            label='Please enter Height value', text='10', parent=self)
+        height_dialog = InputDialog(label='Please enter Height value',
+                                    text='10', parent=self)
         if height_dialog.exec_():
             height = height_dialog.textValue()
 
-        return (int(width), int(height))
+        return int(width), int(height)
 
     def get_custom_grid_color(self):
-        color_dialog = view.InputDialog(
-            label='Please enter Color name',
-            text=str(self.model.SETTINGS.get('default_color')),
-            parent=self)
+        color_dialog = InputDialog(label='Please enter Color name',
+                                   text=str(self.model.SETTINGS.get(
+                                           'default_color')),
+                                   parent=self)
         if color_dialog.exec_():
             return list(color_dialog.textValue())
 
     def duplicate_grid(self, grid_instance):
-        new_grid_instance = grid_tools.Grid(
-            grid_instance.columns, grid_instance.rows)
+        new_grid_instance = Grid(grid_instance.columns, grid_instance.rows)
 
         new_grid_instance.__dict__ = dict(grid_instance.__dict__)
         return new_grid_instance
@@ -339,7 +343,7 @@ class ControlCenter(object):
         width, height = self.get_custom_grid_size()
         # color = self.get_custom_grid_color()
 
-        grid_instance = grid_tools.Grid(width, height)
+        grid_instance = Grid(width, height)
         custom_range = list(range(width * height))
         grid_instance.cells = custom_range
         grid_instance.controllers = [str(i) for i in custom_range]

@@ -6,13 +6,6 @@ import maya.cmds as mc
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.pipe.kabaret.burrow.assets import (get_asset_type,
-                                                  get_asset_name,
-                                                  get_asset, )
-
-from supa.lib.py_tools.projects.Royale.royale_tools import (rig_color_switch,
-                                                            set_script_node)
-
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
@@ -48,12 +41,18 @@ try:
 
     logger.info('Imports...')
     from smks_studio.flow.organ.project.bank.asset import Prop, Char, Set, Cam
-    from smks_core.maya import animation
+    from smks_core.maya.animation import remove_all_anim_curves
     from smks_core.pipe import kabaret as kbt
+    from smks_core.pipe.kabaret.burrow.assets import (get_asset_type,
+                                                      get_asset_name,
+                                                      get_asset, )
+
+    from supa.lib.py_tools.projects.Royale.royale_tools import (
+        rig_color_switch, set_script_node)
 
     logger.info('Getting asset...')
 
-    animation.remove_all_anim_curves()
+    remove_all_anim_curves()
 
     asset = get_asset(flow_shad_anim)
     asset_name = get_asset_name(asset)

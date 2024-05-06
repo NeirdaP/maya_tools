@@ -1,20 +1,19 @@
 from smks_core.logging import LOGGER
 import maya.cmds
-from smks_core.maya.rigging import xforms, create_placed_item
 
-
-# reload(snap_items)
-# reload(create_placed_item)
-
+from smks_core.maya.rigging.create_placed_item import create_placed_clones
+from smks_core.maya.rigging.xforms import (snap_by_name_pattern,
+                                           get_matching_item_to_snap)
 
 
 def patch_thumbs():
     if not maya.cmds.ls(sl=True):
         LOGGER.warning('Nothing selected.')
-    xforms.snap_by_name_pattern(constraint=True, force_unlock=True)
+    snap_by_name_pattern(constraint=True, force_unlock=True)
 
 
-def patch_foot(unparent_items=[], const_relatives=[], norm_relatives=[]):
+def patch_foot(unparent_items: list, const_relatives: list,
+               norm_relatives:list):
 
     stored_parents = []
     if unparent_items:
@@ -24,17 +23,16 @@ def patch_foot(unparent_items=[], const_relatives=[], norm_relatives=[]):
             maya.cmds.parent(item, world=True)
             stored_parents.append(stored_parent)
     maya.cmds.select(const_relatives, replace=True)
-    xforms.snap_by_name_pattern(constraint=True, force_unlock=True)
+    snap_by_name_pattern(constraint=True, force_unlock=True)
 
     LOGGER.debug('norm_relatives: {}'.format(norm_relatives))
     maya.cmds.select(norm_relatives, replace=True)
-    xforms.snap_by_name_pattern(constraint=False, force_unlock=True)
+    snap_by_name_pattern(constraint=False, force_unlock=True)
 
     if stored_parents:
         for unparented, stored_parent in zip(
                 unparent_items, stored_parents):
-            LOGGER.debug(
-                'Reparenting {} to {}...'.format(unparented, stored_parent))
+            LOGGER.debug(f'Reparenting {unparented} to {stored_parent}...')
             maya.cmds.parent(unparented, stored_parent)
 
 
@@ -73,13 +71,12 @@ def run(side='L', patch=False):
             if not maya.cmds.objExists(item):
                 LOGGER.debug('item {} does not exist'.format(item))
                 for step in ['new', 'old']:
-                    matching_item = xforms.get_matching_item_to_snap(item)
+                    matching_item = get_matching_item_to_snap(item)
                     maya.cmds.select(matching_item, replace=True)
-                    create_placed_item.create_placed_clones(
-                        suffix='_{}_loc'.format(step), constraint=True)
+                    create_placed_clones(suffix=f'_{step}_loc',
+                                         constraint=True)
 
     if patch:
-        patch_foot(
-            unparent_items=unparent_items,
-            const_relatives=const_relatives,
-            norm_relatives=norm_relatives)
+        patch_foot(unparent_items=unparent_items,
+                   const_relatives=const_relatives,
+                   norm_relatives=norm_relatives)

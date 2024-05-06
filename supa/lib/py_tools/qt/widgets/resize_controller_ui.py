@@ -1,9 +1,15 @@
+from qtpy.QtCore import Qt
+from qtpy.QtGui import QColor, QPalette
+from qtpy.QtWidgets import (QVBoxLayout, QPushButton, QSlider, QHBoxLayout,
+                            QLabel)
+
 from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.maya import selection, shapes
+
+from smks_core.maya.selection import select_items, get_selected_items
+from smks_core.maya.shapes import scale_shapes
 
 
-class ResizeControllerLayout(QtWidgets.QVBoxLayout):
+class ResizeControllerLayout(QVBoxLayout):
     @staticmethod
     def _update_button_style(button, checked, color):
         color_style = ''
@@ -13,10 +19,10 @@ class ResizeControllerLayout(QtWidgets.QVBoxLayout):
 
     def __init__(self, *args, **kwargs):
 
-        super(ResizeControllerLayout, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
-        self.blue_color = QtGui.QColor(255, 200, 0)
-        self.yellow_color = QtGui.QColor(0, 200, 255)
+        self.blue_color = QColor(255, 200, 0)
+        self.yellow_color = QColor(0, 200, 255)
 
         self.default_value = 100
 
@@ -24,11 +30,11 @@ class ResizeControllerLayout(QtWidgets.QVBoxLayout):
         self.y_button = None
         self.z_button = None
 
-        label = QtWidgets.QLabel('Resize on:')
+        label = QLabel('Resize on:')
 
-        resize_layout = QtWidgets.QHBoxLayout()
+        resize_layout = QHBoxLayout()
 
-        axes_layout = QtWidgets.QHBoxLayout()
+        axes_layout = QHBoxLayout()
 
         axes_layout.addWidget(label)
 
@@ -41,7 +47,7 @@ class ResizeControllerLayout(QtWidgets.QVBoxLayout):
         buttons = []
         for callback in callbacks:
             axis = callback.__name__.split('_')[0].capitalize()
-            button = QtWidgets.QPushButton(axis)
+            button = QPushButton(axis)
             button.setCheckable(True)
             axes_layout.addWidget(button)
             buttons.append(button)
@@ -51,26 +57,25 @@ class ResizeControllerLayout(QtWidgets.QVBoxLayout):
             button.toggled.connect(callback)
             button.setChecked(True)
 
-        min_button = QtWidgets.QPushButton('-')
+        min_button = QPushButton('-')
         min_button.setMaximumWidth(20)
         min_button.clicked.connect(self.min_button_clicked)
-        plus_button = QtWidgets.QPushButton('+')
+        plus_button = QPushButton('+')
         plus_button.clicked.connect(self.plus_button_clicked)
         plus_button.setMaximumWidth(20)
 
         min_button.setStyleSheet('QPushButton { color: lightBlue }')
         plus_button.setStyleSheet('QPushButton { color: yellow }')
 
-        self.size_slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.size_slider = QSlider(Qt.Horizontal)
         self.size_slider.setRange(0, self.default_value * 2)
         self.size_slider.setValue(self.default_value)
         self.size_slider.setTickInterval(50)
-        self.size_slider.setTickPosition(QtWidgets.QSlider.TicksBelow)
+        self.size_slider.setTickPosition(QSlider.TicksBelow)
         self.size_slider.valueChanged.connect(self._size_slider_value_changed)
         self.size_slider.sliderReleased.connect(self._size_slider_released)
-        self.size_slider.setToolTip(
-            "Drag right to increase and left to decrease selected controler's"
-            " size")
+        self.size_slider.setToolTip("Drag right to increase and left to "
+                                    "decrease selected controler's size")
 
         resize_layout.addWidget(min_button)
         resize_layout.addWidget(self.size_slider)
@@ -80,7 +85,7 @@ class ResizeControllerLayout(QtWidgets.QVBoxLayout):
         self.addLayout(resize_layout)
 
     def scale_selected_items(self, scale_value):
-        selected_items = selection.get_selected_items()
+        selected_items = get_selected_items()
         buttons = (self.x_button, self.y_button, self.z_button)
 
         scale_values = (scale_value, scale_value, scale_value)
@@ -91,8 +96,8 @@ class ResizeControllerLayout(QtWidgets.QVBoxLayout):
         LOGGER.info('scale_values (new): {}'.format(scale_values))
 
         for item in selected_items:
-            shapes.scale_shapes(item, scale=scale_values)
-        selection.select_items(selected_items)
+            scale_shapes(item, scale=scale_values)
+        select_items(selected_items)
 
     def _size_slider_value_changed(self):
         value = float(self.size_slider.value()) / self.default_value
@@ -103,7 +108,7 @@ class ResizeControllerLayout(QtWidgets.QVBoxLayout):
         else:
             color = self.yellow_color
             color.setAlpha((1 - value) * 255)
-        palette = QtGui.QPalette(color, QtCore.Qt.darkGray)
+        palette = QPalette(color, QtCore.Qt.darkGray)
         LOGGER.debug('color: {}'.format(color.toRgb()))
 
         self.size_slider.setPalette(palette)

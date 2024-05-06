@@ -1,12 +1,16 @@
 import os
 import traceback
-from smks_core.logging import LOGGER, SPACE
+
+from qtpy.QtWidgets import QGroupBox, QVBoxLayout
+
 from maya import cmds, mel
-from qtpy import QtWidgets
+
+from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.hierarchy import get_full_hierarchy
 
 from supa.lib.mel_tools.utils import convertListToMelStringArr
-from supa.lib.py_tools.qt import smart_widgets as sw, holders
-from smks_core.maya import hierarchy
+from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.smart_widgets import SmartButton
 
 
 class RigFingersMelUiModel(object):
@@ -19,23 +23,22 @@ class RigFingersMelUiModel(object):
         self.elbow_joint = ''
 
 
-class RigFingersMelUi(QtWidgets.QGroupBox):
+class RigFingersMelUi(QGroupBox):
     """Automonk Mel."""
 
     def __init__(self, model, parent=None):
         """Constructor."""
-        super(RigFingersMelUi, self).__init__(title='Fingers', parent=parent)
+        super().__init__(title='Fingers', parent=parent)
 
         self.model = model
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
         # layout.setSpacing(0)
 
         new_holders = []
         for joint in ('wrist', 'elbow'):
             item_type = '{} joint'.format(joint)
-            holder = holders.SmartHolder(
-                icon=joint, item_type='{} joint'.format(joint))
+            holder = SmartHolder(icon=joint, item_type=f'{joint} joint')
             holder.item_type = item_type
             new_holders.append(holder)
         self.wrist_joint_holder, self.elbow_joint_holder = new_holders
@@ -44,7 +47,7 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
         layout.addWidget(self.elbow_joint_holder)
 
         for callback in (self._rig_fingers_mel, self._rig_fk_mel):
-            button = sw.SmartButton(callback)
+            button = SmartButton(callback)
             layout.addWidget(button)
         layout.addStretch()
 
@@ -65,7 +68,7 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
             'self.controller.elbow_joint: {}'.format(self.controller.elbow_joint))
 
     def _rig_fingers_mel(self):
-        '''Rig fingers from wrist joints hierarchy'''
+        """Rig fingers from wrist joints hierarchy"""
         LOGGER.debug('{}\nrig_fingers_mel'.format('-' * 80))
 
         self._get_inputs()
@@ -73,16 +76,17 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
         if all([self.controller.wrist_joint, self.controller.elbow_joint]):
             LOGGER.debug('Launching amRigFingers...')
             try:
-                mel.eval(
-                    'source "am/amRigFingers.mel"; amRigFingers("{}", "{}");'
-                    .format(self.controller.wrist_joint, self.controller.elbow_joint))
+                mel.eval('source "am/amRigFingers.mel"; '
+                         'amRigFingers("{}", "{}");'.format(
+                        self.controller.wrist_joint,
+                        self.controller.elbow_joint))
             except Exception:
                 MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
                 MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')
 
                 LOGGER.debug('MAYA_SCRIPT_PATH:')
                 for path in MAYA_SCRIPT_PATH:
-                    print('{}- {}'.format(SPACE, path))
+                    print(f'{SPACE}- {path}')
                 traceback.print_exc()
 
         else:
@@ -90,13 +94,12 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
                 'Please provide both a wrist and an elbow joint first.')
 
     def _rig_fk_mel(self):
-        '''Apply FK Rigging to selected joint's hierarchy'''
+        """Apply FK Rigging to selected joint's hierarchy"""
 
         LOGGER.debug('{}\n_rig_fk_mel'.format('-' * 80))
 
         self._get_inputs()
-        item_hierarchy = hierarchy.get_full_hierarchy(self.controller.wrist_joint)
+        item_hierarchy = get_full_hierarchy(self.controller.wrist_joint)
         pure_hierarchy = cmds.ls(item_hierarchy, typ='joint')
         item_hierarchy_mel = convertListToMelStringArr(pure_hierarchy)
-        mel.eval(
-            'source "am/amRigFk.mel"; amRigFk({});'.format(item_hierarchy_mel))
+        mel.eval(f'source "am/amRigFk.mel"; amRigFk({item_hierarchy_mel});')
