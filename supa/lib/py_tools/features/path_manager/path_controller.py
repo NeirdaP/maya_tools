@@ -1,5 +1,6 @@
 import os
 
+from smks_core.logging import LOGGER
 from smks_core.pipe.config import get_data_type_from_name
 from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
 from supa.lib.py_tools.features.path_manager.palette_controller import (
@@ -27,7 +28,11 @@ class PathController(PaletteController):
 
     @property
     def data_type(self):
-        return get_data_type_from_name(self.scene_type)
+        scene_type = self.scene_type
+        assert scene_type, f'Expected scene_type, got: {scene_type}'
+        LOGGER.info(f'Getting data_type from scene_type: {scene_type}...')
+        data_type = get_data_type_from_name(scene_type)
+        return data_type
 
     @property
     def version(self):
@@ -65,9 +70,12 @@ class PathController(PaletteController):
 # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
 # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def set_scene_type(self, scene_type):
+        assert scene_type, f'Expected scene_type, got: {scene_type}'
         self._scene_type = scene_type
+        data_type = self.data_type
+        assert data_type, f'Expected data_type, got: {data_type}'
         self._default_file_path = self.burrow_controller.get_data_file_path(
-            self.data_type)
+            data_type)
         self._set_default_file_path()
 
     def set_version(self, version_name):
