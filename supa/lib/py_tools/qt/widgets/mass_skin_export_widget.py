@@ -6,7 +6,7 @@ from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 
 
 class MassSkinExportWidget(QWidget):
-    icone_name = 'export'
+    icon_name = 'export'
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -80,10 +80,7 @@ class MassSkinExportWidget(QWidget):
 
     def set_controller(self, controller):
         self._controller = controller
-        settings = (
-            (self.mass_import_skin_button,
-             controller.mass_skin_import_from_selected),
-            (self.mass_export_skin_button,
-             controller.mass_skin_export_from_selected))
-        for widget, callback in settings:
-            widget.subscribe(callback)
+        self.mass_import_skin_button.subscribe(
+                controller.mass_skin_import_from_selected)
+        self.mass_export_skin_button.subscribe(
+                controller.mass_skin_export_from_selected)

@@ -1,66 +1,64 @@
 """Create From Loops Ui Module."""
-from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
+                               QPushButton)
+
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt.widgets.resize_controller_ui import ResizeControllerLayout
+from smks_core.maya.rigging.smart_create import Mode
+
+from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
+from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.widgets.resize_controller_ui import (
+    ResizeControllerLayout)
 
 
 class RiggingNameInputDialog(NameInputDialog):
     def __init__(self, prefilled_name, parent, *args, **kwargs):
-        super(RiggingNameInputDialog, self).__init__(
-            name=prefilled_name,
-            parent=parent,
-            *args,
-            **kwargs
-        )
+        super().__init__(name=prefilled_name, parent=parent, *args, **kwargs)
 
 
-class SelectionDialog(QtWidgets.QDialog):
+class SelectionDialog(QDialog):
     """Selection Dialog."""
 
     def __init__(self, amount, parent=None):
         """."""
-        super(SelectionDialog, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
         # self.setModal(True)
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
-        label_layout = QtWidgets.QHBoxLayout()
+        label_layout = QHBoxLayout()
 
-        amount_label = QtWidgets.QLabel(str(amount))
+        amount_label = QLabel(str(amount))
         amount_label.setStyleSheet('QLabel {color: yellow; font: bold}')
 
         plural = ' is'
         if amount > 1:
             plural = 's are'
-        label = QtWidgets.QLabel('item{} currently selected.'.format(plural))
-        question_label = QtWidgets.QLabel(
-            'What do you want to do about the selection?'
-        )
+
+        label = QLabel(f'item{plural} currently selected.')
+        question_label = QLabel('What do you want to do about the selection?')
 
         label_layout.addStretch()
         label_layout.addWidget(amount_label)
         label_layout.addWidget(label)
         label_layout.addStretch()
 
-        question_layout = QtWidgets.QHBoxLayout()
+        question_layout = QHBoxLayout()
         question_layout.addStretch()
         question_layout.addWidget(question_label)
         question_layout.addStretch()
 
-        callbacks = (
-            (self.ignore_selection, 'lightblue'),
-            (self.create_at_center, 'lime'),
-            (self.create_for_each, 'yellow'),
-            (self.cancel, 'tomato')
-        )
-        h_layout = QtWidgets.QHBoxLayout()
+        callbacks = ((self.ignore_selection, 'lightblue'),
+                     (self.create_at_center, 'lime'),
+                     (self.create_for_each, 'yellow'),
+                     (self.cancel, 'tomato'))
+        h_layout = QHBoxLayout()
         for callback, color in callbacks:
-            button = QtWidgets.QPushButton(utils.get_nice_name(callback))
+            button = QPushButton(get_nice_name(callback))
             button.clicked.connect(callback)
-            button.setToolTip(utils.get_tool_tip(callback))
+            button.setToolTip(get_tool_tip(callback))
             button.setStyleSheet('QPushButton {color: %s}' % (color))
             h_layout.addWidget(button)
 
@@ -71,24 +69,24 @@ class SelectionDialog(QtWidgets.QDialog):
 
     def ignore_selection(self):
         """Ignore Selection and create a single item at the World's center."""
-        self.done(1)
+        self.done(Mode.IGNORE_SELECTION_MATRICES.value)
 
     def create_at_center(self):
         """Create a single item at the center of all selected items."""
-        self.done(2)
+        self.done(Mode.CREATE_AT_CENTER_MATRICES.value)
 
     def create_for_each(self):
         """
         Create and place one new item for each of the currently selected items.
         """
-        self.done(3)
+        self.done(Mode.CREATE_FOR_EACH_MATRICES.value)
 
     def cancel(self):
         """Cancel items creation."""
         self.reject()
 
 
-class ResizeDialog(QtWidgets.QDialog):
+class ResizeDialog(QDialog):
     """Controller Resize."""
 
     def __init__(self, *args, **kwargs):
@@ -96,31 +94,30 @@ class ResizeDialog(QtWidgets.QDialog):
         # super(ResizeDialog, self).__init__(
         #     parent=parent,
         #     f=QtCore.Qt.WindowStaysOnTopHint | QtCore.Qt.WindowCloseButtonHint)
-        super(ResizeDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.setWindowTitle("Resize shapes")
         self.setModal(False)
         self.setLayout(ResizeControllerLayout())
 
 
-class MessageDialog(QtWidgets.QDialog):
+class MessageDialog(QDialog):
     """Display Message Dialog."""
 
     def __init__(self, message, parent=None):
         """."""
-        super(MessageDialog, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
-        self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+        self.setWindowFlags(Qt.FramelessWindowHint)
         self.setStyleSheet(
             "QLabel {color: black; font: bold}"
             "QPushButton "
-            "{background-color: springGreen; color: black; font: bold}"
-        )
+            "{background-color: springGreen; color: black; font: bold}")
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
-        label = QtWidgets.QLabel(message)
+        label = QLabel(message)
 
-        button = QtWidgets.QPushButton('Ok')
+        button = QPushButton('Ok')
         button.clicked.connect(self.accept)
 
         layout.addWidget(label)
@@ -133,7 +130,7 @@ class WarningDialog(MessageDialog):
 
     def __init__(self, message, parent=None):
         """."""
-        super(WarningDialog, self).__init__(message=message, parent=parent)
+        super().__init__(message=message, parent=parent)
 
         self.setStyleSheet(
             "QDialog {background-color: #fff176}"
@@ -148,7 +145,7 @@ class ErrorDialog(MessageDialog):
 
     def __init__(self, message, parent=None):
         """."""
-        super(ErrorDialog, self).__init__(message=message, parent=parent)
+        super().__init__(message=message, parent=parent)
 
         self.setStyleSheet(
             "QDialog {background-color: #ff6f00}"

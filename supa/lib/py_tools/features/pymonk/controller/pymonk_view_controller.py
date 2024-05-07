@@ -234,9 +234,10 @@ class PymonkViewController(_PymonkViewAnimController):
         try:
             self._build_asset_rig(asset=asset)
         except ExistingRigError as e:
-            rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
-                                             f'them?')
+            rebuild = self._get_user_confirm(f'{e}.\nWould you like to '
+                                             f'rebuild them?')
             if rebuild:
+                self._backup_skin_weights()
                 self._delete_asset_rig(asset=asset)
                 self._build_asset_rig(asset=asset, rebuild=True)
             else:
@@ -302,10 +303,18 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         self._build_or_rebuild_asset_mod(asset=self.asset)
 
+    def _backup_skin_weights(self):
+        """
+        Save skin weights from every geometry that is a member of the
+        all_skin_set.
+        """
+        self.skin_controller.export_all_skin_set_members_skin_weights()
+
     def delete_asset_rig(self):
         """
         Delete the rig for every limb of the asset
         """
+        self._backup_skin_weights()
         self._delete_asset_rig(asset=self.asset)
 
     def _delete_asset_rig(self, asset):
