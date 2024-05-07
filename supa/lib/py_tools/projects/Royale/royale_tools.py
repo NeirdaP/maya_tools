@@ -352,7 +352,8 @@ def get_all_influences(skinned_geometry, remove_unused=True):
     # Get shapes
     # shapes = skin.get_shapes(geo)
     if get_skin_cluster(skinned_geometry):
-        remove_unused_influences(skinned_geometry)
+        skin_cluster = get_skin_cluster(skinned_geometry)
+        remove_unused_influences(skin_cluster)
         all_influences = get_skin_influences(skinned_geometry)
     else:
         raise NoSkinClusterError(f'Given geometry \'{skinned_geometry}\' has '

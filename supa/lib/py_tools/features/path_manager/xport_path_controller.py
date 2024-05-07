@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_default_versioned_file_path
 
-from smks_core.pipe.config import DataTypesExtensions
+from smks_core.pipe.config import DataTypesExtension
 from supa.lib.py_tools.features.path_manager.path_controller import (
     PathController)
 
@@ -45,7 +45,7 @@ class XportPathController(PathController):
                                                version=self.version,
                                                item=item)
 
-    def browse(self, file_filter=f'*{DataTypesExtensions.SKIN}'):
+    def browse(self, file_filter=f'*{DataTypesExtension.SKIN}'):
         """
         Browse directory
         """

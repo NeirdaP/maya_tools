@@ -31,7 +31,7 @@ from smks_core.maya.selection import select_items
 from smks_core.maya.selection import track_select_order
 from smks_core.maya.shapes import get_atomic_components
 
-from smks_core.pipe.config import DataTypes
+from smks_core.pipe.config import DataType
 from smks_core.pipe.directories import (get_asset_data_directory, )
 from smks_core.pipe.file_paths import get_default_file_path
 
@@ -491,7 +491,7 @@ class RiggingDialogController(ModelController):
 
         asset_data_directory = get_asset_data_directory()
         source_file_path = get_default_file_path(asset_data_directory,
-                                                 scene_type=DataTypes.SHAPES)
+                                                 scene_type=DataType.SHAPES)
         LOGGER.debug(f'source_file_path: {source_file_path}')
 
         progress_dialog = ProgressDialog('Saving animation data...')

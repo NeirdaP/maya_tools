@@ -5,7 +5,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.pipe.config import FilExtensions
+from smks_core.pipe.config import FilExtension
 from smks_core.pipe.file_paths import get_latest_file_path_from_directory
 
 from smks_core.maya.xforms import set_limits
@@ -277,7 +277,7 @@ def auto_animate():
                              'ASSETS', 'CHARS', 'generic', 'sources', 'Rig',
                              'calisthenics')
     file_path = get_latest_file_path_from_directory(directory_path,
-                                                    FilExtensions.DKANIM)
+                                                    FilExtension.DKANIM)
     import_dk_anim(file_path)
 
 
