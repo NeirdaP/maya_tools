@@ -1,6 +1,8 @@
 import subprocess
 
+from smks_core.exceptions import NoAllSkinSetMembersError
 from smks_core.logging import LOGGER
+from smks_core.logging.reports import Report
 
 from smks_core.maya.bounding_boxes import (get_max_bounding_size,
                                            get_items_bounding_box,
@@ -44,6 +46,7 @@ class PymonkViewController(_PymonkViewAnimController):
         super().__init__(*args, **kwargs)
 
         self._skin_controller = SkinViewController()
+        self._report = Report('Auto-rig')
 
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
@@ -61,6 +64,10 @@ class PymonkViewController(_PymonkViewAnimController):
     @property
     def mirror_vector(self):
         return -1, 1, 1
+
+    @property
+    def report(self):
+        return self._report
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -241,6 +248,7 @@ class PymonkViewController(_PymonkViewAnimController):
                 self._delete_asset_rig(asset=asset)
                 self._build_asset_rig(asset=asset, rebuild=True)
             else:
+                self.report.print_final_report()
                 raise e
 
     @measure_elapsed_time
@@ -259,6 +267,7 @@ class PymonkViewController(_PymonkViewAnimController):
                 self._delete_asset_mod(asset=asset)
                 self._build_asset_mod(asset=asset, rebuild=True)
             else:
+                self.report.print_final_report()
                 raise e
 
     @undoable
@@ -308,7 +317,11 @@ class PymonkViewController(_PymonkViewAnimController):
         Save skin weights from every geometry that is a member of the
         all_skin_set.
         """
-        self.skin_controller.export_all_skin_set_members_skin_weights()
+        try:
+            self.skin_controller.export_all_skin_set_members_skin_weights()
+        except NoAllSkinSetMembersError as e:
+            self.report.add_warning(e)
+            LOGGER.warning(str(e))
 
     def delete_asset_rig(self):
         """

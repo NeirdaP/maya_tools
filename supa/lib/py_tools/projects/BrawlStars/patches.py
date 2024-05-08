@@ -18,7 +18,7 @@ from smks_core.maya.joints import set_draw_style
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.rigging.mass_conservation import (get_stretch_ratio_attr,
                                                       add_mass_conservation)
@@ -158,24 +158,24 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
         curve, curve_node = pm.polyToCurve(
             edge, form=2, degree=1, conformToSmoothMeshPreview=1,
             n=naming_convention.get_name(f'{base_name}_{i + 1}',
-                                         NodeTypes.NURBS_CURVE))
+                                         NodeType.NURBS_CURVE))
         curves.append(curve)
     LOGGER.info(f'{SPACE}curves: {curves}')
 
     loft, loft_node = pm.loft(curves, n=naming_convention.get_name(
-        base_name, NodeTypes.LOFT))
+        base_name, NodeType.LOFT))
     LOGGER.info(f'{SPACE}loft: {loft}')
     LOGGER.info(f'{SPACE}loft_node: {loft_node}')
 
     loft_shape = loft.getShapes()[0]
     LOGGER.info(f'{SPACE}loft_shape: {loft_shape}')
 
-    cfsi = pm.createNode(NodeTypes.CURVE_FROM_SURFACE_ISO,
+    cfsi = pm.createNode(NodeType.CURVE_FROM_SURFACE_ISO,
                          n=f'{base_name}_cfsi')
     cfsi.isoparmValue.set(0.5)
     pm.connectAttr(loft_shape.worldSpace[0], cfsi.inputSurface)
 
-    curve_info = pm.createNode(NodeTypes.CURVE_INFO,
+    curve_info = pm.createNode(NodeType.CURVE_INFO,
                                n=f'{base_name}_ci')
     pm.connectAttr(cfsi.outputCurve, curve_info.inputCurve)
 
@@ -193,7 +193,7 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
     if test_sphere:
         sphere, sphere_node = pm.sphere(
                 n=naming_convention.get_name(f'{base_name}_test_sphere',
-                                             NodeTypes.NURBS_SURFACE))
+                                             NodeType.NURBS_SURFACE))
         pm.connectAttr(stretch_ratio_attr, sphere.scaleX)
         pm.connectAttr(mass_comp_attr, sphere.scaleY)
         pm.connectAttr(stretch_ratio_attr, sphere.scaleZ)
