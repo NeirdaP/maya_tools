@@ -10,7 +10,7 @@ from smks_core.maya.naming import get_base_name
 from smks_core.maya.rigging_controller import MayaRiggingController
 from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
                                                           copy_skin_vertices,
-                                                          export_skin,
+                                                          export_skin_weights_to_file,
                                                           import_skin_weights_from_file)
 from smks_core.maya.deformers.skin_clusters.config import (
     SurfaceAssociationsEnum, InfluenceAssociationsEnum, INFLUENCE_ASSOCIATIONS)
@@ -263,7 +263,7 @@ class SkinningPanelController(MayaRiggingController):
             if not self.confirm_dialog.exec_():
                 raise RuntimeError('Export aborted by user.')
 
-        export_skin(self.skinned_item, self.file_export_path)
+        export_skin_weights_to_file(self.skinned_item, self.file_export_path)
 
         self.select_items(deformable_items)
         self.update_deformable_item(deformable_items)
@@ -278,7 +278,7 @@ class SkinningPanelController(MayaRiggingController):
         item = self.deformable_item
         if not file_path:
             file_path = self.file_path
-        export_skin(item, file_path)
+        export_skin_weights_to_file(item, file_path)
 
         return True
 
