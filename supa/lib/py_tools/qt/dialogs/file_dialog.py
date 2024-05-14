@@ -13,8 +13,8 @@ from smks_core.maya.scene import check_namespace, delete_namespace
 
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt import lib
 from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt.config import Color
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.features.path_manager.task_path_controller import (
     TaskPathController)
@@ -92,14 +92,14 @@ class FileDialog(MayaDialog):
 
         # Import Button -------------------------------------------------------
         import_file_button = QPushButton('Import File')
-        import_file_button.setPalette(qtl.CustomPalette(lib.YELLOW).get())
+        import_file_button.setPalette(qtl.CustomPalette(Color.YELLOW).get())
         import_file_button.clicked.connect(self._import_file_button_clicked)
         buttons_layout.addWidget(import_file_button)
         # ---------------------------------------------------------------------
 
         # Remove Button -------------------------------------------------------
         remove_file_button = QPushButton('Remove File')
-        remove_file_button.setPalette(qtl.CustomPalette(lib.ORANGE).get())
+        remove_file_button.setPalette(qtl.CustomPalette(Color.ORANGE).get())
         remove_file_button.clicked.connect(self._remove_file_button_clicked)
         buttons_layout.addWidget(remove_file_button)
         # ---------------------------------------------------------------------

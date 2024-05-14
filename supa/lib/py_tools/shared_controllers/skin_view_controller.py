@@ -1,70 +1,57 @@
 from smks_core.logging import LOGGER
 
 from smks_core.exceptions import MissingInfluencesError
-from smks_core.pipe.skinning import mass_skin_restore
+from smks_core.logging.reports import MassSkinActionReport
+
 from smks_core.maya.rigging_controller import MayaRiggingController
 
-from supa.lib.py_tools.features.remap_dialog.remap_influences_dialog import (
-    RemapInfluencesDialog)
-from supa.lib.py_tools.features.remap_dialog.remape_dialog_controller import (
+from supa.lib.py_tools.features.remap_dialog.controller import (
     RemapDialogController)
-from supa.lib.py_tools.features.remap_dialog.remape_influences_model import (
-    RemapDialogModel)
-from supa.lib.py_tools.qt.decorators import notify_user
+
 
 
 class SkinViewController(MayaRiggingController):
     def __init__(self):
         super().__init__()
 
+
     @staticmethod
-    def _remap_missing_influences(missing_influences):
+    def _remap_missing_influences(
+            missing_influences_error: MissingInfluencesError) -> dict:
         """
-        Cast a Remap Model View Controller to help user define a remap table
+        Cast a RemapDialogController to help user define a remap table
         for missing skinning influences to match missing joints with existing
-        joints from the scene. Then return the remap table.
-        :param missing_influences: missing influences to remap
-        :type missing_influences: tuple, list
-        :return: dict of missing influences remap
-        :rtype: dict
-        """
-        model = RemapDialogModel()
-        dialog = RemapInfluencesDialog()
-        remap_controller = RemapDialogController(model, dialog)
-        dialog.set_controller(remap_controller)
-        remap_controller.set_missing_influences(missing_influences)
-        remap_table = None
-        if remap_controller.run_dialog():
-            remap_table = remap_controller.get_remap_table()
-            LOGGER.info('Remapping table:')
-            for original, remapped in remap_table.items():
-                LOGGER.info(f'{original}    >    {remapped}')
-        return remap_table
+        joints from the scene through a QDialog.
+        Args:
+            missing_influences_error: exception instance with a
+            missing_influences attribute and a message.
 
-    @classmethod
-    def mass_skin_import(cls, selected_skinned_items):
+        Returns:
+            Remap dict
+
+        Raises:
+            MissingInfluencesError: if no remap_dict can be acquired from user.
+
+        """
+        missing_influences = missing_influences_error.missing_influences
+        remap_controller = RemapDialogController(missing_influences)
+        return remap_controller.get_remap_dict_from_user()
+
+    def import_skin_weights_on_item(self, skin_data_directory: str, item,
+                                    ext: str,
+                                    skin_function,
+                                    report: MassSkinActionReport,
+                                    remap_dict=None):
         try:
-            super().mass_skin_import(selected_skinned_items)
+            self._import_skin_weights_on_item(skin_data_directory, item, ext,
+                                              skin_function, report)
         except MissingInfluencesError as e:
-            cls._remap_missing_influences(e.missing_influences)
+            _remap_dict = self._remap_missing_influences(e)
+            if not _remap_dict:
+                LOGGER.error(f'Expected a remap_dict for missing influences, '
+                             f'got: {_remap_dict}')
+                return e
 
-
-    @notify_user
-    def mass_import_skin(self, **kwargs):
-        """
-        Import skin weights from associated Json files corresponding to all the
-        selected deformable items.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
-        """
-        selected_deformables = self.selected_deformables
-        try:
-            mass_skin_restore(selected_deformables, **kwargs)
-        except MissingInfluencesError as e:
-            missing_influences = e.missing_influences
-
-            remap_table = self._remap_missing_influences(missing_influences)
-            if remap_table:
-                mass_skin_restore(selected_deformables,
-                                  remap_table=remap_table, **kwargs)
-            else:
-                raise e
+            self._import_skin_weights_on_item(skin_data_directory, item,
+                                              ext, skin_function, report,
+                                              remap_dict=_remap_dict)

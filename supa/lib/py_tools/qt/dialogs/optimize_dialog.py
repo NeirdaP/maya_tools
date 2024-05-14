@@ -4,8 +4,8 @@ from qtpy import QtWidgets
 from smks_core.maya.rigging.optimize import (get_single_influence_items,
                                              skin_to_constraint)
 from smks_core.maya.selection import get_selected_items
+from supa.lib.py_tools.qt.config import Color
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import lib
 from supa.lib.py_tools.qt.qt_tools import CustomPalette
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 
@@ -34,7 +34,7 @@ class OptimizeDialog(MayaDialog):
         replace_skin_by_constraints_button = QtWidgets.QPushButton(
             'Replace Skin by Constraints')
         replace_skin_by_constraints_button.setPalette(
-                CustomPalette(lib.YELLOW).get())
+                CustomPalette(Color.YELLOW).get())
         replace_skin_by_constraints_button.clicked.connect(
             self._replace_skin_by_constraints_button_clicked)
         layout.addWidget(replace_skin_by_constraints_button)

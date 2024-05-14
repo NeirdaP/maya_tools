@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import qt_tools
-from supa.lib.py_tools.qt import lib
+from supa.lib.py_tools.qt.config import Color
 
 
 class SmartArcsView(QtWidgets.QWidget):
@@ -46,7 +46,7 @@ class SmartArcsView(QtWidgets.QWidget):
         select_button = buttons.get('select')
         delete_button = buttons.get('delete')
 
-        delete_button.setPalette(qt_tools.CustomPalette(lib.RED).get())
+        delete_button.setPalette(qt_tools.CustomPalette(Color.RED).get())
         model_layout = QtWidgets.QVBoxLayout()
         v_layout = QtWidgets.QVBoxLayout()
         h_layout = QtWidgets.QHBoxLayout()
@@ -68,7 +68,7 @@ class SmartArcsView(QtWidgets.QWidget):
             columns[column].addWidget(group)
             if ro_state:
                 line.setReadOnly(ro_state)
-                line.setPalette(qt_tools.CustomPalette(lib.GREY).get())
+                line.setPalette(qt_tools.CustomPalette(Color.GREY).get())
             self.labels[attribute] = line
         columns[1].addWidget(delete_button)
         for column in columns:

@@ -13,7 +13,7 @@ from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
                                                           export_skin_weights_to_file,
                                                           import_skin_weights_from_file)
 from smks_core.maya.deformers.skin_clusters.config import (
-    SurfaceAssociationsEnum, InfluenceAssociationsEnum, INFLUENCE_ASSOCIATIONS)
+    SurfaceAssociation, InfluenceAssociation, INFLUENCE_ASSOCIATIONS)
 
 from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
@@ -48,10 +48,10 @@ class SkinningPanelController(MayaRiggingController):
         self._model = model
         self._view = None
 
-        self.influence_association1 = InfluenceAssociationsEnum.LABEL
-        self.influence_association2 = InfluenceAssociationsEnum.NAME
-        self.influence_association3 = InfluenceAssociationsEnum.ONE_TO_ONE
-        self.surface_association = SurfaceAssociationsEnum.CLOSEST_COMPONENT
+        self.influence_association1 = InfluenceAssociation.LABEL
+        self.influence_association2 = InfluenceAssociation.NAME
+        self.influence_association3 = InfluenceAssociation.ONE_TO_ONE
+        self.surface_association = SurfaceAssociation.CLOSEST_COMPONENT
         self.pre_inter = 0
         self.post_inter = 0
 
@@ -332,9 +332,9 @@ class SkinningPanelController(MayaRiggingController):
         self.destination_items = items
 
     @notify_user
-    def mass_skin_export_from_selected(self):
-        super().mass_skin_export_from_selected()
+    def export_skin_weights_from_selected(self):
+        super().export_skin_weights_from_selected()
 
     @notify_user
-    def mass_skin_import_from_selected(self):
-        super().mass_skin_import_from_selected()
+    def import_skin_weight_on_selected(self):
+        super().import_skin_weight_on_selected()

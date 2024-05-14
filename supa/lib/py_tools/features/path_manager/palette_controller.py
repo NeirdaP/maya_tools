@@ -1,6 +1,6 @@
 from smks_core.pipe.path_tools import check_file_exists
 
-from supa.lib.py_tools.qt import lib
+from supa.lib.py_tools.qt.config import Color
 
 
 class PaletteController(object):
@@ -8,12 +8,12 @@ class PaletteController(object):
         super().__init__()
 
     @staticmethod
-    def get_color_from_path(path, enabled, indent=0):
+    def get_color_from_path(path, enabled):
         if enabled:
             exists = check_file_exists(path)
             if exists:
-                return lib.GREEN
+                return Color.GREEN
             else:
-                return lib.RED
+                return Color.RED
         else:
-            return lib.GREY
+            return Color.GREY

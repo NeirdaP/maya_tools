@@ -10,13 +10,6 @@ class _PymonkViewAnimController(_PymonkViewModController):
     def __init__(self, *args, **kwargs):
         super().__init__( *args, **kwargs)
 
-    def _reset_all(self, asset):
-        assert asset, f'Expected an asset, got: {asset}'
-        all_asset_controllers = asset.recursive_child_anims
-        self.maya_controller.reset_anim_controllers(all_asset_controllers)
-
-        self.message(f'Reset {all_asset_controllers} controllers.')
-
     @undoable
     @measure_elapsed_time
     def flip_selected(self):

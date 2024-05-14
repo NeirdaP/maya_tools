@@ -67,10 +67,6 @@ class MassSkinExportWidget(QWidget):
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
-    def _mass_import_skin(self):
-        self.controller.mass_import_skin(
-            ignore_missing=self.ignore_missing_influences)
-
     @property
     def file_export_path(self):
         if self.increment:
@@ -81,6 +77,6 @@ class MassSkinExportWidget(QWidget):
     def set_controller(self, controller):
         self._controller = controller
         self.mass_import_skin_button.subscribe(
-                controller.mass_skin_import_from_selected)
+                controller.import_skin_weight_on_selected)
         self.mass_export_skin_button.subscribe(
-                controller.mass_skin_export_from_selected)
+                controller.export_skin_weights_from_selected)
