@@ -35,7 +35,7 @@ from smks_core.pipe.config import DataType
 from smks_core.pipe.directories import (get_asset_data_directory, )
 from smks_core.pipe.file_paths import get_default_file_path
 
-from smks_core.python.list_tools import plural
+from smks_core.python.lists import plural
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog, ProgressDialog

@@ -16,8 +16,9 @@ from smks_core.maya.selection import (get_selected_transforms,
                                       get_selected_reference, select_items, )
 
 from smks_core.pipe.config import ASSET_TYPES
-from smks_core.pipe.path_tools import get_asset_file_path, check_file
-from smks_core.python.list_tools import plural
+from smks_core.pipe.path_tools import get_asset_file_path
+from smks_core.python.file_paths import check_file
+from smks_core.python.lists import plural
 
 from supa.resources import get_icon_path, get_icon_path_from_name
 

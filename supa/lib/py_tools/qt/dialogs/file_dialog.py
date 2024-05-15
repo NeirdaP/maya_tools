@@ -7,7 +7,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
 from smks_core.logging import LOGGER
 from smks_core.pipe.config import RESULT_PART
 from smks_core.maya.files import import_file, reference_file
-from smks_core.pipe.path_tools import check_file
+from smks_core.python.file_paths import check_file
 from smks_core.maya.rigging.facial import connect
 from smks_core.maya.scene import check_namespace, delete_namespace
 

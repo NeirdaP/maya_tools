@@ -18,9 +18,9 @@ from smks_core.maya.deformers.skin_clusters.config import (
 from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
 
-from smks_core.pipe.path_tools import check_file_exists
+from smks_core.python.file_paths import check_file_exists
 from smks_core.pipe.file_paths import increment_file_path
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 from smks_core.python.properties import model_property
 

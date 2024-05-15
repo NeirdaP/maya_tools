@@ -1,14 +1,15 @@
 from qtpy import QtWidgets, QtCore
+from qtpy.QtWidgets import QInputDialog
 from ...qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.utils import get_tool_tip
 from supa.lib.py_tools.qt.styles import Style
-from supa.lib.py_tools.qt import smart_widgets as sw
 from . import picker_graph
+from ...qt.smart_widgets import SmartButton
 
 
-class InputDialog(QtWidgets.QInputDialog):
+class InputDialog(QInputDialog):
     def __init__(self, label=None, text=None, parent=None):
-        super(InputDialog, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         if label:
             self.setLabelText(label)
         if text:
@@ -36,8 +37,7 @@ class View(MayaDialog):
         # Asset Settings ------------------------------------------------------
         asset_layout = QtWidgets.QHBoxLayout()
 
-        update_assets_button = sw.SmartButton(
-            self.control_center.update_assets)
+        update_assets_button = SmartButton(self.control_center.update_assets)
         update_assets_button.setMaximumWidth(80)
 
         self.assets_combo_box = QtWidgets.QComboBox()
@@ -53,15 +53,13 @@ class View(MayaDialog):
         # Name Pattern Settings -----------------------------------------------
         name_pattern_layout = QtWidgets.QHBoxLayout()
 
-        self.reset_name_pattern_button = sw.SmartButton(
-            self.control_center.reset_name_pattern)
+        self.reset_name_pattern_button = SmartButton(
+                self.control_center.reset_name_pattern)
 
         name_pattern_layout.addWidget(self.reset_name_pattern_button)
-        elements = (
-            self.control_center.update_model_prefix,
-            '*',
-            self.control_center.update_model_suffix
-        )
+        elements = (self.control_center.update_model_prefix,
+                    '*',
+                    self.control_center.update_model_suffix)
         lines = []
         for element in elements:
             if type(element) is str:
@@ -79,7 +77,7 @@ class View(MayaDialog):
         settings_layout.addLayout(name_pattern_layout)
 
         # Load Character Controllers Button -----------------------------------
-        load_character_controllers_button = sw.SmartButton(
+        load_character_controllers_button = SmartButton(
             self.control_center.load_character_controllers)
         load_character_controllers_button.setStyleSheet(
             Style.get_style(

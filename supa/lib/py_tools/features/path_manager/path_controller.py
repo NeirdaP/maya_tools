@@ -1,8 +1,9 @@
 import os
 
 from smks_core.logging import LOGGER
-from smks_core.pipe.config import get_data_type_from_name
-from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
+from smks_core.pymonk.config import get_data_type_from_name
+from smks_core.pymonk.controllers.pymonk_pipe_controller import (
+    PymonkPipeController)
 from supa.lib.py_tools.features.path_manager.palette_controller import (
     PaletteController)
 from supa.lib.py_tools.qt.qt_tools import FilePath
@@ -16,7 +17,7 @@ class PathController(PaletteController):
         self._scene_type = ''
         self._version = ''
         self._user_file_path = None
-        self.burrow_controller = BurrowController()
+        self.pipe_controller = PymonkPipeController()
 
     @property
     def view(self):
@@ -74,13 +75,13 @@ class PathController(PaletteController):
         self._scene_type = scene_type
         data_type = self.data_type
         assert data_type, f'Expected data_type, got: {data_type}'
-        self._default_file_path = self.burrow_controller.get_data_file_path(
+        self._default_file_path = self.pipe_controller.get_data_file_path(
             data_type)
         self._set_default_file_path()
 
     def set_version(self, version_name):
         self._version = version_name
-        self._default_file_path = self.burrow_controller.get_data_file_path(
+        self._default_file_path = self.pipe_controller.get_data_file_path(
             self.data_type)
         self._set_default_file_path()
 

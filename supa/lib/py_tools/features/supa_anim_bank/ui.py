@@ -7,7 +7,7 @@ from qtpy.QtGui import QIcon, QPixmap
 from smks_core.logging import LOGGER
 from smks_core.maya.scene import mPrint
 
-from smks_core.python import get_current_user
+from smks_core.python.environments import get_current_user
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.styles import Style

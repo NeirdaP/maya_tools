@@ -8,7 +8,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.references import (get_references, import_reference,
                                        remove_reference)
 from smks_core.maya.scene import get_scene_full_path
-from smks_core.pipe.path_tools import split_path
+from smks_core.pipe.file_paths import split_path
 
 LINE = '-' * 80
 

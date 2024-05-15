@@ -4,8 +4,8 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import (ParentingError, ExistingGuidesError, )
 
-from smks_core.python.decorators import measure_elapsed_time
-from smks_core.python.dict_tools import get_dict_key_from_value
+from smks_core.python.time import measure_elapsed_time
+from smks_core.python.dicts import get_dict_key_from_value
 from smks_core.maya.decorators import undoable
 
 

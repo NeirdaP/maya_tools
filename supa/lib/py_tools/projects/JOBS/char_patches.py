@@ -17,7 +17,7 @@ from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.python.list_tools import print_list
+from smks_core.python.lists import print_list
 
 try:
     from supa.lib.py_tools.features.pymonk.controller import (

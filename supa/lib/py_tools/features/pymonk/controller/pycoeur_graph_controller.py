@@ -1,12 +1,12 @@
 from smks_core.logging import LOGGER
 
-from smks_core.pymonk.controller.pycoeur_anim_controller import (
+from smks_core.pymonk.controllers.pycoeur_anim_controller import (
     PycoeurAnimController)
-from smks_core.pymonk.controller.pycoeur_asset_controller import (
+from smks_core.pymonk.controllers.pycoeur_asset_controller import (
     PycoeurAssetController)
-from smks_core.pymonk.controller.pycoeur_limb_controller import (
+from smks_core.pymonk.controllers.pycoeur_limb_controller import (
     PycoeurLimbController)
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_graph_view_controller import _PymonkGraphViewController

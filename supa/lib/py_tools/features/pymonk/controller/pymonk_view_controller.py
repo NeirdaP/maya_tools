@@ -16,7 +16,7 @@ from smks_core.pymonk.assets.asset_structures import AssetStructures
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller \
     import _PymonkViewAnimController
@@ -160,13 +160,17 @@ class PymonkViewController(_PymonkViewAnimController):
         except Exception as e:
             LOGGER.error(f"Error reading script '{script_filepath}': {e}")
 
-    def _run_asset_patch(self, asset_name):
-        patch = get_asset_patch_function(self.pipe_controller.project_name,
-                                         asset_name)
+    @staticmethod
+    def _run_asset_patch(project_name, asset_name):
+        patch = get_asset_patch_function(project_name, asset_name)
         if patch:
             LOGGER.info(f'A patch function has been found: {patch}.')
             LOGGER.info('Running patch_function...')
             patch()
+        else:
+            LOGGER.info(f'No patch function could be found from:')
+            LOGGER.info(f'project_name: {project_name}')
+            LOGGER.info(f'asset_name: {asset_name}')
 
     def _build_asset_rig(self, asset, rebuild=False):
         """
@@ -181,7 +185,8 @@ class PymonkViewController(_PymonkViewAnimController):
                                             status='Building asset rig')
         asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
 
-        self._run_asset_patch(asset.name)
+        project_name = self.pipe_controller.project_name
+        self._run_asset_patch(project_name, asset.name)
 
         self.set_animation_mode()
         self.progress_dialog.end_progress('Asset Rig has been successfully '

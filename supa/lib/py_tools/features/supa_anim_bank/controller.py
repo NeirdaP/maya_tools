@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 from smks_core.pipe.path_tools import get_current_project_from_scene_name
-from smks_core.python import get_current_user
+from smks_core.python.environments import get_current_user
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import model
 from supa.lib.py_tools.supa_anim_bank import data_manager

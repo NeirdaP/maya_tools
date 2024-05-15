@@ -11,7 +11,7 @@ from smks_core.maya.naming_conventions.naming_convention_controller import (
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.exceptions import ParentingError
 
-from smks_core.pymonk.controller.pymonk_controller import PymonkBaseController
+from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 
 from supa.lib.py_tools.qt.decorators import notify_user
 

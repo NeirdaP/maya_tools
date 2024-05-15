@@ -34,7 +34,7 @@ class CMTUnitTestRunnerTool(AMTool):
         # import sys
         import os
         third_party_root_path = os.path.dirname(third_party.__file__)
-        from smks_core.python.environment import add_path_to_env_var
+        from smks_core.python.environments import add_path_to_env_var
         cmt_root_path = os.path.join(third_party_root_path, 'cmt')
         cmt_maya_path = cmt_root_path.replace('\\', '/')
         try:
