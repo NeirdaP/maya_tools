@@ -89,7 +89,7 @@ class RemapInfluencesDialog(QDialog):
 
     def update_missing_influences_widget(self, missing_influences,
                                          scene_joints):
-        LOGGER.info('Updating missing_influences_widget...')
+        # LOGGER.info('Updating missing_influences_widget...')
         self.message_label.setText(f'{len(missing_influences)} missing '
                                    f'influences need remapping.')
         self.clear_influences_layout()
@@ -114,16 +114,16 @@ class RemapInfluencesDialog(QDialog):
         :rtype: dict
         """
         _ = SPACE
-        LOGGER.info('Building remap_dict...')
+        # LOGGER.info('Building remap_dict...')
         remap_dict = {}
-        LOGGER.info(f'self.influences_layout: {self.influences_layout}')
-        LOGGER.info(f'self.influences_layout.children(): '
-                    f'{self.influences_layout.children()}')
+        # LOGGER.info(f'self.influences_layout: {self.influences_layout}')
+        # LOGGER.info(f'self.influences_layout.children(): '
+        #             f'{self.influences_layout.children()}')
         for line_edit in self.line_edits:
-            LOGGER.info(f'{_}- line_edit: {line_edit}')
+            # LOGGER.info(f'{_}- line_edit: {line_edit}')
             item_dict = line_edit.get_mapping_dict()
-            LOGGER.info(f'{_ * 2}- item is of type RemapLineEdit! '
-                        f'Updating remap_dict with item_dict: {item_dict}')
+            # LOGGER.info(f'{_ * 2}- item is of type RemapLineEdit! '
+            #             f'Updating remap_dict with item_dict: {item_dict}')
             remap_dict.update(item_dict)
         LOGGER.info('remap_dict:')
         for key, value in remap_dict.items():

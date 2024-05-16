@@ -49,6 +49,6 @@ class SkinViewController(MayaRiggingController):
                              f'got: {_remap_dict}')
                 return e
 
-        LOGGER.info(f'_remap_dict: {_remap_dict}')
-        self._import_skin_weights_on_item(skin_data_directory, item,
-                                          ext, remap_dict=_remap_dict)
+            LOGGER.info(f'_remap_dict: {_remap_dict}')
+            self._import_skin_weights_on_item(skin_data_directory, item,
+                                              ext, remap_dict=_remap_dict)
