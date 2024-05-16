@@ -2,16 +2,14 @@ from maya import cmds as mc
 
 import pymel.core as pm
 
-from smks_core.exceptions import NoSkinClusterError
+from smks_core.exceptions import NoSkinClusterError, MissingInfluencesError
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming import get_base_name
 
-from smks_core.maya.rigging_controller import MayaRiggingController
-from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
-                                                          copy_skin_vertices,
-                                                          export_skin_weights_to_file,
-                                                          import_skin_weights_from_file)
+from smks_core.maya.deformers.skin_clusters.tools import (
+    copy_skin, copy_skin_vertices, export_skin_weights_to_file,
+    import_skin_weights_from_file)
 from smks_core.maya.deformers.skin_clusters.config import (
     SurfaceAssociation, InfluenceAssociation, INFLUENCE_ASSOCIATIONS)
 
@@ -30,9 +28,11 @@ from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.skinning_panel.skin_dialogs import (
     SelectionDialog)
+from supa.lib.py_tools.shared_controllers.skin_view_controller import \
+    SkinViewController
 
 
-class SkinningPanelController(MayaRiggingController):
+class SkinningPanelController(SkinViewController):
     @staticmethod
     def _get_creation_mode(selected_items):
         new_dialog = SelectionDialog(len(selected_items))
@@ -243,8 +243,24 @@ class SkinningPanelController(MayaRiggingController):
         will be created for it if none deforms it yet.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        import_skin_weights_from_file(item=self.deformable_item,
-                                      file_path=self.file_path)
+        _remap_dict = None
+        item = self.deformable_item
+        file_path = self.file_path
+        try:
+            assert pm.PyNode(item)
+            import_skin_weights_from_file(item, file_path, remap_dict=None)
+        except MissingInfluencesError as e:
+            _remap_dict = self._remap_missing_influences(e)
+            LOGGER.info(f'_remap_dict: {_remap_dict}')
+            if not _remap_dict:
+                LOGGER.error(f'Expected a remap_dict for missing influences, '
+                             f'got: {_remap_dict}')
+                return e
+
+            LOGGER.info(f'_remap_dict: {_remap_dict}')
+            import_skin_weights_from_file(item=item, file_path=file_path,
+                                          remap_dict=_remap_dict)
+
 
     @notify_user
     @measure_elapsed_time

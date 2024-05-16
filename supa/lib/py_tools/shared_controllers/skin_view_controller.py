@@ -1,7 +1,6 @@
 from smks_core.logging import LOGGER
 
 from smks_core.exceptions import MissingInfluencesError
-from smks_core.logging.reports import MassSkinActionReport
 
 from smks_core.maya.rigging_controller import MayaRiggingController
 
@@ -38,20 +37,18 @@ class SkinViewController(MayaRiggingController):
         return remap_controller.get_remap_dict_from_user()
 
     def import_skin_weights_on_item(self, skin_data_directory: str, item,
-                                    ext: str,
-                                    skin_function,
-                                    report: MassSkinActionReport,
-                                    remap_dict=None):
+                                    ext: str, remap_dict=None):
+        _remap_dict = None
         try:
-            self._import_skin_weights_on_item(skin_data_directory, item, ext,
-                                              skin_function, report)
+            self._import_skin_weights_on_item(skin_data_directory, item, ext)
         except MissingInfluencesError as e:
             _remap_dict = self._remap_missing_influences(e)
+            LOGGER.info(f'_remap_dict: {_remap_dict}')
             if not _remap_dict:
                 LOGGER.error(f'Expected a remap_dict for missing influences, '
                              f'got: {_remap_dict}')
                 return e
 
-            self._import_skin_weights_on_item(skin_data_directory, item,
-                                              ext, skin_function, report,
-                                              remap_dict=_remap_dict)
+        LOGGER.info(f'_remap_dict: {_remap_dict}')
+        self._import_skin_weights_on_item(skin_data_directory, item,
+                                          ext, remap_dict=_remap_dict)
