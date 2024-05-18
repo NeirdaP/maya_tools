@@ -28,9 +28,9 @@ from smks_core.maya.deformers.skin_clusters.tools import (transfer_skin,
 from smks_core.maya.shapes import is_mesh
 
 from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
-from smks_core.maya.deformers.skin_clusters.get import (get_skin_influences,
-                                                        get_skin_cluster)
-from smks_core.maya.deformers.skin_clusters.set import normalize_weights
+from smks_core.maya.deformers.skin_clusters.get.pymel import (
+    get_skin_influences, get_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.set.pymel import normalize_weights
 
 from smks_core.maya.naming_conventions import GLM_SUFFIX
 

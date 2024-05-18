@@ -105,8 +105,6 @@ class CastingDisplayWidget(QWidget):
         self._set_count(count)
 
     def _set_character(self, q_list_widget_item):
-        print(f'q_list_widget_item: {q_list_widget_item}')
-
         if q_list_widget_item:
             character_name = q_list_widget_item.text()
             self.controller.display_asset_compounds(character_name)

@@ -1,12 +1,13 @@
 """Rig Fk Ui Module."""
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 
 from smks_core.maya.rigging.rig_fk_chain import RigFkChain
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.qt import smart_widgets as sw, holders
+from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.smart_widgets import ExpandingButton, SmartIcon
 
 
-class RigFkChainUi(QtWidgets.QWidget):
+class RigFkChainUi(QWidget):
     """Rig Fk Chain."""
     default_add_mult_state = ctrl_property('default_add_mult_state')
     default_add_controllers_state = ctrl_property(
@@ -16,26 +17,18 @@ class RigFkChainUi(QtWidgets.QWidget):
 
     def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(RigFkChainUi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.controller = controller
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
         # Item inputs
-        v_layout = QtWidgets.QVBoxLayout()
-        settings = (
-            ('fk_chain', True),
-            ('root', False),
-            ('sequence', True)
-        )
+        v_layout = QVBoxLayout()
+        settings = (('fk_chain', True), ('root', False), ('sequence', True))
 
         holder_widgets = []
         for icon, multi in settings:
-            holder = holders.SmartHolder(
-                icon=icon,
-                item_type='transform',
-                # callback=callback,
-                multi=multi)
+            holder = SmartHolder(icon=icon, item_type='transform', multi=multi)
             v_layout.addWidget(holder)
             holder_widgets.append(holder)
 
@@ -43,18 +36,16 @@ class RigFkChainUi(QtWidgets.QWidget):
         self.root_item_holder = holder_widgets[1]
         self.items_sequence_holder = holder_widgets[2]
 
-        cb_layout = QtWidgets.QHBoxLayout()
-        settings = (
-            ('Add Mult', self.default_add_mult_state),
-            ('Add Controllers', self.default_add_controllers_state),
-        )
+        cb_layout = QHBoxLayout()
+        settings = (('Add Mult', self.default_add_mult_state),
+                    ('Add Controllers', self.default_add_controllers_state))
         for label, default_value in settings:
-            check_box = QtWidgets.QCheckBox()
+            check_box = QCheckBox()
             check_box.setChecked(default_value)
             cb_layout.addWidget(check_box)
 
-        rig_ik_chain_button = sw.ExpandingButton(
-            self._rig_fk_chain, sw.SmartIcon('fk_chain'))
+        rig_ik_chain_button = ExpandingButton(self._rig_fk_chain,
+                                              SmartIcon('fk_chain'))
 
         self.layout().addLayout(v_layout)
         self.layout().addLayout(cb_layout)
@@ -79,7 +70,7 @@ class RigFkChainUi(QtWidgets.QWidget):
     @property
     def items_sequence(self):
         """
-        Use the optionnal item sequence if items are not all part of the same
+        Use the optional item sequence if items are not all part of the same
         simple hierarchy chain.
         """
         return self.items_sequence_holder.get()

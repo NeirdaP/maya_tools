@@ -6,6 +6,7 @@ from supa.lib.py_tools.features.path_manager.xport_path_controller import (
     XportPathController)
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
 
 
 class SkinExportWidget(QWidget):
@@ -38,7 +39,9 @@ class SkinExportWidget(QWidget):
 
         # File path module
         self.xport_path_controller = XportPathController(
-            label='Import/Export file path')
+                FilePathWidget(),
+                # label='Import/Export file path'
+        )
 
         self.import_skin_button = SmartButton(icon=SmartIcon('import'))
         self.export_skin_button = SmartButton(icon=SmartIcon('export'))

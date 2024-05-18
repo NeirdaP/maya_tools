@@ -1,3 +1,5 @@
+from supa.lib.py_tools.features.file_dialog.controller import \
+    FileDialogController
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -15,24 +17,9 @@ class FileDialog(AMTool):
 
     def __init__(self, toolbox):
         super().__init__(toolbox)
-
-    @property
-    def selected_items(self):
-        from smks_core.maya.selection import get_selected_items
-        selected_items = get_selected_items()
-        if not selected_items:
-            raise RuntimeError(
-                'Select destination item(s) and then a source skinned item '
-                'last.')
-        return selected_items
-
-    @property
-    def source_geo(self):
-        return self.selected_items[-1]
-
-    @property
-    def destination_geometries(self):
-        return self.selected_items[:-1]
+        self.model = None
+        self.view = None
+        self.controller = None
 
     def title(self):
         return self.__class__.__name__
@@ -44,11 +31,13 @@ class FileDialog(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(FileDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs import file_dialog
-        self.model = file_dialog.FileDialogModel()
-        self.dialog = file_dialog.FileDialog(self.model)
-        self.dialog.show()
+        super().run(session, environment, context_oid)
+        from supa.lib.py_tools.features.file_dialog.model import (
+            FileDialogModel)
+        from supa.lib.py_tools.features.file_dialog.view import FileDialog
+        self.controller = FileDialogController(model=FileDialogModel(),
+                                               view=FileDialog())
+        self.controller.run()
 
 
 FileDialog(get_toolbox_for(__file__))

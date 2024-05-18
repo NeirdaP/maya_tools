@@ -3,7 +3,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class RiggingDialog(AMTool):
+class RiggingTool(AMTool):
     """
     <p><h3>Rigging Panel</h3>
     <b><i>Show a rigging tools interface</i></b></p>
@@ -11,7 +11,7 @@ class RiggingDialog(AMTool):
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(RiggingDialog, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
         self.view = None
         self.controller = None
@@ -27,24 +27,25 @@ class RiggingDialog(AMTool):
     def color(self):
         """Define color."""
         return self.get_color('yellow')
-        # return 240, 220, 0
 
     @property
     def model(self):
         reset_model = True
         if not self._model or reset_model:
-            from supa.lib.py_tools.features.rigging_dialog import Model
+            from supa.lib.py_tools.features.rigging_dialog.model import Model
             self._model = Model()
         return self._model
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(RiggingDialog, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
-        from supa.lib.py_tools.features.rigging_dialog import View
-        from supa.lib.py_tools.features.rigging_dialog import Controller
-        self.view = View()
-        self.controller = Controller(self.model, self.view)
+        from supa.lib.py_tools.features.rigging_dialog.controller.\
+            rigging_dialog_controller import RiggingDialogController
+        from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import \
+            RiggingDialog
+        self.view = RiggingDialog()
+        self.controller = RiggingDialogController(self.model, self.view)
 
 
-RiggingDialog(get_toolbox_for(__file__))
+RiggingTool(get_toolbox_for(__file__))

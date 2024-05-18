@@ -4,7 +4,7 @@ from . import rig_menu
 
 from . import actorize_dialog
 from . import pymonk_panel
-from . import rigging_dialog
+from . import rigging_tool
 
 from . import copy_skin
 from . import skinning_dialog

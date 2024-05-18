@@ -1,5 +1,5 @@
 from qtpy.QtCore import Qt
-from PySide2.QtGui import QDoubleValidator, QIntValidator
+from qtpy.QtGui import QDoubleValidator, QIntValidator
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QLineEdit, QHBoxLayout, QCheckBox)
 

@@ -7,14 +7,13 @@ from .create_from_components_widget import CreateFromComponentsWidget
 from .update_shape_widget import UpdateShapeWidget
 from .rig_selected_widget import RigSelectedWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget\
-    .generate_from_ffd_widget import \
-    GenerateItemsFromFfdWidget
+    .generate_from_ffd_widget import GenerateItemsFromFfdWidget
 # from .contraint_switch import
 
 
 class TabsWidget(QtWidgets.QTabWidget):
     def __init__(self, *args, **kwargs):
-        super(TabsWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
         self._tabs = []
         # feature_settings = (

@@ -28,8 +28,8 @@ from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.skinning_panel.skin_dialogs import (
     SelectionDialog)
-from supa.lib.py_tools.shared_controllers.skin_view_controller import \
-    SkinViewController
+from supa.lib.py_tools.shared_controllers.skin_view_controller import (
+    SkinViewController)
 
 
 class SkinningPanelController(SkinViewController):
@@ -56,7 +56,6 @@ class SkinningPanelController(SkinViewController):
         self.post_inter = 0
 
         self.confirm_dialog = None
-        # self.maya_controller = MayaRiggingController()
 
 
     #  __   __   __   __   ___  __  ___    ___  __

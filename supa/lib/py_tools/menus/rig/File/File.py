@@ -2,13 +2,14 @@ import traceback
 
 try:
     print('File')
-    from supa.lib.py_tools.qt.dialogs import file_dialog
+    from supa.lib.py_tools.features.file_dialog.model import FileDialogModel
+    from supa.lib.py_tools.features.file_dialog.view import FileDialog
 
     print('Creating FileDialog() instance...')
-    model = file_dialog.FileDialogModel()
-    print(('model: {}'.format(model)))
-    print(('file_dialog.FileDialog: {}'.format(file_dialog.FileDialog)))
-    new_ui = file_dialog.FileDialog(model)
+    model = FileDialogModel()
+    print(f'model: {model}')
+    print(f'file_dialog.FileDialog: {FileDialog}')
+    new_ui = FileDialog(model)
     new_ui.show()
 
 except Exception:

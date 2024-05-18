@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 
-from smks_core.maya.deformers.skin_clusters.get import get_skin_cluster
+from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
 from smks_core.maya.files import (get_scene_path, import_mixamo_file,
                                   import_automonk_file)
 from smks_core.maya.hierarchy import check_root_joint

@@ -1,9 +1,10 @@
 from smks_core.logging import LOGGER
 
-from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_default_versioned_file_path
 
 from smks_core.pipe.config import DataTypesExtension
+from smks_core.pymonk.controllers.pymonk_pipe_controller import (
+    PymonkPipeController)
 from supa.lib.py_tools.features.path_manager.path_controller import (
     PathController)
 
@@ -12,16 +13,21 @@ class XportPathController(PathController):
     """
     Controller that updates a File Path Custom Widget from a given Maya item
     """
-    def __init__(self, label='Xport Path'):
-        super().__init__(label=label)
-        self.initialize()
+    def __init__(self, view):
+        super().__init__(view)
         self._item = None
+        self.pipe_controller = PymonkPipeController()
+        self.view.set_controller(self)
 
     @property
     def item(self):
         return self._item
 
-    def initialize(self):
+    @property
+    def asset_data_directory(self):
+        return self.pipe_controller.asset_data_directory
+
+    def set_controller(self):
         """Initialize."""
         self.set_item(None)
 
@@ -39,7 +45,8 @@ class XportPathController(PathController):
         item = self.item
         if not item:
             return ''
-        asset_data_directory = get_asset_data_directory()
+        # asset_data_directory = get_asset_data_directory()
+        asset_data_directory = self.asset_data_directory
         return get_default_versioned_file_path(asset_data_directory,
                                                self.scene_type,
                                                version=self.version,

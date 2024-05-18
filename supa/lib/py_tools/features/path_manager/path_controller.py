@@ -6,13 +6,12 @@ from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
 from supa.lib.py_tools.features.path_manager.palette_controller import (
     PaletteController)
-from supa.lib.py_tools.qt.qt_tools import FilePath
 
 
 class PathController(PaletteController):
-    def __init__(self, label='Path'):
+    def __init__(self, view):
         super().__init__()
-        self._view = FilePath(controller=self, label=label)
+        self._view = view
         self._default_file_path = None
         self._scene_type = ''
         self._version = ''
@@ -56,10 +55,10 @@ class PathController(PaletteController):
         return self.view.file_path
 
     def _set_default_file_path(self):
-        self.view.set_text(str(self.default_file_path))
+        self.view.set_file_path(str(self.default_file_path))
 
     def _set_user_file_path(self):
-        self.view.set_text(str(self.user_file_path))
+        self.view.set_file_path(str(self.user_file_path))
 
     def reset(self):
         """

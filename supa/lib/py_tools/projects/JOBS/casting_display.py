@@ -1,6 +1,8 @@
 import pymel.core as pm
 
-from smks_core.pipe.kabaret.burrow.assets import get_assets, get_asset_casting
+from smks_core.pipe.kabaret.burrow.assets import (
+    get_assets_from_burrow_production_tracker_client, get_asset_casting_from_burrow_production_tracker_client)
+from supa.lib.py_tools.qt.widgets.message_widget import MessageWidget
 
 RIG_COMPOUND_GRP_NAME = 'rig_compound_grp'
 
@@ -15,6 +17,7 @@ class CastingDisplay(object):
             self.set_all_compounds(asset_name)
         elif asset_name:
             self.display_asset_compounds(asset_name)
+        self.message_widget = None
 
     @property
     def valid_priorities(self):
@@ -24,10 +27,9 @@ class CastingDisplay(object):
     def compound_grps(self):
         return self.rig_compound_grp.listRelatives(c=True, type='transform')
 
-
     @property
     def assets(self):
-        return get_assets()
+        return get_assets_from_burrow_production_tracker_client()
 
     @property
     def characters(self):
@@ -40,8 +42,20 @@ class CastingDisplay(object):
     def set_all_compounds(self, state):
         for compound_grp in self.compound_grps:
             compound_grp.v.set(state)
+        if state:
+            self.display_message('all assets')
+        else:
+            self.display_message('no asset')
+
+    def display_message(self, message):
+        self.message_widget = MessageWidget(f'Now displaying {message}')
+        self.message_widget.show()
+        self.message_widget.center_message()
 
     def display_asset_compounds(self, asset_name):
-        casting = get_asset_casting(asset_name)
+        casting = get_asset_casting_from_burrow_production_tracker_client(
+                    asset_name)
         for compound_grp in self.compound_grps:
             compound_grp.v.set(compound_grp in casting)
+        self.display_message(asset_name)
+

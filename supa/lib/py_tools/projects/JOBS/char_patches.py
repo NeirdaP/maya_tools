@@ -73,6 +73,11 @@ def _teeth_low_patch(anim_ctrl='lowerteeth_1_anim', pattern='_teethLow_msh'):
 
 
 def patch_teeth():
+    """
+    DEPRECATED - using geometries with Pymonk limbs
+    Returns:
+
+    """
     _teeth_high_patch()
     _teeth_low_patch()
 

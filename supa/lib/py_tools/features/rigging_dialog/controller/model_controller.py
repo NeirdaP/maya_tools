@@ -1,6 +1,5 @@
 from smks_core.python.properties import model_property
 from smks_core.logging import LOGGER
-# from smks_core.utils.maya.selection import get_selected_shape
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller \
     import MayaMVCController
 
@@ -38,12 +37,6 @@ class ModelController(MayaMVCController):
     item_ref_position = model_property('item_ref_position', None)
     scale = model_property('scale', 1.0)
     auto_scale = model_property('auto_scale', True)
-    # transform_type_index = model_property('transform_type_index', 0)
-    # shape_type_index = model_property('shape_type_index', 0)
-    # shape_preset_index = model_property('shape_preset_index', 0)
-    # aim_axis_index = model_property('aim_axis_index', 1)
-    # up_axis_index = model_property('up_axis_index', 2)
-    # rig_mode_index = model_property('rig_mode_index', 0)
     show_local_axes = model_property('show_local_axes', True)
     check_twist = model_property('check_twist', True)
     delete_tmp_curves = model_property('delete_tmp_curves', True)
@@ -53,18 +46,9 @@ class ModelController(MayaMVCController):
     auto_skin = model_property('auto_skin', True)
     right_to_left_axis = model_property('right_to_left_axis', (1, 0, 0))
 
-    # @property
-    # def selected_shape(self):
-    #     return get_selected_shape()
-
     @property
     def scale_vec(self):
         return (self.scale, ) * 3
-
-    # @property
-    # def mirror_plane(self):
-    #     mirror_planes_axes = [None] + list(AXES_VEC)
-    #     return mirror_planes_axes[self.mirror_plane_index]
 
     def set_show_local_axes(self, value):
         self.show_local_axes = value

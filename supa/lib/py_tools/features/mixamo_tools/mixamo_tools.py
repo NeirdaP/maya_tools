@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.hierarchy import get_full_hierarchy
-from smks_core.maya.deformers.skin_clusters.get import get_skin_cluster
+from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
 
 CONNECT_MAPPING = {
     'c_root_anim': {

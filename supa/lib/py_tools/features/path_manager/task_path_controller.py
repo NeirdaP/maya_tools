@@ -1,5 +1,6 @@
 from supa.lib.py_tools.features.path_manager.path_controller import (
     PathController)
+from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
 
 
 class TaskPathController(PathController):
@@ -8,8 +9,8 @@ class TaskPathController(PathController):
     Used with FileDialog.
     """
 
-    def __init__(self, label='Task Path'):
-        super().__init__(label=label)
+    def __init__(self, view: FilePathWidget):
+        super().__init__(view)
 
     def browse(self, file_filter='*ma'):
         """
