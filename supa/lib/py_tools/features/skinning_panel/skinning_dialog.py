@@ -16,8 +16,8 @@ from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import (
     SaveSkinWeightsWidget)
 
 
-class SkinningPanelDialog(MayaDialog):
-    """Build Skinning Dialog"""
+class SkinningDialog(MayaDialog):
+    """Skinning Dialog"""
 
     ui_name = 'Skinning_Dialog'
     icon_name = 'copy'
@@ -116,14 +116,11 @@ class SkinningPanelDialog(MayaDialog):
     def get_deformable_item(self):
         return self.skin_export_widget.get_deformable_item()
 
-    def set_item(self, item):
-        self.save_skin_weights_widget.set_item(item)
-
-    def initialize(self):
-        self.save_skin_weights_widget.initialize()
-
     def set_controller(self, controller):
         self._controller = controller
         self.copy_skin_weights_widget.set_controller(controller)
         self.create_skin_proxy_widget.set_controller(controller)
         self.save_skin_weights_widget.set_controller(controller)
+
+    def get_file_path_widget(self):
+        return self.save_skin_weights_widget.get_file_path_widget()

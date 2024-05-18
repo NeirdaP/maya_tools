@@ -1,5 +1,6 @@
 from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 
+from smks_core.python.object_types import check_type
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 from supa.lib.py_tools.qt.widgets.custom_line_edit import CustomLineEdit
 
@@ -10,7 +11,6 @@ class FilePathWidget(QWidget):
     def __init__(self, label='File Path', parent=None):
         """Constructor."""
         super().__init__(parent=parent)
-
         self._controller = None
 
         self.setLayout(QHBoxLayout())
@@ -20,10 +20,7 @@ class FilePathWidget(QWidget):
         path_layout = QVBoxLayout()
         path_layout.setContentsMargins(0, 0, 0, 0)
         if label:
-            if not isinstance(label, str):
-                raise TypeError(
-                    'Label should either be of type string or unicode, got {}'
-                    .format(type(label)))
+            check_type(label, str, 'label')
             path_layout.addWidget(QLabel(label))
 
         self.file_path_line = CustomLineEdit()
@@ -39,13 +36,15 @@ class FilePathWidget(QWidget):
         buttons_layout = QHBoxLayout()
         buttons_placer_layout.addLayout(buttons_layout)
 
-        buttons_layout.addWidget(
-                SmartButton(self._reset, icon=SmartIcon('reset_attributes'),
-                            label=False))
+        reset_icon = SmartIcon('reset_attributes')
+        browse_icon = SmartIcon('browse')
 
-        buttons_layout.addWidget(SmartButton(self._browse,
-                                             icon=SmartIcon('browse'),
-                                             label=False))
+        kwargs = {'label': False}
+        self.reset_button = SmartButton(icon=reset_icon, **kwargs)
+        self.browse_button = SmartButton(icon=browse_icon, **kwargs)
+
+        buttons_layout.addWidget(self.reset_button)
+        buttons_layout.addWidget(self.browse_button)
 
         self.layout().addLayout(buttons_placer_layout)
 
@@ -87,7 +86,10 @@ class FilePathWidget(QWidget):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def set_controller(self, controller):
         self._controller = controller
+
         self.file_path_line.set_controller(controller)
+        self.reset_button.subscribe(self._reset)
+        self.browse_button.subscribe(self._browse)
 
     def _reset(self):
         """

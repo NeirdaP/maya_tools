@@ -15,12 +15,16 @@ from smks_core.maya.deformers.skin_clusters.config import (
 
 from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
+from smks_core.pymonk.controllers.pymonk_pipe_controller import (
+    PymonkPipeController)
 
 from smks_core.python.file_paths import check_file_exists
 from smks_core.pipe.file_paths import increment_file_path
 from smks_core.python.time import measure_elapsed_time
 
 from smks_core.python.properties import model_property
+from supa.lib.py_tools.features.path_manager.xport_path_controller import (
+    XportPathController)
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
@@ -43,10 +47,10 @@ class SkinningPanelController(SkinViewController):
         else:
             return user_choice
 
-    def __init__(self, model):
+    def __init__(self, model, view):
         super().__init__()
         self._model = model
-        self._view = None
+        self._view = view
 
         self.influence_association1 = InfluenceAssociation.LABEL
         self.influence_association2 = InfluenceAssociation.NAME
@@ -57,11 +61,19 @@ class SkinningPanelController(SkinViewController):
 
         self.confirm_dialog = None
 
+        self.pipe_controller = PymonkPipeController()
+
+        file_path_widget = self.view.get_file_path_widget()
+        self.xport_path_controller = XportPathController(
+                self.model, file_path_widget)
+        self.xport_path_controller.set_pipe_controller(self.pipe_controller)
+
+        self.view.set_controller(self)
+
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    deformable_items = model_property('deformable_items', None)
     source_item = model_property('source_item', None)
     destination_items = model_property('destination_items', None)
     influence_association1 = model_property('influence_association1', None)
@@ -70,6 +82,9 @@ class SkinningPanelController(SkinViewController):
     surface_association = model_property('surface_association', None)
     pre_inter = model_property('pre_inter', None)
     post_inter = model_property('post_inter', None)
+    skin_cluster_geometry = model_property('skin_cluster_geometry', None)
+    file_path = model_property('file_path', None)
+    default_file_path = model_property('default_file_path', None)
 
     @property
     def model(self):
@@ -99,10 +114,6 @@ class SkinningPanelController(SkinViewController):
     #         ___
     # \  / | |__  |  |
     #  \/  | |___ |/\|
-    @property
-    def file_path(self):
-        return self.view.file_path
-
     @property
     def file_export_path(self):
         if self.view.increment:
@@ -157,10 +168,6 @@ class SkinningPanelController(SkinViewController):
     #         ___
     # \  / | |__  |  |
     #  \/  | |___ |/\|
-    def show(self):
-        self.view.show()
-        self.view.initialize()
-
     def set_influence_association1(self, index):
         self.influence_association1 = INFLUENCE_ASSOCIATIONS[index]
         LOGGER.info(f'self.influence_association1: '
@@ -228,11 +235,13 @@ class SkinningPanelController(SkinViewController):
         self._skin_action(mirror=self._get_mirror())
 
     @notify_user
-    def update_deformable_item(self, items):
+    def set_skin_cluster_geometry(self, geometry):
         """Get skin file path for export."""
-        self.deformable_items = items
-        LOGGER.info(f'self.deformable_item: {self.deformable_item}')
-        self.view.set_item(self.deformable_item)
+        self.skin_cluster_geometry = geometry
+        LOGGER.info(f'geometry: {geometry}')
+        assert geometry, (f'Expected geometry, got: {geometry} of type: '
+                          f'{type(geometry)}.')
+        self.xport_path_controller.set_skin_cluster_geometry(geometry)
 
     @notify_user
     def import_skin(self):
@@ -243,10 +252,13 @@ class SkinningPanelController(SkinViewController):
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
         _remap_dict = None
-        item = self.deformable_item
-        file_path = self.file_path
+        item = self.skin_cluster_geometry
+        file_path = self.default_file_path
         try:
             assert pm.PyNode(item)
+            LOGGER.info(f'item: {item}')
+            LOGGER.info(f'file_path: {file_path}')
+            LOGGER.info(f'remap_dict: {None}')
             import_skin_weights_from_file(item, file_path, remap_dict=None)
         except MissingInfluencesError as e:
             _remap_dict = self._remap_missing_influences(e)
@@ -269,8 +281,8 @@ class SkinningPanelController(SkinViewController):
         file path may be incremented if "Incremental Export" is checked.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        deformable_item = self.deformable_item
-        deformable_items = (deformable_item, )
+        skin_cluster_geometry = self.skin_cluster_geometry
+        skin_cluster_geometries = (skin_cluster_geometry, )
         if check_file_exists(self.file_export_path):
             message = "File Already Exists.\nDo you want to override it?"
             LOGGER.warning(message)
@@ -280,8 +292,8 @@ class SkinningPanelController(SkinViewController):
 
         export_skin_weights_to_file(self.skinned_item, self.file_export_path)
 
-        self.select_items(deformable_items)
-        self.update_deformable_item(deformable_items)
+        self.select_items(skin_cluster_geometries)
+        self.set_skin_cluster_geometry(skin_cluster_geometry)
         LOGGER.info('Successfully exported skin.')
 
     @notify_user
@@ -353,3 +365,12 @@ class SkinningPanelController(SkinViewController):
     @notify_user
     def import_skin_weight_on_selected(self):
         super().import_skin_weight_on_selected()
+
+    def get_color_from_path(self, *args, **kwargs) -> tuple:
+        return self.xport_path_controller.get_color_from_path(*args, **kwargs)
+
+    def reset(self):
+        return self.xport_path_controller.reset()
+
+    def browse(self):
+        return self.xport_path_controller.browse()

@@ -2,8 +2,6 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.features.path_manager.xport_path_controller import (
-    XportPathController)
 from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
 from supa.lib.py_tools.qt.holders import SmartHolder
 from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
@@ -35,13 +33,11 @@ class SkinExportWidget(QWidget):
         ie_group_box.setLayout(import_export_layout)
 
         self.deformable_item_holder = SmartHolder(icon='select',
-                                                  item_type='deformable')
+                                                  item_type='deformable',
+                                                  multi=False)
 
-        # File path module
-        self.xport_path_controller = XportPathController(
-                FilePathWidget(),
-                # label='Import/Export file path'
-        )
+        # File path
+        self.file_path_widget = FilePathWidget()
 
         self.import_skin_button = SmartButton(icon=SmartIcon('import'))
         self.export_skin_button = SmartButton(icon=SmartIcon('export'))
@@ -52,7 +48,7 @@ class SkinExportWidget(QWidget):
         ie_btns_layout.addWidget(self.export_skin_button)
 
         import_export_layout.addWidget(self.deformable_item_holder)
-        import_export_layout.addWidget(self.xport_path_controller.view)
+        import_export_layout.addWidget(self.file_path_widget)
         import_export_layout.addLayout(ie_btns_layout)
         # ---------------------------------------------------------------------
 
@@ -74,20 +70,17 @@ class SkinExportWidget(QWidget):
         return self._controller
 
     @property
+    def model(self):
+        return self.controller.model
+
+    @property
     def file_path(self):
-        return self.xport_path_controller.file_path
+        return self.model.file_path
 
     @property
     def increment(self):
         return True
         # return self.increment_check_box.isChecked()
-
-    @deformable_item.setter
-    def deformable_item(self, item_name):
-        self.controller.deformable_item = item_name
-
-    def initialize(self):
-        self.deformable_item_holder.set(self.deformable_item)
 
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
@@ -95,15 +88,21 @@ class SkinExportWidget(QWidget):
     def get_deformable_item(self):
         return self.deformable_item_holder.get()
 
-    def set_item(self, item):
-        self.xport_path_controller.set_item(item=item)
-
     def set_controller(self, controller):
         self._controller = controller
 
+        # propagate controller setting to children widgets
+        self.deformable_item_holder.set_controller(controller)
+        self.file_path_widget.set_controller(controller)
+
+        # initialize default values
+        self.deformable_item_holder.set(controller.skin_cluster_geometry)
+
+        # connect widgets to controller callbacks
         self.import_skin_button.subscribe(controller.import_skin)
         self.export_skin_button.subscribe(controller.export_skin)
+        self.deformable_item_holder.subscribe(
+                controller.set_skin_cluster_geometry)
 
-        self.deformable_item_holder.set_controller(controller)
-        self.deformable_item_holder.subscribe(controller.update_deformable_item)
-        self.xport_path_controller.set_scene_type(self.scene_type)
+    def get_file_path_widget(self):
+        return self.file_path_widget

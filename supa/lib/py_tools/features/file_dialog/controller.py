@@ -12,7 +12,6 @@ from supa.lib.py_tools.features.file_dialog.view import FileDialog
 from supa.lib.py_tools.features.path_manager.task_path_controller import (
     TaskPathController)
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
 from supa.lib.py_tools.qt.smart_dialogs import ReportDialog, ConfirmDialog
 
 
@@ -21,7 +20,9 @@ class FileDialogController(object):
         super().__init__()
         self._model = model
         self._view = view
-        self._task_path_controller = TaskPathController(FilePathWidget())
+
+        self._task_path_controller = TaskPathController(
+                self.view.file_path_widget)
 
     @property
     def model(self):

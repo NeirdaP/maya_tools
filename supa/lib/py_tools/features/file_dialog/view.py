@@ -43,28 +43,26 @@ class FileDialog(MayaDialog):
         self.import_mode_cb = combo_boxes[2]
         # ---------------------------------------------------------------------
 
-        self.layout().addWidget(FilePathWidget())
-
+        self.file_path_widget = FilePathWidget()
         self.replace_line = QLineEdit('Replace')
-        self.layout().addWidget(self.replace_line)
-
         self.replace_by_line = QLineEdit('By')
-        self.layout().addWidget(self.replace_by_line)
 
+        # -------------------------------------------------------
         buttons_layout = QHBoxLayout()
 
-        # Import Button -------------------------------------------------------
         self.import_file_button = QPushButton('Import File')
         self.import_file_button.setPalette(CustomPalette(Color.YELLOW).get())
-        buttons_layout.addWidget(self.import_file_button)
-        # ---------------------------------------------------------------------
 
-        # Remove Button -------------------------------------------------------
         self.remove_file_button = QPushButton('Remove File')
         self.remove_file_button.setPalette(CustomPalette(Color.ORANGE).get())
+
+        buttons_layout.addWidget(self.import_file_button)
         buttons_layout.addWidget(self.remove_file_button)
         # ---------------------------------------------------------------------
 
+        self.layout().addWidget(self.file_path_widget)
+        self.layout().addWidget(self.replace_line)
+        self.layout().addWidget(self.replace_by_line)
         self.layout().addLayout(buttons_layout)
         self.layout().addStretch()
 
@@ -78,6 +76,8 @@ class FileDialog(MayaDialog):
 
     def set_controller(self, controller):
         self._controller = controller
+
+        self.file_path_widget.set_controller(controller)
 
         self.scene_type_cb.activated[str].connect(controller.set_scene_type)
         self.version_cb.activated[str].connect(controller.set_version)

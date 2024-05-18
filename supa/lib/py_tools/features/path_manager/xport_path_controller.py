@@ -1,10 +1,11 @@
 from smks_core.logging import LOGGER
+from smks_core.pipe.directories import (get_item_data_directory,
+                                        get_skin_data_directory)
 
-from smks_core.pipe.file_paths import get_default_versioned_file_path
+from smks_core.pipe.file_paths import get_latest_file_path_from_directory
 
-from smks_core.pipe.config import DataTypesExtension
-from smks_core.pymonk.controllers.pymonk_pipe_controller import (
-    PymonkPipeController)
+from smks_core.pipe.config import DataTypesExtension, TaskType, DataType
+from smks_core.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.path_controller import (
     PathController)
 
@@ -13,44 +14,48 @@ class XportPathController(PathController):
     """
     Controller that updates a File Path Custom Widget from a given Maya item
     """
-    def __init__(self, view):
-        super().__init__(view)
-        self._item = None
-        self.pipe_controller = PymonkPipeController()
+    def __init__(self, model, view):
+        super().__init__(model, view)
         self.view.set_controller(self)
 
-    @property
-    def item(self):
-        return self._item
+    default_file_path = model_property('default_file_path', None)
+    geometry = model_property('geometry', None)
 
     @property
     def asset_data_directory(self):
         return self.pipe_controller.asset_data_directory
 
-    def set_controller(self):
-        """Initialize."""
-        self.set_item(None)
-
-    def set_item(self, item):
-        LOGGER.info(f'item: {item}')
-        self._item = item
-        LOGGER.info(f'self._item: {self._item}')
+    def set_skin_cluster_geometry(self, geometry):
+        LOGGER.info(f'geometry: {geometry}')
+        self.geometry = geometry
         # self.update_default_file_path_line(self._item)
-        LOGGER.info(f'self.item: {self.item}')
-        if self.item is not None:
-            self._default_file_path = self.get_default_file_path()
+        LOGGER.info(f'self.geometry: {self.geometry}')
+        if self.geometry is not None:
+            self.default_file_path = self.get_default_file_path()
         self._set_default_file_path()
 
     def get_default_file_path(self):
-        item = self.item
-        if not item:
+        geometry = self.geometry
+        if not geometry:
             return ''
         # asset_data_directory = get_asset_data_directory()
         asset_data_directory = self.asset_data_directory
-        return get_default_versioned_file_path(asset_data_directory,
-                                               self.scene_type,
-                                               version=self.version,
-                                               item=item)
+        scene_type = self.scene_type
+        version = self.version
+        LOGGER.info(f'asset_data_directory: {asset_data_directory}')
+        LOGGER.info(f'scene_type: {scene_type}')
+        LOGGER.info(f'version: {version}')
+        LOGGER.info(f'geometry: {geometry}')
+
+        skin_data_directory = get_skin_data_directory(TaskType.RIG,
+                                                      DataType.SKIN)
+        item_data_dir = get_item_data_directory(skin_data_directory, geometry)
+        ext = DataTypesExtension.SKIN
+        return get_latest_file_path_from_directory(item_data_dir, ext)
+        # return get_default_versioned_file_path(asset_data_directory,
+        #                                        scene_type,
+        #                                        version=version,
+        #                                        item=item)
 
     def browse(self, file_filter=f'*{DataTypesExtension.SKIN}'):
         """

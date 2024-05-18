@@ -8,7 +8,7 @@ class PaletteController(object):
         super().__init__()
 
     @staticmethod
-    def get_color_from_path(path, enabled):
+    def get_color_from_path(path, enabled) -> tuple:
         if enabled:
             exists = check_file_exists(path)
             if exists:

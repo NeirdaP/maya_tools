@@ -7,7 +7,7 @@ from . import pymonk_panel
 from . import rigging_tool
 
 from . import copy_skin
-from . import skinning_dialog
+from . import skinning_dialog_tool
 from . import reset_skin
 
 from . import file_dialog

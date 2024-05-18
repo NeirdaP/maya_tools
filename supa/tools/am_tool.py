@@ -43,7 +43,7 @@ def setup():
 class AMMELTool(RunMELTool):
 
     def __init__(self, toolbox):
-        super(AMMELTool, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def color(self):
         return 250, 90, 220
@@ -61,7 +61,7 @@ class AMMELTool(RunMELTool):
 class AMTool(Tool):
 
     def __init__(self, toolbox):
-        super(AMTool, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def color(self):
         return 250, 90, 220

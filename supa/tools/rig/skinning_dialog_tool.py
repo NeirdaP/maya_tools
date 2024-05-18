@@ -3,7 +3,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class SkinningDialog(AMTool):
+class SkinningDialogTool(AMTool):
     """
     <p><h3>Skinning Dialog</h3>
     <b><i>Show a skinning tools interface</i></b></p>
@@ -31,17 +31,18 @@ class SkinningDialog(AMTool):
     def model(self):
         self._model = None
         if not self._model:
-            from supa.lib.py_tools.features.skinning_panel import skin_model
-            self._model = skin_model.Model()
+            from supa.lib.py_tools.features.skinning_panel.skin_model import (
+                Model)
+            self._model = Model()
         return self._model
 
     @property
     def view(self):
-        from supa.lib.py_tools.features.skinning_panel.skinning_panel_dialog \
-            import SkinningPanelDialog
+        from supa.lib.py_tools.features.skinning_panel.skinning_dialog\
+            import SkinningDialog
         self._view = None
         if not self._view:
-            self._view = SkinningPanelDialog()
+            self._view = SkinningDialog()
         return self._view
 
     def run(self, session, environment, context_oid):
@@ -50,10 +51,8 @@ class SkinningDialog(AMTool):
         from supa.lib.py_tools.features.skinning_panel.\
             skinning_panel_controller import SkinningPanelController
 
-        controller = SkinningPanelController(self.model)
-        controller.view = self.view
-        controller.show()
+        controller = SkinningPanelController(self.model, self.view)
+        controller.view.show()
 
 
-
-SkinningDialog(get_toolbox_for(__file__))
+SkinningDialogTool(get_toolbox_for(__file__))
