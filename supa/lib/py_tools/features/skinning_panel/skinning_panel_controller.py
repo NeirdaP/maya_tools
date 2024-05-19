@@ -83,7 +83,6 @@ class SkinningPanelController(SkinViewController):
     pre_inter = model_property('pre_inter', None)
     post_inter = model_property('post_inter', None)
     skin_cluster_geometry = model_property('skin_cluster_geometry', None)
-    file_path = model_property('file_path', None)
     default_file_path = model_property('default_file_path', None)
 
     @property
@@ -106,6 +105,10 @@ class SkinningPanelController(SkinViewController):
     @property
     def version(self):
         return 'last'
+
+    @property
+    def file_path(self):
+        return self.default_file_path
 
     #       __   __   ___
     # |\/| /  \ |  \ |__  |
@@ -253,7 +256,7 @@ class SkinningPanelController(SkinViewController):
         """
         _remap_dict = None
         item = self.skin_cluster_geometry
-        file_path = self.default_file_path
+        file_path = self.file_path
         try:
             assert pm.PyNode(item)
             LOGGER.info(f'item: {item}')
