@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.projects.JOBS.char_patches import patch_generic
+from supa.lib.py_tools.projects.JOBS.patches.generic import patch_generic
 
 PROJECT_PATCHES = {'JOBS': {'generic02': patch_generic},
                    '': {}}

@@ -1,7 +1,8 @@
 import pymel.core as pm
 
 from smks_core.pipe.kabaret.burrow.assets import (
-    get_assets_from_burrow_production_tracker_client, get_asset_casting_from_burrow_production_tracker_client)
+    get_assets_from_burrow_production_tracker_client,
+    get_asset_casting_from_burrow_production_tracker_client)
 from supa.lib.py_tools.qt.widgets.message_widget import MessageWidget
 
 RIG_COMPOUND_GRP_NAME = 'rig_compound_grp'
