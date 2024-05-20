@@ -9,8 +9,9 @@ RIG_COMPOUND_GRP_NAME = 'rig_compound_grp'
 
 
 class CastingDisplay(object):
-    def __init__(self, asset_name=None):
+    def __init__(self, view=None, asset_name=None):
         super().__init__()
+        self._view = view
         self.rig_compound_grp_name = RIG_COMPOUND_GRP_NAME
         self.rig_compound_grp = pm.PyNode(self.rig_compound_grp_name)
         self._valid_priorities = ('Camarade', 'Metier')
@@ -23,6 +24,10 @@ class CastingDisplay(object):
     @property
     def valid_priorities(self):
         return self._valid_priorities
+
+    @property
+    def view(self):
+        return self._view
 
     @property
     def compound_grps(self):
@@ -60,3 +65,6 @@ class CastingDisplay(object):
             compound_grp.v.set(compound_grp in casting)
         self.display_message(asset_name)
 
+    def run(self):
+        self.view.set_controller(self)
+        self.view.show()
