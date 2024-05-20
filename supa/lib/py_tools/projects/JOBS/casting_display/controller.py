@@ -1,20 +1,24 @@
 import pymel.core as pm
 
-from smks_core.pipe.kabaret.burrow.assets import (
-    get_assets_from_burrow_production_tracker_client,
-    get_asset_casting_from_burrow_production_tracker_client)
+from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
+    import JobsKitsuController
+from supa.lib.py_tools.projects.JOBS.casting_display.config import (
+    RIG_COMPOUND_GRP_NAME)
+from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.widgets.message_widget import MessageWidget
-
-RIG_COMPOUND_GRP_NAME = 'rig_compound_grp'
 
 
 class CastingDisplay(object):
+    """
+    Controller that interacts with the CastingDisplayDialog view and allows
+    user to select and display a specific set of groups based on a Kitsu
+    Asset Casting dict.
+    """
     def __init__(self, view=None, asset_name=None):
         super().__init__()
         self._view = view
-        self.rig_compound_grp_name = RIG_COMPOUND_GRP_NAME
-        self.rig_compound_grp = pm.PyNode(self.rig_compound_grp_name)
-        self._valid_priorities = ('Camarade', 'Metier')
+        self.kitsu_controller = JobsKitsuController()
+
         if isinstance(asset_name, bool):
             self.set_all_compounds(asset_name)
         elif asset_name:
@@ -22,28 +26,26 @@ class CastingDisplay(object):
         self.message_widget = None
 
     @property
-    def valid_priorities(self):
-        return self._valid_priorities
-
-    @property
     def view(self):
         return self._view
 
     @property
+    def characters(self):
+        return self.kitsu_controller.characters
+
+    @property
+    def rig_compound_grp(self):
+        rig_compound_groups = pm.ls(RIG_COMPOUND_GRP_NAME)
+        amount = len(rig_compound_groups)
+        if amount != 1:
+            single = 'single ' if amount > 1 else ''
+            raise NameError(f'Expected a {single}\'{RIG_COMPOUND_GRP_NAME}\', '
+                            f'got: {amount}')
+        return pm.PyNode(RIG_COMPOUND_GRP_NAME)
+
+    @property
     def compound_grps(self):
         return self.rig_compound_grp.listRelatives(c=True, type='transform')
-
-    @property
-    def assets(self):
-        return get_assets_from_burrow_production_tracker_client()
-
-    @property
-    def characters(self):
-        return self._filter_assets_by_priority()
-
-    def _filter_assets_by_priority(self):
-        return [asset.get('name') for asset in self.assets
-                if asset.get('data').get('priority') in self.valid_priorities]
 
     def set_all_compounds(self, state):
         for compound_grp in self.compound_grps:
@@ -58,9 +60,9 @@ class CastingDisplay(object):
         self.message_widget.show()
         self.message_widget.center_message()
 
-    def display_asset_compounds(self, asset_name):
-        casting = get_asset_casting_from_burrow_production_tracker_client(
-                    asset_name)
+    @notify_user
+    def display_asset_compounds(self, asset_name: str) -> None:
+        casting = self.kitsu_controller.get_asset_casting(asset_name)
         for compound_grp in self.compound_grps:
             compound_grp.v.set(compound_grp in casting)
         self.display_message(asset_name)

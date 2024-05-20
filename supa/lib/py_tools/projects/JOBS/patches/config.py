@@ -9,3 +9,15 @@ LINEUP_SIZE_ATTR = 'position_anim.lineupSize'
 
 class LimbType:
     MUSTACHE = 'mustache'
+    PONYTAIL = 'ponytail'
+
+
+LIMB_TO_PROP = {LimbType.MUSTACHE: ('face001',
+                                    'face002',
+                                    'face003',
+                                    'face005'
+                                    ),
+                LimbType.PONYTAIL: ('haircut006',
+                                    'haircut022',
+                                    ),
+}

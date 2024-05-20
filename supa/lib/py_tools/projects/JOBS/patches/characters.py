@@ -2,17 +2,20 @@ from pymel import core as pm
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.attributes.lock import lock_attributes
-from smks_core.pipe.kabaret.burrow.assets import (
-    get_asset_casting_from_burrow_production_tracker_client)
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.python.lists import print_list
 
+from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
+    import JobsKitsuController
+
 from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             LimbType,
-                                                            ADULT_SIZE)
+                                                            ADULT_SIZE,
+                                                            MUSTACHE_PROPS,
+                                                            LIMB_TO_PROP)
 from supa.lib.py_tools.projects.JOBS.patches.shared import unlock_lineup_size
 
 
@@ -32,11 +35,13 @@ def lock_lineup_size():
 
 
 def get_removable_limbs_set(casting) -> set:
-    removable_limbs_set = set(LimbType.MUSTACHE, )
-
-    if asset_needs_mustache(casting):
-        LOGGER.info(f'{SPACE}needs a mustache. Keeping mustache limb.')
-        removable_limbs_set.remove(LimbType.MUSTACHE)
+    removable_limbs_set = set()
+    for limb_type, props in LIMB_TO_PROP.items():
+        if asset_needs(casting, props):
+            LOGGER.info(f'{SPACE}needs a {limb_type}. '
+                        f'Keeping {limb_type} limb.')
+        else:
+            removable_limbs_set.add(limb_type)
 
     print_list(removable_limbs_set, 'removable_parts_dict')
     return removable_limbs_set
@@ -93,13 +98,12 @@ def heels_patch(namespace='generic02_id1:', sides='lr',
         pm.PyNode(f'{namespace}{side}_{core_name}.{attr_name}').set(offset)
 
 
-def asset_needs_mustache(casting: tuple) -> bool:
+def asset_needs(casting: tuple, valid_values) -> bool:
     """
     Return a boolean state if character needs a mustache limb or not,
     based on its Kitsu casting and the mustache_props tuple.
     """
-    mustache_props = ('face002',)
-    return any([_ in casting for _ in mustache_props])
+    return any([_ in casting for _ in valid_values])
 
 
 def delete_limb():
@@ -140,9 +144,11 @@ def patch_character(asset_name: str, tags: list):
     if JobsTags.WOMAN_LIPS in tags:
         woman_lips_patch()
 
-    casting = get_asset_casting_from_burrow_production_tracker_client(
-            asset_name)
-    removable_limbs = get_removable_limbs_set(asset_name, casting, tags)
+    kitsu_controller = JobsKitsuController()
+    casting = kitsu_controller.get_asset_casting(asset_name)
+    print_list(casting, 'casting')
+
+    removable_limbs = get_removable_limbs_set(casting)
 
     delete_removable_limbs(removable_limbs)
 
