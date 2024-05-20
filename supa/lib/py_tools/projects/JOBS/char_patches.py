@@ -277,6 +277,17 @@ def import_dk_anim(file_path):
     LOGGER.info(f'dkAnim data imported.')
 
 
+def patch_eyes():
+    for side in 'lr':
+        eye_anim = pm.PyNode(f'{side}_eye_1_anim')
+        facial_eye_anim_grp = f'facial:{side}_eye_anim_grp'
+        pm.parentConstraint(eye_anim, facial_eye_anim_grp, mo=True)
+        pm.scaleConstraint(eye_anim, facial_eye_anim_grp, mo=True)
+        xform_attrs = list(XFORM_ATTRIBUTES)
+        lock_attributes([f'{eye_anim}.{a}' for a in xform_attrs], lock=True)
+        eye_anim.visibility.set(lock=False)
+        eye_anim.visibility.set(False, lock=True)
+
 def auto_animate():
     directory_path = os.path.join('M:', os.path.sep, 'KABARET_PROJECTS', 'JOBS',
                              'ASSETS', 'CHARS', 'generic', 'sources', 'Rig',
@@ -284,6 +295,7 @@ def auto_animate():
     file_path = get_latest_file_path_from_directory(directory_path,
                                                     FilExtension.DKANIM)
     import_dk_anim(file_path)
+
 
 
 def patch_generic(namespace='facial:'):
@@ -298,6 +310,7 @@ def patch_generic(namespace='facial:'):
     unlock_lineup_size()
     patch_dvs()
     # limit_ik_limbs()
+    patch_eyes()
     auto_animate()
     LOGGER.info('patch_generic done.')
 
