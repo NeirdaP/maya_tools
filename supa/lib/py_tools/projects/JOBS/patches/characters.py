@@ -1,7 +1,12 @@
+from typing import Iterable
+
+from maya import cmds
 from pymel import core as pm
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.maya.deformers.skin_clusters.set.cmds import (
+    reset_skin, get_skin_cluster_from_selection)
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
@@ -12,58 +17,63 @@ from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
     import JobsKitsuController
 
 from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
-                                                            LimbType,
                                                             ADULT_SIZE,
-                                                            MUSTACHE_PROPS,
-                                                            LIMB_TO_PROP)
+                                                            LIMB_TO_PROP,
+                                                            NAMESPACE)
 from supa.lib.py_tools.projects.JOBS.patches.shared import unlock_lineup_size
 
 
-def set_lineup_size(value):
-    LOGGER.info(f'Setting lineup size to: {value} and locking it...')
+def set_lineup_size(value, logger=LOGGER):
+    logger.info(f'Setting lineup size to: {value} and locking it...')
     unlock_lineup_size()
     pm.setAttr(f'{LINEUP_SIZE_ATTR}', value, lock=True)
 
 
-def lock_lineup_size():
+def lock_lineup_size(logger=LOGGER):
     """Lock the position_anim.lineup_size attribute."""
-    LOGGER.info('Locking lineup size...')
+    logger.info('Locking lineup size...')
     lineup_attrs = pm.ls(f'{LINEUP_SIZE_ATTR}', r=True)
     assert len(lineup_attrs) == 1, ('Expected only one lineup attribute, '
                                     f'got: {lineup_attrs}.')
     lineup_attrs[0].set(lock=True)
 
 
-def get_removable_limbs_set(casting) -> set:
-    removable_limbs_set = set()
+def get_removable_limbs_set_from_asset_casting(casting, logger=LOGGER) -> set:
+    removable_limb_types_set = set()
     for limb_type, props in LIMB_TO_PROP.items():
         if asset_needs(casting, props):
-            LOGGER.info(f'{SPACE}needs a {limb_type}. '
+            logger.info(f'{SPACE}needs a {limb_type}. '
                         f'Keeping {limb_type} limb.')
         else:
-            removable_limbs_set.add(limb_type)
+            removable_limb_types_set.add(limb_type)
 
-    print_list(removable_limbs_set, 'removable_parts_dict')
-    return removable_limbs_set
+    print_list(removable_limb_types_set, 'removable_parts_dict')
+    return removable_limb_types_set
 
 
-def delete_removable_limbs(limb_type: str= LimbType.MUSTACHE):
-    LOGGER.error('Please implement mustache patch.')
+def delete_removable_limb_type(limb_type: str, logger=LOGGER):
+    """
+    Delete the PymelLimb to remove all guides and controllers from the scene.
+    Args:
+        limb_type:
+        logger:
+
+    Returns:
+
+    """
     pymonk_controller = _PymonkSubControllersManager()
     asset = pymonk_controller.asset
-    mustache_limb = asset.get_limb_models_of_type(limb_type, side=None,
-                                                  increment=None,
-                                                  cached_limb_models=(),
-                                                  ignore_referenced=True)
-    children = mustache_limb.children
-    if children:
-        print_list(children, 'mustache_children_limbs')
-        LOGGER.warning(f'Removing limb: {mustache_limb} and its '
-                       f'{len(children)} children.')
-    mustache_limb.delete()
+    limbs = asset.filter_limbs(limb_type, side=None, increment=None)
+    asset.delete_limbs(limbs)
 
 
-def lock_rig():
+def delete_removable_limbs(limb_types: Iterable):
+    for limb_type in limb_types:
+        delete_removable_limb_type(limb_type)
+
+
+def lock_rig(logger=LOGGER):
+    logger.info('Locking Rig...')
     nulls = pm.ls('*_null', r=True)
     grps = pm.ls('*_grp', r=True)
     if nulls or grps:
@@ -82,20 +92,36 @@ def lock_rig():
                     print(f'str({e})')
 
 
-def woman_lips_patch(namespace='generic02_id1:', core_name=f'gender_ctrl',
-                attr_name='female'):
+def woman_lips_patch(namespace=NAMESPACE, core_name=f'gender_ctrl',
+                attr_name='female', logger=LOGGER):
     """Apply roll offset to the foot ik nulls in order to lift the heels at
         a proper height for high heels shoes."""
-    pm.PyNode(f'{namespace}{core_name}.{attr_name}').set(True)
+    logger.info('Applying woman_lips_patch...')
+    attr = pm.PyNode(f'{namespace}{core_name}.{attr_name}')
+    logger.info(f'attr: {attr}')
+    attr.set(True)
 
 
-def heels_patch(namespace='generic02_id1:', sides='lr',
+def heels_patch(namespace=NAMESPACE, sides='lr',
                 core_name=f'foot_ik_null',
-                attr_name='roll_offset', offset=20):
+                attr_name='roll_offset', offset=20, prop_name='shoes002',
+                logger=LOGGER):
     """Apply roll offset to the foot ik nulls in order to lift the heels at
     a proper height for high heels shoes."""
+    logger.info('Applying Heels patch...')
     for side in sides:
-        pm.PyNode(f'{namespace}{side}_{core_name}.{attr_name}').set(offset)
+        logger.info(f'{SPACE}- side: {side}')
+        attribute = pm.PyNode(f'{namespace}{side}_{core_name}.{attr_name}')
+        logger.info(f'{SPACE * 2}attribute: {attribute}')
+        logger.info(f'{SPACE * 2}Setting attribute\'s value to offset: {offset}')
+        attribute.set(offset)
+
+        expected_namespace = f'{prop_name}_id?'
+        geometries = cmds.ls(f'pr_{prop_name}_{side}_msh', recursive=True)
+        assert len(geometries) == 1, (f'Expected exactly 1 geometry, got: '
+                                      f'{geometries}')
+        skin_clusters = get_skin_cluster_from_selection(geometries)
+        reset_skin(skin_clusters, fromsel=False)
 
 
 def asset_needs(casting: tuple, valid_values) -> bool:
@@ -130,27 +156,28 @@ def connect_female_attr(namespace=''):
     pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
 
 
-def patch_character(asset_name: str, tags: list):
-    LOGGER.info(f'Patching character: {asset_name}...')
-
-    if JobsTags.ADULT in tags:
-        LOGGER.info(f'Current asset is tagged as an adult and will be '
-                    f'upscaled to: {ADULT_SIZE}.)')
-        set_lineup_size(ADULT_SIZE)
-
-    if JobsTags.HEELS in tags:
-        heels_patch()
+def patch_character(asset_name: str, tags: list, logger=LOGGER):
+    logger.info(f'Patching character: {asset_name}...')
 
     if JobsTags.WOMAN_LIPS in tags:
-        woman_lips_patch()
+        woman_lips_patch(logger=logger)
 
     kitsu_controller = JobsKitsuController()
+
+    # if JobsTags.ADULT in tags:
+    if kitsu_controller.is_adult(asset_name):
+        logger.info(f'Current asset is tagged as an adult and will be '
+                    f'upscale to: {ADULT_SIZE}.)')
+        set_lineup_size(ADULT_SIZE, logger=logger)
+
+    if kitsu_controller.needs_heels_patch(asset_name):
+        heels_patch(logger=logger)
+
     casting = kitsu_controller.get_asset_casting(asset_name)
     print_list(casting, 'casting')
-
-    removable_limbs = get_removable_limbs_set(casting)
-
+    removable_limbs = get_removable_limbs_set_from_asset_casting(casting,
+                                                                 logger=logger)
     delete_removable_limbs(removable_limbs)
 
     lock_lineup_size()
-    lock_rig()
+    lock_rig(logger=logger)

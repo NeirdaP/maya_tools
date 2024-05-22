@@ -2,6 +2,7 @@ from smks_core.pipe.kitsu.config import KitsuKey
 from smks_core.pipe.kitsu.controller import KitsuController
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import (
     Priority, SubDataKey, PROJECT_NAME)
+from supa.lib.py_tools.projects.JOBS.patches.config import HEELS_PROPS
 
 
 class JobsKitsuController(KitsuController):
@@ -46,6 +47,10 @@ class JobsKitsuController(KitsuController):
         return [priority.value for priority in Priority]
 
     @property
+    def adult_priorities(self) -> list:
+        return [Priority.METIER, Priority.SECONDARY]
+
+    @property
     def characters(self) -> list:
         """
         On Jobs project, characters can be identified by referring to heir
@@ -58,3 +63,17 @@ class JobsKitsuController(KitsuController):
         return self._filter_assets_by_sub_data(self.assets,
                                                SubDataKey.PRIORITY,
                                                self.character_priorities)
+
+    def get_asset_sub_data(self, asset_name: str, sub_data: SubDataKey):
+        asset = self.get_asset(asset_name)
+        return asset[KitsuKey.DATA].get(sub_data)
+
+    def get_asset_priority(self, asset_name):
+        return self.get_asset_sub_data(asset_name, SubDataKey.PRIORITY)
+
+    def is_adult(self, asset_name):
+        return self.get_asset_priority(asset_name) in self.adult_priorities
+
+    def needs_heels_patch(self, asset_name):
+        return any([cast in HEELS_PROPS
+                    for cast in self.get_asset_casting(asset_name)])
