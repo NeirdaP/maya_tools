@@ -14,22 +14,22 @@ class ResetSkin(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(ResetSkin, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return self.__class__.__name__
 
     def icon(self):
-        return "reset"
+        return 'reset'
 
     def color(self):
         return self.get_color('green')
-        # return 100, 240, 100
 
     def run(self, session, environment, context_oid):
-        super(ResetSkin, self).run(session, environment, context_oid)
-        from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin
-        reset_skin()
+        super().run(session, environment, context_oid)
+        from smks_core.maya.deformers.skin_clusters.tools import (
+            reset_skin_cluster_from_selection)
+        reset_skin_cluster_from_selection()
 
 
 ResetSkin(get_toolbox_for(__file__))

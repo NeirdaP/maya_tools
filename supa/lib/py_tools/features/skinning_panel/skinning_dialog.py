@@ -6,7 +6,7 @@ from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon
 from supa.lib.py_tools.qt.utils import get_tool_tip
 
-from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin
+from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin_cluster
 
 from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
     CopySkinWeightsWidget)
@@ -111,7 +111,7 @@ class SkinningDialog(MayaDialog):
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
     @decorators.notify_user
     def _reset_skin(self):
-        reset_skin()
+        reset_skin_cluster()
 
     def get_deformable_item(self):
         return self.skin_export_widget.get_deformable_item()

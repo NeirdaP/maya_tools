@@ -6,7 +6,9 @@ from pymel import core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.deformers.skin_clusters.set.cmds import (
-    reset_skin, get_skin_cluster_from_selection)
+    reset_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.get.cmds import \
+    get_skin_clusters_from_selection
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
@@ -20,6 +22,8 @@ from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             ADULT_SIZE,
                                                             LIMB_TO_PROP,
                                                             NAMESPACE)
+from supa.lib.py_tools.projects.JOBS.patches.exceptions import \
+    MissingPropsError
 from supa.lib.py_tools.projects.JOBS.patches.shared import unlock_lineup_size
 
 
@@ -71,6 +75,33 @@ def delete_removable_limbs(limb_types: Iterable):
     for limb_type in limb_types:
         delete_removable_limb_type(limb_type)
 
+def get_rig_compound_grps():
+    return pm.ls('generic02|rig_root_grp|rig_compound_grp|*')
+
+def patch_visibility(logger=LOGGER):
+
+    transforms_to_show = pm.ls('facial_anim_grp')
+    for transform in transforms_to_show:
+        transform.v.set(True)
+
+    logger.info('rig_compound_grps:')
+    actually_cast = []
+    for grp in get_rig_compound_grps():
+        logger.info(f'{SPACE}- grp: {grp}')
+        children = grp.listRelatives(ad=True, type='transform')
+        # children = grp.getChildren()
+        if children:
+            actually_cast.append(grp.name())
+            grp.v.set(True)
+            logger.info(f'{SPACE * 2}Has {len(children)} children:')
+            for child in children:
+                logger.info(f'{SPACE * 3}{child}')
+                child.v.set(True)
+        else:
+            logger.info(f'{SPACE * 2}Has no child')
+            # pm.delete(grp)
+    return actually_cast
+
 
 def lock_rig(logger=LOGGER):
     logger.info('Locking Rig...')
@@ -80,13 +111,14 @@ def lock_rig(logger=LOGGER):
         transforms = nulls + grps
         print(f'Locking {len(nulls)} nulls and {len(grps)} grps...')
         for transform in transforms:
+            print(f'Locking {transform}\'s attrs...')
             attrs = []
             for channel in 'trs':
                 for axis in 'xyz':
                     attrs.append(f'{transform}.{channel}{axis}')
             for attr in attrs:
                 try:
-                    print(f'Locking attr: {attr}...')
+                    # print(f'Locking attr: {attr}...')
                     lock_attributes((attr, ), lock=True)
                 except RuntimeError as e:
                     print(f'str({e})')
@@ -120,8 +152,8 @@ def heels_patch(namespace=NAMESPACE, sides='lr',
         geometries = cmds.ls(f'pr_{prop_name}_{side}_msh', recursive=True)
         assert len(geometries) == 1, (f'Expected exactly 1 geometry, got: '
                                       f'{geometries}')
-        skin_clusters = get_skin_cluster_from_selection(geometries)
-        reset_skin(skin_clusters, fromsel=False)
+        skin_clusters = get_skin_clusters_from_selection(geometries)
+        reset_skin_cluster(skin_clusters)
 
 
 def asset_needs(casting: tuple, valid_values) -> bool:
@@ -156,6 +188,34 @@ def connect_female_attr(namespace=''):
     pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
 
 
+def check_casting(casting, actually_cast):
+    missing_props = []
+    for cast in casting:
+        if cast not in actually_cast:
+            missing_props.append(cast)
+
+    superfluous_props = []
+    for cast in actually_cast:
+        if cast not in casting:
+            superfluous_props.append(cast)
+
+    if superfluous_props:
+        amount = len(superfluous_props)
+        plural = ' not declared in casting has'
+        if amount > 1:
+            plural = 's not declared in casting have'
+        LOGGER.warning(f'{len(superfluous_props)} prop{plural} been found: '
+                       f'{superfluous_props}')
+
+    if missing_props:
+        amount = len(missing_props)
+        plural = ' declared in casting is'
+        if amount > 1:
+            plural = 's declared in casting are'
+        raise MissingPropsError(f'{len(missing_props)} prop{plural} missing:'
+                                f' {missing_props}')
+
+
 def patch_character(asset_name: str, tags: list, logger=LOGGER):
     logger.info(f'Patching character: {asset_name}...')
 
@@ -178,6 +238,9 @@ def patch_character(asset_name: str, tags: list, logger=LOGGER):
     removable_limbs = get_removable_limbs_set_from_asset_casting(casting,
                                                                  logger=logger)
     delete_removable_limbs(removable_limbs)
+    actually_cast = patch_visibility(logger=logger)
+
+    check_casting(casting, actually_cast)
 
     lock_lineup_size()
     lock_rig(logger=logger)
