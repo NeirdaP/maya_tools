@@ -52,7 +52,8 @@ def auto_animate():
                                   'sources', 'Rig', 'calisthenics')
     file_path = get_latest_file_path_from_directory(directory_path,
                                                     FilExtension.DKANIM)
-    import_dk_anim(file_path)
+    LOGGER.info(f'file_path: {file_path}')
+    # import_dk_anim(file_path)
 
 
 def patch_dvs():

@@ -29,3 +29,10 @@ LIMB_TO_PROP = {LimbType.MUSTACHE: ('face001',
 }
 
 HEELS_PROPS = ('shoes002', )
+
+
+class JobsTags:
+    ADULT = 'adult'
+    MUSTACHE = 'mustache'
+    HEELS = 'heels'
+    WOMAN_LIPS = 'woman_lips'

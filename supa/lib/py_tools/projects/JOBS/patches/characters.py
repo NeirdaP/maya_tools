@@ -1,18 +1,18 @@
-from typing import Iterable
+import functools
+from typing import Any, Callable, Iterable, Optional
 
 from maya import cmds
 from pymel import core as pm
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.logging.reports import Report
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
-from smks_core.maya.deformers.skin_clusters.get.cmds import \
-    get_skin_clusters_from_selection
+from smks_core.maya.deformers.skin_clusters.get.cmds import (
+    get_skin_clusters_from_selection)
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
-from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
-    MayaLimbModelManager)
 from smks_core.python.lists import print_list
 
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
@@ -21,18 +21,44 @@ from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
 from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             ADULT_SIZE,
                                                             LIMB_TO_PROP,
-                                                            NAMESPACE)
-from supa.lib.py_tools.projects.JOBS.patches.exceptions import \
-    MissingPropsError
+                                                            NAMESPACE,
+                                                            JobsTags)
+from supa.lib.py_tools.projects.JOBS.patches.exceptions import (
+    MissingPropsError)
 from supa.lib.py_tools.projects.JOBS.patches.shared import unlock_lineup_size
 
 
+def try_report(func: Callable) -> Callable:
+    """
+    Decorator that catches any exception and adds it to a Report instance if provided.
+
+    :param func: The function to be decorated.
+    :return: The decorated function.
+    """
+
+    @functools.wraps(func)
+    def inner(*args, report: Optional[Any] = None, **kwargs):
+        try:
+            result = func(*args, **kwargs)
+            if report is not None:
+                report.add_success(result)
+            return result
+        except Exception as e:
+            if report is not None:
+                report.add_error(e)
+            return None
+
+    return inner
+
+
+@try_report
 def set_lineup_size(value, logger=LOGGER):
     logger.info(f'Setting lineup size to: {value} and locking it...')
     unlock_lineup_size()
     pm.setAttr(f'{LINEUP_SIZE_ATTR}', value, lock=True)
 
 
+@try_report
 def lock_lineup_size(logger=LOGGER):
     """Lock the position_anim.lineup_size attribute."""
     logger.info('Locking lineup size...')
@@ -42,6 +68,7 @@ def lock_lineup_size(logger=LOGGER):
     lineup_attrs[0].set(lock=True)
 
 
+@try_report
 def get_removable_limbs_set_from_asset_casting(casting, logger=LOGGER) -> set:
     removable_limb_types_set = set()
     for limb_type, props in LIMB_TO_PROP.items():
@@ -71,6 +98,7 @@ def delete_removable_limb_type(limb_type: str, logger=LOGGER):
     asset.delete_limbs(limbs)
 
 
+@try_report
 def delete_removable_limbs(limb_types: Iterable):
     for limb_type in limb_types:
         delete_removable_limb_type(limb_type)
@@ -103,15 +131,16 @@ def patch_visibility(logger=LOGGER):
     return actually_cast
 
 
+@try_report
 def lock_rig(logger=LOGGER):
     logger.info('Locking Rig...')
     nulls = pm.ls('*_null', r=True)
     grps = pm.ls('*_grp', r=True)
     if nulls or grps:
         transforms = nulls + grps
-        print(f'Locking {len(nulls)} nulls and {len(grps)} grps...')
+        logger.info(f'Locking {len(nulls)} nulls and {len(grps)} grps...')
         for transform in transforms:
-            print(f'Locking {transform}\'s attrs...')
+            logger.info(f'Locking {transform}\'s attrs...')
             attrs = []
             for channel in 'trs':
                 for axis in 'xyz':
@@ -121,9 +150,10 @@ def lock_rig(logger=LOGGER):
                     # print(f'Locking attr: {attr}...')
                     lock_attributes((attr, ), lock=True)
                 except RuntimeError as e:
-                    print(f'str({e})')
+                    logger.error(f'{e}')
 
 
+@try_report
 def woman_lips_patch(namespace=NAMESPACE, core_name=f'gender_ctrl',
                 attr_name='female', logger=LOGGER):
     """Apply roll offset to the foot ik nulls in order to lift the heels at
@@ -134,6 +164,14 @@ def woman_lips_patch(namespace=NAMESPACE, core_name=f'gender_ctrl',
     attr.set(True)
 
 
+def connect_female_attr(namespace=''):
+    female_attr = pm.PyNode('gender_anim.female')
+    pm.connectAttr(female_attr, f'{namespace}ctrl_anim.Woman')
+    female_attr.set(0)
+    pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
+
+
+@try_report
 def heels_patch(namespace=NAMESPACE, sides='lr',
                 core_name=f'foot_ik_null',
                 attr_name='roll_offset', offset=20, prop_name='shoes002',
@@ -164,30 +202,7 @@ def asset_needs(casting: tuple, valid_values) -> bool:
     return any([_ in casting for _ in valid_values])
 
 
-def delete_limb():
-    maya_limb_model_manager = MayaLimbModelManager()
-    mustache_limbs = maya_limb_model_manager.filter_limbs(JobsTags.MUSTACHE,
-                                                          side=None,
-                                                          increment=None,
-                                                          namespace=None)
-    for limb in mustache_limbs:
-        limb.delete()
-
-
-class JobsTags:
-    ADULT = 'adult'
-    MUSTACHE = 'mustache'
-    HEELS = 'heels'
-    WOMAN_LIPS = 'woman_lips'
-
-
-def connect_female_attr(namespace=''):
-    female_attr = pm.PyNode('gender_anim.female')
-    pm.connectAttr(female_attr, f'{namespace}ctrl_anim.Woman')
-    female_attr.set(0)
-    pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
-
-
+@try_report
 def check_casting(casting, actually_cast):
     missing_props = []
     for cast in casting:
@@ -219,8 +234,11 @@ def check_casting(casting, actually_cast):
 def patch_character(asset_name: str, tags: list, logger=LOGGER):
     logger.info(f'Patching character: {asset_name}...')
 
+    report = Report('Patch')
+
     if JobsTags.WOMAN_LIPS in tags:
-        woman_lips_patch(logger=logger)
+        woman_lips_patch(logger=logger, report=report)
+        # connect_female_attr()
 
     kitsu_controller = JobsKitsuController()
 
