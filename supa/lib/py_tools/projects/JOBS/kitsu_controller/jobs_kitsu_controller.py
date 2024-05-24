@@ -1,3 +1,5 @@
+from typing import Any
+
 from smks_core.pipe.kitsu.config import KitsuKey
 from smks_core.pipe.kitsu.controller import KitsuController
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import (
@@ -64,16 +66,47 @@ class JobsKitsuController(KitsuController):
                                                SubDataKey.PRIORITY,
                                                self.character_priorities)
 
-    def get_asset_sub_data(self, asset_name: str, sub_data: SubDataKey):
+    def get_asset_sub_data(self, asset_name: str, sub_data: SubDataKey) -> Any:
+        """
+        Args:
+            asset_name: kitsu asset_name
+            sub_data: sub data key
+
+        Returns:
+            kitsu value stored in the sub_data key, from the dict returned
+            by an asset 'data' key
+        """
         asset = self.get_asset(asset_name)
         return asset[KitsuKey.DATA].get(sub_data)
 
-    def get_asset_priority(self, asset_name):
+    def get_asset_priority(self, asset_name) -> str:
+        """
+        Args:
+            asset_name: kitsu asset name
+
+        Returns:
+            priority string value.
+        """
         return self.get_asset_sub_data(asset_name, SubDataKey.PRIORITY)
 
-    def is_adult(self, asset_name):
+    def is_adult(self, asset_name: str) -> bool:
+        """
+        Args:
+            asset_name: kitsu asset name
+
+        Returns:
+            True if corresponding kitsu asset, is an adult.
+        """
         return self.get_asset_priority(asset_name) in self.adult_priorities
 
-    def needs_heels_patch(self, asset_name):
+    def needs_heels_patch(self, asset_name) -> bool:
+        """
+        Args:
+            asset_name: kitsu asset name
+
+        Returns:
+            True if corresponding kitsu asset has any high heels prop in its
+            casting.
+        """
         return any([cast in HEELS_PROPS
                     for cast in self.get_asset_casting(asset_name)])

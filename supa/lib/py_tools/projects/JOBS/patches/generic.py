@@ -93,12 +93,21 @@ def patch_eyes():
     for side in 'lr':
         eye_anim = pm.PyNode(f'{side}_eye_1_anim')
         facial_eye_anim_grp = f'facial:{side}_eye_anim_grp'
-        pm.parentConstraint(eye_anim, facial_eye_anim_grp, mo=True)
-        pm.scaleConstraint(eye_anim, facial_eye_anim_grp, mo=True)
+
+        # duplicate = pm.duplicate(eye_anim, po=True)[0]
+        # pm.parentConstraint(duplicate, facial_eye_anim_grp, mo=True)
+        # pm.scaleConstraint(duplicate, facial_eye_anim_grp, mo=True)
+
+        pm.parent(facial_eye_anim_grp, eye_anim)
+
         xform_attrs = list(XFORM_ATTRIBUTES)
         lock_attributes([f'{eye_anim}.{a}' for a in xform_attrs], lock=True)
-        eye_anim.visibility.set(lock=False)
-        eye_anim.visibility.set(False, lock=True)
+
+        # lock_attributes([f'{duplicate}.{a}' for a in xform_attrs], lock=True)
+
+        for shape in eye_anim.getShapes():
+            # eye_anim.visibility.set(lock=False)
+            shape.visibility.set(False)
 
 
 def import_dk_anim(file_path):
@@ -129,7 +138,6 @@ def get_dk_anim_path():
 
 
 def patch_generic(namespace='facial:'):
-
     LOGGER.info('Running patch_generic...')
     constrain_facial(namespace=namespace)
     patch_jaw()
