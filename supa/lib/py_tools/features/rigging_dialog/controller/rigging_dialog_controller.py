@@ -20,7 +20,7 @@ from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.orient import reorient_items
 from smks_core.maya.rigging.rig_ffd import rig_ffd
 from smks_core.maya.rigging.rig_tools import rig_items
-from smks_core.maya.rigging.shapes import update_with_nurbs
+from smks_core.maya.rigging.shapes.create import update_with_nurbs
 from smks_core.maya.rigging.smart_create import smart_create_items
 from smks_core.maya.rigging.update_item_shape import (update_items_shape,
                                                       add_shape_to_items)

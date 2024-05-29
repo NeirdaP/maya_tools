@@ -4,8 +4,10 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_script
-from smks_core.maya.rigging.shapes_lib.shapes_managment import (
-    update_shapes_lib, is_available_shape_name)
+from smks_core.maya.rigging.shapes.presets.controller import (
+    ShapePresetController)
+from smks_core.maya.rigging.shapes.presets.exceptions import (
+    ShapeNameAlreadyExistsError)
 from smks_core.maya.scene_controller import MayaSceneController
 from smks_core.python.properties import model_property
 
@@ -18,6 +20,7 @@ class ShapeToolsController(MayaSceneController):
         super().__init__()
         self._view = view
         self._model = model
+        self.shape_preset_controller = ShapePresetController()
 
     curve_scripts = model_property('curve_scripts', None)
 
@@ -46,22 +49,25 @@ class ShapeToolsController(MayaSceneController):
 
     def store_curve_script(self):
         name_dialog = NameInputDialog(parent=self)
+        store_curve_script = self.shape_preset_controller.store_curve_script
         if name_dialog.exec_():
             shape_name = name_dialog.textValue()
-            update = True
-            if is_available_shape_name(shape_name):
-                update = False
-                override_dialog = ConfirmDialog(
-                    f'A shape named {shape_name} has already been declared into'
-                    ' shapes_lib. Do you want to override it?')
+            try:
+                message = store_curve_script(shape_name, self.curve_scripts)
+                self.display_hud_message(message)
+            except ShapeNameAlreadyExistsError as e:
+                override_dialog = ConfirmDialog(f'{e} '
+                                                f'Do you want to override it?')
                 if override_dialog.exec_():
-                    update = True
+                    message = store_curve_script(shape_name,
+                                                 self.curve_scripts,
+                                                 override=True)
+                else:
+                    message = 'Cancelled by user.'
+        else:
+            message = 'Cancelled by user.'
+        self.display_hud_message(message)
 
-            if update:
-                update_shapes_lib(shape_name, self.curve_scripts)
-                self.display_hud_message(f'A New curve scripts named '
-                                         f'{shape_name} has been added to the '
-                                         f'ShapePresets.')
 
     def create_curve_from_script(self):
         build_curve(self.curve_scripts)

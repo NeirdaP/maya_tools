@@ -5,7 +5,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, get_
 from smks_core.logging.reports import Report
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.deformers.skin_clusters.set.cmds import (
@@ -40,7 +40,8 @@ def try_report(func: Callable) -> Callable:
     Returns: The decorated function.
     """
     @functools.wraps(func)
-    def inner(self, *args, **kwargs):
+    def inner(*args, **kwargs):
+        self = args[0]
         try:
             result = func(*args, **kwargs)
             if self.report is not None:
@@ -49,7 +50,7 @@ def try_report(func: Callable) -> Callable:
         except Exception as e:
             if self.report is not None:
                 self.report.add_exception(e)
-            return None
+            raise e
     return inner
 
 
@@ -119,18 +120,24 @@ class CharacterPatcher(object):
         lineup_attrs[0].set(lock=True)
 
     @try_report
-    def get_removable_limbs_set_from_asset_casting(self) -> set:
-        removable_limb_types_set = set()
+    def _get_removable_limbs_set_from_asset_casting(self) -> list:
+        self.log.info('Getting removable_limbs from asset_casting...')
+        removable_limb_types_set = []
         for limb_type, props in LIMB_TO_PROP.items():
-            if self.asset_needs(self.casting, props):
-                self.log.info(f'{SPACE}needs a {limb_type}. Keeping {limb_type} '
-                         f'limb.')
+            self.log.info(f'{get_(1)}- limb_type: {limb_type}, props: {props}')
+            if props and self.has_a_prop_cast(props):
+                self.log.info(f'{get_(2)}needs a {limb_type}. Keeping '
+                              f'{limb_type} limb.')
             else:
-                removable_limb_types_set.add(limb_type)
+                self.log.info(f'{get_(2)}adding limb_type: {limb_type} to the '
+                              f'removable_limb_types_set...')
+                removable_limb_types_set.append(limb_type)
 
-        print_list(removable_limb_types_set, 'removable_parts_dict')
+        print(f'{get_(1)}removable_limb_types_set: ', removable_limb_types_set)
+        print_list(removable_limb_types_set, 'removable_limb_types_set')
         return removable_limb_types_set
 
+    @try_report
     def delete_removable_limb_type(self, limb_type: str):
         """
         Delete the PymelLimb to remove all guides and controllers from the
@@ -144,9 +151,18 @@ class CharacterPatcher(object):
         self.pymonk_asset.delete_limbs(limbs)
 
     @try_report
-    def delete_removable_limbs(self, limb_types: Iterable):
+    def _delete_removable_limbs(self, limb_types: set):
+        self.log.info(f'Removing {len(limb_types)} limbs')
         for limb_type in limb_types:
             self.delete_removable_limb_type(limb_type)
+
+    @try_report
+    def remove_unnecessary_limbs(self):
+        self.log.info('Remove unnecessary limbs...')
+        removable_limbs = self._get_removable_limbs_set_from_asset_casting()
+        print('removable_limbs', removable_limbs)
+        print_list(removable_limbs, 'removable_limbs')
+        self._delete_removable_limbs(removable_limbs)
 
     def patch_visibility(self):
         """
@@ -175,7 +191,10 @@ class CharacterPatcher(object):
                     child.v.set(True)
             else:
                 self.log.info(f'{SPACE * 2}Has no child')
-                # pm.delete(grp)
+                connections = pm.listConnections(grp)
+                self.log.info(f'connections: {connections}')
+                if not connections:
+                    pm.delete(grp)
         return actually_cast
 
     @try_report
@@ -237,13 +256,17 @@ class CharacterPatcher(object):
             skin_clusters = get_skin_clusters_from_selection(geometries)
             reset_skin_cluster(skin_clusters)
 
-    @staticmethod
-    def asset_needs(casting: list, valid_values) -> bool:
+    def has_a_prop_cast(self, props) -> bool:
         """
         Return a boolean state if character needs a mustache limb or not,
         based on its Kitsu casting and the mustache_props tuple.
         """
-        return any([_ in casting for _ in valid_values])
+        for prop in props:
+            self.log.info(f'Checking if {prop} is in casting...')
+            if prop in self.casting:
+                self.log.info(f'{prop} is in {self.asset_name}\'s casting!')
+                return True
+        return False
 
     @try_report
     def check_casting(self, actually_cast):
@@ -295,11 +318,14 @@ class CharacterPatcher(object):
         if self.kitsu.needs_heels_patch(self.asset_name):
             self.heels_patch()
 
-        removable_limbs = self.get_removable_limbs_set_from_asset_casting()
-        self.delete_removable_limbs(removable_limbs)
+        print('TEST0')
+        self.remove_unnecessary_limbs()
+        print('TEST00')
         actually_cast = self.patch_visibility()
 
-        self.check_casting(self.casting, actually_cast)
+        self.check_casting(actually_cast)
 
         self.lock_lineup_size()
         self.lock_rig()
+
+        self.report.print_final_report()

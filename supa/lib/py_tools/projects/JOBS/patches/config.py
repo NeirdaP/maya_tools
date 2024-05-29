@@ -1,4 +1,7 @@
 # NAMESPACE = 'generic02_id1:'
+from collections import OrderedDict
+from enum import Enum
+
 NAMESPACE = ''
 
 # Project Settings
@@ -17,23 +20,42 @@ class LimbType:
     MUSTACHE = 'mustache'
     PONYTAIL = 'ponytail'
     HAIRCUT001 = 'haircut001'
+    HAIRCUT006 = 'haircut006'
     CHIGNON = 'chignon'
     EARRINGS = 'earrings'
+    HOOD = 'hood'
+    BELTFRONT = 'beltfront'
+    BELTBACK = 'beltback'
+    BELT = 'belt'
+    LITTLEWICK = 'littlewick'
+    TALLWICK = 'tallwick'
+    STRAND1 = 'strand1'
+    POCKET_FIX = 'pocket_fix'
+    POCKET = 'pocket'
 
 
-LIMB_TO_PROP = {LimbType.MUSTACHE: ('face001',
-                                    'face002',
-                                    'face003',
-                                    'face005'
-                                    ),
-                LimbType.PONYTAIL: ('haircut006',
-                                    'haircut022',
-                                    ),
-                LimbType.HAIRCUT001: ('haircut001', ),
-                LimbType.CHIGNON: ('haircut017', ),
-                LimbType.EARRINGS: ('faceAccessory007', 'faceAccessory008', ),
+LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
+                                                 'face002',
+                                                 'face003',
+                                                 'face005')),
+                            (LimbType.PONYTAIL, ('haircut006',
+                                                 'haircut022',)),
+                            (LimbType.HAIRCUT001, ('haircut001',)),
+                            (LimbType.HAIRCUT006, ('haircut006',)),
+                            (LimbType.CHIGNON, ('haircut017',)),
+                            (LimbType.EARRINGS, ('faceAccessory007',
+                                                 'faceAccessory008',)),
+                            (LimbType.HOOD, ('top010',)),
+                            (LimbType.BELTFRONT, ('accessory006',)),
+                            (LimbType.BELTBACK, ('accessory006',)),
+                            (LimbType.BELT, ('accessory006',)),
+                            (LimbType.POCKET_FIX, ('top010',)),
+                            (LimbType.POCKET, ('top010',)),
+                            (LimbType.STRAND1, ('unkown',)),
+                            (LimbType.LITTLEWICK, ('unkown',)),
+                            (LimbType.TALLWICK, ('unkown',)),
+                            ])
 
-}
 
 HEELS_PROPS = ('shoes002', )
 

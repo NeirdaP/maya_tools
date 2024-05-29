@@ -7,8 +7,8 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION_NAME,
                                                get_convention_names)
-from smks_core.maya.rigging.shapes_lib.shapes_managment import \
-    get_ordered_shapes_list
+from smks_core.maya.rigging.shapes.presets.controller import (
+    ShapePresetController)
 
 from smks_core.maya.xforms import TRANSFORM_TYPES
 from smks_core.maya.shapes import SHAPE_TYPES
@@ -255,7 +255,9 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
     def __init__(self, *args, **kwargs):
         super(ShapePresetComboMenuLayout, self).__init__(
             menu_name='Preset', tooltip='Choose shape preset', *args, **kwargs)
-        self._items = get_ordered_shapes_list(DEFAULT_CONTROLLER)
+        self.shape_preset_controller = ShapePresetController()
+        self._items = self.shape_preset_controller.get_ordered_shapes_list(
+                DEFAULT_CONTROLLER)
         # self.items.insert(0, 'none')
         self.set_items()
         self.initialize(0)
