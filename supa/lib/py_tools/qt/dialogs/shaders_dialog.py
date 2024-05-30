@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QLabel, QListWidget,
                             QGridLayout)
 
 from smks_core.exceptions import ReferencedShadingError
-from smks_core.maya.pymel_tools import cast_node
+from smks_core.maya.pymel.get import cast_node
 from smks_core.maya.rigging.shaders import remove_reference_shader_edits
 from smks_core.maya.shaders import (get_assigned_shaders,
                                     assignObjectListToShader, unassign_shader)

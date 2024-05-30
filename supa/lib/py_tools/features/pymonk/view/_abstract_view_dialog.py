@@ -1,10 +1,9 @@
-from qtpy.QtWidgets import QHBoxLayout, QVBoxLayout
+from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtGui import QCursor
 
-from supa.lib.py_tools.features.pymonk.view._mirror_direction_radio_button_layout import \
-    _MirrorDirectionRadioButtonLayout
-from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.features.pymonk.view.\
+    _mirror_direction_radio_button_layout import (
+    _MirrorDirectionRadioButtonLayout)
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
@@ -39,33 +38,15 @@ class _AbstractViewDialog(MayaDialog):
         super().__init__()
         self._controller = None
         self.menu = None
-        self.lod_slider = LodSlider()
-        self.lod_slider.setValue(3)
+
+        self.mirror_direction_radio_button_layout = (
+            _MirrorDirectionRadioButtonLayout())
 
         self.left_to_right_btn = None
         self.right_to_left_btn = None
 
         self.setLayout(QVBoxLayout())
 
-        refresh_icon = sw.SmartIcon('refresh')
-        fit_icon = sw.SmartIcon('fit_view', color='yellow')
-        image_icon = sw.SmartIcon('character_image', color='yellow')
-        patch_icon = sw.SmartIcon('patch', color='yellow')
-        select_icon = sw.SmartIcon('select', color='yellow')
-        update_pymel_limbs_icon = sw.SmartIcon('update2', color='yellow')
-
-        self.refresh_button = sw.SmartButton(icon=refresh_icon, label=None)
-        self.fit_view_button = sw.SmartButton(icon=fit_icon, label=None)
-        self.set_background_button = sw.SmartButton(icon=image_icon, label=None)
-        self.update_pymel_limbs_button = sw.SmartButton(
-            icon=update_pymel_limbs_icon, label=None)
-        self.select_additional_anims_button = sw.SmartButton(icon=select_icon,
-                                                             label=None)
-
-        self.mirror_direction_radio_button_layout = (
-            _MirrorDirectionRadioButtonLayout())
-
-        self.footer_layout = QHBoxLayout()
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -74,17 +55,6 @@ class _AbstractViewDialog(MayaDialog):
     @property
     def controller(self):
         return self._controller
-
-    def set_controller(self, _controller):
-        self._controller = _controller
-        controller = self.controller
-
-        self.select_additional_anims_button.subscribe(
-            controller.select_additional_anims)
-        self.update_pymel_limbs_button.subscribe(controller.update_pymel_limbs)
-        self.lod_slider.valueChanged.connect(controller.set_level_of_detail)
-
-        self.header.set_controller(controller)
 
     def place_and_open_context_menu(self, menu):
         """

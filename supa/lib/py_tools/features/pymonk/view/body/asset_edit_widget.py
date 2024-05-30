@@ -9,8 +9,15 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
 
 
 class AssetEditWidget(_AbstractAssetEditWidget):
+    """
+    QWidget that includes several graph widgets gathered into a common
+    QTabWidget
+    - A LimbGraphWidget
+    - A GuidesGraphWidget
+    - An AnimPickerGraph (inherited)
+    """
     def __init__(self, *args, **kwargs):
-        super(AssetEditWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.limbs_graph = LimbsGraphWidget()
         self.guides_graph = GuidesGraphWidget()

@@ -28,8 +28,8 @@ class _AbstractGraphViewDialog(_AbstractViewDialog):
     ui_name = '_abstract_graph_view_dialog'
     icon_name = 'pymonk_yellow'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
 
     @property
     def limbs_graph(self):
@@ -58,11 +58,5 @@ class _AbstractGraphViewDialog(_AbstractViewDialog):
     def get_limb_loc_from_node(self, *args, **kwargs):
         return self.asset_edit_widget.get_limb_loc_from_node(*args, **kwargs)
 
-    def set_controller(self, _controller):
-        super().set_controller(_controller)
-        controller = self.controller
-
-        self.refresh_button.subscribe(controller.update_current_asset_display)
-        self.fit_view_button.subscribe(controller.fit_view)
-        self.set_background_button.subscribe(controller.set_background_path)
+    def set_controller(self, controller):
         self.asset_edit_widget.set_controller(controller)

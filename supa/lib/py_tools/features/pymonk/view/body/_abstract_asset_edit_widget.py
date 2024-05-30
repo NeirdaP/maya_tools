@@ -1,12 +1,12 @@
 from abc import abstractmethod
 
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QWidget, QGridLayout
 
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
     picker_graph_widget import PickerGraphWidget
 
 
-class _AbstractAssetEditWidget(QtWidgets.QWidget):
+class _AbstractAssetEditWidget(QWidget):
     def __init__(self, *args, **kwargs):
         super(_AbstractAssetEditWidget, self).__init__(*args, **kwargs)
         self._controller = None
@@ -15,7 +15,7 @@ class _AbstractAssetEditWidget(QtWidgets.QWidget):
 
         self.setEnabled(False)
 
-        self.setLayout(QtWidgets.QGridLayout())
+        self.setLayout(QGridLayout())
 
         self.layout().setContentsMargins(0, 0, 0, 0)
 

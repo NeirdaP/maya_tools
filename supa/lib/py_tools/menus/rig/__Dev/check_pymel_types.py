@@ -1,7 +1,9 @@
+import smks_core.maya.pymel.get
+
 try:
     print('check_pymel_types')
     from smks_core.utils.maya import types
-    types.check_pymel_types()
+    smks_core.maya.pymel.get.check_pymel_types()
 
 
 except Exception:

@@ -790,9 +790,6 @@ class _PymonkGraphViewController(PymonkViewController):
     def set_follower_limbs(self):
         super().set_follower_limbs()
 
-
-
-
     @update_asset_display
     def import_asset_structure(self):
         """
@@ -839,6 +836,9 @@ class _PymonkGraphViewController(PymonkViewController):
         user_limb_type = self._get_user_limb_type()
         normalized_limb_type = self._get_normalized_limb_type(user_limb_type)
         return self._get_limb_settings(normalized_limb_type)
+
+    def set_edges_display(self, state):
+        self.view.current_graph.set_edges_display(state)
 
     @undoable
     @notify_user
