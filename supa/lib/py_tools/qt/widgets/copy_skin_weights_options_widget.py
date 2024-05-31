@@ -103,7 +103,7 @@ class CopySkinWeightsOptionsWidget(QWidget):
         self.surface_association_text_signal.connect(
             controller.set_surface_association)
 
-        self.closest_component_rb.setChecked(True)
+        self.closest_point_rb.setChecked(True)
 
         LOGGER.info(f'Setting currentText on {self.inf_ass1_cb_box}: '
                     f'{self.controller.influence_association1}')

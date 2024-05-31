@@ -19,6 +19,7 @@ RIG_COMPOUND_GRP = 'generic02|rig_root_grp|rig_compound_grp'
 class LimbType:
     MUSTACHE = 'mustache'
     PONYTAIL = 'ponytail'
+    PIGTAIL = 'pigtail'
     HAIRCUT001 = 'haircut001'
     HAIRCUT006 = 'haircut006'
     CHIGNON = 'chignon'
@@ -29,9 +30,10 @@ class LimbType:
     BELT = 'belt'
     LITTLEWICK = 'littlewick'
     TALLWICK = 'tallwick'
-    STRAND1 = 'strand1'
+    STRAND = 'strand'
     POCKET_FIX = 'pocket_fix'
     POCKET = 'pocket'
+    HEADWEAR = 'headwear'
 
 
 LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
@@ -51,9 +53,11 @@ LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
                             (LimbType.BELT, ('accessory006',)),
                             (LimbType.POCKET_FIX, ('top010',)),
                             (LimbType.POCKET, ('top010',)),
-                            (LimbType.STRAND1, ('unkown',)),
-                            (LimbType.LITTLEWICK, ('unkown',)),
-                            (LimbType.TALLWICK, ('unkown',)),
+                            (LimbType.STRAND, ('unknown',)),
+                            (LimbType.LITTLEWICK, ('unknown',)),
+                            (LimbType.TALLWICK, ('unknown',)),
+                            (LimbType.HEADWEAR, ('unknown',)),
+                            (LimbType.PIGTAIL, ('unknown', ))
                             ])
 
 

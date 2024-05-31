@@ -43,6 +43,7 @@ class PymonkFooterWidget(AbstractFooterWidget):
 
         self.limbs_mode_btn = SmartButton()
         self.guides_mode_btn = SmartButton()
+        self.guides_mode_btn = SmartButton()
         self.anim_mode_btn = SmartButton()
 
         mode_buttons_layout.addWidget(self.limbs_mode_btn)

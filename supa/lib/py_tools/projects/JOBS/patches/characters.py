@@ -1,5 +1,5 @@
 import functools
-from typing import Callable, Iterable
+from typing import Callable
 
 from maya import cmds
 from pymel import core as pm

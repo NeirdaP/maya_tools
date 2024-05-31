@@ -28,6 +28,8 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
 
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
+    ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog\
     import MirrorLimbsDialog
 from supa.lib.py_tools.projects.config import get_asset_patch_function
@@ -332,8 +334,10 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         Delete the rig for every limb of the asset
         """
-        self._backup_skin_weights()
-        self._delete_asset_rig(asset=self.asset)
+        dialog = ConfirmDialog('Do you really want to delete the entire rig?')
+        if dialog.exec_():
+            self._backup_skin_weights()
+            self._delete_asset_rig(asset=self.asset)
 
     def _delete_asset_rig(self, asset):
         """

@@ -48,18 +48,20 @@ def unlock_rig_root_grp():
 
 def auto_animate():
     directory_path = os.path.join('M:', os.path.sep, 'KABARET_PROJECTS',
-                                  'JOBS', 'ASSETS', 'CHARS', 'generic',
+                                  'JOBS', 'ASSETS', 'CHARS', 'generic02',
                                   'sources', 'Rig', 'calisthenics')
     file_path = get_latest_file_path_from_directory(directory_path,
                                                     FilExtension.DKANIM)
     LOGGER.info(f'file_path: {file_path}')
-    # import_dk_anim(file_path)
+    import_dk_anim(file_path)
 
 
 def patch_dvs():
-    dv_dict = {'hand_ik': 'cog',
+    dv_dict = {'hand_ik': 'traj',
                'arm_pv': 'cog',
-                'leg_pv': 'cog'}
+                'leg_pv': 'cog',
+               'foot_ik': 'cog',
+    }
     LOGGER.info('Setting default_values...')
     for name, limb in dv_dict.items():
         LOGGER.info(f'- name: {name}, limb: {limb}')
@@ -158,6 +160,4 @@ if pymonk_view_controller and __name__ == pymonk_view_controller.__name__:
     LOGGER.info('__name__ == pymonk_view_controller.__name__')
     LOGGER.info('Executing run function...')
     LOGGER.info(f'patch_generic: {patch_generic}')
-    LOGGER.info(f'constrain_facial: {constrain_facial}')
-    LOGGER.info(f'patch_jaw: {patch_jaw}')
     patch_generic()
