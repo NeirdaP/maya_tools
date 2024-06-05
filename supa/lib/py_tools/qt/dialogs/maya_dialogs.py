@@ -7,8 +7,7 @@ except ImportError:
 
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
-
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class MayaDialog(MayaQWidgetDockableMixin, QDialog):

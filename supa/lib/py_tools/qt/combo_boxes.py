@@ -13,7 +13,7 @@ from smks_core.maya.xforms import TRANSFORM_TYPES
 from smks_core.maya.attributes.attribute_types import DISPLAY_TYPES
 
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 COLORS = (Qt.red, Qt.green, Qt.blue)
 

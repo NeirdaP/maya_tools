@@ -5,8 +5,8 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QInputDialog, QLabel,
 
 from smks_core.python.properties import model_property
 from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import combo_boxes
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 class SkinProxyNameInputDialog(QInputDialog):
@@ -63,7 +63,7 @@ class CreateSkinProxyWidget(QWidget):
         #
         # self.create_skin_proxy_button = sw.ExpandingButton(
         #     sw.SmartIcon('skin_proxy'))
-        self.create_skin_proxy_button = sw.SmartButton()
+        self.create_skin_proxy_button = SmartButton()
         # ----------------------------------------------------------------------
 
         self.layout().addLayout(options_layout)

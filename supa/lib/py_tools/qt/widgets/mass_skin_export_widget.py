@@ -2,7 +2,8 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
 from smks_core.pipe.file_paths import increment_file_path
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class MassSkinExportWidget(QWidget):

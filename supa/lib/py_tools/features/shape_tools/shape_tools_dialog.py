@@ -5,7 +5,8 @@ from smks_core.maya.selection import select_items
 from smks_core.maya.shapes import get_items_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets.curve_script_ui import CurveScriptUi
 
 

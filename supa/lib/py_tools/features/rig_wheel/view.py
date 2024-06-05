@@ -1,21 +1,25 @@
-from qtpy import QtGui, QtWidgets
+from qtpy.QtGui import QDoubleValidator
+from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
+                               QHBoxLayout, QLabel, QLineEdit)
 
 from smks_core.python.properties import ctrl_property
 
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
 
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import holders as smart_holders
+from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
+    ExpandingButton)
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class RigWheelDialog(AbstractMVCDialog):
     ui_name = 'Rig Wheel Dialog'
     icon_name = 'rig_wheel_dialog'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.setLayout(QtWidgets.QVBoxLayout())
+    def __init__(self):
+        super().__init__()
+        self.setLayout(QVBoxLayout())
         self.widget = RigWheelWidget()
         self.layout().addWidget(self.widget)
 
@@ -24,12 +28,12 @@ class RigWheelWidget(AbstractMVCWidget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
-        grid_layout = QtWidgets.QGridLayout()
+        grid_layout = QGridLayout()
 
         # Radius input --------------------------------------------------------
-        validator = QtGui.QDoubleValidator()
+        validator = QDoubleValidator()
         validator.setDecimals(6)
 
         settings = (('attribute', 'translate_attribute'),
@@ -38,7 +42,7 @@ class RigWheelWidget(AbstractMVCWidget):
         row = 1
         holders = []
         for item_type, label in settings:
-            holder = smart_holders.SmartHolder(item_type=item_type, label=label)
+            holder = SmartHolder(item_type=item_type, label=label)
             grid_layout.addWidget(holder, row, 0)
             holders.append(holder)
             row += 1
@@ -48,7 +52,7 @@ class RigWheelWidget(AbstractMVCWidget):
         self.blend_controller_line = holders[2]
 
         # rotation Sign
-        self.sign_combo_box = QtWidgets.QComboBox()
+        self.sign_combo_box = QComboBox()
         self.sign_combo_box.addItems(['+', '-'])
         grid_layout.addWidget(self.sign_combo_box, 2, 3)
         # ---------------------------------------------------------------------
@@ -58,9 +62,9 @@ class RigWheelWidget(AbstractMVCWidget):
         labels = []
         settings = ('Radius', 'Blend Attr Name')
         for lbl in settings:
-            lyt = QtWidgets.QHBoxLayout()
-            label = QtWidgets.QLabel(lbl)
-            line = QtWidgets.QLineEdit('')
+            lyt = QHBoxLayout()
+            label = QLabel(lbl)
+            line = QLineEdit('')
             lyt.addWidget(label)
             lyt.addWidget(line)
 
@@ -73,7 +77,7 @@ class RigWheelWidget(AbstractMVCWidget):
         self.radius_line, self.blend_attr_line = lines
 
         # Button
-        self.button = sw.ExpandingButton(icon=sw.SmartIcon('wheel'))
+        self.button = ExpandingButton(icon=SmartIcon('wheel'))
         # ---------------------------------------------------------------------
 
         self.layout().addLayout(radius_layout)
@@ -104,7 +108,7 @@ class RigWheelWidget(AbstractMVCWidget):
         self.blend_attr_line.setText(self.blend_attr_name)
         self.sign_combo_box.setCurrentIndex(self.wheel_rot_sign_index)
 
-        # QLineEdits -----------------------------------------------------------
+        # QLineEdits ----------------------------------------------------------
         settings = ((self.radius_line,
                      self.radius_label,
                      controller.set_radius),
@@ -115,15 +119,15 @@ class RigWheelWidget(AbstractMVCWidget):
             line.textChanged.connect(callback)
             doc = callback.__doc__
             line.setToolTip(doc)
-        # SmartHolders ---------------------------------------------------------
+        # SmartHolders --------------------------------------------------------
         self.translate_attribute_line.subscribe(
             controller.set_translate_attribute)
         self.rotation_attribute_line.subscribe(
             controller.set_rotation_attribute)
         self.blend_controller_line.subscribe(
             controller.set_blend_controller)
-        # QComboBox ------------------------------------------------------------
+        # QComboBox -----------------------------------------------------------
         self.sign_combo_box.currentIndexChanged.connect(
             controller.set_rot_sign_index)
-        # SmartButton ----------------------------------------------------------
+        # SmartButton ---------------------------------------------------------
         self.button.subscribe(controller.rig_wheel)

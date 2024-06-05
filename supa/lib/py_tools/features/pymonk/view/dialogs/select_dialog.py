@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class SelectDialog(QtWidgets.QDialog):

@@ -1,5 +1,5 @@
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from .mod_view.eye_mod_dialog import EyeModDialog, EyeModWidget
 
 
@@ -8,7 +8,7 @@ class EyeRigDialog(EyeModDialog):
     icon_name = 'eye_dialog'
 
     def __init__(self, *args, **kwargs):
-        super(EyeRigDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         # self.setLayout(QtWidgets.QVBoxLayout())
         # self.widget = EyeRigWidget()
         # self.layout().addWidget(self.widget)
@@ -21,8 +21,8 @@ class EyeRigWidget(EyeModWidget):
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, *args, **kwargs):
-        super(EyeRigWidget, self).__init__(*args, **kwargs)
-        self.rig_eye_button = sw.SmartButton(icon=sw.SmartIcon('rig'))
+        super().__init__(*args, **kwargs)
+        self.rig_eye_button = SmartButton(icon=SmartIcon('rig'))
         self.main_layout.addWidget(self.rig_eye_button)
 
     #  __   __              ___  ___           ___ ___       __   __   __
@@ -36,6 +36,5 @@ class EyeRigWidget(EyeModWidget):
     #     self.controller.create_rig()
 
     def set_controller(self, controller):
-        super(EyeRigWidget, self).set_controller(controller)
-        self.rig_eye_button.subscribe(self.controller.create_rig)
-
+        super().set_controller(controller)
+        self.rig_eye_button.subscribe(controller.create_rig)

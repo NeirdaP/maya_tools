@@ -2,7 +2,8 @@
 from qtpy.QtWidgets import QWidget
 from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtWidgets import QHBoxLayout
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class CreateNullsWidget(QWidget):

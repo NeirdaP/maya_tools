@@ -1,9 +1,9 @@
 from abc import abstractmethod
 
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout, QWidget
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class AbstractMVCDialog(MayaDialog):
@@ -12,15 +12,15 @@ class AbstractMVCDialog(MayaDialog):
 
     def __init__(self):
         super().__init__()
-        self.setLayout(QtWidgets.QVBoxLayout())
-        self.setWindowIcon(sw.SmartIcon(self.icon_name))
+        self.setLayout(QVBoxLayout())
+        self.setWindowIcon(SmartIcon(self.icon_name))
         self.widget = None
 
     def set_controller(self, controller):
         self.widget.set_controller(controller)
 
 
-class AbstractMVCWidget(QtWidgets.QWidget):
+class AbstractMVCWidget(QWidget):
     def __init__(self, *args, **kwargs):
         super(AbstractMVCWidget, self).__init__(*args, **kwargs)
         self._controller = None

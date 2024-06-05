@@ -1,27 +1,30 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout, QTabWidget
+
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import extendable_model
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.extendable_model import ExtendableModel
 from supa.lib.py_tools.qt.widgets import rig_fingers_mel_ui
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class AutomonkMelUiModel(extendable_model.ExtendableModel):
+class AutomonkMelUiModel(ExtendableModel):
     def __init__(self):
-        super(AutomonkMelUiModel, self).__init__()
+        super().__init__()
 
 
 class AutomonkMelUi(MayaDialog):
-    '''Automonk Mel'''
+    """
+    Automonk Mel
+    """
     ui_name = 'Automonk_Mel'
 
-    def __init__(self, model, parent=None):
-        super(AutomonkMelUi, self).__init__(parent)
+    def __init__(self, model):
+        super().__init__()
 
         self.model = model
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
-        tab = QtWidgets.QTabWidget()
+        tab = QTabWidget()
 
         settings = (
             (
@@ -33,7 +36,7 @@ class AutomonkMelUi(MayaDialog):
         for widget, icon, tab_name, model in settings:
             if model:
                 self.controller.extend_model(model())
-            tab.addTab(widget(self.model), sw.SmartIcon(icon), tab_name)
+            tab.addTab(widget(self.model), SmartIcon(icon), tab_name)
 
         layout.addWidget(tab)
         layout.addStretch()

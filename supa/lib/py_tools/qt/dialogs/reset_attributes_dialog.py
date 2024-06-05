@@ -2,7 +2,8 @@
 from qtpy.QtWidgets import QGridLayout, QVBoxLayout, QCheckBox
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 BASE_XFORMS = 'trs'
 AXES = 'xyz'

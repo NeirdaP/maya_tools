@@ -1,7 +1,8 @@
 from qtpy.QtWidgets import QGraphicsPixmapItem
 
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt.smart_widgets import MovableScalablePixmapItem
+from supa.lib.py_tools.qt.widgets.graphics_items.movable_scalable_pixmap_item import \
+    MovableScalablePixmapItem
 
 
 class BackgroundGraphicsPixmapItem(MovableScalablePixmapItem):

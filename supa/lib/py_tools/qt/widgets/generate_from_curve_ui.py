@@ -12,7 +12,8 @@ from smks_core.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
 from smks_core.maya.selection import get_selected_curves
 
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class GenerateFromCurveUi(QWidget):

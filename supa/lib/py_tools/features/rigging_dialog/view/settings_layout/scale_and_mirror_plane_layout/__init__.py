@@ -5,8 +5,8 @@ from smks_core.python.properties import ctrl_property
 # from supa.lib.py_tools.qt.widgets.resize_controller_ui import ResizeControllerLayout
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import ResizeDialog
 from supa.lib.py_tools.qt.dialogs.color_dialog import ColorDialog
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class ScaleAndMirrorPlaneLayout(QtWidgets.QHBoxLayout):

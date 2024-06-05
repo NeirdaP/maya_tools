@@ -8,7 +8,7 @@ from smks_core.maya.uvs import get_valid_source_shape
 from smks_core.maya.uvs import get_valid_dest_shape
 from smks_core.maya.uvs import transfert_shape_uvs
 
-from smks_core.maya.scene_controller import MayaSceneController
+from smks_core.maya.controllers.scene_controller import MayaSceneController
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.smart_dialogs import ChoiceDialog
 

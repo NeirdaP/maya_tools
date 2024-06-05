@@ -1,18 +1,20 @@
+from qtpy.QtWidgets import QGridLayout, QWidget, QVBoxLayout
+
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets
+
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .display_widget import DisplayWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .rivets_widget import RivetsWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .snap_items_widget import SnapItemsWidget
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
-class ButtonsLayout(QtWidgets.QGridLayout):
-    def __init__(self, *args, **kwargs):
-        super(ButtonsLayout, self).__init__(*args, **kwargs)
+class ButtonsLayout(QGridLayout):
+    def __init__(self):
+        super().__init__()
         self._controller = None
 
         settings = (
@@ -24,7 +26,7 @@ class ButtonsLayout(QtWidgets.QGridLayout):
         for column, (callback, stretch_value, label) in enumerate(settings):
             LOGGER.debug('callback: {}'.format(callback))
             LOGGER.debug('label: {}'.format(label))
-            button = sw.SmartButton(callback, label=label)
+            button = SmartButton(callback, label=label)
             self.addWidget(button, 0, column)
             self.setColumnStretch(column, stretch_value)
 
@@ -50,17 +52,17 @@ class ButtonsLayout(QtWidgets.QGridLayout):
         self._controller = controller
 
 
-class CreateWidget(QtWidgets.QWidget):
+class CreateWidget(QWidget):
     """Create Items."""
     def __init__(self, *args, **kwargs):
         """Initialize Constructor."""
-        super(CreateWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
 
         # self.controller.extend_model(SnapItemsUiModel())
         # self.controller.extend_model(RivetsUiModel())
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
         # self.layout().setContentsMargins(0, 0, 0, 0)
 
         # grid_layout = QtWidgets.QGridLayout()

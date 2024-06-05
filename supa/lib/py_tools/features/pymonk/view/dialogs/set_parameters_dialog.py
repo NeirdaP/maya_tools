@@ -16,7 +16,8 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from supa.lib.py_tools.qt.combo_boxes import (AxisComboBox, SidesComboBox,
                                               Axis2DComboBox)
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class SetParametersDialog(QDialog):

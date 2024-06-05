@@ -1,6 +1,7 @@
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
 
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.config import Color
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.qt_tools import CustomPalette

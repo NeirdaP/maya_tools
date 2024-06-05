@@ -1,6 +1,7 @@
 from qtpy import QtWidgets
 
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class CheckWidget(QtWidgets.QWidget):

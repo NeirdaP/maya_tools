@@ -3,7 +3,8 @@ from qtpy.QtWidgets import QWidget, QHBoxLayout, QCheckBox
 from supa.lib.py_tools.features.pymonk.view._mirror_direction_radio_button_layout import \
     _MirrorDirectionRadioButtonLayout
 from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class AbstractFooterWidget(QWidget):

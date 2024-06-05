@@ -6,7 +6,8 @@ from smks_core.maya.rigging.rig_tools import rig_curve
 from smks_core.maya.selection import get_selected_curves
 from smks_core.maya.shapes import get_ring_centers
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets import generate_from_curve_ui as g_crv_ui
 
 

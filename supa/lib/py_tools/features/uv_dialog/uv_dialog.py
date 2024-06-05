@@ -3,20 +3,19 @@ from qtpy import QtWidgets
 from smks_core.logging import LOGGER
 
 from smks_core.maya.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
-from supa.lib.py_tools.qt import smart_widgets as sw
 
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCWidget
+from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
+from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class UvDialog(AbstractMVCDialog):
     ui_name = 'uv_dialog'
     icon_name = 'uv'
 
-    def __init__(self, *args, **kwargs):
-        super(UvDialog, self).__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
         self.setLayout(QtWidgets.QVBoxLayout())
         self.widget = UvWidget()
         self.layout().addWidget(self.widget)
@@ -24,9 +23,9 @@ class UvDialog(AbstractMVCDialog):
 
 class UvWidget(AbstractMVCWidget):
     def __init__(self, *args, **kwargs):
-        super(UvWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
-        self.setWindowIcon(sw.SmartIcon('uv'))
+        self.setWindowIcon(SmartIcon('uv'))
 
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(4, 4, 4, 4)
@@ -73,8 +72,8 @@ class UvWidget(AbstractMVCWidget):
         options_group_box.setLayout(options_layout)
 
         buttons_layout = QtWidgets.QHBoxLayout()
-        self._get_ghost_shapes_btn = sw.SmartButton()
-        self._transfer_uvs_btn = sw.SmartButton()
+        self._get_ghost_shapes_btn = SmartButton()
+        self._transfer_uvs_btn = SmartButton()
         buttons_layout.addWidget(self._get_ghost_shapes_btn)
         buttons_layout.addWidget(self._transfer_uvs_btn)
 
@@ -85,7 +84,7 @@ class UvWidget(AbstractMVCWidget):
         self.setLayout(layout)
 
     def set_controller(self, controller):
-        super(UvWidget, self).set_controller(controller)
+        super().set_controller(controller)
         self._initialize()
 
     def _set_sample_space(self, index):

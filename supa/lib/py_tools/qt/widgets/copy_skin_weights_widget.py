@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGroupBox,
 from .copy_skin_weights_buttons_widget import CopySkinWeightsButtonsWidget
 from .copy_skin_weights_options_widget import CopySkinWeightsOptionsWidget
 from .skin_proxy_copy_widget import SkinProxyCopyWidget
-from ..smart_widgets import SmartIcon
+from .icons import SmartIcon
 from ..utils import get_tool_tip
 
 

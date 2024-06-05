@@ -10,7 +10,9 @@ from smks_core.maya.shapes import delete_items_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
-from supa.lib.py_tools.qt.smart_widgets import ExpandingButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
+    ExpandingButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class SceneDialog(MayaDialog):

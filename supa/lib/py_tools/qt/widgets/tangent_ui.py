@@ -3,7 +3,7 @@ from qtpy import QtWidgets, QtCore
 from smks_core.maya.animation import set_default_tangent
 from smks_core.maya.animation import IN_TAN_TYPES
 from smks_core.maya.animation import OUT_TAN_TYPES
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class TangentUi(QtWidgets.QGroupBox):
@@ -35,7 +35,7 @@ class TangentUi(QtWidgets.QGroupBox):
                 #     '{}Tangent'.format(mode))
                 # pixmap = QtGui.QPixmap(icon_path)
                 # icon = QtGui.QIcon(pixmap)
-                icon = sw.SmartIcon('{}Tangent'.format(mode))
+                icon = SmartIcon('{}Tangent'.format(mode))
                 combo_box.addItem(icon, mode.capitalize())
             combo_box.activated.connect(callback)
             grid_layout.addWidget(q_label, 0, i)

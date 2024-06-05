@@ -4,7 +4,8 @@ from smks_core.maya.sets import get_non_set_members_by_pattern
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from smks_core.maya.rigging.automonk.character_sets import \
     (create_character_sets, additionnal_set, facial_additionnal_set, )
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class ObjectSetsDialogModel():

@@ -2,6 +2,9 @@
 """Shapes Export."""
 from qtpy import QtWidgets
 
+import supa.lib.py_tools.qt.widgets.buttons.smart_button
+import supa.lib.py_tools.qt.widgets.icons
+
 
 class ShapesExport(QtWidgets.QWidget):
     """Shapes Export."""
@@ -21,8 +24,8 @@ class ShapesExport(QtWidgets.QWidget):
             (self.import_shape_data, 'shape_import')
         )
         for callback, icon in settings:
-            button = sw.SmartButton(
-                callback=callback, icon=sw.SmartIcon(icon))
+            button = supa.lib.py_tools.qt.widgets.buttons.smart_button.SmartButton(
+                callback=callback, icon=supa.lib.py_tools.qt.widgets.icons.SmartIcon(icon))
             h_layout.addWidget(button)
         layout.addLayout(h_layout)
         layout.addStretch()

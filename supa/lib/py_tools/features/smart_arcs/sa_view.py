@@ -1,12 +1,17 @@
 """Smart Arcs Ui Module."""
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGroupBox,
+                               QLineEdit)
+
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt import smart_widgets as sw
+
 from supa.lib.py_tools.qt import qt_tools
 from supa.lib.py_tools.qt.config import Color
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class SmartArcsView(QtWidgets.QWidget):
+class SmartArcsView(QWidget):
     """Smart Arcs Ui."""
 
     default_config = (
@@ -24,22 +29,22 @@ class SmartArcsView(QtWidgets.QWidget):
 
     def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(SmartArcsView, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         # Attributes ----------------------------------------------------------
         self.controller = controller
         self.model = self.controller.model
 
         # Qt ------------------------------------------------------------------
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
         callbacks = (
-            ('create', self._create, sw.SmartIcon('smart_arc')),
+            ('create', self._create, SmartIcon('smart_arc')),
             ('select', self._select, None),
             ('delete', self._delete, None))
         buttons = {}
         for key, callback, icon in callbacks:
-            button = sw.SmartButton(callback=callback, icon=icon)
+            button = SmartButton(callback=callback, icon=icon)
             buttons[key] = button
 
         create_button = buttons.get('create')
@@ -47,22 +52,22 @@ class SmartArcsView(QtWidgets.QWidget):
         delete_button = buttons.get('delete')
 
         delete_button.setPalette(qt_tools.CustomPalette(Color.RED).get())
-        model_layout = QtWidgets.QVBoxLayout()
-        v_layout = QtWidgets.QVBoxLayout()
-        h_layout = QtWidgets.QHBoxLayout()
+        model_layout = QVBoxLayout()
+        v_layout = QVBoxLayout()
+        h_layout = QHBoxLayout()
         self.labels = {}
         columns = []
         for i in range(3):
-            columns.append(QtWidgets.QVBoxLayout())
+            columns.append(QVBoxLayout())
         columns[1].addWidget(create_button)
         columns[1].addWidget(select_button)
 
         for i, (attribute, ro_state, column) in enumerate(self.default_config):
-            group = QtWidgets.QGroupBox(attribute)
-            group_layout = QtWidgets.QVBoxLayout()
+            group = QGroupBox(attribute)
+            group_layout = QVBoxLayout()
             group_layout.setContentsMargins(0, 0, 0, 0)
-            line = QtWidgets.QLineEdit()
-            line.setAlignment(QtCore.Qt.AlignCenter)
+            line = QLineEdit()
+            line.setAlignment(Qt.AlignCenter)
             group_layout.addWidget(line)
             group.setLayout(group_layout)
             columns[column].addWidget(group)

@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QLabel
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.footers.abstract_footer_layout import \
     AbstractFooterWidget
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class AnimToolsFooterWidget(AbstractFooterWidget):

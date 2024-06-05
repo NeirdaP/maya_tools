@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.utils import get_tool_tip
 
 from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin_cluster

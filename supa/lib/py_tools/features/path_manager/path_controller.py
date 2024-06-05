@@ -1,6 +1,7 @@
 import os
 
 from smks_core.logging import LOGGER
+from smks_core.maya.controllers.scene_controller import MayaSceneController
 from smks_core.pymonk.config import get_data_type_from_name
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
@@ -16,6 +17,7 @@ class PathController(object):
         self._view = view
 
         self._pipe_controller = None
+        self.maya_controller = MayaSceneController()
 
         self.palette_controller = PaletteController()
 
@@ -69,6 +71,9 @@ class PathController(object):
         self.view.set_file_path(str(self.default_file_path))
 
     def _set_user_file_path(self):
+        LOGGER.info(f'setting view file path to :'
+                    f' {self.user_file_path}')
+
         self.view.set_file_path(str(self.user_file_path))
 
     def reset(self):
@@ -99,9 +104,12 @@ class PathController(object):
         """
         Browse directory
         """
-        from maya import cmds
-        user_choice = cmds.fileDialog2(startingDirectory=self.default_dirname,
-                                       fileFilter=file_filter, fileMode=1)
+        user_choice = self.maya_controller.file_dialog(
+                starting_directory=self.default_dirname,
+                file_filter=file_filter, file_mode=1)
+        LOGGER.info(f'user_choice: {user_choice}')
         if user_choice:
+            LOGGER.info(f'Setting user_file_path to: {user_choice[0]}')
             self.user_file_path = user_choice[0]
+            LOGGER.info(f'self.user_file_path: {self.user_file_path}')
             self._set_user_file_path()

@@ -3,8 +3,10 @@ from qtpy.QtWidgets import (QVBoxLayout, QGridLayout,
                             QHBoxLayout, QLabel, QCheckBox)
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt.smart_widgets import (SmartButton, SmartIcon,
-                                                ExpandingButton)
+from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
+    ExpandingButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class ActorizeDialog(MayaDialog):

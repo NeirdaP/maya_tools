@@ -352,11 +352,8 @@ class SkinningPanelController(SkinViewController):
                       surface_association=self.surface_association,
                       influence_association=self.influence_association)
 
-    def set_source_item(self, items):
-        amounts = len(items)
-        if amounts > 1:
-            raise IndexError(f'Expected a single item, got {amounts}')
-        self.source_item = items[0]
+    def set_source_item(self, item):
+        self.source_item = item
 
     def set_destination_items(self, items):
         self.destination_items = items
@@ -370,7 +367,8 @@ class SkinningPanelController(SkinViewController):
         super().import_skin_weight_on_selected()
 
     def get_color_from_path(self, *args, **kwargs) -> tuple:
-        return self.xport_path_controller.get_color_from_path(*args, **kwargs)
+        return self.xport_path_controller.get_color_from_path(*args,
+                                                              **kwargs)
 
     def reset(self):
         return self.xport_path_controller.reset()

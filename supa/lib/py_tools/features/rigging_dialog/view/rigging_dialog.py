@@ -10,7 +10,7 @@ from supa.lib.py_tools.features.rigging_dialog.view.settings_layout import (
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
     TabsWidget)
 
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class RiggingDialog(AbstractMVCDialog):

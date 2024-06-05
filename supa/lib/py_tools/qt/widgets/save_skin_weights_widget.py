@@ -38,6 +38,9 @@ class SaveSkinWeightsWidget(QWidget):
         return self.skin_export_widget.file_path
 
     def set_controller(self, controller):
+        if self.controller:
+            raise RuntimeError(f'A controller has already been set: '
+                               f'{self.controller}')
         self._controller = controller
 
         self.skin_export_widget.set_controller(controller)

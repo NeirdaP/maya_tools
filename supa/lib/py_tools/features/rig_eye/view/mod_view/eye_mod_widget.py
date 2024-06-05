@@ -1,13 +1,14 @@
+
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 
 from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCWidget
+from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
 from smks_core.python.properties import ctrl_property
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from ..buttons import EditUVsButton
 from .options_group_box import OptionsGroupBox
 
@@ -17,7 +18,7 @@ class EyeModWidget(AbstractMVCWidget):
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, *args, **kwargs):
-        super(EyeModWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
         self._naming_convention_controller = None
         self._maya_controller = None
@@ -29,12 +30,12 @@ class EyeModWidget(AbstractMVCWidget):
 
         self.main_layout = QtWidgets.QVBoxLayout()
 
-        self.icon = sw.SmartIcon('eye')
+        self.icon = SmartIcon('eye')
         self.setWindowIcon(self.icon)
 
-        self.create_limb_button = sw.SmartButton(icon=sw.SmartIcon('locator'))
+        self.create_limb_button = SmartButton(icon=SmartIcon('locator'))
 
-        self.create_meshes_button = sw.SmartButton(icon=self.icon)
+        self.create_meshes_button = SmartButton(icon=self.icon)
 
         h_layout = QtWidgets.QHBoxLayout()
 
@@ -173,15 +174,13 @@ re-inject new UVs back into the main geometries on second click.
         """
         Update the current_eye_loc model display
         """
-        model_list = [
-            '{}: {}'.format(a, b) for a, b
-            in list(self.controller.pymel_limb.safe_model.items())
-        ]
+        model_list = [f'{a}: {b}' for a, b
+                      in list(self.controller.pymel_limb.safe_model.items())]
         self.model_list_widget.addItems(model_list)
 
     def set_controller(self, controller):
         super(EyeModWidget, self).set_controller(controller)
-        LOGGER.info('Setting controller {} to {}...'.format(controller, self))
+        LOGGER.info(f'Setting controller {controller} to {self}...')
 
         LOGGER.info(f'subscribing to self.controller.create_eye...')
         self.create_limb_button.subscribe(self.controller.create_eye)

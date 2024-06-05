@@ -5,7 +5,8 @@ from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
 
 class TaskPathController(PathController):
     """
-    Controller that updates a File Path Custom Widget from a given Kabaret task.
+    Controller that updates a File Path Custom Widget from a given Kabaret
+    task.
     Used with FileDialog.
     """
 

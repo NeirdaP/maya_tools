@@ -5,7 +5,9 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.constraint import mass_constraint
 
-from supa.lib.py_tools.qt.smart_widgets import ExpandingButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
+    ExpandingButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.utils import get_tool_tip
 
 

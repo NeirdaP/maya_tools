@@ -35,11 +35,24 @@ def patch_jaw():
     rivets = pm.ls('jaw_rivet')
     LOGGER.info(f'rivets: {rivets}')
     assert len(nulls) == 2, f'Expected 2 nulls, got: {nulls}.'
-    assert len(rivets) == 1, f'Expected only 1 rivet, got: {rivets}.'
+    assert len(rivets) == 1, f'Expected exactly 1 rivet, got: {rivets}.'
     rivet = rivets[0]
     for null in nulls:
         LOGGER.info(f'parentConstraining: {rivet} -> {null}')
         pm.parentConstraint(rivet, null, mo=True)
+
+def patch_upper_teeth():
+    LOGGER.info('Running patch_upper_teeth...')
+    nulls = pm.ls('upperteeth_1_null')
+    LOGGER.info(f'nulls: {nulls}')
+    rivets = pm.ls('upperteeth_rivet')
+    LOGGER.info(f'rivets: {rivets}')
+    assert len(nulls) == 1, f'Expected exactly 1 null, got: {nulls}.'
+    assert len(rivets) == 1, f'Expected exactly 1 rivet, got: {rivets}.'
+    null = nulls[0]
+    rivet = rivets[0]
+    LOGGER.info(f'parentConstraining: {rivet} -> {null}')
+    pm.parentConstraint(rivet, null, mo=True)
 
 
 def unlock_rig_root_grp():
@@ -143,6 +156,7 @@ def patch_generic(namespace='facial:'):
     LOGGER.info('Running patch_generic...')
     constrain_facial(namespace=namespace)
     patch_jaw()
+    patch_upper_teeth()
     # patch_teeth()
     # patch_spine()
     # connect_female_attr()

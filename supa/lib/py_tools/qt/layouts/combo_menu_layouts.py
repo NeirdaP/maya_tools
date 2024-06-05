@@ -17,17 +17,17 @@ from smks_core.maya.axes import ALL_AXES, ALL_AXES_VEC
 from smks_core.python.properties import ctrl_property
 
 from smks_core.maya.rigging.config import DEFAULT_CONTROLLER, RIG_MODES
-
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets.buttons.icon_button import IconWidget
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class ComboMenuLayout(QVBoxLayout):
     @staticmethod
     def get_icon(_type):
-        return sw.SmartIcon(_type)
+        return SmartIcon(_type)
 
-    def __init__(self, menu_name, tooltip='', label=False, *args, **kwargs):
-        super(ComboMenuLayout, self).__init__(*args, **kwargs)
+    def __init__(self, menu_name, tooltip='', label=False):
+        super().__init__()
         self._controller = None
         self.setSpacing(0)
         menu_layout = QHBoxLayout()
@@ -47,7 +47,7 @@ class ComboMenuLayout(QVBoxLayout):
             self.icon_widget = QLabel()
             self.icon_widget.setAlignment(Qt.AlignCenter)
         else:
-            self.icon_widget = sw.IconWidget()
+            self.icon_widget = IconWidget()
             self.icon_widget.isFlat()
         self.label = QLineEdit()
         self.label.setReadOnly(True)
@@ -118,7 +118,7 @@ class ComboMenuLayout(QVBoxLayout):
 
     def set_index(self, index):
         LOGGER.debug('{}Setting current index to: {}'.format(SPACE, index))
-        self._set_action(self.menu.actions()[index], index)
+        self._set_action(self.menu.actions()[index])
 
     # def get_index(self):
     #     LOGGER.info('self.index: {}'.format(self.index))
@@ -201,7 +201,8 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external callbacks
+         controller property holding the setting and then run external
+         callbacks
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
@@ -238,7 +239,8 @@ class ShapeTypeComboMenuLayout(ComboMenuLayout):
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external callbacks
+         controller property holding the setting and then run external
+         callbacks
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
@@ -278,7 +280,8 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external callbacks
+         controller property holding the setting and then run external
+         callbacks
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
@@ -294,7 +297,7 @@ class AxisComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
     @staticmethod
     def get_icon(_type):
-        return sw.SmartIcon(_type.replace('-', 'minus_'))
+        return SmartIcon(_type.replace('-', 'minus_'))
 
     def __init__(self, menu_name='Axis', tooltip='Choose axis', *args,
                  **kwargs):
@@ -365,7 +368,8 @@ class AimAxisComboMenuLayout(AxisComboMenuLayout):
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external callbacks
+         controller property holding the setting and then run external
+         callbacks
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
@@ -390,7 +394,8 @@ class UpAxisComboMenuLayout(AxisComboMenuLayout):
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external callbacks
+         controller property holding the setting and then run external
+         callbacks
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
@@ -420,7 +425,8 @@ class AutoUpAxisComboMenuLayout(AxisComboMenuLayout):
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external callbacks
+         controller property holding the setting and then run external
+         callbacks
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
@@ -451,7 +457,8 @@ class RightToLeftAxisComboMenuLayout(AxisComboMenuLayout):
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external callbacks
+         controller property holding the setting and then run external
+         callbacks
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
@@ -479,7 +486,8 @@ class RigModeComboMenuLayout(ComboMenuLayout):
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external callbacks
+         controller property holding the setting and then run external
+         callbacks
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
@@ -493,8 +501,8 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
     @staticmethod
     def get_icon(_type):
         if _type.lower() == 'supamonks':
-            return sw.SmartIcon(_type, color='yellow')
-        return sw.SmartIcon(_type)
+            return SmartIcon(_type, color='yellow')
+        return SmartIcon(_type)
 
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboMenuLayout, self).__init__(

@@ -1,8 +1,10 @@
-from PySide2.QtWidgets import QWidget, QGridLayout, QVBoxLayout
+from qtpy.QtWidgets import QWidget, QGridLayout, QVBoxLayout
 
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_widgets import (SmartIcon, SmartButton,
-                                                ExpandingButton)
+from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
+    ExpandingButton)
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class CopySkinWeightsButtonsWidget(QWidget):
@@ -73,6 +75,9 @@ class CopySkinWeightsButtonsWidget(QWidget):
             controller MayaRiggingController: controller instance
         """
         self._controller = controller
+
+        self.source_item_holder.set_controller(controller)
+        self.dest_items_holder.set_controller(controller)
 
         self.copy_skin_btn.subscribe(controller.copy_skin)
         self.mirror_skin_btn.subscribe(controller.copy_skin)

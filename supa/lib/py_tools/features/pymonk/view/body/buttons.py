@@ -1,11 +1,13 @@
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor
-from supa.lib.py_tools.qt import smart_widgets as sw
+
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 LIGHT_SHIFT = 150
 
 
-class RoundButton(sw.SmartButton):
+class RoundButton(SmartButton):
     DEFAULT_TX_COLOR = QColor(Qt.white)
     DEFAULT_BG_COLOR = QColor(Qt.darkGray).darker(130)
     LIGHT_SHIFT = 150
@@ -31,8 +33,7 @@ class RoundButton(sw.SmartButton):
                  icon_color=None, *args, **kwargs):
         if 'icon' in kwargs:
             icon_name = kwargs.get('icon')
-            kwargs['icon'] = sw.SmartIcon(
-                icon_name=icon_name, color=icon_color)
+            kwargs['icon'] = SmartIcon(icon_name=icon_name, color=icon_color)
         super().__init__(callback=callback, *args, **kwargs)
         self._bg_color = self.DEFAULT_BG_COLOR
         self._tx_color = self.DEFAULT_TX_COLOR
@@ -88,7 +89,7 @@ class RoundButton(sw.SmartButton):
                     modifier = modifiers_dict.get(param).get(state, '')
                     if modifier:
                         value = modifier(value)
-                content += '{}: rgb{};'.format(param, value.getRgb())
+                content += f'{param}: rgb{value.getRgb()};'
                 if state is None:
                     # Add round corner parameters
                     content += 'border-radius: 10px; padding: 4px;'

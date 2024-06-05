@@ -1,21 +1,24 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
+                               QGridLayout, QLineEdit, QPushButton, QComboBox)
+
 from smks_core.logging import LOGGER
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCWidget
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import utils
+
+from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
+from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
+from supa.lib.py_tools.qt.utils import get_tool_tip
+from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
+    ExpandingButton)
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class ConstraintSwitchDialog(AbstractMVCDialog):
     ui_name = 'Constraint Switch Dialog'
     icon_name = 'constraint_switch_dialog'
 
-    def __init__(self, *args, **kwargs):
-        super(ConstraintSwitchDialog, self).__init__(*args, **kwargs)
-        self.setLayout(QtWidgets.QVBoxLayout())
+    def __init__(self):
+        super().__init__()
+        self.setLayout(QVBoxLayout())
         self.widget = ConstraintSwitchWidget()
         self.layout().addWidget(self.widget)
 
@@ -81,30 +84,26 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         self._controller = None
 
         # Qt ##################################################################
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
         # Constraint Type
-        settings = (
-            self._update_model_parent,
-            self._update_model_orient,
-            self._update_model_point,
-            self._update_model_scale,
-        )
-        constraint_types_layout = QtWidgets.QHBoxLayout()
-        constraint_types_layout.addWidget(
-            QtWidgets.QLabel('Constraint Type(s): '))
+        settings = (self._update_model_parent,
+                    self._update_model_orient,
+                    self._update_model_point,
+                    self._update_model_scale)
+        constraint_types_layout = QHBoxLayout()
+        constraint_types_layout.addWidget(QLabel('Constraint Type(s): '))
         check_boxes = []
         for callback in settings:
-            constraint_type_layout = QtWidgets.QHBoxLayout()
-            label = QtWidgets.QLabel(
-                callback.__name__.split('_')[-1].capitalize())
+            constraint_type_layout = QHBoxLayout()
+            label = QLabel(callback.__name__.split('_')[-1].capitalize())
 
-            label.setToolTip(utils.get_tool_tip(callback))
+            label.setToolTip(get_tool_tip(callback))
 
-            check_box = QtWidgets.QCheckBox()
+            check_box = QCheckBox()
 
             check_box.stateChanged.connect(callback)
-            check_box.setToolTip(utils.get_tool_tip(callback))
+            check_box.setToolTip(get_tool_tip(callback))
 
             constraint_type_layout.addWidget(check_box)
             constraint_type_layout.addWidget(label)
@@ -121,24 +120,22 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         self.layout().addLayout(constraint_types_layout)
 
         # Item inputs
-        grid_layout = QtWidgets.QGridLayout()
-        callbacks = (
-            self._update_constrained_items,
-            self._update_control_item,
-            self._update_leader_items,
-        )
+        grid_layout = QGridLayout()
+        callbacks = (self._update_constrained_items,
+                     self._update_control_item,
+                     self._update_leader_items)
         lines = []
         for row, callback in enumerate(callbacks):
             # get nice name from the end of the callbacks' name
             nice_name = ' '.join(
                 self.get_nice_name_parts(callback.__name__)[2:])
-            label = QtWidgets.QLabel(nice_name)
-            line = QtWidgets.QLineEdit()
-            button = QtWidgets.QPushButton('<<')
+            label = QLabel(nice_name)
+            line = QLineEdit()
+            button = QPushButton('<<')
             button.clicked.connect(callback)
 
             for widget in label, line, button:
-                widget.setToolTip(utils.get_tool_tip(callback))
+                widget.setToolTip(get_tool_tip(callback))
 
             grid_layout.addWidget(label, row, 0)
             grid_layout.addWidget(line, row, 1)
@@ -147,9 +144,9 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
             lines.append(line)
 
         # Add World Leader
-        world_leader_layout = QtWidgets.QHBoxLayout()
-        world_leader_label = QtWidgets.QLabel('Add World Leader')
-        self.world_leader_check_box = QtWidgets.QCheckBox()
+        world_leader_layout = QHBoxLayout()
+        world_leader_label = QLabel('Add World Leader')
+        self.world_leader_check_box = QCheckBox()
 
         self.world_leader_check_box.stateChanged.connect(
             self._update_world_leader)
@@ -164,9 +161,9 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         self.leader_items_line = lines[2]
 
         # Default Master
-        default_leader_label = QtWidgets.QLabel('Default Leader')
+        default_leader_label = QLabel('Default Leader')
 
-        self.default_leader_combo_box = QtWidgets.QComboBox()
+        self.default_leader_combo_box = QComboBox()
         self.default_leader_combo_box.currentIndexChanged.connect(
             self._update_default_leader)
 
@@ -174,11 +171,11 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         grid_layout.addWidget(default_leader_label, row, 0)
         grid_layout.addWidget(self.default_leader_combo_box, row, 1)
 
-        maintain_offset_layout = QtWidgets.QHBoxLayout()
-        self.maintain_offset_check_box = QtWidgets.QCheckBox()
+        maintain_offset_layout = QHBoxLayout()
+        self.maintain_offset_check_box = QCheckBox()
         self.maintain_offset_check_box.stateChanged.connect(
             self._update_maintain_offset)
-        maintain_offset_label = QtWidgets.QLabel('Maintain Offset')
+        maintain_offset_label = QLabel('Maintain Offset')
 
         maintain_offset_layout.addWidget(self.maintain_offset_check_box)
         maintain_offset_layout.addWidget(maintain_offset_label)
@@ -187,10 +184,10 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
 
         # Add Constraint Switch Button
         callback = self._add_constraint_switch
-        add_constraint_switch_button = sw.ExpandingButton(
-            callback, sw.SmartIcon('constraint_switch'))
+        add_constraint_switch_button = ExpandingButton(
+                callback, SmartIcon('constraint_switch'))
 
-        horizontal_layout = QtWidgets.QHBoxLayout()
+        horizontal_layout = QHBoxLayout()
         horizontal_layout.addLayout(grid_layout)
         self.layout().addLayout(horizontal_layout)
         self.layout().addLayout(maintain_offset_layout)
@@ -244,19 +241,19 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
 
     def _update_model_parent(self, state):
         self.parent_constraint = state
-        LOGGER.info('self.parent_constraint: {}'.format(self.parent_constraint))
+        LOGGER.info(f'self.parent_constraint: {self.parent_constraint}')
 
     def _update_model_orient(self, state):
         self.orient_constraint = state
-        LOGGER.info('self.orient_constraint: {}'.format(self.orient_constraint))
+        LOGGER.info(f'self.orient_constraint: {self.orient_constraint}')
 
     def _update_model_point(self, state):
         self.point_constraint = state
-        LOGGER.info('self.point_constraint: {}'.format(self.point_constraint))
+        LOGGER.info(f'self.point_constraint: {self.point_constraint}')
 
     def _update_model_scale(self, state):
         self.scale_constraint = state
-        LOGGER.info('self.scale_constraint: {}'.format(self.scale_constraint))
+        LOGGER.info(f'self.scale_constraint: {self.scale_constraint}')
 
     def _update_control_item(self):
         """
@@ -317,12 +314,11 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
 
     def _update_default_leader(self, index):
         self.default_leader_index = index
-        LOGGER.info('self.default_leader is now: {}'.format(
-            self.default_leader_index))
+        LOGGER.info(f'self.default_leader is now: {self.default_leader_index}')
 
     def _update_maintain_offset(self, state):
         self.maintain_offset = state
-        LOGGER.info('self.maintain_offset: {}'.format(self.maintain_offset))
+        LOGGER.info(f'self.maintain_offset: {self.maintain_offset}')
 
     def _add_constraint_switch(self):
         self.controller.add_constraint_switch()

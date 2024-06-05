@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.rigging_controller import MayaRiggingController
+from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.python.dicts import print_dict
 
 from supa.lib.py_tools.features.remap_dialog.dialog import (

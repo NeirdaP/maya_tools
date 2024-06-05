@@ -1,6 +1,5 @@
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs import holders, smart_widgets as sw
+from qtpy.QtWidgets import QVBoxLayout, QListWidget
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 
 
@@ -12,10 +11,10 @@ class StickerfaceToolsDialog(MayaDialog):
 
     def __init__(self, parent=None):
         # self.model = model
-        super(StickerfaceToolsDialog, self).__init__(parent=parent)
+        super().__init__()
 
-        self.setLayout(QtWidgets.QVBoxLayout())
-        list_wid = QtWidgets.QListWidget()
+        self.setLayout(QVBoxLayout())
+        list_wid = QListWidget()
         self.layout().addWidget(list_wid)
         # self.icon = sw.SmartIcon('squash')
         # self.setWindowIcon(self.icon)

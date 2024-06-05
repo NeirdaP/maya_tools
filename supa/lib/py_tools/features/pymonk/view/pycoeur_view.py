@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QCheckBox, QHBoxLayout
 
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.features.pymonk.view._headers import PycoeurHeader
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 

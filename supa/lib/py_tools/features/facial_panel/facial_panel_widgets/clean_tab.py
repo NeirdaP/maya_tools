@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.facial import bcs_tools
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 class CleanTab(QtWidgets.QWidget):

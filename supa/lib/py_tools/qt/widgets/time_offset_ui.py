@@ -7,7 +7,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.animation import get_anim_curves, offset_anim_curves
 from smks_core.maya.scene import offset_time_range
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class TimeOffsetUiModel(object):

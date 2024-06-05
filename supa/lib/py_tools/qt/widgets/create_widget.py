@@ -1,17 +1,16 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
+
+from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
+    import SnapItemsWidget
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt.widgets.create_from_loops_widget import \
-    CreateFromLoopsWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .display_widget import DisplayWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .rivets_widget import RivetsWidget
-# from supa.lib.py_tools.qt.widgets.rivets_ui import RivetsUiModel
-from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
-    .snap_items_ui import SnapItemsWidget
-# from supa.lib.py_tools.qt.widgets.snap_items_ui import SnapItemsUiModel
+from supa.lib.py_tools.qt.widgets._create_from_loops_widget import (
+    CreateFromLoopsWidget)
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 # class CreateWidgetModel(extendable_model.ExtendableModel):
@@ -36,7 +35,7 @@ class ButtonsLayout(QtWidgets.QWidget):
         for column, (callback, stretch_value, label) in enumerate(settings):
             LOGGER.debug('callback: {}'.format(callback))
             LOGGER.debug('label: {}'.format(label))
-            button = sw.SmartButton(callback, label=label)
+            button = SmartButton(callback, label=label)
             self.layout().addWidget(button, 0, column)
             self.layout().setColumnStretch(column, stretch_value)
 

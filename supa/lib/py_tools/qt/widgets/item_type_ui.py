@@ -1,17 +1,16 @@
-from smks_core.logging import LOGGER, SPACE
-from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt import smart_widgets as sw
+from qtpy.QtWidgets import (QWidget, QGridLayout, QLabel, QComboBox,
+                               QLineEdit)
 
+from smks_core.logging import LOGGER, SPACE
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 ITEM_TYPES = ('locator', 'joint', 'transform')
-TYPE_SUFFIXES = {
-    'locator': 'loc',
-    'joint': 'skin',
-    'transform': ''
-}
+TYPE_SUFFIXES = {'locator': 'loc',
+                 'joint': 'skin',
+                 'transform': ''}
 
 
-class ItemTypeUi(QtWidgets.QWidget):
+class ItemTypeUi(QWidget):
     def __init__(self, model=None, parent=None):
 
         super(ItemTypeUi, self).__init__(parent=parent)
@@ -26,14 +25,14 @@ class ItemTypeUi(QtWidgets.QWidget):
         logger.setLevel(LOGGER.INFO)
 
         # Qt Items
-        layout = QtWidgets.QGridLayout()
+        layout = QGridLayout()
         layout.setColumnMinimumWidth(1, 180)
 
-        item_type_label = QtWidgets.QLabel('Item Type')
-        base_name_label = QtWidgets.QLabel('base_name')
-        suffix_label = QtWidgets.QLabel('suffix')
+        item_type_label = QLabel('Item Type')
+        base_name_label = QLabel('base_name')
+        suffix_label = QLabel('suffix')
 
-        self.item_type_combo_box = QtWidgets.QComboBox()
+        self.item_type_combo_box = QComboBox()
         i = 0
         for item_type in ITEM_TYPES:
             logger.debug('{}item_type: {}'.format(SPACE, item_type))
@@ -43,17 +42,17 @@ class ItemTypeUi(QtWidgets.QWidget):
             #
             # pixmap = QtGui.QPixmap(icon_path)
             # icon = QtGui.QIcon(pixmap)
-            icon = sw.SmartIcon(item_type)
+            icon = SmartIcon(item_type)
             self.item_type_combo_box.addItem(icon, item_type)
             i += 1
         self.item_type_combo_box.currentIndexChanged[str].connect(
             self._item_type_changed)
 
-        self._base_name_line = QtWidgets.QLineEdit()
+        self._base_name_line = QLineEdit()
         self._base_name_line.textChanged.connect(
             self._base_name_line_text_changed)
 
-        self._suffix_line = QtWidgets.QLineEdit()
+        self._suffix_line = QLineEdit()
         self._suffix_line.textChanged.connect(
             self._suffix_line_text_changed)
 

@@ -9,7 +9,7 @@ from smks_core.python.properties import ctrl_property
 
 from supa.lib.py_tools.abstract_mvc_package.view import (AbstractMVCDialog,
                                                          AbstractMVCWidget)
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 class ConfirmDialog(QDialog):

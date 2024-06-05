@@ -3,7 +3,8 @@ from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt import combo_boxes
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class CreateFromLoopsWidget(QtWidgets.QWidget):
@@ -79,8 +80,8 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
                     (column + 1, column + 2, column + 3, column + 5)
             ):
                 key = callback.__name__.split('_')[1]
-                icon = sw.SmartIcon(key)
-                button = sw.SmartButton(callback, icon, label=False)
+                icon = SmartIcon(key)
+                button = SmartButton(callback, icon, label=False)
                 grid_layout.addWidget(button, row, column)
 
             for variable, column in zip(
@@ -124,8 +125,8 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         options_layout.addWidget(self.mirror_plane_combo_box)
 
         # Create Placed Items button ------------------------------------------
-        self.generate_items_from_loops_button = sw.SmartButton(
-            self._create_from_loops, icon=sw.SmartIcon('loops'))
+        self.generate_items_from_loops_button = SmartButton(
+            self._create_from_loops, icon=SmartIcon('loops'))
         # ---------------------------------------------------------------------
 
         self.layout().addLayout(grid_layout)

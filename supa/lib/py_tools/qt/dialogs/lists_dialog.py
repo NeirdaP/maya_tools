@@ -6,7 +6,7 @@ from smks_core.python.lists import get_mismatching_items
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 class ListsDialog(MayaDialog):

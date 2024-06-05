@@ -8,7 +8,7 @@ from smks_core.maya.selection import select_controllers
 
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets import tangent_ui, time_offset_ui
 from supa.lib.py_tools.qt.widgets import mass_constrain_ui
 from supa.lib.py_tools.qt.widgets.mass_constrain_ui import MassConstrainUiModel

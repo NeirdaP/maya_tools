@@ -4,7 +4,8 @@ from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.dialogs.reset_attributes_dialog import (
     ResetAttributesDialog, ResetAttributesModel, )
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets.attributes_variations_widget import (
     AttributesVariationsWidget)
 from supa.lib.py_tools.qt.widgets.report_attributes_widget import (

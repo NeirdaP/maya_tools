@@ -1,7 +1,8 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QTabWidget
+
 from smks_core.logging import LOGGER, SPACE
-from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from .create_widget import CreateWidget
 from .create_from_components_widget import CreateFromComponentsWidget
 from .update_shape_widget import UpdateShapeWidget
@@ -11,7 +12,7 @@ from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget\
 # from .contraint_switch import
 
 
-class TabsWidget(QtWidgets.QTabWidget):
+class TabsWidget(QTabWidget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._controller = None
@@ -85,7 +86,7 @@ class TabsWidget(QtWidgets.QTabWidget):
         index = len(self._tabs)
         LOGGER.debug('{}widget: {}'.format(SPACE, widget))
         LOGGER.debug('{}icon_name: {}'.format(SPACE, icon_name))
-        self.addTab(widget, sw.SmartIcon(icon_name), '')
+        self.addTab(widget, SmartIcon(icon_name), '')
         self._tabs.append(widget)
         self.setTabToolTip(index, utils.get_tool_tip(widget))
 

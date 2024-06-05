@@ -4,7 +4,7 @@ from supa.lib.py_tools.features.pymonk.view.body.limb_editor.dev_layout import(
     DevLayout)
 from supa.lib.py_tools.features.pymonk.view.dialogs.footers.\
     abstract_footer_layout import AbstractFooterWidget
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import (
     MassSkinExportWidget)
 

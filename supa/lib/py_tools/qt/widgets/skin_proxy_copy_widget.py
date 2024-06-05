@@ -5,7 +5,8 @@ from qtpy.QtWidgets import (QWidget, QLabel, QVBoxLayout, QGridLayout,
                             QPushButton, QScrollArea, QLineEdit)
 
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class SkinProxyCopyWidget(QWidget):

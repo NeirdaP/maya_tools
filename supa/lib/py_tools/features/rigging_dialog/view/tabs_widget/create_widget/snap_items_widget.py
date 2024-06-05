@@ -6,7 +6,8 @@ from smks_core.maya.selection import get_selected_items
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class SnapItemsWidget(QWidget):

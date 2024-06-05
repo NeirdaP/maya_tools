@@ -1,10 +1,12 @@
 from qtpy import QtWidgets, QtCore
 from qtpy.QtWidgets import QInputDialog
+
+import supa.lib.py_tools.qt.widgets.buttons.smart_button
 from ...qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.utils import get_tool_tip
 from supa.lib.py_tools.qt.styles import Style
 from . import picker_graph
-from ...qt.smart_widgets import SmartButton
+from ...qt.widgets.buttons.smart_button import SmartButton
 
 
 class InputDialog(QInputDialog):
@@ -130,7 +132,8 @@ class View(MayaDialog):
         for callback in (
                 self.graph.fit_view,
                 self.graph.select_loaded_controllers):
-            view_menu_layout.addWidget(sw.SmartButton(callback))
+            view_menu_layout.addWidget(
+                supa.lib.py_tools.qt.widgets.buttons.smart_button.SmartButton(callback))
         # ----------------------------------------------------------------------
 
         # Buttons from control_center callbacks

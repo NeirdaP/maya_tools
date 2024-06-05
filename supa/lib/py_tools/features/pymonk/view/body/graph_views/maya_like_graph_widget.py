@@ -2,7 +2,8 @@ from qtpy.QtWidgets import QGraphicsView
 from qtpy.QtWidgets import QGraphicsScene
 from qtpy.QtCore import Qt, QPointF
 
-from supa.lib.py_tools.qt.smart_widgets import GridGraphicsView
+from supa.lib.py_tools.qt.widgets.graphics_views.grid_graphics_view import \
+    GridGraphicsView
 
 
 class MayaLikeGraphWidget(GridGraphicsView):

@@ -1,8 +1,9 @@
-from PySide2.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QCheckBox,
-                               QLabel)
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QCheckBox,
+                            QLabel)
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class UpdateShapeWidget(QWidget):

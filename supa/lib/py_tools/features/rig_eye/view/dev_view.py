@@ -1,10 +1,12 @@
 """Animation Ui Module."""
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.features.rig_eye.view import rig_view
+from qtpy.QtWidgets import QGridLayout
+
+from supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class EyeDevDialog(rig_view.EyeRigDialog):
+class EyeDevDialog(EyeRigDialog):
     """Animation UI."""
 
     # Make this unique enough if using it to clear previous instance!
@@ -18,9 +20,9 @@ class EyeDevDialog(rig_view.EyeRigDialog):
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, controller, parent=None):
-        super(EyeDevDialog, self).__init__(controller, parent=parent)
+        super().__init__(controller, parent=parent)
 
-        grid_layout = QtWidgets.QGridLayout()
+        grid_layout = QGridLayout()
         settings = [
             # ('check', self._check_naming_convention, 0, 0),
             # ('set_value', self._set_current_eye_loc, 1, 1),
@@ -33,9 +35,9 @@ class EyeDevDialog(rig_view.EyeRigDialog):
             # ('compare', self.compare_models, 5, 0),
         ]
         for icon_name, callback, row, column in settings:
-            grid_layout.addWidget(
-                sw.SmartButton(callback, icon=sw.SmartIcon(icon_name)),
-                row, column)
+            grid_layout.addWidget(SmartButton(callback,
+                                              icon=SmartIcon(icon_name)),
+                                  row, column)
 
         self.main_layout.addLayout(grid_layout)
 

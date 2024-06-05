@@ -1,12 +1,14 @@
 """GenerateItemsFromFfdWidget"""
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
+
 from smks_core.python.properties import ctrl_property
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt.layouts.combo_menu_layouts import \
-    RightToLeftAxisComboMenuLayout
+from supa.lib.py_tools.qt.layouts.combo_menu_layouts import (
+    RightToLeftAxisComboMenuLayout)
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class GenerateItemsFromFfdWidget(QtWidgets.QWidget):
+class GenerateItemsFromFfdWidget(QWidget):
     """Rig Ffd."""
     #  ____                _                   _
     # |  _ \ ___  __ _  __| |       ___  _ __ | |_   _
@@ -24,23 +26,21 @@ class GenerateItemsFromFfdWidget(QtWidgets.QWidget):
 
     def __init__(self,  *args, **kwargs):
         """Generate From Ffd Main Class."""
-        super(GenerateItemsFromFfdWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
-        label_layout = QtWidgets.QHBoxLayout()
+        label_layout = QHBoxLayout()
 
-        self.auto_skin_check_box = QtWidgets.QCheckBox('Auto skin')
+        self.auto_skin_check_box = QCheckBox('Auto skin')
         self.right_to_left_axis_layout = RightToLeftAxisComboMenuLayout()
 
         label_layout.addWidget(self.auto_skin_check_box)
         label_layout.addLayout(self.right_to_left_axis_layout)
 
-        self.generate_items_from_ffd_btn = sw.SmartButton(icon=sw.SmartIcon(
-            'ffd'))
-        self.mirror_ffd_btn = sw.SmartButton(icon=sw.SmartIcon(
-            'ffd'))
+        self.generate_items_from_ffd_btn = SmartButton(icon=SmartIcon('ffd'))
+        self.mirror_ffd_btn = SmartButton(icon=SmartIcon('ffd'))
 
         self.layout().addLayout(label_layout)
         self.layout().addWidget(self.generate_items_from_ffd_btn)
@@ -63,5 +63,5 @@ class GenerateItemsFromFfdWidget(QtWidgets.QWidget):
         self.auto_skin_check_box.stateChanged.connect(self._set_auto_skin)
 
         self.generate_items_from_ffd_btn.subscribe(
-            self.controller.generate_items_from_ffd)
-        self.mirror_ffd_btn.subscribe(self.controller.mirror_ffd)
+                controller.generate_items_from_ffd)
+        self.mirror_ffd_btn.subscribe(controller.mirror_ffd)

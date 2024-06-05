@@ -1,6 +1,6 @@
 from qtpy import QtCore, QtGui, QtWidgets
 from ._base_context_menu import BaseContextMenu
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 CUSTOM_ICON_SIZE = 32
 

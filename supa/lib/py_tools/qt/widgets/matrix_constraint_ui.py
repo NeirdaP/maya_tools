@@ -5,7 +5,8 @@ from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from smks_core.maya.xforms import matrix_constraint
 
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class MatrixConstraintUi(MayaDialog):

@@ -16,7 +16,7 @@ class XportPathController(PathController):
     """
     def __init__(self, model, view):
         super().__init__(model, view)
-        self.view.set_controller(self)
+        # self.view.set_controller(self)
 
     default_file_path = model_property('default_file_path', None)
     geometry = model_property('geometry', None)

@@ -1,7 +1,8 @@
 from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 
 from smks_core.python.object_types import check_type
-from supa.lib.py_tools.qt.smart_widgets import SmartButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets.custom_line_edit import CustomLineEdit
 
 
@@ -84,13 +85,6 @@ class FilePathWidget(QWidget):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def set_controller(self, controller):
-        self._controller = controller
-
-        self.file_path_line.set_controller(controller)
-        self.reset_button.subscribe(self._reset)
-        self.browse_button.subscribe(self._browse)
-
     def _reset(self):
         """
         Restore default file path
@@ -108,3 +102,13 @@ class FilePathWidget(QWidget):
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def set_file_path(self, text):
         self.file_path_line.setText(text)
+
+    def set_controller(self, controller):
+        if self.controller:
+            raise RuntimeError(f'{self} already has a controller: '
+                               f'{self.controller}')
+        self._controller = controller
+
+        self.file_path_line.set_controller(controller)
+        self.reset_button.subscribe(self._reset)
+        self.browse_button.subscribe(self._browse)

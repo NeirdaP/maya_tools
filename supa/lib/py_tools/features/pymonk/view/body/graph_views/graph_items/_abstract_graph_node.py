@@ -9,7 +9,8 @@ from qtpy.QtCore import QRectF
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 
 from smks_core.pymonk.settings.graph_settings import GraphSettings
-from supa.lib.py_tools.qt.smart_widgets import SortableGraphicsItem
+from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import \
+    SortableGraphicsItem
 
 
 class _AbstractGraphNode(SortableGraphicsItem):

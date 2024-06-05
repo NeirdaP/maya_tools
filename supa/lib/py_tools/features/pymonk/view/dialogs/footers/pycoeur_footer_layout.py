@@ -2,7 +2,8 @@ from qtpy.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout, QCheckBox
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.footers.\
     abstract_footer_layout import AbstractFooterWidget
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class PycoeurFooterWidget(AbstractFooterWidget):

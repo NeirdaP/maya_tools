@@ -4,7 +4,9 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 from smks_core.maya.rigging.rig_fk_chain import RigFkChain
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_widgets import ExpandingButton, SmartIcon
+from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
+    ExpandingButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class RigFkChainUi(QWidget):

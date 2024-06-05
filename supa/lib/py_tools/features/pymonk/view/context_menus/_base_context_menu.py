@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 
 from supa.lib.py_tools.qt import utils
 
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class BaseContextMenu(QMenu):

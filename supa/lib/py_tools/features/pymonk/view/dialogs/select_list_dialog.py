@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtCore
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class SelectListDialog(QtWidgets.QDialog):

@@ -10,7 +10,7 @@ from smks_core.maya.hierarchy import get_full_hierarchy
 
 from supa.lib.mel_tools.utils import convertListToMelStringArr
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_widgets import SmartButton
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 class RigFingersMelUiModel(object):

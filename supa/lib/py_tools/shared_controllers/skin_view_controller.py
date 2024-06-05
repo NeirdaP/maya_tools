@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.exceptions import MissingInfluencesError
 
-from smks_core.maya.rigging_controller import MayaRiggingController
+from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 
 from supa.lib.py_tools.features.remap_dialog.controller import (
     RemapDialogController)

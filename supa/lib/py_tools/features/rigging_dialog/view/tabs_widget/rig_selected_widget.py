@@ -1,13 +1,17 @@
 """Rig Selected Ui Module."""
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
+                               QGroupBox)
+
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_widgets as sw
+
 from supa.lib.py_tools.qt.widgets import squash_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.create_nulls_widget import CreateNullsWidget
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class RigSelectedWidget(QtWidgets.QWidget):
+class RigSelectedWidget(QWidget):
     """Rig Selected Items."""
 
     def __init__(self, *args, **kwargs):
@@ -15,12 +19,10 @@ class RigSelectedWidget(QtWidgets.QWidget):
         super(RigSelectedWidget, self).__init__(*args, **kwargs)
         self._controller = None
 
-        self.setLayout(QtWidgets.QVBoxLayout())
-        buttons_layout = QtWidgets.QHBoxLayout()
-        self.rig_selected_transforms_btn = sw.SmartButton(icon=sw.SmartIcon(
-            'rig'))
-        self.orient_selected_items_btn = sw.SmartButton(icon=sw.SmartIcon(
-            'xform'))
+        self.setLayout(QVBoxLayout())
+        buttons_layout = QHBoxLayout()
+        self.rig_selected_transforms_btn = SmartButton(icon=SmartIcon('rig'))
+        self.orient_selected_items_btn = SmartButton(icon=SmartIcon('xform'))
         self.auto_up_axis_layout = cml.AutoUpAxisComboMenuLayout()
         buttons_layout.addWidget(self.rig_selected_transforms_btn)
         buttons_layout.addWidget(self.orient_selected_items_btn)
@@ -38,10 +40,10 @@ class RigSelectedWidget(QtWidgets.QWidget):
             #     controller=self.controller, model=self.model)),
             ('Squash', squash_ui.SquashUi()),
         )
-        grid_layout = QtWidgets.QGridLayout()
+        grid_layout = QGridLayout()
         for i, (group_name, widget) in enumerate(settings):
             LOGGER.debug('group_name: {}'.format(group_name))
-            label = QtWidgets.QGroupBox(group_name)
+            label = QGroupBox(group_name)
             grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(widget, i, 1)
         self.layout().addLayout(grid_layout)
@@ -55,10 +57,10 @@ class RigSelectedWidget(QtWidgets.QWidget):
         self._controller = controller
 
         self.rig_selected_transforms_btn.subscribe(
-            self.controller.rig_selected_transforms)
+                controller.rig_selected_transforms)
         self.orient_selected_items_btn.subscribe(
-            self.controller.orient_selected_items)
-        self.auto_up_axis_layout.set_controller(self.controller)
+                controller.orient_selected_items)
 
-        self.create_nulls_widget.set_controller(self.controller)
-        self.squash_ui.set_controller(self.controller)
+        self.auto_up_axis_layout.set_controller(controller)
+        self.create_nulls_widget.set_controller(controller)
+        self.squash_ui.set_controller(controller)

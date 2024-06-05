@@ -1,5 +1,10 @@
+from qtpy.QtGui import QIntValidator, QPixmap, QIcon
+from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QPushButton,
+                               QHBoxLayout, QLabel, QLineEdit, QGridLayout,
+                               QComboBox)
+
 from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets
+
 
 from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
 from smks_core.maya.files import (get_scene_path, import_mixamo_file,
@@ -8,10 +13,10 @@ from smks_core.maya.hierarchy import check_root_joint
 from smks_core.maya.selection import get_selected_meshes, get_selected_joints
 from .mixamo_tools import set_bind_pose
 from ...qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
 from . import mixamo_tools
 from supa import resources
 from ...qt.smart_dialogs import ErrorDialog, WarningDialog
+from ...qt.widgets.icons import SmartIcon
 
 
 class MixamoToolsDialogModel():
@@ -40,21 +45,21 @@ class MixamoToolsDialog(MayaDialog):
 
         super().__init__()
 
-        self.icon = sw.SmartIcon('mixamo')
+        self.icon = SmartIcon('mixamo')
         self.setWindowIcon(self.icon)
 
         LOGGER.debug(
             'self.model.connect_mode: {}'.format(self.model.connect_mode))
 
-        main_layout = QtWidgets.QVBoxLayout()
+        main_layout = QVBoxLayout()
 
         # Mixamo Group Box ####################################################
-        mixamo_group_box = QtWidgets.QGroupBox('Mixamo')
-        mixamo_layout = QtWidgets.QVBoxLayout()
+        mixamo_group_box = QGroupBox('Mixamo')
+        mixamo_layout = QVBoxLayout()
 
         # Import Mixamo Scene Button ------------------------------------------
 
-        import_mixamo_scene_button = QtWidgets.QPushButton(
+        import_mixamo_scene_button = QPushButton(
             self.icon, 'Import Mixamo Scene')
         import_mixamo_scene_button.clicked.connect(self.import_mixamo_scene)
         import_mixamo_scene_button.setToolTip(
@@ -63,8 +68,8 @@ class MixamoToolsDialog(MayaDialog):
         # ----------------------------------------------------------------------
 
         # Mixamo Elements -----------------------------------------------------
-        mixamo_elements_group_box = QtWidgets.QGroupBox('Mixamo Elements')
-        mixamo_elements_layout = QtWidgets.QVBoxLayout()
+        mixamo_elements_group_box = QGroupBox('Mixamo Elements')
+        mixamo_elements_layout = QVBoxLayout()
         lines = []
         settings = (
             (
@@ -77,13 +82,13 @@ class MixamoToolsDialog(MayaDialog):
                 "different from default the root name 'mixamorig:Hips'."),
         )
         for label, callback, tooltip in settings:
-            layout = QtWidgets.QHBoxLayout()
-            label_item = QtWidgets.QLabel(label)
+            layout = QHBoxLayout()
+            label_item = QLabel(label)
             label_item.setToolTip(tooltip)
-            line = QtWidgets.QLineEdit()
+            line = QLineEdit()
             line.setReadOnly(True)
             line.setToolTip(tooltip)
-            button = QtWidgets.QPushButton('<<')
+            button = QPushButton('<<')
             button.setToolTip(tooltip)
             button.setMaximumWidth(25)
             button.clicked.connect(callback)
@@ -97,21 +102,20 @@ class MixamoToolsDialog(MayaDialog):
         # ----------------------------------------------------------------------
 
         # Bind Pose Settings --------------------------------------------------
-        bind_pose_settings_group_box = QtWidgets.QGroupBox(
-            'Bind Pose Settings')
-        bind_pose_layout = QtWidgets.QVBoxLayout()
+        bind_pose_settings_group_box = QGroupBox('Bind Pose Settings')
+        bind_pose_layout = QVBoxLayout()
         bind_pose_settings_group_box.setLayout(bind_pose_layout)
 
-        keyframe_layout = QtWidgets.QGridLayout()
+        keyframe_layout = QGridLayout()
 
-        bind_pose_frame_label = QtWidgets.QLabel('bind_pose_frame')
-        self.bind_pose_frame_line = QtWidgets.QLineEdit()
-        self.bind_pose_frame_line.setValidator(QtGui.QIntValidator())
+        bind_pose_frame_label = QLabel('bind_pose_frame')
+        self.bind_pose_frame_line = QLineEdit()
+        self.bind_pose_frame_line.setValidator(QIntValidator())
         self.bind_pose_frame_line.textChanged.connect(self._bind_pose_changed)
 
-        rest_frame_label = QtWidgets.QLabel('rest_frame')
-        self.rest_frame_line = QtWidgets.QLineEdit()
-        self.rest_frame_line.setValidator(QtGui.QIntValidator())
+        rest_frame_label = QLabel('rest_frame')
+        self.rest_frame_line = QLineEdit()
+        self.rest_frame_line.setValidator(QIntValidator())
         self.rest_frame_line.textChanged.connect(self._rest_frame_changed)
 
         keyframe_layout.addWidget(bind_pose_frame_label, 0, 0)
@@ -122,10 +126,10 @@ class MixamoToolsDialog(MayaDialog):
         # bind_pose_icon_path = ressources_manager.get_icon_path('bind_pose')
         # bind_pose_pixmap = QtGui.QPixmap(bind_pose_icon_path)
         # bind_pose_icon = QtGui.QIcon(bind_pose_pixmap)
-        bind_pose_icon = sw.SmartIcon('bind_pose')
+        bind_pose_icon = SmartIcon('bind_pose')
 
-        set_bind_pose_button = QtWidgets.QPushButton(
-            bind_pose_icon, "Set Mixamo Skeleton To Bind Pose")
+        set_bind_pose_button = QPushButton(bind_pose_icon,
+                                           "Set Mixamo Skeleton To Bind Pose")
         set_bind_pose_button.setToolTip(
             "Sets a full body animation 'rest key' on Mixamo skeleton at 'rest"
             " frame' to preserve existing animation and another 'bind_pose key"
@@ -144,15 +148,15 @@ class MixamoToolsDialog(MayaDialog):
         #######################################################################
 
         # Automonk Group Box ##################################################
-        automonk_group_box = QtWidgets.QGroupBox('Automonk')
-        automonk_layout = QtWidgets.QVBoxLayout()
+        automonk_group_box = QGroupBox('Automonk')
+        automonk_layout = QVBoxLayout()
 
         # Import Automonk Button ----------------------------------------------
         automonk_icon_path = resources.get_icon_path_from_name(
             'checks')
-        automonk_pixmap = QtGui.QPixmap(automonk_icon_path)
-        automonk_icon = QtGui.QIcon(automonk_pixmap)
-        import_automonk_scene_button = QtWidgets.QPushButton(
+        automonk_pixmap = QPixmap(automonk_icon_path)
+        automonk_icon = QIcon(automonk_pixmap)
+        import_automonk_scene_button = QPushButton(
             automonk_icon, 'Import Automonk Scene')
         import_automonk_scene_button.clicked.connect(
             self.import_automonk_scene)
@@ -162,15 +166,15 @@ class MixamoToolsDialog(MayaDialog):
         # ---------------------------------------------------------------------
 
         # Connect Mode Layout -------------------------------------------------
-        connect_mode_layout = QtWidgets.QHBoxLayout()
+        connect_mode_layout = QHBoxLayout()
         connect_tooltip = (
             'Choose how the Mixamo skeleton will be connected to the automonk '
             'rig.')
-        connect_mode_label = QtWidgets.QLabel('Connect Mode:')
+        connect_mode_label = QLabel('Connect Mode:')
         connect_mode_label.setToolTip(connect_tooltip)
         connect_mode_label.setMaximumWidth(80)
 
-        self.connect_mode_combo_box = QtWidgets.QComboBox()
+        self.connect_mode_combo_box = QComboBox()
         self.connect_mode_combo_box.setToolTip(connect_tooltip)
         self.connect_mode_combo_box.setMaximumWidth(100)
         for mode in mixamo_tools.CONNECT_MODES:
@@ -182,9 +186,9 @@ class MixamoToolsDialog(MayaDialog):
 
         # Connect Button ------------------------------------------------------
         connect_icon_path = resources.get_icon_path_from_name('connect_mixamo')
-        connect_pixmap = QtGui.QPixmap(connect_icon_path)
-        connect_icon = QtGui.QIcon(connect_pixmap)
-        self.connect_button = QtWidgets.QPushButton(connect_icon, 'Connect')
+        connect_pixmap = QPixmap(connect_icon_path)
+        connect_icon = QIcon(connect_pixmap)
+        self.connect_button = QPushButton(connect_icon, 'Connect')
         self.connect_button.setToolTip(
             "Makes the Automonk Rig a follower of the Mixamo Skeleton, using "
             "the specified 'Connect Mode' from above.")
@@ -192,7 +196,7 @@ class MixamoToolsDialog(MayaDialog):
         # ---------------------------------------------------------------------
 
         # Covnert Button ------------------------------------------------------
-        self.convert_button = QtWidgets.QPushButton('Convert (WIP)')
+        self.convert_button = QPushButton('Convert (WIP)')
         self.convert_button.setToolTip(
             'Create a duplicate of Mixamo Skeleton that is compatible with the'
             ' automonk autorigging system')

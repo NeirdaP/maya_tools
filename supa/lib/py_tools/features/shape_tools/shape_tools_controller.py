@@ -8,7 +8,7 @@ from smks_core.maya.rigging.shapes.presets.controller import (
     ShapePresetController)
 from smks_core.maya.rigging.shapes.presets.exceptions import (
     ShapeNameAlreadyExistsError)
-from smks_core.maya.scene_controller import MayaSceneController
+from smks_core.maya.controllers.scene_controller import MayaSceneController
 from smks_core.python.properties import model_property
 
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog

@@ -4,7 +4,9 @@ from qtpy import QtWidgets
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 
-from supa.lib.py_tools.qt import holders, smart_widgets as sw
+from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class VisibilitySwitchModel(object):
@@ -30,13 +32,13 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
 
         layout = QtWidgets.QVBoxLayout()
 
-        self.input_items_holder = holders.SmartHolder(
+        self.input_items_holder = SmartHolder(
             label='input_items',
             item_type='transform',
             multi=True,
             callback=self._update_input_items)
 
-        self.switch_holder_holder = holders.SmartHolder(
+        self.switch_holder_holder = SmartHolder(
             label='switch_holder',
             item_type='transform',
             callback=self._update_switch_holder)
@@ -66,9 +68,8 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
             grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(line, i, 1)
 
-        button = sw.SmartButton(
-            self._create_visibility_switch,
-            icon=sw.SmartIcon('visibility_switch'))
+        button = SmartButton(self._create_visibility_switch,
+                             icon=SmartIcon('visibility_switch'))
 
         layout.addWidget(self.input_items_holder)
         layout.addWidget(self.switch_holder_holder)
@@ -86,15 +87,15 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
 
     def _update_switch_name(self, text):
         self.controller.switch_name = text
-        LOGGER.debug(
-            'self.controller.switch_name: {}'.format(self.controller.switch_name))
+        LOGGER.debug(f'self.controller.switch_name: '
+                     f'{self.controller.switch_name}')
 
     def _update_switch_labels(self, text):
         """Enter as many labels as input items selected. Separate with ':' ."""
         self.controller.switch_labels = text
 
-        LOGGER.debug(
-            'self.controller.switch_labels: {}'.format(self.controller.switch_labels))
+        LOGGER.debug(f'self.controller.switch_labels: '
+                     f'{self.controller.switch_labels}')
 
     def _update_input_items(self):
         self.controller.input_items = self.input_items_holder.get()
@@ -110,16 +111,16 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         Create a new custom attribute to control every given input's
         visibility.
         """
-        LOGGER.debug(
-            'self.controller.input_items: {}'.format(self.controller.input_items))
-        LOGGER.debug(
-            'self.controller.switch_holder: {}'.format(self.controller.switch_holder))
-        LOGGER.debug(
-            'self.controller.switch_name: {}'.format(self.controller.switch_name))
-        LOGGER.debug(
-            'self.controller.switch_labels: {}'.format(self.controller.switch_labels))
+        LOGGER.debug(f'self.controller.input_items: '
+                     f'{self.controller.input_items}')
+        LOGGER.debug(f'self.controller.switch_holder: '
+                     f'{self.controller.switch_holder}')
+        LOGGER.debug(f'self.controller.switch_name: '
+                     f'{self.controller.switch_name}')
+        LOGGER.debug(f'self.controller.switch_labels: '
+                     f'{self.controller.switch_labels}')
 
-        inputs = ['{}.v'.format(_) for _ in self.controller.input_items]
+        inputs = [f'{_}.v' for _ in self.controller.input_items]
         labels = self.controller.switch_labels.split(',')
 
         create_switch_attribute(master_item=self.controller.switch_holder,

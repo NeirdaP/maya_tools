@@ -1,7 +1,8 @@
-from smks_core.logging import LOGGER
 from qtpy.QtGui import QDoubleValidator
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
                             QCheckBox)
+
+from smks_core.logging import LOGGER
 
 from smks_core.maya.blendshapes import (get_blendshapes_nodes_from_item,
                                         get_all_static_blendshapes,
@@ -19,7 +20,7 @@ from smks_core.maya.selection import (get_selected_items, get_selected_meshes,
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 class BlendShapesDialogModel():
@@ -54,7 +55,7 @@ class BlendShapesDialog(MayaDialog):
         # Source item Layout --------------------------------------------------
         source_item_layout = QHBoxLayout()
 
-        source_item_btn = sw.SmartButton(self._load_source_item)
+        source_item_btn = SmartButton(self._load_source_item)
 
         self._source_item_line = QLineEdit(self.model.selected_item)
         self._source_item_line.setReadOnly(True)
@@ -81,7 +82,7 @@ class BlendShapesDialog(MayaDialog):
         # ----------------------------------------------------------------------
 
         # Select Button ------------------------------------------------------
-        select_bs_node_btn = sw.SmartButton(self._select_bs_node)
+        select_bs_node_btn = SmartButton(self._select_bs_node)
         # ----------------------------------------------------------------------
 
         current_weights_tooltip = ('''
@@ -128,13 +129,13 @@ class BlendShapesDialog(MayaDialog):
         extract_settings_layout.addLayout(keep_current_weights_layout)
 
         # BsNodes Layout ------------------------------------------------------
-        extract_blendshapes_btn = sw.SmartButton(self._extract_blendshapes)
+        extract_blendshapes_btn = SmartButton(self._extract_blendshapes)
         # ----------------------------------------------------------------------
 
         # bs group ------------------------------------------------------------
         remote_bs_layout = QHBoxLayout()
 
-        bs_grp_btn = sw.SmartButton(self._load_bs_grp)
+        bs_grp_btn = SmartButton(self._load_bs_grp)
 
         self._remote_bs_grp_line = QLineEdit()
         self._remote_bs_grp_line.setReadOnly(True)
@@ -146,7 +147,7 @@ class BlendShapesDialog(MayaDialog):
         # bs_layout -----------------------------------------------------------
         base_item_layout = QHBoxLayout()
 
-        base_item_btn = sw.SmartButton(self._load_base_item)
+        base_item_btn = SmartButton(self._load_base_item)
 
         self._base_item_line = QLineEdit()
         self._base_item_line.setReadOnly(True)
@@ -158,7 +159,7 @@ class BlendShapesDialog(MayaDialog):
         # remote_item ---------------------------------------------------------
         remote_item_layout = QHBoxLayout()
 
-        remote_item_btn = sw.SmartButton(self._load_remote_item)
+        remote_item_btn = SmartButton(self._load_remote_item)
 
         self._remote_item_line = QLineEdit()
         self._remote_item_line.setReadOnly(True)
@@ -180,7 +181,7 @@ class BlendShapesDialog(MayaDialog):
                          self._copy_blendshape_node,
                          self._add_input_blendshapes,
                          self._select_item_blendshapes):
-            layout.addWidget(sw.SmartButton(callback))
+            layout.addWidget(SmartButton(callback))
         layout.addStretch()
 
         self.setLayout(layout)

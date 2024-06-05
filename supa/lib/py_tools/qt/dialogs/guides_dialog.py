@@ -1,5 +1,8 @@
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QGridLayout, QLabel,
+                               QHBoxLayout)
+
 from smks_core.logging import LOGGER
-from qtpy import QtWidgets, QtCore
 from smks_core.maya.rigging.guides import (guide_item, unguide_items,
                                            guide_items)
 from smks_core.maya.rigging.orient import reorient_items
@@ -7,7 +10,8 @@ from smks_core.maya.selection import get_selected_transforms
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class GuidesDialog(MayaDialog):
@@ -25,19 +29,19 @@ class GuidesDialog(MayaDialog):
         self.setObjectName(self.__class__.ui_name)
         self.setWindowTitle(self.__class__.ui_name)
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
         # layout.setContentsMargins(0, 0, 0, 0)
         # layout.setSpacing(0)
 
         # Options
-        option_group = QtWidgets.QGroupBox('Options')
-        options_layout = QtWidgets.QGridLayout()
+        option_group = QGroupBox('Options')
+        options_layout = QGridLayout()
         option_group.setLayout(options_layout)
 
         axis_combo_boxes = []
         for i, param in enumerate(['aim', 'up']):
-            label = QtWidgets.QLabel(param)
-            label.setAlignment(QtCore.Qt.AlignCenter)
+            label = QLabel(param)
+            label.setAlignment(Qt.AlignCenter)
             axis_combo_box = combo_boxes.AxisComboBox()
 
             options_layout.addWidget(label, 0, i)
@@ -53,13 +57,13 @@ class GuidesDialog(MayaDialog):
         for callback in btn_callbacks:
             icon_name_parts = callback.__name__.split('_')
             icon_name = '_'.join(icon_name_parts[1:])
-            LOGGER.info("icon_name = '{}'".format(icon_name))
-            btn = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
+            LOGGER.info(f"icon_name = '{icon_name}'")
+            btn = SmartButton(callback, icon=SmartIcon(icon_name))
             btns.append(btn)
 
         guide_item_btn, guide_items_btn, unguide_items_btn, orient_btn = btns
 
-        guide_layout = QtWidgets.QHBoxLayout()
+        guide_layout = QHBoxLayout()
         guide_layout.addWidget(guide_item_btn)
         guide_layout.addWidget(guide_items_btn)
 
