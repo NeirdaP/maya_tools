@@ -111,6 +111,16 @@ class CharacterPatcher(object):
         pm.setAttr(f'{LINEUP_SIZE_ATTR}', value, lock=True)
 
     @try_report
+    def remove_skin_proxies(self):
+        self.log.info(f'Removing skin_proxies...')
+        for item in cmds.ls('*skin_prox*'):
+            try:
+                self.log.info(f'{get_(1)}Removing item: {item} ...')
+                cmds.delete(item)
+            except Exception as e:
+                self.log.warning(str(e))
+
+    @try_report
     def lock_lineup_size(self):
         """Lock the position_anim.lineup_size attribute."""
         self.log.info('Locking lineup size...')
@@ -318,12 +328,12 @@ class CharacterPatcher(object):
         if self.kitsu.needs_heels_patch(self.asset_name):
             self.heels_patch()
 
-        print('TEST0')
         self.remove_unnecessary_limbs()
-        print('TEST00')
         actually_cast = self.patch_visibility()
 
         self.check_casting(actually_cast)
+
+        self.remove_skin_proxies()
 
         self.lock_lineup_size()
         self.lock_rig()
