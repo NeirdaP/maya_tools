@@ -1,6 +1,5 @@
 """Skin Tools Module."""
-from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGroupBox,
-                            QTabWidget)
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QTabWidget
 
 from .copy_skin_weights_buttons_widget import CopySkinWeightsButtonsWidget
 from .copy_skin_weights_options_widget import CopySkinWeightsOptionsWidget

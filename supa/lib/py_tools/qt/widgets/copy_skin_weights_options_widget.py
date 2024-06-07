@@ -87,6 +87,7 @@ class CopySkinWeightsOptionsWidget(QWidget):
         self._controller = controller
 
         LOGGER.info(f'self.closest_point_rb: {self.closest_point_rb}')
+
         self.closest_point_rb.clicked.connect(self._set_surface_association)
         self.ray_cast_rb.clicked.connect(self._set_surface_association)
         self.closest_component_rb.clicked.connect(self._set_surface_association)

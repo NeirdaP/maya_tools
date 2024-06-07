@@ -69,6 +69,7 @@ class SkinningPanelController(SkinViewController):
         self.xport_path_controller.set_pipe_controller(self.pipe_controller)
 
         self.view.set_controller(self)
+        self.set_surface_association(SurfaceAssociation.CLOSEST_POINT)
 
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -227,6 +228,7 @@ class SkinningPanelController(SkinViewController):
 
         Select destination items and a source item last.
         """
+        LOGGER.info('running copy_skin...')
         self._skin_action(mirror=None)
 
     def _mirror_skin(self):
