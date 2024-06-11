@@ -50,7 +50,7 @@ class JobsKitsuController(KitsuController):
 
     @property
     def adult_priorities(self) -> list:
-        return [Priority.METIER, Priority.SECONDARY]
+        return [Priority.METIER.value, Priority.SECONDARY.value]
 
     @property
     def characters(self) -> list:
@@ -89,6 +89,17 @@ class JobsKitsuController(KitsuController):
         """
         return self.get_asset_sub_data(asset_name, SubDataKey.PRIORITY)
 
+    def get_asset_tags(self, asset_name) -> str:
+        """
+
+        Args:
+            asset_name: kitsu asset name
+
+        Returns:
+
+        """
+        return self.get_asset_sub_data(asset_name, SubDataKey.TAGS)
+
     def is_adult(self, asset_name: str) -> bool:
         """
         Args:
@@ -98,6 +109,15 @@ class JobsKitsuController(KitsuController):
             True if corresponding kitsu asset, is an adult.
         """
         return self.get_asset_priority(asset_name) in self.adult_priorities
+
+    def is_woman(self, asset_name):
+        tags = self.get_asset_tags(asset_name)
+        if tags is None:
+            return False
+        return 'Femme' in tags
+
+    def has_eyelashes(self, asset_name):
+        return self.is_woman(asset_name)
 
     def needs_heels_patch(self, asset_name) -> bool:
         """

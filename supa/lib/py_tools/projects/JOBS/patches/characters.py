@@ -24,10 +24,10 @@ from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             LIMB_TO_PROP,
                                                             NAMESPACE,
                                                             JobsTags, SIDES,
-                                                            RIG_COMPOUND_GRP)
+                                                            RIG_COMPOUND_GRP,
+                                                            DEFAULT_SIZE)
 from supa.lib.py_tools.projects.JOBS.patches.exceptions import (
     MissingPropsError, NoRigCompoundGrpChildrenError)
-from supa.lib.py_tools.projects.JOBS.patches.shared import unlock_lineup_size
 
 
 def try_report(func: Callable) -> Callable:
@@ -80,11 +80,63 @@ class CharacterPatcher(object):
         self.log.info(f'self.namespace: {self.namespace}')
         print('--------')
 
+        self._lineup_attr = self.maya_attr('position_anim.lineupSize')
+        self._eyelashes_attr = self.maya_attr('lod_anim.eyelashes')
+        self._woman_lips_attr = self.maya_attr('lod_anim.woman_lips')
+        # self._woman_lips_attr = self.maya_attr('gender_ctrl.female')
+        # self._female_attr = self.maya_attr('gender_anim.female')
+
+        self.log.info(f'self.eyelashes_attr: {self.eyelashes_attr}')
+        self.log.info(f'self.lineup_attr: {self.lineup_attr}')
+        self.log.info(f'self.woman_lips_attr: {self.woman_lips_attr}')
+
+        self._is_adult = self.kitsu.is_adult(self.asset_name)
+        self._is_woman = self.kitsu.is_woman(self.asset_name)
+        self._has_eyelashes = self.kitsu.has_eyelashes(self.asset_name)
+        self._has_heels = self.kitsu.needs_heels_patch(self.asset_name)
+
+        self.log.info(f'self.is_adult: {self.is_adult}')
+        self.log.info(f'self.is_woman: {self.is_woman}')
+        self.log.info(f'self.has_heels: {self.has_heels}')
+        self.log.info(f'self.has_eyelashes: {self.has_eyelashes}')
+
         print_list(self.casting, 'casting')
+
+    def maya_attr(self, node_attr) -> Attribute:
+        assert '.' in node_attr, 'Expected attr name including .'
+        return pm.PyNode(f'{self.namespace}{node_attr}')
+
+    @property
+    def is_adult(self) -> bool:
+        return self._is_adult
+
+    @property
+    def is_woman(self) -> bool:
+        return self._is_woman
+
+    @property
+    def has_heels(self) -> bool:
+        return self._has_heels
+
+    @property
+    def has_eyelashes(self) -> bool:
+        return self._has_eyelashes
 
     @property
     def female_attr(self) -> Attribute:
-        return pm.PyNode('gender_anim.female')
+        return self._female_attr
+
+    @property
+    def eyelashes_attr(self) -> Attribute:
+        return self._eyelashes_attr
+
+    @property
+    def lineup_attr(self) -> Attribute:
+        return self._lineup_attr
+
+    @property
+    def woman_lips_attr(self) -> Attribute:
+        return self._woman_lips_attr
 
     @property
     def rig_compound_grp_children(self) -> list:
@@ -98,17 +150,29 @@ class CharacterPatcher(object):
         return groups
 
     @try_report
-    def set_kid_eyes(self):
-        self.log.info('Setting eyes to kid mode.')
+    def set_eyes(self):
+        value = 1 - self.is_adult
+        self.log.info(f'Setting eyes to {value}.')
         for side in SIDES:
-            kid_attr = pm.PyNode(f'{side}_eye_center_anim.kid')
-            kid_attr.set(1)
+            kid_attr = self.maya_attr(f'{side}_eye_center_anim.kid')
+            self.log.info(f'{get_(1)}Setting {kid_attr} to value: {value}.')
+            kid_attr.set(value)
+
+    def _get_size_value(self):
+        if self.is_adult:
+            self.log.info(f'Current asset is tagged as an adult and will be '
+                          f'upscale to: {ADULT_SIZE}.)')
+            return ADULT_SIZE
+        else:
+            return DEFAULT_SIZE
 
     @try_report
-    def set_lineup_size(self, value):
-        self.log.info(f'Setting lineup size to: {value} and locking it...')
-        unlock_lineup_size()
-        pm.setAttr(f'{LINEUP_SIZE_ATTR}', value, lock=True)
+    def set_lineup_size(self):
+        size = self._get_size_value()
+        self.log.info(f'Setting lineup size to: {size} and locking it...')
+        self.log.info(f'{get_(1)}Setting {self.lineup_attr} to value: {size}.')
+        self.lineup_attr.set(lock=False)
+        self.lineup_attr.set(size, lock=True)
 
     @try_report
     def remove_skin_proxies(self):
@@ -170,10 +234,10 @@ class CharacterPatcher(object):
     def remove_unnecessary_limbs(self):
         self.log.info('Remove unnecessary limbs...')
         removable_limbs = self._get_removable_limbs_set_from_asset_casting()
-        print('removable_limbs', removable_limbs)
         print_list(removable_limbs, 'removable_limbs')
         self._delete_removable_limbs(removable_limbs)
 
+    @try_report
     def patch_visibility(self):
         """
         Set visibility to True, for important parts of the rig, such as:
@@ -229,53 +293,62 @@ class CharacterPatcher(object):
                         self.log.error(f'{e}')
 
     @try_report
-    def woman_lips_patch(self, core_name=f'gender_ctrl', attr_name='female'):
+    def woman_lips_patch(self):
         """Apply roll offset to the foot ik nulls in order to lift the heels at
             a proper height for high heels shoes."""
         self.log.info('Applying woman_lips_patch...')
-        attr = pm.PyNode(f'{self.namespace}{core_name}.{attr_name}')
-        self.log.info(f'attr: {attr}')
-        attr.set(True)
+        value = self.is_woman
+        self.log.info(f'Setting female_attr: {self.female_attr} to value: '
+                      f'{value}')
+        self.female_attr.set(value)
 
     def connect_female_attr(self):
-        pm.connectAttr(self.female_attr, f'{self.namespace}ctrl_anim.Woman')
+        pm.connectAttr(self.female_attr,
+                       f'{self.namespace}ctrl_anim.Woman')
         self.female_attr.set(0)
         pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
 
     @try_report
-    def heels_patch(self, core_name=f'foot_ik_null', attr_name='roll_offset',
-                    offset=20, prop_name='shoes002'):
+    def set_heels_patch(self, core_name=f'foot_ik_null',
+                        attr_name='roll_offset', offset=20,
+                        prop_name='shoes002'):
         """
         Apply roll offset to the foot ik nulls in order to lift the heels at a
         proper height for high heels shoes.
         """
-        self.log.info('Applying Heels patch...')
-        for side in SIDES:
-            self.log.info(f'{SPACE}- side: {side}')
-            attribute = pm.PyNode(f'{self.namespace}{side}_{core_name}'
-                                  f'.{attr_name}')
-            self.log.info(f'{SPACE * 2}attribute: {attribute}')
-            self.log.info(f'{SPACE * 2}Setting attribute\'s value to offset: '
-                     f'{offset}')
-            attribute.set(offset)
+        if self.has_heels:
+            self.log.info('Applying Heels patch...')
+            for side in SIDES:
+                self.log.info(f'{SPACE}- side: {side}')
+                attribute = pm.PyNode(f'{self.namespace}{side}_{core_name}'
+                                      f'.{attr_name}')
+                self.log.info(f'{SPACE * 2}attribute: {attribute}')
+                self.log.info(f'{SPACE * 2}Setting attribute\'s value to '
+                              f'offset: {offset}')
+                attribute.set(offset)
 
-            expected_namespace = f'{prop_name}_id?'
-            geometries = cmds.ls(f'pr_{prop_name}_{side}_msh', recursive=True)
-            assert len(geometries) == 1, (f'Expected exactly 1 geometry, got: '
-                                          f'{geometries}')
-            skin_clusters = get_skin_clusters_from_selection(geometries)
-            reset_skin_cluster(skin_clusters)
+                expected_namespace = f'{prop_name}_id?'
+                geometries = cmds.ls(f'pr_{prop_name}_{side}_msh',
+                                     recursive=True)
+                assert len(geometries) == 1, (f'Expected exactly 1 geometry, '
+                                              f'got: {geometries}')
+                skin_clusters = get_skin_clusters_from_selection(geometries)
+                reset_skin_cluster(skin_clusters)
 
     def has_a_prop_cast(self, props) -> bool:
         """
         Return a boolean state if character needs a mustache limb or not,
         based on its Kitsu casting and the mustache_props tuple.
         """
+        print_list(self.casting, 'self.casting')
         for prop in props:
             self.log.info(f'Checking if {prop} is in casting...')
             if prop in self.casting:
-                self.log.info(f'{prop} is in {self.asset_name}\'s casting!')
+                self.log.info(f'{get_(1)}{prop} is in {self.asset_name}\'s '
+                              f'casting!')
                 return True
+            self.log.info(f'{get_(1)}{prop} is not in {self.asset_name}\'s '
+                          f'casting!')
         return False
 
     @try_report
@@ -306,27 +379,28 @@ class CharacterPatcher(object):
             raise MissingPropsError(f'{len(missing_props)} prop{plural} '
                                     f'missing: {missing_props}')
 
+    @try_report
+    def set_eyelashes(self):
+        self.log.info(f'Setting eyelashes to: {self.is_woman}')
+        self.eyelashes_attr.set(self.is_woman)
+
+    @try_report
+    def set_woman_lips(self):
+        self.woman_lips_patch()
+        self.connect_female_attr()
+
+
     def run(self):
         self.log.info(f'Patching character: {self.asset_name}...')
         if self.asset_name == 'generic02':
             self.log.info('generic02 should not be patched and will be skipped.')
             return
 
-        report = Report('Patch')
-
-        if JobsTags.WOMAN_LIPS in self.tags:
-            self.woman_lips_patch(report=report)
-            # connect_female_attr()
-
-        if self.kitsu.is_adult(self.asset_name):
-            self.log.info(f'Current asset is tagged as an adult and will be '
-                        f'upscale to: {ADULT_SIZE}.)')
-            self.set_lineup_size(ADULT_SIZE)
-        else:
-            self.set_kid_eyes()
-
-        if self.kitsu.needs_heels_patch(self.asset_name):
-            self.heels_patch()
+        self.set_eyes()
+        self.set_lineup_size()
+        self.set_eyelashes()
+        # self.set_woman_lips()
+        self.set_heels_patch()
 
         self.remove_unnecessary_limbs()
         actually_cast = self.patch_visibility()
@@ -336,6 +410,7 @@ class CharacterPatcher(object):
         self.remove_skin_proxies()
 
         self.lock_lineup_size()
+
         self.lock_rig()
 
         self.report.print_final_report()

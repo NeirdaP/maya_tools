@@ -1,4 +1,7 @@
 import pymel.core as pm
+import traceback
+from smks_core.logging import get_
+from smks_core.maya.attributes.add import add_attr
 
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 
@@ -14,3 +17,55 @@ def connect_visibility_grps(pattern='pose*', dv=0):
     create_switch_attribute(master_item, 'pose', visibility_attrs,
                             add_switch_attr=False, cascade=False, labels=None,
                             dv=dv)
+
+
+def patch_speed_lines(center_item):
+    """
+    example:
+    import traceback
+    import pymel.core as pm
+
+
+    try:
+
+        from supa.lib.py_tools.projects.JOBS.patches.fx import patch_speed_lines
+        patch_speed_lines('loc1')
+
+    except Exception as e:
+        traceback.print_exc()
+    Args:
+        center_item:
+
+    Returns:
+    """
+
+    for jnt in pm.ls('*_skin', type='joint'):
+        print(jnt)
+        anim = jnt.getParent()
+        assert anim.name().endswith(
+            '_anim'), f'Expected anim, got: {jnt.name()}'
+        anim_null = anim.getParent()
+        assert anim_null.name().endswith('_anim_null'), (f'Expected anim_null,'
+                                                         f' got: '
+                                                         f'{anim_null.name()}')
+        print(f'{get_(1)}anim_null: {anim_null}')
+        matrix = pm.xform(anim_null, q=True, ws=True, matrix=True)
+        tmp_aim_null = pm.createNode('transform',
+                                     n=f'{anim_null.name()}_anim_null')
+        pm.xform(tmp_aim_null, ws=True, matrix=matrix)
+        pm.parent(tmp_aim_null, anim_null)
+        tmp_aim_null.ty.set(5)
+        pm.parent(tmp_aim_null, world=True)
+        pm.aimConstraint(tmp_aim_null, anim_null,
+                o=(0, 0, 0), w=1,
+                aimVector=(0, 1, 0),
+                upVector=(1, 0, 0),
+                worldUpType='object',
+                worldUpObject=center_item)
+        length_attr = add_attr(anim, 'double', 'length', min_value=0, dv=1.0)
+        width_attr = add_attr(anim, 'double', 'width', min_value=0, dv=1.0)
+
+        length_attr.connect(jnt.sy)
+        width_attr.connect(jnt.sx)
+        width_attr.connect(jnt.sz)
+

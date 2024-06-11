@@ -5,6 +5,7 @@ from enum import Enum
 NAMESPACE = ''
 
 # Project Settings
+DEFAULT_SIZE = 1.0
 ADULT_SIZE = 1.2
 LINEUP_SIZE_ATTR = 'position_anim.lineupSize'
 
@@ -57,7 +58,7 @@ LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
                             (LimbType.LITTLEWICK, ('unknown',)),
                             (LimbType.TALLWICK, ('unknown',)),
                             (LimbType.HEADWEAR, ('unknown',)),
-                            (LimbType.PIGTAIL, ('unknown', ))
+                            (LimbType.PIGTAIL, ('haircut023', ))
                             ])
 
 

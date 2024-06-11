@@ -4,6 +4,8 @@ PROJECT_NAME = 'JOBS'
 
 class SubDataKey:
     PRIORITY = 'priority'
+    TAGS = 'tags'
+
 
 class Priority(Enum):
     """Enum for JOBS Kitsu dict data keys"""
