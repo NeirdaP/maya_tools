@@ -1,7 +1,11 @@
+import pprint
 from typing import Any
 
 from smks_core.pipe.kitsu.config import KitsuKey
 from smks_core.pipe.kitsu.controller import KitsuController
+from smks_core.pipe.kitsu.tools import (get_assets_from_shot,
+                                        get_shots_from_episode)
+from smks_core.python.lists import print_list
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import (
     Priority, SubDataKey, PROJECT_NAME)
 from supa.lib.py_tools.projects.JOBS.patches.config import HEELS_PROPS
@@ -24,6 +28,12 @@ class JobsKitsuController(KitsuController):
     def _is_valid_sub_data(asset, key, valid_values):
         return asset[KitsuKey.DATA].get(key) in valid_values
 
+    @staticmethod
+    def get_episode_order(episode):
+        data = episode['data']
+        order = data.get('order')
+        return order
+
     @classmethod
     def _filter_assets_by_sub_data(
             cls, assets, key: SubDataKey, valid_values: list) -> list:
@@ -43,6 +53,18 @@ class JobsKitsuController(KitsuController):
 
     def __init__(self):
         super().__init__(project_name=PROJECT_NAME)
+
+    @property
+    def episode_names_by_order(self):
+        # Extract items and sort them by the 'order' value
+        episodes_order = []
+        for episode in self.episodes:
+            order = self.get_episode_order(episode)
+            name = episode['name']
+            if order:
+                episodes_order.append((name, int(order)))
+        sorted_episodes = sorted(episodes_order, key=lambda x: x[1])
+        return [item[0] for item in sorted_episodes]
 
     @property
     def character_priorities(self) -> list:
@@ -65,6 +87,18 @@ class JobsKitsuController(KitsuController):
         return self._filter_assets_by_sub_data(self.assets,
                                                SubDataKey.PRIORITY,
                                                self.character_priorities)
+
+    def get_shots_from_episode(self, episode):
+        shots = get_shots_from_episode(episode)
+        return shots
+
+    def get_characters_from_episode(self, episode):
+        characters = set()
+        for shot in self.get_shots_from_episode(episode):
+            assets = get_assets_from_shot(shot)
+            characters.update(self._filter_assets_by_sub_data(
+                    assets, SubDataKey.PRIORITY, self.character_priorities))
+        return characters
 
     def get_asset_sub_data(self, asset_name: str, sub_data: SubDataKey) -> Any:
         """

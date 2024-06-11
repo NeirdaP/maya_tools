@@ -18,6 +18,7 @@ class CastingDisplay(object):
         super().__init__()
         self._view = view
         self.kitsu_controller = JobsKitsuController()
+        self._episode = None
 
         if isinstance(asset_name, bool):
             self.set_all_compounds(asset_name)
@@ -34,6 +35,20 @@ class CastingDisplay(object):
         return self.kitsu_controller.characters
 
     @property
+    def episodes(self):
+        return self.kitsu_controller.episodes
+
+    @property
+    def episode(self):
+        return self.kitsu_controller.get_episode(self._episode)
+
+    @property
+    def episode_names(self):
+        episode_names_list = self.kitsu_controller.episode_names_by_order
+        episode_names_list.insert(0, 'None')
+        return episode_names_list
+
+    @property
     def rig_compound_grp(self):
         rig_compound_groups = pm.ls(RIG_COMPOUND_GRP_NAME)
         amount = len(rig_compound_groups)
@@ -47,6 +62,12 @@ class CastingDisplay(object):
     def compound_grps(self):
         return self.rig_compound_grp.listRelatives(c=True, type='transform')
 
+    @property
+    def episode_characters(self):
+        if self.episode is None:
+            return []
+        return self.kitsu_controller.get_characters_from_episode(self.episode)
+
     def set_all_compounds(self, state):
         for compound_grp in self.compound_grps:
             compound_grp.v.set(state)
@@ -54,6 +75,9 @@ class CastingDisplay(object):
             self.display_message('all assets')
         else:
             self.display_message('no asset')
+
+    def set_episode(self, episode_name):
+        self._episode = episode_name
 
     def display_message(self, message):
         self.message_widget = MessageWidget(f'Now displaying {message}')

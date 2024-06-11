@@ -1,5 +1,5 @@
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QLineEdit, QListWidget,
-                            QHBoxLayout, QLabel, QSizePolicy)
+                            QHBoxLayout, QLabel, QSizePolicy, QComboBox)
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPixmap
 
@@ -17,6 +17,12 @@ class CastingListWidget(QListWidget):
         for index in range(self.count()):
             item = self.item(index)
             item.setSelected(state)
+
+
+class EpisodeComboBox(QComboBox):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
 
 
 class CastingDisplayDialog(MayaDialog):
@@ -53,11 +59,16 @@ class CastingDisplayWidget(QWidget):
         icon_label.setPixmap(pixmap)
 
         filter_layout = QHBoxLayout()
+        self.episode_cb = EpisodeComboBox()
+
+
         self.filter_field = QLineEdit()
         filter_tooltip = 'Filter characters by name'
-        for widget in (self.filter_field, icon_label):
+        for widget in (self.filter_field, icon_label, self.episode_cb):
             widget.setToolTip(filter_tooltip)
             filter_layout.addWidget(widget)
+
+        self.episode_cb.setToolTip('Filter characters by episode')
 
         self.list_widget = CastingListWidget()
 
@@ -90,7 +101,11 @@ class CastingDisplayWidget(QWidget):
     def _set_filter(self, text):
         self.list_widget.clear()
         count = 0
-        for character in self.controller.characters:
+        characters = self.controller.characters
+        episode_characters = self.controller.episode_characters
+        if episode_characters:
+            characters = episode_characters
+        for character in characters:
             if text in character:
                 self.list_widget.addItem(character)
                 count += 1
@@ -130,6 +145,10 @@ class CastingDisplayWidget(QWidget):
         self.controller.set_all_compounds(False)
         self.list_widget.set_all_select_state(False)
 
+    def _set_episode(self, episode_name):
+        self.controller.set_episode(episode_name)
+        self._set_filter(self.filter_field.text())
+
     def set_controller(self, controller):
         self._controller = controller
 
@@ -138,6 +157,8 @@ class CastingDisplayWidget(QWidget):
 
         # self.list_widget.itemClicked.connect(self._item_clicked)
         self.list_widget.itemClicked.connect(self._set_character)
+        self.episode_cb.addItems(controller.episode_names)
+        self.episode_cb.currentTextChanged.connect(self._set_episode)
         self.show_all_btn.subscribe(self._show_all)
         self.show_all_btn.enable_icon()
         self.hide_all_btn.subscribe(self._hide_all)
