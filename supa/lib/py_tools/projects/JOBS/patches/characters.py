@@ -1,13 +1,8 @@
-import functools
-from typing import Callable
-
 from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 
-from smks_core.logging import LOGGER, SPACE, get_
-from smks_core.logging.reports import Report
-from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.logging import SPACE, get_, LOGGER
 from smks_core.maya.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 from smks_core.maya.deformers.skin_clusters.get.cmds import (
@@ -15,52 +10,27 @@ from smks_core.maya.deformers.skin_clusters.get.cmds import (
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.python.lists import print_list
+from supa.lib.py_tools.projects.JOBS.decorators import try_report
 
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
     import JobsKitsuController
+from supa.lib.py_tools.projects.JOBS.patches.abstract_patcher import (
+    AbstractPatcher)
 
-from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
-                                                            ADULT_SIZE,
+from supa.lib.py_tools.projects.JOBS.patches.config import (ADULT_SIZE,
                                                             LIMB_TO_PROP,
-                                                            NAMESPACE,
-                                                            JobsTags, SIDES,
+                                                            NAMESPACE, SIDES,
                                                             RIG_COMPOUND_GRP,
                                                             DEFAULT_SIZE)
 from supa.lib.py_tools.projects.JOBS.patches.exceptions import (
     MissingPropsError, NoRigCompoundGrpChildrenError)
 
 
-def try_report(func: Callable) -> Callable:
-    """
-    Decorator that catches any exception and adds it to a Report instance if
-    provided.
-    Args:
-        func: The function to be decorated.
-
-    Returns: The decorated function.
-    """
-    @functools.wraps(func)
-    def inner(*args, **kwargs):
-        self = args[0]
-        try:
-            result = func(*args, **kwargs)
-            if self.report is not None:
-                self.report.add_success(result)
-            return result
-        except Exception as e:
-            if self.report is not None:
-                self.report.add_exception(e)
-            raise e
-    return inner
-
-
-class CharacterPatcher(object):
+class CharacterPatcher(AbstractPatcher):
     def __init__(self, asset_name: str, tags: list=None, logger=LOGGER):
-        super().__init__()
+        super().__init__(logger=logger)
         self.asset_name = asset_name
         self.tags = tags
-        self.log = logger
-        self.report = Report('Patch')
 
         self.pymonk_controller = _PymonkSubControllersManager()
         self.pymonk_asset = self.pymonk_controller.asset
@@ -108,18 +78,29 @@ class CharacterPatcher(object):
 
     @property
     def is_adult(self) -> bool:
+        """True if character is adult, according to Kitsu, False otherwise."""
         return self._is_adult
 
     @property
     def is_woman(self) -> bool:
+        """
+        True if character is a woman, according to Kitsu, False otherwise.
+        """
         return self._is_woman
 
     @property
     def has_heels(self) -> bool:
+        """
+        True if character has a high heel shoe shopping prop cast,
+        False otherwise.
+        """
         return self._has_heels
 
     @property
     def has_eyelashes(self) -> bool:
+        """
+        True if character is a woman, according to Kitsu, False otherwise.
+        """
         return self._has_eyelashes
 
     @property
@@ -183,15 +164,6 @@ class CharacterPatcher(object):
                 cmds.delete(item)
             except Exception as e:
                 self.log.warning(str(e))
-
-    @try_report
-    def lock_lineup_size(self):
-        """Lock the position_anim.lineup_size attribute."""
-        self.log.info('Locking lineup size...')
-        lineup_attrs = pm.ls(f'{LINEUP_SIZE_ATTR}', r=True)
-        assert len(lineup_attrs) == 1, ('Expected only one lineup attribute, '
-                                        f'got: {lineup_attrs}.')
-        lineup_attrs[0].set(lock=True)
 
     @try_report
     def _get_removable_limbs_set_from_asset_casting(self) -> list:
@@ -270,27 +242,6 @@ class CharacterPatcher(object):
                 if not connections:
                     pm.delete(grp)
         return actually_cast
-
-    @try_report
-    def lock_rig(self):
-        self.log.info('Locking Rig...')
-        nulls = pm.ls('*_null', r=True)
-        grps = pm.ls('*_grp', r=True)
-        if nulls or grps:
-            transforms = nulls + grps
-            self.log.info(f'Locking {len(nulls)} nulls and {len(grps)} grps...')
-            for transform in transforms:
-                self.log.info(f'Locking {transform}\'s attrs...')
-                attrs = []
-                for channel in 'trs':
-                    for axis in 'xyz':
-                        attrs.append(f'{transform}.{channel}{axis}')
-                for attr in attrs:
-                    try:
-                        # print(f'Locking attr: {attr}...')
-                        lock_attributes((attr, ), lock=True)
-                    except RuntimeError as e:
-                        self.log.error(f'{e}')
 
     @try_report
     def woman_lips_patch(self):
@@ -391,6 +342,7 @@ class CharacterPatcher(object):
 
 
     def run(self):
+
         self.log.info(f'Patching character: {self.asset_name}...')
         if self.asset_name == 'generic02':
             self.log.info('generic02 should not be patched and will be skipped.')
@@ -409,8 +361,4 @@ class CharacterPatcher(object):
 
         self.remove_skin_proxies()
 
-        self.lock_lineup_size()
-
-        self.lock_rig()
-
-        self.report.print_final_report()
+        super().run()
