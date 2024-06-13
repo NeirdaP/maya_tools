@@ -1,11 +1,14 @@
 import traceback
 
+from maya import cmds
 from pymel import core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 
-from supa.lib.py_tools.projects.JOBS.patches.config import LINEUP_SIZE_ATTR
+from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
+                                                            WIRE_NAME)
 
 
 def unlock_lineup_size():
@@ -35,3 +38,11 @@ def connect_blendshapes():
                                  blendshape_weight=1)
     except Exception:
         traceback.print_exc()
+
+
+def add_geometries_to_wire(geometries):
+    for geometry in geometries:
+        LOGGER.info(f'Adding geometry: {geometry} to wire: {WIRE_NAME}')
+        if not isinstance(geometry, Transform):
+            raise TypeError(f'Expected Transform, got: {geometry}')
+        cmds.deformer(WIRE_NAME, edit=True, frontOfChain=True, g=geometry.name())

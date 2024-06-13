@@ -15,6 +15,7 @@ LINEUP_SIZE_ATTR = 'position_anim.lineupSize'
 SIDES = 'lr'
 
 RIG_COMPOUND_GRP = 'generic02|rig_root_grp|rig_compound_grp'
+WIRE_NAME = 'wire3'
 
 
 class LimbType:
