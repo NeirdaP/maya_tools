@@ -4,10 +4,11 @@ from typing import Any
 from smks_core.pipe.kitsu.config import KitsuKey
 from smks_core.pipe.kitsu.controller import KitsuController
 from smks_core.pipe.kitsu.tools import (get_assets_from_shot,
-                                        get_shots_from_episode)
+                                        get_shots_from_episode,
+                                        get_episode_name)
 from smks_core.python.lists import print_list
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import (
-    Priority, SubDataKey, PROJECT_NAME)
+    Priority, JobsDataKey, PROJECT_NAME)
 from supa.lib.py_tools.projects.JOBS.patches.config import HEELS_PROPS
 
 
@@ -30,13 +31,21 @@ class JobsKitsuController(KitsuController):
 
     @staticmethod
     def get_episode_order(episode):
-        data = episode['data']
-        order = data.get('order')
+        """
+        Get JOBS specific episode order stored in data['order'] value.
+        Args:
+            episode:
+
+        Returns:
+        """
+        data = episode[KitsuKey.DATA]
+        order = data.get(JobsDataKey.ORDER)
         return order
+
 
     @classmethod
     def _filter_assets_by_sub_data(
-            cls, assets, key: SubDataKey, valid_values: list) -> list:
+            cls, assets, key: JobsDataKey, valid_values: list) -> list:
         """
         Get a list of asset names that have a corresponding sub_data value.
         Especially usefully to identify characters that have a
@@ -60,7 +69,7 @@ class JobsKitsuController(KitsuController):
         episodes_order = []
         for episode in self.episodes:
             order = self.get_episode_order(episode)
-            name = episode['name']
+            name = get_episode_name(episode)
             if order:
                 episodes_order.append((name, int(order)))
         sorted_episodes = sorted(episodes_order, key=lambda x: x[1])
@@ -85,7 +94,7 @@ class JobsKitsuController(KitsuController):
         Returns: list of asset names
         """
         return self._filter_assets_by_sub_data(self.assets,
-                                               SubDataKey.PRIORITY,
+                                               JobsDataKey.PRIORITY,
                                                self.character_priorities)
 
     def get_shots_from_episode(self, episode):
@@ -97,10 +106,10 @@ class JobsKitsuController(KitsuController):
         for shot in self.get_shots_from_episode(episode):
             assets = get_assets_from_shot(shot)
             characters.update(self._filter_assets_by_sub_data(
-                    assets, SubDataKey.PRIORITY, self.character_priorities))
+                    assets, JobsDataKey.PRIORITY, self.character_priorities))
         return characters
 
-    def get_asset_sub_data(self, asset_name: str, sub_data: SubDataKey) -> Any:
+    def get_asset_sub_data(self, asset_name: str, sub_data: JobsDataKey) -> Any:
         """
         Args:
             asset_name: kitsu asset_name
@@ -121,7 +130,7 @@ class JobsKitsuController(KitsuController):
         Returns:
             priority string value.
         """
-        return self.get_asset_sub_data(asset_name, SubDataKey.PRIORITY)
+        return self.get_asset_sub_data(asset_name, JobsDataKey.PRIORITY)
 
     def get_asset_tags(self, asset_name) -> str:
         """
@@ -132,7 +141,7 @@ class JobsKitsuController(KitsuController):
         Returns:
 
         """
-        return self.get_asset_sub_data(asset_name, SubDataKey.TAGS)
+        return self.get_asset_sub_data(asset_name, JobsDataKey.TAGS)
 
     def is_adult(self, asset_name: str) -> bool:
         """

@@ -2,9 +2,11 @@ from enum import Enum
 
 PROJECT_NAME = 'JOBS'
 
-class SubDataKey:
+class JobsDataKey:
     PRIORITY = 'priority'
     TAGS = 'tags'
+    ORDER = 'order'
+    NB_OCCURENCES = 'nb_occurences'
 
 
 class Priority(Enum):

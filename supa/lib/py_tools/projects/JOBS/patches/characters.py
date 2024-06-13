@@ -340,7 +340,6 @@ class CharacterPatcher(AbstractPatcher):
         self.woman_lips_patch()
         self.connect_female_attr()
 
-
     def run(self):
 
         self.log.info(f'Patching character: {self.asset_name}...')
@@ -349,7 +348,7 @@ class CharacterPatcher(AbstractPatcher):
             return
 
         self.set_eyes()
-        self.set_lineup_size()
+
         self.set_eyelashes()
         # self.set_woman_lips()
         self.set_heels_patch()
@@ -361,4 +360,5 @@ class CharacterPatcher(AbstractPatcher):
 
         self.remove_skin_proxies()
 
+        self.set_lineup_size()
         super().run()

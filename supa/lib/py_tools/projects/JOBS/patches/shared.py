@@ -6,9 +6,11 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
+from smks_core.python.lists import plural
 
 from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             WIRE_NAME)
+from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 
 
 def unlock_lineup_size():
@@ -41,8 +43,15 @@ def connect_blendshapes():
 
 
 def add_geometries_to_wire(geometries):
-    for geometry in geometries:
-        LOGGER.info(f'Adding geometry: {geometry} to wire: {WIRE_NAME}')
-        if not isinstance(geometry, Transform):
-            raise TypeError(f'Expected Transform, got: {geometry}')
-        cmds.deformer(WIRE_NAME, edit=True, frontOfChain=True, g=geometry.name())
+    plr = plural(geometries, plural_suffix='ies',
+                             singular_suffix='y')
+    label = f'geometr{plr}'
+    dialog = ConfirmDialog(f'Do you want to add {len(geometries)} {label} to '
+                           f'the {WIRE_NAME} deformer?')
+    if dialog.exec_():
+        for geometry in geometries:
+            LOGGER.info(f'Adding geometry: {geometry} to wire: {WIRE_NAME}')
+            if not isinstance(geometry, Transform):
+                raise TypeError(f'Expected Transform, got: {geometry}')
+            cmds.deformer(WIRE_NAME, edit=True, frontOfChain=True,
+                          g=geometry.name())
