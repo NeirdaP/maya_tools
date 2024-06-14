@@ -21,7 +21,9 @@ from supa.lib.py_tools.projects.JOBS.patches.config import (ADULT_SIZE,
                                                             LIMB_TO_PROP,
                                                             NAMESPACE, SIDES,
                                                             RIG_COMPOUND_GRP,
-                                                            DEFAULT_SIZE)
+                                                            DEFAULT_SIZE,
+                                                            COG_NULL,
+                                                            COG_HEELS_POS)
 from supa.lib.py_tools.projects.JOBS.patches.exceptions import (
     MissingPropsError, NoRigCompoundGrpChildrenError)
 
@@ -49,6 +51,8 @@ class CharacterPatcher(AbstractPatcher):
         self.log.info(f'self.kitsu: {self.kitsu}')
         self.log.info(f'self.namespace: {self.namespace}')
         print('--------')
+
+        self._cog_null = pm.PyNode(COG_NULL)
 
         self._lineup_attr = self.maya_attr('position_anim.lineupSize')
         self._eyelashes_attr = self.maya_attr('lod_anim.eyelashes')
@@ -102,6 +106,10 @@ class CharacterPatcher(AbstractPatcher):
         True if character is a woman, according to Kitsu, False otherwise.
         """
         return self._has_eyelashes
+
+    @property
+    def cog_null(self):
+        return self._cog_null
 
     @property
     def female_attr(self) -> Attribute:
@@ -171,7 +179,7 @@ class CharacterPatcher(AbstractPatcher):
         removable_limb_types_set = []
         for limb_type, props in LIMB_TO_PROP.items():
             self.log.info(f'{get_(1)}- limb_type: {limb_type}, props: {props}')
-            if props and self.has_a_prop_cast(props):
+            if props and self._has_a_prop_cast(props):
                 self.log.info(f'{get_(2)}needs a {limb_type}. Keeping '
                               f'{limb_type} limb.')
             else:
@@ -259,6 +267,17 @@ class CharacterPatcher(AbstractPatcher):
         self.female_attr.set(0)
         pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
 
+
+    def _patch_cog_null(self):
+        """
+        Set cog_null's position higher to keep legs tensed when heels offset
+        is applied.
+        """
+        self.cog_null.t.set(lock=False)
+        pm.xform(self.cog_null, ws=True, t=COG_HEELS_POS)
+        self.cog_null.t.set(lock=True)
+
+
     @try_report
     def set_heels_patch(self, core_name=f'foot_ik_null',
                         attr_name='roll_offset', offset=20,
@@ -285,8 +304,10 @@ class CharacterPatcher(AbstractPatcher):
                                               f'got: {geometries}')
                 skin_clusters = get_skin_clusters_from_selection(geometries)
                 reset_skin_cluster(skin_clusters)
+            self._patch_cog_null()
 
-    def has_a_prop_cast(self, props) -> bool:
+
+    def _has_a_prop_cast(self, props) -> bool:
         """
         Return a boolean state if character needs a mustache limb or not,
         based on its Kitsu casting and the mustache_props tuple.

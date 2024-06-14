@@ -15,6 +15,10 @@ LINEUP_SIZE_ATTR = 'position_anim.lineupSize'
 SIDES = 'lr'
 
 RIG_COMPOUND_GRP = 'generic02|rig_root_grp|rig_compound_grp'
+COG_NULL = 'cog_1_null'
+
+COG_HEELS_POS = [0.0, 28.45143699645996, 4.135988712310791]
+
 WIRE_NAME = 'top_wire'
 
 
