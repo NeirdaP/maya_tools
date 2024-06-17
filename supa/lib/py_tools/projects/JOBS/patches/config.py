@@ -69,6 +69,13 @@ LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
 
 HEELS_PROPS = ('shoes002', )
 
+ADULT_TEETH = 'adult'
+
+ASSET_NAME_TO_TEETH = {'bernard': ('bernard', ),
+                       'discarded': ('', ),
+                       'kid': ('', ),
+                       'mono_discarded': ('', )}
+
 
 class JobsTags:
     ADULT = 'adult'

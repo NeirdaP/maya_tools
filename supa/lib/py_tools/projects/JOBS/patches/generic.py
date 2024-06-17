@@ -2,7 +2,7 @@ import os
 
 from pymel import core as pm
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, get_
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.attributes.set import set_default_value
@@ -69,28 +69,48 @@ def auto_animate():
     import_dk_anim(file_path)
 
 
+def set_enum_dv(full_attr: str, search: str):
+    """
+    Look for search in given enum values and set it as the default value.
+    Args:
+        full_attr:
+        search:
+
+    Returns:
+        Newly set default value.
+
+    Raises:
+        AssertionError: if the search str can be found in more than one
+        of the enum values.
+
+    """
+    attr = pm.PyNode(full_attr)
+    LOGGER.info(f'attr: {attr}')
+    enum = pm.getEnums(attr)
+    valid_keys = [key for key in enum.keys() if search in key.lower()]
+    assert len(valid_keys) == 1, ('Expected exactly one valid key, '
+                                  f'got: {valid_keys}')
+    valid_key = valid_keys[0]
+    LOGGER.info(f'{get_(1)}valid_key: {valid_key}')
+    attr.set(valid_key)
+    dv = enum.get(valid_key)
+    LOGGER.info(f'{get_(1)}dv: {dv}')
+    set_default_value(attr, dv)
+    LOGGER.info('')
+    return dv
+
+
 def patch_dvs():
     dv_dict = {'hand_ik': 'traj',
                'arm_pv': 'cog',
                 'leg_pv': 'cog',
-               'foot_ik': 'cog',
-    }
+               'foot_ik': 'cog'}
     LOGGER.info('Setting default_values...')
     for name, limb in dv_dict.items():
         LOGGER.info(f'- name: {name}, limb: {limb}')
         for side in 'lr':
             LOGGER.info(f'- side: {side}')
-            full_attr = pm.PyNode(f'{side}_{name}_anim.parent_leader')
-            LOGGER.info(f'    full_attr: {full_attr}')
-            enum = pm.getEnums(full_attr)
-            valid_keys = [key for key in enum.keys() if limb in key.lower()]
-            valid_key = valid_keys[0]
-            LOGGER.info(f'    valid_key: {valid_key}')
-            full_attr.set(valid_key)
-            dv = enum.get(valid_key)
-            LOGGER.info(f'    dv: {dv}')
-            set_default_value(full_attr, dv)
-            LOGGER.info('')
+            set_enum_dv(f'{side}_{name}_anim.parent_leader', search=limb)
 
 
 def limit_ik_limbs():

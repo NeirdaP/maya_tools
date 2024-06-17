@@ -23,9 +23,12 @@ from supa.lib.py_tools.projects.JOBS.patches.config import (ADULT_SIZE,
                                                             RIG_COMPOUND_GRP,
                                                             DEFAULT_SIZE,
                                                             COG_NULL,
-                                                            COG_HEELS_POS)
+                                                            COG_HEELS_POS,
+                                                            ASSET_NAME_TO_TEETH,
+                                                            ADULT_TEETH)
 from supa.lib.py_tools.projects.JOBS.patches.exceptions import (
     MissingPropsError, NoRigCompoundGrpChildrenError)
+from supa.lib.py_tools.projects.JOBS.patches.generic import set_enum_dv
 
 
 class CharacterPatcher(AbstractPatcher):
@@ -146,6 +149,31 @@ class CharacterPatcher(AbstractPatcher):
             kid_attr = self.maya_attr(f'{side}_eye_center_anim.kid')
             self.log.info(f'{get_(1)}Setting {kid_attr} to value: {value}.')
             kid_attr.set(value)
+
+    def _get_teeth_enum_search(self):
+        if self.is_adult:
+            search = ADULT_TEETH
+            self.log.info(f'Asset {self.asset_name} is adult.')
+        else:
+            search = None
+            for teeth_name, asset_names_list in ASSET_NAME_TO_TEETH.items():
+                if self.asset_name in asset_names_list:
+                    search = teeth_name
+            self.log.info(f'Asset {self.asset_name} is a child.')
+        self.log.info(f'{get_(1)}Returning teeth: {search}')
+        return search
+
+    @try_report
+    def set_teeth(self):
+        value = None
+        self.log.info(f'Setting teeth to {value}.')
+
+        search = self._get_teeth_enum_search()
+
+        for prefix in ('low', 'upp'):
+            set_enum_dv(
+                    full_attr=f'{prefix}erteeth_1_anim.geometry_visibility_switch',
+                    search=search)
 
     def _get_size_value(self):
         if self.is_adult:
@@ -369,6 +397,7 @@ class CharacterPatcher(AbstractPatcher):
             return
 
         self.set_eyes()
+        self.set_teeth()
 
         self.set_eyelashes()
         # self.set_woman_lips()
