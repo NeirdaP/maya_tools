@@ -1,11 +1,13 @@
-from qtpy.QtWidgets import (QDialog, QLabel, QGridLayout, QVBoxLayout, QWidget,
+from qtpy.QtWidgets import (QLabel, QGridLayout, QVBoxLayout, QWidget,
                             QScrollArea, QPushButton)
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, get_
 from supa.lib.py_tools.features.remap_dialog.widgets import (MissingLineEdit,
                                                              RemapLineEdit)
+from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 
-class RemapInfluencesDialog(QDialog):
+
+class RemapInfluencesDialog(MayaDialog):
     """
     Dialog that lists every given missing influence, and allows user to define
     a remapped influence for it. This can be used to facilitate creation of
@@ -43,8 +45,8 @@ class RemapInfluencesDialog(QDialog):
 
         influences_widget = QWidget()
         self.influences_layout = QGridLayout()
-        self.influences_layout.setColumnStretch(0, 0)
-        self.influences_layout.setColumnStretch(1, 1)
+        # self.influences_layout.setColumnStretch(0, 0)
+        # self.influences_layout.setColumnStretch(1, 1)
         influences_widget.setLayout(QVBoxLayout())
         influences_widget.layout().addLayout(self.influences_layout)
         influences_widget.layout().addStretch(1)
@@ -113,21 +115,13 @@ class RemapInfluencesDialog(QDialog):
         :return: remapped influences dict.
         :rtype: dict
         """
-        _ = SPACE
-        # LOGGER.info('Building remap_dict...')
         remap_dict = {}
-        # LOGGER.info(f'self.influences_layout: {self.influences_layout}')
-        # LOGGER.info(f'self.influences_layout.children(): '
-        #             f'{self.influences_layout.children()}')
         for line_edit in self.line_edits:
-            # LOGGER.info(f'{_}- line_edit: {line_edit}')
             item_dict = line_edit.get_mapping_dict()
-            # LOGGER.info(f'{_ * 2}- item is of type RemapLineEdit! '
-            #             f'Updating remap_dict with item_dict: {item_dict}')
             remap_dict.update(item_dict)
         LOGGER.info('remap_dict:')
         for key, value in remap_dict.items():
-            LOGGER.info(f'{_}- {key}: {value}')
+            LOGGER.info(f'{get_(1)}- {key}: {value}')
         return remap_dict
 
     def set_controller(self, controller):

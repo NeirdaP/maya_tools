@@ -20,7 +20,7 @@ class RemapDialogController(MayaRiggingController):
 
     @property
     def candidates(self) -> list:
-        return [_.name() for _ in self.scene_joints]
+        return [_.name() for _ in self.scene_joints if _.endswith('_skin')]
 
     @property
     def missing_influences(self) -> list:
