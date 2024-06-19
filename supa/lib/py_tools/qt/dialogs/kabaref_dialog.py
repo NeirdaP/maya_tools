@@ -9,9 +9,10 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.naming import check_namespace
 from smks_core.maya.tidy_items import tidy_asset
-from smks_core.maya.references import (edit_ref, get_ref_root_nodes,
-                                       rename_ref_node, get_ref_nodes,
-                                       get_ref_file_path, get_ref_namespace, )
+from smks_core.maya.references.cmds import (rename_ref_node, get_ref_nodes,
+                                            get_ref_file_path,
+                                            get_ref_namespace,
+                                            get_ref_root_nodes, edit_ref)
 from smks_core.maya.selection import (get_selected_transforms,
                                       get_selected_reference, select_items, )
 

@@ -4,7 +4,8 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, get_
+from smks_core.maya.attributes.set import set_default_value
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.python.lists import plural
 
@@ -55,3 +56,34 @@ def add_geometries_to_wire(geometries):
                 raise TypeError(f'Expected Transform, got: {geometry}')
             cmds.deformer(WIRE_NAME, edit=True, frontOfChain=True,
                           g=geometry.name())
+
+
+def set_enum_dv(full_attr: str, search: str):
+    """
+    Look for search in given enum values and set it as the default value.
+    Args:
+        full_attr:
+        search:
+
+    Returns:
+        Newly set default value.
+
+    Raises:
+        AssertionError: if the search str can be found in more than one
+        of the enum values.
+
+    """
+    attr = pm.PyNode(full_attr)
+    LOGGER.info(f'attr: {attr}')
+    enum = pm.getEnums(attr)
+    valid_keys = [key for key in enum.keys() if search in key.lower()]
+    assert len(valid_keys) == 1, ('Expected exactly one valid key, '
+                                  f'got: {valid_keys}')
+    valid_key = valid_keys[0]
+    LOGGER.info(f'{get_(1)}valid_key: {valid_key}')
+    attr.set(valid_key)
+    dv = enum.get(valid_key)
+    LOGGER.info(f'{get_(1)}dv: {dv}')
+    set_default_value(attr, dv)
+    LOGGER.info('')
+    return dv

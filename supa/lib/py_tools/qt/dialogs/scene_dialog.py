@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.display import display_hud_message
 from smks_core.maya.naming import get_scene_homonyms
-from smks_core.maya.references import delete_ref_nodes
+from smks_core.maya.references.cmds import delete_ref_nodes
 from smks_core.maya.scene import delete_unused_nodes, wipe_plugins
 from smks_core.maya.shapes import delete_items_ghost_shapes
 

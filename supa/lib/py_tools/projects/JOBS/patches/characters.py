@@ -3,6 +3,8 @@ from pymel import core as pm
 from pymel.core import Attribute
 
 from smks_core.logging import SPACE, get_, LOGGER
+from smks_core.maya.constraint import (ConstraintType, get_incoming_constraint,
+                                       get_constraint_leaders)
 from smks_core.maya.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 from smks_core.maya.deformers.skin_clusters.get.cmds import (
@@ -28,7 +30,7 @@ from supa.lib.py_tools.projects.JOBS.patches.config import (ADULT_SIZE,
                                                             ADULT_TEETH)
 from supa.lib.py_tools.projects.JOBS.patches.exceptions import (
     MissingPropsError, NoRigCompoundGrpChildrenError)
-from supa.lib.py_tools.projects.JOBS.patches.generic import set_enum_dv
+from supa.lib.py_tools.projects.JOBS.patches.shared import set_enum_dv
 
 
 class CharacterPatcher(AbstractPatcher):
@@ -295,15 +297,61 @@ class CharacterPatcher(AbstractPatcher):
         self.female_attr.set(0)
         pm.parentConstraint('position_anim', 'gender_anim_null', mo=True)
 
+    def _patch_space_switch_parents(self):
+        suffix = '_parent'
+        self.log.info('Patching space switch parents...')
+        for side in 'lr':
+            self.log.info(f'{get_(1)}side: {side}')
+            for limb, ref_limb in (('hand', 'chest'), ('foot', 'world')):
+                self.log.info(f'{get_(2)}limb: {limb}')
+                self.log.info(f'{get_(2)}ref_limb: {ref_limb}')
+                base_name = f'{side}_{limb}_ik'
+                parents = pm.ls(f'{base_name}*{suffix}')
+
+                ref_parent = None
+                for i, parent in enumerate(parents):
+                    if ref_limb in parent.shortName():
+                        ref_parent = parents.pop(i)
+                self.log.info(f'{get_(3)}ref_parent: {ref_parent}')
+
+                ref_matrix = pm.xform(ref_parent, q=True, ws=True, matrix=True)
+                self.log.info(f'{get_(4)}ref_matrix: {ref_matrix}')
+                for parent in parents:
+                    self.log.info(f'{get_(3)}parent: {parent}')
+
+                    pre_matrix = pm.xform(parent, q=True, ws=True,
+                                          matrix=True)
+                    self.log.info(f'{get_(4)}pre_matrix: {pre_matrix}')
+
+                    pm.xform(parent, ws=True, matrix=ref_matrix)
+                    post_matrix = pm.xform(parent, q=True, ws=True,
+                                           matrix=True)
+                    self.log.info(f'{get_(4)}post_matrix: {post_matrix}')
+                    parent_constraint = get_incoming_constraint(
+                            parent, ConstraintType.PARENT)
+                    leaders = get_constraint_leaders(parent_constraint)
+                    pm.parentConstraint(leaders[0],
+                                        parent_constraint,
+                                        e=True, maintainOffset=True)
+
+                    final_matrix = pm.xform(parent, q=True, ws=True,
+                                            matrix=True)
+                    self.log.info(f'{get_(4)}final_matrix: {final_matrix}')
 
     def _patch_cog_null(self):
         """
         Set cog_null's position higher to keep legs tensed when heels offset
         is applied.
         """
+        self.log.info('Patching cog_null...')
+        self.log.info('Unlocking cog_null translations...')
         self.cog_null.t.set(lock=False)
+        self.log.info(f'Setting cog_null translations to: {COG_HEELS_POS}')
         pm.xform(self.cog_null, ws=True, t=COG_HEELS_POS)
+        self.log.info(f'ReLocking cog_null translations')
         self.cog_null.t.set(lock=True)
+
+        self._patch_space_switch_parents()
 
 
     @try_report

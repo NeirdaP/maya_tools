@@ -5,7 +5,7 @@ import traceback
 import maya.cmds
 
 from smks_core.maya.animation import remove_anim_curves
-from smks_core.maya.references import import_references
+from smks_core.maya.references.cmds import import_references
 from smks_core.maya.rigging.selection_sets import create_pattern_set
 
 file_path = os.path.join(

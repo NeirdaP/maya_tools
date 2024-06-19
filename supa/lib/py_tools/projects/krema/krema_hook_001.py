@@ -20,7 +20,7 @@ try:
     logger = LOGGER.getLogger('HOOK')
 
     from smks_core.maya.animation import remove_anim_curves
-    from smks_core.maya.references import import_references
+    from smks_core.maya.references.cmds import import_references
     from smks_core.maya.rigging.clean import clean_scene
     from smks_core.maya.rigging.selection_sets import create_pattern_set
     from smks_core.pipe.kabaret.organ.bksn import add_to_BKSN

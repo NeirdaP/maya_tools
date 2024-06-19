@@ -4,7 +4,7 @@ import maya.cmds
 from smks_core.logging import LOGGER
 from smks_core.maya.animation import remove_anim_curves
 from smks_core.maya.naming import remove_all_namespaces
-from smks_core.maya.references import import_references
+from smks_core.maya.references.cmds import import_references
 from smks_core.maya.rigging.actor import actorize
 from smks_core.maya.rigging.rig_tools import lock_rig
 

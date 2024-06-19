@@ -28,7 +28,7 @@ try:
     # START ###################################################################
     LOGGER.info('Start...')
     from smks_core.maya.animation import remove_all_anim_curves
-    from smks_core.maya.references import import_references
+    from smks_core.maya.references.cmds import import_references
     from smks_core.maya.rigging.rig_tools import lock_rig
 
     import_references()
