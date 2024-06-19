@@ -1,8 +1,8 @@
 from qtpy.QtCore import QSize, Qt
 from qtpy.QtWidgets import (QListWidget, QHBoxLayout, QVBoxLayout, QLabel,
                             QGridLayout, QGroupBox, QLineEdit, )
-from smks_core.maya.references import (get_references, get_ref_namespace,
-                                       rename_reference)
+from smks_core.maya.references import rename_reference
+from smks_core.maya.references.cmds import get_references, get_ref_namespace
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
