@@ -70,10 +70,10 @@ def auto_animate():
 
 
 def patch_dvs():
-    dv_dict = {'hand_ik': 'traj',
-               'arm_pv': 'cog',
-                'leg_pv': 'cog',
-               'foot_ik': 'cog'}
+    dv_dict = {'arm_pv': 'cog',
+               'hand_ik': 'cog',
+               'leg_pv': 'traj',
+               'foot_ik': 'traj'}
     LOGGER.info('Setting default_values...')
     for name, limb in dv_dict.items():
         LOGGER.info(f'- name: {name}, limb: {limb}')
