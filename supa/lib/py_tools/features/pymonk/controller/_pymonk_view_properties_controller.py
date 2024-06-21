@@ -54,8 +54,8 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
         :return: user choice
         :rtype: int
         """
-        assert isinstance(message, str), f'Expected a message of type str, ' \
-                                         f'got: {type(message)}'
+        assert isinstance(message, str), (f'Expected a message of type str, '
+                                          f'got: {type(message)}')
         dialog = ConfirmDialog(message)
         return dialog.exec_()
 

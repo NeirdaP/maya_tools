@@ -2,6 +2,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
 from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.python.dicts import count_key_occurrences
 from smks_core.python.json_tools import get_ordered_dict_from_file
 
@@ -51,6 +52,20 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         return MayaAsset(model=None, name=self._get_user_name_input(),
                          naming_convention_name=self.ui_naming_convention_name)
 
+    def _get_asset_structure_dict_from_user(self) -> dict:
+        """
+        Get the asset structure data file path from pipe controller.
+        Ask user to specify the file path from this location.
+        Return the content of the selected json file as a dict.
+        Returns:
+
+        """
+        directory = self.pipe_controller.get_asset_structure_data_file_path()
+        user_file_path = self.maya_controller.get_user_file_path(True,
+                                                                 directory)
+        asset_structure_dict = get_ordered_dict_from_file(user_file_path)
+        return asset_structure_dict
+
     @undoable
     @notify_user
     def _import_asset_structure(self, asset):
@@ -58,15 +73,16 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
-        directory = self.pipe_controller.get_asset_structure_data_file_path()
-        user_file_path = self.maya_controller.get_user_file_path(True,
-                                                                 directory)
-        asset_structure_dict = get_ordered_dict_from_file(user_file_path)
+        asset_structure_dict = self._get_asset_structure_dict_from_user()
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Applying asset structure')
-        asset.apply_preset(asset_structure_dict)
-        self.progress_dialog.end_progress('Asset Structure has been '
-                                          'successfully applied.')
+        try:
+            asset.apply_preset(asset_structure_dict)
+            self.progress_dialog.end_progress('Asset Structure has been '
+                                              'successfully applied.')
+        except ExistingAssetStructureError as e:
+            self.progress_dialog.end_progress(str(e))
+            raise e
 
     @undoable
     @notify_user
@@ -87,11 +103,17 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         """
         Delete all children limbs of the root
         """
-        self._get_user_confirm('You are about to delete all limbs from the '
-                               'scene and loose the asset structure.\nYou '
-                               'won\'t be able to generate guides or rig '
-                               'controllers without creating a new asset.\nDo '
-                               'you wish to continue?')
+        if not self._get_user_confirm('You are about to delete all limbs from '
+                                      'the scene and loose the asset '
+                                      'structure.\n'
+                                      'You won\'t be able to generate guides '
+                                      'or rig controllers without creating a '
+                                      'new asset.\n'
+                                      'Do you wish to continue?'):
+            LOGGER.info('Deletion cancelled by user.')
+            self.message('Deletion cancelled by user.')
+            return
+
         self.progress_dialog.start_progress(asset, asset.size,
                                             status='Deleting asset limbs')
         asset.add_handler(self.progress_dialog.increment_progress)
