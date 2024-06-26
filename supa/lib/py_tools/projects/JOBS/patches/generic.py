@@ -55,6 +55,18 @@ def patch_upper_teeth():
     pm.parentConstraint(rivet, null, mo=True)
 
 
+def patch_shirt_offset():
+    LOGGER.info('Running patch_shirt_offset...')
+    grps = pm.ls('facial:shirt_skin_offset_anim_grp')
+    chests = pm.ls('chest_1_anim')
+    assert len(grps) == 1, f'Expected exactly 1 grp, got: {grps}.'
+    assert len(chests) == 1, f'Expected exactly 1 chest, got: {chests}.'
+    grp = grps[0]
+    chest = chests[0]
+    LOGGER.info(f'parenting: {grp} -> {chest}')
+    pm.parent(grp, chest)
+
+
 def unlock_rig_root_grp():
     pm.lockNode('rig_root_grp', l=False)
 
@@ -146,6 +158,7 @@ def patch_generic(namespace='facial:'):
     constrain_facial(namespace=namespace)
     patch_jaw()
     patch_upper_teeth()
+    patch_shirt_offset()
     # patch_teeth()
     # patch_spine()
     # connect_female_attr()

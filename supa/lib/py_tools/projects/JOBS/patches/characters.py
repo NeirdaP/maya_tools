@@ -161,6 +161,9 @@ class CharacterPatcher(AbstractPatcher):
             for teeth_name, asset_names_list in ASSET_NAME_TO_TEETH.items():
                 if self.asset_name in asset_names_list:
                     search = teeth_name
+
+            if not search:
+                search = 'mono_discarded'
             self.log.info(f'Asset {self.asset_name} is a child.')
         self.log.info(f'{get_(1)}Returning teeth: {search}')
         return search
@@ -230,8 +233,10 @@ class CharacterPatcher(AbstractPatcher):
             limb_type:
         Returns:
         """
+        self.log.info(f'Deleting removable limb_type: {limb_type} ...')
         limbs = self.pymonk_asset.filter_limbs(limb_type, side=None,
                                            increment=None)
+        self.log.info(f'{get_(1)}limbs: {limbs}')
         self.pymonk_asset.delete_limbs(limbs)
 
     @try_report

@@ -77,8 +77,8 @@ def set_enum_dv(full_attr: str, search: str):
     LOGGER.info(f'attr: {attr}')
     enum = pm.getEnums(attr)
     valid_keys = [key for key in enum.keys() if search in key.lower()]
-    assert len(valid_keys) == 1, ('Expected exactly one valid key, '
-                                  f'got: {valid_keys}')
+    assert len(valid_keys) == 1, (f'Expected exactly one valid key, got: '
+                                  f'{valid_keys}')
     valid_key = valid_keys[0]
     LOGGER.info(f'{get_(1)}valid_key: {valid_key}')
     attr.set(valid_key)

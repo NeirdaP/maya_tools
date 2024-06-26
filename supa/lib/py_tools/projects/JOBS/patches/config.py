@@ -40,6 +40,12 @@ class LimbType:
     POCKET_FIX = 'pocket_fix'
     POCKET = 'pocket'
     HEADWEAR = 'headwear'
+    FACEACCESSORY001 = 'faceAccessory001'
+    FACEACCESSORY005 = 'faceAccessory005'
+    FACEACCESSORY010 = 'faceAccessory010'
+    FACEACCESSORY011 = 'faceAccessory011'
+    FACEACCESSORY012 = 'faceAccessory012'
+    FACEACCESSORY017 = 'faceAccessory017'
 
 
 LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
@@ -63,7 +69,19 @@ LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
                             (LimbType.LITTLEWICK, ('unknown',)),
                             (LimbType.TALLWICK, ('unknown',)),
                             (LimbType.HEADWEAR, ('unknown',)),
-                            (LimbType.PIGTAIL, ('haircut023', ))
+                            (LimbType.PIGTAIL, ('haircut023', )),
+                            (LimbType.FACEACCESSORY001, ('faceAccessory001',
+                                                         )),
+                            (LimbType.FACEACCESSORY005, ('faceAccessory005',
+                                                         )),
+                            (LimbType.FACEACCESSORY010, ('faceAccessory010',
+                                                         )),
+                            (LimbType.FACEACCESSORY011, ('faceAccessory011',
+                                                         )),
+                            (LimbType.FACEACCESSORY012, ('faceAccessory012',
+                                                         )),
+                            (LimbType.FACEACCESSORY017, ('faceAccessory017',
+                                                         )),
                             ])
 
 
