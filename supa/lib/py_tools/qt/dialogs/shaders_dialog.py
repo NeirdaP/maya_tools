@@ -10,10 +10,10 @@ from smks_core.maya.shaders import (get_assigned_shaders,
                                     assignObjectListToShader, unassign_shader)
 from smks_core.maya.shapes import get_intermediate_state, get_ghost_shapes
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.widgets.buttons.icon_button import IconWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

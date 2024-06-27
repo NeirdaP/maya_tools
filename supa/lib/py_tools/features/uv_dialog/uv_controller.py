@@ -10,7 +10,7 @@ from smks_core.maya.uvs import transfert_shape_uvs
 
 from smks_core.maya.controllers.scene_controller import MayaSceneController
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.smart_dialogs import ChoiceDialog
+from supa.lib.py_tools.qt.dialogs.choice_dialog import ChoiceDialog
 
 
 class UvController(MayaSceneController):

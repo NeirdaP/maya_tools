@@ -7,9 +7,10 @@ from smks_core.maya.history import make_interesting
 from smks_core.maya.scene import get_all_transforms, lock_nodes
 from smks_core.maya.selection import (get_selected_items,
                                       get_selected_transforms)
-from supa.lib.py_tools.qt.combo_boxes import DisplayTypeComboBox
+from supa.lib.py_tools.qt.widgets.combo_boxes.display_type_combo_box import \
+    DisplayTypeComboBox
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 

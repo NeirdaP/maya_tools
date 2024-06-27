@@ -13,7 +13,7 @@ from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import
 from smks_core.maya.rigging.selection_sets import create_set
 
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
+from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 from supa.third_party.max_scripts.modrig_duplicate import for_rig_naming
 from supa.third_party.max_scripts.rivet_tool import Facial_Tool
 

@@ -8,7 +8,7 @@ from smks_core.maya.constraint import mass_constraint
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.utils import get_tool_tip
+from supa.lib.py_tools.qt.tools import get_tool_tip
 
 
 class MassConstrainUiModel(object):

@@ -12,8 +12,7 @@ class NamePatternInputDialog(_MayaInputDialog):
         LOGGER.info('{}parent: {}'.format(SPACE, parent))
         LOGGER.info('{}parent type: {}'.format(SPACE, type(parent)))
 
-        super(NamePatternInputDialog, self).__init__(
-            parent=parent or self.maya_window)
+        super().__init__()
         self.setWindowTitle('Enter Name Pattern')
 
         text_label_value = 'Please enter a name pattern'
@@ -34,7 +33,7 @@ class InputDialog(_MayaInputDialog):
         LOGGER.debug('parent: {}'.format(parent))
         LOGGER.debug('parent type: {}'.format(type(parent)))
 
-        super(InputDialog, self).__init__(parent=parent)
+        super().__init__()
         self.setWindowTitle('Enter Text')
         self.setLabelText('\n'.join([option_label, 'Please enter a name']))
         self.setTextValue('pre filled text')
@@ -43,15 +42,13 @@ class InputDialog(_MayaInputDialog):
 class NameInputDialog(InputDialog):
     """Name Input Dialog."""
 
-    def __init__(
-            self, name='new_item', label_text='Please enter a base name',
-            option_label='', parent=None):
+    def __init__(self, name='new_item', label_text='Please enter a base name',
+                 option_label='', parent=None):
         """Constructor."""
         LOGGER.debug('name: {}'.format(name))
         LOGGER.debug('option_label: {}'.format(option_label))
         LOGGER.debug('parent: {}'.format(parent))
-        super(NameInputDialog, self).__init__(
-            option_label=option_label, parent=parent)
+        super().__init__(option_label=option_label, parent=parent)
         self.setWindowTitle('Enter Name')
         self.setLabelText(label_text)
         self.setTextValue(name)

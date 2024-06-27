@@ -1,8 +1,8 @@
-from qtpy import QtWidgets, QtCore, QtGui
-from supa import resources
+from qtpy import QtWidgets, QtCore
+
 from supa.lib.py_tools.qt import DockableDialog
-from supa.lib.py_tools.qt import utils
-# from supa.lib.py_tools.features.sanity_check.checks import REGISTERED_CHECKS
+from supa.lib.py_tools.qt.tools import get_tool_tip
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from .buttons import Button
 
 
@@ -76,15 +76,9 @@ class CheckLauncherDialog(DockableDialog):
         checks_tab.setLayout(self.checks_layout)  # N1c0
 
 
-        tabs.addTab(test_tab,
-                    QtGui.QIcon(resources.get_file_path('icons', 'model')),
-                    "Test blocs")  # N1c0
-        tabs.addTab(checks_tab,
-                    QtGui.QIcon(resources.get_file_path('icons', 'clipboard')),
-                    "Checks")  # N1c0
-        tabs.addTab(bg_color_tab,
-                    QtGui.QIcon(resources.get_file_path('icons', 'rainbow')),
-                    "Bg Color")  # N1c0
+        tabs.addTab(test_tab, SmartIcon('model'), "Test blocs")  # N1c0
+        tabs.addTab(checks_tab, SmartIcon('clipboard'), "Checks")  # N1c0
+        tabs.addTab(bg_color_tab, SmartIcon('rainbow'), "Bg Color")  # N1c0
 
         self.layout().addWidget(tabs)
 
@@ -93,8 +87,7 @@ class CheckLauncherDialog(DockableDialog):
 
         self.setMinimumWidth(350)
 
-        self.setWindowIcon(
-            QtGui.QIcon(resources.get_file_path('icons', 'k_snapshot')))
+        self.setWindowIcon(SmartIcon('k_snapshot'))
 
         self.show()
 
@@ -105,7 +98,7 @@ class CheckLauncherDialog(DockableDialog):
 
         button.clicked.connect(check.run)
 
-        button.setToolTip(utils.get_tool_tip(callback))
+        button.setToolTip(get_tool_tip(callback))
         self.checks_layout.addWidget(button)
 
     def _create_cubes(self):

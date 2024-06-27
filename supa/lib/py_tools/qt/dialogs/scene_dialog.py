@@ -8,8 +8,8 @@ from smks_core.maya.references.cmds import delete_ref_nodes
 from smks_core.maya.scene import delete_unused_nodes, wipe_plugins
 from smks_core.maya.shapes import delete_items_ghost_shapes
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

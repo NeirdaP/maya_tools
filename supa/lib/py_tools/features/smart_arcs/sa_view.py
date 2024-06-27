@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGroupBox,
 
 from smks_core.logging import LOGGER
 
-from supa.lib.py_tools.qt import qt_tools
+from supa.lib.py_tools.qt import tools
 from supa.lib.py_tools.qt.config import Color
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

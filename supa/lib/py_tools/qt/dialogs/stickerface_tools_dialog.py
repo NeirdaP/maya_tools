@@ -1,9 +1,6 @@
 from smks_core.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QListWidget
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-
-
-# from supa.lib.py_tools.projects.BrawlStars import patches
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 
 class StickerfaceToolsDialog(MayaDialog):

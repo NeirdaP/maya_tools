@@ -11,7 +11,7 @@ from smks_core.maya.rigging.shapes.presets.exceptions import (
 from smks_core.maya.controllers.scene_controller import MayaSceneController
 from smks_core.python.properties import model_property
 
-from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 
 

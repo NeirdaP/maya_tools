@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.dialogs.reset_attributes_dialog import (
     ResetAttributesDialog, ResetAttributesModel, )
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel

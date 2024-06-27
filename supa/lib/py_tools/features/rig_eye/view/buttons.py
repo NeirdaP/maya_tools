@@ -1,6 +1,7 @@
 from qtpy import QtWidgets
+
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt.tools import get_tool_tip
 
 
 class EditUVsButton(QtWidgets.QPushButton):
@@ -25,7 +26,7 @@ class EditUVsButton(QtWidgets.QPushButton):
         self.toggled.connect(callback)
 
         if not isinstance(callback, str):
-            tool_tip = utils.get_tool_tip(callback)
+            tool_tip = get_tool_tip(callback)
             LOGGER.debug(
                 'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
             LOGGER.debug('self.parent: {}'.format(self.parent()))

@@ -3,6 +3,10 @@ import os
 from qtpy.QtGui import QPixmap, QBrush, QPushButton, QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
+import supa.lib.py_tools.features.skinning_panel.dialogs.warning_dialog
+import supa.lib.py_tools.qt.dialogs.confirm_dialog
+import supa.lib.py_tools.qt.dialogs.progress_dialog
+import supa.lib.py_tools.qt.dialogs.thumbnail_dialog
 from smks_core.logging import LOGGER
 
 from smks_core.maya.animation import get_current_frame
@@ -300,7 +304,7 @@ class ImportWidget(QWidget):
 
     # Confirm -----------------------------------------------------------------
     def confirm_delete_anim_data(self):
-        self.confirm_dialog = dialog.ConfirmDialog(
+        self.confirm_dialog = supa.lib.py_tools.qt.dialogs.confirm_dialog.ConfirmDialog(
             'Deleting Saved data is not Undoable.\n'
             'Are you sure you want to delete these data?')
         delete_data = self.confirm_dialog.exec_()
@@ -314,7 +318,7 @@ class ImportWidget(QWidget):
         logging = self._init_logging('confirm_publish_anim_data')
         LOGGER.debug('confirm_publish_anim_data()...')
 
-        self.confirm_dialog = dialog.ConfirmDialog(
+        self.confirm_dialog = supa.lib.py_tools.qt.dialogs.confirm_dialog.ConfirmDialog(
             'Do you want to publish these data?\n'
             '(Data will then be set to public)')
         publish_data = self.confirm_dialog.exec_()
@@ -328,7 +332,7 @@ class ImportWidget(QWidget):
         LOGGER.setLevel(LOGGER.INFO)
         LOGGER.debug('confirm_unpublish_anim_data')
 
-        self.confirm_dialog = dialog.ConfirmDialog(
+        self.confirm_dialog = supa.lib.py_tools.qt.dialogs.confirm_dialog.ConfirmDialog(
             'Do you want to unpublish these data?')
         unpublish_data = self.confirm_dialog.exec_()
 
@@ -348,7 +352,7 @@ class ImportWidget(QWidget):
                     self.model.selected_data_file))
             return False
 
-        self.confirm_dialog = dialog.ConfirmDialog(
+        self.confirm_dialog = supa.lib.py_tools.qt.dialogs.confirm_dialog.ConfirmDialog(
             'Do you want to lock these data?')
         lock_data = self.confirm_dialog.exec_()
 
@@ -360,7 +364,7 @@ class ImportWidget(QWidget):
     def confirm_unlock_anim_data(self):
         logging = self._init_logging('confirm_unlock_anim_data')
         LOGGER.debug('confirm_unlock_anim_data')
-        self.confirm_dialog = dialog.ConfirmDialog(
+        self.confirm_dialog = supa.lib.py_tools.qt.dialogs.confirm_dialog.ConfirmDialog(
             'Do you want to unlock these data?')
         unlock_data = self.confirm_dialog.exec_()
 
@@ -373,7 +377,7 @@ class ImportWidget(QWidget):
         logging = self._init_logging('confirm_edit_anim_data')
         message = 'Do you want to edit these data?'
         LOGGER.debug(message)
-        self.confirm_dialog = dialog.ConfirmDialog(message)
+        self.confirm_dialog = supa.lib.py_tools.qt.dialogs.confirm_dialog.ConfirmDialog(message)
 
         if self.confirm_dialog.exec_():
             self.controller.edit_anim_data()
@@ -463,7 +467,7 @@ class ImportWidget(QWidget):
         logging = self._init_logging('edit_thumbnail_data')
         LOGGER.debug('editing thumbnail_data...')
 
-        self.thumbnail_dialog = dialog.ThumbnailDialog(self)
+        self.thumbnail_dialog = supa.lib.py_tools.qt.dialogs.thumbnail_dialog.ThumbnailDialog(self)
         result = self.thumbnail_dialog.exec_()
         if result == self.thumbnail_dialog.Accepted:
             thumbnail_pixmap = self.thumbnail_dialog.get_thumbnail()
@@ -520,11 +524,11 @@ class ImportWidget(QWidget):
             .format(self.model.selected_data_file))
 
         if not self.model.selected_data_file:
-            warning_dialog = dialog.WarningDialog(
+            warning_dialog = supa.lib.py_tools.features.skinning_panel.dialogs.warning_dialog.WarningDialog(
                 'Please select a saved data file first.')
             warning_dialog.exec_()
         else:
-            progress_dialog = dialog.ProgressDialog(
+            progress_dialog = supa.lib.py_tools.qt.dialogs.progress_dialog.ProgressDialog(
                 'Importing animation data...')
 
             def progress_callback(progress=None, maximum=None):

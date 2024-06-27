@@ -1,4 +1,5 @@
-from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog as BaseErrorDialog
+from supa.lib.py_tools.qt.dialogs.error_dialog import \
+    ErrorDialog as BaseErrorDialog
 
 
 class ErrorDialog(BaseErrorDialog):

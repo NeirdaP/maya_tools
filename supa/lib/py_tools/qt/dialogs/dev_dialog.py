@@ -1,5 +1,5 @@
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from qtpy.QtWidgets import QVBoxLayout, QLabel
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 import supa
 import smks_core
 from smks_core.logging import LOGGER
@@ -9,12 +9,12 @@ class DevDialog(MayaDialog):
     """DevDialog"""
     ui_name = 'Dev_Dialog'
 
-    def __init__(self, *args, **kwargs):
-        super(DevDialog, self).__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
 
-        self.setLayout(QtWidgets.QVBoxLayout())
-        self.mt_lbl = QtWidgets.QLabel(self.supa)
-        self.sc_lbl = QtWidgets.QLabel(self.smks_core)
+        self.setLayout(QVBoxLayout())
+        self.mt_lbl = QLabel(self.supa)
+        self.sc_lbl = QLabel(self.smks_core)
         self.layout().addWidget(self.mt_lbl)
         self.layout().addWidget(self.sc_lbl)
         self._update_labels()

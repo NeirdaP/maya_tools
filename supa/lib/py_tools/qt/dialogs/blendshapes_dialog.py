@@ -2,6 +2,7 @@ from qtpy.QtGui import QDoubleValidator
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
                             QCheckBox)
 
+import supa.lib.py_tools.qt.dialogs.confirm_dialog
 from smks_core.logging import LOGGER
 
 from smks_core.maya.blendshapes import (get_blendshapes_nodes_from_item,
@@ -17,8 +18,7 @@ from smks_core.maya.rigging.extract_blendshapes import (
 from smks_core.maya.selection import (get_selected_items, get_selected_meshes,
                                       select_items)
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
@@ -376,7 +376,7 @@ class BlendShapesDialog(MayaDialog):
                 "No blendshape node found from source item: '{}'.".format(
                     source_item))
 
-        confirm_dialog = smart_dialogs.ConfirmDialog(
+        confirm_dialog = supa.lib.py_tools.qt.dialogs.confirm_dialog.ConfirmDialog(
             "You are about to replicate {} blendshape nodes from item: {}"
             "\n{}\nOnto item: {}".format(
                 len(source_bs_nodes),

@@ -1,0 +1,12 @@
+from smks_core.maya.rigging.config import RIG_MODES
+from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import \
+    TypeComboBox
+
+
+class RigModeComboBox(TypeComboBox):
+    """Rig Mode"""
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+        self.types = list(RIG_MODES)
+        self.types.insert(0, 'none')
+        self.set_items()

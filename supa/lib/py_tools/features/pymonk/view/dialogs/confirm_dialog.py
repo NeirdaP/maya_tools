@@ -1,5 +1,5 @@
-from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog as \
-    BaseConfirmDialog
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import \
+    ConfirmDialog as BaseConfirmDialog
 
 
 class ConfirmDialog(BaseConfirmDialog):

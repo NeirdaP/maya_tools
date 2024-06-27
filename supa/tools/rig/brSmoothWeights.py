@@ -17,7 +17,7 @@ class BrSmoothWeights(Tool):
     def run(self, session, environment, context_oid):
         import maya
         # from smks_core.utils.maya import display
-        from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
+        from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 
         maya.cmds.loadPlugin('matrixNodes.mll')
         maya.mel.eval(

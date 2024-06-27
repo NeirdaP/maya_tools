@@ -6,7 +6,7 @@ from smks_core.maya.create_items import create_snapped_locators
 from smks_core.maya.rigging.rig_tools import create_snapped_controller
 from smks_core.maya.selection import select_controllers
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets import tangent_ui, time_offset_ui

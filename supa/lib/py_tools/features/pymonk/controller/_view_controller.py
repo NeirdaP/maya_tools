@@ -1,14 +1,15 @@
+import supa.lib.py_tools.qt.dialogs.choice_dialog
 from smks_core.logging import LOGGER
 
 from smks_core.maya.uvs import get_valid_source_shape
 from smks_core.maya.uvs import get_valid_dest_shape
 from smks_core.exceptions import TooManyShapesError
 
-from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.features.pymonk.view.dialogs.name_input_dialog import \
-    NameInputDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.name_input_dialog import (
+    NameInputDialog)
 
-from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller import MayaMVCController
+from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
+    import MayaMVCController
 
 
 class ViewController(MayaMVCController):
@@ -69,7 +70,7 @@ class ViewController(MayaMVCController):
         try:
             source_shape = get_valid_source_shape(source_msh)
         except TooManyShapesError as e:
-            self._choice_dialog = smart_dialogs.ChoiceDialog(
+            self._choice_dialog = supa.lib.py_tools.qt.dialogs.choice_dialog.ChoiceDialog(
                 message=e.message, items=e.shapes)
             if self._choice_dialog.exec_():
                 source_shape = self._choice_dialog.user_choice
@@ -89,7 +90,7 @@ class ViewController(MayaMVCController):
                 destination_shape = get_valid_dest_shape(dest_msh)
                 destination_shapes.append(destination_shape)
             except TooManyShapesError as e:
-                self._choice_dialog = smart_dialogs.ChoiceDialog(
+                self._choice_dialog = supa.lib.py_tools.qt.dialogs.choice_dialog.ChoiceDialog(
                     message=e.message, items=e.shapes)
                 if self._choice_dialog.exec_():
                     destination_shape = self._choice_dialog.user_choice

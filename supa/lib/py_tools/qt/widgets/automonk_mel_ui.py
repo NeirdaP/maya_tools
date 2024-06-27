@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
 from supa.lib.py_tools.qt.widgets import rig_fingers_mel_ui
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

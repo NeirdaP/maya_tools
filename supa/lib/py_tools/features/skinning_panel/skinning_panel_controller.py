@@ -1,15 +1,18 @@
 from maya import cmds as mc
 
 import pymel.core as pm
+from pymel.core.nodetypes import SkinCluster, Transform
 
 from smks_core.exceptions import NoSkinClusterError, MissingInfluencesError
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, get_
+from smks_core.maya.deformers.skin_clusters.get.pymel import (
+    get_skin_cluster_config_dict, get_skin_clusters)
 from smks_core.maya.naming import get_base_name
 
 from smks_core.maya.deformers.skin_clusters.tools import (
     copy_skin, copy_skin_vertices, export_skin_weights_to_file,
-    import_skin_weights_from_file)
+    import_skin_weights_from_file, MirrorTuple, _get_dest_skin_cluster)
 from smks_core.maya.deformers.skin_clusters.config import (
     SurfaceAssociation, InfluenceAssociation, INFLUENCE_ASSOCIATIONS)
 
@@ -25,13 +28,15 @@ from smks_core.python.time import measure_elapsed_time
 from smks_core.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.xport_path_controller import (
     XportPathController)
+from supa.lib.py_tools.features.skinning_panel.dialogs.skin_cluster_selection_dialog import \
+    SkinClusterSelectionDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
-from supa.lib.py_tools.features.skinning_panel.skin_dialogs import (
-    SelectionDialog)
+from supa.lib.py_tools.features.skinning_panel.dialogs.selection_dialog import \
+    SelectionDialog
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
     SkinViewController)
 
@@ -167,28 +172,18 @@ class SkinningPanelController(SkinViewController):
 
     def set_surface_association(self, text):
         self.surface_association = text
-        LOGGER.info(f'self.surface_association: {self.surface_association}')
 
     #         ___
     # \  / | |__  |  |
     #  \/  | |___ |/\|
     def set_influence_association1(self, index):
         self.influence_association1 = INFLUENCE_ASSOCIATIONS[index]
-        LOGGER.info(f'self.influence_association1: '
-                    f'{self.influence_association1}')
-        LOGGER.info(f'self.influence_association: {self.influence_association}')
 
     def set_influence_association2(self, index):
         self.influence_association2 = INFLUENCE_ASSOCIATIONS[index]
-        LOGGER.info(f'self.influence_association2: '
-                    f'{self.influence_association2}')
-        LOGGER.info(f'self.influence_association: {self.influence_association}')
 
     def set_influence_association3(self, index):
         self.influence_association3 = INFLUENCE_ASSOCIATIONS[index]
-        LOGGER.info(f'self.influence_association3: '
-                    f'{self.influence_association3}')
-        LOGGER.info(f'self.influence_association: {self.influence_association}')
 
     @notify_user
     def create_skin_proxy(self):
@@ -211,16 +206,78 @@ class SkinningPanelController(SkinViewController):
 
                 skin_proxy_builder.build()
 
-    def _skin_action(self, mirror=None):
+    @staticmethod
+    def _get_skin_cluster_from_user(
+            geometry: Transform,
+            skin_clusters: list) -> SkinCluster:
+        """
+        Ask the user to select a single skin cluster among a list of
+        skinCluster nodes.
+        Args:
+            skin_clusters: list of skinCluster nodes.
+
+        Returns:
+            single skinCluster node.
+
+        """
+        selection_dialog = SkinClusterSelectionDialog(geometry, skin_clusters)
+        LOGGER.info(f'executing dialog: {selection_dialog} ...')
+
+        result = selection_dialog.exec_()
+        LOGGER.info(f'result: {result}')
+        if result:
+            selected_skin_cluster = selection_dialog.selected_skin_cluster
+            LOGGER.info(f'selected_skin_cluster: {selected_skin_cluster}')
+            return selected_skin_cluster
+
+    def _get_skin_cluster_from_geometry(self, geometry):
+        LOGGER.info(f'Getting skin_cluster nodes from geometry: {geometry}...')
+        skin_clusters = get_skin_clusters(geometry)
+        LOGGER.info(f'{get_(1)}skin_clusters: {skin_clusters}')
+        if not skin_clusters:
+            raise NoSkinClusterError(f'Expected skinCluster from {geometry}, '
+                                     f'got: {skin_clusters}.')
+        if len(skin_clusters) == 1:
+            return skin_clusters[0]
+        else:
+            return self._get_skin_cluster_from_user(geometry, skin_clusters)
+
+    def _get_dest_skin_cluster_from_geometry(self, geometry):
+        try:
+            return self._get_skin_cluster_from_geometry(geometry)
+        except NoSkinClusterError as e:
+            return None
+
+    def _skin_action(self, mirror: MirrorTuple=None):
         selected_deformables = self.selected_deformables
         destination_geometries = selected_deformables[:-1]
         source_geo = selected_deformables[-1]
+        source_skin_cluster = self._get_skin_cluster_from_geometry(source_geo)
+        LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
 
         for destination_geo in destination_geometries:
-            copy_skin(source_geo=source_geo, destination_geo=destination_geo,
-                      mirror=mirror,
-                      surface_association=self.surface_association,
-                      influence_association=self.influence_association)
+            dest_skin_cluster = self._get_dest_skin_cluster_from_geometry(
+                    destination_geo)
+            if dest_skin_cluster is None:
+                config_dict = get_skin_cluster_config_dict(source_skin_cluster,
+                                                           mirror)
+
+                dest_skin_cluster = _get_dest_skin_cluster(destination_geo,
+                                                           config_dict)
+            LOGGER.info(f'{get_(1)}dest_skin_cluster: {dest_skin_cluster}')
+
+            self.confirm_dialog = ConfirmDialog('You are about to copy skin '
+                                                'weights from source '
+                                                f'skinCluster:\n'
+                                                f'{source_skin_cluster}\nto '
+                                                f'destination skinCluster:\n'
+                                                f'{dest_skin_cluster}.')
+            if self.confirm_dialog.exec_():
+                copy_skin(source_skin_cluster,
+                          dest_skin_cluster,
+                          mirror=mirror,
+                          surface_association=self.surface_association,
+                          influence_association=self.influence_association)
 
     def copy_skin(self):
         """
@@ -340,7 +397,8 @@ class SkinningPanelController(SkinViewController):
             file_path = self.file_path
         import_skin_weights_from_file(self.deformable_item, file_path)
 
-    def copy_skin_from_proxy(self, source_skin_proxy, mirror=None):
+    def copy_skin_from_proxy(self, source_skin_proxy,
+                             mirror: MirrorTuple=None):
         assert isinstance(source_skin_proxy, pm.nt.Transform), (
             f'Expected a transform node, got: {source_skin_proxy}')
         selected_deformables = self.selected_deformables

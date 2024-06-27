@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QComboBox,
                             QSizePolicy)
 
-from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt.tools import get_tool_tip
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -11,7 +11,7 @@ class DisplayWidget(QWidget):
 
     def __init__(self, parent=None):
         """Constructor."""
-        super(DisplayWidget, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
         self._controller = None
 
@@ -75,7 +75,7 @@ class DisplayWidget(QWidget):
 
         callback = controller.set_draw_style
         self.draw_style_combo_box.activated.connect(callback)
-        self.draw_style_combo_box.setToolTip(utils.get_tool_tip(callback))
+        self.draw_style_combo_box.setToolTip(get_tool_tip(callback))
 
         self.jo_on_btn.subscribe(controller.show_jo)
         self.jo_off_btn.subscribe(controller.hide_jo)

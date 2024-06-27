@@ -1,8 +1,8 @@
 """Create From Loops Ui Module."""
+import supa.lib.py_tools.qt.widgets.combo_boxes.mirror_plane_combo_box
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -119,7 +119,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         self.show_local_axis_cb = check_boxes[2]
 
         # label = QtWidgets.QLabel('Mirror Plane')
-        self.mirror_plane_combo_box = combo_boxes.MirrorPlaneComboBox()
+        self.mirror_plane_combo_box = supa.lib.py_tools.qt.widgets.combo_boxes.mirror_plane_combo_box.MirrorPlaneComboBox()
         self.mirror_plane_combo_box.currentIndexChanged.connect(
             self._set_mirror_plane)
         options_layout.addWidget(self.mirror_plane_combo_box)

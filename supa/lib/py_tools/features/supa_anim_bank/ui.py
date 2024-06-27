@@ -9,7 +9,7 @@ from smks_core.maya.scene import mPrint
 
 from smks_core.python.environments import get_current_user
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.styles import Style
 
 from supa.lib.py_tools.features.supa_anim_bank import controller

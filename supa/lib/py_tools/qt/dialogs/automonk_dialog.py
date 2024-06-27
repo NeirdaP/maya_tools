@@ -6,7 +6,7 @@ from collections import OrderedDict
 from qtpy.QtWidgets import (QComboBox, QVBoxLayout, QTabWidget, QWidget,
                             QGridLayout, QLabel, QSpinBox)
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 

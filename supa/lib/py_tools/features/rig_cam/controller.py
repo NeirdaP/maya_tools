@@ -8,9 +8,9 @@ from smks_core.python.properties import model_property
 
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller \
     import MayaMVCController
-from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt.decorators import notify_user
 
-from .view import ConfirmDialog
+from supa.lib.py_tools.features.rig_cam.view import ConfirmDialog
 
 
 class RigCamController(MayaMVCController):
@@ -23,7 +23,7 @@ class RigCamController(MayaMVCController):
 
     ui_add_aim = model_property('ui_add_aim', False)
 
-    @decorators.notify_user
+    @notify_user
     def rig_cams(self):
         cam_dialog = ConfirmDialog(self.selected_cameras)
         if cam_dialog.exec_():

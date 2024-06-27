@@ -1,5 +1,7 @@
 import os
 import maya.OpenMayaUI as omui
+
+import supa.lib.py_tools.qt.dialogs.confirm_dialog
 from smks_core.logging import LOGGER
 import maya
 from qtpy import QtGui, QtWidgets, QtCore
@@ -131,7 +133,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         save = 1
         file_path = root_instance.get_export_path()
         if os.path.isfile(file_path):
-            self.confirm_dialog = supa_dialog.ConfirmDialog(
+            self.confirm_dialog = supa.lib.py_tools.qt.dialogs.confirm_dialog.ConfirmDialog(
                 "destination_file_path already exists:"
                 "\n{}"
                 "\n\nDo you want to override it?"

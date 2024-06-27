@@ -4,7 +4,7 @@ from qtpy.QtGui import QCursor
 from supa.lib.py_tools.features.pymonk.view.\
     _mirror_direction_radio_button_layout import (
     _MirrorDirectionRadioButtonLayout)
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 

@@ -70,7 +70,6 @@ class SkinProxyCopyWidget(QWidget):
         button = QPushButton(f'Skin as {nice_name}')
         button.setToolTip(f'Copy skin weights from {proxy_name} onto '
                           f'selected items.')
-        LOGGER.info(f'proxy: {proxy}')
         # callback = lambda p=proxy: controller.copy_skin_from_proxy(p)
         callback = partial(controller.copy_skin_from_proxy, proxy)
         button.clicked.connect(callback)
@@ -97,7 +96,6 @@ class SkinProxyCopyWidget(QWidget):
 
         """
         layout = QGridLayout()
-        LOGGER.info(f'proxy: {proxy}')
         skin_as_button = self._get_skin_as_button(controller, proxy)
         select_button = self._get_select_button(controller, proxy)
         layout.setColumnStretch(0, 1)

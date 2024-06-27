@@ -1,23 +1,19 @@
 from smks_core.logging import LOGGER
-from qtpy import QtGui
+from qtpy.QtGui import QColor
 
 
 class Style(object):
-    colors = {
-        'dark grey': [30, 30, 30],
-        'yellow': [255, 255, 10],
-        'light yellow': [255, 255, 120],
-        'green': [100, 255, 100],
-        'blue': [50, 200, 255],
-        'light blue': [90, 200, 200],
-        'red': [255, 140, 90],
-        'orange': [255, 100, 0],
-    }
-    align_types = {
-        'left': 'AlignLeft',
-        'center': 'AlignCenter',
-        'right': 'AlignRight'
-    }
+    colors = {'dark grey'   : [30, 30, 30],
+              'yellow': [255, 255, 10],
+              'light yellow': [255, 255, 120],
+              'green': [100, 255, 100],
+              'blue': [50, 200, 255],
+              'light blue': [90, 200, 200],
+              'red': [255, 140, 90],
+              'orange': [255, 100, 0]}
+    align_types = {'left': 'AlignLeft',
+                   'center': 'AlignCenter',
+                   'right': 'AlignRight'}
     default_text_color = 'dark grey'        # default text color
     default_font = 'bold'                   # default font type
 
@@ -27,10 +23,9 @@ class Style(object):
         if color not in Style.colors:
             raise NameError("color '{}' is not referenced yet.".format(color))
         corresponding_color = Style.colors.get(color, (0, 0, 0))
-        q_color = QtGui.QColor(
-            corresponding_color[0],
-            corresponding_color[1],
-            corresponding_color[2])
+        q_color = QColor(corresponding_color[0],
+                         corresponding_color[1],
+                         corresponding_color[2])
         color_name = q_color.name()
         LOGGER.debug('Returning color_name: {}'.format(color_name))
         return color_name
@@ -38,76 +33,63 @@ class Style(object):
     @staticmethod
     def get_align_syntaxe(align_type):
         if align_type not in Style.align_types:
-            raise NameError(
-                "align_type '{}' is not referenced yet.".format(align_type))
+            raise NameError(f"align_type '{align_type}' is not referenced "
+                            f"yet.")
 
     @staticmethod
     def get_color(color):
         style_color = Style.colors.get(color)
-        LOGGER.debug("Getting color {}... : {}".format(color, style_color))
         return style_color
 
     @staticmethod
-    def get_style(
-            q_class='QWidget',
-            bg_color=None,
-            font=None,
-            text_color=None,
-            align=''):
-        '''
+    def get_style(q_class='QWidget', bg_color=None, font=None, text_color=None,
+                  align=''):
+        """
         examples:
         QWidget {font: bold; color: dark grey; background_color: yellow}
         QLabel {qproperty-alignment: AlignRight; color: green}
-        '''
-        LOGGER.debug('get_style()...')
-        LOGGER.debug('q_class={}'.format(q_class))
-        LOGGER.debug('bg_color={}'.format(bg_color))
-        LOGGER.debug('font={}'.format(font))
-        LOGGER.debug('text_color={}'.format(text_color))
-        LOGGER.debug('align={}'.format(align))
+        Args:
+            q_class:
+            bg_color:
+            font:
+            text_color:
+            align:
 
+        Returns:
+
+        """
         style_string = ''
         if font:
             if font == 'default':
                 font = Style.font
-            font_style = 'font: {};'.format(font)
+            font_style = f'font: {font};'
             style_string += font_style
 
         if text_color:
             if text_color == 'default':
                 text_color = Style.text_color
-            text_color_style = 'color: {};'.format(
-                Style.get_color_name(text_color))
+            text_color_style = f'color: {Style.get_color_name(text_color)};'
             style_string += text_color_style
 
         if align:
-            align_style = 'qproperty-alignment: {};'.format(
-                Style.get_align_syntaxe(align))
+            align_style = (f'qproperty-alignment: '
+                           f'{Style.get_align_syntaxe(align)};')
             style_string += align_style
 
         if bg_color:
-            bg_color_style = 'background-color: {};'.format(
-                Style.get_color_name(bg_color))
+            bg_color_style = (f'background-color: '
+                              f'{Style.get_color_name(bg_color)};')
             style_string += bg_color_style
 
         # Compute style string
         style = '%s {%s}' % (q_class, style_string)
 
-        LOGGER.debug('Returning style: {}.'.format(style))
+        LOGGER.debug(f'Returning style: {style}.')
         return style
 
     @staticmethod
-    def get_colored_style(
-            q_class='QWidget',
-            bg_color=None,
-            font=None,
-            text_color=None,
-            align=''):
+    def get_colored_style(q_class='QWidget', bg_color=None, font=None,
+                          text_color=None, align=''):
 
-        return Style.get_style(
-            q_class=q_class,
-            bg_color=bg_color,
-            font=font,
-            text_color=Style.text_color,
-            align=align
-        )
+        return Style.get_style(q_class=q_class, bg_color=bg_color, font=font,
+                               text_color=Style.text_color, align=align)

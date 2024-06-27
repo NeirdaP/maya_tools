@@ -4,7 +4,7 @@ from smks_core.maya.get_closest_edges import (get_closest_edges,
                                               create_closest_rivet)
 from smks_core.maya.selection import get_selected_items
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 
 class EdgesModel(object):

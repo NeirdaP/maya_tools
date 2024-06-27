@@ -9,9 +9,9 @@ class DevDialog(AMTool):
     <h3>Dev Dialog</h3>
     <br>
     <b><i>
-    Open a toolbox to help with python module managment:
+    Open a toolbox to help with python module management:
     <br>
-    - List adress of different supamonks packages
+    - List address of different Supamonks packages
     <br>
     </b></i>
     </p>
@@ -45,11 +45,10 @@ class DevDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run tool."""
+        super().run(session, environment, context_oid)
+        from supa.lib.py_tools.qt.dialogs.dev_dialog import DevDialog
 
-        super(DevDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs import dev_dialog
-
-        self.ui = dev_dialog.DevDialog()
+        self.ui = DevDialog()
         self.ui.show()
 
 

@@ -1,12 +1,13 @@
-from qtpy import QtWidgets, QtGui
+from qtpy.QtGui import QColor
+from qtpy.QtWidgets import QPushButton, QDialog, QGridLayout
 from smks_core.logging import LOGGER
 from smks_core.maya.display import MAYA_COLORS
 from smks_core.python.properties import ctrl_property
 
 
-class ColorButton(QtWidgets.QPushButton):
+class ColorButton(QPushButton):
     def __init__(self, dialog, color_name, *args, **kwargs):
-        super(ColorButton, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
         self.color_name = color_name
         self.dialog = dialog
@@ -28,21 +29,20 @@ class ColorButton(QtWidgets.QPushButton):
         self.dialog.accept()
 
 
-class ColorDialog(QtWidgets.QDialog):
+class ColorDialog(QDialog):
     """Color Picking Dialog."""
 
     def __init__(self, *args, **kwargs):
         """."""
-        super(ColorDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.setWindowTitle('Pick a Color')
 
         max_row = 3
         colors = list(MAYA_COLORS)
         max_col = len(colors) / max_row
-        LOGGER.debug('max col = {} max row = {}'.format(max_col, max_row))
 
-        self.setLayout(QtWidgets.QGridLayout())
+        self.setLayout(QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
         self.layout().setSpacing(0)
         self.item_dict = {}
@@ -58,12 +58,11 @@ class ColorDialog(QtWidgets.QDialog):
             self.layout().addWidget(self.buttons[i], row, col)
 
             # Set Button Color
-            q_color = QtGui.QColor(
-                rgb_code[0] * 255,
-                rgb_code[1] * 255,
-                rgb_code[2] * 255)
-            self.buttons[i].setStyleSheet(
-                'QPushButton {background-color: %s;}' % (q_color.name()))
+            q_color = QColor(rgb_code[0] * 255,
+                             rgb_code[1] * 255,
+                             rgb_code[2] * 255)
+            self.buttons[i].setStyleSheet('QPushButton {background-color: %s;}'
+                                          % (q_color.name()))
             self.item_dict[color_name] = button
 
     def set_controller(self, controller):

@@ -41,7 +41,8 @@ from supa.lib.py_tools.features.rigging_dialog.controller.model_controller\
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import (
     SelectionDialog)
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog, ProgressDialog
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
+from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
 
 
 class RiggingDialogController(ModelController):

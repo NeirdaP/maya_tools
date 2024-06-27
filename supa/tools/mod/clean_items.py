@@ -29,7 +29,7 @@ class CleanItems(AMTool):
         super().run(session, environment, context_oid)
         from smks_core.maya.clean import clean_items
         from smks_core.maya.selection import get_selected_transforms
-        from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
+        from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 
         message = clean_items(get_selected_transforms())
         info_dialog = InfoDialog(message)

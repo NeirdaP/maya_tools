@@ -2,8 +2,8 @@ from qtpy import QtWidgets, QtCore
 from qtpy.QtWidgets import QInputDialog
 
 import supa.lib.py_tools.qt.widgets.buttons.smart_button
-from ...qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt.utils import get_tool_tip
+from ...qt.dialogs.maya_dialog import MayaDialog
+from ...qt.tools import get_tool_tip
 from supa.lib.py_tools.qt.styles import Style
 from . import picker_graph
 from ...qt.widgets.buttons.smart_button import SmartButton

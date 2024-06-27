@@ -1,13 +1,14 @@
-from smks_core.logging import LOGGER
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.check_widget import \
-    CheckWidget
-from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.clean_tab import \
-    CleanTab
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.features.facial_panel.facial_panel_widgets import \
-    facial_create_ui
+from smks_core.logging import LOGGER
+
+from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.check_widget\
+    import CheckWidget
+from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.clean_tab\
+    import CleanTab
+from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.\
+    facial_create_ui import FacialCreateWidget
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 
 class FacialDialog(MayaDialog):
@@ -16,22 +17,22 @@ class FacialDialog(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'facial_dialog'
 
-    def __init__(self, model_instance, *args, **kwargs):
+    def __init__(self, model_instance):
         """Constructor."""
 
-        super(FacialDialog, self).__init__(*args, **kwargs)
+        super().__init__()
 
         self.model = model_instance
         self.current_tab = None
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
-        tabs = QtWidgets.QTabWidget()
+        tabs = QTabWidget()
         tabs.currentChanged.connect(self.current_tab_changed)
         self.layout().addWidget(tabs)
 
         # Create Widget ----------------------------------------------------
-        tabs.addTab(facial_create_ui.FacialCreateWidget(), 'Create')
+        tabs.addTab(FacialCreateWidget(), 'Create')
         tabs.addTab(CheckWidget(), 'Check')
         tabs.addTab(CleanTab(), 'Clean')
 

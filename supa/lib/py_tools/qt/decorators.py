@@ -2,7 +2,7 @@ from typing import Any, Callable
 
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog
+from supa.lib.py_tools.qt.dialogs.error_dialog import ErrorDialog
 
 
 def notify_user(func: Callable) -> Any:

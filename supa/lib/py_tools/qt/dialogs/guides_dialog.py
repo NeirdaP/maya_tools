@@ -2,13 +2,13 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QGridLayout, QLabel,
                                QHBoxLayout)
 
+import supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.guides import (guide_item, unguide_items,
                                            guide_items)
 from smks_core.maya.rigging.orient import reorient_items
 from smks_core.maya.selection import get_selected_transforms
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt import combo_boxes
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -42,7 +42,7 @@ class GuidesDialog(MayaDialog):
         for i, param in enumerate(['aim', 'up']):
             label = QLabel(param)
             label.setAlignment(Qt.AlignCenter)
-            axis_combo_box = combo_boxes.AxisComboBox()
+            axis_combo_box = supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box.AxisComboBox()
 
             options_layout.addWidget(label, 0, i)
             options_layout.addWidget(axis_combo_box, 1, i)

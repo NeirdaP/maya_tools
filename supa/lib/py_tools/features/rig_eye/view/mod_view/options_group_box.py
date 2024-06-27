@@ -1,6 +1,7 @@
+import supa.lib.py_tools.qt.widgets.combo_boxes.naming_convention_combo_box
+import supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
-from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import holders
 from smks_core.python.properties import ctrl_property
 
@@ -18,8 +19,10 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
         grid_layout = QtWidgets.QGridLayout()
 
         settings = (
-            ['Side', combo_boxes.SidesComboBox],
-            ['Naming Convention', combo_boxes.NamingConventionComboBox],
+            ['Side',
+             supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box.SidesComboBox],
+            ['Naming Convention',
+             supa.lib.py_tools.qt.widgets.combo_boxes.naming_convention_combo_box.NamingConventionComboBox],
         )
         cbs = []
         for col, (name, cb) in enumerate(settings):

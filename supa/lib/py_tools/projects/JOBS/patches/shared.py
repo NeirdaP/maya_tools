@@ -11,7 +11,7 @@ from smks_core.python.lists import plural
 
 from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             WIRE_NAME)
-from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 
 
 def unlock_lineup_size():

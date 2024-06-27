@@ -1,0 +1,12 @@
+from smks_core.maya.shapes import SHAPE_TYPES
+from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import \
+    TypeComboBox
+
+
+class ShapeTypeComboBox(TypeComboBox):
+    """Shape Type"""
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+        self.types = list(SHAPE_TYPES)
+        self.types.insert(0, 'none')
+        self.set_items()

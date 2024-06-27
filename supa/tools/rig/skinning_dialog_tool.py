@@ -38,7 +38,7 @@ class SkinningDialogTool(AMTool):
 
     @property
     def view(self):
-        from supa.lib.py_tools.features.skinning_panel.skinning_dialog\
+        from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog\
             import SkinningDialog
         self._view = None
         if not self._view:

@@ -1,6 +1,13 @@
+import supa.lib.py_tools.qt.layouts.aim_axis_combo_menu_layout
+import supa.lib.py_tools.qt.layouts.naming_convention_combo_menu_layout
+import supa.lib.py_tools.qt.layouts.right_mode_combo_menu_layout
+import supa.lib.py_tools.qt.layouts.shape_preset_combo_menu_layout
+import supa.lib.py_tools.qt.layouts.shape_type_combo_menu_layout
+import supa.lib.py_tools.qt.layouts.transform_type_combo_menu_layout
+import supa.lib.py_tools.qt.layouts.up_axis_combo_menu_layout
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
+from supa.lib.py_tools.qt.layouts import combo_menu_layout as cml
 from smks_core.python.properties import ctrl_property
 
 
@@ -9,16 +16,16 @@ class MenusLayout(QtWidgets.QVBoxLayout):
         super(MenusLayout, self).__init__(*args, **kwargs)
         self._controller = None
         self.setContentsMargins(0, 0, 0, 0)
-        self.transform_type_layout = cml.TransformTypeComboMenuLayout()
-        self.shape_type_layout = cml.ShapeTypeComboMenuLayout()
-        self.shape_preset_layout = cml.ShapePresetComboMenuLayout()
-        self.aim_axis_layout = cml.AimAxisComboMenuLayout(
+        self.transform_type_layout = supa.lib.py_tools.qt.layouts.transform_type_combo_menu_layout.TransformTypeComboMenuLayout()
+        self.shape_type_layout = supa.lib.py_tools.qt.layouts.shape_type_combo_menu_layout.ShapeTypeComboMenuLayout()
+        self.shape_preset_layout = supa.lib.py_tools.qt.layouts.shape_preset_combo_menu_layout.ShapePresetComboMenuLayout()
+        self.aim_axis_layout = supa.lib.py_tools.qt.layouts.aim_axis_combo_menu_layout.AimAxisComboMenuLayout(
             menu_name='Aim', tooltip='Choose aim axis')
-        self.up_axis_layout = cml.UpAxisComboMenuLayout(
+        self.up_axis_layout = supa.lib.py_tools.qt.layouts.up_axis_combo_menu_layout.UpAxisComboMenuLayout(
             menu_name='Up', tooltip='Choose up axis')
 
-        self.rig_mode_layout = cml.RigModeComboMenuLayout()
-        self.naming_convention_layout = cml.NamingConventionComboMenuLayout()
+        self.rig_mode_layout = supa.lib.py_tools.qt.layouts.right_mode_combo_menu_layout.RigModeComboMenuLayout()
+        self.naming_convention_layout = supa.lib.py_tools.qt.layouts.naming_convention_combo_menu_layout.NamingConventionComboMenuLayout()
 
         menu_layout = QtWidgets.QGridLayout()
         menu_layout.addLayout(self.transform_type_layout, 0, 0)

@@ -1,15 +1,14 @@
-from qtpy.QtWidgets import QMenu, QAction
+from qtpy.QtWidgets import QMenu
 
 from smks_core.logging import LOGGER
-
-from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt.tools import get_nice_name
 
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class BaseContextMenu(QMenu):
     def __init__(self, *args, **kwargs):
-        super(BaseContextMenu, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
         self.setToolTipsVisible (True)
 
@@ -26,8 +25,7 @@ class BaseContextMenu(QMenu):
             if isinstance(callback, str):
                 self.addSection(icon, callback)
             else:
-                self.addAction(icon, utils.get_nice_name(callback),
-                               callback)
+                self.addAction(icon, get_nice_name(callback), callback)
                 action = self.actions()[-1]
                 tooltip = callback.__doc__
                 if tooltip:
@@ -54,7 +52,7 @@ class BaseContextMenu(QMenu):
             if isinstance(callback, str):
                 self.addSection(icon, callback)
             else:
-                self.addAction(icon, utils.get_nice_name(callback), callback)
+                self.addAction(icon, get_nice_name(callback), callback)
                 action = self.actions()[-1]
                 tooltip = callback.__doc__
                 if tooltip:
@@ -79,7 +77,7 @@ class SubContextMenu(BaseContextMenu):
             self.addSection(icon, callback)
         else:
             if not label:
-                label = utils.get_nice_name(callback)
+                label = get_nice_name(callback)
             self.addAction(icon, label, callback)
             action = self.actions()[-1]
             if tooltip:

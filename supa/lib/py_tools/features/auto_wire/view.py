@@ -1,11 +1,15 @@
-from qtpy import QtWidgets, QtCore, QtGui
+from qtpy.QtCore import Qt
+from qtpy.QtGui import QIntValidator
+from qtpy.QtWidgets import (QSlider, QVBoxLayout, QCheckBox, QLabel,
+                            QComboBox, QLineEdit, QHBoxLayout, QPushButton,
+                            QGridLayout)
 from supa.lib.py_tools.qt import DockableDialog
-from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt.decorators import notify_user
 
 
-class DefinitionSlider(QtWidgets.QSlider):
+class DefinitionSlider(QSlider):
     def __init__(self):
-        super(DefinitionSlider, self).__init__(QtCore.Qt.Horizontal)
+        super().__init__(Qt.Horizontal)
 
         self.max_value = 5
         self.min_value = 1
@@ -21,7 +25,7 @@ class DefinitionSlider(QtWidgets.QSlider):
 
 class MyWidget(DockableDialog):
     def __init__(self, ctrl):
-        super(MyWidget, self).__init__()
+        super().__init__()
 
         print(("My Widget instance : {}".format(self)))
         # setting slider max value
@@ -29,54 +33,54 @@ class MyWidget(DockableDialog):
 
         self.setWindowTitle('AutoWire')
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
         self.resize(200, 100)
 
-        self.check_symmetry_cb = QtWidgets.QCheckBox('Check symmetry')
+        self.check_symmetry_cb = QCheckBox('Check symmetry')
 
-        self.wire_type_line = QtWidgets.QLabel('Wire Type:')
-        self.wire_type_combo_box = QtWidgets.QComboBox()
+        self.wire_type_line = QLabel('Wire Type:')
+        self.wire_type_combo_box = QComboBox()
         self.wire_type_combo_box.addItems(['Lip', 'Eyelid', 'Eyebrow', 'Other'])
         self.wire_type_combo_box.currentIndexChanged[str].connect(self._update_wire_type)
 
-        self.wire_name_label = QtWidgets.QLabel('Wire Name:')
+        self.wire_name_label = QLabel('Wire Name:')
 
-        self.wire_name_line_edit = QtWidgets.QLineEdit()
+        self.wire_name_line_edit = QLineEdit()
         self.wire_name_line_edit.setText(self._wire_type.lower())
         self.wire_name_line_edit.editingFinished.connect(self._my_line_callback)
 
-        self.definition_label = QtWidgets.QLabel('Definition:')
+        self.definition_label = QLabel('Definition:')
 
         self.definition_slider = DefinitionSlider()
         self.counter_max_value = self.definition_slider.max_value * 2
         self.definition_slider.valueChanged.connect(self._update_counter_value)
         self.counter_min_value = self.definition_slider.min_value * 2
 
-        self.definition_counter = QtWidgets.QLineEdit()
-        self.definition_counter.setValidator(QtGui.QIntValidator(self.counter_min_value, self.counter_max_value))
+        self.definition_counter = QLineEdit()
+        self.definition_counter.setValidator(QIntValidator(self.counter_min_value, self.counter_max_value))
         self.definition_counter.setText("{}".format(self.wire_definition))
         self.definition_counter.textChanged.connect(self._update_slider_value)
 
-        self.create_joints_cb = QtWidgets.QCheckBox('Create Joints')
-        self.create_ctrls_cb = QtWidgets.QCheckBox('Create Ctrls')
+        self.create_joints_cb = QCheckBox('Create Joints')
+        self.create_ctrls_cb = QCheckBox('Create Ctrls')
 
-        create_wire_system_btn = QtWidgets.QPushButton('Create Wire System')
+        create_wire_system_btn = QPushButton('Create Wire System')
         create_wire_system_btn.clicked.connect(self.create_wire_system)
 
-        first_line_layout = QtWidgets.QHBoxLayout()
+        first_line_layout = QHBoxLayout()
         self.layout().addLayout(first_line_layout)
-        second_line_layout = QtWidgets.QHBoxLayout()
+        second_line_layout = QHBoxLayout()
         self.layout().addLayout(second_line_layout)
-        third_line_layout = QtWidgets.QHBoxLayout()
+        third_line_layout = QHBoxLayout()
         self.layout().addLayout(third_line_layout)
 
-        fourth_line_layout = QtWidgets.QGridLayout()
+        fourth_line_layout = QGridLayout()
         self.layout().addLayout(fourth_line_layout)
         fourth_line_layout.setColumnStretch(0, 1)
         fourth_line_layout.setColumnStretch(1, 100)
         fourth_line_layout.setColumnStretch(2, 1)
 
-        fifth_line_layout = QtWidgets.QHBoxLayout()
+        fifth_line_layout = QHBoxLayout()
         self.layout().addLayout(fifth_line_layout)
 
         first_line_layout.addWidget(self.check_symmetry_cb)
@@ -115,7 +119,7 @@ class MyWidget(DockableDialog):
     def wire_definition(self):
         return self.definition_slider.definition_value()
 
-    @decorators.notify_user
+    @notify_user
     def create_wire_system(self):
         self.controller.check_symetry()
         self.controller.generate_wire_system()

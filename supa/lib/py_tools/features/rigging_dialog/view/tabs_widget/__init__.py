@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QTabWidget
 
 from smks_core.logging import LOGGER, SPACE
-from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt.tools import get_tool_tip
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from .create_widget import CreateWidget
 from .create_from_components_widget import CreateFromComponentsWidget
@@ -9,7 +9,6 @@ from .update_shape_widget import UpdateShapeWidget
 from .rig_selected_widget import RigSelectedWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget\
     .generate_from_ffd_widget import GenerateItemsFromFfdWidget
-# from .contraint_switch import
 
 
 class TabsWidget(QTabWidget):
@@ -88,7 +87,7 @@ class TabsWidget(QTabWidget):
         LOGGER.debug('{}icon_name: {}'.format(SPACE, icon_name))
         self.addTab(widget, SmartIcon(icon_name), '')
         self._tabs.append(widget)
-        self.setTabToolTip(index, utils.get_tool_tip(widget))
+        self.setTabToolTip(index, get_tool_tip(widget))
 
     def get_create_from_components_view(self):
         return self.create_from_components_widget

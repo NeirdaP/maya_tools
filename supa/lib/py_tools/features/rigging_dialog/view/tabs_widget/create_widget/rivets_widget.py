@@ -10,10 +10,10 @@ from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.holders import SmartHolder
 from supa.lib.py_tools.qt.input_dialogs import bank
 from supa import resources
-from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog
+from supa.lib.py_tools.qt.dialogs.error_dialog import ErrorDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.tools import get_nice_name, get_tool_tip
 
 
 # class RivetsUiModel(object):

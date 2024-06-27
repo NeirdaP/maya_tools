@@ -1,3 +1,4 @@
+import supa.lib.py_tools.qt.dialogs.progress_dialog
 from smks_core.logging import LOGGER
 
 from qtpy import QtGui
@@ -104,7 +105,7 @@ class SavedDataTableWidget(QTableWidget):
             return False
 
         # Get Project's data
-        progress_dialog = dialog.ProgressDialog(
+        progress_dialog = supa.lib.py_tools.qt.dialogs.progress_dialog.ProgressDialog(
             "Reading '{}' project's Data..."
             .format(selected_project))
 
@@ -225,7 +226,7 @@ class SavedDataTableWidget(QTableWidget):
             self.update_anim_data()
 
         if self.model.anim_data:
-            progress_dialog = dialog.ProgressDialog('Filtering Data...')
+            progress_dialog = supa.lib.py_tools.qt.dialogs.progress_dialog.ProgressDialog('Filtering Data...')
 
             def progress_callback(progress=None, maximum=None):
                 if maximum:

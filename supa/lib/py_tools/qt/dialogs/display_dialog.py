@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QVBoxLayout
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget \
-    import (DisplayWidget, )
+    import DisplayWidget
 from supa.lib.py_tools.qt.widgets.resize_controller_ui import (
     ResizeControllerLayout)
 from supa.lib.py_tools.qt.widgets.set_members_display_ui import (

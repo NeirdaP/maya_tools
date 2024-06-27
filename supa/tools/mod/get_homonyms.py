@@ -13,7 +13,7 @@ class GetHomonyms(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(GetHomonyms, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return 'Homonyms'
@@ -25,12 +25,12 @@ class GetHomonyms(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(GetHomonyms, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
         from smks_core.maya.naming import sort_homonyms
-        from supa.lib.py_tools.qt import smart_dialogs
+        from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
         message = sort_homonyms()
-        info_dialog = smart_dialogs.InfoDialog(message)
+        info_dialog = InfoDialog(message)
         info_dialog.exec_()
 
 

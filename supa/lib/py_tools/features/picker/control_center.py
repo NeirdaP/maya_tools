@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.references.cmds import get_references
 
-from supa.lib.py_tools.qt.smart_dialogs import ProgressDialog
+from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
 
 from supa.lib.py_tools.features.picker.ctrl_tools import (get_space_info,
                                                           get_controllers,

@@ -1,33 +1,11 @@
 """Color Picker Module."""
 
 from qtpy.QtGui import QColor
-from qtpy.QtWidgets import QPushButton, QWidget, QGridLayout
+from qtpy.QtWidgets import QWidget, QGridLayout
 
 from smks_core.logging import LOGGER
-from smks_core.maya.display import set_color, MAYA_COLORS
-from smks_core.maya.selection import get_selected_items, select_items
-
-
-class ColorButton(QPushButton):
-    def __init__(self, dialog, color_name, *args, **kwargs):
-        super(ColorButton, self).__init__(color_name, *args, **kwargs)
-        self.color_name = color_name
-        self.dialog = dialog
-        self.clicked.connect(self._set_item_color)
-
-    def _set_item_color(self):
-        """Set Item Color."""
-        LOGGER.info('self.color_name: {}'.format(self.color_name))
-
-        selected_items = get_selected_items()
-
-        if selected_items:
-            for item in selected_items:
-                set_color(item, self.color_name)
-            LOGGER.debug(f"Succesfully set '{self.color_name}' color on "
-                         f"{len(selected_items)} selected items.")
-        select_items([])
-        self.dialog.accept()
+from smks_core.maya.display import MAYA_COLORS
+from supa.lib.py_tools.qt.widgets.buttons.color_button import ColorButton
 
 
 class ColorPicker(QWidget):

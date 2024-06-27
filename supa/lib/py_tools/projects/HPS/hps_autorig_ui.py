@@ -5,9 +5,9 @@ from supa.lib.py_tools.projects.HPS.hps_autorig import HpsAutoRig
 from supa.lib.py_tools.projects.HPS import hps_tools
 
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.holders import SmartHolder
-from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
+from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 

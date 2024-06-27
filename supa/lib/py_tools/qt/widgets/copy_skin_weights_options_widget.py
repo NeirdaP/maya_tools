@@ -64,7 +64,6 @@ class CopySkinWeightsOptionsWidget(QWidget):
         h_layout.addLayout(main_grid_layout)
         h_layout.addStretch()
         self.layout().addLayout(h_layout)
-        LOGGER.info(f'self.closest_point_rb: {self.closest_point_rb}')
 
     @property
     def controller(self):
@@ -86,8 +85,6 @@ class CopySkinWeightsOptionsWidget(QWidget):
         """
         self._controller = controller
 
-        LOGGER.info(f'self.closest_point_rb: {self.closest_point_rb}')
-
         self.closest_point_rb.clicked.connect(self._set_surface_association)
         self.ray_cast_rb.clicked.connect(self._set_surface_association)
         self.closest_component_rb.clicked.connect(self._set_surface_association)
@@ -106,12 +103,6 @@ class CopySkinWeightsOptionsWidget(QWidget):
 
         self.closest_point_rb.setChecked(True)
 
-        LOGGER.info(f'Setting currentText on {self.inf_ass1_cb_box}: '
-                    f'{self.controller.influence_association1}')
         self.inf_ass1_cb_box.setCurrentText(controller.influence_association1)
-        LOGGER.info(f'Setting currentText on {self.inf_ass2_cb_box}: '
-                    f'{controller.influence_association2}')
         self.inf_ass2_cb_box.setCurrentText(controller.influence_association2)
-        LOGGER.info(f'Setting currentText on {self.inf_ass3_cb_box}: '
-                    f'{controller.influence_association3}')
         self.inf_ass3_cb_box.setCurrentText(controller.influence_association3)

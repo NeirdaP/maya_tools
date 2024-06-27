@@ -1,33 +1,36 @@
-from smks_core.logging import LOGGER, SPACE
-import maya.cmds
-from qtpy import QtGui, QtWidgets, QtCore
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QVBoxLayout, QPushButton, QHeaderView,
+                            QTableWidget, QTableWidgetItem)
 
+from maya import cmds
+
+from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.naming import get_scene_homonyms
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 
 class NameDialog(MayaDialog):
     """My NameDialog docstring ^^"""
     ui_name = 'Name_Dialog'
 
-    def __init__(self, *args, **kwargs):
-        super(NameDialog, self).__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
 
         logger = LOGGER.getLogger('NameUI')
         logger.setLevel(LOGGER.INFO)
-        logger.debug('self.parent: {}'.format(self.parent))
 
         self.homonyms = None
         self.previous_item = None
         self.current_item = None
         self.table = []
 
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self.setLayout(layout)
 
-        button = QtWidgets.QPushButton('Get Homonyms')
+        button = QPushButton('Get Homonyms')
         button.clicked.connect(self.get_homonyms_callback)
 
         layout.addWidget(button)
@@ -35,18 +38,18 @@ class NameDialog(MayaDialog):
         self.create_table_widget()
         layout.addWidget(self.table_widget)
 
-        select_button = QtWidgets.QPushButton('Select')
+        select_button = QPushButton('Select')
         select_button.clicked.connect(self.select_homonyms)
         layout.addWidget(select_button)
 
-        print_button = QtWidgets.QPushButton('Print Homonyms')
+        print_button = QPushButton('Print Homonyms')
         print_button.clicked.connect(self.print_homonyms)
         layout.addWidget(print_button)
 
         self.get_homonyms_callback()
 
     def create_table_widget(self):
-        self.table_widget = QtWidgets.QTableWidget()
+        self.table_widget = QTableWidget()
         self.table_widget.setSortingEnabled(True)
         self.table_widget.currentItemChanged.connect(
             self.current_item_changed)
@@ -56,31 +59,29 @@ class NameDialog(MayaDialog):
         if self.homonyms:
             self.table_widget.setRowCount(len(self.homonyms))
             self.table_widget.setColumnCount(2)
-            self.header = QtGui.QHeaderView(QtCore.Qt.Horizontal)
-            self.header.setResizeMode(QtGui.QHeaderView.Stretch)
+            self.header = QHeaderView(Qt.Horizontal)
+            self.header.setResizeMode(QHeaderView.Stretch)
             self.table_widget.setHorizontalHeader(self.header)
             line = 0
             for item_name, amount in self.homonyms.items():
-                name_table_widget_item = QtWidgets.QTableWidgetItem(item_name)
+                name_table_widget_item = QTableWidgetItem(item_name)
                 self.table_widget.setItem(line, 0, name_table_widget_item)
                 self.table.append((name_table_widget_item, item_name))
-                amount_table_widget_item = QtWidgets.QTableWidgetItem(
-                    str(amount))
+                amount_table_widget_item = QTableWidgetItem(str(amount))
                 self.table_widget.setItem(line, 1, amount_table_widget_item)
                 self.table.append((amount_table_widget_item, item_name))
                 line += 1
         else:
             self.table_widget.setRowCount(1)
             self.table_widget.setColumnCount(1)
-            table_widget_item = QtWidgets.QTableWidgetItem(
-                'Scene clear from Homonyms! :)')
+            table_widget_item = QTableWidgetItem(
+                    'Scene clear from Homonyms! :)')
             self.table_widget.setItem(0, 0, table_widget_item)
 
     def get_homonyms_callback(self):
         logger = LOGGER.getLogger('get_homonyms_callback')
         logger.setLevel(LOGGER.INFO)
         self.homonyms = get_scene_homonyms()
-        logger.debug('self.homonyms: {}'.format(self.homonyms))
         self.update_table_widget()
 
     def current_item_changed(self, current_item, previous_item):
@@ -90,8 +91,8 @@ class NameDialog(MayaDialog):
         print(('self.current_item: {}'.format(self.current_item)))
 
     def select_homonyms(self):
-        items = maya.cmds.ls(self.current_item, sn=True)
-        maya.cmds.select(items, r=True)
+        items = cmds.ls(self.current_item, sn=True)
+        cmds.select(items, r=True)
 
     def print_homonyms(self):
         logger = LOGGER.getLogger('print_homonyms')
@@ -99,7 +100,4 @@ class NameDialog(MayaDialog):
 
         logger.debug('Homonyms:')
         for table_item, item_name in self.table:
-            long_names = maya.cmds.ls(item_name, sn=True)
-            logger.debug('\n{}{}:'.format(SPACE, item_name))
-            for long_name in long_names:
-                logger.debug('{}{}'.format(SPACE * 2, long_name))
+            long_names = cmds.ls(item_name, sn=True)

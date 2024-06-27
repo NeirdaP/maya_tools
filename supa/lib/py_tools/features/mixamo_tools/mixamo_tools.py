@@ -1,6 +1,6 @@
-import maya.cmds
+from maya import cmds
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, get_
 
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.hierarchy import get_full_hierarchy
@@ -232,90 +232,93 @@ def set_bind_pose(
     '''
     Function that guesses and sets a mixamo skeletton to its original bind pose
     '''
-    relatives = maya.cmds.listRelatives(root_joint, ad=True)
+    relatives = cmds.listRelatives(root_joint, ad=True)
     for item in relatives:
         for time in (rest_frame, bind_pose_frame):
             for axis in ('x', 'y', 'z'):
                 attribute = '{}.r{}'.format(item, axis)
-                value = maya.cmds.getAttr(attribute)
+                value = cmds.getAttr(attribute)
                 if time:
                     value = 0
                 LOGGER.debug(
                     "Setting keyframe value '{}' on attribute '{}', at frame "
                     "{}".format(value, attribute, time))
-                maya.cmds.setKeyframe(
+                cmds.setKeyframe(
                     item,
                     attribute='r{}'.format(axis),
                     time=time,
                     value=value)
 
-    maya.cmds.currentTime(bind_pose_frame)
+    cmds.currentTime(bind_pose_frame)
     min_frame = min([bind_pose_frame, rest_frame])
     max_frame = max([bind_pose_frame, rest_frame])
-    if min_frame < maya.cmds.playbackOptions(query=True, minTime=True):
-        maya.cmds.playbackOptions(minTime=min_frame)
-    if max_frame > maya.cmds.playbackOptions(query=True, maxTime=True):
-        maya.cmds.playbackOptions(minTime=max_frame)
+    if min_frame < cmds.playbackOptions(query=True, minTime=True):
+        cmds.playbackOptions(minTime=min_frame)
+    if max_frame > cmds.playbackOptions(query=True, maxTime=True):
+        cmds.playbackOptions(minTime=max_frame)
 
     # Place root_joint at the World's origin
-    maya.cmds.xform(root_joint, ws=True, matrix=ORIGIN_MTX)
+    cmds.xform(root_joint, ws=True, matrix=ORIGIN_MTX)
 
     # Calculate root offset ###################################################
     v0 = ('{}.vtx[0]'.format(mesh))
 
     # Get Source position -----------------------------------------------------
-    v0_src_pos = maya.cmds.xform(v0, query=True, ws=True, t=True)
-    root_src_pos = maya.cmds.xform(root_joint, query=True, ws=True, t=True)
+    v0_src_pos = cmds.xform(v0, query=True, ws=True, t=True)
+    root_src_pos = cmds.xform(root_joint, query=True, ws=True, t=True)
 
     # Disable skinCluster
-    skin_clusters = get_skin_cluster(mesh)
-    if not skin_clusters:
-        raise RuntimeError('Given mesh has no skin_cluster'.format())
+    skin_cluster = get_skin_cluster(mesh)
+    if not skin_cluster:
+        raise RuntimeError('Given mesh has no skin_cluster')
 
-    skin_cluster = skin_clusters[0]
-    envelope_attr = '{}.envelope'.format(skin_cluster)
-    maya.cmds.setAttr(envelope_attr, 0)
+    envelope_attr = f'{skin_cluster}.envelope'
+    cmds.setAttr(envelope_attr, 0)
 
     # Get Destination position ------------------------------------------------
-    v0_dest_pos = maya.cmds.xform(v0, query=True, ws=True, t=True)
+    v0_dest_pos = cmds.xform(v0, query=True, ws=True, t=True)
 
-    v0_offset = [
-        v0_dest_pos[0] - v0_src_pos[0],
-        v0_dest_pos[1] - v0_src_pos[1],
-        v0_dest_pos[2] - v0_src_pos[2],
-    ]
-    LOGGER.debug('Calculated v0_offset: {}'.format(v0_offset))
+    v0_offset = [v0_dest_pos[0] - v0_src_pos[0],
+                 v0_dest_pos[1] - v0_src_pos[1],
+                 v0_dest_pos[2] - v0_src_pos[2]]
+    LOGGER.debug(f'Calculated v0_offset: {v0_offset}')
 
     root_dest_pos = [
         root_src_pos[0] + v0_offset[0],
         root_src_pos[1] + v0_offset[1],
         root_src_pos[2] + v0_offset[2],
     ]
-    LOGGER.debug('root_dest_pos: {}'.format(root_dest_pos))
+    LOGGER.debug(f'root_dest_pos: {root_dest_pos}')
 
     ###########################################################################
 
     # Offsetting root_joint to match mesh's bind pose
-    maya.cmds.xform(root_joint, ws=True, t=root_dest_pos)
+    cmds.xform(root_joint, ws=True, t=root_dest_pos)
 
-    LOGGER.debug("Restore SkinCluster's enveloppe")
-    maya.cmds.setAttr(envelope_attr, 1)
+    LOGGER.debug("Restore SkinCluster's envelope")
+    cmds.setAttr(envelope_attr, 1)
 
     return True
 
 
-def connect_mixamo(
-        anim_pattern='*_anim', switch_pattern='*switch_anim', mode=0):
-    '''
-    Function that connects a mixamo skeletton as an input of an fully built
+def connect_mixamo(anim_pattern='*_anim', switch_pattern='*switch_anim',
+                   mode=0):
+    """
+    Function that connects a mixamo skeleton as an input of a fully built
     automonk rig
-    '''
+    Args:
+        anim_pattern: 
+        switch_pattern: 
+        mode: 
 
+    Returns:
+
+    """
     LOGGER.debug('mode: {}'.format(mode))
 
     # Get automonk items
-    automonk_items = maya.cmds.ls(anim_pattern)
-    automonk_switches = maya.cmds.ls(switch_pattern)
+    automonk_items = cmds.ls(anim_pattern)
+    automonk_switches = cmds.ls(switch_pattern)
 
     if not automonk_items:
         message = (
@@ -337,7 +340,7 @@ def connect_mixamo(
             if mixamo_item:
                 LOGGER.debug(
                     '{}mixamo_item: {}'.format(SPACE * 2, mixamo_item))
-                item_parent = maya.cmds.listRelatives(item, parent=True)[0]
+                item_parent = cmds.listRelatives(item, parent=True)[0]
                 LOGGER.debug(
                     '{}item_parent: {}'.format(SPACE * 3, item_parent))
 
@@ -347,7 +350,7 @@ def connect_mixamo(
                         '{}Applying orientConstraint {} {}'.format(
                             SPACE * 3, mixamo_item, target))
                     try:
-                        maya.cmds.orientConstraint(
+                        cmds.orientConstraint(
                             mixamo_item, target, mo=True)
                     except Exception:
                         LOGGER.debug('orientConstraint Failed')
@@ -356,7 +359,7 @@ def connect_mixamo(
                         '{}Applying pointConstraint {} {}'.format(
                             SPACE * 3, mixamo_item, target))
                     try:
-                        maya.cmds.pointConstraint(mixamo_item, target, mo=True)
+                        cmds.pointConstraint(mixamo_item, target, mo=True)
                     except Exception:
                         LOGGER.debug('pointConstraint Failed')
                 elif mode > 0:
@@ -389,66 +392,68 @@ def connect_mixamo(
                                             (
                                                 target, channel, t_axis, 'neg',
                                                 'mult')))
-                                    neg_mult = maya.cmds.createNode(
+                                    neg_mult = cmds.createNode(
                                         'multDoubleLinear', n=neg_mult_name)
 
-                                    maya.cmds.setAttr(
+                                    cmds.setAttr(
                                         '{}.input2'.format(neg_mult), -1)
-                                    maya.cmds.connectAttr(
+                                    cmds.connectAttr(
                                         '{}.output'.format(neg_mult), tgt_attr)
                                     tgt_attr = ('{}.input1'.format(neg_mult))
                             src_attr = (
                                 '{}.{}{}'.format(mixamo_item, channel, s_axis))
-                            maya.cmds.connectAttr(src_attr, tgt_attr)
+                            cmds.connectAttr(src_attr, tgt_attr)
                     if mixamo_item == 'mixamorig:Hips':
-                        maya.cmds.pointConstraint(mixamo_item, target, mo=True)
+                        cmds.pointConstraint(mixamo_item, target, mo=True)
             if item in automonk_switches:
                 LOGGER.debug(
                     "{}item '{}' is  a switch and will be set to fk mode"
                     .format(SPACE * 2, item))
-                maya.cmds.setAttr('{}.ik'.format(item), 0)
+                cmds.setAttr('{}.ik'.format(item), 0)
 
 
-def convert_skeleton(root_joint='mixamorig:Hips'):
-    '''
-    # Function that creates a duplicate skeleton compatible with the automonk
-    # from a generic mixamo generated skeleton.
-    '''
+def convert_skeleton(root_joint: str='mixamorig:Hips'):
+    """
+    creates a duplicate skeleton compatible with the automonk from a generic
+    mixamo generated skeleton.
+    Args:
+        root_joint:
+
+    Returns:
+
+    """
     relatives = get_full_hierarchy(root_joint)
     LOGGER.debug('relatives:')
 
     am_skeleton = []
     for item in relatives:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug(f'{get_(1)}- {item}')
         # Get automonk name
         am_name = SKELETON_MAPPING.get(item, None)
         if not am_name:
-            LOGGER.warning(
-                "{}Unrecognized item '{}' will be ignored".format(
-                    SPACE * 2, item))
+            LOGGER.warning(f"{get_(2)}Unrecognized item '{item}' will be "
+                           f"ignored")
             continue
 
         # Get Item Parent
-        item_parents = maya.cmds.listRelatives(item, parent=True)
+        item_parents = cmds.listRelatives(item, parent=True)
         am_parent = None
         if item_parents:
             item_parent = item_parents[0]
             am_parent = SKELETON_MAPPING.get(item_parent)
 
         # Duplicate item
-        LOGGER.debug(
-            "{}Duplicating item with name '{}'...".format(SPACE * 2, am_name))
-        am_item = maya.cmds.duplicate(item, po=True, name=am_name)[0]
+        LOGGER.debug(f"{SPACE * 2}Duplicating item with name '{am_name}'...")
+        am_item = cmds.duplicate(item, po=True, name=am_name)[0]
 
         if am_parent:
-            am_item = maya.cmds.parent(am_item, am_parent)[0]
+            am_item = cmds.parent(am_item, am_parent)[0]
         am_skeleton.append(am_item)
 
     # Add missing elements
-    template_jnt_grp = maya.cmds.createNode(
-        'transform', name='template_jnt_grp')
-    maya.cmds.parent(am_skeleton[0], template_jnt_grp)
+    template_jnt_grp = cmds.createNode('transform', name='template_jnt_grp')
+    cmds.parent(am_skeleton[0], template_jnt_grp)
     for am_item in am_skeleton:
-        radius = maya.cmds.getAttr('{}.radius'.format(am_item))
+        radius = cmds.getAttr(f'{am_item}.radius')
         add_attr(am_item, 'double', 'animRadius', dv=radius)
-        maya.cmds.setAttr('{}.animRadius'.format(am_item), radius)
+        cmds.setAttr(f'{am_item}.animRadius', radius)

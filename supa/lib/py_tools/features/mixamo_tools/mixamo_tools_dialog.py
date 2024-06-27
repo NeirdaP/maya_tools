@@ -12,10 +12,11 @@ from smks_core.maya.files import (get_scene_path, import_mixamo_file,
 from smks_core.maya.hierarchy import check_root_joint
 from smks_core.maya.selection import get_selected_meshes, get_selected_joints
 from .mixamo_tools import set_bind_pose
-from ...qt.dialogs.maya_dialogs import MayaDialog
+from ...qt.dialogs.maya_dialog import MayaDialog
 from . import mixamo_tools
 from supa import resources
-from ...qt.smart_dialogs import ErrorDialog, WarningDialog
+from ...qt.dialogs.error_dialog import ErrorDialog
+from ...qt.dialogs.warning_dialog import WarningDialog
 from ...qt.widgets.icons import SmartIcon
 
 

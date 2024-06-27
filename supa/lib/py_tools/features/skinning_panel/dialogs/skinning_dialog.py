@@ -1,19 +1,16 @@
-"""Skinning Dialog."""
-from qtpy.QtWidgets import QVBoxLayout, QTabWidget
-
-from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.utils import get_tool_tip
+from PySide2.QtWidgets import QVBoxLayout, QTabWidget
 
 from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin_cluster
-
-from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
-    CopySkinWeightsWidget)
-from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
-    CreateSkinProxyWidget)
-from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import (
-    SaveSkinWeightsWidget)
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
+from supa.lib.py_tools.qt.tools import get_tool_tip
+from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import \
+    CopySkinWeightsWidget
+from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import \
+    CreateSkinProxyWidget
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import \
+    SaveSkinWeightsWidget
 
 
 class SkinningDialog(MayaDialog):

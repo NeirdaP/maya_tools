@@ -1,9 +1,10 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout
 
+import supa.lib.py_tools.qt.dialogs.info_dialog
 from supa.lib.py_tools.projects.HPS import hps_facial_autorig
+from supa.lib.py_tools.qt.decorators import notify_user
 
-from supa.lib.py_tools.qt import decorators, smart_dialogs
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -41,28 +42,28 @@ class FacialAutorigUi(MayaDialog):
         layout.addWidget(run_btn)
         self.setLayout(layout)
 
-    @decorators.notify_user
+    @notify_user
     def _init_facial_autorig(self):
         """Initialize by creating guided eye joints."""
         self.autorig.initialize()
-        info_dialog = smart_dialogs.InfoDialog('Facial AutoRig performed '
+        info_dialog = supa.lib.py_tools.qt.dialogs.info_dialog.InfoDialog('Facial AutoRig performed '
                                                'successfully.')
         info_dialog.exec_()
 
-    @decorators.notify_user
+    @notify_user
     def _match_left_to_right(self):
         """Initialize by creating guided eye joints."""
         self.autorig.match_side('Left', 'Right')
 
-    @decorators.notify_user
+    @notify_user
     def _match_right_to_left(self):
         """Initialize by creating guided eye joints."""
         self.autorig.match_side('Right', 'Left')
 
-    @decorators.notify_user
+    @notify_user
     def _run_facial_autorig(self):
         """Run autorig on initialized eye joints."""
         self.autorig.autorig()
-        info_dialog = smart_dialogs.InfoDialog(
+        info_dialog = supa.lib.py_tools.qt.dialogs.info_dialog.InfoDialog(
             'Facial AutoRig performed successfully.')
         info_dialog.exec_()

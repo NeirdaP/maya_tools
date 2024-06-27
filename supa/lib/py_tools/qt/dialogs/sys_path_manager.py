@@ -1,33 +1,34 @@
-from qtpy import QtWidgets
 import sys
-from smks_core.logging import LOGGER, SPACE
+
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QListWidget,
+                            QAbstractItemView, QListWidgetItem)
+
+from smks_core.logging import LOGGER
 
 
-class SysPathManagerUi(QtWidgets.QWidget):
+class SysPathManagerUi(QWidget):
     def __init__(self):
-        super(SysPathManagerUi, self).__init__()
+        super().__init__()
 
         # Layout
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
         self.setWindowTitle('sys.path manager')
         self.setLayout(layout)
 
         # Update Button
-        update_button = QtWidgets.QPushButton('Refresh...')
+        update_button = QPushButton('Refresh...')
         update_button.setStyleSheet(
             "QPushButton { background-color: green; color : black }")
         update_button.clicked.connect(self.update_button_clicked)
         layout.addWidget(update_button)
 
         # List Widget
-        self.list_widget = QtWidgets.QListWidget()
-        self.list_widget.setSelectionMode(
-            QtWidgets.QAbstractItemView.MultiSelection)
+        self.list_widget = QListWidget()
+        self.list_widget.setSelectionMode(QAbstractItemView.MultiSelection)
         layout.addWidget(self.list_widget)
 
         # Remove Button
-        remove_button = QtWidgets.QPushButton(
-            'Remove selected from sys.path...')
+        remove_button = QPushButton('Remove selected from sys.path...')
         remove_button.setStyleSheet(
             "QPushButton { background-color: red; color : black }")
         remove_button.clicked.connect(self.remove_button_clicked)
@@ -39,7 +40,7 @@ class SysPathManagerUi(QtWidgets.QWidget):
         self.list_widget.clear()
         paths = sys.path
         for path in paths:
-            list_widget_item = QtWidgets.QListWidgetItem(path)
+            list_widget_item = QListWidgetItem(path)
             self.list_widget.addItem(list_widget_item)
 
         return self.list_widget
@@ -54,21 +55,14 @@ class SysPathManagerUi(QtWidgets.QWidget):
             logger.warning('No path to remove was selected.')
             return False
 
-        logger.debug('selected_items')
         removed_paths = []
         for item in selected_items:
             path = item.text()
-            logger.debug('{}- {}'.format(SPACE, path))
             if path in sys.path:
                 removed_paths.append(path)
                 sys.path.remove(path)
-                LOGGER.debug('removed path: {}'.format(path))
             else:
                 LOGGER.warning('This path is not in sys.path.')
-
-        LOGGER.debug(
-            'Removed successfully {}/{} path from sys.path.'.format(
-                len(removed_paths), len(selected_items)))
 
         self._update_list_widget()
 

@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 from qtpy.QtWidgets import QVBoxLayout, QWidget
 
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 

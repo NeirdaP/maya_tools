@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QLabel, QGridLayout, QVBoxLayout, QWidget,
 from smks_core.logging import LOGGER, get_
 from supa.lib.py_tools.features.remap_dialog.widgets import (MissingLineEdit,
                                                              RemapLineEdit)
-from supa.lib.py_tools.qt.dialogs.maya_dialogs import MayaDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 
 class RemapInfluencesDialog(MayaDialog):
