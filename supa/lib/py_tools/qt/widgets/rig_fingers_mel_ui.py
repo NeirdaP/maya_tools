@@ -9,7 +9,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.hierarchy import get_full_hierarchy
 
 from supa.lib.mel_tools.utils import convertListToMelStringArr
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
@@ -38,7 +38,7 @@ class RigFingersMelUi(QGroupBox):
         new_holders = []
         for joint in ('wrist', 'elbow'):
             item_type = '{} joint'.format(joint)
-            holder = SmartHolder(icon=joint, item_type=f'{joint} joint')
+            holder = ItemInputWidget(icon=joint, item_type=f'{joint} joint')
             holder.item_type = item_type
             new_holders.append(holder)
         self.wrist_joint_holder, self.elbow_joint_holder = new_holders

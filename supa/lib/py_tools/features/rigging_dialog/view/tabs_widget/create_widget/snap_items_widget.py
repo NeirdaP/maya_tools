@@ -5,7 +5,7 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 from smks_core.maya.selection import get_selected_items
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -29,8 +29,8 @@ class SnapItemsWidget(QWidget):
 
         # target_button = sw.SmartButton(
         #     self._load_snap_targets, icon=sw.SmartIcon('target'), label=False)
-        self.targets_holder = SmartHolder(icon='target', label='', multi=True,
-                                          item_type='Snap target')
+        self.targets_holder = ItemInputWidget(icon='target', label='', multi=True,
+                                              item_type='Snap target')
 
         # self.target_line = QtWidgets.QLineEdit()
         # self.target_line.setSizePolicy(

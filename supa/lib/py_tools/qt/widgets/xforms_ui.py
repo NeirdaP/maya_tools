@@ -5,7 +5,7 @@ from smks_core.maya.rigging.create_placed_item import create_replace_locators
 from smks_core.maya.rigging.scale_tools import get_scale_from_frames
 from smks_core.maya.rigging.xforms import snap_by_name_pattern
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -31,16 +31,16 @@ class XformsUi(QWidget):
         LOGGER.debug('Creating ref_frame_holder')
         LOGGER.debug('self.default_ref_frame: {}'.format(
             self.default_ref_frame))
-        self.ref_frame_holder = SmartHolder(label='Ref Frame',
-                                            item_type='frame')
+        self.ref_frame_holder = ItemInputWidget(label='Ref Frame',
+                                                item_type='frame')
 
         LOGGER.debug('Creating scaled_frame_holder')
-        self.scaled_frame_holder = SmartHolder(label='Scaled Frame',
-                                               item_type='frame')
+        self.scaled_frame_holder = ItemInputWidget(label='Scaled Frame',
+                                                   item_type='frame')
 
         LOGGER.debug('Creating center_item_holder')
-        self.center_item_holder = SmartHolder(label='Center item',
-                                              item_type='transform')
+        self.center_item_holder = ItemInputWidget(label='Center item',
+                                                  item_type='transform')
 
         v_layout.addWidget(self.ref_frame_holder)
         v_layout.addWidget(self.scaled_frame_holder)

@@ -21,6 +21,7 @@ class CopySkinWeightsWidget(QWidget):
         self._controller = None
 
         self.options_widget = CopySkinWeightsOptionsWidget()
+        # self.buttons_widget_old = CopySkinWeightsButtonsOldWidget()
         self.buttons_widget = CopySkinWeightsButtonsWidget()
         self.skin_proxy_widget = SkinProxyCopyWidget()
 
@@ -60,3 +61,9 @@ class CopySkinWeightsWidget(QWidget):
         self.options_widget.set_controller(controller)
         self.buttons_widget.set_controller(controller)
         self.skin_proxy_widget.set_controller(controller)
+
+    def update_source_geometry(self, *args, **kwargs):
+        self.buttons_widget.update_source_geometry(*args, **kwargs)
+
+    def update_destination_geometry(self, *args, **kwargs):
+        self.buttons_widget.update_destination_geometry(*args, **kwargs)

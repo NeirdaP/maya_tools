@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QCheckBox,
                             QLabel)
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -61,8 +61,8 @@ class UpdateShapeWidget(QWidget):
         # From options Layout -------------------------------------------------
         from_options_layout = QHBoxLayout()
 
-        self.controller_holder = SmartHolder(icon='target',
-                                             item_type='controller')
+        self.controller_holder = ItemInputWidget(icon='target',
+                                                 item_type='controller')
 
         self.from_shape_preset_btn = SmartButton(icon=SmartIcon('switch'))
         self.with_locator_shape_btn = SmartButton(icon=SmartIcon('locator'))

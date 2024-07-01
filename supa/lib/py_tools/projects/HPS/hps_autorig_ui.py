@@ -6,7 +6,7 @@ from supa.lib.py_tools.projects.HPS import hps_tools
 
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -29,8 +29,8 @@ class AutorigUi(MayaDialog):
         # self.model = model
         label = QLabel('Reference locator')
         label.setAlignment(Qt.AlignCenter)
-        self.root_holder = SmartHolder(label=' ', item_type='locator',
-                                       icon='locator')
+        self.root_holder = ItemInputWidget(label=' ', item_type='locator',
+                                           icon='locator')
         self.root_holder.set('Reference')
 
         mirror_radius_btn = SmartButton(self._mirror_radius,

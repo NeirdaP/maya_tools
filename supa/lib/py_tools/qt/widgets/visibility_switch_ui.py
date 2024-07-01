@@ -4,7 +4,7 @@ from qtpy import QtWidgets
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -32,13 +32,13 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
 
         layout = QtWidgets.QVBoxLayout()
 
-        self.input_items_holder = SmartHolder(
+        self.input_items_holder = ItemInputWidget(
             label='input_items',
             item_type='transform',
             multi=True,
             callback=self._update_input_items)
 
-        self.switch_holder_holder = SmartHolder(
+        self.switch_holder_holder = ItemInputWidget(
             label='switch_holder',
             item_type='transform',
             callback=self._update_switch_holder)

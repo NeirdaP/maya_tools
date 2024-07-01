@@ -7,7 +7,7 @@ from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
 
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -42,7 +42,7 @@ class RigWheelWidget(AbstractMVCWidget):
         row = 1
         holders = []
         for item_type, label in settings:
-            holder = SmartHolder(item_type=item_type, label=label)
+            holder = ItemInputWidget(item_type=item_type, label=label)
             grid_layout.addWidget(holder, row, 0)
             holders.append(holder)
             row += 1

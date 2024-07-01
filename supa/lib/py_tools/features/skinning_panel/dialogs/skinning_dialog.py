@@ -1,16 +1,17 @@
-from PySide2.QtWidgets import QVBoxLayout, QTabWidget
+from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
+from smks_core.logging import LOGGER, get_
 from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin_cluster
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.tools import get_tool_tip
-from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import \
-    CopySkinWeightsWidget
-from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import \
-    CreateSkinProxyWidget
+from supa.lib.py_tools.qt.tools import get_tool_tip, get_widget_attr
+from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
+    CopySkinWeightsWidget)
+from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
+    CreateSkinProxyWidget)
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import \
-    SaveSkinWeightsWidget
+from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import (
+    SaveSkinWeightsWidget)
 
 
 class SkinningDialog(MayaDialog):
@@ -109,6 +110,16 @@ class SkinningDialog(MayaDialog):
     @decorators.notify_user
     def _reset_skin(self):
         reset_skin_cluster()
+
+    @property
+    def source_skin_cluster_widget(self):
+        return get_widget_attr(self,'source_skin_cluster_widget',
+                               recursive=True)
+
+    @property
+    def dest_skin_cluster_widget(self):
+        return get_widget_attr(self, 'dest_skin_cluster_widget',
+                               recursive=True)
 
     def get_deformable_item(self):
         return self.skin_export_widget.get_deformable_item()

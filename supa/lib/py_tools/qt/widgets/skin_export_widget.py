@@ -1,11 +1,10 @@
 """Skin Export Widget."""
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
-from smks_core.logging import LOGGER
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
 
 
@@ -34,9 +33,9 @@ class SkinExportWidget(QWidget):
         import_export_layout = QVBoxLayout()
         ie_group_box.setLayout(import_export_layout)
 
-        self.deformable_item_holder = SmartHolder(icon='select',
-                                                  item_type='deformable',
-                                                  multi=False)
+        self.deformable_item_holder = ItemInputWidget(icon='select',
+                                                      item_type='deformable',
+                                                      multi=False)
 
         # File path
         self.file_path_widget = FilePathWidget()

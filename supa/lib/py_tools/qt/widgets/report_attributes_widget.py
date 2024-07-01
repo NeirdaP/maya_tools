@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 
 from smks_core.maya.deformers.tools import report_deformer_attributes
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -27,11 +27,11 @@ class ReportAttributesWidget(QWidget):
         self.setLayout(QVBoxLayout())
 
         sub_layout = QHBoxLayout()
-        self.deformer_holder = SmartHolder(icon='export',
-                                           item_type='non_linear_handles',
-                                           multi=False)
-        self.dest_item_holder = SmartHolder(label=' -> ', icon='import',
-                                            item_type='transforms')
+        self.deformer_holder = ItemInputWidget(icon='export',
+                                               item_type='non_linear_handles',
+                                               multi=False)
+        self.dest_item_holder = ItemInputWidget(label=' -> ', icon='import',
+                                                item_type='transforms')
         sub_layout.addWidget(self.deformer_holder)
         sub_layout.addWidget(self.dest_item_holder)
 

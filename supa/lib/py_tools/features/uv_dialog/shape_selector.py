@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QGroupBox, QVBoxLayout, QComboBox
 from smks_core.logging import LOGGER
 from smks_core.maya.selection import select_items
 from smks_core.maya.shapes import get_shapes
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 
 
 class ShapeSelector(QGroupBox):
@@ -12,7 +12,7 @@ class ShapeSelector(QGroupBox):
         layout = QVBoxLayout()
         layout.setContentsMargins(2, 2, 2, 2)
 
-        self.transform_holder = SmartHolder(
+        self.transform_holder = ItemInputWidget(
             # label='{} item'.format(item_type),
             icon='select',
             item_type='transform',

@@ -5,7 +5,7 @@ from smks_core.maya.selection import select_items
 from smks_core.python.lists import get_mismatching_items
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
@@ -18,9 +18,9 @@ class ListsDialog(MayaDialog):
         self.setLayout(QVBoxLayout())
 
         grid_layout = QGridLayout()
-        self.list1_holder = SmartHolder(
+        self.list1_holder = ItemInputWidget(
             label='list1', item_type='item', multi=True)
-        self.list2_holder = SmartHolder(
+        self.list2_holder = ItemInputWidget(
             label='list2', item_type='item', multi=True)
         self.items1_wid = QListWidget()
         self.items2_wid = QListWidget()

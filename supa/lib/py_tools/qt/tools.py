@@ -1,6 +1,8 @@
 from qtpy.QtWidgets import QFrame
 from qtpy.QtGui import QColor, QPalette
 
+from smks_core.logging import LOGGER, get_
+
 
 #  __             ___ ___ ___  ___
 # |__)  /\  |    |__   |   |  |__
@@ -44,3 +46,19 @@ def get_tool_tip(callback):
     if tool_tip:
         tool_tip = tool_tip.strip()
     return str(tool_tip)
+
+
+def get_widget_attr(widget, attr, recursive=True):
+    LOGGER.info(f'Looking for {widget}.{attr}...')
+    if hasattr(widget, attr):
+        widget_attr = getattr(widget, attr)
+        LOGGER.info(f'{get_(1)}Returning widget_attr: {widget_attr}')
+        return widget_attr
+
+    if recursive:
+        LOGGER.info(f'recursive: {recursive}')
+        children = widget.children()
+        LOGGER.info(f'children: {children}')
+        # for child in children:
+        #     LOGGER.info(f'{get_(1)}child: {child}')
+        #     return get_widget_attr(child, attr, recursive=recursive)

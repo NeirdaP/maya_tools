@@ -1,14 +1,7 @@
-import pprint
-
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
 
-from smks_core.maya.attributes.get import get_default_value
-from smks_core.maya.attributes.set import set_default_value
-
-from smks_core.maya.rigging.attributes import reverse_attributes
-
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -33,12 +26,12 @@ class AttributesVariationsWidget(QWidget):
 
         sub_layout = QGridLayout()
 
-        self.source_attr_holder = SmartHolder(icon='export',
-                                              item_type='attribute',
-                                              callback=self.update_source_attr)
-        self.dest_attr_holder = SmartHolder(label=' -> ', icon='import',
-                                            item_type='attribute',
-                                            callback=self.update_dest_attr)
+        self.source_attr_holder = ItemInputWidget(icon='export',
+                                                  item_type='attribute',
+                                                  callback=self.update_source_attr)
+        self.dest_attr_holder = ItemInputWidget(label=' -> ', icon='import',
+                                                item_type='attribute',
+                                                callback=self.update_dest_attr)
 
         self.get_attribute_variations_btn = SmartButton(icon=SmartIcon(
             'variation'))

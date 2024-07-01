@@ -7,7 +7,7 @@ from smks_core.maya.rigging.riveted_controllers import (
     create_riveted_controllers)
 from smks_core.maya.selection import get_selected_items, get_selected_edges
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.input_dialogs import bank
 from supa import resources
 from supa.lib.py_tools.qt.dialogs.error_dialog import ErrorDialog
@@ -68,8 +68,8 @@ class RivetsWidget(QtWidgets.QWidget):
         callback = self._add_ref_pos_item
         # tooltip = utils.get_tool_tip(callback)
 
-        self.ref_item_holder = SmartHolder(label=False, icon='ref_position',
-                                           item_type='Ref Position Item')
+        self.ref_item_holder = ItemInputWidget(label=False, icon='ref_position',
+                                               item_type='Ref Position Item')
 
         load_ref_item_button = SmartButton(callback, SmartIcon(
             'ref_position'), label=False)

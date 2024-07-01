@@ -11,7 +11,7 @@ from smks_core.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
 
 from smks_core.maya.selection import get_selected_curves
 
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -62,8 +62,8 @@ class GenerateFromCurveUi(QWidget):
         self.joints_radius_line.setText(str(self.joints_radius))
         # joints_radius_line.textChanged.connect(self.joints_radius_changed)
 
-        self.up_object_holder = SmartHolder(label='(Optional)',
-                                            item_type='Up Object')
+        self.up_object_holder = ItemInputWidget(label='(Optional)',
+                                                item_type='Up Object')
 
         # Button
         create_chain_button = SmartButton(self._create_ik_chain_from_curve,

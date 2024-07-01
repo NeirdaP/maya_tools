@@ -28,15 +28,15 @@ from smks_core.python.time import measure_elapsed_time
 from smks_core.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.xport_path_controller import (
     XportPathController)
-from supa.lib.py_tools.features.skinning_panel.dialogs.skin_cluster_selection_dialog import \
-    SkinClusterSelectionDialog
+from supa.lib.py_tools.features.skinning_panel.dialogs.\
+    skin_cluster_selection_dialog import SkinClusterSelectionDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
-from supa.lib.py_tools.features.skinning_panel.dialogs.selection_dialog import \
-    SelectionDialog
+from supa.lib.py_tools.features.skinning_panel.dialogs.selection_dialog import(
+    SelectionDialog)
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
     SkinViewController)
 
@@ -435,3 +435,21 @@ class SkinningPanelController(SkinViewController):
 
     def browse(self):
         return self.xport_path_controller.browse()
+
+    def set_source_geometry_from_selection(self):
+        source_skin_cluster_widget = self.view.source_skin_cluster_widget
+
+        source_skin_cluster_widget.update_selected_geometry(
+                self.selected_deformable.name())
+
+        skin_clusters = self.selected_deformable
+        source_skin_cluster_widget.update_source_skin_clusters(skin_clusters)
+
+    def set_dest_geometry_from_selection(self):
+        dest_skin_cluster_widget = self.view.dest_skin_cluster_widget
+
+        dest_skin_cluster_widget.update_selected_geometry(
+                self.selected_deformable.name())
+
+        skin_clusters = self.selected_deformable
+        dest_skin_cluster_widget.update_source_skin_clusters(skin_clusters)

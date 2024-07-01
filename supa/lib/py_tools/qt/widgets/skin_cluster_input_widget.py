@@ -1,0 +1,53 @@
+from qtpy.QtWidgets import (QWidget, QLineEdit, QComboBox, QPushButton,
+                            QVBoxLayout, QHBoxLayout)
+
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+
+
+class SkinClusterInputWidget(QWidget):
+
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+        self._controller = None
+
+        select_icon = SmartIcon('select')
+
+        self.setLayout(QVBoxLayout())
+
+        geometry_layout = QHBoxLayout()
+        self.geometry_line_edit = QLineEdit()
+        self.load_button = QPushButton(icon=select_icon)
+
+        geometry_layout.addWidget(self.geometry_line_edit)
+        geometry_layout.addWidget(self.load_button)
+
+        self.skin_cluster_line_edit = QLineEdit()
+        self.skin_clusters_combo_box = QComboBox()
+
+        self.layout().addLayout(geometry_layout)
+        self.layout().addWidget(self.skin_clusters_combo_box)
+        self.layout().addWidget(self.skin_cluster_line_edit)
+
+    @property
+    def controller(self):
+        return self._controller
+
+    @property
+    def model(self):
+        return self.controller.model
+
+    def update_selected_geometry(self, geometry: str):
+        self.geometry_line_edit.setText(geometry)
+
+    def update_selected_skin_cluster(self, skin_cluster: str):
+        self.skin_cluster_line_edit.setText(skin_cluster)
+
+    def subscribe(self, func):
+        self.load_button.clicked.connect(func)
+
+    def set_controller(self, controller):
+        self._controller = controller
+
+
+
+

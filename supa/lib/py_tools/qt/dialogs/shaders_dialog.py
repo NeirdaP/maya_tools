@@ -12,7 +12,7 @@ from smks_core.maya.shapes import get_intermediate_state, get_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.widgets.buttons.icon_button import IconWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -162,12 +162,12 @@ class ShadersDialog(MayaDialog):
         self.setWindowIcon(self.shader_icon)
         self.setLayout(QVBoxLayout())
 
-        self.shaded_geometry_holder = SmartHolder(label=None,
-                                                  button_left=False,
-                                                  icon='mesh',
-                                                  item_type='mesh',
-                                                  multi=False,
-                                                  callback=self._updates_lists)
+        self.shaded_geometry_holder = ItemInputWidget(label=None,
+                                                      button_left=False,
+                                                      icon='mesh',
+                                                      item_type='mesh',
+                                                      multi=False,
+                                                      callback=self._updates_lists)
 
         list_layout = QGridLayout()
 

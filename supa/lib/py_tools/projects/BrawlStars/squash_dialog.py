@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QVBoxLayout, QCheckBox
 from supa.lib.py_tools.projects.BrawlStars.patches import (squash_scale_patch,
                                                            squash_patch, )
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.holders import SmartHolder
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -19,15 +19,15 @@ class SquashDialog(MayaDialog):
         self.icon = SmartIcon('squash')
         self.setWindowIcon(self.icon)
 
-        self.meshes_holder = SmartHolder(label='Squashable Geometries',
-                                         icon='mesh',
-                                         item_type='mesh',
-                                         multi=True)
+        self.meshes_holder = ItemInputWidget(label='Squashable Geometries',
+                                             icon='mesh',
+                                             item_type='mesh',
+                                             multi=True)
 
-        self.edges_holder = SmartHolder(label='Rivet Edges',
-                                        icon='rivet',
-                                        item_type='edge',
-                                        multi=True)
+        self.edges_holder = ItemInputWidget(label='Rivet Edges',
+                                            icon='rivet',
+                                            item_type='edge',
+                                            multi=True)
 
         self.apply_patch_check_box = QCheckBox('Apply Scale Patch')
         self.apply_patch_check_box.setChecked(True)

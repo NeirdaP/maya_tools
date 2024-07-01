@@ -2,7 +2,6 @@ import supa.lib.py_tools.qt.widgets.combo_boxes.naming_convention_combo_box
 import supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
-from supa.lib.py_tools.qt import holders
 from smks_core.python.properties import ctrl_property
 
 
@@ -43,10 +42,10 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
         self.center_tip_group.setLayout(QtWidgets.QVBoxLayout())
 
         h_layout = QtWidgets.QHBoxLayout()
-        self.center_field = holders.SmartHolder(
+        self.center_field = holders.ItemInputWidget(
             icon='eye_center', label=None,
             item_type='Eye Center transform')
-        self.tip_field = holders.SmartHolder(
+        self.tip_field = holders.ItemInputWidget(
             icon='eye_tip', label=None, item_type='Eye Tip transform')
         h_layout.addWidget(self.center_field)
         h_layout.addWidget(self.tip_field)
