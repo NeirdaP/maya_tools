@@ -3,7 +3,7 @@ import traceback
 import maya.cmds as mc
 import sys
 
-from smks_core.maya.xforms import ROTATE_ORDERS
+from smks_core.maya.xforms.constants import ROTATE_ORDERS
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES

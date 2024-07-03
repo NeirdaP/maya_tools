@@ -1,6 +1,7 @@
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QWidget, QLabel, QGridLayout, QVBoxLayout
 
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets.skin_cluster_input_widget import (
@@ -30,8 +31,14 @@ class CopySkinWeightsButtonsWidget(QWidget):
         self.copy_skin_vertices_btn.enable_icon()
 
         # Source Item layout --------------------------------------------------
-        self.source_skin_cluster_widget = SkinClusterInputWidget()
-        self.dest_skin_cluster_widget = SkinClusterInputWidget()
+        self._source_skin_cluster_widget = SkinClusterInputWidget()
+        self._source_skin_cluster_widget.setObjectName(
+                'source_skin_cluster_widget')
+
+        self._dest_skin_cluster_widget = SkinClusterInputWidget()
+        self._dest_skin_cluster_widget.setObjectName(
+                'dest_skin_cluster_widget')
+
         source_label = QLabel('Source')
         source_label.setAlignment(Qt.AlignCenter)
         destination_label = QLabel('Destination')
@@ -39,17 +46,17 @@ class CopySkinWeightsButtonsWidget(QWidget):
 
         source_dest_layout.addWidget(source_label, 0, 0)
         source_dest_layout.addWidget(destination_label, 0, 1)
-        source_dest_layout.addWidget(self.source_skin_cluster_widget, 1, 0)
-        source_dest_layout.addWidget(self.dest_skin_cluster_widget, 1, 1)
+        source_dest_layout.addWidget(self._source_skin_cluster_widget, 1, 0)
+        source_dest_layout.addWidget(self._dest_skin_cluster_widget, 1, 1)
 
         self.layout().addLayout(source_dest_layout)
         self.layout().addWidget(self.copy_skin_vertices_btn)
 
     def update_source_geometry(self, geometry):
-        self.source_skin_cluster_widget.update_selected_geometry(geometry)
+        self._source_skin_cluster_widget.update_selected_geometry(geometry)
 
     def update_destination_geometry(self, geometry):
-        self.dest_skin_cluster_widget.update_selected_geometry(geometry)
+        self._dest_skin_cluster_widget.update_selected_geometry(geometry)
 
     def set_controller(self, controller):
         """
@@ -60,9 +67,9 @@ class CopySkinWeightsButtonsWidget(QWidget):
         """
         self._controller = controller
 
-        self.source_skin_cluster_widget.subscribe(
+        self._source_skin_cluster_widget.subscribe(
                 controller.set_source_geometry_from_selection)
-        self.dest_skin_cluster_widget.subscribe(
-                controller.set_dest_geometry_from_selection)
+        self._dest_skin_cluster_widget.subscribe(
+                controller.set_destination_geometry_from_selection)
 
         self.copy_skin_vertices_btn.subscribe(controller.copy_skin_vertices)

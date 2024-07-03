@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 
-from smks_core.maya.sides import MayaSides
+from smks_core.maya.enums import MayaSides
 from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCDialog
 from supa.lib.py_tools.abstract_mvc_package.view import \

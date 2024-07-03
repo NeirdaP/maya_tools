@@ -1,7 +1,9 @@
-from qtpy.QtWidgets import QFrame
+from qtpy.QtWidgets import QFrame, QWidget, QLayout
 from qtpy.QtGui import QColor, QPalette
 
-from smks_core.logging import LOGGER, get_
+from smks_core.logging import LOGGER, get_, Indent
+from smks_core.python.lists import print_list
+from supa.lib.py_tools.exceptions import NoLayoutError
 
 
 #  __             ___ ___ ___  ___
@@ -62,3 +64,67 @@ def get_widget_attr(widget, attr, recursive=True):
         # for child in children:
         #     LOGGER.info(f'{get_(1)}child: {child}')
         #     return get_widget_attr(child, attr, recursive=recursive)
+
+
+def get_widgets_from_layout(layout: QLayout, indent: int=0) -> list:
+    ind = Indent(indent)
+    # return [layout.itemAt(i) for i in range(layout.count())]
+    widgets = []
+    for i in range(layout.count()):
+        LOGGER.info(f'{ind.nt(1)}i: {i}')
+        item = layout.itemAt(i)
+        LOGGER.info(f'{ind.nt(2)}item: {item}')
+        _widget = item.widget()
+        LOGGER.info(f'{ind.nt(3)}_widget: {_widget}')
+        _layout = item.layout()
+        LOGGER.info(f'{ind.nt(3)}_layout: {_layout}')
+        if _widget:
+            widgets.append(_widget)
+        elif _layout:
+            widgets.append(_layout)
+    return widgets
+
+
+# def find_attribute(widget, attribute, indent=0):
+#     """
+#     Recursively searches for a specific attribute in a widget hierarchy.
+#
+#     :param widget: The starting widget to search in.
+#     :param attribute: The name of the attribute to search for.
+#     :return: A list of widgets that have the specified attribute.
+#     """
+#     ind = Indent(indent)
+#     LOGGER.info(f'{ind.nt()}finding attribute {attribute} from widget:'
+#                 f' {widget}')
+#
+#     if hasattr(widget, attribute):
+#         LOGGER.info(f'{ind.nt(2)}widget hasattr: {attribute}!')
+#         LOGGER.info(f'{ind.nt(3)}returning widget: {widget}')
+#         return widget
+#
+#     # LOGGER.info(f'{ind.nt(1)}type(widget): {type(widget)}')
+#     is_q_widget = isinstance(widget, QWidget)
+#     is_q_layout = isinstance(widget, QLayout)
+#     # LOGGER.info(f'{ind.nt(1)}is_q_widget: {is_q_widget}')
+#     # LOGGER.info(f'{ind.nt(1)}is_q_layout: {is_q_layout}')
+#
+#     if is_q_widget:
+#         layout = widget.layout()
+#     elif is_q_layout:
+#         layout = widget
+#
+#     LOGGER.info(f'{ind.nt(3)}layout: {layout}')
+#
+#     if not layout:
+#         raise NoLayoutError(f'Unable to find a Layout from widget: {widget}')
+#
+#     if layout:
+#         widgets = get_widgets_from_layout(layout)
+#         print_list(widgets, 'widget')
+#
+#         for _widget in widgets:
+#             result = find_attribute(_widget, attribute)
+#             if result:
+#                 return result
+#     else:
+

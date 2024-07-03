@@ -1,4 +1,4 @@
-from smks_core.maya.rigging.config import DEFAULT_CONTROLLER
+from smks_core.maya.rigging.constants import DEFAULT_CONTROLLER
 from smks_core.maya.rigging.shapes.presets.controller import (
     ShapePresetController)
 from smks_core.python.properties import ctrl_property

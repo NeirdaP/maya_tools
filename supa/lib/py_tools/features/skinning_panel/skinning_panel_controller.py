@@ -11,10 +11,14 @@ from smks_core.maya.deformers.skin_clusters.get.pymel import (
 from smks_core.maya.naming import get_base_name
 
 from smks_core.maya.deformers.skin_clusters.tools import (
-    copy_skin, copy_skin_vertices, export_skin_weights_to_file,
-    import_skin_weights_from_file, MirrorTuple, _get_dest_skin_cluster)
-from smks_core.maya.deformers.skin_clusters.config import (
-    SurfaceAssociation, InfluenceAssociation, INFLUENCE_ASSOCIATIONS)
+    copy_skin, export_skin_weights_to_file, import_skin_weights_from_file,
+    MirrorTuple, _get_dest_skin_cluster,
+    create_destination_skin_cluster_from_source, get_geometries_from_items)
+from smks_core.maya.deformers.skin_clusters.constants import \
+    INFLUENCE_ASSOCIATIONS
+from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
+                                                          InfluenceAssociation)
+from smks_core.maya.selection.pymel import get_related_transforms
 
 from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
@@ -53,8 +57,7 @@ class SkinningPanelController(SkinViewController):
             return user_choice
 
     def __init__(self, model, view):
-        super().__init__()
-        self._model = model
+        super().__init__(model)
         self._view = view
 
         self.influence_association1 = InfluenceAssociation.LABEL
@@ -90,10 +93,6 @@ class SkinningPanelController(SkinViewController):
     post_inter = model_property('post_inter', None)
     skin_cluster_geometry = model_property('skin_cluster_geometry', None)
     default_file_path = model_property('default_file_path', None)
-
-    @property
-    def model(self):
-        return self._model
 
     @property
     def view(self):
@@ -246,24 +245,26 @@ class SkinningPanelController(SkinViewController):
         try:
             return self._get_skin_cluster_from_geometry(geometry)
         except NoSkinClusterError as e:
+            LOGGER.warning(str(e))
             return None
 
     def _skin_action(self, mirror: MirrorTuple=None):
         selected_deformables = self.selected_deformables
         destination_geometries = selected_deformables[:-1]
         source_geo = selected_deformables[-1]
-        source_skin_cluster = self._get_skin_cluster_from_geometry(source_geo)
+        # source_skin_cluster = self._get_skin_cluster_from_geometry(source_geo)
+        source_skin_cluster = self.source_skin_cluster
         LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
 
         for destination_geo in destination_geometries:
             dest_skin_cluster = self._get_dest_skin_cluster_from_geometry(
                     destination_geo)
             if dest_skin_cluster is None:
-                config_dict = get_skin_cluster_config_dict(source_skin_cluster,
-                                                           mirror)
+                config_dict = get_skin_cluster_config_dict(
+                        self.source_skin_cluster, mirror)
 
-                dest_skin_cluster = _get_dest_skin_cluster(destination_geo,
-                                                           config_dict)
+                dest_skin_cluster = _get_dest_skin_cluster(
+                        self.destination_geo, config_dict)
             LOGGER.info(f'{get_(1)}dest_skin_cluster: {dest_skin_cluster}')
 
             self.confirm_dialog = ConfirmDialog('You are about to copy skin '
@@ -361,7 +362,30 @@ class SkinningPanelController(SkinViewController):
     @notify_user
     def copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
-        copy_skin_vertices(self.source_item, self.destination_items)
+        source_skin_cluster = self.selected_source_skin_cluster
+        dest_skin_cluster = self.selected_destination_skin_cluster
+        source_item = self.source_item
+        dest_items = self.destination_items
+        assert source_skin_cluster, (f'Expected source_skin_cluster, got: '
+                                     f'{source_skin_cluster}')
+        assert source_item, f'Expected self.source_item, got: {source_item}'
+        assert dest_items, f'Expected dest_items, got: {dest_items}'
+
+        destination_geos = get_geometries_from_items(dest_items)
+
+        for geo, components in destination_geos.items():
+            try:
+                copy_skin(source_skin_cluster, dest_skin_cluster, source_item,
+                          component_selection=components)
+            except NoSkinClusterError as e:
+                LOGGER.warning(str(e))
+                confirm_dialog = ConfirmDialog(
+                    f'{e}\nWould you like to create '
+                    f'one automatically?')
+                if confirm_dialog.exec_():
+                    skin_cluster = create_destination_skin_cluster_from_source(
+                            source_skin_cluster, geo)
+                    self.selected_destination_skin_cluster = skin_cluster
 
     def _export_skin(self, file_path=None):
         item = self.deformable_item
@@ -437,19 +461,17 @@ class SkinningPanelController(SkinViewController):
         return self.xport_path_controller.browse()
 
     def set_source_geometry_from_selection(self):
-        source_skin_cluster_widget = self.view.source_skin_cluster_widget
+        deformable = self.selected_deformable
+        self.set_source_geometry(deformable,
+                                 self.view.source_skin_cluster_widget)
+        self.set_source_item(deformable)
 
-        source_skin_cluster_widget.update_selected_geometry(
-                self.selected_deformable.name())
-
-        skin_clusters = self.selected_deformable
-        source_skin_cluster_widget.update_source_skin_clusters(skin_clusters)
-
-    def set_dest_geometry_from_selection(self):
-        dest_skin_cluster_widget = self.view.dest_skin_cluster_widget
-
-        dest_skin_cluster_widget.update_selected_geometry(
-                self.selected_deformable.name())
-
-        skin_clusters = self.selected_deformable
-        dest_skin_cluster_widget.update_source_skin_clusters(skin_clusters)
+    def set_destination_geometry_from_selection(self):
+        destination_items = self.selected_items
+        geometries = get_related_transforms(destination_items)
+        amount = len(geometries)
+        assert amount == 1, f'Expected exactly 1 geometry, got: {amount}'
+        geometry = geometries[0]
+        self.set_destination_geometry(geometry,
+                                      self.view.dest_skin_cluster_widget)
+        self.set_destination_items(destination_items)

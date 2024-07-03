@@ -81,7 +81,7 @@ class CopySkinWeightsButtonsOldWidget(QWidget):
 
         self.copy_skin_btn.subscribe(controller.copy_skin)
         self.mirror_skin_btn.subscribe(controller.copy_skin)
-        self.copy_skin_vertices_btn.subscribe(controller.copy_skin_vertices)
+        # self.copy_skin_vertices_btn.subscribe(controller.copy_skin_vertices)
 
         self.source_item_holder.subscribe(controller.set_source_item)
         self.dest_items_holder.subscribe(controller.set_destination_items)

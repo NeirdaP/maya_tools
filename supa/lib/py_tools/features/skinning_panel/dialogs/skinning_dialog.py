@@ -1,10 +1,10 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-from smks_core.logging import LOGGER, get_
+from smks_core.logging import LOGGER
 from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin_cluster
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.tools import get_tool_tip, get_widget_attr
+from supa.lib.py_tools.qt.tools import get_tool_tip
 from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
     CopySkinWeightsWidget)
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
@@ -12,6 +12,8 @@ from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import (
     SaveSkinWeightsWidget)
+from supa.lib.py_tools.qt.widgets.skin_cluster_input_widget import (
+    SkinClusterInputWidget)
 
 
 class SkinningDialog(MayaDialog):
@@ -113,13 +115,20 @@ class SkinningDialog(MayaDialog):
 
     @property
     def source_skin_cluster_widget(self):
-        return get_widget_attr(self,'source_skin_cluster_widget',
-                               recursive=True)
+        LOGGER.info(f'Using findChild method on: {self}')
+        # return find_attribute(self,'_source_skin_cluster_widget')
+        child =  self.findChild(SkinClusterInputWidget, 'source_skin_cluster_widget')
+        LOGGER.info(f'child: {child}')
+        LOGGER.info(f'child.objectName(): {child.objectName()}')
+        return child
 
     @property
     def dest_skin_cluster_widget(self):
-        return get_widget_attr(self, 'dest_skin_cluster_widget',
-                               recursive=True)
+        LOGGER.info(f'Using findChild method on: {self}')
+        child = self.findChild(SkinClusterInputWidget, 'dest_skin_cluster_widget')
+        LOGGER.info(f'child: {child}')
+        LOGGER.info(f'child.objectName(): {child.objectName()}')
+        return child
 
     def get_deformable_item(self):
         return self.skin_export_widget.get_deformable_item()

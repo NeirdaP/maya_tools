@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QLabel
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.display import display_hud_message
-from smks_core.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton

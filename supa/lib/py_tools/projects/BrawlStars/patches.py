@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.bounding_boxes import get_dimensions
 
-from smks_core.maya.constraint import remove_constraints
+from smks_core.maya.constraints.tools.cmds import remove_constraints
 
 from smks_core.maya.decorators import undoable
 

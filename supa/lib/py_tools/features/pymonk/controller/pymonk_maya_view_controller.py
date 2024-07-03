@@ -6,9 +6,9 @@ from supa.lib.py_tools.shared_controllers.skin_view_controller import (
 
 
 class PymonkMayaViewController(PymonkMayaController):
-    def __init__(self):
+    def __init__(self, model):
         super().__init__()
-        self.skin_controller = SkinViewController()
+        self.skin_controller = SkinViewController(model)
 
     @staticmethod
     def close_node_editor():

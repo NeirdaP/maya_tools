@@ -27,7 +27,8 @@ class SelectConstraintLeaders(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from smks_core.maya.constraint import select_constraint_leaders
+        from smks_core.maya.constraints.tools.cmds import \
+            select_constraint_leaders
         select_constraint_leaders()
 
 

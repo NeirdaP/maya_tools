@@ -14,7 +14,7 @@ from smks_core.maya.rigging.create.animation_controllers import (
 from smks_core.maya.rigging.rig_tools import (create_controller, lock_items,
                                               get_suffix_items)
 from smks_core.maya.rigging.update_item_shape import add_shape_to_item
-from smks_core.maya.xforms import get_distance_between_items
+from smks_core.maya.xforms.pymel import get_distance_between_items
 from . import hps_tools, hps_rigging, hps_display, hps_lib
 
 LINE = '-' * 80

@@ -17,10 +17,10 @@ def load_plugin(plugin_list):
             try:
                 mc.loadPlugin(plugin, quiet=True)
             except Exception:
-                print 'warning : {} plugin could not be loaded.'.format(plugin)
+                print(f'warning : {plugin} plugin could not be loaded.')
                 return
 
-def matrix_constraint(
+def _matrix_constraint(
         master, slave, chn=(1, 1, 1, 1), mo=True, mxc_infix='MXC'):
     """Perfrom a MatrixConstraint between selected items.."""
     load_plugin('matrixNodes')

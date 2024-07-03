@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 
 from smks_core.maya.decorators import undoable
-from smks_core.maya.xforms import get_distance_between_items
+from smks_core.maya.xforms.pymel import get_distance_between_items
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import EyeLocSelectionError

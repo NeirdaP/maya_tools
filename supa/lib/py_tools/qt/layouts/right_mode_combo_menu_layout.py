@@ -1,4 +1,4 @@
-from smks_core.maya.rigging.config import RIG_MODES
+from smks_core.maya.rigging.constants import RIG_MODES
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.combo_menu_layout import ComboMenuLayout
 

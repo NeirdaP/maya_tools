@@ -3,7 +3,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.constraint import mass_constraint
+from smks_core.maya.constraints.tools.cmds import mass_constraint
 
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton
