@@ -46,8 +46,8 @@ class SkinClusterInputWidget(QWidget):
     def update_selected_skin_cluster(self, skin_cluster: str):
         self.skin_cluster_line_edit.setText(skin_cluster)
 
-    def disable_combo_box(self):
-        self.skin_clusters_combo_box.setDisabled(True)
+    def set_combo_box_state(self, state: bool):
+        self.skin_clusters_combo_box.setEnabled(state)
 
     def subscribe(self, func):
         self.load_button.clicked.connect(func)

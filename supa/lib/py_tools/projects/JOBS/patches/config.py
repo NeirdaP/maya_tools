@@ -28,6 +28,7 @@ class LimbType:
     PIGTAIL = 'pigtail'
     HAIRCUT001 = 'haircut001'
     HAIRCUT006 = 'haircut006'
+    HAIRCUT006_FIX = 'haircut006_fix'
     CHIGNON = 'chignon'
     EARRINGS = 'earrings'
     HOOD = 'hood'
@@ -46,6 +47,10 @@ class LimbType:
     FACEACCESSORY011 = 'faceAccessory011'
     FACEACCESSORY012 = 'faceAccessory012'
     FACEACCESSORY017 = 'faceAccessory017'
+    SKIRT = 'skirt'
+    SKIRTBACK = 'skirtback'
+    SKIRTFRONT = 'skirtfront'
+    SKIRTFIX = 'skirtfix'
 
 
 LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
@@ -56,7 +61,8 @@ LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
                                                  'haircut022',)),
                             (LimbType.HAIRCUT001, ('haircut001',)),
                             (LimbType.HAIRCUT006, ('haircut006',)),
-                            (LimbType.CHIGNON, ('haircut017',)),
+                            (LimbType.HAIRCUT006_FIX, ('haircut006', )),
+                            (LimbType.CHIGNON, ('haircut017', 'haircut008')),
                             (LimbType.EARRINGS, ('faceAccessory007',
                                                  'faceAccessory008',)),
                             (LimbType.HOOD, ('top010',)),
@@ -82,6 +88,10 @@ LIMB_TO_PROP = OrderedDict([(LimbType.MUSTACHE, ('face001',
                                                          )),
                             (LimbType.FACEACCESSORY017, ('faceAccessory017',
                                                          )),
+                            (LimbType.SKIRT, ('unkown', )),
+                            (LimbType.SKIRTBACK, ('unkown', )),
+                            (LimbType.SKIRTFRONT, ('unkown', )),
+                            (LimbType.SKIRTFIX, ('unkown', )),
                             ])
 
 

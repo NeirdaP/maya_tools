@@ -3,8 +3,8 @@ from pymel import core as pm
 from pymel.core import Attribute
 
 from smks_core.logging import SPACE, get_, LOGGER
+from smks_core.maya.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.constraints.get.pymel import get_incoming_constraint
-from smks_core.maya.constraints.get import get_constraint_leaders
 from smks_core.maya.constraints.enums import ConstraintType
 from smks_core.maya.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)

@@ -40,13 +40,18 @@ class SkinViewController(MayaRiggingController):
         remap_controller = RemapDialogController(missing_influences)
         return remap_controller.get_remap_dict_from_user()
 
-    def __init__(self, model):
+    def __init__(self, model, view):
         super().__init__()
         self._model = model
+        self._view = view
 
     @property
     def model(self):
         return self._model
+
+    @property
+    def view(self):
+        return self._view
 
     selected_source_skin_cluster = model_property(
             'selected_source_skin_cluster', None)
@@ -72,6 +77,8 @@ class SkinViewController(MayaRiggingController):
 
     def set_selected_source_skin_cluster(self, skin_cluster):
         self.selected_source_skin_cluster = skin_cluster
+        self.view.source_skin_cluster_widget.update_selected_skin_cluster(
+                skin_cluster)
 
     def set_selected_destination_skin_cluster(self, skin_cluster):
         self.selected_destination_skin_cluster = skin_cluster
@@ -92,16 +99,16 @@ class SkinViewController(MayaRiggingController):
         skin_clusters = get_skin_clusters(deformable)
         amount = len(skin_clusters)
         if amount < 2:
-            widget.disable_combo_box()
+            widget.set_combo_box_state(False)
             if amount == 1:
                 unique_skin_cluster = skin_clusters[0].name()
                 widget.update_selected_skin_cluster(unique_skin_cluster)
                 return unique_skin_cluster
         else:
-            widget.enable_combo_box()
+            widget.set_combo_box_state(True)
             skin_cluster_names = [_.name() for _ in skin_clusters]
             widget.update_skin_clusters(skin_cluster_names)
-            widget.skin_clusters_combo_box.currentTextChanged(callback)
+            widget.skin_clusters_combo_box.currentTextChanged.connect(callback)
 
     def set_source_geometry(self, deformable: Transform,
                                            widget: SkinClusterInputWidget):

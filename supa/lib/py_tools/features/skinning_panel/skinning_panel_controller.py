@@ -57,8 +57,7 @@ class SkinningPanelController(SkinViewController):
             return user_choice
 
     def __init__(self, model, view):
-        super().__init__(model)
-        self._view = view
+        super().__init__(model, view)
 
         self.influence_association1 = InfluenceAssociation.LABEL
         self.influence_association2 = InfluenceAssociation.NAME
@@ -93,15 +92,6 @@ class SkinningPanelController(SkinViewController):
     post_inter = model_property('post_inter', None)
     skin_cluster_geometry = model_property('skin_cluster_geometry', None)
     default_file_path = model_property('default_file_path', None)
-
-    @property
-    def view(self):
-        return self._view
-
-    @view.setter
-    def view(self, view):
-        self._view = view
-        self._view.set_controller(self)
 
     @property
     def scene_type(self):
