@@ -14,8 +14,8 @@ from smks_core.maya.deformers.skin_clusters.tools import (
     copy_skin, export_skin_weights_to_file, import_skin_weights_from_file,
     MirrorTuple, _get_dest_skin_cluster,
     create_destination_skin_cluster_from_source, get_geometries_from_items)
-from smks_core.maya.deformers.skin_clusters.constants import \
-    INFLUENCE_ASSOCIATIONS
+from smks_core.maya.deformers.skin_clusters.constants import (
+    INFLUENCE_ASSOCIATIONS)
 from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
                                                           InfluenceAssociation)
 from smks_core.maya.selection.pymel import get_related_transforms
@@ -376,6 +376,9 @@ class SkinningPanelController(SkinViewController):
                     skin_cluster = create_destination_skin_cluster_from_source(
                             source_skin_cluster, geo)
                     self.selected_destination_skin_cluster = skin_cluster
+                    copy_skin(source_skin_cluster, skin_cluster, source_item,
+                              component_selection=components)
+
 
     def _export_skin(self, file_path=None):
         item = self.deformable_item
