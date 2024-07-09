@@ -12,7 +12,8 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._maya_controller = PymonkMayaViewController(kwargs['model'])
+        self._maya_controller = PymonkMayaViewController(kwargs['model'],
+                                                         kwargs['view'])
 
     def _build_asset_guides(self, asset, rebuild=False):
         """

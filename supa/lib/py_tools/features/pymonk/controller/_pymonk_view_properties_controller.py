@@ -17,7 +17,7 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
         super().__init__(model)
         self._view_controller = ViewController(view)
         self._progress_dialog = ProgressDialog(self.view)
-        self._maya_controller = PymonkMayaViewController(model)
+        self._maya_controller = PymonkMayaViewController(model, view)
 
     @property
     def view_controller(self):

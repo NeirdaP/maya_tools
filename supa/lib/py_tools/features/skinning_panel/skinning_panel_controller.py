@@ -1,20 +1,16 @@
 from maya import cmds as mc
 
 import pymel.core as pm
-from pymel.core.nodetypes import SkinCluster, Transform
 
 from smks_core.exceptions import NoSkinClusterError, MissingInfluencesError
 
-from smks_core.logging import LOGGER, get_
-from smks_core.maya.deformers.skin_clusters.get.pymel import (
-    get_skin_cluster_config_dict, get_skin_clusters)
+from smks_core.logging import LOGGER
 from smks_core.maya.naming import get_base_name
 
 from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
                                                           export_skin_weights_to_file,
                                                           import_skin_weights_from_file,
                                                           MirrorTuple,
-                                                          _get_dest_skin_cluster,
                                                           create_unique_skin_cluster_duplicate)
 from smks_core.maya.deformers.skin_clusters.constants import (
     INFLUENCE_ASSOCIATIONS)
@@ -195,80 +191,14 @@ class SkinningPanelController(SkinViewController):
 
                 skin_proxy_builder.build()
 
-    @staticmethod
-    def _get_skin_cluster_from_user(
-            geometry: Transform,
-            skin_clusters: list) -> SkinCluster:
-        """
-        Ask the user to select a single skin cluster among a list of
-        skinCluster nodes.
-        Args:
-            skin_clusters: list of skinCluster nodes.
-
-        Returns:
-            single skinCluster node.
-
-        """
-        selection_dialog = SkinClusterSelectionDialog(geometry, skin_clusters)
-        LOGGER.info(f'executing dialog: {selection_dialog} ...')
-
-        result = selection_dialog.exec_()
-        LOGGER.info(f'result: {result}')
-        if result:
-            selected_skin_cluster = selection_dialog.selected_skin_cluster
-            LOGGER.info(f'selected_skin_cluster: {selected_skin_cluster}')
-            return selected_skin_cluster
-
-    def _get_skin_cluster_from_geometry(self, geometry):
-        LOGGER.info(f'Getting skin_cluster nodes from geometry: {geometry}...')
-        skin_clusters = get_skin_clusters(geometry)
-        LOGGER.info(f'{get_(1)}skin_clusters: {skin_clusters}')
-        if not skin_clusters:
-            raise NoSkinClusterError(f'Expected skinCluster from {geometry}, '
-                                     f'got: {skin_clusters}.')
-        if len(skin_clusters) == 1:
-            return skin_clusters[0]
-        else:
-            return self._get_skin_cluster_from_user(geometry, skin_clusters)
-
-    def _get_dest_skin_cluster_from_geometry(self, geometry):
-        try:
-            return self._get_skin_cluster_from_geometry(geometry)
-        except NoSkinClusterError as e:
-            LOGGER.warning(str(e))
-            return None
-
-    def _skin_action(self, mirror: MirrorTuple=None):
-        selected_deformables = self.selected_deformables
-        destination_geometries = selected_deformables[:-1]
-        source_geo = selected_deformables[-1]
-        # source_skin_cluster = self._get_skin_cluster_from_geometry(source_geo)
-        source_skin_cluster = self.source_skin_cluster
-        LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
-
-        for destination_geo in destination_geometries:
-            dest_skin_cluster = self._get_dest_skin_cluster_from_geometry(
-                    destination_geo)
-            if dest_skin_cluster is None:
-                config_dict = get_skin_cluster_config_dict(
-                        self.source_skin_cluster, mirror)
-
-                dest_skin_cluster = _get_dest_skin_cluster(
-                        self.destination_geo, config_dict)
-            LOGGER.info(f'{get_(1)}dest_skin_cluster: {dest_skin_cluster}')
-
-            self.confirm_dialog = ConfirmDialog('You are about to copy skin '
-                                                'weights from source '
-                                                f'skinCluster:\n'
-                                                f'{source_skin_cluster}\nto '
-                                                f'destination skinCluster:\n'
-                                                f'{dest_skin_cluster}.')
-            if self.confirm_dialog.exec_():
-                copy_skin(source_skin_cluster,
-                          dest_skin_cluster,
-                          mirror=mirror,
-                          surface_association=self.surface_association,
-                          influence_association=self.influence_association)
+    def _mass_skin_action(self):
+        for destination_item in self.destination_items:
+            self._skin_action(
+                    source_skin_cluster=self.selected_source_skin_cluster,
+                    dest_skin_cluster=self.selected_destination_skin_cluster,
+                    source_geo=self.source_item,
+                    destination_geo=destination_item,
+                    mirror=_mirror)
 
     def copy_skin(self):
         """
@@ -277,7 +207,14 @@ class SkinningPanelController(SkinViewController):
         Select destination items and a source item last.
         """
         LOGGER.info('running copy_skin...')
-        self._skin_action(mirror=None)
+
+        for destination_geo in self.destination_items:
+            self._skin_action(
+                    source_skin_cluster=self.selected_source_skin_cluster,
+                    dest_skin_cluster=self.selected_destination_skin_cluster,
+                    source_geo=self.source_item,
+                    destination_geo=destination_geo,
+                    mirror=None)
 
     def _mirror_skin(self):
         """
@@ -286,7 +223,8 @@ class SkinningPanelController(SkinViewController):
         Select destination items and a source item last.
         """
         _mirror = MirrorTuple(search='l_', replace='r_')
-        self._skin_action(mirror=_mirror)
+        for destination_item in self.destination_items:
+            self._mass_skin_action(mirror=_mirror)
 
     def create_unique_skin_cluster_duplicate(self):
         LOGGER.info(f'self.source_item: {self.source_item}')
