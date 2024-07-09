@@ -1,6 +1,8 @@
 """Skin Tools Module."""
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QTabWidget
 
+from .copy_skin_weights_buttons_old_widget import \
+    MassCopySkinWeightsButtonsWidget
 from .copy_skin_weights_buttons_widget import CopySkinWeightsButtonsWidget
 from .copy_skin_weights_options_widget import CopySkinWeightsOptionsWidget
 from .skin_proxy_copy_widget import SkinProxyCopyWidget
@@ -21,8 +23,8 @@ class CopySkinWeightsWidget(QWidget):
         self._controller = None
 
         self.options_widget = CopySkinWeightsOptionsWidget()
-        # self.buttons_widget_old = CopySkinWeightsButtonsOldWidget()
         self.buttons_widget = CopySkinWeightsButtonsWidget()
+        self.mass_buttons_widget = MassCopySkinWeightsButtonsWidget()
         self.skin_proxy_widget = SkinProxyCopyWidget()
 
         self.setLayout(QVBoxLayout())
@@ -37,6 +39,7 @@ class CopySkinWeightsWidget(QWidget):
         # Tabs ###############################################################
         tab_widget = QTabWidget()
         for i, widget in enumerate((self.buttons_widget,
+                                    self.mass_buttons_widget,
                                     self.skin_proxy_widget)):
             tab_widget.addTab(widget, SmartIcon(widget.icon_name), '')
             tab_widget.setTabToolTip(i, get_tool_tip(widget))
@@ -60,6 +63,7 @@ class CopySkinWeightsWidget(QWidget):
         # sub widgets
         self.options_widget.set_controller(controller)
         self.buttons_widget.set_controller(controller)
+        self.mass_buttons_widget.set_controller(controller)
         self.skin_proxy_widget.set_controller(controller)
 
     def update_source_geometry(self, *args, **kwargs):

@@ -1,3 +1,4 @@
+import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER, SPACE, Indent
 
 from smks_core.maya.decorators import undoable
@@ -306,7 +307,7 @@ class RigEyeController(PymonkViewController):
         """
         self.maya_controller.view_fit(items)
         self.maya_controller.uv_editor()
-        self.maya_controller.select_items(items)
+        smks_core.maya.selection.pymel.select_items(items)
 
     @undoable
     @notify_user

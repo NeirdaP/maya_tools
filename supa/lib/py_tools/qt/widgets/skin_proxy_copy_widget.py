@@ -4,6 +4,7 @@ from functools import partial
 from qtpy.QtWidgets import (QWidget, QLabel, QVBoxLayout, QGridLayout,
                             QPushButton, QScrollArea, QLineEdit)
 
+import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -80,7 +81,7 @@ class SkinProxyCopyWidget(QWidget):
         button = SmartButton()
         button.setToolTip(f'Select {proxy}.')
 
-        callback = partial(controller.select_items, (proxy, ))
+        callback = partial(smks_core.maya.selection.pymel.select_items, (proxy,))
         button.clicked.connect(callback)
         button.setIcon(self.select_icon)
         return button

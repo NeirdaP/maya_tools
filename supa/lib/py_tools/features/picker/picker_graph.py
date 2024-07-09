@@ -1,4 +1,6 @@
 import math
+
+import smks_core.maya.selection.cmds
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
@@ -92,7 +94,7 @@ class PickerGraph(QtWidgets.QGraphicsView):
         controllers_to_select = []
         for item in selected_items:
             controllers_to_select.append(self.rect_items.get(item))
-        self.control_center.select_controllers(controllers_to_select)
+        smks_core.maya.selection.cmds.select_controllers(controllers_to_select)
 
     def _draw_controller(self, coordinates, controller, q_color):
 

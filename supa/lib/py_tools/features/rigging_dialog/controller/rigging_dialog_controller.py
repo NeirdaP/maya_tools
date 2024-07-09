@@ -26,9 +26,10 @@ from smks_core.maya.rigging.update_item_shape import (update_items_shape,
                                                       add_shape_to_items)
 from smks_core.maya.rigging.xforms import snap_items
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
-from smks_core.maya.selection import (track_select_order, select_items,
-                                      get_selected_items_of_type,
-                                      get_selected_items)
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.cmds import track_select_order
+from smks_core.maya.selection.pymel import (get_selected_items_of_type,
+                                            select_items)
 from smks_core.maya.settings import warn_symmetry
 from smks_core.maya.shapes import get_atomic_components
 from smks_core.pipe.config import DataType

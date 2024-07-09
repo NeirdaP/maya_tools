@@ -15,8 +15,8 @@ from smks_core.maya.rigging.blendshape_tools import (remote_blendshapes,
 from smks_core.maya.rigging.extract_blendshapes import (
     extract_blendshapes_from_item)
 
-from smks_core.maya.selection import (get_selected_items, get_selected_meshes,
-                                      select_items)
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.pymel import get_selected_meshes, select_items
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt import decorators

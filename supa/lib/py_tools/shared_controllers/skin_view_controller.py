@@ -1,19 +1,40 @@
+from collections import namedtuple
 from typing import Callable
 
-from pymel.core.nodetypes import Transform
+import pymel.core as pm
+from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.logging import LOGGER
 
-from smks_core.exceptions import MissingInfluencesError
+from smks_core.exceptions import MissingInfluencesError, NoSkinClusterError
 
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_clusters
+from smks_core.maya.deformers.skin_clusters.tools import (
+    copy_skin, create_destination_skin_cluster_from_source,
+    get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters)
+from smks_core.maya.selection.pymel import get_related_transforms
+from smks_core.python.object_types import check_type
 from smks_core.python.properties import model_property
 
 from supa.lib.py_tools.features.remap_dialog.controller import (
     RemapDialogController)
+from supa.lib.py_tools.qt.decorators import notify_user
+
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
+from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.skin_cluster_input_widget import (
     SkinClusterInputWidget)
+
+
+class SkinClusterTuple(object):
+    def __init__(self, geometry, skin_clusters, skin_cluster):
+        super().__init__()
+        self.geometry = geometry
+        self.skin_clusters = skin_clusters
+        self.skin_cluster = skin_cluster
+        self.has_many_skin_clusters = len(skin_clusters) > 1
+        self.index = None
 
 
 class SkinViewController(MayaRiggingController):
@@ -40,23 +61,205 @@ class SkinViewController(MayaRiggingController):
         remap_controller = RemapDialogController(missing_influences)
         return remap_controller.get_remap_dict_from_user()
 
+    @staticmethod
+    def _set_geometry_from_deformable(
+            deformable: Transform, widget: SkinClusterInputWidget,
+            callback: Callable) -> list:
+        """
+        Specific controller method for SkinClusterInputWidget that allows to
+        fill in the QLineEdit and QComboBox from current selection.
+        Args:
+            deformable:
+            widget: SkinClusterInputWidget instance
+            callback: optional callback to connect to the combo_box
+        """
+        widget.update_selected_geometry(deformable.name())
+        skin_clusters = get_skin_clusters(deformable)
+        amount = len(skin_clusters)
+        if amount < 2:
+            widget.set_combo_box_state(False)
+            if amount == 1:
+                unique_skin_cluster = skin_clusters[0].name()
+                widget.update_selected_skin_cluster(unique_skin_cluster)
+        else:
+            widget.set_combo_box_state(True)
+            skin_cluster_names = [_.name() for _ in skin_clusters]
+            widget.update_skin_clusters(skin_cluster_names)
+            widget.skin_clusters_combo_box.textActivated.connect(callback)
+        return skin_clusters
+
     def __init__(self, model, view):
         super().__init__()
         self._model = model
         self._view = view
 
     @property
-    def model(self):
+    def model(self) -> object:
         return self._model
 
     @property
-    def view(self):
+    def view(self) -> MayaDialog:
         return self._view
 
+    source_item = model_property('source_item', None)
+    destination_items = model_property('destination_items', None)
+    source_skin_clusters = model_property('source_skin_clusters', None)
+    dest_skin_clusters = model_property('dest_skin_clusters', None)
     selected_source_skin_cluster = model_property(
             'selected_source_skin_cluster', None)
     selected_destination_skin_cluster = model_property(
             'selected_destination_skin_cluster', None)
+
+    def set_source_item(self, item):
+        self.source_item = item
+
+    def set_destination_items(self, items):
+        self.destination_items = items
+
+    def _set_selected_source_skin_cluster(self, skin_cluster: str):
+        self.selected_source_skin_cluster = skin_cluster
+        self.view.source_skin_cluster_widget.update_selected_skin_cluster(
+                skin_cluster)
+
+    def _set_selected_destination_skin_cluster(self,
+                                               skin_cluster: str):
+        self.selected_destination_skin_cluster = skin_cluster
+        self.view.dest_skin_cluster_widget.update_selected_skin_cluster(
+                skin_cluster)
+
+    def _set_source_geometry(self, deformable: Transform,
+                             widget: SkinClusterInputWidget):
+        """
+        Use the factorized method set_geometry_from_selection to update the
+        view widgets responsible for source_geometry and
+        source_skin_clusters, as well as selected_source_skin_cluster,
+        if only one source_skin_cluster is found from geometry.
+        Args:
+            deformable: geometry that can be deformed by a skinCluster.
+            widget: QWidget subclass instance of type SkinClusterInputWidget.
+        """
+        self.source_skin_clusters = self._set_geometry_from_deformable(
+                deformable, widget, self._set_selected_source_skin_cluster)
+        if len(self.source_skin_clusters) == 1:
+            self._set_selected_source_skin_cluster(
+                    self.source_skin_clusters[0].nodeName())
+
+    def _set_destination_geometry(self, deformable: Transform,
+                                  widget: SkinClusterInputWidget):
+        """
+        Use the factorized method set_geometry_from_selection to update the
+        view widgets responsible for destination_geometry and
+        destination_skin_clusters, as well as
+        selected_destination_skin_cluster, if only one destination_skin_cluster
+        is found from geometry.
+        Args:
+            deformable: geometry that can be deformed by a skinCluster.
+            widget: QWidget subclass instance of type SkinClusterInputWidget.
+        """
+        self.dest_skin_clusters = self._set_geometry_from_deformable(
+                deformable, widget, self._set_selected_destination_skin_cluster)
+        if len(self.dest_skin_clusters) == 1:
+            self._set_selected_destination_skin_cluster(
+                    self.dest_skin_clusters[0].nodeName())
+
+    @staticmethod
+    def _prepare_skin_cluster_for_copy_skin(data: SkinClusterTuple) -> int:
+        has_many_skin_clusters = len(data.skin_clusters) > 1
+        LOGGER.info(f'has_many_skin_clusters: {has_many_skin_clusters}')
+
+        index = None
+        if has_many_skin_clusters:
+            LOGGER.info(f'Making skinCluster {data.skin_cluster} unique...')
+            check_type(data.geometry, Transform)
+            check_type(data.skin_cluster, SkinCluster)
+            skin_clusters, index = make_skin_cluster_unique(data.geometry,
+                                                            data.skin_cluster)
+        return index
+
+    @staticmethod
+    def _restore_skin_cluster_after_copy_skin(data):
+            LOGGER.info(f'Restoring skinCluster {data.skin_cluster}...')
+            restore_skin_clusters(data.geometry, data.skin_cluster,
+                                  data.skin_clusters, data.index)
+
+
+    def set_source_geometry_from_selection(self):
+        deformable = self.selected_deformable
+        self._set_source_geometry(deformable,
+                                  self.view.source_skin_cluster_widget)
+        self.set_source_item(deformable)
+
+    def set_destination_geometry_from_selection(self):
+        destination_items = self.selected_items
+        geometries = get_related_transforms(destination_items)
+        amount = len(geometries)
+        assert amount == 1, f'Expected exactly 1 geometry, got: {amount}'
+        geometry = geometries[0]
+        self._set_destination_geometry(geometry,
+                                       self.view.dest_skin_cluster_widget)
+        self.set_destination_items(destination_items)
+
+    @notify_user
+    def copy_skin_vertices(self):
+        """Load source items and destination items to copy skin."""
+        source_item = self.source_item
+        source_skin_clusters = self.source_skin_clusters
+        source_skin_cluster = pm.PyNode(self.selected_source_skin_cluster)
+
+        dest_items = self.destination_items
+        dest_skin_clusters = self.dest_skin_clusters
+        dest_skin_cluster = pm.PyNode(self.selected_destination_skin_cluster)
+
+        assert source_skin_cluster, (f'Expected source_skin_cluster, got: '
+                                     f'{source_skin_cluster}')
+        assert source_item, f'Expected self.source_item, got: {source_item}'
+        assert dest_items, f'Expected dest_items, got: {dest_items}'
+
+        check_type(source_item, Transform)
+        check_type(dest_items, list)
+
+        source = SkinClusterTuple(geometry=source_item,
+                                  skin_clusters=source_skin_clusters,
+                                  skin_cluster=source_skin_cluster)
+
+        source.index = self._prepare_skin_cluster_for_copy_skin(source)
+
+        destination_geos = get_geometries_from_items(dest_items)
+        for geo, components in destination_geos.items():
+            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
+            LOGGER.info(f'source_item: {source_item}')
+            LOGGER.info(f'components: {components}')
+
+            geometry = pm.PyNode(geo)
+            dest = SkinClusterTuple(geometry=geometry,
+                                    skin_clusters=dest_skin_clusters,
+                                    skin_cluster=dest_skin_cluster)
+            dest.index = self._prepare_skin_cluster_for_copy_skin(dest)
+
+            try:
+                copy_skin(source_skin_cluster, dest_skin_cluster, source_item,
+                          component_selection=components)
+            except NoSkinClusterError as e:
+                LOGGER.warning(str(e))
+                confirm_dialog = ConfirmDialog(
+                        f'{e}\nWould you like to create '
+                        f'one automatically?')
+                if confirm_dialog.exec_():
+                    skin_cluster = create_destination_skin_cluster_from_source(
+                            source_skin_cluster, geo)
+                    self.selected_destination_skin_cluster = skin_cluster
+                    copy_skin(source_skin_cluster, skin_cluster, source_item,
+                              component_selection=components)
+            finally:
+                if dest.has_many_skin_clusters:
+                    self._restore_skin_cluster_after_copy_skin(dest)
+
+
+        if source.has_many_skin_clusters:
+            self._restore_skin_cluster_after_copy_skin(source)
+
+
 
     def import_skin_weights_on_item(self, skin_data_directory: str, item,
                                     ext: str, remap_dict=None):
@@ -74,80 +277,3 @@ class SkinViewController(MayaRiggingController):
             LOGGER.info(f'_remap_dict: {_remap_dict}')
             self._import_skin_weights_on_item(skin_data_directory, item,
                                               ext, remap_dict=_remap_dict)
-
-    def set_selected_source_skin_cluster(self, skin_cluster):
-        self.selected_source_skin_cluster = skin_cluster
-        self.view.source_skin_cluster_widget.update_selected_skin_cluster(
-                skin_cluster)
-
-    def set_selected_destination_skin_cluster(self, skin_cluster):
-        self.selected_destination_skin_cluster = skin_cluster
-
-    @staticmethod
-    def set_geometry_from_deformable(deformable: Transform,
-                                     widget: SkinClusterInputWidget,
-                                     callback: Callable) -> str:
-        """
-        Specific controller method for SkinClusterInputWidget that allows to
-        fill in the QLineEdit and QComboBox from current selection.
-        Args:
-            deformable:
-            widget: SkinClusterInputWidget instance
-            callback: optional callback to connect to the combo_box
-        """
-        widget.update_selected_geometry(deformable.name())
-        skin_clusters = get_skin_clusters(deformable)
-        amount = len(skin_clusters)
-        if amount < 2:
-            widget.set_combo_box_state(False)
-            if amount == 1:
-                unique_skin_cluster = skin_clusters[0].name()
-                widget.update_selected_skin_cluster(unique_skin_cluster)
-                return unique_skin_cluster
-        else:
-            widget.set_combo_box_state(True)
-            skin_cluster_names = [_.name() for _ in skin_clusters]
-            widget.update_skin_clusters(skin_cluster_names)
-            widget.skin_clusters_combo_box.currentTextChanged.connect(callback)
-
-    def set_source_geometry(self, deformable: Transform,
-                                           widget: SkinClusterInputWidget):
-        """
-        Use the factorized method set_geometry_from_selection to update the
-        view widgets responsible for source_geometry and
-        source_skin_clusters, as well as selected_source_skin_cluster,
-        if only one source_skin_cluster is found from geometry.
-        Args:
-            deformable: geometry that can be deformed by a skinCluster.
-            widget: QWidget subclass instance of type SkinClusterInputWidget.
-        """
-        unique_skin_cluster = self.set_geometry_from_deformable(
-                deformable, widget, self.set_selected_source_skin_cluster)
-        if unique_skin_cluster:
-            self.set_selected_source_skin_cluster(unique_skin_cluster)
-
-    def set_destination_geometry(
-            self, deformable: Transform, widget: SkinClusterInputWidget):
-        """
-        Use the factorized method set_geometry_from_selection to update the
-        view widgets responsible for destination_geometry and
-        destination_skin_clusters, as well as
-        selected_destination_skin_cluster, if only one destination_skin_cluster
-        is found from geometry.
-        Args:
-            deformable: geometry that can be deformed by a skinCluster.
-            widget: QWidget subclass instance of type SkinClusterInputWidget.
-        """
-        unique_skin_cluster = self.set_geometry_from_deformable(
-                deformable, widget, self.set_selected_destination_skin_cluster)
-        if unique_skin_cluster:
-            self.set_selected_destination_skin_cluster(unique_skin_cluster)
-
-    def set_source_geometry_from_selection(self):
-        widget = self.get
-        self.set_source_geometry(self.deformable_item,
-                                 self.source_skin_cluser_input_widget)
-
-    def set_destination_geometry_from_selection(self):
-        self.set_destination_geometry(self.deformable_item,
-                                      self.source_skin_cluser_input_widget)

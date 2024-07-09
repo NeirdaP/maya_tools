@@ -3,7 +3,8 @@ from smks_core.maya.bounding_boxes import get_items_bounding_box
 from smks_core.maya.display import get_index_color, get_rgb_code_from_index
 
 from smks_core.maya.naming import get_items_from_name_pattern
-from smks_core.maya.selection import get_selected_items, select_items
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.pymel import select_items
 from smks_core.maya.shapes import get_shapes
 
 

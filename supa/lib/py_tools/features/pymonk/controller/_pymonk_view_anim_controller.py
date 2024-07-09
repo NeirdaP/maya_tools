@@ -1,3 +1,4 @@
+import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.python.time import measure_elapsed_time
@@ -98,7 +99,7 @@ class _PymonkViewAnimController(_PymonkViewModController):
         additional_anims = list(all_anims - asset_anims)
         self.message(f'Found {len(additional_anims)} that are not connected '
                      f'to assets: {[asset.name for asset in assets]}.')
-        self.maya_controller.select_items(additional_anims)
+        smks_core.maya.selection.pymel.select_items(additional_anims)
 
     def reset_selected(self):
         """

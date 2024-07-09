@@ -7,7 +7,7 @@ from smks_core.maya.references.cmds import import_references
 from smks_core.maya.rigging.actor import actorize
 from smks_core.maya.naming import remove_all_namespaces
 from smks_core.maya.rigging.clean import delete_hidden_items
-from smks_core.maya.selection import get_selected_meshes
+from smks_core.maya.selection.pymel import get_selected_meshes
 
 # Logger ----------------------------------------------------------------------
 logger = LOGGER.getLogger('hook')

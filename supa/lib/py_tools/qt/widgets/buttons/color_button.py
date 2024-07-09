@@ -2,7 +2,8 @@ from PySide2.QtWidgets import QPushButton
 
 from smks_core.logging import LOGGER
 from smks_core.maya.display import set_color
-from smks_core.maya.selection import get_selected_items, select_items
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.pymel import select_items
 
 
 class ColorButton(QPushButton):

@@ -4,7 +4,7 @@ from qtpy import QtWidgets
 from smks_core.maya.animation import select_anim_curves
 from smks_core.maya.create_items import create_snapped_locators
 from smks_core.maya.rigging.rig_tools import create_snapped_controller
-from smks_core.maya.selection import select_controllers
+from smks_core.maya.selection.cmds import select_controllers
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel

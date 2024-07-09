@@ -1,3 +1,4 @@
+import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
@@ -48,7 +49,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        self.maya_controller.select_items([])
+        smks_core.maya.selection.pymel.select_items([])
         return MayaAsset(model=None, name=self._get_user_name_input(),
                          naming_convention_name=self.ui_naming_convention_name)
 

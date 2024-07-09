@@ -10,7 +10,8 @@ from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
 from smks_core.maya.files import (get_scene_path, import_mixamo_file,
                                   import_automonk_file)
 from smks_core.maya.hierarchy import check_root_joint
-from smks_core.maya.selection import get_selected_meshes, get_selected_joints
+from smks_core.maya.selection.pymel import (get_selected_joints,
+                                            get_selected_meshes)
 from .mixamo_tools import set_bind_pose
 from ...qt.dialogs.maya_dialog import MayaDialog
 from . import mixamo_tools

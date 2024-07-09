@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QGridLayout, QListWidget
 
-from smks_core.maya.selection import select_items
+from smks_core.maya.selection.pymel import select_items
 from smks_core.python.lists import get_mismatching_items
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog

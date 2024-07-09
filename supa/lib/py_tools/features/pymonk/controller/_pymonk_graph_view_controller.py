@@ -1,3 +1,4 @@
+import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
@@ -712,7 +713,7 @@ class _PymonkGraphViewController(PymonkViewController):
         Select limb_models based on graph_nodes currently selected in the view.
         """
         selected_limb_models = self.get_selected_limb_models()
-        self.maya_controller.select_items(selected_limb_models)
+        smks_core.maya.selection.pymel.select_items(selected_limb_models)
 
     def select_anims_from_graph_nodes(self):
         """
@@ -720,7 +721,7 @@ class _PymonkGraphViewController(PymonkViewController):
         the view.
         """
         selected_anims = self.get_selected_anims()
-        self.maya_controller.select_items(selected_anims)
+        smks_core.maya.selection.pymel.select_items(selected_anims)
 
     def select_guides_from_graph_nodes(self):
         """
@@ -728,7 +729,7 @@ class _PymonkGraphViewController(PymonkViewController):
         the view.
         """
         selected_guides = self.get_selected_guides()
-        self.maya_controller.select_items(selected_guides)
+        smks_core.maya.selection.pymel.select_items(selected_guides)
 
     @update_asset_display
     def select_and_apply_preset(self):

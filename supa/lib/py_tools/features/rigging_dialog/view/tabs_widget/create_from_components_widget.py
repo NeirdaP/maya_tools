@@ -4,7 +4,8 @@ from qtpy.QtWidgets import (QWidget, QLineEdit, QVBoxLayout, QGridLayout,
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.selection import get_selected_items, select_items
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.pymel import select_items
 from smks_core.maya.settings import warn_symmetry
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt import decorators

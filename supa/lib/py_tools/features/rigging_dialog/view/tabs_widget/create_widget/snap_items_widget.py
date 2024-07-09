@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
-from smks_core.maya.selection import get_selected_items
+from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget

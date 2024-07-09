@@ -35,7 +35,7 @@ class RestoreShaders(AMTool):
 
     @undoable
     def restore_shaders(self):
-        from smks_core.maya.selection import get_selected_transforms
+        from smks_core.maya.selection.pymel import get_selected_transforms
         restore_shaders(get_selected_transforms())
         print("Done")
 

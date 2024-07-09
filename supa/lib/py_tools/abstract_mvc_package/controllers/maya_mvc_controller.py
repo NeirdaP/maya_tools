@@ -1,10 +1,10 @@
 from smks_core.maya.display import display_hud_message
-from smks_core.maya.selection import (get_selected_transforms,
-                                      get_selected_joints,
-                                      get_selected_items,
-                                      get_selected_curves,
-                                      get_selected_items_of_type,
-                                      get_selected_items_of_shape_type)
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.pymel import (get_selected_items_of_type,
+                                            get_selected_joints,
+                                            get_selected_curves,
+                                            get_selected_items_of_shape_type,
+                                            get_selected_transforms)
 from smks_core.exceptions import SelectionError
 
 from supa.lib.py_tools.abstract_mvc_package.controllers.base_mvc_controller \

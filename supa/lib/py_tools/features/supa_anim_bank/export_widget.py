@@ -16,7 +16,7 @@ from smks_core.maya.animation import (get_current_frame,
 
 from smks_core.maya.scene import mPrint, get_selection
 
-from smks_core.maya.selection import select_controllers
+from smks_core.maya.selection.cmds import select_controllers
 
 from smks_core.pipe.kabaret.organ.organ_tools import get_selected_assets
 

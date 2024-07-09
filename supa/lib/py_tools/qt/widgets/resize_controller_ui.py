@@ -5,7 +5,8 @@ from qtpy.QtWidgets import (QVBoxLayout, QPushButton, QSlider, QHBoxLayout,
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.selection import select_items, get_selected_items
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.pymel import select_items
 from smks_core.maya.shapes import scale_shapes
 
 

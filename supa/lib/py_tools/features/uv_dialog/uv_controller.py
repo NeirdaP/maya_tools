@@ -3,7 +3,7 @@ from smks_core.maya.shapes import get_ghost_shapes
 
 from smks_core.python.properties import model_property
 
-from smks_core.maya.selection import select_items
+from smks_core.maya.selection.pymel import select_items
 from smks_core.maya.uvs import get_valid_source_shape
 from smks_core.maya.uvs import get_valid_dest_shape
 from smks_core.maya.uvs import transfert_shape_uvs

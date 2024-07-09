@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER
 import pprint
 
-from smks_core.maya.selection import get_selected_locators
+from smks_core.maya.selection.pymel import get_selected_locators
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from . import sa_builder
 from . import sa_dialogs

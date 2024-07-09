@@ -13,8 +13,9 @@ from smks_core.maya.references.cmds import (rename_ref_node, get_ref_nodes,
                                             get_ref_file_path,
                                             get_ref_namespace,
                                             get_ref_root_nodes, edit_ref)
-from smks_core.maya.selection import (get_selected_transforms,
-                                      get_selected_reference, select_items, )
+from smks_core.maya.selection.pymel import (get_selected_reference,
+                                            get_selected_transforms,
+                                            select_items)
 
 from smks_core.pipe.config import ASSET_TYPES
 from smks_core.pipe.path_tools import get_asset_file_path

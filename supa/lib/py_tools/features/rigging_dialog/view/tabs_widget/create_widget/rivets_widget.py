@@ -5,7 +5,8 @@ from qtpy import QtGui, QtWidgets
 from smks_core.maya.rigging.rivet import create_rivet
 from smks_core.maya.rigging.riveted_controllers import (
     create_riveted_controllers)
-from smks_core.maya.selection import get_selected_items, get_selected_edges
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.pymel import get_selected_edges
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.input_dialogs import bank

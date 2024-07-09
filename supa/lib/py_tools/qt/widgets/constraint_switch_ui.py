@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
-from smks_core.maya.selection import get_selected_transforms
+from smks_core.maya.selection.pymel import get_selected_transforms
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton
