@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.python.properties import model_property
 
-from smks_core.tests.maya_tests import test_facial_scene
+from smks_core.tests.other_tests import test_facial_scene
 
 from smks_core.pipe.config import (RESULTS_SET_NAME, HIDE_SET_NAME,
                                    HEAD_CHILDREN_SET_NAME, )

@@ -34,7 +34,7 @@ class AddAttributeTest(AMTool):
         """Run tool."""
         super(AddAttributeTest, self).run(session, environment, context_oid)
 
-        from smks_core.tests.maya_tests.test_attributes import run
+        from smks_core.tests.other_tests.test_attributes import run
         run()
 
 

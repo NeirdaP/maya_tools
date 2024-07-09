@@ -255,11 +255,8 @@ class SkinViewController(MayaRiggingController):
                 if dest.has_many_skin_clusters:
                     self._restore_skin_cluster_after_copy_skin(dest)
 
-
         if source.has_many_skin_clusters:
             self._restore_skin_cluster_after_copy_skin(source)
-
-
 
     def import_skin_weights_on_item(self, skin_data_directory: str, item,
                                     ext: str, remap_dict=None):
