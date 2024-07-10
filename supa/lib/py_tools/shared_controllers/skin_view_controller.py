@@ -1,4 +1,3 @@
-from collections import namedtuple
 from typing import Callable
 
 import pymel.core as pm
@@ -6,26 +5,27 @@ from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.logging import LOGGER, get_
 
-from smks_core.exceptions import MissingInfluencesError, NoSkinClusterError
+from smks_core.exceptions import (MissingInfluencesError, NoSkinClusterError)
 
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
+from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
+from smks_core.maya.deformers.skin_clusters.enums import SkinClusterArg
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
     get_skin_clusters, get_skin_cluster_config_dict)
-from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
-                                                          create_destination_skin_cluster_from_source,
-                                                          get_geometries_from_items,
-                                                          make_skin_cluster_unique,
-                                                          restore_skin_clusters,
-                                                          _get_dest_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.set.pymel import (
+    _add_missing_influences, _update_max_influences_from_config_dict)
+from smks_core.maya.deformers.skin_clusters.tools import (
+    copy_skin, create_destination_skin_cluster_from_source,
+    get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters)
 from smks_core.maya.selection.pymel import get_related_transforms
 from smks_core.python.object_types import check_type
 from smks_core.python.properties import model_property
 
 from supa.lib.py_tools.features.remap_dialog.controller import (
     RemapDialogController)
-from supa.lib.py_tools.features.skinning_panel.dialogs.skin_cluster_selection_dialog import \
-    SkinClusterSelectionDialog
+from supa.lib.py_tools.features.skinning_panel.dialogs.\
+    skin_cluster_selection_dialog import SkinClusterSelectionDialog
 from supa.lib.py_tools.qt.decorators import notify_user
 
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
@@ -212,45 +212,63 @@ class SkinViewController(MayaRiggingController):
             LOGGER.info(f'selected_skin_cluster: {selected_skin_cluster}')
             return selected_skin_cluster
 
-    def _get_skin_cluster_from_geometry(self, geometry):
-        LOGGER.info(f'Getting skin_cluster nodes from geometry: {geometry}...')
-        skin_clusters = get_skin_clusters(geometry)
-        LOGGER.info(f'{get_(1)}skin_clusters: {skin_clusters}')
-        if not skin_clusters:
-            raise NoSkinClusterError(f'Expected skinCluster from {geometry}, '
-                                     f'got: {skin_clusters}.')
-        if len(skin_clusters) == 1:
-            return skin_clusters[0]
-        else:
-            return self._get_skin_cluster_from_user(geometry, skin_clusters)
+    # @staticmethod
+    # def _get_skin_cluster_from_geometry(geometry):
+    #     LOGGER.info(f'Getting skin_cluster nodes from geometry: {geometry}...')
+    #     skin_clusters = get_skin_clusters(geometry)
+    #     LOGGER.info(f'{get_(1)}skin_clusters: {skin_clusters}')
+    #     if not skin_clusters:
+    #         raise NoSkinClusterError(f'Expected skinCluster from {geometry}, '
+    #                                  f'got: {skin_clusters}.')
+    #     if len(skin_clusters) == 1:
+    #         return skin_clusters[0]
+    #     else:
+    #         raise MultipleSkinClustersError('Expected exactly one '
+    #                                         'skinCluster node deforming '
+    #                                         f'geometry: {geometry}, '
+    #                                         f'got: {skin_clusters}')
+    #         # return self._get_skin_cluster_from_user(geometry, skin_clusters)
 
-    def _get_dest_skin_cluster_from_geometry(self, geometry):
-        try:
-            return self._get_skin_cluster_from_geometry(geometry)
-        except NoSkinClusterError as e:
-            LOGGER.warning(str(e))
-            return None
+    # def _get_dest_skin_cluster_from_geometry(self, geometry,
+    #                                          source_skin_cluster, mirror):
+    #     try:
+    #         return self._get_skin_cluster_from_geometry(geometry)
+    #     except NoSkinClusterError as e:
+    #         LOGGER.warning(str(e))
+    #         config_dict = get_skin_cluster_config_dict(source_skin_cluster,
+    #                                                    mirror)
+    #         return get_dest_skin_cluster(geometry, config_dict)
 
-    def _skin_action(self, source_skin_cluster, dest_skin_cluster,
-                     source_geo, destination_geo,
-                     mirror: MirrorTuple=None):
-        if not dest_skin_cluster:
-            dest_skin_cluster = self._get_dest_skin_cluster_from_geometry(
-                    destination_geo)
-        if dest_skin_cluster is None:
-            config_dict = get_skin_cluster_config_dict(source_skin_cluster,
-                                                       mirror)
-            dest_skin_cluster = _get_dest_skin_cluster(destination_geo,
-                                                       config_dict)
-        LOGGER.info(f'{get_(1)}dest_skin_cluster: {dest_skin_cluster}')
+    @staticmethod
+    def _update_dest_skin_cluster(skin_cluster, config_dict):
+        _add_missing_influences(skin_cluster,
+                                config_dict[SkinClusterArg.INFLUENCE])
+        _update_max_influences_from_config_dict(skin_cluster, config_dict)
 
+    def _confirm_skin_cluster_weights_copy(self, source_skin_cluster,
+                                           dest_skin_cluster):
         self.confirm_dialog = ConfirmDialog('You are about to copy skin '
                                             'weights from source '
                                             f'skinCluster:\n'
                                             f'{source_skin_cluster}\nto '
                                             f'destination skinCluster:\n'
                                             f'{dest_skin_cluster}.')
-        if self.confirm_dialog.exec_():
+        return self.confirm_dialog.exec_()
+
+    def _skin_action(self, source_skin_cluster, dest_skin_cluster,
+                     source_geo, destination_geo,
+                     mirror: MirrorTuple=None):
+        config_dict = get_skin_cluster_config_dict(source_skin_cluster, mirror)
+        if not dest_skin_cluster:
+            joints = config_dict.pop(SkinClusterArg.INFLUENCE)
+            dest_skin_cluster = create_skin_cluster(destination_geo, joints,
+                                                    **config_dict)
+        LOGGER.info(f'{get_(1)}dest_skin_cluster: {dest_skin_cluster}')
+
+        if self._confirm_skin_cluster_weights_copy(source_skin_cluster,
+                                                   dest_skin_cluster):
+            self._update_dest_skin_cluster(dest_skin_cluster, config_dict)
+
             copy_skin(source_skin_cluster,
                       dest_skin_cluster,
                       source_geo,
@@ -285,7 +303,10 @@ class SkinViewController(MayaRiggingController):
 
         dest_items = self.destination_items
         dest_skin_clusters = self.dest_skin_clusters
-        dest_skin_cluster = pm.PyNode(self.selected_destination_skin_cluster)
+
+        dest_skin_cluster = self.selected_destination_skin_cluster
+        if dest_skin_cluster:
+            dest_skin_cluster = pm.PyNode(dest_skin_cluster)
 
         assert source_skin_cluster, (f'Expected source_skin_cluster, got: '
                                      f'{source_skin_cluster}')
