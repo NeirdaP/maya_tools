@@ -2,16 +2,19 @@ from maya import cmds as mc
 
 import pymel.core as pm
 
-from smks_core.exceptions import NoSkinClusterError, MissingInfluencesError
+from smks_core.exceptions import (NoSkinClusterError, MissingInfluencesError,
+                                  SelectionError)
 
 from smks_core.logging import LOGGER
+from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
 from smks_core.maya.naming import get_base_name
 
 from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
                                                           export_skin_weights_to_file,
                                                           import_skin_weights_from_file,
                                                           MirrorTuple,
-                                                          create_unique_skin_cluster_duplicate)
+                                                          create_unique_skin_cluster_duplicate,
+                                                          add_skin_cluster_to_geometry)
 from smks_core.maya.deformers.skin_clusters.constants import (
     INFLUENCE_ASSOCIATIONS)
 from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
@@ -232,6 +235,15 @@ class SkinningPanelController(SkinViewController):
                     f'{self.selected_source_skin_cluster}')
         create_unique_skin_cluster_duplicate(self.source_item,
                                              self.selected_source_skin_cluster)
+
+    @notify_user
+    def create_new_dest_skin_cluster(self):
+        selected_joints = self.selected_joints
+        if not selected_joints:
+            raise SelectionError('Please select at least on joint to bind a '
+                                 'new SkinCluster to destination geometry.')
+        for destination_geo in self.destination_items:
+            add_skin_cluster_to_geometry(destination_geo, self.selected_joints)
 
     @notify_user
     def set_skin_cluster_geometry(self, geometry):

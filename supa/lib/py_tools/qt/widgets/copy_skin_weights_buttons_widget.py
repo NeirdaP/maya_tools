@@ -40,6 +40,8 @@ class CopySkinWeightsButtonsWidget(QWidget):
                 'dest_skin_cluster_widget')
 
         self.generate_unique_skin_cluster_btn = SmartButton()
+        self.create_new_skin_cluster_btn = SmartButton(icon=SmartIcon(
+                'create'))
 
 
         source_label = QLabel('Source')
@@ -53,6 +55,8 @@ class CopySkinWeightsButtonsWidget(QWidget):
         source_dest_layout.addWidget(self._dest_skin_cluster_widget, 1, 1)
         source_dest_layout.addWidget(self.generate_unique_skin_cluster_btn,
                                      2, 0)
+        source_dest_layout.addWidget(self.create_new_skin_cluster_btn, 2,
+                                     1)
 
         self.layout().addLayout(source_dest_layout)
         self.layout().addWidget(self.copy_skin_vertices_btn)
@@ -79,5 +83,8 @@ class CopySkinWeightsButtonsWidget(QWidget):
 
         self.generate_unique_skin_cluster_btn.subscribe(
                 controller.create_unique_skin_cluster_duplicate)
+
+        self.create_new_skin_cluster_btn.subscribe(
+                controller.create_new_dest_skin_cluster)
 
         self.copy_skin_vertices_btn.subscribe(controller.copy_skin_vertices)

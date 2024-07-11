@@ -5,7 +5,8 @@ from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.logging import LOGGER, get_
 
-from smks_core.exceptions import (MissingInfluencesError, NoSkinClusterError)
+from smks_core.exceptions import (MissingInfluencesError, NoSkinClusterError,
+                                  SelectionError)
 
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
@@ -19,6 +20,7 @@ from smks_core.maya.deformers.skin_clusters.tools import (
     copy_skin, create_destination_skin_cluster_from_source,
     get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters)
 from smks_core.maya.selection.pymel import get_related_transforms
+from smks_core.python.dicts import print_dict
 from smks_core.python.object_types import check_type
 from smks_core.python.properties import model_property
 
@@ -116,6 +118,24 @@ class SkinViewController(MayaRiggingController):
             'selected_source_skin_cluster', None)
     selected_destination_skin_cluster = model_property(
             'selected_destination_skin_cluster', None)
+
+    @property
+    def destination_geos(self):
+        return get_geometries_from_items(self.destination_items)
+
+    @property
+    def destination_geo(self):
+        destination_geos = self.destination_geos
+        if len(destination_geos) > 1:
+            raise SelectionError('Found more than one geometry from '
+                                 f'self.destination_items: '
+                                 f'{self.destination_items}.')
+        elif not destination_geos:
+            raise SelectionError('No geometry could be found from '
+                                 f'self.destination_items: '
+                                 f'{self.destination_items}.')
+        geo, components = self.destination_geos.items()
+        return geo
 
     def set_source_item(self, item):
         self.source_item = item
@@ -241,6 +261,7 @@ class SkinViewController(MayaRiggingController):
 
     @staticmethod
     def _update_dest_skin_cluster(skin_cluster, config_dict):
+        print_dict(config_dict, 'config_dict')
         _add_missing_influences(skin_cluster,
                                 config_dict[SkinClusterArg.INFLUENCE])
         _update_max_influences_from_config_dict(skin_cluster, config_dict)
@@ -288,11 +309,16 @@ class SkinViewController(MayaRiggingController):
         destination_items = self.selected_items
         geometries = get_related_transforms(destination_items)
         amount = len(geometries)
-        assert amount == 1, f'Expected exactly 1 geometry, got: {amount}'
+        if amount == 1:
+            self._set_destination_geometry(None,
+                                           self.view.dest_skin_cluster_widget)
+            self.destination_items = None
+            return
+
         geometry = geometries[0]
         self._set_destination_geometry(geometry,
                                        self.view.dest_skin_cluster_widget)
-        self.set_destination_items(destination_items)
+        self.destination_items = destination_items
 
     @notify_user
     def copy_skin_vertices(self):
@@ -322,8 +348,7 @@ class SkinViewController(MayaRiggingController):
 
         source.index = self._prepare_skin_cluster_for_copy_skin(source)
 
-        destination_geos = get_geometries_from_items(dest_items)
-        for geo, components in destination_geos.items():
+        for geo, components in self.destination_geos.items():
             LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
             LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
             LOGGER.info(f'source_item: {source_item}')
