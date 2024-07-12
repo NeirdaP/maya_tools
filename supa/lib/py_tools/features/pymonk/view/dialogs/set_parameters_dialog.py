@@ -7,7 +7,7 @@ from qtpy.QtWidgets import QSpinBox
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.attributes.attribute_types import MayaAttributeTypes
+from smks_core.maya.attributes.attribute_types import MayaAttributeType
 
 from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
@@ -30,11 +30,11 @@ class SetParametersDialog(QDialog):
     list of items in a QListWidget, with a QPushButton connectable to a
     controller.
     """
-    widget_types = {MayaAttributeTypes.BOOL: QCheckBox,
-                    MayaAttributeTypes.SHORT: QSpinBox,
-                    MayaAttributeTypes.SHORT2: Axis2DComboBox,
-                    MayaAttributeTypes.SHORT3: AxisComboBox,
-                    MayaAttributeTypes.STRING: SidesComboBox}
+    widget_types = {MayaAttributeType.BOOL  : QCheckBox,
+                    MayaAttributeType.SHORT : QSpinBox,
+                    MayaAttributeType.SHORT2: Axis2DComboBox,
+                    MayaAttributeType.SHORT3: AxisComboBox,
+                    MayaAttributeType.STRING: SidesComboBox}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

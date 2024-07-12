@@ -1,5 +1,4 @@
 import pymel.core as pm
-import traceback
 from smks_core.logging import get_
 from smks_core.maya.attributes.add import add_attr
 
