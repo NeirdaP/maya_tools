@@ -44,10 +44,8 @@ class PymonkViewController(_PymonkViewAnimController):
         GUIDES = 'Guides'
         ANIMS = 'Anims'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        model = kwargs['model']
-        view = kwargs['view']
+    def __init__(self, model, view):
+        super().__init__(model, view)
         self._skin_controller = SkinViewController(model, view)
         self._report = Report('Auto-rig')
 

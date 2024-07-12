@@ -10,10 +10,10 @@ from supa.lib.py_tools.qt.decorators import notify_user
 
 class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._maya_controller = PymonkMayaViewController(kwargs['model'],
-                                                         kwargs['view'])
+    def __init__(self, model, view):
+        super().__init__(model, view)
+        self._maya_controller = PymonkMayaViewController(model,
+                                                         view)
 
     def _build_asset_guides(self, asset, rebuild=False):
         """

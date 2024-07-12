@@ -16,8 +16,8 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
 
 
 class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, model, view):
+        super().__init__(model, view)
 
     def _get_user_name_input(self):
         """

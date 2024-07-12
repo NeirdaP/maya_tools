@@ -1,13 +1,13 @@
 from smks_core.maya.decorators import undoable
 
-from supa.lib.py_tools.features.pymonk.controller._pymonk_view_guides_controller import \
-    _PymonkViewGuidesControllers
+from supa.lib.py_tools.features.pymonk.controller.\
+    _pymonk_view_guides_controller import _PymonkViewGuidesControllers
 from supa.lib.py_tools.qt.decorators import notify_user
 
 
 class _PymonkViewModController(_PymonkViewGuidesControllers):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, model, view):
+        super().__init__(model, view)
 
     def _build_asset_mod(self, asset, rebuild=False):
         """
