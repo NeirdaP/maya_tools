@@ -185,10 +185,19 @@ class PymonkViewController(_PymonkViewAnimController):
             LOGGER.info(message)
         self.job.end_progress(message)
 
-    def _restore_skin_weights(self, asset):
+    def _restore_skin_weights(self, asset: MayaAsset):
+        """
+        If a non-empty all_skin_set has geometry members, tries to import
+        saves skin weights on them.
+        Args:
+            asset: maya asset instance.
+        """
         scene = self.maya_controller
-        scene.add_handler(self.job.increment_progress)
         all_skin_set_members = scene.all_skin_set_members
+        if not all_skin_set_members:
+            return
+
+        scene.add_handler(self.job.increment_progress)
         amount = len(all_skin_set_members)
         self.job.start_progress(
                 asset, amount, status=f'Restoring skin weights on {amount} '
@@ -197,6 +206,8 @@ class PymonkViewController(_PymonkViewAnimController):
             scene.import_skin_weight_on_items(all_skin_set_members)
         except Exception as e:
             LOGGER.warning(str(e))
+        finally:
+            self.job.end_progress('Successfully restored skin weights.')
 
     def _build_asset_rig(self, asset: MayaAsset, rebuild: bool=False,
                          auto_skin=True):
