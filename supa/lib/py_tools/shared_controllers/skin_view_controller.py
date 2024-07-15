@@ -7,8 +7,8 @@ from smks_core.logging import LOGGER, get_
 
 from smks_core.exceptions import (MissingInfluencesError, NoSkinClusterError,
                                   SelectionError)
-
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
+
 from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
 from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
 from smks_core.maya.deformers.skin_clusters.enums import SkinClusterArg
@@ -284,6 +284,7 @@ class SkinViewController(MayaRiggingController):
             joints = config_dict.pop(SkinClusterArg.INFLUENCE)
             dest_skin_cluster = create_skin_cluster(destination_geo, joints,
                                                     **config_dict)
+            config_dict[SkinClusterArg.INFLUENCE] = joints
         LOGGER.info(f'{get_(1)}dest_skin_cluster: {dest_skin_cluster}')
 
         if self._confirm_skin_cluster_weights_copy(source_skin_cluster,

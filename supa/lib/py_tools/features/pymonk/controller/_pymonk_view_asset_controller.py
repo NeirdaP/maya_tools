@@ -75,14 +75,14 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         limbs' configuration.
         """
         asset_structure_dict = self._get_asset_structure_dict_from_user()
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Applying asset structure')
+        self.job.start_progress(asset, asset.size,
+                                status='Applying asset structure')
         try:
             asset.apply_preset(asset_structure_dict)
-            self.progress_dialog.end_progress('Asset Structure has been '
+            self.job.end_progress('Asset Structure has been '
                                               'successfully applied.')
         except ExistingAssetStructureError as e:
-            self.progress_dialog.end_progress(str(e))
+            self.job.end_progress(str(e))
             raise e
 
     @undoable
@@ -92,10 +92,10 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         Mirror all sided limbs that should be mirrored
         """
         self.maya_controller.close_node_editor()
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Mirroring asset limbs')
+        self.job.start_progress(asset, asset.size,
+                                status='Mirroring asset limbs')
         asset.mirror_all_limbs()
-        self.progress_dialog.end_progress('Asset Limbs have been successfully '
+        self.job.end_progress('Asset Limbs have been successfully '
                                           'mirrored.')
 
     @undoable
@@ -115,15 +115,15 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
             self.message('Deletion cancelled by user.')
             return
 
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Deleting asset limbs')
-        asset.add_handler(self.progress_dialog.increment_progress)
+        self.job.start_progress(asset, asset.size,
+                                status='Deleting asset limbs')
+        asset.add_handler(self.job.increment_progress)
         LOGGER.info(f'self.memory_locs: {self.memory_locs}')
         LOGGER.info(f'self.protected_groups: {self.protected_groups}')
         asset.delete_all_limbs(memory_locs=self.memory_locs,
                                protected_groups=self.protected_groups)
         self._root_limb_models = []
-        self.progress_dialog.end_progress('Asset Limbs have been successfully '
+        self.job.end_progress('Asset Limbs have been successfully '
                                           'deleted.')
 
     @undoable
@@ -172,10 +172,10 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         asset_structure_dict = user_selected_asset_structure.dict
         asset = self.asset
         depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
-        self.progress_dialog.start_progress(asset, depth,
-                                            status='Applying preset')
+        self.job.start_progress(asset, depth,
+                                status='Applying preset')
         asset.apply_preset(asset_structure_dict)
-        self.progress_dialog.end_progress('Preset has been successfully '
+        self.job.end_progress('Preset has been successfully '
                                           'applied.')
 
     def import_asset_structure(self):

@@ -25,7 +25,7 @@ class ProgressDialog(QDialog):
         return self.status_label.text()
 
     @status.setter
-    def status(self, new_status):
+    def status(self, new_status: str):
         self.status_label.setText(new_status)
         self.progress_bar.setStatusTip(new_status)
 
@@ -53,11 +53,12 @@ class ProgressDialog(QDialog):
         progress_bar.setEnabled(True)
         self.show()
 
-    def increment_progress(self):
+    def increment_progress(self) -> int:
         self.progress += 1
         progress_bar = self.progress_bar
+        return self.progress
 
-    def end_progress(self, status):
+    def end_progress(self, status: str):
         progress_bar = self.progress_bar
         progress_bar.setMinimum(0)
         progress_bar.setMaximum(1)

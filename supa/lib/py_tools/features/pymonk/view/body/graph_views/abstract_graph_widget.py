@@ -88,7 +88,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     def set_controller(self, controller):
         self._controller = controller
         self.customContextMenuRequested.connect(
-            self.controller.get_and_open_context_menu)
+                controller.get_and_open_context_menu)
 
     def set_model(self, model):
         self._model = model

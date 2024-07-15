@@ -2,11 +2,12 @@ import subprocess
 
 from smks_core.exceptions import NoAllSkinSetMembersError
 from smks_core.logging import LOGGER
-from smks_core.logging.reports import Report
+from smks_core.logging.report import Report
 
 from smks_core.maya.bounding_boxes import (get_max_bounding_size,
                                            get_items_bounding_box,
                                            get_dimensions_from_b_box, )
+from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.maya.decorators import undoable
@@ -47,7 +48,6 @@ class PymonkViewController(_PymonkViewAnimController):
     def __init__(self, model, view):
         super().__init__(model, view)
         self._skin_controller = SkinViewController(model, view)
-        self._report = Report('Auto-rig')
 
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
@@ -65,10 +65,6 @@ class PymonkViewController(_PymonkViewAnimController):
     @property
     def mirror_vector(self):
         return -1, 1, 1
-
-    @property
-    def report(self):
-        return self._report
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -107,9 +103,9 @@ class PymonkViewController(_PymonkViewAnimController):
                                                  color=PymonkEnum.YELLOW)
         asset_structure_menu.set_controller(self)
         selected_asset_structure_name = self.view.place_and_open_context_menu(
-            asset_structure_menu)
+                asset_structure_menu)
         asset_structure = AssetStructures.get_from_name(
-            selected_asset_structure_name)
+                selected_asset_structure_name)
         return asset_structure
 
     def _get_context_menu(self):
@@ -161,37 +157,74 @@ class PymonkViewController(_PymonkViewAnimController):
         except Exception as e:
             LOGGER.error(f"Error reading script '{script_filepath}': {e}")
 
-    @staticmethod
-    def _run_asset_patch(project_name, asset_name):
-        patch = get_asset_patch_function(project_name, asset_name)
+    def _run_asset_patch(self, project_name: str, asset: MayaAsset) -> bool:
+        """
+
+        Args:
+            project_name: project name str.
+            asset: MayaAsset instance.
+
+        Returns:
+            True if a patch has been run, False otherwise.
+        """
+
+        self.job.start_progress(asset, 1, status='Running asset '
+                                                             'patch')
+
+        patch = get_asset_patch_function(project_name, asset.name)
         if patch:
             LOGGER.info(f'A patch function has been found: {patch}.')
             LOGGER.info('Running patch_function...')
             patch()
+            self.job.increment_progress()
+            message = (f'Asset Patch has been successfully ran on asset: '
+                       f'{asset.name}.')
         else:
-            LOGGER.info(f'No patch function could be found from:')
-            LOGGER.info(f'project_name: {project_name}')
-            LOGGER.info(f'asset_name: {asset_name}')
+            message = (f'No Patch could be found from project_name: '
+                       f'{project_name}, asset: {asset.name}.')
+            LOGGER.info(message)
+        self.job.end_progress(message)
 
-    def _build_asset_rig(self, asset, rebuild=False):
+    def _restore_skin_weights(self, asset):
+        scene = self.maya_controller
+        scene.add_handler(self.job.increment_progress)
+        all_skin_set_members = scene.all_skin_set_members
+        amount = len(all_skin_set_members)
+        self.job.start_progress(
+                asset, amount, status=f'Restoring skin weights on {amount} '
+                                      f'geometries.')
+        try:
+            scene.import_skin_weight_on_items(all_skin_set_members)
+        except Exception as e:
+            LOGGER.warning(str(e))
+
+    def _build_asset_rig(self, asset: MayaAsset, rebuild: bool=False,
+                         auto_skin=True):
         """
         - Build the rig controllers for every limb of the asset
         - constrain the msh_grp to the fly anim controller (optional).
-    (you need to create an asset and build its guides first).
+        (you need to create an asset and build its guides first).
         """
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
         # LOGGER.flush_log_file()
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Building asset rig')
+
+        self.job.start_progress(asset, asset.size,
+                                status='Building asset rig')
+
         asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
 
+        self.job.end_progress('Asset Rig has been successfully '
+                                          f'{particle}built.')
+
+        if auto_skin:
+            self._restore_skin_weights(asset)
+
         project_name = self.pipe_controller.project_name
-        self._run_asset_patch(project_name, asset.name)
+        self._run_asset_patch(project_name, asset)
 
         self.set_animation_mode()
-        self.progress_dialog.end_progress('Asset Rig has been successfully '
-                                          f'{particle}built.')
+
 
     def _create_asset_guides_and_msh_grp(self):
         """
@@ -250,9 +283,9 @@ class PymonkViewController(_PymonkViewAnimController):
             rebuild = self._get_user_confirm(f'{e}.\nWould you like to '
                                              f'rebuild them?')
             if rebuild:
-                self._backup_skin_weights()
-                self._delete_asset_rig(asset=asset)
-                self._build_asset_rig(asset=asset, rebuild=True)
+                self._backup_skin_weights(asset)
+                self._delete_asset_rig(asset)
+                self._build_asset_rig(asset, rebuild=True)
             else:
                 self.report.print_final_report()
                 raise e
@@ -318,35 +351,44 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         self._build_or_rebuild_asset_mod(asset=self.asset)
 
-    def _backup_skin_weights(self):
+    @measure_elapsed_time
+    def _backup_skin_weights(self, asset: MayaAsset):
         """
         Save skin weights from every geometry that is a member of the
         all_skin_set.
         """
+        start = 'Exporting skin weights for all_skin_set member geometries.'
+        end = 'Skin Weight successfully exported.'
+        self.job.start_progress(asset, asset.size, status=start)
         try:
+            self.skin_controller.add_handler(self.job.increment_progress)
             self.skin_controller.export_all_skin_set_members_skin_weights()
         except NoAllSkinSetMembersError as e:
-            self.report.add_warning(e)
-            LOGGER.warning(str(e))
+            end = str(e)
+            LOGGER.warning(end)
+        finally:
+            self.job.end_progress(end)
 
+    @measure_elapsed_time
     def delete_asset_rig(self):
         """
         Delete the rig for every limb of the asset
         """
         dialog = ConfirmDialog('Do you really want to delete the entire rig?')
         if dialog.exec_():
-            self._backup_skin_weights()
+            self._backup_skin_weights(asset=self.asset)
             self._delete_asset_rig(asset=self.asset)
 
-    def _delete_asset_rig(self, asset):
+    @measure_elapsed_time
+    def _delete_asset_rig(self, asset: MayaAsset):
         """
         Delete the rig for every limb of the asset
         """
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Deleting asset rig')
+        self.job.start_progress(asset, asset.size,
+                                status='Deleting asset rig')
         asset.delete_all_rig()
-        self.progress_dialog.end_progress('Asset Rig has been successfully '
-                                           'deleted.')
+        self.job.end_progress('Asset Rig has been successfully '
+                                          'deleted.')
 
     def unactorize(self):
         """
@@ -383,10 +425,10 @@ class PymonkViewController(_PymonkViewAnimController):
         - Build Asset Mod (msh_grp only)
         - Parent Selected items to the msh_grp
 
-    Use it if you need:
-        - to replace the fly guide
-        - to adjust the guide controllers size
-    (Don't forget to build the final rig when done)
+        Use it if you need:
+            - to replace the fly guide
+            - to adjust the guide controllers size
+        (Don't forget to build the final rig when done)
         """
         self._create_asset_guides_and_msh_grp()
 
@@ -436,11 +478,11 @@ class PymonkViewController(_PymonkViewAnimController):
     @notify_user
     def mirror_asset_guides(self):
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.size)
+        self.job.start_progress(asset, asset.size)
         asset.mirror_all_guides(from_side=self.from_side,
                                 mirror_vector=self.mirror_vector,
                                 custom_shapes=False)
-        self.progress_dialog.end_progress('Asset Guides have been '
+        self.job.end_progress('Asset Guides have been '
                                           'successfully mirrored.')
         # root = self.root_limb_model
         # self.asset_controller.recursive_mirror_limb_guides(
@@ -451,11 +493,11 @@ class PymonkViewController(_PymonkViewAnimController):
     @notify_user
     def mirror_asset_guides_with_custom_shapes(self):
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.size)
+        self.job.start_progress(asset, asset.size)
         asset.mirror_all_guides(from_side=self.from_side,
                                 mirror_vector=self.mirror_vector,
                                 custom_shapes=True)
-        self.progress_dialog.end_progress('Asset Guides have been '
+        self.job.end_progress('Asset Guides have been '
                                           'successfully mirrored.')
         # root = self.root_limb_model
         # self.asset_controller.recursive_mirror_limb_guides(

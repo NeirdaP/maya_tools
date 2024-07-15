@@ -25,24 +25,24 @@ class _PymonkViewAnimController(_PymonkViewModController):
         assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
 
         amount = len(selected_anims)
-        self.progress_dialog.start_progress(asset, amount,
-                                            status=f'Getting mirror table from '
+        self.job.start_progress(asset, amount,
+                                status=f'Getting mirror table from '
                                                    f'{amount} selected '
                                                    f'controllers')
         LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
         mirror_table = asset.get_mirror_table(selected_anims,
                                               from_side=self.mirror_from_side)
-        self.progress_dialog.end_progress(f'mirror_table has been '
+        self.job.end_progress(f'mirror_table has been '
                                           f'successfully queried.')
 
         # ---------------------------------------------------
         filtered_amount = len(mirror_table)
-        self.progress_dialog.start_progress(asset, filtered_amount,
-                                            status=f'Mirroring '
+        self.job.start_progress(asset, filtered_amount,
+                                status=f'Mirroring '
                                                    f'{filtered_amount} '
                                                    f'filtered controllers')
         mirrored = asset.flip_anims_from_table(mirror_table)
-        self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
+        self.job.end_progress(f'{mirrored}/{amount} controllers '
                                           f'have been successfully mirrored.')
 
         # self.message(f'Mirrored {all_asset_controllers} controllers.')
@@ -61,24 +61,24 @@ class _PymonkViewAnimController(_PymonkViewModController):
         assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
 
         amount = len(selected_anims)
-        self.progress_dialog.start_progress(asset, amount,
-                                            status=f'Getting mirror table from '
+        self.job.start_progress(asset, amount,
+                                status=f'Getting mirror table from '
                                                    f'{amount} selected '
                                                    f'controllers')
         LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
         mirror_table = asset.get_mirror_table(selected_anims,
                                               from_side=self.from_side)
-        self.progress_dialog.end_progress(f'mirror_table has been '
+        self.job.end_progress(f'mirror_table has been '
                                           f'successfully queried.')
 
         # ---------------------------------------------------
         filtered_amount = len(mirror_table)
-        self.progress_dialog.start_progress(asset, filtered_amount,
-                                            status=f'Mirroring '
+        self.job.start_progress(asset, filtered_amount,
+                                status=f'Mirroring '
                                                    f'{filtered_amount} '
                                                    f'filtered controllers')
         mirrored = asset.mirror_anims_from_table(mirror_table)
-        self.progress_dialog.end_progress(f'{mirrored}/{amount} controllers '
+        self.job.end_progress(f'{mirrored}/{amount} controllers '
                                           f'have been successfully mirrored.')
 
         # self.message(f'Mirrored {all_asset_controllers} controllers.')
@@ -113,11 +113,11 @@ class _PymonkViewAnimController(_PymonkViewModController):
 
         amount = len(selected_anims)
 
-        self.progress_dialog.start_progress(asset, amount,
-                                            status=f'Resetting {amount} '
+        self.job.start_progress(asset, amount,
+                                status=f'Resetting {amount} '
                                                    f'selected controllers')
         self.maya_controller.reset_anim_controllers(selected_anims)
-        self.progress_dialog.end_progress(f'{amount} controllers have been '
+        self.job.end_progress(f'{amount} controllers have been '
                                           f'successfully reset.')
 
         self.message(f'Reset {amount} controllers.')

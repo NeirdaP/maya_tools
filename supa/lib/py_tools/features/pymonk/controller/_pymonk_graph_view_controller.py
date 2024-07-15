@@ -1,5 +1,5 @@
-import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
+from smks_core.maya.selection.pymel import select_items
 from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
@@ -16,8 +16,8 @@ from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
 from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.guide_graph_nodes import \
-    GuideGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
+    graph_items.guide_graph_nodes import GuideGraphNode
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -53,7 +53,10 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
 
 class _PymonkGraphViewController(PymonkViewController):
     """
-    Class that
+    Class that:
+    - enables graph interactions
+    - overrides PymonkViewController methods to decorate them with the
+    update_asset_display decorator.
     """
 
     def __init__(self, *args, **kwargs):
@@ -208,18 +211,6 @@ class _PymonkGraphViewController(PymonkViewController):
         
     @update_asset_display
     def create_asset_guides_and_msh_grp(self):
-        """
-            Run a half actorize:
-            - Ask for an asset name and then use it to create a new Pymonk Asset
-            - Build Asset Guides
-            - Build Asset Mod (msh_grp only)
-            - Parent Selected items to the msh_grp
-
-        Use it if you need:
-            - to replace the fly guide
-            - to adjust the guide controllers size
-        (Don't forget to build the final rig when done)
-            """
         super().create_asset_guides_and_msh_grp()
 
     @update_asset_display
@@ -431,8 +422,8 @@ class _PymonkGraphViewController(PymonkViewController):
                                         f'{node}. Please register node with '
                                         f'the register_node() method.')
         if anim is None:
-            raise RuntimeError(f'Expected an anim controller from node {node}, '
-                               f'got {anim}.')
+            raise RuntimeError(f'Expected an anim controller '
+                               f'from node {node}, got {anim}.')
         return anim
 
     def get_guide_from_node(self,  node):
@@ -562,48 +553,11 @@ class _PymonkGraphViewController(PymonkViewController):
         menu = self._get_context_menu()
         self.view.place_and_open_context_menu(menu)
 
-    # @staticmethod
-    # def get_node_settings_from_limb(limb, indent=0):
-    #
-    #     """
-    #     Get a dict of keyword arguments for node settings based on limb's
-    #     attributes.
-    #     :param limb: limb_model associated with node
-    #     :type limb: MayaLimb
-    #     :param indent:
-    #     :type indent: int
-    #     :return: node setting as a keyword arguments dict.
-    #     :rtype: dict
-    #     """
-    #     ind = Indent(indent)
-    #     kwargs = {'label': limb.label, 'limb_color': limb.color,
-    #               'edge_color': limb.edge_color}
-    #     # Apply other node settings
-    #     settings = (AttributesEnum.SEGMENTS,
-    #                 AttributesEnum.GRAPH_DIRECTION,
-    #                 AttributesEnum.ADD_FK,
-    #                 AttributesEnum.ADD_IK,
-    #                 AttributesEnum.ADD_RIBBON,
-    #                 AttributesEnum.ADD_IK_SPLINE)
-    #     # missing_attributes = []
-    #     for attr_name in settings:
-    #         LOGGER.info(f"{ind.nt(1)}Getting {limb}.{attr_name}...")
-    #         value = limb.get_attribute_or_default_value(attr_name)
-    #         LOGGER.info(f"{ind.nt(1)}{attr_name} value: {value}")
-    #         kwargs[attr_name] = value
-    #     # if missing_attributes:
-    #     #     node.set_missing_attributes(missing_attributes)
-    #     LOGGER.info(f'Returning kwargs:')
-    #     for k, v in kwargs.items():
-    #         LOGGER.info(f'{k}: {v}')
-    #     return kwargs
-
     @update_asset_display
     def set_background_path(self):
         """Set a background image file path"""
         path = self.maya_controller.get_file_path()
         self.current_asset.background_path = path
-        # self.update_current_asset_display()
 
     def draw_asset(self, asset):
         """
@@ -618,17 +572,6 @@ class _PymonkGraphViewController(PymonkViewController):
             self._recursive_draw_limb(graph, asset.model,
                                       parent_limb_model=None)
 
-    # Set methods
-    # def set_pymel_graph_size(self):
-    #     sizes_to_update = self.model.sizes_to_update
-    #     LOGGER.debug(f'sizes_to_update: {sizes_to_update}')
-    #     for pymel_limb, size in sizes_to_update:
-    #         LOGGER.debug('Setting graph_size...')
-    #         LOGGER.debug(f'pymel_limb: {pymel_limb}')
-    #         LOGGER.debug(f'size: {size}')
-    #         pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_SIZE, size)
-    #     self.model.clear_sizes_to_update()
-
     def store_graph_position(self):
         """
         Set the graph_position attribute of any graph_node that is declared
@@ -640,17 +583,11 @@ class _PymonkGraphViewController(PymonkViewController):
             if isinstance(node, GraphNode):
                 limb = MayaLimb(limb_model)
                 parent_limb = limb.parent
-                # parent_limb_model = limb.parent.model
                 if parent_limb is None:
                     parent_position = (0, 0)
                 else:
                     parent_position = parent_limb.graph_position
                 offset = [p - pp for p, pp in zip(position, parent_position)]
-
-                # limb_model.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
-                #                                 (0, 0))
-                # limb_model.set_locked_attribute(AttributesEnum.GRAPH_OFFSET,
-                #                                 offset)
 
                 try:
                     limb.graph_position = (0, 0)
@@ -713,7 +650,7 @@ class _PymonkGraphViewController(PymonkViewController):
         Select limb_models based on graph_nodes currently selected in the view.
         """
         selected_limb_models = self.get_selected_limb_models()
-        smks_core.maya.selection.pymel.select_items(selected_limb_models)
+        select_items(selected_limb_models)
 
     def select_anims_from_graph_nodes(self):
         """
@@ -721,7 +658,7 @@ class _PymonkGraphViewController(PymonkViewController):
         the view.
         """
         selected_anims = self.get_selected_anims()
-        smks_core.maya.selection.pymel.select_items(selected_anims)
+        select_items(selected_anims)
 
     def select_guides_from_graph_nodes(self):
         """
@@ -729,7 +666,7 @@ class _PymonkGraphViewController(PymonkViewController):
         the view.
         """
         selected_guides = self.get_selected_guides()
-        smks_core.maya.selection.pymel.select_items(selected_guides)
+        select_items(selected_guides)
 
     @update_asset_display
     def select_and_apply_preset(self):
@@ -745,14 +682,11 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         Create given limb's guide
         """
-        # target_limbs = self.model.limbs.target_limbs
         target_limbs = self.target_limbs
 
         for limb in target_limbs:
             try:
                 limb.build_guides(recursive=False)
-                # self.asset_controller.build_limb_guides(pymel_limb)
-                # self.create_limb_guides(pymel_limb)
             except ExistingGuidesError as e:
                 # If an ExistingGuidesError occurs, ask user if rebuild is
                 # wanted
@@ -761,8 +695,6 @@ class _PymonkGraphViewController(PymonkViewController):
                     # If yes, delete guides then run create function
                     limb.delete_guides(recursive=False)
                     limb.build_guides(recursive=False)
-                    # self.delete_target_limbs_guides()
-                    # self.asset_controller.build_limb_guides(pymel_limb)
                 else:
                     # Otherwise, raise the error
                     raise e
@@ -811,10 +743,10 @@ class _PymonkGraphViewController(PymonkViewController):
     # |___ |  |  | |__) .__/
 
     @staticmethod
-    def is_custom_limb_type(limb_type):
+    def is_custom_limb_type(limb_type: str) -> bool:
         return limb_type in (PymonkEnum.CUSTOM, PymonkEnum.PYCOEUR)
 
-    def _get_normalized_limb_type(self, limb_type):
+    def _get_normalized_limb_type(self, limb_type: str):
         """
         Args:
             limb_type:
@@ -854,10 +786,10 @@ class _PymonkGraphViewController(PymonkViewController):
         asset = self.current_asset
 
         child_limb_settings = self._get_user_limb_settings()
-        self.progress_dialog.start_progress(asset, len(self.target_limbs))
+        self.job.start_progress(asset, len(self.target_limbs))
         for limb in self.target_limbs:
             asset.add_child_limb(limb, child_limb_settings)
-        self.progress_dialog.end_progress('Child limb has been successfully '
+        self.job.end_progress('Child limb has been successfully '
                                            'added.')
 
     @undoable

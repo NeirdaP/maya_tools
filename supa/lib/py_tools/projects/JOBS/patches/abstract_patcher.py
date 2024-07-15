@@ -3,7 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.logging.reports import Report
+from smks_core.logging.report import Report
 from smks_core.maya.attributes.lock import lock_attributes
 from supa.lib.py_tools.projects.JOBS.decorators import try_report
 from supa.lib.py_tools.projects.JOBS.patches.config import LINEUP_SIZE_ATTR

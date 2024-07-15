@@ -17,21 +17,21 @@ class _PymonkViewModController(_PymonkViewGuidesControllers):
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
         # LOGGER.flush_log_file()
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Building asset mod')
+        self.job.start_progress(asset, asset.size,
+                                status='Building asset mod')
         asset.build_all_mod()
 
-        self.progress_dialog.end_progress('Asset Mod has been successfully '
+        self.job.end_progress('Asset Mod has been successfully '
                                           f'{particle}built.')
 
     def _delete_asset_mod(self, asset):
         """
         Delete the rig for every limb of the asset
         """
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Deleting asset mod')
+        self.job.start_progress(asset, asset.size,
+                                status='Deleting asset mod')
         asset.delete_all_mod()
-        self.progress_dialog.end_progress('Asset Mod has been successfully '
+        self.job.end_progress('Asset Mod has been successfully '
                                            'deleted.')
 
 
@@ -48,8 +48,8 @@ class _PymonkViewModController(_PymonkViewGuidesControllers):
         Delete the mod for every limb of the asset
         """
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Deleting asset mod')
+        self.job.start_progress(asset, asset.size,
+                                status='Deleting asset mod')
         asset.delete_all_mod()
-        self.progress_dialog.end_progress('Asset Mod has been successfully '
+        self.job.end_progress('Asset Mod has been successfully '
                                            'deleted.')

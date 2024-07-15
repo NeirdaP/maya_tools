@@ -5,6 +5,8 @@ from smks_core.maya.decorators import undoable
 from smks_core.python.time import measure_elapsed_time
 from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_view_asset_controller import (_PymonkViewAssetController)
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
+    ConfirmDialog
 from supa.lib.py_tools.qt.decorators import notify_user
 
 
@@ -21,11 +23,11 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         """
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Building asset guides')
+        self.job.start_progress(asset, asset.size,
+                                status='Building asset guides')
 
         asset.build_all_guides()
-        self.progress_dialog.end_progress(f'Asset Guides have been '
+        self.job.end_progress(f'Asset Guides have been '
                                           f'successfully {particle}built.')
         # self.maya_controller.set_maya_to_guides_mode()
 
@@ -42,10 +44,10 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
             self.export_guides_matrix(auto=True)
             self.export_anim_shapes(auto=True)
         self.maya_controller.close_node_editor()
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Deleting asset guides')
+        self.job.start_progress(asset, asset.size,
+                                status='Deleting asset guides')
         asset.delete_all_guides()
-        self.progress_dialog.end_progress(f'Asset Guides have been '
+        self.job.end_progress(f'Asset Guides have been '
                                           f'successfully deleted.')
         # self.maya_controller.set_maya_to_limbs_mode()
 
@@ -71,11 +73,11 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
         asset = self.asset
-        self.progress_dialog.start_progress(asset, asset.size,
-                                            status='Building asset guides')
+        self.job.start_progress(asset, asset.size,
+                                status='Building asset guides')
 
         asset.build_all_guides()
-        self.progress_dialog.end_progress(f'Asset Guides have been '
+        self.job.end_progress(f'Asset Guides have been '
                                           f'successfully {particle}built.')
         # self.maya_controller.set_maya_to_guides_mode()
 
@@ -84,7 +86,9 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         """
         Delete asset guides for every limb of the asset.
         """
-        self._delete_asset_guides(asset=self.asset)
+        dialog = ConfirmDialog('Do you really want to delete all the guides?')
+        if dialog.exec_():
+            self._delete_asset_guides(asset=self.asset)
 
     @measure_elapsed_time
     @undoable

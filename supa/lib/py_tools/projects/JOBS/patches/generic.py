@@ -171,7 +171,6 @@ def patch_generic(namespace='facial:'):
     LOGGER.info('patch_generic done.')
 
 
-LOGGER.info(f'__name__ : {__name__}')
 if pymonk_view_controller and __name__ == pymonk_view_controller.__name__:
     LOGGER.info('__name__ == pymonk_view_controller.__name__')
     LOGGER.info('Executing run function...')

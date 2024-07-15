@@ -1,27 +1,23 @@
 import os
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.supa_anim_bank import model
-from smks_core.python import json_tools
 from supa.lib.py_tools.supa_anim_bank import path
+
+from smks_core.python.json_tools import (get_key_value_fom_file,
+                                         get_json_content, write_json_file)
+from supa.lib.py_tools.features.supa_anim_bank.path import (
+    get_project_anim_data_path)
 
 
 # Get data
 def get_registered_admins():
-    LOGGER.debug('Start...')
-    LOGGER.debug('reading registered_admins json...')
-
     reg_admins_file = path.get_registered_admins_file_path()
-    registered_admins = json_tools.get_key_value_fom_file(
-        reg_admins_file, 'admins', warning=False)
-
+    registered_admins = get_key_value_fom_file(reg_admins_file,'admins')
     for super_admin in ['simonreynaud', 'lan12']:
         if super_admin not in registered_admins:
-            LOGGER.debug(
-                "super_admin '{}' is not yet declared among the "
-                "registered_admins. Adding it...".format(super_admin))
+            LOGGER.debug(f"super_admin '{super_admin}' is not yet declared "
+                         f"among the registered_admins. Adding it...")
             registered_admins.append(super_admin)
-
-    LOGGER.debug("registered_admins: {}".format(registered_admins))
 
     return registered_admins
 
@@ -131,8 +127,8 @@ def get_locked_data(project):
             project=project)
 
         if os.path.isfile(locked_data_file_path):
-            locked_data = json_tools.get_key_value_fom_file(
-                locked_data_file_path, 'locked_files', warning=False)
+            locked_data = get_key_value_fom_file(locked_data_file_path,
+                                                 'locked_files')
         else:
             LOGGER.debug(
                 "No file could be found at '{}'."
@@ -148,45 +144,32 @@ def get_public_data(project):
         public_data_file_path = path.get_public_data_file_path(project=project)
 
         if os.path.isfile(public_data_file_path):
-            public_data = json_tools.get_key_value_fom_file(
-                public_data_file_path, 'public_files', warning=False)
-        else:
-            LOGGER.debug(
-                "No file could be found at '{}'."
-                .format(public_data_file_path))
-
+            public_data = get_key_value_fom_file(public_data_file_path,
+                                                 'public_files')
     return public_data
 
 
 def get_registered_projects():
     projects_data_path = path.get_projects_data_path()
-
-    LOGGER.debug('projects_data_path: {}'.format(projects_data_path))
     registered_projects = []
-
     projects_data_path_content = os.listdir(projects_data_path)
-    LOGGER.debug(
-        'projects_data_path_content: {}'
-        .format(projects_data_path_content))
-
     for item in projects_data_path_content:
-        LOGGER.debug('item: {}'.format(item))
         full_item_path = os.path.join(projects_data_path, item)
-        LOGGER.debug('full_item_path: {}'.format(full_item_path))
         if os.path.isdir(full_item_path):
             registered_projects.append(item)
-
-    LOGGER.debug('registered_projects: {}'.format(registered_projects))
     return registered_projects
 
 
 def get_saved_data_files(project=None):
-    '''
-    returns a sorted list containing saved data file names
-    '''
+    """
 
-    project_anim_data_path = path.get_project_anim_data_path(
-        project=project)
+    Args:
+        project:
+
+    Returns:
+        sorted list containing saved data file names
+    """
+    project_anim_data_path = get_project_anim_data_path(project)
 
     if not project:
         raise RuntimeError(
@@ -194,58 +177,31 @@ def get_saved_data_files(project=None):
 
     anim_data = {}
     if not os.path.isdir(project_anim_data_path):
-        print((
-            'project_anim_data_path {} does not exist'
-            .format(project_anim_data_path)))
+        print(f'project_anim_data_path {project_anim_data_path} does not '
+              f'exist')
         return anim_data
 
     saved_data_files = os.listdir(project_anim_data_path)
     saved_data_files.sort()
-    LOGGER.debug('saved_data_files: {}'.format(
-        saved_data_files))
-
     return saved_data_files
 
 
-def filter_data_files(
-        data_files=None,
-        queried_asset_name=None,
-        queried_user=None,
-        filter_by_user=True,
-        filter_by_asset=True):
-
+def filter_data_files(data_files=None, queried_asset_name=None,
+                      queried_user=None, filter_by_user=True,
+                      filter_by_asset=True):
     if not data_files:
         LOGGER.error('no data_files given.')
         return []
-
-    LOGGER.debug('queried_asset_name: {}'.format(queried_asset_name))
-    LOGGER.debug('queried_user: {}'.format(queried_user))
-    LOGGER.debug('filter_by_user: {}'.format(filter_by_user))
-    LOGGER.debug('filter_by_asset: {}'.format(filter_by_asset))
-
     filtered_data_files = []
     for data_file in data_files:
-        LOGGER.debug('data_file: {}'.format(data_file))
         matching = 1
-
         if filter_by_asset and queried_asset_name not in data_file:
-            LOGGER.debug(
-                "queried_asset_name '{}' not in data_file."
-                .format(queried_asset_name))
             matching = 0
-
         if filter_by_user:
             if queried_user not in data_file:
-                LOGGER.debug(
-                    "queried_user '{}' not in data_file."
-                    .format(queried_user))
                 matching = 0
-
         if matching:
             filtered_data_files.append(data_file)
-
-    LOGGER.debug('filtered_data_files: {}'.format(filtered_data_files))
-
     return filtered_data_files
 
 
@@ -300,18 +256,13 @@ def get_saved_data(
             progress=reading_progress,
             maximum=filtered_data_amount)
 
-    exceptions = ('Thumbs.db')
+    exceptions = ('Thumbs.db', )
     for saved_data_file in filtered_saved_data_files:
-        LOGGER.debug('')
-        LOGGER.debug('saved_data_file: {}'.format(saved_data_file))
-
         if saved_data_file in exceptions:
-            LOGGER.debug(
-                "'{}' is an exception to be ignored. ".format(saved_data_file))
+            LOGGER.debug(f"'{saved_data_file}' is an exception to be "
+                         f"ignored. ")
         else:
             base_name, extention = os.path.splitext(saved_data_file)
-            LOGGER.debug('base_name: {}'.format(base_name))
-            LOGGER.debug('extention: {}'.format(extention))
 
             saved_data_file_path = os.path.join(
                 project_anim_data_path, saved_data_file)
@@ -319,8 +270,7 @@ def get_saved_data(
             if extention == '.json':
                 icon_path = saved_data_file_path.replace(extention, '.jpg')
 
-                saved_data = json_tools.get_json_content(
-                    saved_data_file_path)
+                saved_data = get_json_content(saved_data_file_path)
 
                 asset_name = saved_data.get('asset_name', None)
                 asset_id = saved_data.get('asset_id', None)
@@ -330,20 +280,11 @@ def get_saved_data(
                 user_input = saved_data.get('user_input', None)
                 items = saved_data.get('items', None)
 
-                LOGGER.debug('asset_name: {}'.format(asset_name))
-                LOGGER.debug('asset_id: {}'.format(asset_id))
-                LOGGER.debug('author: {}'.format(author))
-                LOGGER.debug('min_time: {}'.format(min_time))
-                LOGGER.debug('max_time: {}'.format(max_time))
-                LOGGER.debug('user_input: {}'.format(user_input))
-                LOGGER.debug('items: {}'.format(items))
                 items_amount = len(items)
-                LOGGER.debug('items_amount: {}'.format(items_amount))
 
                 anim_data_values = anim_data[user_input] \
                     if base_name in anim_data \
                     else {}
-                LOGGER.debug('anim_data_values: {}'.format(anim_data_values))
 
                 anim_data_values['anim_file'] = saved_data_file_path
                 anim_data_values['asset_name'] = asset_name
@@ -357,62 +298,41 @@ def get_saved_data(
                     anim_data_values['icon'] = icon_path
 
                 anim_data[saved_data_file_path] = anim_data_values
-            else:
-                LOGGER.debug("Ignoring file '{}'".format(saved_data_file))
 
         reading_progress += 1
         if progress_callback:
-            progress_callback(
-                progress=reading_progress)
-
-    LOGGER.debug('')
-    LOGGER.debug('anim_data: {}'.format(anim_data))
+            progress_callback(progress=reading_progress)
 
     return anim_data
 
 
 # Filter saved_data
-def filter_saved_data(
-        current_user=None,
-        project=None,
-        anim_data=None,
-        queried_asset_name=None,
-        queried_user=None,
-        filter_by_user=True,
-        filter_by_asset=True,
-        progress_callback=None):
+def filter_saved_data(current_user=None, project=None, anim_data=None,
+                      queried_asset_name=None, queried_user=None,
+                      filter_by_user=True, filter_by_asset=True,
+                      progress_callback=None):
 
     if not current_user:
-        LOGGER.debug(
-            "No current_user provided.")
+        LOGGER.debug("No current_user provided.")
         return {}
 
     if not project:
-        LOGGER.debug(
-            "No project provided.")
+        LOGGER.debug("No project provided.")
         return {}
 
     if not anim_data:
-        LOGGER.debug(
-            "No anim_data to filter.")
+        LOGGER.debug("No anim_data to filter.")
         return {}
 
     if progress_callback:
-        progress_callback(
-            progress=0,
-            maximum=len(anim_data))
+        progress_callback(progress=0, maximum=len(anim_data))
 
     filtered_anim_data = {}
     for key, item in anim_data.items():
-        LOGGER.debug('key: {}'.format(key))
 
         anim_datum = item
         author = anim_datum['author']
         asset_name = anim_datum['asset_name']
-
-        LOGGER.debug('anim_datum: {}'.format(anim_datum))
-        LOGGER.debug('author: {}'.format(author))
-        LOGGER.debug('asset_name: {}'.format(asset_name))
 
         remove = 0
         reason = ''
@@ -429,15 +349,13 @@ def filter_saved_data(
 
         if filter_by_user and author != queried_user:
             remove = 1
-            reason += (
-                "| author '{}' is different from queried_user '{}'."
-                .format(author, queried_user))
+            reason += (f"| author '{author}' is different from queried_user "
+                       f"'{queried_user}'.")
 
         if filter_by_asset and asset_name != queried_asset_name:
             remove = 1
-            reason += (
-                "| asset_name '{}' is different from queried_asset_name '{}'"
-                .format(asset_name, queried_asset_name))
+            reason += (f"| asset_name '{asset_name}' is different from "
+                       f"queried_asset_name '{queried_asset_name}'")
 
         if remove:
             LOGGER.debug("Ignoring item {}...".format(key))
@@ -488,7 +406,7 @@ def lock_data(data_file=None, project=None):
     locked_data_files.append(data_file)
 
     locked_data = {'locked_files': locked_data_files}
-    if json_tools.write_json_file(locked_data, locked_data_file_path):
+    if write_json_file(locked_data, locked_data_file_path):
         return True
     else:
         return False
@@ -515,7 +433,7 @@ def unlock_data(data_file=None, project=None):
     locked_data_files.remove(data_file)
 
     locked_data = {'locked_files': locked_data_files}
-    if json_tools.write_json_file(locked_data, locked_data_file_path):
+    if write_json_file(locked_data, locked_data_file_path):
         return True
     else:
         return False
@@ -540,7 +458,7 @@ def publish_data(data_file=None, project=None):
     public_data_files.append(data_file)
 
     public_data = {'public_files': public_data_files}
-    if json_tools.write_json_file(public_data, public_data_file_path):
+    if write_json_file(public_data, public_data_file_path):
         return True
     else:
         return False
@@ -567,16 +485,14 @@ def unpublish_data(data_file=None, project=None):
     public_data_files.remove(data_file)
 
     public_data = {'public_files': public_data_files}
-    if json_tools.write_json_file(public_data, public_data_file_path):
+    if write_json_file(public_data, public_data_file_path):
         return True
     else:
         return False
 
 
 # Build file path
-def compute_destination_file_path(
-        project, asset, user, user_input,
-        extention):
+def compute_destination_file_path(project, asset, user, user_input, extention):
 
     if not project:
         raise RuntimeError("project can't be empty.")

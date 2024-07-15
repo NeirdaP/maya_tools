@@ -73,9 +73,12 @@ class _AbstractViewDialog(MayaDialog):
         position = self.menu.pos()
         self.menu.move(position.x() + 1, position.y() + 1)
         selected_q_action = self.menu.exec_(QCursor.pos())
-        if not selected_q_action:
-            raise UserCancelledWarning()
-        return selected_q_action.text()
+        # if not selected_q_action:
+        #     raise UserCancelledWarning()
+        if selected_q_action:
+            return selected_q_action.text()
+        else:
+            return None
 
     def closeEvent(self, event):
         """

@@ -6,7 +6,7 @@ from smks_core.exceptions import (NoSkinClusterError, MissingInfluencesError,
                                   SelectionError)
 
 from smks_core.logging import LOGGER
-from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
+from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
 from smks_core.maya.naming import get_base_name
 
 from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
@@ -210,14 +210,21 @@ class SkinningPanelController(SkinViewController):
         Select destination items and a source item last.
         """
         LOGGER.info('running copy_skin...')
-
-        for destination_geo in self.destination_items:
-            self._skin_action(
-                    source_skin_cluster=self.selected_source_skin_cluster,
-                    dest_skin_cluster=self.selected_destination_skin_cluster,
-                    source_geo=self.source_item,
-                    destination_geo=destination_geo,
-                    mirror=None)
+        selected_deformables = self.selected_deformables
+        source_item = selected_deformables.pop(-1)
+        LOGGER.info(f'source_item: {source_item}')
+        destination_geos = selected_deformables
+        LOGGER.info(f'destination_geos: {destination_geos}')
+        for destination_geo in destination_geos:
+            source_skin_cluster = get_skin_cluster(source_item)
+            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+            dest_skin_cluster = get_skin_cluster(destination_geo)
+            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
+            self._skin_action(source_skin_cluster=source_skin_cluster,
+                              dest_skin_cluster=dest_skin_cluster,
+                              source_geo=self.source_item,
+                              destination_geo=destination_geo,
+                              mirror=None)
 
     def _mirror_skin(self):
         """

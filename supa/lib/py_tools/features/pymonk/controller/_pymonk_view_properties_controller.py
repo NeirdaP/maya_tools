@@ -1,4 +1,6 @@
 from smks_core.pymonk.assets.maya_asset import MayaAsset
+from supa.lib.py_tools.features.pymonk.controller._job_manager import \
+    JobManager
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\
     import PymonkMayaViewController
 from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller\
@@ -16,7 +18,7 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
     def __init__(self, model, view):
         super().__init__(model)
         self._view_controller = ViewController(view)
-        self._progress_dialog = ProgressDialog(self.view)
+        self._job = JobManager(self.view)
         self._maya_controller = PymonkMayaViewController(model, view)
 
     @property
@@ -28,8 +30,8 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
         return self.view_controller.view
 
     @property
-    def progress_dialog(self):
-        return self._progress_dialog
+    def job(self):
+        return self._job
 
     @property
     def current_model(self):
