@@ -177,9 +177,8 @@ class CharacterPatcher(AbstractPatcher):
         search = self._get_teeth_enum_search()
 
         for prefix in ('low', 'upp'):
-            set_enum_dv(
-                    full_attr=f'{prefix}erteeth_1_anim.geometry_visibility_switch',
-                    search=search)
+            full_attr = f'{prefix}erteeth_1_anim.geometry_visibility_switch'
+            set_enum_dv(full_attr, search)
 
     def _get_size_value(self):
         if self.is_adult:
@@ -236,7 +235,7 @@ class CharacterPatcher(AbstractPatcher):
         """
         self.log.info(f'Deleting removable limb_type: {limb_type} ...')
         limbs = self.pymonk_asset.filter_limbs(limb_type, side=None,
-                                           increment=None)
+                                               increment=None)
         self.log.info(f'{get_(1)}limbs: {limbs}')
         self.pymonk_asset.delete_limbs(limbs)
 

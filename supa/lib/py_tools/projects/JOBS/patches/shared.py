@@ -75,7 +75,10 @@ def set_enum_dv(full_attr: str, search: str):
     """
     attr = pm.PyNode(full_attr)
     LOGGER.info(f'attr: {attr}')
+    LOGGER.info(f'search: {search}')
+
     enum = pm.getEnums(attr)
+    LOGGER.info(f'enum: {enum}')
     valid_keys = [key for key in enum.keys() if search in key.lower()]
     assert len(valid_keys) == 1, (f'Expected exactly one valid key, got: '
                                   f'{valid_keys}')

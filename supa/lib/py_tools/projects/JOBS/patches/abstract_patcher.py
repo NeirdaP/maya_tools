@@ -13,7 +13,7 @@ class AbstractPatcher(object):
     def __init__(self, logger=LOGGER):
         super().__init__()
         self.log = logger
-        self.report = Report('Patch')
+        self.report = Report('Patch', item_type='item')
 
     @try_report
     def lock_rig(self):
