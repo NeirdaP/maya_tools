@@ -10,8 +10,10 @@ from supa.lib.py_tools.projects.JOBS.patches.config import LINEUP_SIZE_ATTR
 
 
 class AbstractPatcher(object):
-    def __init__(self, logger=LOGGER):
+    def __init__(self, asset_name: str, tags: list=None, logger=LOGGER):
         super().__init__()
+        self.asset_name = asset_name
+        self.tags = tags
         self.log = logger
         self.report = Report('Patch', item_type='item')
 

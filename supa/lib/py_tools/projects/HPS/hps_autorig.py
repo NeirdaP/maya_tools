@@ -13,7 +13,7 @@ from smks_core.maya.rigging.create.animation_controllers import (
     create_preset_curve)
 from smks_core.maya.rigging.rig_tools import (create_controller, lock_items,
                                               get_suffix_items)
-from smks_core.maya.rigging.update_item_shape import add_shape_to_item
+from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
 from smks_core.maya.xforms.pymel import get_distance_between_items
 from . import hps_tools, hps_rigging, hps_display, hps_lib
 
@@ -350,9 +350,9 @@ class HpsAutoRig(AutoRig):
                                              shape_direction=self.world_up,
                                              scale=[hips_radius, ] * 3,
                                              name='new_preset_curve#')
-        add_shape_to_item(reference_anim, ref_shape_item,
-                          replace_shape=True, scale=(1, ) * 3,
-                          smart_resize=False)
+        add_nurbs_shape_to_item(reference_anim, ref_shape_item,
+                                replace_shape=True, scale=(1, ) * 3,
+                                smart_resize=False)
         pm.select(clear=True)
         pm.delete(ref_shape_item)
 

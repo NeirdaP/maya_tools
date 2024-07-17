@@ -2,7 +2,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 
-from smks_core.logging import SPACE, get_, LOGGER
+from smks_core.logging import SPACE, get_
 from smks_core.maya.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.constraints.get.pymel import get_incoming_constraint
 from smks_core.maya.constraints.enums import ConstraintType
@@ -36,10 +36,8 @@ from supa.lib.py_tools.projects.JOBS.patches.shared import set_enum_dv
 
 
 class CharacterPatcher(AbstractPatcher):
-    def __init__(self, asset_name: str, tags: list=None, logger=LOGGER):
-        super().__init__(logger=logger)
-        self.asset_name = asset_name
-        self.tags = tags
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         self.pymonk_controller = _PymonkSubControllersManager()
         self.pymonk_asset = self.pymonk_controller.asset
