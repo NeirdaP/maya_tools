@@ -1,13 +1,16 @@
+from smks_core.logging import LOGGER
 from smks_core.logging.report import Report
-from supa.lib.py_tools.features.pymonk.view.dialogs.progress_dialog import (
-    ProgressDialog)
+from supa.lib.py_tools.features.pymonk.view.dialogs.progress_overview_dialog import \
+    ProgressOverviewDialog
 
 
 class JobManager(object):
     def __init__(self, view):
         super().__init__()
         self._view = view
-        self._progress_dialog = None
+        self._progress_dialog = ProgressOverviewDialog(self.view)
+        LOGGER.info(f'self._progress_dialog: {self._progress_dialog}')
+        LOGGER.info(f'self.progress_dialog: {self.progress_dialog}')
         self._report = None
 
     @property
@@ -15,7 +18,7 @@ class JobManager(object):
         return self._view
 
     @property
-    def progress_dialog(self) -> ProgressDialog:
+    def progress_dialog(self) -> ProgressOverviewDialog:
         return self._progress_dialog
 
     @property
@@ -39,7 +42,6 @@ class JobManager(object):
         Returns:
 
         """
-        self._progress_dialog = ProgressDialog(self.view)
         self.progress_dialog.start_progress(increment_observer, max_progress,
                                             status)
         # self._report = Report(status, item_type)
@@ -49,8 +51,10 @@ class JobManager(object):
 
     def end_progress(self, status):
         self.progress_dialog.end_progress(status)
-        self._progress_dialog = None
         # self.report.print_final_report(warnings=False)
+
+    def end(self):
+        return self.progress_dialog.end()
 
     def increment_progress(self):
         return self.progress_dialog.increment_progress()

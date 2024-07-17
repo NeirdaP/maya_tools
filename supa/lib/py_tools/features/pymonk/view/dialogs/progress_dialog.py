@@ -1,6 +1,8 @@
-from qtpy.QtWidgets import QDialog, QVBoxLayout, QProgressBar, QLabel
+from qtpy.QtWidgets import QDialog, QVBoxLayout
 
-from maya import cmds
+from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_widget\
+    import ProgressWidget
+
 
 class ProgressDialog(QDialog):
     """
@@ -15,64 +17,41 @@ class ProgressDialog(QDialog):
         super().__init__(*args, **kwargs)
         self.setLayout(QVBoxLayout())
 
-        self._progress_bar = QProgressBar()
-        self.status_label = QLabel()
-        self.layout().addWidget(self.status_label)
-        self.layout().addWidget(self.progress_bar)
+        self.progress_widget = ProgressWidget()
+        self.layout().addWidget(self.progress_widget)
 
     @property
     def status(self):
-        return self.status_label.text()
+        return self.progress_widget.status
 
     @status.setter
     def status(self, new_status: str):
-        self.status_label.setText(new_status)
-        self.progress_bar.setStatusTip(new_status)
+        self.progress_widget.status = new_status
 
     @property
     def progress_bar(self):
-        return self._progress_bar
+        return self.progress_widget.progress_bar
 
     @property
     def progress(self):
-        return self.progress_bar.value()
+        return self.progress_widget.progress
 
     @progress.setter
     def progress(self, progress):
-        self.progress_bar.setValue(progress)
-        cmds.refresh()
+        self.progress_widget.progress = progress
 
     def start_progress(self, asset, max_progress, status='Initializing...'):
-        asset.add_handler(self.increment_progress)
-        progress_bar = self.progress_bar
-        progress_bar.setMinimum(0)
-        progress_bar.setMaximum(max_progress)
-        progress_bar.setValue(0)
-        # progress_bar.setStatusTip('Initializing...')
-        self.status = f'{status}...'
-        progress_bar.setEnabled(True)
+        self.progress_widget.start_progress(asset, max_progress, status)
         self.show()
 
     def increment_progress(self) -> int:
-        self.progress += 1
-        progress_bar = self.progress_bar
-        return self.progress
+        return self.progress_widget.increment_progress()
 
     def end_progress(self, status: str):
-        progress_bar = self.progress_bar
-        progress_bar.setMinimum(0)
-        progress_bar.setMaximum(1)
-        progress_bar.setValue(0)
-        # progress_bar.setStatusTip(status)
-        self.status = status
-        progress_bar.setEnabled(False)
+        self.progress_widget.end_progress(status)
+        self.progress_widget.progress_bar.setValue(0)
         self.accept()
 
     def update_progress_bar(self, progress, max_progress, status):
-        progress_bar = self.progress_bar
-        progress_bar.setMinimum(0)
-        progress_bar.setMaximum(max_progress)
-        progress_bar.setValue(progress)
-        # progress_bar.setStatusTip(status)
-        self.status = status
-        progress_bar.setDisabled(progress == progress_bar.minimum())
+        self.progress_widget.update_progress_bar(progress, max_progress,
+                                                 status)

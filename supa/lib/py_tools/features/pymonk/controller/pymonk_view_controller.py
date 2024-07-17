@@ -197,11 +197,11 @@ class PymonkViewController(_PymonkViewAnimController):
         if not all_skin_set_members:
             return
 
-        scene.add_handler(self.job.increment_progress)
         amount = len(all_skin_set_members)
         self.job.start_progress(
-                asset, amount, status=f'Restoring skin weights on {amount} '
+                scene, amount, status=f'Restoring skin weights on {amount} '
                                       f'geometries.')
+        # scene.add_handler(self.job.increment_progress)
         try:
             scene.import_skin_weight_on_items(all_skin_set_members)
         except Exception as e:
@@ -235,6 +235,7 @@ class PymonkViewController(_PymonkViewAnimController):
         self._run_asset_patch(project_name, asset)
 
         self.set_animation_mode()
+        self.job.end()
 
 
     def _create_asset_guides_and_msh_grp(self):
