@@ -102,6 +102,7 @@ class PymonkModelController(PymonkBaseController):
                     f': {self.model.limbs.target_limb_model}')
         target_limb = MayaLimb(self.model.limbs.target_limb_model)
         LOGGER.info(f'Resetting {pymonk_type}...')
+        target_limb.disconnect_connected_elements(pymonk_type)
         target_limb.reset_multi_attr(pymonk_type)
 
     def connect_selected_anims_as_fk(self):

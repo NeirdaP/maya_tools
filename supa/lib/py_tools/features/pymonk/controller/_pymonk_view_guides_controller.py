@@ -1,3 +1,5 @@
+from smks_core.logging import LOGGER
+from smks_core.pipe.config import DataTypesExtension
 from smks_core.pymonk.exceptions import ExistingGuidesError
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller import \
     PymonkMayaViewController
@@ -31,6 +33,13 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
                                           f'successfully {particle}built.')
         # self.maya_controller.set_maya_to_guides_mode()
 
+    def export_asset_structure(self, auto=False,
+                               ext=DataTypesExtension.ASSET_STRUCTURE) -> None:
+        self.job.start_progress(self.asset, self.asset.size,
+                                status='Exporting asset structure')
+        file_path = super().export_asset_structure(auto, ext=ext)
+        self.job.end_progress(f'Exported asset_structure at: {file_path}')
+
     @undoable
     @notify_user
     def _delete_asset_guides(self, asset, auto_backup=True):
@@ -39,6 +48,7 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         set to True, the asset structure and the guide matrices are first
         automatically exported as new incremented json files.
         """
+        self.job.init('_delete_asset_guides')
         if auto_backup:
             self.export_asset_structure(auto=True)
             self.export_guides_matrix(auto=True)
@@ -50,36 +60,24 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         self.job.end_progress(f'Asset Guides have been '
                                           f'successfully deleted.')
         # self.maya_controller.set_maya_to_limbs_mode()
+        self.job.end()
 
     def _build_or_rebuild_asset_guides(self, asset):
+        self.job.init('_build_or_rebuild_asset_guides')
         try:
             self._build_asset_guides(asset=asset)
+            self.job.end()
         except ExistingGuidesError as e:
             rebuild = self._get_user_confirm(f'{e}.\nWould you like to rebuild '
                                              f'them?')
             if rebuild:
                 self._delete_asset_guides(asset=asset)
                 self._build_asset_guides(asset=asset, rebuild=True)
+                self.job.end()
             else:
+                self.job.end()
                 raise e
 
-    @measure_elapsed_time
-    @undoable
-    @notify_user
-    def build_asset_guides(self, rebuild=False):
-        """
-        Create asset guides for every limb of the asset.
-        """
-        particle = 're -' if rebuild else ''
-        self.maya_controller.close_node_editor()
-        asset = self.asset
-        self.job.start_progress(asset, asset.size,
-                                status='Building asset guides')
-
-        asset.build_all_guides()
-        self.job.end_progress(f'Asset Guides have been '
-                                          f'successfully {particle}built.')
-        # self.maya_controller.set_maya_to_guides_mode()
 
     @notify_user
     def delete_asset_guides(self):
@@ -113,11 +111,17 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     @notify_user
     def export_guides_matrix(self, *args, **kwargs):
+        self.job.start_progress(self.asset, self.asset.size, 'Exporting '
+                                                             'guides matrix')
         super().export_guides_matrix(*args, **kwargs)
+        self.job.end_progress('Guides matrix exported.')
 
     @notify_user
     def export_anim_shapes(self, *args, **kwargs):
+        self.job.start_progress(self.asset, self.asset.size, 'Exporting anim '
+                                                             'shapes')
         super().export_anim_shapes(*args, **kwargs)
+        self.job.end_progress('Anim shapes exported.')
 
     @notify_user
     def import_anim_shapes(self, *args, **kwargs):

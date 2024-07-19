@@ -92,11 +92,13 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         Mirror all sided limbs that should be mirrored
         """
         self.maya_controller.close_node_editor()
+        self.job.init('_mirror_asset_limbs')
         self.job.start_progress(asset, asset.size,
                                 status='Mirroring asset limbs')
         asset.mirror_all_limbs()
         self.job.end_progress('Asset Limbs have been successfully '
                                           'mirrored.')
+        self.job.end()
 
     @undoable
     @notify_user
@@ -159,6 +161,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         if user_selected_asset_structure is None:
             raise RuntimeError('Unable to get user\'s asset structure choice.')
 
+        self.job.init('select_and_apply_preset')
         # ask user confirmation for altering existing asset structure
         if self.root_limb_model.get_children():
             dialog = ConfirmDialog(
@@ -177,6 +180,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         asset.apply_preset(asset_structure_dict)
         self.job.end_progress('Preset has been successfully '
                                           'applied.')
+        self.job.end()
 
     def import_asset_structure(self):
         """
@@ -199,4 +203,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         """
         Delete all children limbs of the root
         """
+        self.job.init('delete_asset_limbs')
         self._delete_asset_limbs(asset=self.asset)
+        self.job.end()
+

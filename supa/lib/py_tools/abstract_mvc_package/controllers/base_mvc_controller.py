@@ -1,8 +1,9 @@
+from qtpy.QtWidgets import QDialog
 from smks_core.logging import LOGGER, SPACE
 
 
 class BaseMVCController(object):
-    def __init__(self, model, view):
+    def __init__(self, model: object, view: QDialog):
         object.__init__(self)
         self._model = model
         self._view = view

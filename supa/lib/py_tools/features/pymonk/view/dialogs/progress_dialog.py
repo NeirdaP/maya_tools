@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QDialog, QVBoxLayout
 
-from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_widget\
-    import ProgressWidget
+from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.job_widget\
+    import JobWidget
 
 
 class ProgressDialog(QDialog):
@@ -17,7 +17,7 @@ class ProgressDialog(QDialog):
         super().__init__(*args, **kwargs)
         self.setLayout(QVBoxLayout())
 
-        self.progress_widget = ProgressWidget()
+        self.progress_widget = JobWidget()
         self.layout().addWidget(self.progress_widget)
 
     @property

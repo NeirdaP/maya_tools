@@ -1,13 +1,13 @@
 from smks_core.pymonk.exceptions import PymonkException
 
 
-class MoreThaOneLimbError(PymonkException):
-    pass
+class MoreThaOneLimbError(PymonkException): pass
 
 
-class MoreThaOneAnimError(PymonkException):
-    pass
+class MoreThaOneAnimError(PymonkException): pass
 
 
-class GraphFocusError(PymonkException):
-    pass
+class GraphFocusError(PymonkException): pass
+
+
+class NotInitialiazedJobError(PymonkException): pass

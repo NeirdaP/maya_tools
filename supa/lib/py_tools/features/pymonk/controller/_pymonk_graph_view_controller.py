@@ -717,7 +717,9 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @update_asset_display
     def delete_asset_limbs(self):
+        self.job.init('delete_asset_limbs')
         self._delete_asset_limbs(asset=self.current_asset)
+        self.job.end()
 
     @update_asset_display
     def set_follower_limbs(self):

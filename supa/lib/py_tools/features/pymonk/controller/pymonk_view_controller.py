@@ -220,6 +220,8 @@ class PymonkViewController(_PymonkViewAnimController):
         self.maya_controller.close_node_editor()
         # LOGGER.flush_log_file()
 
+        self.job.init('Build_asset_rig')
+
         self.job.start_progress(asset, asset.size,
                                 status='Building asset rig')
 
@@ -236,7 +238,6 @@ class PymonkViewController(_PymonkViewAnimController):
 
         self.set_animation_mode()
         self.job.end()
-
 
     def _create_asset_guides_and_msh_grp(self):
         """
@@ -332,8 +333,10 @@ class PymonkViewController(_PymonkViewAnimController):
         - Parent Selected items to the msh_grp
         - Build the rig controllers for every limb of the asset
         """
+        self.job.init('actorize')
         self._create_asset_guides_and_msh_grp()
         self._build_asset_rig(asset=self.asset)
+        self.job.end()
 
     @undoable
     @notify_user
@@ -382,14 +385,17 @@ class PymonkViewController(_PymonkViewAnimController):
             self.job.end_progress(end)
 
     @measure_elapsed_time
+    @notify_user
     def delete_asset_rig(self):
         """
         Delete the rig for every limb of the asset
         """
         dialog = ConfirmDialog('Do you really want to delete the entire rig?')
         if dialog.exec_():
+            self.job.init('delete_asset_rig')
             self._backup_skin_weights(asset=self.asset)
             self._delete_asset_rig(asset=self.asset)
+            self.job.end()
 
     @measure_elapsed_time
     def _delete_asset_rig(self, asset: MayaAsset):
@@ -442,7 +448,9 @@ class PymonkViewController(_PymonkViewAnimController):
             - to adjust the guide controllers size
         (Don't forget to build the final rig when done)
         """
+        self.job.init('create_asset_guides_and_msh_grp ')
         self._create_asset_guides_and_msh_grp()
+        self.job.end()
 
     def set_mode(self, index):
         mode_label = self.modes[index]
