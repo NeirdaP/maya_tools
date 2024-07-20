@@ -1,25 +1,38 @@
+import logging
+
 from smks_core.pymonk.assets.maya_asset import MayaAsset
-from supa.lib.py_tools.features.pymonk.controller._job_manager import \
-    JobManager
+
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\
     import PymonkMayaViewController
 from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller\
     import PymonkModelController
 from supa.lib.py_tools.features.pymonk.controller._view_controller import (
     ViewController)
-from supa.lib.py_tools.features.pymonk.view.dialogs.progress_dialog import (
-    ProgressDialog)
+from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import (
+    DialogLogHandler)
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
+from supa.lib.py_tools.features.pymonk.view.dialogs.progress_overview_dialog\
+    import ProgressOverviewDialog
 
 
 class _PymonkViewPropertiesControllers(PymonkModelController):
-    
     def __init__(self, model, view):
         super().__init__(model)
         self._view_controller = ViewController(view)
-        self._job = JobManager(self.view)
         self._maya_controller = PymonkMayaViewController(model, view)
+        self._progress_dialog = ProgressOverviewDialog(self.__class__.__name__,
+                                                       view)
+
+        # Create the custom logging handler
+        self._handler = DialogLogHandler()
+        self._handler.setLevel(logging.DEBUG)
+        self._handler.set_dialog(self._progress_dialog)
+
+        # Create a logger and attach the handler
+        self._log = logging.getLogger(__name__)
+        self._log.setLevel(logging.DEBUG)
+        self._log.addHandler(self._handler)
 
     @property
     def view_controller(self):
@@ -30,8 +43,22 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
         return self.view_controller.view
 
     @property
-    def job(self):
-        return self._job
+    def handler(self):
+        return self._handler
+
+    @property
+    def log(self):
+        return self._log
+
+    @property
+    def progress_dialog(self) -> ProgressOverviewDialog:
+        return self._progress_dialog
+
+    def show_progress_dialog(self, title: str):
+        # self._progress_dialog = ProgressOverviewDialog(title, self.view)
+        self.progress_dialog.setWindowTitle(title)
+        self.progress_dialog.show()
+
 
     @property
     def current_model(self):
@@ -41,8 +68,8 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
     @property
     def current_asset(self):
         root_limb_models = self.root_limb_models
-        assert len(root_limb_models) == 1, ('Expected only one root_limb_model,'
-                                            f' got: {root_limb_models}.')
+        assert len(root_limb_models) == 1, (
+            f'Expected only one root_limb_model, got: {root_limb_models}.')
         if not root_limb_models:
             return None
         return MayaAsset(root_limb_models[0])

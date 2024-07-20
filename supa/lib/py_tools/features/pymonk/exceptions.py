@@ -11,3 +11,6 @@ class GraphFocusError(PymonkException): pass
 
 
 class NotInitialiazedJobError(PymonkException): pass
+
+
+class MissingDialogError(PymonkException): pass

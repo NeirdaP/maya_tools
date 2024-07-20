@@ -1,9 +1,9 @@
 from qtpy.QtWidgets import QAction
 
-from ._base_context_menu import BaseContextMenu
+from .context_menu import ContextMenu
 
 
-class AssetEditMenu(BaseContextMenu):
+class AssetEditMenu(ContextMenu):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -13,7 +13,7 @@ class AssetEditMenu(BaseContextMenu):
         self._add_actions(action_settings)
 
 
-class AssetAnimateMenu(BaseContextMenu):
+class AssetAnimateMenu(ContextMenu):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 

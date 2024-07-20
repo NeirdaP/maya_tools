@@ -1,5 +1,5 @@
 from qtpy import QtCore, QtGui, QtWidgets
-from ._base_context_menu import BaseContextMenu
+from .context_menu import ContextMenu
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 CUSTOM_ICON_SIZE = 32
@@ -14,7 +14,7 @@ class CustomIconSizeProxyStyle(QtWidgets.QProxyStyle):
                 self, metric, option, widget)
 
 
-class SelectContextMenu(BaseContextMenu):
+class SelectContextMenu(ContextMenu):
     def __init__(self, items, color=None, *args, **kwargs):
         super(SelectContextMenu, self).__init__(*args, **kwargs)
         self._items = items

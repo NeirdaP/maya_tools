@@ -710,16 +710,18 @@ class _PymonkGraphViewController(PymonkViewController):
     def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored
-        :return:
-        :rtype:
         """
+        self.show_progress_dialog('mirror_asset_limbs')
+        self.progress_dialog.start(self.asset, self.asset.size)
+
         super().mirror_asset_limbs()
 
     @update_asset_display
     def delete_asset_limbs(self):
-        self.job.init('delete_asset_limbs')
+        self.show_progress_dialog('delete_asset_limbs')
+        self.progress_dialog.start(self.asset, self.asset.size)
+
         self._delete_asset_limbs(asset=self.current_asset)
-        self.job.end()
 
     @update_asset_display
     def set_follower_limbs(self):
@@ -738,6 +740,7 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         Delete asset guides for every limb of the asset.
         """
+        self.show_progress_dialog('delete_asset_guides')
         self._delete_asset_guides(asset=self.current_asset)
 
     #               __   __
@@ -788,11 +791,10 @@ class _PymonkGraphViewController(PymonkViewController):
         asset = self.current_asset
 
         child_limb_settings = self._get_user_limb_settings()
-        self.job.start_progress(asset, len(self.target_limbs))
+        self.progress_dialog.start(asset, len(self.target_limbs))
         for limb in self.target_limbs:
-            asset.add_child_limb(limb, child_limb_settings)
-        self.job.end_progress('Child limb has been successfully '
-                                           'added.')
+            child_limb = asset.add_child_limb(limb, child_limb_settings)
+            self.log.info(f'Added new Child limb {child_limb} to {limb}.')
 
     @undoable
     @notify_user
@@ -809,8 +811,6 @@ class _PymonkGraphViewController(PymonkViewController):
         for limb in self.target_limbs:
             limb.remove_limb_geometries()
             self.message(f'Removed all geometries from {limb}.')
-
-
 
     @undoable
     @notify_user
@@ -835,6 +835,7 @@ class _PymonkGraphViewController(PymonkViewController):
         - constrain the msh_grp to the fly anim controller (optional).
     (you need to create an asset and build its guides first).
         """
+        self.show_progress_dialog('build_asset_rig')
         self._build_asset_rig(asset=self.current_asset, rebuild=rebuild)
 
     @measure_elapsed_time

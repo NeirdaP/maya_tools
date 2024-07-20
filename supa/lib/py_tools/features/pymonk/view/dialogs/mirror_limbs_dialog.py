@@ -1,5 +1,5 @@
-from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
-    ConfirmDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
+    ConfirmDialog)
 from qtpy.QtWidgets import QLabel, QCheckBox
 
 

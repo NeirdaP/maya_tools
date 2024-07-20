@@ -1,7 +1,7 @@
-import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
+from smks_core.maya.selection.pymel import select_items
 from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.python.dicts import count_key_occurrences
@@ -49,7 +49,9 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        smks_core.maya.selection.pymel.select_items([])
+        self.show_progress_dialog('_create_asset')
+        self.log.info('Creating asset')
+        select_items([])
         return MayaAsset(model=None, name=self._get_user_name_input(),
                          naming_convention_name=self.ui_naming_convention_name)
 
@@ -75,14 +77,13 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         limbs' configuration.
         """
         asset_structure_dict = self._get_asset_structure_dict_from_user()
-        self.job.start_progress(asset, asset.size,
-                                status='Applying asset structure')
+        self.progress_dialog.start(asset, asset.size)
+        self.log.info('Applying asset structure')
         try:
             asset.apply_preset(asset_structure_dict)
-            self.job.end_progress('Asset Structure has been '
-                                              'successfully applied.')
+            self.log.info('Asset Structure has been successfully applied.')
         except ExistingAssetStructureError as e:
-            self.job.end_progress(str(e))
+            self.log.error(str(e))
             raise e
 
     @undoable
@@ -92,13 +93,11 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         Mirror all sided limbs that should be mirrored
         """
         self.maya_controller.close_node_editor()
-        self.job.init('_mirror_asset_limbs')
-        self.job.start_progress(asset, asset.size,
-                                status='Mirroring asset limbs')
+        self.progress_dialog.setWindowTitle('_mirror_asset_limbs')
+        self.progress_dialog.start(asset, asset.size)
+        self.log.info('Mirroring asset limbs')
         asset.mirror_all_limbs()
-        self.job.end_progress('Asset Limbs have been successfully '
-                                          'mirrored.')
-        self.job.end()
+        self.log.info('Asset Limbs have been successfully mirrored.')
 
     @undoable
     @notify_user
@@ -117,16 +116,14 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
             self.message('Deletion cancelled by user.')
             return
 
-        self.job.start_progress(asset, asset.size,
-                                status='Deleting asset limbs')
-        asset.add_handler(self.job.increment_progress)
+        self.progress_dialog.start(asset, asset.size)
+        self.log.info('Deleting asset limbs')
         LOGGER.info(f'self.memory_locs: {self.memory_locs}')
         LOGGER.info(f'self.protected_groups: {self.protected_groups}')
         asset.delete_all_limbs(memory_locs=self.memory_locs,
                                protected_groups=self.protected_groups)
         self._root_limb_models = []
-        self.job.end_progress('Asset Limbs have been successfully '
-                                          'deleted.')
+        self.log.info('Asset Limbs have been successfully deleted.')
 
     @undoable
     @notify_user
@@ -161,26 +158,27 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         if user_selected_asset_structure is None:
             raise RuntimeError('Unable to get user\'s asset structure choice.')
 
-        self.job.init('select_and_apply_preset')
+        preset_name = user_selected_asset_structure.__name__
+        self.show_progress_dialog('select_and_apply_preset')
         # ask user confirmation for altering existing asset structure
         if self.root_limb_model.get_children():
-            dialog = ConfirmDialog(
-                'Root already has attached limbs that may be overwritten by new'
-                'preset.\nDo you want to continue?')
+            message = ('Root already has attached limbs that may be '
+                       'overwritten by new preset.\nDo you want to continue?')
+            dialog = ConfirmDialog(message)
             if not dialog.exec_():
-                raise UserCancelledWarning()
+                e = UserCancelledWarning()
+                self.log.error(str(e))
+                raise e
             self.delete_asset_limbs()
 
         # apply preset
         asset_structure_dict = user_selected_asset_structure.dict
         asset = self.asset
         depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
-        self.job.start_progress(asset, depth,
-                                status='Applying preset')
+        self.progress_dialog.start(asset, depth)
+        self.log.info(f'Applying preset: {preset_name}')
         asset.apply_preset(asset_structure_dict)
-        self.job.end_progress('Preset has been successfully '
-                                          'applied.')
-        self.job.end()
+        self.log.info(f'Successfully applied preset: {preset_name}.')
 
     def import_asset_structure(self):
         """
@@ -203,7 +201,5 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         """
         Delete all children limbs of the root
         """
-        self.job.init('delete_asset_limbs')
+        self.progress_dialog.setWindowTitle('delete_asset_limbs')
         self._delete_asset_limbs(asset=self.asset)
-        self.job.end()
-

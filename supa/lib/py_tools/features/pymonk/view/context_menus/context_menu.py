@@ -6,7 +6,7 @@ from supa.lib.py_tools.qt.tools import get_nice_name
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class BaseContextMenu(QMenu):
+class ContextMenu(QMenu):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._controller = None
@@ -68,7 +68,7 @@ class BaseContextMenu(QMenu):
                                             tooltip=f'Switch to {key}')
 
 
-class SubContextMenu(BaseContextMenu):
+class SubContextMenu(ContextMenu):
     """Sub Context Menu meant to be used with multiple choice space switch enum functions"""
 
     def add_sub_action(self, callback, icon_name, label='', tooltip=''):

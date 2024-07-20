@@ -1,6 +1,7 @@
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QPushButton)
 
+from smks_core.logging import get_
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
@@ -25,8 +26,8 @@ class JobWidget(QWidget):
         label_layout.addWidget(self.start_status_label)
         label_layout.addWidget(self.end_status_label)
 
-        self.layout().setColumnStretch(0, False)
-        self.layout().setColumnStretch(1, True)
+        self.layout().setColumnStretch(0, True)
+        self.layout().setColumnStretch(1, False)
         self.layout().addLayout(label_layout, 0, 0)
         self.layout().addWidget(self.icon_button, 0, 1)
 
@@ -44,7 +45,7 @@ class JobWidget(QWidget):
 
     @end_status.setter
     def end_status(self, new_status: str):
-        self.end_status_label.setText(new_status)
+        self.end_status_label.setText(f'{get_(1)}{new_status}')
 
     def set_state(self, state):
         if state:

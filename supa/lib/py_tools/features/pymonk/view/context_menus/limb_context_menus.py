@@ -1,10 +1,10 @@
 from qtpy.QtWidgets import QAction
 
 from smks_core.logging import LOGGER
-from ._base_context_menu import BaseContextMenu
+from .context_menu import ContextMenu
 
 
-class _AbstractLimbMenu(BaseContextMenu):
+class _AbstractLimbMenu(ContextMenu):
     def __init__(self, *args, **kwargs):
         super(_AbstractLimbMenu, self).__init__(*args, **kwargs)
         self._model = None

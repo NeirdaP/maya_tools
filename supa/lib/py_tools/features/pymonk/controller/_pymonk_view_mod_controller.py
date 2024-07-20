@@ -2,6 +2,8 @@ from smks_core.maya.decorators import undoable
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_view_guides_controller import _PymonkViewGuidesControllers
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
+    ConfirmDialog
 from supa.lib.py_tools.qt.decorators import notify_user
 
 
@@ -17,23 +19,20 @@ class _PymonkViewModController(_PymonkViewGuidesControllers):
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
         # LOGGER.flush_log_file()
-        self.job.start_progress(asset, asset.size,
-                                status='Building asset mod')
+        self.progress_dialog.start(asset, asset.size)
+        self.log.info('Building asset mod')
         asset.build_all_mod()
 
-        self.job.end_progress('Asset Mod has been successfully '
-                                          f'{particle}built.')
+        self.log.info(f'Asset Mod has been successfully {particle}built.')
 
     def _delete_asset_mod(self, asset):
         """
         Delete the rig for every limb of the asset
         """
-        self.job.start_progress(asset, asset.size,
-                                status='Deleting asset mod')
+        self.progress_dialog.start(asset, asset.size)
+        self.log.info('Deleting asset mod')
         asset.delete_all_mod()
-        self.job.end_progress('Asset Mod has been successfully '
-                                           'deleted.')
-
+        self.log.info('Asset Mod has been successfully deleted.')
 
     @undoable
     @notify_user
@@ -41,15 +40,23 @@ class _PymonkViewModController(_PymonkViewGuidesControllers):
         """
         Build the mod of every limb in the asset starting from the root.
         """
-        self._build_asset_mod()
+        self.show_progress_dialog('build_asset_mod')
+        asset = self.asset
+        self.progress_dialog.start(asset, asset.size)
+
+        try:
+            self._build_asset_mod(self.asset, rebuild=False)
+        except Exception:
+            confirm_dialog = ConfirmDialog('Do you want to rebuild Mod?')
+            if confirm_dialog.exec_():
+                self._build_asset_mod(self.asset, rebuild=True)
 
     def delete_asset_mod(self):
         """
         Delete the mod for every limb of the asset
         """
         asset = self.asset
-        self.job.start_progress(asset, asset.size,
-                                status='Deleting asset mod')
+        self.progress_dialog.start(asset, asset.size)
+        self.log.info('Deleting asset mod')
         asset.delete_all_mod()
-        self.job.end_progress('Asset Mod has been successfully '
-                                           'deleted.')
+        self.log.info('Asset Mod has been successfully deleted.')

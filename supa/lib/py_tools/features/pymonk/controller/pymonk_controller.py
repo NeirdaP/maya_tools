@@ -4,6 +4,8 @@ from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_graph_view_controller import _PymonkGraphViewController
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus\
     import AssetEditMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import \
+    ContextMenu
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
     import LimbEditMenu
 
@@ -13,7 +15,7 @@ class PymonkController(_PymonkGraphViewController):
         super().__init__(*args, **kwargs)
         self.read_only = False
 
-    def _get_context_menu(self):
+    def _get_context_menu(self) -> ContextMenu:
         """
         :return: Either a LimbContextMenu instance, or a AssetContextMenu
         depending on the fact that some graph nodes are hovered or not.

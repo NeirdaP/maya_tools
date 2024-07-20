@@ -1,11 +1,12 @@
 from maya import cmds
-from qtpy.QtWidgets import (QDialog, QLabel, QHBoxLayout, QVBoxLayout,
-                            QGridLayout)
 
+from qtpy.QtWidgets import QDialog, QVBoxLayout, QGridLayout, QTextEdit
+from qtpy.QtGui import QColor, QTextCursor, QTextCharFormat
+
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_bar\
     import ProgressBar
-from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.job_widget\
-    import JobWidget
+
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
@@ -18,20 +19,15 @@ class ProgressOverviewDialog(QDialog):
     - end_progress
     - update_progress_bar
     """
-    def __init__(self, global_job: str, view: QDialog):
+    def __init__(self, title: str, view: QDialog):
         super().__init__(parent=view)
-        self._jobs_widgets = []
+
+        self.setWindowTitle(title)
 
         self.setLayout(QGridLayout())
 
-        # self.header_layout = QHBoxLayout()
-        # self.global_job_label = QLabel()
-        # self.header_layout.addWidget(self.global_job_label)
-        # self.global_job_label.setText(global_job)
-
-        self.setWindowTitle(global_job)
-
-        self.labels_layout = QVBoxLayout()
+        self.text_edit = QTextEdit(self)
+        self.text_edit.setReadOnly(True)
 
         self.footer_layout = QVBoxLayout()
         self._progress_bar = ProgressBar()
@@ -42,24 +38,11 @@ class ProgressOverviewDialog(QDialog):
         self.footer_layout.addWidget(self.progress_bar)
         self.footer_layout.addWidget(self.ok_button)
 
-        for i, (layout, stretch) in enumerate([
-            # (self.header_layout, False),
-            (self.labels_layout, True),
-            (self.footer_layout, False)]):
-            self.layout().addLayout(layout, i, 0)
-            self.layout().setRowStretch(i, stretch)
+        self.layout().addWidget(self.text_edit, 0, 0)
+        self.layout().setRowStretch(0, True)
 
-    @property
-    def job_widget(self) -> JobWidget:
-        return self._jobs_widgets[-1]
-
-    @property
-    def status(self):
-        return self.job_widget.status
-
-    @status.setter
-    def status(self, new_status: str):
-        self.job_widget.status = new_status
+        self.layout().addLayout(self.footer_layout, 1, 0)
+        self.layout().setRowStretch(1, False)
 
     @property
     def progress_bar(self) -> ProgressBar:
@@ -73,16 +56,35 @@ class ProgressOverviewDialog(QDialog):
     def progress(self, progress):
         self.progress_bar.progress = progress
 
+    def append_log(self, message, level):
+        LOGGER.info(f'level: {level}')
+        color = self.get_color_for_level(level)
+        # color = QColor('green')
+        self.append_colored_text(message, color)
 
-    def start_progress(self, asset, max_progress, status='Initializing'):
-        if not self._jobs_widgets:
-            self.show()
+    @staticmethod
+    def get_color_for_level(level):
+        colors = {"DEBUG"   : QColor("gray"),
+                  "INFO": QColor("green"),
+                  "WARNING" : QColor("yellow"),
+                  "ERROR": QColor("orange"),
+                  "CRITICAL": QColor("darkred")}
+        return colors.get(level, QColor("black"))
 
-        self._jobs_widgets.append(JobWidget())
-        self.labels_layout.addWidget(self.job_widget)
-        self.job_widget.start_job(f'{status}...')
+    def append_colored_text(self, message, color):
+        cursor = self.text_edit.textCursor()
+        cursor.movePosition(QTextCursor.End)
 
-        asset.add_handler(self.increment_progress)
+        char_format = QTextCharFormat()
+        char_format.setForeground(color)
+
+        cursor.setCharFormat(char_format)
+        cursor.insertText(message + '\n')
+        self.text_edit.setTextCursor(cursor)
+        self.text_edit.ensureCursorVisible()
+
+    def start(self, observer, max_progress: int):
+        observer.add_handler(self.increment_progress)
         self.progress_bar.start_progress(max_progress)
 
     def increment_progress(self):
@@ -90,13 +92,10 @@ class ProgressOverviewDialog(QDialog):
         cmds.refresh()
         return progress
 
-    def end_progress(self, status: str):
+    def end(self):
         self.progress_bar.end_progress()
-        self.job_widget.end_job(status)
+        # self.job_widget.end_job(status)
 
     def update_progress_bar(self, progress, max_progress, status):
         self.progress_bar.update_progress_bar(progress, max_progress)
         self.job_widget.status = status
-
-    def end(self):
-        return self.accept()
