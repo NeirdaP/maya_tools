@@ -12,14 +12,13 @@ class DialogLogHandler(logging.Handler):
 
     @property
     def dialog(self):
-        # if self._dialog is None:
-        #     raise MissingDialogError("Please set a dialog first using the "
-        #                              "DialogLogHandler.set_dialog method.")
+        if self._dialog is None:
+            raise MissingDialogError("Please set a dialog first using the "
+                                     "DialogLogHandler.set_dialog method.")
         return self._dialog
 
     def set_dialog(self, dialog: ProgressOverviewDialog):
         self._dialog = dialog
-        print(f'self._dialog: {self._dialog}')
 
     def emit(self, record):
         try:

@@ -111,15 +111,18 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
     def export_guides_matrix(self, *args, **kwargs):
         self.progress_dialog.start(self.asset, self.asset.size)
         self.log.info('Exporting guides matrix')
-        super().export_guides_matrix(*args, **kwargs)
-        self.log.info('Guides matrix exported.')
+        file_path = super().export_guides_matrix(*args, **kwargs)
+        self.log.info(f'Guides matrix exported at: {file_path}')
 
     @notify_user
     def export_anim_shapes(self, *args, **kwargs):
         self.progress_dialog.start(self.asset, self.asset.size)
         self.log.info('Exporting anim shapes')
-        super().export_anim_shapes(*args, **kwargs)
-        self.log.info('Anim shapes exported.')
+        try:
+            file_path = super().export_anim_shapes(*args, **kwargs)
+            self.log.info(f'Anim shapes exported at: {file_path}')
+        except Exception as e:
+            self.log.warning(str(e))
 
     @notify_user
     def import_anim_shapes(self, *args, **kwargs):

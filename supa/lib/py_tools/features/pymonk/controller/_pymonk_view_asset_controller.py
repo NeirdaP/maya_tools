@@ -52,8 +52,11 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         self.show_progress_dialog('_create_asset')
         self.log.info('Creating asset')
         select_items([])
-        return MayaAsset(model=None, name=self._get_user_name_input(),
+        name = self._get_user_name_input()
+        asset = MayaAsset(model=None, name=name,
                          naming_convention_name=self.ui_naming_convention_name)
+        self.log.info(f'Created asset: {name}')
+        return asset
 
     def _get_asset_structure_dict_from_user(self) -> dict:
         """
@@ -116,7 +119,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
             self.message('Deletion cancelled by user.')
             return
 
-        self.progress_dialog.start(asset, asset.size)
+        self.progress_dialog.start(asset, asset.size * 4)
         self.log.info('Deleting asset limbs')
         LOGGER.info(f'self.memory_locs: {self.memory_locs}')
         LOGGER.info(f'self.protected_groups: {self.protected_groups}')
@@ -201,5 +204,5 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         """
         Delete all children limbs of the root
         """
-        self.progress_dialog.setWindowTitle('delete_asset_limbs')
+        self.show_progress_dialog('delete_asset_limbs')
         self._delete_asset_limbs(asset=self.asset)

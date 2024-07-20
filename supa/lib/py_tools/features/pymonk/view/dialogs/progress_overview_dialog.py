@@ -3,7 +3,6 @@ from maya import cmds
 from qtpy.QtWidgets import QDialog, QVBoxLayout, QGridLayout, QTextEdit
 from qtpy.QtGui import QColor, QTextCursor, QTextCharFormat
 
-from smks_core.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_bar\
     import ProgressBar
 
@@ -57,7 +56,6 @@ class ProgressOverviewDialog(QDialog):
         self.progress_bar.progress = progress
 
     def append_log(self, message, level):
-        LOGGER.info(f'level: {level}')
         color = self.get_color_for_level(level)
         # color = QColor('green')
         self.append_colored_text(message, color)
@@ -65,7 +63,7 @@ class ProgressOverviewDialog(QDialog):
     @staticmethod
     def get_color_for_level(level):
         colors = {"DEBUG"   : QColor("gray"),
-                  "INFO": QColor("green"),
+                  "INFO": QColor("lime"),
                   "WARNING" : QColor("yellow"),
                   "ERROR": QColor("orange"),
                   "CRITICAL": QColor("darkred")}

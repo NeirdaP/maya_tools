@@ -21,7 +21,7 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
         super().__init__(model)
         self._view_controller = ViewController(view)
         self._maya_controller = PymonkMayaViewController(model, view)
-        self._progress_dialog = ProgressOverviewDialog(self.__class__.__name__,
+        self._progress_dialog = ProgressOverviewDialog('Pymonk Log',
                                                        view)
 
         # Create the custom logging handler
@@ -56,7 +56,8 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
 
     def show_progress_dialog(self, title: str):
         # self._progress_dialog = ProgressOverviewDialog(title, self.view)
-        self.progress_dialog.setWindowTitle(title)
+        # self.progress_dialog.setWindowTitle(title)
+        self.log.info(f'\n{title}')
         self.progress_dialog.show()
 
 
