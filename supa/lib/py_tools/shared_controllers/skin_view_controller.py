@@ -71,9 +71,9 @@ class SkinViewController(MayaRiggingController):
         return remap_controller.get_remap_dict_from_user()
 
     @staticmethod
-    def _set_geometry_from_deformable(
-            deformable: Transform, widget: SkinClusterInputWidget,
-            callback: Callable) -> list:
+    def _set_geometry_from_deformable(deformable: Transform,
+                                      widget: SkinClusterInputWidget,
+                                      callback: Callable) -> list:
         """
         Specific controller method for SkinClusterInputWidget that allows to
         fill in the QLineEdit and QComboBox from current selection.

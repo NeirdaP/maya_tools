@@ -16,7 +16,8 @@ from smks_core.pipe.config import VRAY_ATTR
 from smks_core.maya.rigging.attributes.vray import get_vray_attr_value
 
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
+from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import \
+    NameInputDialog
 from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 
 

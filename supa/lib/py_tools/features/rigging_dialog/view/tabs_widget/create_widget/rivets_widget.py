@@ -1,4 +1,5 @@
 """Rivets Ui."""
+import supa.lib.py_tools.qt.input_dialogs.name_input_dialog
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets
 
@@ -9,7 +10,6 @@ from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.pymel import get_selected_edges
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
-from supa.lib.py_tools.qt.input_dialogs import bank
 from supa import resources
 from supa.lib.py_tools.qt.dialogs.error_dialog import ErrorDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -153,7 +153,7 @@ class RivetsWidget(QtWidgets.QWidget):
                 '{}self.item_ref_position: {}'
                 .format(SPACE, self.item_ref_position))
 
-            name_dialog = bank.NameInputDialog(parent=self)
+            name_dialog = supa.lib.py_tools.qt.input_dialogs.name_input_dialog.NameInputDialog(parent=self)
             if not name_dialog.exec_():
                 raise RuntimeError('Aborted by user.')
 
@@ -178,7 +178,7 @@ class RivetsWidget(QtWidgets.QWidget):
         """
         if self._check_input_edges():
             LOGGER.debug('Creating riveted controller...')
-            my_instance = bank.NameInputDialog(parent=self)
+            my_instance = supa.lib.py_tools.qt.input_dialogs.name_input_dialog.NameInputDialog(parent=self)
             if my_instance.exec_():
                 name = my_instance.textValue()
                 create_riveted_controllers(edges=self.edges,

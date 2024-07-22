@@ -71,7 +71,7 @@ class MassSkinExportWidget(QWidget):
     @property
     def file_export_path(self):
         if self.increment:
-            return increment_file_path(self.file_path)
+            return increment_file_path(self.file_path, file_suffix=None)
         else:
             return self.file_path
 

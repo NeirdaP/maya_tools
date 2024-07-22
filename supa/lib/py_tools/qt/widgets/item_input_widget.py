@@ -1,10 +1,14 @@
 """Holders Module."""
+from typing import List, Any
+
 from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QLabel
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.exceptions import SelectionError
+from smks_core.logging import LOGGER
 
 from smks_core.maya.display import display_hud_message
 from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
+from smks_core.python.lists import plural
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -17,6 +21,38 @@ class ItemInputWidget(QWidget):
 
     Defines a set of QT Widgets that allows user to hold a specific object.
     """
+    @staticmethod
+    def _get_instances_names(items: List[Any]) -> List[str]:
+        """
+
+        Args:
+            items:
+
+        Returns:
+            list of strings.
+        """
+        try:
+            return [_.shortName() for _ in items]
+        except Exception as e:
+            LOGGER.warning(str(e))
+            return [str(_) for _ in items]
+
+    @staticmethod
+    def _get_list_as_string(items: List[str]):
+        """
+        Args:
+            items: list of items
+
+        Returns:
+            str made of every item from the items list, separated by a \n.
+        """
+        return str('\n'.join([_ for _ in items]))
+
+    @property
+    def button_tooltip(self) -> str:
+        _plural = 's' * (self.multi is True)
+        return f'Get selected item{_plural} of type: {self.item_type}.'
+
 
     def __init__(self, icon='', label='', item_type='', button_left=False,
                  multi=False, callback=None, parent=None):
@@ -46,13 +82,10 @@ class ItemInputWidget(QWidget):
 
         self.button = SmartButton(self._clicked, icon=self._icon,
                                   label=button_label)
-        plural = 's' * (self.multi is True)
-        self.button.setToolTip(f'Get selected item{plural} of {self.item_type} '
-                               f'type')
+
+        self.button.setToolTip(self.button_tooltip)
         # Line
         self.line = QLineEdit()
-        # self.line.setMinimumWidth(100)
-        # self.line.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         btn_col = 0 if button_left else 2
         label_col = 2 if button_left else 0
@@ -75,11 +108,11 @@ class ItemInputWidget(QWidget):
         return self._controller
 
     @property
-    def instances(self):
+    def instances(self) -> list:
         return self._instances
 
     @instances.setter
-    def instances(self, instances):
+    def instances(self, instances: list):
         self._instances = instances
 
     @property
@@ -105,48 +138,39 @@ class ItemInputWidget(QWidget):
     @property
     def text(self):
         if self.multi:
-            plural = 'es' if self.item_type in ('meshes') else 's'
-            return str(f'{len(self.instances)} {self.item_type}{plural}')
+            instances = self.instances
+            item_type = self.item_type
+            plural_suffix = 'es' if item_type.endswith('sh') else 's'
+            _plural = plural(instances, plural_suffix=plural_suffix)
+            return f'{len(instances)} {item_type}{_plural}'
         else:
-            LOGGER.debug(f'self.multi: {self.multi}')
-            LOGGER.debug(f'self.text: {self.instance}')
-            return str(self.instance)
+            instance = self.instance
+            return str(instance)
 
     @property
-    def tooltip(self):
-        LOGGER.debug(f'self.instances: {self.instances} (type: '
-                     f'{type(self.instances)})')
-        LOGGER.debug(f'PM_TRANSFORM_TYPES: {PM_TRANSFORM_TYPES}')
+    def tooltip(self) -> str:
         if not self.instances:
             return f'Load selected {self.item_type}'
         if self.multi:
-            try:
-                LOGGER.debug('Trying name method...')
-                return str('\n'.join([_.shortName() for _ in self.instances]))
-            except Exception as e:
-                LOGGER.debug('Name method failed:')
-                LOGGER.debug(e)
-                return_value = str('\n'.join(str(self.instances)))
-                LOGGER.debug(f'Returning: {return_value}')
-                return return_value
+            instances_names = self._get_instances_names(self.instances)
+            return self._get_list_as_string(instances_names)
         elif type(self.instances) in (list, tuple):
             return str(self.instances[0])
         elif type(self.instance) is float:
             return str(self.instances)
         else:
-            LOGGER.debug(f"checking instances' type ({type(self.instances)})"
-                         f"...")
             for transform_type in PM_TRANSFORM_TYPES:
-                LOGGER.debug(f'{SPACE}- {transform_type}')
                 if isinstance(self.instances, transform_type):
-                    LOGGER.debug(f'{SPACE * 2}Type {type(self.instances)} '
-                                 f'detected')
                     return str(self.instances)
             raise TypeError('Unable to determine type properly')
 
     @property
     def callback(self):
         return self._callback
+
+    @property
+    def _tooltip_widgets(self) -> list:
+        return [_f for _f in (self._label, self.line) if _f]
 
     # ______        _                _
     # | ___ \      (_)              | |
@@ -156,10 +180,15 @@ class ItemInputWidget(QWidget):
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
     def _set_tool_tip(self):
         """Set default tooltip."""
-        for widget in [_f for _f in [self._label, self.line] if _f]:
+        for widget in self._tooltip_widgets:
             widget.setToolTip(self.tooltip)
 
     def _update_display(self):
+        """
+        Display the text in the QlineEdit nd update tooltip
+        Returns:
+
+        """
         self.line.setText(self.text)
         self._set_tool_tip()
 
@@ -176,8 +205,10 @@ class ItemInputWidget(QWidget):
                 if self.multi:
                     self.callback(items)
                 else:
-                    assert len(items) == 1, (f'Expected only one item for a '
-                                             f'non multi holder, got: {items}.')
+                    if len(items) != 1:
+                        raise SelectionError(f'Expected exactly one item for '
+                                             f'a non-multi holder, got: '
+                                             f'{items}.')
                     self.callback(items[0])
         except Exception as e:
             raise e

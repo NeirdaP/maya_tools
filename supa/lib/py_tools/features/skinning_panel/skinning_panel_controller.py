@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from maya import cmds as mc
 
 import pymel.core as pm
@@ -26,17 +28,19 @@ from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
 
 from smks_core.python.file_paths import check_file_exists
-from smks_core.pipe.file_paths import increment_file_path
+from smks_core.pipe.file_paths import (increment_file_path,
+                                       get_incremented_file_path)
 from smks_core.python.time import measure_elapsed_time
 
 from smks_core.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.xport_path_controller import (
     XportPathController)
-from supa.lib.py_tools.features.skinning_panel.dialogs.\
-    skin_cluster_selection_dialog import SkinClusterSelectionDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
+from supa.lib.py_tools.qt.input_dialogs.file_path_input_dialog import \
+    FilePathInputDialog
+from supa.lib.py_tools.qt.input_dialogs.input_dialog import InputDialog
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.skinning_panel.dialogs.selection_dialog import(
@@ -55,6 +59,14 @@ class SkinningPanelController(SkinViewController):
             return False
         else:
             return user_choice
+
+    @staticmethod
+    def get_file_path_from_user(pre_filled_file_path) -> Path:
+        file_path_dialog = FilePathInputDialog(pre_filled_file_path)
+        if file_path_dialog.exec_():
+            file_path = file_path_dialog.path
+            LOGGER.info(f'file_path: {file_path}')
+            return file_path
 
     def __init__(self, model, view):
         super().__init__(model, view)
@@ -114,7 +126,9 @@ class SkinningPanelController(SkinViewController):
     @property
     def file_export_path(self):
         if self.view.increment:
-            return increment_file_path(self.file_path)
+            incremented_file_path = increment_file_path(self.file_path,
+                                                        file_suffix=None)
+            return incremented_file_path
         else:
             return self.file_path
 

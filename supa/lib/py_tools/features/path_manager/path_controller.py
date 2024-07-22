@@ -67,20 +67,18 @@ class PathController(object):
     def set_pipe_controller(self, pipe_controller: PymonkPipeController):
         self._pipe_controller = pipe_controller
 
-    def _set_default_file_path(self):
+    def _update_file_path_from_default(self):
         self.view.set_file_path(str(self.default_file_path))
 
     def _set_user_file_path(self):
-        LOGGER.info(f'setting view file path to :'
-                    f' {self.user_file_path}')
-
+        LOGGER.info(f'setting view file path to : {self.user_file_path}')
         self.view.set_file_path(str(self.user_file_path))
 
     def reset(self):
         """
         Restore default file path
         """
-        self._set_default_file_path()
+        self._update_file_path_from_default()
 
 #  __        __          __            ___ ___       __   __   __
 # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -92,13 +90,13 @@ class PathController(object):
         assert data_type, f'Expected data_type, got: {data_type}'
         self.default_file_path = self.pipe_controller.get_data_file_path(
             data_type)
-        self._set_default_file_path()
+        self._update_file_path_from_default()
 
     def set_version(self, version_name):
         self.version = version_name
         self.default_file_path = self.pipe_controller.get_data_file_path(
             self.data_type)
-        self._set_default_file_path()
+        self._update_file_path_from_default()
 
     def browse(self, file_filter='*ma'):
         """

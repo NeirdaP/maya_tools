@@ -1,4 +1,4 @@
-from supa.lib.py_tools.qt.input_dialogs.bank import InputDialog
+from supa.lib.py_tools.qt.input_dialogs.input_dialog import InputDialog
 
 
 class NameInputDialog(InputDialog):
@@ -6,7 +6,7 @@ class NameInputDialog(InputDialog):
 
     def __init__(self, name=None, *args, **kwargs):
         """Constructor."""
-        super(NameInputDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.setLabelText('Please enter a base name')
         if name:
             self.setTextValue(name)
