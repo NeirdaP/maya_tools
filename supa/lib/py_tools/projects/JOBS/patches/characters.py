@@ -290,6 +290,19 @@ class CharacterPatcher(AbstractPatcher):
                     pm.delete(grp)
         return actually_cast
 
+    @staticmethod
+    def hide_and_show_rig_grps():
+        settings = {'system_grp': False,
+                    'anim_grp': True,
+        }
+        for name, visibility_state in settings.items():
+            system_grp = pm.PyNode(name)
+            system_grp.v.set(visibility_state)
+
+    @staticmethod
+    def delete_guides_grp():
+        cmds.delete(cmds.ls('guides_grp'))
+
     @try_report
     def woman_lips_patch(self):
         """Apply roll offset to the foot ik nulls in order to lift the heels at
@@ -453,19 +466,22 @@ class CharacterPatcher(AbstractPatcher):
             self.log.info('generic02 should not be patched and will be skipped.')
             return
 
-        self.set_eyes()
-        self.set_teeth()
+        self.set_eyes()  # Technical Settings
+        self.set_teeth()  # Technical Settings
 
-        self.set_eyelashes()
+        self.set_eyelashes()  # Technical Settings
         # self.set_woman_lips()
-        self.set_heels_patch()
+        self.set_heels_patch()  # Technical Settings
 
-        self.remove_unnecessary_limbs()
+        self.remove_unnecessary_limbs()  # Optim
+
         actually_cast = self.patch_visibility()
+        self.check_casting(actually_cast)  # Quality Check
 
-        self.check_casting(actually_cast)
+        self.hide_and_show_rig_grps()  # Animation Settings
 
-        self.remove_skin_proxies()
+        self.delete_guides_grp()  # Optim
+        self.remove_skin_proxies()  # Optim
 
-        self.set_lineup_size()
+        self.set_lineup_size()  # Technical Settings
         super().run()
