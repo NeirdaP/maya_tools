@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from pymel import core as pm
 
@@ -126,7 +127,7 @@ def patch_eyes():
             shape.visibility.set(False)
 
 
-def import_dk_anim(file_path):
+def import_dk_anim(file_path: Path):
     LOGGER.info(f'importing dk anim data from file path: {file_path}...')
     import pymel.core as pm
     dk_anim_source_path = get_dk_anim_path()
@@ -137,8 +138,8 @@ def import_dk_anim(file_path):
     pm.select(all_asset_controllers, r=True)
 
     explicit_node_path = False
-    maya_path = file_path.replace('\\', '/')
-    pm.mel.dk_animRead_progress(maya_path, explicit_node_path)
+    # maya_path = file_path.replace('\\', '/')
+    pm.mel.dk_animRead_progress(file_path, explicit_node_path)
     LOGGER.info(f'dkAnim data imported.')
 
 
