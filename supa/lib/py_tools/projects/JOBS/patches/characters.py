@@ -15,6 +15,7 @@ from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.python.lists import print_list
 from supa.lib.py_tools.projects.JOBS.decorators import try_report
+from smks_core.pymonk.api.assets import reset_all_assets_controllers_cmds
 
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
     import JobsKitsuController
@@ -484,4 +485,7 @@ class CharacterPatcher(AbstractPatcher):
         self.remove_skin_proxies()  # Optim
 
         self.set_lineup_size()  # Technical Settings
+        reset_all_assets_controllers_cmds()
+
         super().run()
+

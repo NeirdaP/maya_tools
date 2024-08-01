@@ -29,6 +29,13 @@ def constrain_facial(namespace=''):
     pm.scaleConstraint(*args, **kwargs)
 
 
+def connect_global_scale_into_item_scales(item):
+    global_scale_grp = pm.PyNode('global_scale_grp')
+    global_scale_grp.sy.connect(item.sx)
+    global_scale_grp.sy.connect(item.sy)
+    global_scale_grp.sy.connect(item.sz)
+
+
 def patch_jaw():
     LOGGER.info('Running patch_jaw...')
     nulls = pm.ls('tongue_1_null', 'lowerteeth_1_null')
@@ -38,9 +45,11 @@ def patch_jaw():
     assert len(nulls) == 2, f'Expected 2 nulls, got: {nulls}.'
     assert len(rivets) == 1, f'Expected exactly 1 rivet, got: {rivets}.'
     rivet = rivets[0]
+    connect_global_scale_into_item_scales(rivet)
     for null in nulls:
         LOGGER.info(f'parentConstraining: {rivet} -> {null}')
         pm.parentConstraint(rivet, null, mo=True)
+        pm.scaleConstraint(rivet, null)
 
 def patch_upper_teeth():
     LOGGER.info('Running patch_upper_teeth...')
@@ -53,7 +62,9 @@ def patch_upper_teeth():
     null = nulls[0]
     rivet = rivets[0]
     LOGGER.info(f'parentConstraining: {rivet} -> {null}')
+    connect_global_scale_into_item_scales(rivet)
     pm.parentConstraint(rivet, null, mo=True)
+    pm.scaleConstraint(rivet, null)
 
 
 def patch_shirt_offset():

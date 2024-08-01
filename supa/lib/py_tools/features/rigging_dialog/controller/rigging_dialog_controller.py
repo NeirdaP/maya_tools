@@ -21,7 +21,7 @@ from smks_core.maya.rigging.orient import reorient_items
 from smks_core.maya.rigging.rig_ffd import rig_ffd
 from smks_core.maya.rigging.rig_tools import rig_items
 from smks_core.maya.rigging.shapes.create import update_with_nurbs
-from smks_core.maya.rigging.smart_create import smart_create_items
+from smks_core.maya.rigging.smart_create import smart_create_items, Mode
 from smks_core.maya.rigging.update_item_shape import (update_items_shape,
                                                       add_shape_to_items)
 from smks_core.maya.rigging.xforms import snap_items
@@ -160,19 +160,24 @@ class RiggingDialogController(ModelController):
 
     def create_multiple_items(self):
         """
-        Triggers a smart items creation depending on selected paramaters
+        Triggers a smart items creation depending on selected parameters
         and current selection
         """
         mode = 0
-        if self.selected_items:
-            mode = self._get_creation_mode(self.selected_items)
+        selected_items = self.selected_items
+        ref_transforms = self.selected_transforms
+        if selected_items:
+            mode = self._get_creation_mode(selected_items)
+            if mode == Mode.CREATE_FOR_EACH_MATRICES:
+                ref_transforms = None
 
-        for item in self.selected_items:
+
+        for item in selected_items:
             smart_create_items(transform_type=self.transform_type,
                                shape_type=self.shape_type,
                                shape_preset=self.shape_preset,
                                shape_direction=self.aim_axis,
-                               ref_transforms=self.selected_transforms,
+                               ref_transforms=ref_transforms,
                                selected_items=[item],
                                mode=mode)
 

@@ -7,9 +7,10 @@ from smks_core.maya.attributes.set import set_default_value
 from smks_core.maya.axes import AXES
 from smks_core.maya.deformers.tools import report_deformer_attributes
 from smks_core.maya.rigging.attributes import reverse_attributes
-from smks_core.maya.rigging.reset_attributes import (reset_items_attrs,
-                                                     store_items_reset_attr_data,
-                                                     get_stored_reset_attr_data, )
+from smks_core.maya.rigging.reset_attributes import (
+    store_items_reset_attr_data,
+    get_stored_reset_attr_data, )
+from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.selection.pymel import (get_selected_attributes,
                                             get_selected_transforms)
 from smks_core.pipe.config import VRAY_ATTR
