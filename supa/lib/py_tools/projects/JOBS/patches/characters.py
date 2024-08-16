@@ -309,10 +309,15 @@ class CharacterPatcher(AbstractPatcher):
         """Apply roll offset to the foot ik nulls in order to lift the heels at
             a proper height for high heels shoes."""
         self.log.info('Applying woman_lips_patch...')
-        value = self.is_woman
-        self.log.info(f'Setting female_attr: {self.female_attr} to value: '
-                      f'{value}')
-        self.female_attr.set(value)
+        # value = self.is_woman
+        # self.log.info(f'Setting female_attr: {self.female_attr} to value: '
+        #               f'{value}')
+        # self.female_attr.set(value)
+
+        attr = self.woman_lips_attr
+        value = 10 if self.is_woman else 0
+        pm.addAttr(attr, e=True, dv=value)
+        attr.set(value)
 
     def connect_female_attr(self):
         pm.connectAttr(self.female_attr,
@@ -452,13 +457,21 @@ class CharacterPatcher(AbstractPatcher):
 
     @try_report
     def set_eyelashes(self):
-        self.log.info(f'Setting eyelashes to: {self.is_woman}')
-        self.eyelashes_attr.set(self.is_woman)
+        value = self.is_woman
+        attr = self.eyelashes_attr
+
+        self.log.info(f'Setting eyelashes to: {value}')
+        self.log.info(f'attr: {attr}')
+        self.log.info(f'attr2: {attr}')
+        pm.addAttr(attr, e=True, dv=value)
+        new_dv = pm.addAttr(attr, q=True, dv=value)
+        self.log.info(f'new_dv: {new_dv}')
+        attr.set(value)
 
     @try_report
     def set_woman_lips(self):
         self.woman_lips_patch()
-        self.connect_female_attr()
+        # self.connect_female_attr()
 
     def run(self):
 
@@ -471,7 +484,7 @@ class CharacterPatcher(AbstractPatcher):
         self.set_teeth()  # Technical Settings
 
         self.set_eyelashes()  # Technical Settings
-        # self.set_woman_lips()
+        self.set_woman_lips()
         self.set_heels_patch()  # Technical Settings
 
         self.remove_unnecessary_limbs()  # Optim
