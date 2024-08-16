@@ -7,19 +7,20 @@ from qtpy.QtWidgets import QSpinBox
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.attributes.attribute_types import MayaAttributeType
+from smks_core.maya.attributes.enums import MayaAttributeType
 
-from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+    ExtendedMayaLimb)
+from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import \
-    SidesComboBox
-from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import \
-    Axis2DComboBox
-from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import \
-    AxisComboBox
+from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
+    SidesComboBox)
+from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
+    Axis2DComboBox)
+from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import (
+    AxisComboBox)
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -171,7 +172,7 @@ class SetParametersDialog(QDialog):
         """
         self.setWindowTitle(limb_model.name())
 
-        limb = MayaLimb(model=limb_model)
+        limb = ExtendedMayaLimb(model=limb_model)
 
         # Add extra attributes for Eye Limbs
         # TODO - Refactor later with:

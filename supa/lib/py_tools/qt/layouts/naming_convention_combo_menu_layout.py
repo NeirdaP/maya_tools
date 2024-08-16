@@ -1,5 +1,6 @@
-from smks_core.maya.naming_conventions import (get_convention_names,
-                                               DEFAULT_NAMING_CONVENTION_NAME)
+from smks_core.maya.naming_conventions.tools import get_convention_names
+from smks_core.maya.naming_conventions.constants import \
+    DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.combo_menu_layout import ComboMenuLayout
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

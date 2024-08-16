@@ -7,7 +7,7 @@ from smks_core.exceptions import SelectionError
 from smks_core.logging import LOGGER
 
 from smks_core.maya.display import display_hud_message
-from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 from smks_core.python.lists import plural
 
 from supa.lib.py_tools.qt.decorators import notify_user

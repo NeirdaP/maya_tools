@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
-from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.python.dicts import count_key_occurrences
 from smks_core.python.json_tools import get_ordered_dict_from_file

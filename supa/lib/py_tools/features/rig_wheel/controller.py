@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
 
-from smks_core.maya.naming_conventions import DEFAULT_WHEEL_BLEND_ATTR_NAME
+from smks_core.maya.naming_conventions.constants import \
+    DEFAULT_WHEEL_BLEND_ATTR_NAME
 
 from smks_core.maya.rigging.rig_wheel import rig_wheel
 

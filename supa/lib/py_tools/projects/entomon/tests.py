@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.maya.attributes.attribute_types import CHANNELS
+from smks_core.maya.attributes.constants import CHANNELS
 from smks_core.maya.display import get_viewport_visiblity
 from smks_core.maya.naming import get_scene_homonyms
 from smks_core.python import math_tools as s_math

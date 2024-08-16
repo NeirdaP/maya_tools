@@ -1,7 +1,5 @@
-
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum as Ae
-
+from smks_core.pymonk.assets.maya.limbs.model.attributes import (
+    AttributesEnum as Ae)
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     limb_graph_nodes import PycoeurLimbNode
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\

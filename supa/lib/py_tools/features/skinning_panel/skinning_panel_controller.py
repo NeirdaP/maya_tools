@@ -11,25 +11,22 @@ from smks_core.logging import LOGGER
 from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
 from smks_core.maya.naming import get_base_name
 
-from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
-                                                          export_skin_weights_to_file,
-                                                          import_skin_weights_from_file,
-                                                          MirrorTuple,
-                                                          create_unique_skin_cluster_duplicate,
-                                                          add_skin_cluster_to_geometry)
+from smks_core.maya.deformers.skin_clusters.tools import (
+    copy_skin, export_skin_weights_to_file, import_skin_weights_from_file,
+    MirrorTuple, create_unique_skin_cluster_duplicate,
+    add_skin_cluster_to_geometry)
 from smks_core.maya.deformers.skin_clusters.constants import (
     INFLUENCE_ASSOCIATIONS)
 from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
                                                           InfluenceAssociation)
+from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder\
+    import SkinProxyBuilder
 
-from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyBuilder)
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
 
 from smks_core.python.file_paths import check_file_exists
-from smks_core.pipe.file_paths import (increment_file_path,
-                                       get_incremented_file_path)
+from smks_core.pipe.file_paths import (increment_file_path)
 from smks_core.python.time import measure_elapsed_time
 
 from smks_core.python.properties import model_property
@@ -40,7 +37,6 @@ from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.input_dialogs.file_path_input_dialog import \
     FilePathInputDialog
-from supa.lib.py_tools.qt.input_dialogs.input_dialog import InputDialog
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.skinning_panel.dialogs.selection_dialog import(

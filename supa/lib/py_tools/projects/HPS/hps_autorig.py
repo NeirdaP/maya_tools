@@ -2,19 +2,18 @@ from smks_core.logging import LOGGER, SPACE
 
 import pymel.core as pm
 
-from smks_core.maya.attributes.attribute_types import JointDisplayModes
+from smks_core.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.maya.axes import hide_items_local_axes
 from smks_core.maya.decorators import undoable_break
-from smks_core.maya.joints import set_draw_style
+from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.maya.rigging.autorig import AutoRig
 from smks_core.maya.rigging.axes import get_closest_axis
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
-from smks_core.maya.rigging.create.animation_controllers import (
-    create_preset_curve)
+from smks_core.maya.nodes.create.dag import create_preset_curve
 from smks_core.maya.rigging.rig_tools import (create_controller, lock_items,
                                               get_suffix_items)
 from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
-from smks_core.maya.xforms.pymel import get_distance_between_items
+from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 from . import hps_tools, hps_rigging, hps_display, hps_lib
 
 LINE = '-' * 80

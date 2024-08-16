@@ -8,11 +8,10 @@ restore_controllers()
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, get_
-from smks_core.maya.rigging.create.animation_controllers import (
-    create_controller)
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION as NC
+from smks_core.maya.nodes.create.dag import create_controller
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION as NC
 from smks_core.maya.rigging.display import set_auto_color
-from smks_core.maya.rigging.shapes.presets.config import ShapePreset
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 
 def get_parent_null(core_name: str, side: str):

@@ -2,7 +2,7 @@ from qtpy import QtWidgets
 
 from smks_core.logging import LOGGER
 from smks_core.maya.selection.pymel import select_items
-from smks_core.maya.shapes import get_items_ghost_shapes
+from smks_core.maya.nodes.shapes.get.pymel import get_items_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -12,6 +12,7 @@ from supa.lib.py_tools.qt.widgets.curve_script_ui import CurveScriptUi
 
 class ShapeToolsDialog(MayaDialog):
     ui_name = 'Shape_Tools_Dialog'
+    icon_name = 'shapes'
 
     def __init__(self):
         super().__init__()

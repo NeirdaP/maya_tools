@@ -5,7 +5,7 @@ from smks_core.maya.display import get_index_color, get_rgb_code_from_index
 from smks_core.maya.naming import get_items_from_name_pattern
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.pymel import select_items
-from smks_core.maya.shapes import get_shapes
+from smks_core.maya.nodes.shapes.get.pymel import get_shapes
 
 
 def get_controllers(asset=None, prefix='', suffix='_anim'):

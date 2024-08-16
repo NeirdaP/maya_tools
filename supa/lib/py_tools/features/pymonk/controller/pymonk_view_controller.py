@@ -4,15 +4,16 @@ from smks_core.exceptions import NoAllSkinSetMembersError
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.asset_structures.asset_structure import (
     AssetStructure)
+from smks_core.pymonk.assets.maya.builders.tools import (
+    get_height_and_size_from_items)
 
-from smks_core.pymonk.assets.maya_asset import MayaAsset
-from smks_core.pymonk.builders.tools import get_height_and_size_from_items
+from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.assets.asset_structures import AssetStructures
-from smks_core.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.python.time import measure_elapsed_time

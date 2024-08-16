@@ -9,14 +9,14 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.exceptions import GlobalScaleError, NoSkinClusterError
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.attribute_types import JointDisplayModes
+from smks_core.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.maya.attributes.lock import lock_attributes
 
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.hierarchy import get_all_parents
+from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 
-from smks_core.maya.joints import set_draw_style
 from smks_core.maya.rigging.attributes.vray import get_item_vray_user_attr_name
 
 from smks_core.maya.rigging.connections import get_out_msh
@@ -25,14 +25,14 @@ from smks_core.maya.rigging.safe_duplicate import safe_duplicate
 from smks_core.maya.deformers.skin_clusters.tools import (transfer_skin,
                                                           remove_unused_influences)
 
-from smks_core.maya.shapes import is_mesh
+from smks_core.maya.nodes.shapes.tools import is_mesh
 
 from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
     get_skin_influences, get_skin_cluster)
 from smks_core.maya.deformers.skin_clusters.set.pymel import normalize_weights
 
-from smks_core.maya.naming_conventions import GLM_SUFFIX
+from smks_core.maya.naming_conventions.constants import GLM_SUFFIX
 
 from smks_core.python import math_tools
 

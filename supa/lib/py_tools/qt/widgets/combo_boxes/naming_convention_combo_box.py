@@ -1,5 +1,5 @@
-from smks_core.maya.naming_conventions import (get_convention_names,
-                                               get_conventions)
+from smks_core.maya.naming_conventions.tools import (get_conventions,
+                                                     get_convention_names)
 from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import \
     TypeComboBox
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

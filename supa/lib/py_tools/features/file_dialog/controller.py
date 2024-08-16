@@ -23,7 +23,7 @@ class FileDialogController(object):
         self._view = view
 
         self._task_path_controller = TaskPathController(
-                self.view.file_path_widget)
+                self.model, self.view.file_path_widget)
 
     @property
     def model(self):

@@ -1,6 +1,6 @@
-from smks_core.maya.rigging.constants import DEFAULT_CONTROLLER
-from smks_core.maya.rigging.shapes.presets.controller import (
+from smks_core.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
+from smks_core.maya.rigging.constants import DEFAULT_CONTROLLER
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.combo_menu_layout import ComboMenuLayout
 

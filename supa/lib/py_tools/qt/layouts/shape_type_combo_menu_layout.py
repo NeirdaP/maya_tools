@@ -1,4 +1,4 @@
-from smks_core.maya.shapes import SHAPE_TYPES
+from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.combo_menu_layout import ComboMenuLayout
 

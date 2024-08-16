@@ -1,5 +1,4 @@
-"""fix_skin Module."""
-
+"""Pymonk Panel Module."""
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -10,14 +9,14 @@ class PymonkPanel(AMTool):
     <h3>Pymonk Panel</h3>
     <br>
     <b><i>
-    Supamonks Python Autorig (Not fully implemented yet)
+    Supamonks Python Autorig
     </i></b>
     </p>
     """
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(PymonkPanel, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
         self._view = None
         self._controller = None
@@ -33,14 +32,13 @@ class PymonkPanel(AMTool):
     def color(self):
         """Label Color."""
         return self.get_color('yellow')
-        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
         import warnings
         from supa.lib.py_tools.features.pymonk.model import PymonkModel
-        from supa.lib.py_tools.features.pymonk.view.pymonk_view import \
-            PymonkView
+        from supa.lib.py_tools.features.pymonk.view.pymonk_view import (
+            PymonkView)
         from supa.lib.py_tools.features.pymonk.controller.pymonk_controller \
             import PymonkController
         from supa.lib.py_tools.qt.exceptions import UserCancelledWarning

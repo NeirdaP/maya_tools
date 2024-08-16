@@ -4,9 +4,9 @@ from pathlib import Path
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.lock import lock_attributes
-from smks_core.maya.xforms.pymel import set_limits
+from smks_core.maya.nodes.xforms.pymel import set_limits
 from smks_core.pipe.config import FilExtension
 from smks_core.pipe.file_paths import get_latest_file_path_from_directory
 

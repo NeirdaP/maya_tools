@@ -1,20 +1,20 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+    ExtendedMayaLimb)
+from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
 
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
+from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
 
-from smks_core.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.exceptions import ParentingError
 
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 
 from supa.lib.py_tools.qt.decorators import notify_user
-
 
 
 class PymonkModelController(PymonkBaseController):
@@ -92,7 +92,7 @@ class PymonkModelController(PymonkBaseController):
         self.model.limbs.target_limb_model.build_rig()
 
     def _connect_selected_anims(self, pymonk_type):
-        target_limb = MayaLimb(self.model.limbs.target_limb_model)
+        target_limb = ExtendedMayaLimb(self.model.limbs.target_limb_model)
         selected_anims = self.maya_controller.selected_controllers
         LOGGER.info(f'Connecting {len(selected_anims)}...')
         target_limb.connect_anims(selected_anims, pymonk_type)
@@ -100,7 +100,7 @@ class PymonkModelController(PymonkBaseController):
     def _reset_connected_anims(self, pymonk_type):
         LOGGER.info(f'self.model.limbs.target_limb_model'
                     f': {self.model.limbs.target_limb_model}')
-        target_limb = MayaLimb(self.model.limbs.target_limb_model)
+        target_limb = ExtendedMayaLimb(self.model.limbs.target_limb_model)
         LOGGER.info(f'Resetting {pymonk_type}...')
         target_limb.disconnect_connected_elements(pymonk_type)
         target_limb.reset_multi_attr(pymonk_type)

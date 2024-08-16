@@ -1,8 +1,7 @@
 import pymel.core as pm
 
-from smks_core.maya.rigging.create.animation_controllers import (
-    create_controller)
-from smks_core.maya.rigging.create.transforms import create_joint
+from smks_core.maya.nodes.create.dag import create_controller
+from smks_core.maya.nodes.xforms.pymel import create_joint
 from smks_core.maya.rigging.rig_tools import (add_null, add_cancel_null,
                                               connect_items)
 

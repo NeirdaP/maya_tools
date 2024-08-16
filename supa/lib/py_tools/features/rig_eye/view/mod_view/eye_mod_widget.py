@@ -1,4 +1,4 @@
-
+import smks_core.maya.create.eye_guide
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 
@@ -189,5 +189,6 @@ re-inject new UVs back into the main geometries on second click.
         # except:
         #     import traceback
         #     traceback.print_exc()
-        self.create_meshes_button.subscribe(self.controller.create_eye_guide)
+        self.create_meshes_button.subscribe(
+            smks_core.maya.create.eye_guide.create_eye_guide)
         self.options.set_controller(controller)

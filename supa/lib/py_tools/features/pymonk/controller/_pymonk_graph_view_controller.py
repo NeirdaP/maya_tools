@@ -1,19 +1,18 @@
 from smks_core.logging import LOGGER
 from smks_core.maya.selection.pymel import select_items
-from smks_core.pymonk.assets.maya_asset import MayaAsset
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.exceptions import (ParentingError, ExistingGuidesError, )
+from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 
 from smks_core.python.time import measure_elapsed_time
 from smks_core.python.dicts import get_dict_key_from_value
 from smks_core.maya.decorators import undoable
 
-
-from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
-    MayaLimbModel)
-
-from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+    ExtendedMayaLimb)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
@@ -140,7 +139,7 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @property
     def hovered_limbs(self):
-        return list(map(MayaLimb, self.hovered_limb_models))
+        return list(map(ExtendedMayaLimb, self.hovered_limb_models))
 
     @property
     def hovered_anims(self):
@@ -175,7 +174,7 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @property
     def target_limbs(self):
-        return list(map(MayaLimb, self.target_limb_models))
+        return list(map(ExtendedMayaLimb, self.target_limb_models))
 
     @property
     def guides_grp(self):
@@ -527,12 +526,12 @@ class _PymonkGraphViewController(PymonkViewController):
 
         if not isinstance(limb_model, MayaLimbModel):
             raise ValueError(f'Expected a limb_model, got {limb_model}')
-        self.asset_controller.check_pymel_limb(limb_model)
+        # self.asset_controller.check_pymel_limb(limb_model)
 
         # Set new node's position
         parent_node = self.get_node_from_limb_model(parent_limb_model)
 
-        limb = MayaLimb(limb_model)
+        limb = ExtendedMayaLimb(limb_model)
 
         edge_color = self.get_edge_color(limb)
         graph.draw_limb(limb_model, limb, edge_color, parent_node=parent_node)
@@ -581,7 +580,7 @@ class _PymonkGraphViewController(PymonkViewController):
         for node, position in positions_to_update:
             limb_model = self.get_limb_model_from_node(node)
             if isinstance(node, GraphNode):
-                limb = MayaLimb(limb_model)
+                limb = ExtendedMayaLimb(limb_model)
                 parent_limb = limb.parent
                 if parent_limb is None:
                     parent_position = (0, 0)
@@ -623,8 +622,9 @@ class _PymonkGraphViewController(PymonkViewController):
                 f'{type(limb_model)}.')
 
             asset = MayaAsset(limb_model)
-            limb_model.set_locked_attribute(Ae.BACKGROUND_POS,
-                                            (0, 0))
+            # limb_model.set_locked_attribute(Ae.BACKGROUND_POS,
+            #                                 (0, 0))
+            asset.set_attribute(Ae.BACKGROUND_POS, (0, 0))
         self.model.clear_positions_to_update()
 
     # update methods
@@ -858,8 +858,6 @@ class _PymonkGraphViewController(PymonkViewController):
         for limb in target_limbs:
             limb.delete_rig()
 
-
-
     @undoable
     @notify_user
     @update_asset_display
@@ -871,6 +869,7 @@ class _PymonkGraphViewController(PymonkViewController):
         asset = self.current_asset
         limb_model = self.get_limb_model_from_node(node)
         model = self.current_model
+        limb = ExtendedMayaLimb(model=limb_model)
         limb_type_dialog = SetParametersDialog()
         limb_type_dialog.set_model(model)
         limb_type_dialog.set_controller(self)
@@ -878,10 +877,14 @@ class _PymonkGraphViewController(PymonkViewController):
         if not limb_type_dialog.exec_():
             raise UserCancelledWarning()
 
-        limb_model.set_attributes_from_dict(model.user_attributes_dict)
+        # DEPRECATED
+        # limb_model.set_attributes_from_dict(model.user_attributes_dict)
+        limb.apply_settings_dict(model.user_attributes_dict)
+
         # self.asset_controller.rename_existing_pymel_limbs_of_same_type(
         #     limb_type=limb_model.otherType.get(),
         #     side=limb_model.get_side_name())
+
         asset.rename_existing_limb_models_of_same_type(
             limb_type=limb_model.otherType.get(),
             side=limb_model.get_side_name())

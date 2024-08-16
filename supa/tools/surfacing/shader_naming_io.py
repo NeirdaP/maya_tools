@@ -34,7 +34,7 @@ def export_shader(geometries, export_file):
 
 def execute_export(*args):
     import maya.cmds as cmds
-    from smks_core.maya.shapes import get_children_shapes
+    from smks_core.maya.nodes.shapes.get.pymel import get_children_shapes
 
     current_selection = cmds.ls(selection=True)
     current_selection = [str(o)

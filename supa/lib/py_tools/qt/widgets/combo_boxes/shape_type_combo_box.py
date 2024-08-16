@@ -1,6 +1,6 @@
-from smks_core.maya.shapes import SHAPE_TYPES
-from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import \
-    TypeComboBox
+from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
+from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import (
+    TypeComboBox)
 
 
 class ShapeTypeComboBox(TypeComboBox):

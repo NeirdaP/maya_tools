@@ -1,4 +1,4 @@
-from smks_core.maya.naming_conventions import get_sides
+from smks_core.maya.naming_conventions.sides import get_sides
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import \
     AbstractComboBox
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

@@ -1,4 +1,4 @@
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.combo_menu_layout import ComboMenuLayout
 

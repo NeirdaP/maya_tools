@@ -1,4 +1,4 @@
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import \
     TypeComboBox
 

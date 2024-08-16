@@ -32,13 +32,13 @@ class CopyCvPosition(AMTool):
         from smks_core.maya.rigging.curve_tools import copy_cv_position
         from smks_core.maya.selection.pymel import \
             get_selected_items_of_shape_type
-        from smks_core.maya.nodes import NodeType
+        from smks_core.maya.nodes.enums import MayaNodeType
 
         # selection.track_select_order()
         # logger.info('selected_curves: {}'.format(selected_curves))
 
         copy_cv_position(get_selected_items_of_shape_type(
-                NodeType.NURBS_CURVE, ordered_selection=True))
+                MayaNodeType.NURBS_CURVE, ordered_selection=True))
 
         print("Done")
 

@@ -10,8 +10,8 @@ class TaskPathController(PathController):
     Used with FileDialog.
     """
 
-    def __init__(self, view: FilePathWidget):
-        super().__init__(view)
+    def __init__(self, model, view: FilePathWidget):
+        super().__init__(model, view)
 
     def browse(self, file_filter='*ma'):
         """

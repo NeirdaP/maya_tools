@@ -2,7 +2,7 @@ from qtpy import QtWidgets
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.rigging.facial import bcs_tools
+from smks_core.maya.third_parties.dpk_bcs import bcs_tools
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton

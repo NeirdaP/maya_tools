@@ -8,7 +8,7 @@ from smks_core.maya.axes import show_items_local_axes, hide_items_local_axes
 from smks_core.maya.decorators import undoable
 from smks_core.maya.deformers.tools import MirrorFfd
 from smks_core.maya.display import set_items_display_type, set_color
-from smks_core.maya.joints import set_draw_style
+from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.maya.naming import filter_name
 from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
@@ -20,7 +20,7 @@ from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.orient import reorient_items
 from smks_core.maya.rigging.rig_ffd import rig_ffd
 from smks_core.maya.rigging.rig_tools import rig_items
-from smks_core.maya.rigging.shapes.create import update_with_nurbs
+from smks_core.maya.nodes.create.dag import update_with_nurbs
 from smks_core.maya.rigging.smart_create import smart_create_items, Mode
 from smks_core.maya.rigging.update_item_shape import (update_items_shape,
                                                       add_shape_to_items)
@@ -31,7 +31,7 @@ from smks_core.maya.selection.cmds import track_select_order
 from smks_core.maya.selection.pymel import (get_selected_items_of_type,
                                             select_items)
 from smks_core.maya.settings import warn_symmetry
-from smks_core.maya.shapes import get_atomic_components
+from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
 from smks_core.pipe.config import DataType
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_default_file_path

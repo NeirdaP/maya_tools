@@ -7,7 +7,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.pymel import select_items
-from smks_core.maya.shapes import scale_shapes
+from smks_core.maya.nodes.create.dag import scale_shapes
 
 
 class ResizeControllerLayout(QVBoxLayout):

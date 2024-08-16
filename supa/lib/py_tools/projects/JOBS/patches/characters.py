@@ -10,7 +10,7 @@ from smks_core.maya.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 from smks_core.maya.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
-from smks_core.maya.xforms.constants import IDENTITY
+from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.python.lists import print_list
@@ -153,7 +153,7 @@ class CharacterPatcher(AbstractPatcher):
             self.log.info(f'{get_(1)}Setting {kid_attr} to value: {value}.')
             kid_attr.set(value)
             eye_anim_grp = pm.PyNode(f'{side}_eye_anim_grp')
-            pm.xform(eye_anim_grp, ws=True, matrix=IDENTITY)
+            pm.xform(eye_anim_grp, ws=True, matrix=MAYA_IDENTITY)
             eye_anim_grp.t.set(lock=True)
             eye_anim_grp.r.set(lock=True)
             eye_anim_grp.s.set(lock=True)

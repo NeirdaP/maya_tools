@@ -1,7 +1,7 @@
 import maya.cmds as cmds
 from maya import mel
 import pymel.core as pm
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
 
 # checking the symmetry of the selected msh using abSymMesh functions

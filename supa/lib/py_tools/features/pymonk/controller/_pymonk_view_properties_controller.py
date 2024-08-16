@@ -1,6 +1,8 @@
 import logging
 
-from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import \
+    ExtendedMayaLimb
+from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\
     import PymonkMayaViewController

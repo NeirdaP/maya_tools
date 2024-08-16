@@ -28,7 +28,7 @@ class ShapeToolsDialog(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return "shape"
+        return "shapes"
 
     def color(self):
         """Label Color."""
@@ -37,10 +37,10 @@ class ShapeToolsDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         import warnings
-        from supa.lib.py_tools.features.shape_tools.shape_tools_model \
-            import ShapeToolsModel as Model
-        from supa.lib.py_tools.features.shape_tools.shape_tools_dialog \
-            import ShapeToolsDialog as View
+        from supa.lib.py_tools.features.shape_tools.shape_tools_model import (
+            ShapeToolsModel as Model)
+        from supa.lib.py_tools.features.shape_tools.shape_tools_dialog import (
+            ShapeToolsDialog as View)
         from supa.lib.py_tools.features.shape_tools.shape_tools_controller \
             import ShapeToolsController as Controller
         from supa.lib.py_tools.qt.exceptions import UserCancelledWarning

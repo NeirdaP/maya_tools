@@ -2,7 +2,6 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-
 class Ribbon(AMTool):
     """
     <p>
@@ -27,9 +26,12 @@ class Ribbon(AMTool):
 
     def run(self, session, environment, context_oid):
         super(Ribbon, self).run(session, environment, context_oid)
-        from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import PymonkMayaController
-        from smks_core.pymonk.builders.rig_builders.ribbon_rig_builder \
-            import RibbonRigBuilder
+
+        from smks_core.pymonk.assets.maya.builders.rig_builders.\
+            ribbon_rig_builder import RibbonRigBuilder
+        from smks_core.pymonk.controllers.pymonk_maya_controller import (
+            PymonkMayaController)
+
         from smks_core.exceptions import SelectionError
 
         pymonk_controller = PymonkMayaController()
