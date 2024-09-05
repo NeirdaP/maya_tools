@@ -9,6 +9,8 @@ from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.nodes.xforms.pymel import set_limits
 from smks_core.pipe.config import FilExtension
 from smks_core.pipe.file_paths import get_latest_file_path_from_directory
+from supa.lib.py_tools.projects.JOBS.patches.config import (RIG_COMPOUND_GRP,
+                                                            POSITION_ANIM)
 
 from supa.lib.py_tools.projects.JOBS.patches.shared import (unlock_lineup_size,
                                                             set_enum_dv)
@@ -138,6 +140,16 @@ def patch_eyes():
             shape.visibility.set(False)
 
 
+def patch_rig_compound_grp():
+    """
+    Connect position_anim.geometry_visibility attribute into
+    rig_compound_grp.visibility attribute.
+    """
+    position_anim = pm.PyNode(POSITION_ANIM)
+    rig_compound_grp = pm.PyNode('rig_compound_grp')
+    position_anim.geometry_visibility.connect(rig_compound_grp.v)
+
+
 def import_dk_anim(file_path: Path):
     LOGGER.info(f'importing dk anim data from file path: {file_path}...')
     import pymel.core as pm
@@ -179,6 +191,7 @@ def patch_generic(namespace='facial:'):
     patch_dvs()
     # limit_ik_limbs()
     patch_eyes()
+    patch_rig_compound_grp()
     auto_animate()
     LOGGER.info('patch_generic done.')
 

@@ -14,6 +14,7 @@ LINEUP_SIZE_ATTR = 'position_anim.lineupSize'
 SIDES = 'lr'
 
 RIG_COMPOUND_GRP = 'generic02|rig_root_grp|rig_compound_grp'
+POSITION_ANIM = 'position_anim'
 COG_NULL = 'cog_1_null'
 
 COG_HEELS_POS = [0.0, 28.45143699645996, 4.135988712310791]
@@ -82,6 +83,12 @@ LIMB_TO_PROP = OrderedDict([
     ('faceAccessory011', ('faceAccessory011',)),
     ('faceAccessory012', ('faceAccessory012',)),
     ('faceAccessory017', ('faceAccessory017',)),
+    ('glasses', ('faceAccessory001',
+                 'faceAccessory005',
+                 'faceAccessory010',
+                 'faceAccessory011',
+                 'faceAccessory012',
+                 'faceAccessory017')),
     ('skirt', ('bottom004','layerTop005')),
     ('skirtback', ('bottom004', 'layerTop005')),
     ('skirtfront', ('bottom004', 'layerTop005')),
