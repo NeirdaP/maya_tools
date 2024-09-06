@@ -96,7 +96,7 @@ def auto_animate():
 
 
 def patch_dvs():
-    dv_dict = {'arm_pv': 'hand',
+    dv_dict = {'arm_pv': 'fly',
                'hand_ik': 'fly',
                'leg_pv': 'foot',
                'foot_ik': 'traj'}
