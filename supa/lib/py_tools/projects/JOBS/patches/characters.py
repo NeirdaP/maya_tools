@@ -381,6 +381,20 @@ class CharacterPatcher(AbstractPatcher):
 
         self._patch_space_switch_parents()
 
+    @try_report
+    def _patch_heels_settings(self):
+        loc_settings = (
+            ('r', 'heel', [0.0, 0.0, 1.732]),
+            ('l', 'heel', [0.0, 0.0, 1.732]),
+            ('l', 'out', [-0.8427558155153605, 0.0, 0.0]),
+            ('l', 'in', [0.111761546723951, 0.0, 0.0]),
+            ('r', 'out', [0.8427558155153605, 0.0, 0.0]),
+            ('r', 'in', [-0.111761546723951, 0.0, 0.0])
+        )
+        for side, part, value in loc_settings:
+            loc = f'{side}_sole_{part}_pos_offset_loc'
+            self.log.info(f'Setting loc: {loc} to value: {value}')
+            cmds.xform(loc, ws=False, r=True, t=value)
 
     @try_report
     def set_heels_patch(self, core_name=f'foot_ik_null',
@@ -409,6 +423,7 @@ class CharacterPatcher(AbstractPatcher):
                 skin_clusters = get_skin_clusters_from_selection(geometries)
                 reset_skin_cluster(skin_clusters)
             self._patch_cog_null()
+            self._patch_heels_settings()
 
 
     def _has_a_prop_cast(self, props) -> bool:
