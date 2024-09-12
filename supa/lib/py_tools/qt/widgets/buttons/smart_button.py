@@ -1,8 +1,6 @@
-from PySide2.QtCore import QMetaMethod, QMetaObject
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QPushButton
 
-from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.tools import get_nice_name, get_tool_tip
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
