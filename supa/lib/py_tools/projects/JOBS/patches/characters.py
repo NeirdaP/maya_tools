@@ -295,10 +295,11 @@ class CharacterPatcher(AbstractPatcher):
     def hide_and_show_rig_grps():
         settings = {'system_grp': False,
                     'anim_grp': True,
+                    'additionnal_anim_grp': True,
         }
         for name, visibility_state in settings.items():
-            system_grp = pm.PyNode(name)
-            system_grp.v.set(visibility_state)
+            grp = pm.PyNode(name)
+            grp.v.set(visibility_state)
 
     @staticmethod
     def delete_guides_grp():
