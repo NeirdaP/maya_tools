@@ -293,6 +293,10 @@ class SkinViewController(MayaRiggingController):
                                                    dest_skin_cluster):
             self._update_dest_skin_cluster(dest_skin_cluster, config_dict)
 
+            LOGGER.info(f'source_skin_cluster: {self.source_skin_cluster}')
+            LOGGER.info(f'dest_skin_cluster: {self.dest_skin_cluster}')
+            LOGGER.info(f'self.surface_association: {self.surface_association}')
+            LOGGER.info(f'self.surface_association: {self.influence_association}')
             copy_skin(source_skin_cluster,
                       dest_skin_cluster,
                       source_geo,

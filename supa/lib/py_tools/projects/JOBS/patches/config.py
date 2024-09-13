@@ -30,7 +30,7 @@ class LimbProp(object):
 
 LIMB_TO_PROP = OrderedDict([
     ('mustache', ('face001', 'face002', 'face003', 'face005')),
-    ('ponytail', ('haircut022', )),
+    ('ponytail', ('unknown', )),
     ('haircut001', ('haircut001', )),
     ('haircut002', ('haircut002', )),
     ('haircut006', ('haircut006', )),
