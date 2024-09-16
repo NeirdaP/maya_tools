@@ -234,6 +234,8 @@ class SkinningPanelController(SkinViewController):
                               dest_skin_cluster=dest_skin_cluster,
                               source_geo=self.source_item,
                               destination_geo=destination_geo,
+                              surface_association=self.surface_association,
+                              influence_association=self.influence_association,
                               mirror=None)
 
     def _mirror_skin(self):

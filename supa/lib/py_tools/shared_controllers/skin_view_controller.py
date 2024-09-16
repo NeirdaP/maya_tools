@@ -12,7 +12,8 @@ from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 
 from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
 from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
-from smks_core.maya.deformers.skin_clusters.enums import SkinClusterArg
+from smks_core.maya.deformers.skin_clusters.enums import (SkinClusterArg,
+                                                          SurfaceAssociation)
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
     get_skin_clusters, get_skin_cluster_config_dict)
 from smks_core.maya.deformers.skin_clusters.set.pymel import (
@@ -278,8 +279,13 @@ class SkinViewController(MayaRiggingController):
                                             f'{dest_skin_cluster}.')
         return self.confirm_dialog.exec_()
 
-    def _skin_action(self, source_skin_cluster, dest_skin_cluster,
-                     source_geo, destination_geo,
+    def _skin_action(self,
+                     source_skin_cluster: SkinCluster,
+                     dest_skin_cluster: SkinCluster,
+                     source_geo: Transform,
+                     destination_geo: Transform,
+                     surface_association: SurfaceAssociation,
+                     influence_association: tuple,
                      mirror: MirrorTuple=None):
         config_dict = get_skin_cluster_config_dict(source_skin_cluster, mirror)
         if not dest_skin_cluster:
@@ -293,17 +299,17 @@ class SkinViewController(MayaRiggingController):
                                                    dest_skin_cluster):
             self._update_dest_skin_cluster(dest_skin_cluster, config_dict)
 
-            LOGGER.info(f'source_skin_cluster: {self.source_skin_cluster}')
-            LOGGER.info(f'dest_skin_cluster: {self.dest_skin_cluster}')
-            LOGGER.info(f'self.surface_association: {self.surface_association}')
-            LOGGER.info(f'self.surface_association: {self.influence_association}')
+            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
+            LOGGER.info(f'surface_association: {surface_association}')
+            LOGGER.info(f'surface_association: {influence_association}')
             copy_skin(source_skin_cluster,
                       dest_skin_cluster,
                       source_geo,
-                      destination_geo,
+                      # destination_geo,
                       mirror=mirror,
-                      surface_association=self.surface_association,
-                      influence_association=self.influence_association)
+                      surface_association=surface_association,
+                      influence_association=influence_association)
 
 
     def set_source_geometry_from_selection(self):
