@@ -202,6 +202,18 @@ class CharacterPatcher(AbstractPatcher):
         self.lineup_attr.set(size, lock=True)
 
     @try_report
+    def set_asset_specific_settings(self):
+        character_settings = {
+            'bernard014': [('top010_fix_grp.weight', 1),
+                           ('hands_fix_grp.Weight', 1),
+                           ('right_nails_msh.visibility',  0),
+                           ('left_nails_msh.visibility', 0),
+                           ],
+        }
+        for attr, value in character_settings.get(self.asset_name, []):
+            cmds.setAttr(attr, value)
+
+    @try_report
     def remove_skin_proxies(self):
         self.log.info(f'Removing skin_proxies...')
         for item in cmds.ls('*skin_prox*'):
@@ -514,6 +526,7 @@ class CharacterPatcher(AbstractPatcher):
         self.remove_skin_proxies()  # Optim
 
         self.set_lineup_size()  # Technical Settings
+        self.set_asset_specific_settings()
         reset_all_assets_controllers_cmds()
 
         super().run()
