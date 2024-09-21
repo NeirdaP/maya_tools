@@ -67,10 +67,7 @@ class SkinningPanelController(SkinViewController):
     def __init__(self, model, view):
         super().__init__(model, view)
 
-        self.influence_association1 = InfluenceAssociation.LABEL
-        self.influence_association2 = InfluenceAssociation.NAME
-        self.influence_association3 = InfluenceAssociation.ONE_TO_ONE
-        self.surface_association = SurfaceAssociation.CLOSEST_COMPONENT
+
         self.pre_inter = 0
         self.post_inter = 0
 
@@ -90,11 +87,6 @@ class SkinningPanelController(SkinViewController):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-
-    influence_association1 = model_property('influence_association1', None)
-    influence_association2 = model_property('influence_association2', None)
-    influence_association3 = model_property('influence_association3', None)
-    surface_association = model_property('surface_association', None)
     pre_inter = model_property('pre_inter', None)
     post_inter = model_property('post_inter', None)
     skin_cluster_geometry = model_property('skin_cluster_geometry', None)
@@ -127,12 +119,6 @@ class SkinningPanelController(SkinViewController):
             return incremented_file_path
         else:
             return self.file_path
-
-    @property
-    def influence_association(self):
-        return tuple([_ for _ in (self.influence_association1,
-                                  self.influence_association2,
-                                  self.influence_association3) if _])
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -234,8 +220,6 @@ class SkinningPanelController(SkinViewController):
                               dest_skin_cluster=dest_skin_cluster,
                               source_geo=self.source_item,
                               destination_geo=destination_geo,
-                              surface_association=self.surface_association,
-                              influence_association=self.influence_association,
                               mirror=None)
 
     def _mirror_skin(self):

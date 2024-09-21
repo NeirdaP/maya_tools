@@ -1,4 +1,3 @@
-import traceback
 from typing import Callable, List
 
 import pymel.core as pm
@@ -9,18 +8,24 @@ from smks_core.logging import LOGGER, get_
 from smks_core.exceptions import (MissingInfluencesError, NoSkinClusterError,
                                   SelectionError)
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
 from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
 from smks_core.maya.deformers.skin_clusters.enums import (SkinClusterArg,
-                                                          SurfaceAssociation)
+                                                          SurfaceAssociation,
+                                                          InfluenceAssociation)
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
-    get_skin_clusters, get_skin_cluster_config_dict)
+    get_skin_clusters, get_skin_cluster_config_dict, check_skin_clusters_order)
 from smks_core.maya.deformers.skin_clusters.set.pymel import (
-    _add_missing_influences, _update_max_influences_from_config_dict)
-from smks_core.maya.deformers.skin_clusters.tools import (
-    copy_skin, create_destination_skin_cluster_from_source,
-    get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters)
+    update_dest_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
+                                                          create_destination_skin_cluster_from_source,
+                                                          get_geometries_from_items,
+                                                          make_skin_cluster_unique,
+                                                          restore_skin_clusters,
+                                                          get_shape_orig,
+                                                          check_weights_copy)
 from smks_core.maya.selection.pymel import get_related_transforms
 from smks_core.python.dicts import print_dict
 from smks_core.python.object_types import check_type
@@ -46,6 +51,7 @@ class SkinClusterTuple(object):
         self.skin_cluster = skin_cluster
         self.has_many_skin_clusters = len(skin_clusters) > 1
         self.index = None
+        self.shape_orig = None
 
 
 class SkinViewController(MayaRiggingController):
@@ -107,6 +113,16 @@ class SkinViewController(MayaRiggingController):
         self._model = model
         self._view = view
 
+        self.influence_association1 = InfluenceAssociation.LABEL
+        self.influence_association2 = InfluenceAssociation.NAME
+        self.influence_association3 = InfluenceAssociation.ONE_TO_ONE
+        self.surface_association = SurfaceAssociation.CLOSEST_COMPONENT
+
+    influence_association1 = model_property('influence_association1', None)
+    influence_association2 = model_property('influence_association2', None)
+    influence_association3 = model_property('influence_association3', None)
+    surface_association = model_property('surface_association', None)
+
     @property
     def model(self) -> object:
         return self._model
@@ -114,6 +130,12 @@ class SkinViewController(MayaRiggingController):
     @property
     def view(self) -> MayaDialog:
         return self._view
+
+    @property
+    def influence_association(self):
+        return tuple([_ for _ in (
+        self.influence_association1, self.influence_association2,
+        self.influence_association3) if _])
 
     source_item = model_property('source_item', None)
     destination_items = model_property('destination_items', None)
@@ -213,8 +235,9 @@ class SkinViewController(MayaRiggingController):
     @staticmethod
     def _restore_skin_cluster_after_copy_skin(data):
             LOGGER.info(f'Restoring skinCluster {data.skin_cluster}...')
-            restore_skin_clusters(data.geometry, data.skin_cluster,
-                                  data.skin_clusters, data.index)
+            restore_skin_clusters(data.shape_orig, data.skin_cluster,
+                                  data.skin_clusters, data.index,
+                                  data.geometry)
 
     @staticmethod
     def _get_skin_cluster_from_user(geometry: Transform,
@@ -262,13 +285,6 @@ class SkinViewController(MayaRiggingController):
     #                                                    mirror)
     #         return get_dest_skin_cluster(geometry, config_dict)
 
-    @staticmethod
-    def _update_dest_skin_cluster(skin_cluster, config_dict):
-        print_dict(config_dict, 'config_dict')
-        _add_missing_influences(skin_cluster,
-                                config_dict[SkinClusterArg.INFLUENCE])
-        _update_max_influences_from_config_dict(skin_cluster, config_dict)
-
     def _confirm_skin_cluster_weights_copy(self, source_skin_cluster,
                                            dest_skin_cluster):
         self.confirm_dialog = ConfirmDialog('You are about to copy skin '
@@ -279,13 +295,12 @@ class SkinViewController(MayaRiggingController):
                                             f'{dest_skin_cluster}.')
         return self.confirm_dialog.exec_()
 
+    @undoable
     def _skin_action(self,
                      source_skin_cluster: SkinCluster,
                      dest_skin_cluster: SkinCluster,
                      source_geo: Transform,
                      destination_geo: Transform,
-                     surface_association: SurfaceAssociation,
-                     influence_association: tuple,
                      mirror: MirrorTuple=None):
         config_dict = get_skin_cluster_config_dict(source_skin_cluster, mirror)
         if not dest_skin_cluster:
@@ -297,19 +312,24 @@ class SkinViewController(MayaRiggingController):
 
         if self._confirm_skin_cluster_weights_copy(source_skin_cluster,
                                                    dest_skin_cluster):
-            self._update_dest_skin_cluster(dest_skin_cluster, config_dict)
+            update_dest_skin_cluster(dest_skin_cluster, config_dict)
 
             LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
             LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
-            LOGGER.info(f'surface_association: {surface_association}')
-            LOGGER.info(f'surface_association: {influence_association}')
-            copy_skin(source_skin_cluster,
-                      dest_skin_cluster,
-                      source_geo,
-                      # destination_geo,
+            LOGGER.info(f'self.surface_association: '
+                        f'{self.surface_association}')
+            LOGGER.info(f'self.influence_association: '
+                        f'{self.influence_association}')
+            copy_skin(source_geo,
+                      destination_geo,
+                      component_selection=None,
                       mirror=mirror,
-                      surface_association=surface_association,
-                      influence_association=influence_association)
+                      surface_association=self.surface_association,
+                      influence_association=self.influence_association)
+
+            # check_weights_copy(source_geo, source_skin_cluster,
+            #                    destination_geo, dest_skin_cluster)
+
 
 
     def set_source_geometry_from_selection(self):
@@ -333,6 +353,7 @@ class SkinViewController(MayaRiggingController):
                                        self.view.dest_skin_cluster_widget)
         self.destination_items = destination_items
 
+    @undoable
     @notify_user
     def copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
@@ -354,18 +375,23 @@ class SkinViewController(MayaRiggingController):
         check_type(source_item, Transform)
         check_type(dest_items, list)
 
+        shape_orig = get_shape_orig(source_skin_clusters[0], recursive=True)
         source = SkinClusterTuple(geometry=source_item,
                                   skin_clusters=source_skin_clusters,
                                   skin_cluster=source_skin_cluster)
 
         source.index = self._prepare_skin_cluster_for_copy_skin(source)
+        source.shape_orig = shape_orig
 
         for geo, components in self.destination_geos.items():
             geometry = pm.PyNode(geo)
+            dest_shape_orig = get_shape_orig(dest_skin_clusters[0],
+                                        recursive=True)
             dest = SkinClusterTuple(geometry=geometry,
                                     skin_clusters=dest_skin_clusters,
                                     skin_cluster=dest_skin_cluster)
             dest.index = self._prepare_skin_cluster_for_copy_skin(dest)
+            dest.shape_orig = dest_shape_orig
 
             try:
                 # copy_skin(source_skin_cluster, dest_skin_cluster, source_item,
@@ -380,14 +406,20 @@ class SkinViewController(MayaRiggingController):
                     skin_cluster = create_destination_skin_cluster_from_source(
                             source_skin_cluster, geo)
                     self.selected_destination_skin_cluster = skin_cluster
-                    copy_skin(source_skin_cluster, skin_cluster, source_item,
-                              component_selection=components)
+                    copy_skin(source_item,
+                              destination_geo=geo,
+                              component_selection=components, mirror=None,
+                              surface_association=self.surface_association,
+                              influence_association=self.influence_association)
             finally:
                 if dest.has_many_skin_clusters:
                     self._restore_skin_cluster_after_copy_skin(dest)
+                    # check_skin_clusters_order(geometry, dest_skin_clusters)
 
         if source.has_many_skin_clusters:
             self._restore_skin_cluster_after_copy_skin(source)
+            check_skin_clusters_order(source_item, source_skin_clusters)
+
 
     def import_skin_weights_on_item(self, skin_data_directory: str, item,
                                     ext: str, remap_dict=None):

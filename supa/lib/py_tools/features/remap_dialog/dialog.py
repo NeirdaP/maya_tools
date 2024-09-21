@@ -1,13 +1,13 @@
-from qtpy.QtWidgets import (QLabel, QGridLayout, QVBoxLayout, QWidget,
+from qtpy.QtWidgets import (QDialog, QLabel, QGridLayout, QVBoxLayout, QWidget,
                             QScrollArea, QPushButton)
 
 from smks_core.logging import LOGGER, get_
 from supa.lib.py_tools.features.remap_dialog.widgets import (MissingLineEdit,
                                                              RemapLineEdit)
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
+# from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 
-class RemapInfluencesDialog(MayaDialog):
+class RemapInfluencesDialog(QDialog):
     """
     Dialog that lists every given missing influence, and allows user to define
     a remapped influence for it. This can be used to facilitate creation of
@@ -36,6 +36,7 @@ class RemapInfluencesDialog(MayaDialog):
 
         name = 'RemapInfluencesDialog'
         self.setObjectName(name)
+        self.setModal(True)
 
         self.setLayout(QVBoxLayout())
 
@@ -63,7 +64,7 @@ class RemapInfluencesDialog(MayaDialog):
         self.accept_button = QPushButton('Ok')
         self.reject_button = QPushButton('Cancel')
 
-        self.accept_button.clicked.connect(self.accept)
+        self.accept_button.clicked.connect(self._naccept)
         self.reject_button.clicked.connect(self.reject)
 
         buttons_layout.addWidget(self.accept_button, 0, 0)
@@ -84,6 +85,10 @@ class RemapInfluencesDialog(MayaDialog):
     @property
     def line_edits(self):
         return self._line_edits
+
+    def _naccept(self):
+        print('nAccepting...')
+        self.accept()
 
     def clear_influences_layout(self):
         for widget in self.influences_layout.children():
