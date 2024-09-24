@@ -5,7 +5,8 @@ from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 
 
-def connect_visibility_grps(pattern='pose*', dv=0):
+def connect_visibility_grps(pattern='*pose*_grp', dv=0):
+    print(f'pattern: {pattern}')
     master_item = pm.PyNode('position_anim')
 
     pose_grps = pm.ls(pattern, type='transform')

@@ -27,6 +27,7 @@ class LimbProp(object):
         self.limb = limb
         self.props = props
 
+skirt_props = ('bottom001', 'bottom004', 'layerTop005')
 
 LIMB_TO_PROP = OrderedDict([
     ('mustache', ('face001', 'face002', 'face003', 'face005')),
@@ -90,10 +91,16 @@ LIMB_TO_PROP = OrderedDict([
                  'faceAccessory011',
                  'faceAccessory012',
                  'faceAccessory017')),
-    ('skirt', ('bottom004','layerTop005')),
-    ('skirtback', ('bottom004', 'layerTop005')),
-    ('skirtfront', ('bottom004', 'layerTop005')),
-    ('skirtfix', ('bottom004', 'layerTop005')),
+    ('skirt', skirt_props),
+    ('skirtback', skirt_props),
+    ('skirtfront', skirt_props),
+    ('skirtfix', skirt_props),
+    ('accessory015_1', ('accessory015', )),
+    ('accessory015_2', ('accessory015', )),
+    ('accessory015_3', ('accessory015', )),
+    ('accessory015_4', ('accessory015', )),
+    ('accessory015_offset', ('accessory015', )),
+    ('accessory015', ('accessory015', )),
     ('anneau_accessory002', ('accessory002', ))
 ])
 

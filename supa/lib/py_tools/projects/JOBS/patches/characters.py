@@ -306,6 +306,7 @@ class CharacterPatcher(AbstractPatcher):
     @staticmethod
     def hide_and_show_rig_grps():
         settings = {'system_grp': False,
+                    'additional_rig_grp': False,
                     'anim_grp': True,
                     'additionnal_anim_grp': True,
         }

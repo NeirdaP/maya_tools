@@ -8,7 +8,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.display import display_hud_message
 from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
-from smks_core.python.lists import plural
+from smks_core.python.lists import plural, get_list_as_string
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -36,17 +36,6 @@ class ItemInputWidget(QWidget):
         except Exception as e:
             LOGGER.warning(str(e))
             return [str(_) for _ in items]
-
-    @staticmethod
-    def _get_list_as_string(items: List[str]):
-        """
-        Args:
-            items: list of items
-
-        Returns:
-            str made of every item from the items list, separated by a \n.
-        """
-        return str('\n'.join([_ for _ in items]))
 
     @property
     def button_tooltip(self) -> str:
@@ -153,7 +142,7 @@ class ItemInputWidget(QWidget):
             return f'Load selected {self.item_type}'
         if self.multi:
             instances_names = self._get_instances_names(self.instances)
-            return self._get_list_as_string(instances_names)
+            return get_list_as_string(instances_names)
         elif type(self.instances) in (list, tuple):
             return str(self.instances[0])
         elif type(self.instance) is float:

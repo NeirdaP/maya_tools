@@ -77,6 +77,22 @@ def patch_mustache():
     patch_rivet('mustache')
 
 
+def patch_bracelet():
+    LOGGER.info('Running patch_upper_teeth...')
+    nulls = pm.ls(f'accessory015_1_null')
+    LOGGER.info(f'nulls: {nulls}')
+    rivets = pm.ls(f'r_bracelet_rivet')
+    LOGGER.info(f'rivets: {rivets}')
+    assert len(nulls) == 1, f'Expected exactly 1 null, got: {nulls}.'
+    assert len(rivets) == 1, f'Expected exactly 1 rivet, got: {rivets}.'
+    null = nulls[0]
+    rivet = rivets[0]
+    LOGGER.info(f'parentConstraining: {rivet} -> {null}')
+    connect_global_scale_into_item_scales(rivet)
+    pm.parentConstraint(rivet, null, mo=True)
+    pm.scaleConstraint(rivet, null)
+
+
 def patch_shirt_offset():
     LOGGER.info('Running patch_shirt_offset...')
     grps = pm.ls('facial:shirt_skin_offset_anim_grp')
@@ -191,6 +207,7 @@ def patch_generic(namespace='facial:'):
     patch_jaw()
     patch_upper_teeth()
     patch_mustache()
+    patch_bracelet()
     patch_shirt_offset()
     unlock_rig_root_grp()
     unlock_lineup_size()

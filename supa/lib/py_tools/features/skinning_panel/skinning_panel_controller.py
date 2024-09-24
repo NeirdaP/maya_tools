@@ -169,6 +169,25 @@ class SkinningPanelController(SkinViewController):
     def set_influence_association3(self, index):
         self.influence_association3 = INFLUENCE_ASSOCIATIONS[index]
 
+    def _mass_skin_action(self):
+        for destination_item in self.destination_items:
+            self._skin_action(
+                    source_skin_cluster=self.selected_source_skin_cluster,
+                    dest_skin_cluster=self.selected_destination_skin_cluster,
+                    source_geo=self.source_item,
+                    destination_geo=destination_item,
+                    mirror=_mirror)
+
+    def _mirror_skin(self):
+        """
+        Mirror Skin.
+
+        Select destination items and a source item last.
+        """
+        _mirror = MirrorTuple(search='l_', replace='r_')
+        for destination_item in self.destination_items:
+            self._mass_skin_action(mirror=_mirror)
+
     @notify_user
     def create_skin_proxy(self):
         """Create a skin proxy from the selected joints."""
@@ -190,15 +209,7 @@ class SkinningPanelController(SkinViewController):
 
                 skin_proxy_builder.build()
 
-    def _mass_skin_action(self):
-        for destination_item in self.destination_items:
-            self._skin_action(
-                    source_skin_cluster=self.selected_source_skin_cluster,
-                    dest_skin_cluster=self.selected_destination_skin_cluster,
-                    source_geo=self.source_item,
-                    destination_geo=destination_item,
-                    mirror=_mirror)
-
+    @notify_user
     def copy_skin(self):
         """
         Copy Skin.
@@ -218,20 +229,11 @@ class SkinningPanelController(SkinViewController):
             LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
             self._skin_action(source_skin_cluster=source_skin_cluster,
                               dest_skin_cluster=dest_skin_cluster,
-                              source_geo=self.source_item,
+                              source_geo=source_item,
                               destination_geo=destination_geo,
                               mirror=None)
 
-    def _mirror_skin(self):
-        """
-        Mirror Skin.
-
-        Select destination items and a source item last.
-        """
-        _mirror = MirrorTuple(search='l_', replace='r_')
-        for destination_item in self.destination_items:
-            self._mass_skin_action(mirror=_mirror)
-
+    @notify_user
     def create_unique_skin_cluster_duplicate(self):
         LOGGER.info(f'self.source_item: {self.source_item}')
         LOGGER.info(f'self.selected_source_skin_cluster: '

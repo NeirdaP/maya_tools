@@ -1,6 +1,7 @@
 from typing import Callable, List
 
 import pymel.core as pm
+from pymel.core import Component, PyNode
 from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.logging import LOGGER, get_
@@ -28,6 +29,7 @@ from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
                                                           check_weights_copy)
 from smks_core.maya.selection.pymel import get_related_transforms
 from smks_core.python.dicts import print_dict
+from smks_core.python.lists import get_list_as_string
 from smks_core.python.object_types import check_type
 from smks_core.python.properties import model_property
 
@@ -79,20 +81,18 @@ class SkinViewController(MayaRiggingController):
         return remap_controller.get_remap_dict_from_user()
 
     @staticmethod
-    def _set_geometry_from_deformable(deformable: Transform,
-                                      widget: SkinClusterInputWidget,
-                                      callback: Callable) -> List[SkinCluster]:
+    def _set_skin_cluster_combo_box(widget, skin_clusters, callback):
         """
-        Specific controller method for SkinClusterInputWidget that allows to
-        fill in the QLineEdit and QComboBox from current selection.
+        Set the state of the skin_clusters_combo_box depending on the amount
+        of skin_clusters provided and connect the textActivated callback.
         Args:
-            deformable:
-            widget: SkinClusterInputWidget instance
-            callback: optional callback to connect to the combo_box
+            widget:
+            skin_clusters:
+            callback:
+
+        Returns:
+
         """
-        widget.update_selected_geometry(deformable.name())
-        skin_clusters = get_skin_clusters(deformable)
-        LOGGER.info(f'skin_clusters: {skin_clusters}')
         amount = len(skin_clusters)
         if amount < 2:
             widget.set_combo_box_state(False)
@@ -107,6 +107,44 @@ class SkinViewController(MayaRiggingController):
 
         LOGGER.info(f'Returning skin_clusters: {skin_clusters}')
         return skin_clusters
+
+    @classmethod
+    def _set_geometry_from_deformable(cls, deformable: Transform,
+                                      widget: SkinClusterInputWidget,
+                                      callback: Callable) -> List[SkinCluster]:
+        """
+        Specific controller method for SkinClusterInputWidget that allows to
+        fill in the QLineEdit and QComboBox from current selection.
+        Args:
+            deformable:
+            widget: SkinClusterInputWidget instance
+            callback: optional callback to connect to the combo_box
+        """
+        widget.update_selected_geometry(deformable.name())
+        skin_clusters = get_skin_clusters(deformable)
+        LOGGER.info(f'skin_clusters: {skin_clusters}')
+        return cls._set_skin_cluster_combo_box(widget, skin_clusters, callback)
+
+    @classmethod
+    def _set_geometry_from_transforms_or_components(
+            cls, items: List[PyNode],
+            widget: SkinClusterInputWidget,
+            callback: Callable) -> List[SkinCluster]:
+        """
+        Specific controller method for SkinClusterInputWidget that allows to
+        fill in the QLineEdit and QComboBox from current selection.
+        Args:
+            items: list of transform nodes or shape components.
+            widget: SkinClusterInputWidget instance
+            callback: optional callback to connect to the combo_box
+        """
+        label = get_list_as_string(items)
+        LOGGER.info(f'label: {label}')
+        widget.update_selected_geometry(label)
+        skin_clusters = get_skin_clusters_from_items(items)
+
+        LOGGER.info(f'skin_clusters: {skin_clusters}')
+        return cls._set_skin_cluster_combo_box(widget, skin_clusters, callback)
 
     def __init__(self, model, view):
         super().__init__()
@@ -199,7 +237,7 @@ class SkinViewController(MayaRiggingController):
             self._set_selected_source_skin_cluster(
                     self.source_skin_clusters[0].nodeName())
 
-    def _set_destination_geometry(self, deformable: Transform,
+    def _set_destination_geometry(self, selected_items: list,
                                   widget: SkinClusterInputWidget):
         """
         Use the factorized method set_geometry_from_selection to update the
@@ -208,11 +246,15 @@ class SkinViewController(MayaRiggingController):
         selected_destination_skin_cluster, if only one destination_skin_cluster
         is found from geometry.
         Args:
-            deformable: geometry that can be deformed by a skinCluster.
+            selected_items: list of geometries, or components that can be
+            deformed by a skinCluster.
             widget: QWidget subclass instance of type SkinClusterInputWidget.
         """
+        skin_clusters = []
+        deformables = get_deformables_from_items(selected_items)
         skin_clusters = self._set_geometry_from_deformable(
-                deformable, widget, self._set_selected_destination_skin_cluster)
+                deformable, widget,
+                self._set_selected_destination_skin_cluster)
         self.dest_skin_clusters = skin_clusters
         if len(self.dest_skin_clusters) == 1:
             self._set_selected_destination_skin_cluster(
@@ -314,6 +356,8 @@ class SkinViewController(MayaRiggingController):
                                                    dest_skin_cluster):
             update_dest_skin_cluster(dest_skin_cluster, config_dict)
 
+            LOGGER.info(f'source_geo: {source_geo}')
+            LOGGER.info(f'destination_geo: {destination_geo}')
             LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
             LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
             LOGGER.info(f'self.surface_association: '
