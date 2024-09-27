@@ -65,7 +65,7 @@ LIMB_TO_PROP = OrderedDict([
     ('haircut020_fix', ('haircut020', )),
     ('haircut022', ('haircut022', )),
     ('haircut032', ('haircut032', )),
-    ('chignon', ('haircut017', 'haircut008')),
+    ('chignon', ('haircut008', )),
     ('earrings', ('faceAccessory007', 'faceAccessory008',)),
     ('hood', ('top010',)),
     ('hood_fix', ('top010',)),
