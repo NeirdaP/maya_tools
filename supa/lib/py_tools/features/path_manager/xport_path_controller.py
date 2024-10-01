@@ -32,10 +32,10 @@ class XportPathController(PathController):
         if not geometry:
             return ''
         # asset_data_directory = get_asset_data_directory()
-        asset_data_directory = self.asset_data_directory
+        # asset_data_directory = self.asset_data_directory
         scene_type = self.scene_type
         version = self.version
-        LOGGER.info(f'asset_data_directory: {asset_data_directory}')
+        # LOGGER.info(f'asset_data_directory: {asset_data_directory}')
         LOGGER.info(f'scene_type: {scene_type}')
         LOGGER.info(f'version: {version}')
         LOGGER.info(f'geometry: {geometry}')

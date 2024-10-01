@@ -1,13 +1,13 @@
 from typing import Callable, List
 
 import pymel.core as pm
-from pymel.core import Component, PyNode
+from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.logging import LOGGER, get_
 
 from smks_core.exceptions import (MissingInfluencesError, NoSkinClusterError,
-                                  SelectionError)
+                                  SelectionError, TooManyDeformablesError)
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.decorators import undoable
 
@@ -25,10 +25,9 @@ from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
                                                           get_geometries_from_items,
                                                           make_skin_cluster_unique,
                                                           restore_skin_clusters,
-                                                          get_shape_orig,
-                                                          check_weights_copy)
+                                                          get_shape_orig)
+from smks_core.maya.nodes.shapes.get.cmds import get_deformables_from_items
 from smks_core.maya.selection.pymel import get_related_transforms
-from smks_core.python.dicts import print_dict
 from smks_core.python.lists import get_list_as_string
 from smks_core.python.object_types import check_type
 from smks_core.python.properties import model_property
@@ -109,9 +108,9 @@ class SkinViewController(MayaRiggingController):
         return skin_clusters
 
     @classmethod
-    def _set_geometry_from_deformable(cls, deformable: Transform,
-                                      widget: SkinClusterInputWidget,
-                                      callback: Callable) -> List[SkinCluster]:
+    def _set_geometry_from_deformable(
+            cls, deformable: Transform, widget: SkinClusterInputWidget,
+            callback: Callable, selected_components=None) -> List[SkinCluster]:
         """
         Specific controller method for SkinClusterInputWidget that allows to
         fill in the QLineEdit and QComboBox from current selection.
@@ -121,6 +120,10 @@ class SkinViewController(MayaRiggingController):
             callback: optional callback to connect to the combo_box
         """
         widget.update_selected_geometry(deformable.name())
+        if selected_components:
+            str_components = [str(_) for _ in selected_components]
+            components_string = get_list_as_string(str_components)
+            widget.update_selected_components(components_string)
         skin_clusters = get_skin_clusters(deformable)
         LOGGER.info(f'skin_clusters: {skin_clusters}')
         return cls._set_skin_cluster_combo_box(widget, skin_clusters, callback)
@@ -141,7 +144,9 @@ class SkinViewController(MayaRiggingController):
         label = get_list_as_string(items)
         LOGGER.info(f'label: {label}')
         widget.update_selected_geometry(label)
-        skin_clusters = get_skin_clusters_from_items(items)
+        skin_clusters = set()
+        for item in items:
+            skin_clusters.update(get_skin_clusters(item))
 
         LOGGER.info(f'skin_clusters: {skin_clusters}')
         return cls._set_skin_cluster_combo_box(widget, skin_clusters, callback)
@@ -237,8 +242,9 @@ class SkinViewController(MayaRiggingController):
             self._set_selected_source_skin_cluster(
                     self.source_skin_clusters[0].nodeName())
 
-    def _set_destination_geometry(self, selected_items: list,
-                                  widget: SkinClusterInputWidget):
+    def _set_destination_geometry(self, transforms: List[Transform],
+                                  widget: SkinClusterInputWidget,
+                                  selected_items: List[PyNode]=None):
         """
         Use the factorized method set_geometry_from_selection to update the
         view widgets responsible for destination_geometry and
@@ -246,15 +252,25 @@ class SkinViewController(MayaRiggingController):
         selected_destination_skin_cluster, if only one destination_skin_cluster
         is found from geometry.
         Args:
-            selected_items: list of geometries, or components that can be
-            deformed by a skinCluster.
+            transforms: list of transforms which shape can be deformers by a
+            skinCluster.
+            selected_items: list of geometries, or specific components.
             widget: QWidget subclass instance of type SkinClusterInputWidget.
         """
         skin_clusters = []
-        deformables = get_deformables_from_items(selected_items)
+        if not isinstance(transforms, list):
+            raise TypeError(f'Expected list, got: {transforms} of type '
+                            f'{type(transforms)}.')
+        str_items = [str(item) for item in transforms]
+        deformables = get_deformables_from_items(str_items)
+        if len(deformables) > 1:
+            raise TooManyDeformablesError('Expected only one deformable shape,'
+                                          f' got: {deformables}.')
+        deformable = pm.PyNode(deformables[0])
         skin_clusters = self._set_geometry_from_deformable(
                 deformable, widget,
-                self._set_selected_destination_skin_cluster)
+                self._set_selected_destination_skin_cluster,
+                selected_components=selected_items)
         self.dest_skin_clusters = skin_clusters
         if len(self.dest_skin_clusters) == 1:
             self._set_selected_destination_skin_cluster(
@@ -385,16 +401,9 @@ class SkinViewController(MayaRiggingController):
     def set_destination_geometry_from_selection(self):
         destination_items = self.selected_items
         geometries = get_related_transforms(destination_items)
-        amount = len(geometries)
-        if amount == 1:
-            self._set_destination_geometry(geometries[0],
-                                           self.view.dest_skin_cluster_widget)
-            self.destination_items = destination_items
-            return
-
-        geometry = geometries[0]
-        self._set_destination_geometry(geometry,
-                                       self.view.dest_skin_cluster_widget)
+        self._set_destination_geometry(geometries,
+                                       self.view.dest_skin_cluster_widget,
+                                       selected_items=destination_items)
         self.destination_items = destination_items
 
     @undoable

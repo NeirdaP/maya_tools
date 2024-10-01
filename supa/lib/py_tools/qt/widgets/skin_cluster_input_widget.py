@@ -1,6 +1,9 @@
+from typing import List
+
 from qtpy.QtWidgets import (QWidget, QLineEdit, QComboBox, QPushButton,
                             QVBoxLayout, QHBoxLayout)
 
+from smks_core.python.lists import get_list_as_string
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
@@ -16,7 +19,12 @@ class SkinClusterInputWidget(QWidget):
 
         geometry_layout = QHBoxLayout()
         self.geometry_line_edit = QLineEdit()
+        self.components_line_edit = QLineEdit()
         self.load_button = QPushButton(icon=select_icon)
+
+        self.geometry_line_edit.setToolTip('Geometry')
+        self.components_line_edit.setToolTip('Components (Optional)')
+        self.load_button.setToolTip('Load geometry from selection')
 
         geometry_layout.addWidget(self.geometry_line_edit)
         geometry_layout.addWidget(self.load_button)
@@ -27,6 +35,7 @@ class SkinClusterInputWidget(QWidget):
         self.layout().addLayout(geometry_layout)
         self.layout().addWidget(self.skin_clusters_combo_box)
         self.layout().addWidget(self.skin_cluster_line_edit)
+        self.layout().addWidget(self.components_line_edit)
 
     @property
     def controller(self):
@@ -38,6 +47,9 @@ class SkinClusterInputWidget(QWidget):
 
     def update_selected_geometry(self, geometry: str):
         self.geometry_line_edit.setText(geometry)
+
+    def update_selected_components(self, components_string: str):
+        self.components_line_edit.setText(components_string)
 
     def update_skin_clusters(self, skin_clusters: list):
         self.skin_clusters_combo_box.clear()
