@@ -91,6 +91,7 @@ class SkinningPanelController(SkinViewController):
     post_inter = model_property('post_inter', None)
     skin_cluster_geometry = model_property('skin_cluster_geometry', None)
     default_file_path = model_property('default_file_path', None)
+    # _file_path = model_property('_file_path', None)
 
     @property
     def scene_type(self):
@@ -102,7 +103,14 @@ class SkinningPanelController(SkinViewController):
 
     @property
     def file_path(self):
-        return self.default_file_path
+        # if not self._file_path:
+        #     LOGGER.info(f'file_path: {self.default_file_path}')
+        #     return self.default_file_path
+        #
+        # LOGGER.info(f'file_path: {self._file_path}')
+        # return self._file_path
+        return self.xport_path_controller.file_path
+
 
     #       __   __   ___
     # |\/| /  \ |  \ |__  |
@@ -378,4 +386,6 @@ class SkinningPanelController(SkinViewController):
         return self.xport_path_controller.reset()
 
     def browse(self):
-        return self.xport_path_controller.browse()
+        self._file_path = self.xport_path_controller.browse()
+        LOGGER.info(f'self.file_path: {self.file_path}')
+        return self.file_path

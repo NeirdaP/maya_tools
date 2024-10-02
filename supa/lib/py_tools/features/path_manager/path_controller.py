@@ -30,6 +30,7 @@ class PathController(object):
     scene_type = model_property('scene_type', None)
     version = model_property('version', None)
     user_file_path = model_property('user_file_path', None)
+    _file_path = model_property('_file_path', None)
 
     @property
     def model(self):
@@ -59,7 +60,10 @@ class PathController(object):
 
     @property
     def file_path(self):
-        return self.view.file_path
+        if not self._file_path:
+            return self.default_file_path
+        return self._file_path
+        # return self.view.file_path
 
     def get_color_from_path(self, *args, **kwargs) -> tuple:
         return self.palette_controller.get_color_from_path(*args, **kwargs)
@@ -71,8 +75,12 @@ class PathController(object):
         self.view.set_file_path(str(self.default_file_path))
 
     def _set_user_file_path(self):
-        LOGGER.info(f'setting view file path to : {self.user_file_path}')
-        self.view.set_file_path(str(self.user_file_path))
+        LOGGER.info(f'self._file_path : {self._file_path}')
+        LOGGER.info(f'self.user_file_path : {self.user_file_path}')
+        self._file_path = self.user_file_path
+        LOGGER.info(f'self._file_path : {self._file_path}')
+        LOGGER.info(f'setting view file path to : {self.file_path}')
+        self.view.set_file_path(str(self.file_path))
 
     def reset(self):
         """
