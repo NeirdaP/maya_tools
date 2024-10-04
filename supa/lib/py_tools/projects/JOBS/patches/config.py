@@ -31,6 +31,7 @@ skirt_props = ('bottom001', 'bottom004', 'layerTop005')
 
 LIMB_TO_PROP = OrderedDict([
     ('mustache', ('face001', 'face002', 'face003', 'face005')),
+    ('beard', ('face001', )),
     ('ponytail', ('unknown', )),
     ('haircut001', ('haircut001', )),
     ('haircut002', ('haircut002', )),
@@ -81,6 +82,7 @@ LIMB_TO_PROP = OrderedDict([
     ('tallwick', ('unknown',)),
     ('headwear', ('unknown',)),
     ('pigtail', ('haircut023',)),
+    ('pigtail_main', ('haircut023', )),
     ('faceAccessory001', ('faceAccessory001',)),
     ('faceAccessory005', ('faceAccessory005',)),
     ('faceAccessory010', ('faceAccessory010',)),

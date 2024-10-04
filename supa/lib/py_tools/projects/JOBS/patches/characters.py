@@ -209,6 +209,8 @@ class CharacterPatcher(AbstractPatcher):
                            ('right_nails_msh.visibility',  0),
                            ('left_nails_msh.visibility', 0),
                            ],
+            'paola001': [('shoes003_fix_grp.Weight', 0), ],
+            'paola002': [('shoes003_fix_grp.Weight', 0), ],
         }
         for attr, value in character_settings.get(self.asset_name, []):
             cmds.setAttr(attr, value)
@@ -487,6 +489,8 @@ class CharacterPatcher(AbstractPatcher):
     @try_report
     def set_eyelashes(self):
         value = self.is_woman
+        if 'paola' in self.asset_name:
+            value = True
         attr = self.eyelashes_attr
 
         self.log.info(f'Setting eyelashes to: {value}')
