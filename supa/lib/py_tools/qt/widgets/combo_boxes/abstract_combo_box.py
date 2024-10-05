@@ -11,6 +11,10 @@ class AbstractComboBox(QComboBox):
     def controller(self):
         return self._controller
 
+    @property
+    def model(self):
+        return self.controller.model
+
     def set_controller(self, controller):
         self._controller = controller
 

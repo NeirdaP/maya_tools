@@ -1,4 +1,5 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QLabel, QHBoxLayout, QWidget
+
 from .shape_scale_layout import ShapeScaleLayout
 from supa.lib.py_tools.qt.widgets.combo_boxes.mirror_plane_combo_box import \
     MirrorPlaneComboBox
@@ -10,11 +11,11 @@ from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class ScaleAndMirrorPlaneLayout(QtWidgets.QHBoxLayout):
+class ScaleAndMirrorPlaneLayout(QHBoxLayout):
     mirror_plane_index = ctrl_property('mirror_plane_index', 0)
 
-    def __init__(self, *args, **kwargs):
-        super(ScaleAndMirrorPlaneLayout, self).__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
         self._controller = None
 
         self.shape_scale_layout = ShapeScaleLayout()
@@ -24,7 +25,7 @@ class ScaleAndMirrorPlaneLayout(QtWidgets.QHBoxLayout):
         self.mirror_plane_combo_box = MirrorPlaneComboBox()
         self.mirror_plane_combo_box.setToolTip(tooltip)
 
-        self._anchor_widget = QtWidgets.QWidget()
+        self._anchor_widget = QWidget()
         self.addWidget(self._anchor_widget)
         self.resize_dialog = ResizeDialog(self._anchor_widget)
         self.color_dialog = ColorDialog(self._anchor_widget)
@@ -35,7 +36,7 @@ class ScaleAndMirrorPlaneLayout(QtWidgets.QHBoxLayout):
 
         self.addStretch()
         self.addWidget(self.mirror_plane_combo_box)
-        self.addWidget(QtWidgets.QLabel('Auto Mirror Plane'))
+        self.addWidget(QLabel('Auto Mirror Plane'))
         self.addStretch()
         self.addWidget(self._set_color_btn)
         self.addWidget(self._resize_btn)

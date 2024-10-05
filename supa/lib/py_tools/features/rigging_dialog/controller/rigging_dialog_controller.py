@@ -4,10 +4,10 @@ import traceback
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.maya.attributes.set import (show_items_joint_orient,
                                            set_items_rotate_order_for_anim)
-from smks_core.maya.axes import show_items_local_axes, hide_items_local_axes
+from smks_core.maya.nodes.xforms.local_rotation_axes import show_items_local_axes, hide_items_local_axes
 from smks_core.maya.decorators import undoable
 from smks_core.maya.deformers.tools import MirrorFfd
-from smks_core.maya.display import set_items_display_type, set_color
+from smks_core.maya.display import set_items_display_type
 from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.maya.naming import filter_name
 from smks_core.maya.naming_conventions.naming_convention_controller import (
@@ -26,11 +26,8 @@ from smks_core.maya.rigging.update_item_shape import (update_items_shape,
                                                       add_shape_to_items)
 from smks_core.maya.rigging.xforms import snap_items
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
-from smks_core.maya.selection.pymel import get_selected_items
-from smks_core.maya.selection.cmds import track_select_order
 from smks_core.maya.selection.pymel import (get_selected_items_of_type,
                                             select_items)
-from smks_core.maya.settings import warn_symmetry
 from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
 from smks_core.pipe.config import DataType
 from smks_core.pipe.directories import get_asset_data_directory
@@ -47,9 +44,6 @@ from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
 
 
 class RiggingDialogController(ModelController):
-    @staticmethod
-    def track_select_order():
-        track_select_order()
 
     @staticmethod
     def _get_creation_mode(selected_items):
@@ -94,13 +88,8 @@ class RiggingDialogController(ModelController):
     def view(self):
         return self._view
 
-    def print_model(self):
-        LOGGER.info('self.model: {}'.format(self.model))
-        for key, value in self.model.__dict__.items():
-            LOGGER.info('{}- {}: {}'.format(SPACE, key, value))
-
     def get_pre_filled_base_name(self):
-        """Get pre filled base name."""
+        """Get pre-filled base name."""
         # Get base_name from first selected item
         base_name = 'new_{}'.format(self.transform_type)
         # selected_transforms = self.selected_transforms
@@ -181,6 +170,8 @@ class RiggingDialogController(ModelController):
                                selected_items=[item],
                                mode=mode)
 
+    @undoable
+    @notify_user
     def create_from_components(self):
         if not self.transform_type:
             raise TypeError('Expected a transform_type got: {}'.format(
@@ -619,162 +610,6 @@ class RiggingDialogController(ModelController):
                 MirrorFfd(
                     source_lattice, dest_lattice,
                     mirror_axis=self.axis_combo_box.get_axis_vec())
-
-    def set_color(self, color_name):
-        selected_items = self.selected_items
-        LOGGER.info('{} items are selected.'.format(len(selected_items)))
-        if selected_items:
-            for item in selected_items:
-                set_color(item, color_name)
-            LOGGER.debug(
-                "Successfully set '{}' color on {} selected items.".format(
-                    color_name, len(selected_items)))
-        # selection.select_items([])
-        select_items([])
-
-    def _check_inputs(self):
-        LOGGER.debug('self.transform_type: {}'.format(self.transform_type))
-        if not self.transform_type:
-            raise RuntimeError("Please specify a transform_type first")
-
-        # Center Selection
-        def _update_loops(self):
-            LOGGER.debug(
-                'self.loops_selection_line: {}'.format(
-                    self.loops_selection_line))
-            self.loops_selection_line.setText(
-                str(len(self.controller.loops_selection_seq)))
-
-    @warn_symmetry
-    def _add_loop_selection(self):
-        """
-        Add a new selection group.
-
-        Which center will be the center of the created items.
-        """
-        self.loops_selection_seq.append(self.selected_items)
-        self._update_loops()
-
-    def _reselect_loop_selection(self):
-        """Reselect each loop selection group from the stored selections."""
-        i = self.reselect_loop_idx
-        select_items(self.loops_selection_seq[i])
-        self._update_reselect_loop_line()
-        if i < len(self.loops_selection_seq) - 1:
-            self.reselect_loop_idx += 1
-        else:
-            self.reselect_loop_idx = 0
-
-    def _remove_last_loop_selection(self):
-        """Remove last selection group from the stored selections."""
-        del self.loops_selection_seq[-1]
-        self._update_loops()
-
-    def _reset_loop_selection(self):
-        """Reset all previously made selections."""
-        self.loops_selection_seq = []
-        self._update_loops()
-
-    @notify_user
-    def create_from_loops(self):
-        """Create multiple items at the loop of each provided selection."""
-        self._check_inputs()
-        base_name = self.base_name
-        LOGGER.debug('base_name: {}'.format(base_name))
-        if base_name:
-            loops = self.loops_selection_seq
-            ups = self.ups_selection_seq
-            if len(loops) != len(ups):
-                LOGGER.warning('More Centers than Ups provided.')
-            max_amount = len(loops)
-            if len(ups) > len(loops):
-                max_amount = len(ups)
-
-            for i in range(max_amount):
-                if i in range(len(loops)):
-                    loop = loops[i]
-                up = ''
-                if ups:
-                    if i in range(len(ups)):
-                        up = ups[i]
-                LOGGER.debug('Center: {} || Up: {}'.format(loop, up))
-
-            placed_items = create_placed_items(
-                items=self.loops_selection_seq,
-                transform_type=self.transform_type,
-                shape_type=self.shape_type,
-                shape_preset=self.shape_preset,
-                ups=self.ups_selection_seq,
-                orient=self.orient,
-                auto_parent=self.parent_items,
-                local_axis=self.show_local_axis,
-                name=base_name,
-                naming_convention=self.naming_convention,
-                item_type=self.item_type,
-                # suffix=self.suffix,
-                mirror_plane=self.mirror_plane)
-
-            LOGGER.debug('self.controller.auto_rig: {}'.format(self.auto_rig))
-            if self.auto_rig:
-                LOGGER.debug(
-                    "{}Auto_rigging {} placed_items...".format(
-                        SPACE, len(placed_items)))
-                controllers = rig_items(
-                    placed_items,
-                    shape_preset=self.selected_shape,
-                    add_nulls=self.add_nulls,
-                    base_name=base_name,
-                    direction=self.aim_axis,
-                    scale=(1, 1, 1),
-                    rig_mode=self.rig_mode)
-
-                LOGGER.debug('controllers:')
-                for controller in controllers:
-                    LOGGER.debug(f'{SPACE}- {controller}')
-
-                if controllers:
-                    if self.auto_color:
-                        LOGGER.debug('Applying auto_color ...')
-                        set_auto_color(controllers)
-                    return True
-
-    @warn_symmetry
-    def _add_up_selection(self):
-        """
-        Add a new selection group which center will be the up of the
-        created items.
-        """
-        selected_items = get_selected_items()
-        LOGGER.debug(selected_items)
-        self.ups_selection_seq.append(selected_items)
-        self._update_ups()
-
-    # Up Selection
-    def _update_ups(self):
-        LOGGER.debug(f'self.ups_selection_line: {self.ups_selection_line}')
-        self.ups_selection_line.setText(str(len(self.ups_selection_seq)))
-
-    def _reselect_up_selection(self):
-        """Reselect each up selection group from the stored selections."""
-        i = self.reselect_up_idx
-        select_items(self.ups_selection_seq[i])
-        self._update_reselect_up_line()
-        if i < len(self.ups_selection_seq) - 1:
-            self.reselect_up_idx += 1
-        else:
-            self.reselect_up_idx = 0
-
-    def _remove_last_up_selection(self):
-        """Remove last selection group from the stored selections."""
-        selected_items = get_selected_items()
-        LOGGER.debug('selected_items: {}'.format(selected_items))
-        del self.ups_selection_seq[-1]
-        self._update_ups()
-
-    def _reset_up_selection(self):
-        """Reset all previously made selections."""
-        self.ups_selection_seq = []
-        self._update_ups()
 
     def create_nulls(self):
         return self.rigging_controller.create_nulls()

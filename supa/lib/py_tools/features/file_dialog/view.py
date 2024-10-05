@@ -1,6 +1,7 @@
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
 
+import smks_core.maya.files.actions
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.config import Color
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
@@ -88,7 +89,8 @@ class FileDialog(MayaDialog):
         self.replace_by_line.textChanged.connect(controller.set_replace_by)
 
         self.remove_file_button.clicked.connect(controller.remove_file_content)
-        self.import_file_button.clicked.connect(controller.import_file)
+        self.import_file_button.clicked.connect(
+            smks_core.maya.files.actions.import_file)
 
         self.replace_line.setText(self.model.replace)
         self.replace_by_line.setText(self.model.replace_by)

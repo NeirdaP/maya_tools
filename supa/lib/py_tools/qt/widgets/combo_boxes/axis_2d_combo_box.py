@@ -1,5 +1,5 @@
-from smks_core.maya.axes import (ALL_AXES_2D, ALL_AXES_VEC_2D,
-                                 get_axis_from_vector_2d)
+from smks_core.python.maths_constants import ALL_AXES_2D, ALL_AXES_VEC_2D
+from smks_core.python.math_tools import get_axis_from_vector_2d
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_axis_combo_box import \
     AbstractAxisComboBox
 from supa.lib.py_tools.qt.widgets.combo_boxes.constants import RG_COLORS

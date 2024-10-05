@@ -161,10 +161,21 @@ class SkinViewController(MayaRiggingController):
         self.influence_association3 = InfluenceAssociation.ONE_TO_ONE
         self.surface_association = SurfaceAssociation.CLOSEST_COMPONENT
 
+        self.yes_for_all = True
+
     influence_association1 = model_property('influence_association1', None)
     influence_association2 = model_property('influence_association2', None)
     influence_association3 = model_property('influence_association3', None)
     surface_association = model_property('surface_association', None)
+    yes_for_all = model_property('yes_for_all', None)
+    source_item = model_property('source_item', None)
+    destination_items = model_property('destination_items', None)
+    source_skin_clusters = model_property('source_skin_clusters', None)
+    dest_skin_clusters = model_property('dest_skin_clusters', None)
+    selected_source_skin_cluster = model_property(
+            'selected_source_skin_cluster', None)
+    selected_destination_skin_cluster = model_property(
+            'selected_destination_skin_cluster', None)
 
     @property
     def model(self) -> object:
@@ -179,15 +190,6 @@ class SkinViewController(MayaRiggingController):
         return tuple([_ for _ in (
         self.influence_association1, self.influence_association2,
         self.influence_association3) if _])
-
-    source_item = model_property('source_item', None)
-    destination_items = model_property('destination_items', None)
-    source_skin_clusters = model_property('source_skin_clusters', None)
-    dest_skin_clusters = model_property('dest_skin_clusters', None)
-    selected_source_skin_cluster = model_property(
-            'selected_source_skin_cluster', None)
-    selected_destination_skin_cluster = model_property(
-            'selected_destination_skin_cluster', None)
 
     @property
     def destination_geos(self):
@@ -345,6 +347,8 @@ class SkinViewController(MayaRiggingController):
 
     def _confirm_skin_cluster_weights_copy(self, source_skin_cluster,
                                            dest_skin_cluster):
+        if self.yes_for_all:
+            return True
         self.confirm_dialog = ConfirmDialog('You are about to copy skin '
                                             'weights from source '
                                             f'skinCluster:\n'

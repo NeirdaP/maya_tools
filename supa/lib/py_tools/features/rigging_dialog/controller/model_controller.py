@@ -50,9 +50,6 @@ class ModelController(MayaMVCController):
     def scale_vec(self):
         return (self.scale, ) * 3
 
-    def set_show_local_axes(self, value):
-        self.show_local_axes = value
-
     def set_reverse_axis_combo_box(self, axis):
         if axis == 'X':
             self.shape_scale = (-1, 1, 1)

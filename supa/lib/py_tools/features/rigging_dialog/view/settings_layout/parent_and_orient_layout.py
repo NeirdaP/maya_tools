@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from smks_core.python.properties import ctrl_property
+from smks_core.python.properties import model_property
 
 """
 from .local_axes_layout import LocalAxesLayout
@@ -11,7 +11,7 @@ self.addLayout(self.local_axes_layout)
 class ParentAndOrientLayout(QtWidgets.QHBoxLayout):
 
     def __init__(self, *args, **kwargs):
-        super(ParentAndOrientLayout, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
 
         check_boxes = []
@@ -37,14 +37,18 @@ class ParentAndOrientLayout(QtWidgets.QHBoxLayout):
     def controller(self):
         return self._controller
 
-    show_local_axes = ctrl_property('show_local_axes', True)
-    auto_parent = ctrl_property('auto_parent', True)
-    auto_orient = ctrl_property('auto_orient', True)
-    auto_rig = ctrl_property('auto_rig', True)
-    auto_color = ctrl_property('auto_color', True)
+    @property
+    def model(self):
+        return self.controller.model
+
+    show_local_axes = model_property('show_local_axes', True)
+    auto_parent = model_property('auto_parent', True)
+    auto_orient = model_property('auto_orient', True)
+    auto_rig = model_property('auto_rig', True)
+    auto_color = model_property('auto_color', True)
 
     def _set_show_local_axes(self, state):
-        self.show_local_axes = state
+        self.show_local_axes = bool(state)
 
     def _set_auto_parent(self, state):
         self.auto_parent = state

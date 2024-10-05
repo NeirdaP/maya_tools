@@ -7,11 +7,12 @@ from smks_core.logging import LOGGER
 
 
 from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
-from smks_core.maya.files import (get_scene_path, import_mixamo_file,
-                                  import_automonk_file)
+from smks_core.maya.files.actions import (import_mixamo_file,
+                                          import_automonk_file)
 from smks_core.maya.hierarchy import check_root_joint
 from smks_core.maya.selection.pymel import (get_selected_joints,
                                             get_selected_meshes)
+from smks_core.maya.ui.dialogs import file_dialog
 from .mixamo_tools import set_bind_pose
 from ...qt.dialogs.maya_dialog import MayaDialog
 from . import mixamo_tools
@@ -317,7 +318,8 @@ class MixamoToolsDialog(MayaDialog):
             'self.model.connect_mode: {}'.format(self.model.connect_mode))
 
     def import_mixamo_scene(self):
-        scene_path = get_scene_path(self.model.start_dir)
+        scene_path = file_dialog(load=True,
+                                 starting_directory=self.model.start_dir)
         LOGGER.debug('scene_path: {}'.format(scene_path))
         if not scene_path:
             LOGGER.error('Wrong scene_path: {}'.format(scene_path))
@@ -325,7 +327,8 @@ class MixamoToolsDialog(MayaDialog):
         import_mixamo_file(scene_path)
 
     def import_automonk_scene(self):
-        scene_path = get_scene_path(self.model.start_dir)
+        scene_path = file_dialog(load=True,
+                                 starting_directory=self.model.start_dir)
         LOGGER.debug('scene_path: {}'.format(scene_path))
         if not scene_path:
             LOGGER.error('Wrong scene_path: {}'.format(scene_path))

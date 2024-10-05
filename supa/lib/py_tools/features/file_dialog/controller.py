@@ -1,7 +1,7 @@
 import traceback
 
 from smks_core.logging import LOGGER
-from smks_core.maya.files import import_file, reference_file
+from smks_core.maya.files.actions import import_file, reference_file
 from smks_core.maya.rigging.facial.connect import (connect_facial,
                                                    parent_set_members,
                                                    hide_items)

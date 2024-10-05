@@ -4,7 +4,7 @@ from smks_core.logging import SPACE, LOGGER
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes.get import get_default_value
 from smks_core.maya.attributes.set import set_default_value
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.deformers.tools import report_deformer_attributes
 from smks_core.maya.rigging.attributes import reverse_attributes
 from smks_core.maya.rigging.reset_attributes import (

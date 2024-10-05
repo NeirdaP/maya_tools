@@ -6,9 +6,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.pymel import select_items
-from smks_core.maya.settings import warn_symmetry
+from smks_core.maya.decorators import warn_symmetry
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -212,7 +211,6 @@ class CreateFromComponentsWidget(QWidget):
         if not self.transform_type:
             raise RuntimeError("Please specify a transform_type first")
 
-    @decorators.notify_user
     def _create_from_loops(self):
         """Create multiple items at the loop of each provided selection."""
         self.controller.create_from_components()
