@@ -25,8 +25,14 @@ class DevLayout(QGridLayout):
         self.import_asset_structure_btn = SmartButton(icon=import_icn, **kwargs)
         self.export_guides_matrix_btn = SmartButton(icon=export_icn, **kwargs)
         self.import_guides_matrix_btn = SmartButton(icon=import_icn, **kwargs)
-        self.export_anim_shapes_button = SmartButton(icon=export_icn, **kwargs)
-        self.import_anim_shapes_button = SmartButton(icon=import_icn, **kwargs)
+
+        self.export_guide_joints_shape_btn = SmartButton(icon=export_icn,
+                                                         **kwargs)
+        self.import_guide_joints_shape_btn = SmartButton(icon=import_icn,
+                                                         **kwargs)
+
+        self.export_anims_shape_btn = SmartButton(icon=export_icn, **kwargs)
+        self.import_anims_shape_btn = SmartButton(icon=import_icn, **kwargs)
 
         settings = (
             ('Asset Structure', (self.export_asset_structure_btn,
@@ -40,8 +46,12 @@ class DevLayout(QGridLayout):
                                   self.print_guides_matrix_btn
                                   )
             ),
-            ('Anim Shapes', (self.export_anim_shapes_button,
-                             self.import_anim_shapes_button,
+            ('Guide Joints Shape', (self.export_guide_joints_shape_btn,
+                                    self.import_guide_joints_shape_btn,
+                                    )
+            ),
+            ('Anims Shape', (self.export_anims_shape_btn,
+                             self.import_anims_shape_btn,
                              )
             )
         )
@@ -59,12 +69,18 @@ class DevLayout(QGridLayout):
     def set_controller(self, controller):
         self._controller = controller
         ctrl = self.controller
-        self.print_asset_structure_btn.subscribe(ctrl.print_asset_structure)
-        self.print_guides_matrix_btn.subscribe(ctrl.print_guides_matrix_dict)
-        self.export_asset_structure_btn.subscribe(ctrl.export_asset_structure)
-        self.export_preset_btn.subscribe(ctrl.export_preset_from_asset_structure)
-        self.import_asset_structure_btn.subscribe(ctrl.import_asset_structure)
-        self.export_guides_matrix_btn.subscribe(ctrl.export_guides_matrix)
-        self.import_guides_matrix_btn.subscribe(ctrl.import_guides_placement)
-        self.export_anim_shapes_button.subscribe(ctrl.export_anim_shapes)
-        self.import_anim_shapes_button.subscribe(ctrl.import_anim_shapes)
+        settings = (
+            (self.print_asset_structure_btn, ctrl.print_asset_structure),
+            (self.print_guides_matrix_btn, ctrl.print_guides_matrix_dict),
+            (self.export_asset_structure_btn, ctrl.export_asset_structure),
+            (self.export_preset_btn, ctrl.export_preset_from_asset_structure),
+            (self.import_asset_structure_btn, ctrl.import_asset_structure),
+            (self.export_guides_matrix_btn, ctrl.export_guides_matrix),
+            (self.import_guides_matrix_btn, ctrl.import_guides_placement),
+            (self.export_guide_joints_shape_btn, ctrl.export_guide_joints_shape),
+            (self.import_guide_joints_shape_btn, ctrl.import_guide_joints_shape),
+            (self.export_anims_shape_btn, ctrl.export_anims_shape),
+            (self.import_anims_shape_btn, ctrl.import_anims_shape),
+        )
+        for widget, callback in settings:
+            widget.subscribe(callback)

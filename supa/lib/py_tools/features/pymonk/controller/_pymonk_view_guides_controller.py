@@ -44,7 +44,7 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         if auto_backup:
             self.export_asset_structure(auto=True)
             self.export_guides_matrix(auto=True)
-            self.export_anim_shapes(auto=True)
+            self.export_anims_shape(auto=True)
         self.maya_controller.close_node_editor()
         self.progress_dialog.start(asset, asset.size)
         self.log.info('Deleting asset guides')
@@ -115,15 +115,29 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         self.log.info(f'Guides matrix exported at: {file_path}')
 
     @notify_user
-    def export_anim_shapes(self, *args, **kwargs):
+    def export_guide_joints_shape(self, *args, **kwargs):
+        self.progress_dialog.start(self.asset, self.asset.size)
+        self.log.info('Exporting guide joints shape')
+        try:
+            file_path = super().export_guide_joints_shape(*args, **kwargs)
+            self.log.info(f'Guide joints shape exported at: {file_path}')
+        except Exception as e:
+            self.log.warning(str(e))
+
+    @notify_user
+    def export_anims_shape(self, *args, **kwargs):
         self.progress_dialog.start(self.asset, self.asset.size)
         self.log.info('Exporting anim shapes')
         try:
-            file_path = super().export_anim_shapes(*args, **kwargs)
+            file_path = super().export_anims_shape(*args, **kwargs)
             self.log.info(f'Anim shapes exported at: {file_path}')
         except Exception as e:
             self.log.warning(str(e))
 
     @notify_user
-    def import_anim_shapes(self, *args, **kwargs):
-        super().import_anim_shapes(*args, **kwargs)
+    def import_anims_shape(self, *args, **kwargs):
+        super().import_anims_shape(*args, **kwargs)
+
+    @notify_user
+    def import_guide_joints_shape(self, *args, **kwargs):
+        super().import_guide_joints_shape(*args, **kwargs)
