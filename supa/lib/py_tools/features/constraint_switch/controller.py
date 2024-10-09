@@ -7,7 +7,7 @@ from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
 
 class ConstraintSwitchController(MayaMVCController):
     def __init__(self, model, view):
-        super(ConstraintSwitchController, self).__init__(model, view)
+        super().__init__(model, view)
         self.view.set_controller(self)
 
         self.print_model()
