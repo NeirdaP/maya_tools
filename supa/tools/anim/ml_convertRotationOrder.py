@@ -34,8 +34,7 @@ class ConvertRoationOrder(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.third_party.ml_tools.scripts.ml_puppet import (
-            ml_convertRotationOrder)
+        from supa.third_party.ml_tools import ml_convertRotationOrder
         ml_convertRotationOrder.ui()
 
 
