@@ -2,7 +2,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class ConvertRoationOrder(AMTool):
+class ConvertRotationOrder(AMTool):
     '''<p><h3>ConvertRoationOrder</h3>
     <br>
     <i>By Morgan Loomis
@@ -34,8 +34,10 @@ class ConvertRoationOrder(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.third_party.ml_tools import ml_convertRotationOrder
+        from supa.third_party.ml_tools import ml_convertRotationOrder, ml_utilities
+        # keep ml_utilities imported as ml_convertRotationOrder needs it
+
         ml_convertRotationOrder.ui()
 
 
-ConvertRoationOrder(get_toolbox_for(__file__))
+ConvertRotationOrder(get_toolbox_for(__file__))
