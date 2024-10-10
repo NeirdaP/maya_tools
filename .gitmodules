@@ -22,6 +22,3 @@
 [submodule "supa/third_party/HodoRig"]
 	path = supa/third_party/HodoRig
 	url = https://github.com/RDelet/HodoRig.git
-[submodule "supa/third_party/ml_tools"]
-	path = supa/third_party/ml_tools
-	url = https://github.com/morganloomis/ml_tools.git
