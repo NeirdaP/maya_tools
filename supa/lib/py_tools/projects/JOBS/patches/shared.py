@@ -43,18 +43,18 @@ def connect_blendshapes():
         traceback.print_exc()
 
 
-def add_geometries_to_wire(geometries):
+def add_geometries_to_wire(geometries, wire=WIRE_NAME):
     plr = plural(geometries, plural_suffix='ies',
                              singular_suffix='y')
     label = f'geometr{plr}'
     dialog = ConfirmDialog(f'Do you want to add {len(geometries)} {label} to '
-                           f'the {WIRE_NAME} deformer?')
+                           f'the {wire} deformer?')
     if dialog.exec_():
         for geometry in geometries:
-            LOGGER.info(f'Adding geometry: {geometry} to wire: {WIRE_NAME}')
+            LOGGER.info(f'Adding geometry: {geometry} to wire: {wire}')
             if not isinstance(geometry, Transform):
                 raise TypeError(f'Expected Transform, got: {geometry}')
-            cmds.deformer(WIRE_NAME, edit=True, frontOfChain=True,
+            cmds.deformer(wire, edit=True, frontOfChain=True,
                           g=geometry.name())
 
 
