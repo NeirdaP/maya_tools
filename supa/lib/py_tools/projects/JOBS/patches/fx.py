@@ -1,6 +1,12 @@
+from typing import List
+
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
+
 from smks_core.logging import get_
 from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 
@@ -19,7 +25,7 @@ def connect_visibility_grps(pattern='*pose*_grp', dv=0):
                             dv=dv)
 
 
-def patch_speed_lines(center_item):
+def patch_speed_lines(center_item: Transform, anims: List[Transform]):
     """
     example:
     import traceback
@@ -35,37 +41,56 @@ def patch_speed_lines(center_item):
         traceback.print_exc()
     Args:
         center_item:
+        anims:
 
     Returns:
     """
+    global_length_attr = add_attr(center_item, MayaAttributeType.DOUBLE,
+                                  'dashes_length', min_value=0, dv=1.0)
+    global_width_attr = add_attr(center_item, MayaAttributeType.DOUBLE,
+                                 'dashes_width', min_value=0, dv=1.0)
 
-    for jnt in pm.ls('*_skin', type='joint'):
-        print(jnt)
-        anim = jnt.getParent()
-        assert anim.name().endswith(
-            '_anim'), f'Expected anim, got: {jnt.name()}'
-        anim_null = anim.getParent()
-        assert anim_null.name().endswith('_anim_null'), (f'Expected anim_null,'
-                                                         f' got: '
-                                                         f'{anim_null.name()}')
-        print(f'{get_(1)}anim_null: {anim_null}')
-        matrix = pm.xform(anim_null, q=True, ws=True, matrix=True)
-        tmp_aim_null = pm.createNode('transform',
-                                     n=f'{anim_null.name()}_anim_null')
-        pm.xform(tmp_aim_null, ws=True, matrix=matrix)
-        pm.parent(tmp_aim_null, anim_null)
-        tmp_aim_null.ty.set(5)
-        pm.parent(tmp_aim_null, world=True)
-        pm.aimConstraint(tmp_aim_null, anim_null,
-                o=(0, 0, 0), w=1,
-                aimVector=(0, 1, 0),
-                upVector=(1, 0, 0),
-                worldUpType='object',
-                worldUpObject=center_item)
-        length_attr = add_attr(anim, 'double', 'length', min_value=0, dv=1.0)
-        width_attr = add_attr(anim, 'double', 'width', min_value=0, dv=1.0)
 
-        length_attr.connect(jnt.sy)
-        width_attr.connect(jnt.sx)
-        width_attr.connect(jnt.sz)
+    # for jnt in pm.ls('*_skin', type='joint'):
+    for anim in anims:
+        # print(jnt)
+        # anim = jnt.getParent()
+        assert anim.name().endswith('_anim'), (f'Expected anim, got: '
+                                               f'{anim.name()}')
+        # anim_null = anim.getParent()
+        # assert anim_null.name().endswith('_anim_null'), (f'Expected anim_null,'
+        #                                                  f' got: '
+        #                                                  f'{anim_null.name()}')
+        # print(f'{get_(1)}anim_null: {anim_null}')
+        # matrix = pm.xform(anim_null, q=True, ws=True, matrix=True)
+        # tmp_aim_null = pm.createNode('transform',
+        #                              n=f'{anim_null.name()}_anim_null')
+        # pm.xform(tmp_aim_null, ws=True, matrix=matrix)
+        # pm.parent(tmp_aim_null, anim_null)
+        # tmp_aim_null.ty.set(5)
+        # pm.parent(tmp_aim_null, world=True)
+        # pm.aimConstraint(tmp_aim_null, anim_null,
+        #         o=(0, 0, 0), w=1,
+        #         aimVector=(0, 1, 0),
+        #         upVector=(1, 0, 0),
+        #         worldUpType='object',
+        #         worldUpObject=center_item)
+        length_attr = add_attr(anim, MayaAttributeType.DOUBLE, 'length',
+                               min_value=0, dv=1.0)
+        width_attr = add_attr(anim, MayaAttributeType.DOUBLE, 'width',
+                              min_value=0, dv=1.0)
 
+        length_mdl = pm.createNode(MayaNodeType.MULT_DOUBLE_LINEAR,
+                                   n=f'{anim}_length')
+        width_mdl = pm.createNode(MayaNodeType.MULT_DOUBLE_LINEAR,
+                                   n=f'{anim}_width')
+
+        length_attr.connect(length_mdl.input1)
+        width_attr.connect(width_mdl.input1)
+
+        global_length_attr.connect(length_mdl.input2)
+        global_width_attr.connect(width_mdl.input2)
+
+        length_mdl.output.connect(anim.sy)
+        width_mdl.output.connect(anim.sx)
+        width_mdl.output.connect(anim.sz)
