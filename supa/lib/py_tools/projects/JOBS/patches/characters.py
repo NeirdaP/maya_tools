@@ -204,11 +204,13 @@ class CharacterPatcher(AbstractPatcher):
     @try_report
     def set_asset_specific_settings(self):
         character_settings = {
+            'bernard003': [('haircut034_Bernard003_fix_grp.Weight', 1), ],
+            'bernard009': [('haircut034_Bernard009_fix_grp.Weight', 1), ],
+            'bernard010': [('haircut034_Bernard010_fix_grp.Weight', 1), ],
             'bernard014': [('top010_fix_grp.weight', 1),
                            ('hands_fix_grp.Weight', 1),
-                           ('right_nails_msh.visibility',  0),
-                           ('left_nails_msh.visibility', 0),
-                           ],
+                           ('right_nails_msh.visibility', 0),
+                           ('left_nails_msh.visibility', 0), ],
             'paola001': [('shoes003_fix_grp.Weight', 0), ],
             'paola002': [('shoes003_fix_grp.Weight', 0), ],
         }
