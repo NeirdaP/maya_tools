@@ -3,7 +3,7 @@ from enum import Enum
 PROJECT_NAME = 'METI'
 
 class MetiDataKey:
-    PRIORITY = 'priority'
+    # PRIORITY = 'priority'
     TAGS = 'tags'
     ORDER = 'order'
     NB_OCCURENCES = 'nb_occurences'

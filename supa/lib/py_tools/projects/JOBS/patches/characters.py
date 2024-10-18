@@ -304,7 +304,10 @@ class CharacterPatcher(AbstractPatcher):
                 self.log.info(f'{SPACE * 2}Has {len(children)} children:')
                 for child in children:
                     self.log.info(f'{SPACE * 3}{child}')
-                    child.v.set(True)
+                    try:
+                        child.v.set(True)
+                    except Exception as e:
+                        self.log.warning(str(e))
             else:
                 self.log.info(f'{SPACE * 2}Has no child')
                 connections = pm.listConnections(grp)
