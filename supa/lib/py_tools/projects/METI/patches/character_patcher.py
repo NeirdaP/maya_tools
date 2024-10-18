@@ -37,8 +37,8 @@ class CharacterPatcher(AbstractPatcher):
             grp = pm.PyNode(name)
             grp.v.set(visibility_state)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, asset_name: str, logger):
+        super().__init__(asset_name, tags=None, logger=logger)
 
         self.kitsu = MetiKitsuController()
 
