@@ -34,12 +34,9 @@ class CharacterPatcher(AbstractPatcher):
         self.namespace = NAMESPACE
         self._cog_null = pm.PyNode(COG_NULL)
 
-        self._lineup_attr = self.maya_attr(f'{self.namespace}'
-                                           f'position_anim.lineupSize')
-        self._eyelashes_attr = self.maya_attr(f'{self.namespace}'
-                                              f'lod_anim.eyelashes')
-        self._woman_lips_attr = self.maya_attr(f'{self.namespace}'
-                                               f'lod_anim.woman_lips')
+        self._lineup_attr = self.maya_attr(f'position_anim.lineupSize')
+        self._eyelashes_attr = self.maya_attr(f'lod_anim.eyelashes')
+        self._woman_lips_attr = self.maya_attr(f'lod_anim.woman_lips')
 
         self._is_adult = self.kitsu.is_adult(self.asset_name)
         self._is_woman = self.kitsu.is_woman(self.asset_name)
@@ -362,7 +359,7 @@ class CharacterPatcher(AbstractPatcher):
     def run(self):
 
         self.log.info(f'Patching character: {self.asset_name}...')
-        if self.asset_name == 'generic02':
+        if self.asset_name == 'generic001':
             self.log.info('generic02 should not be patched and will be skipped.')
             return
 
