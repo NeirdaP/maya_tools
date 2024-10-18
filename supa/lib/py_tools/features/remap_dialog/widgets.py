@@ -2,6 +2,8 @@ from qtpy.QtCore import Qt
 from qtpy.QtGui import QValidator
 from qtpy.QtWidgets import QLineEdit, QCompleter
 
+from smks_core.logging import LOGGER
+from smks_core.python.dicts import get_dict_key_from_value
 from supa.lib.py_tools.qt.config import HexaColor
 
 
@@ -42,7 +44,13 @@ class RemapLineEdit(QLineEdit):
         super().__init__('', parent=parent)
         self._missing_influence = missing_influence
         self._scene_joints = scene_joints
-        completer = SceneJointsCompleter(scene_joints)
+
+        self.joints_long = scene_joints
+        self.joints_short = [jnt.split('|')[-1] for jnt in self.joints_long]
+        self.long_to_short = {jnt_long: jnt_short for jnt_long, jnt_short in
+                              zip(self.joints_long, self.joints_short)}
+
+        completer = SceneJointsCompleter(self.joints_short)
         self.setCompleter(completer)
 
         # Connect the editingFinished signal to the update_style function
@@ -58,8 +66,9 @@ class RemapLineEdit(QLineEdit):
 
     def update_line_edit_style(self):
         text = self.text()
-        scene_joints = self.scene_joints
-        if self.text() in scene_joints:
+
+        LOGGER.info(f'text: {text}')
+        if text in self.joints_short:
             self.setStyleSheet(f"background-color: {HexaColor.GREEN};"
                                f"color: {HexaColor.BLACK}")
         else:
@@ -71,4 +80,6 @@ class RemapLineEdit(QLineEdit):
         Returns:
             dict of the form {<missing_influence>: <remapped_influence>}
         """
-        return {self.missing_influence: self.text()}
+        joint_short = self.text()
+        joint_long = get_dict_key_from_value(self.long_to_short, joint_short)
+        return {self.missing_influence: joint_long}
