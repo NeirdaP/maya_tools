@@ -32,7 +32,7 @@ class CharacterPatcher(AbstractPatcher):
         self.kitsu = MetiKitsuController()
 
         self.namespace = NAMESPACE
-        self._cog_null = pm.PyNode(COG_NULL)
+        self._cog_null = self.maya_node(COG_NULL)
 
         self._lineup_attr = self.maya_attr(f'position_anim.lineupSize')
         self._eyelashes_attr = self.maya_attr(f'lod_anim.eyelashes')
@@ -101,6 +101,9 @@ class CharacterPatcher(AbstractPatcher):
     def maya_attr(self, node_attr) -> Attribute:
         assert '.' in node_attr, 'Expected attr name including .'
         return pm.PyNode(f'{self.namespace}{node_attr}')
+
+    def maya_node(self, node_name: str) -> Attribute:
+        return pm.PyNode(f'{self.namespace}{node_name}')
 
     @try_report
     def set_eyelashes(self):
@@ -217,8 +220,7 @@ class CharacterPatcher(AbstractPatcher):
             self.log.info('Applying Heels patch...')
             for side in SIDES:
                 self.log.info(f'{SPACE}- side: {side}')
-                attribute = pm.PyNode(f'{self.namespace}{side}_{core_name}'
-                                      f'.{attr_name}')
+                attribute = self.maya_attr(f'{side}_{core_name}.{attr_name}')
                 self.log.info(f'{SPACE * 2}attribute: {attribute}')
                 self.log.info(f'{SPACE * 2}Setting attribute\'s value to '
                               f'offset: {offset}')
@@ -285,7 +287,7 @@ class CharacterPatcher(AbstractPatcher):
             kid_attr = self.maya_attr(f'{side}_eye_center_anim.kid')
             self.log.info(f'{get_(1)}Setting {kid_attr} to value: {value}.')
             kid_attr.set(value)
-            eye_anim_grp = pm.PyNode(f'{side}_eye_anim_grp')
+            eye_anim_grp = self.maya_node(f'{side}_eye_anim_grp')
             pm.xform(eye_anim_grp, ws=True, matrix=MAYA_IDENTITY)
             eye_anim_grp.t.set(lock=True)
             eye_anim_grp.r.set(lock=True)
@@ -312,13 +314,13 @@ class CharacterPatcher(AbstractPatcher):
             transform.v.set(True)
 
     def hide_and_show_rig_grps(self):
-        settings = {f'{self.namespace}system_grp': False,
-                    f'{self.namespace}additional_rig_grp': False,
-                    f'{self.namespace}anim_grp': True,
-                    f'{self.namespace}additionnal_anim_grp': True,
+        settings = {'system_grp': False,
+                    'additional_rig_grp': False,
+                    'anim_grp': True,
+                    'additionnal_anim_grp': True,
         }
         for name, visibility_state in settings.items():
-            grp = pm.PyNode(name)
+            grp = self.maya_node(name)
             grp.v.set(visibility_state)
 
     @staticmethod

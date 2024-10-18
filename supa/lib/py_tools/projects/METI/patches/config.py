@@ -3,8 +3,8 @@ SIDES = 'lr'
 ADULT_TEETH = 'adult'
 
 NAMESPACE = 'generic001_id1:'
-POSITION_ANIM = f'{NAMESPACE}position_anim'
-COG_NULL = f'{NAMESPACE}cog_1_null'
+POSITION_ANIM = f'position_anim'
+COG_NULL = f'cog_1_null'
 
 COG_HEELS_POS = [0.0, 28.45143699645996, 4.135988712310791]
 
