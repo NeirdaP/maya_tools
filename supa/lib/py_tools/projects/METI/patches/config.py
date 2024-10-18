@@ -2,9 +2,9 @@ SIDES = 'lr'
 
 ADULT_TEETH = 'adult'
 
-NAMESPACE = ''
-POSITION_ANIM = 'position_anim'
-COG_NULL = 'cog_1_null'
+NAMESPACE = 'generic001_id1:'
+POSITION_ANIM = f'{NAMESPACE}position_anim'
+COG_NULL = f'{NAMESPACE}cog_1_null'
 
 COG_HEELS_POS = [0.0, 28.45143699645996, 4.135988712310791]
 

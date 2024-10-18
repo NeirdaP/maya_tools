@@ -26,17 +26,6 @@ from supa.lib.py_tools.projects.METI.patches.config import (
 
 class CharacterPatcher(AbstractPatcher):
 
-    @staticmethod
-    def hide_and_show_rig_grps():
-        settings = {'system_grp': False,
-                    'additional_rig_grp': False,
-                    'anim_grp': True,
-                    'additionnal_anim_grp': True,
-        }
-        for name, visibility_state in settings.items():
-            grp = pm.PyNode(name)
-            grp.v.set(visibility_state)
-
     def __init__(self, asset_name: str, logger):
         super().__init__(asset_name, tags=None, logger=logger)
 
@@ -45,9 +34,12 @@ class CharacterPatcher(AbstractPatcher):
         self.namespace = NAMESPACE
         self._cog_null = pm.PyNode(COG_NULL)
 
-        self._lineup_attr = self.maya_attr('position_anim.lineupSize')
-        self._eyelashes_attr = self.maya_attr('lod_anim.eyelashes')
-        self._woman_lips_attr = self.maya_attr('lod_anim.woman_lips')
+        self._lineup_attr = self.maya_attr(f'{self.namespace}'
+                                           f'position_anim.lineupSize')
+        self._eyelashes_attr = self.maya_attr(f'{self.namespace}'
+                                              f'lod_anim.eyelashes')
+        self._woman_lips_attr = self.maya_attr(f'{self.namespace}'
+                                               f'lod_anim.woman_lips')
 
         self._is_adult = self.kitsu.is_adult(self.asset_name)
         self._is_woman = self.kitsu.is_woman(self.asset_name)
@@ -214,7 +206,7 @@ class CharacterPatcher(AbstractPatcher):
         for side, part, value in loc_settings:
             loc = f'{side}_sole_{part}_pos_offset_loc'
             self.log.info(f'Setting loc: {loc} to value: {value}')
-            cmds.xform(loc, ws=False, r=True, t=value)
+            cmds.xform(f'{self.namespace}{loc}', ws=False, r=True, t=value)
 
     @try_report
     def set_heels_patch(self, core_name=f'foot_ik_null',
@@ -321,6 +313,16 @@ class CharacterPatcher(AbstractPatcher):
         transforms_to_show = pm.ls('facial_anim_grp')
         for transform in transforms_to_show:
             transform.v.set(True)
+
+    def hide_and_show_rig_grps(self):
+        settings = {f'{self.namespace}system_grp': False,
+                    f'{self.namespace}additional_rig_grp': False,
+                    f'{self.namespace}anim_grp': True,
+                    f'{self.namespace}additionnal_anim_grp': True,
+        }
+        for name, visibility_state in settings.items():
+            grp = pm.PyNode(name)
+            grp.v.set(visibility_state)
 
     @staticmethod
     def delete_guides_grp():
