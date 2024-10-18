@@ -331,7 +331,7 @@ class CharacterPatcher(AbstractPatcher):
     @try_report
     def remove_skin_proxies(self):
         self.log.info(f'Removing skin_proxies...')
-        for item in cmds.ls('*skin_prox*', recursvie=True):
+        for item in cmds.ls('*skin_prox*', recursive=True):
             try:
                 self.log.info(f'{get_(1)}Removing item: {item} ...')
                 cmds.delete(item)
