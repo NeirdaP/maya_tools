@@ -384,6 +384,7 @@ class CharacterPatcher(AbstractPatcher):
 
         self.set_lineup_size()  # Technical Settings
         self.set_asset_specific_settings()
+        self.log.info("LE RIG C'EST FILIFORME".center("-", 100))
         reset_all_assets_controllers_cmds()
 
         super().run()
