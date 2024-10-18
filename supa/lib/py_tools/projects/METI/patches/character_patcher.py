@@ -260,8 +260,9 @@ class CharacterPatcher(AbstractPatcher):
         search = self._get_teeth_enum_search()
 
         for prefix in ('low', 'upp'):
-            full_attr = f'{prefix}erteeth_1_anim.geometry_visibility_switch'
-            set_enum_dv(full_attr, search)
+            full_attr = self.maya_attr(
+                    f'{prefix}erteeth_1_anim.geometry_visibility_switch')
+            set_enum_dv(str(full_attr), search)
 
     def _get_size_value(self):
         if self.is_adult:
@@ -309,7 +310,7 @@ class CharacterPatcher(AbstractPatcher):
         Returns:
 
         """
-        transforms_to_show = pm.ls('facial_anim_grp')
+        transforms_to_show = pm.ls('facial_anim_grp', recursive=True)
         for transform in transforms_to_show:
             transform.v.set(True)
 
@@ -325,12 +326,12 @@ class CharacterPatcher(AbstractPatcher):
 
     @staticmethod
     def delete_guides_grp():
-        cmds.delete(cmds.ls('guides_grp'))
+        cmds.delete(cmds.ls('guides_grp', recursive=True))
 
     @try_report
     def remove_skin_proxies(self):
         self.log.info(f'Removing skin_proxies...')
-        for item in cmds.ls('*skin_prox*'):
+        for item in cmds.ls('*skin_prox*', recursvie=True):
             try:
                 self.log.info(f'{get_(1)}Removing item: {item} ...')
                 cmds.delete(item)
