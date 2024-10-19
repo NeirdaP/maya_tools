@@ -160,17 +160,19 @@ class CharacterPatcher(AbstractPatcher):
 
     def _get_teeth_enum_search(self):
         if self.is_adult:
-            search = ADULT_TEETH
             self.log.info(f'Asset {self.asset_name} is adult.')
+            search = ADULT_TEETH
         else:
-            search = None
-            for teeth_name, asset_names_list in ASSET_NAME_TO_TEETH.items():
-                if self.asset_name in asset_names_list:
-                    search = teeth_name
-
-            if not search:
-                search = 'mono_discarded'
             self.log.info(f'Asset {self.asset_name} is a child.')
+            # search = None
+            # for teeth_name, asset_names_list in ASSET_NAME_TO_TEETH.items():
+            #     if self.asset_name in asset_names_list:
+            #         search = teeth_name
+            if self.asset_name.startswith('bernard'):
+                search = 'bernard'
+            else:
+                search = 'mono_discarded'
+
         self.log.info(f'{get_(1)}Returning teeth: {search}')
         return search
 
@@ -211,6 +213,26 @@ class CharacterPatcher(AbstractPatcher):
                            ('hands_fix_grp.Weight', 1),
                            ('right_nails_msh.visibility', 0),
                            ('left_nails_msh.visibility', 0), ],
+            'bernard019': [('pr_head013_lockFront_msh.visibility', 0),
+                           ('pr_head013_lockBottom_msh.visibility', 0),
+                           ('pr_head013_bottomStraps_msh.visibility', 0),
+                           ('pr_head013_upStraps_msh.visibility', 0),
+                           ('pr_head013_rightScale_msh.visibility', 0),
+                           ('pr_head013_upTipR_msh.visibility', 0),
+                           ('pr_head013_upTipL_msh.visibility', 0),
+                           ('pr_head013_leftScale_msh.visibility', 0),
+                           ('pr_head013_bottomTipL_msh.visibility', 0),
+                           ('pr_head013_bottomTipR_msh.visibility', 0)],
+            'papyBernard009': [('pr_head013_lockFront_msh.visibility', 0),
+                           ('pr_head013_lockBottom_msh.visibility', 0),
+                           ('pr_head013_bottomStraps_msh.visibility', 0),
+                           ('pr_head013_upStraps_msh.visibility', 0),
+                           ('pr_head013_rightScale_msh.visibility', 0),
+                           ('pr_head013_upTipR_msh.visibility', 0),
+                           ('pr_head013_upTipL_msh.visibility', 0),
+                           ('pr_head013_leftScale_msh.visibility', 0),
+                           ('pr_head013_bottomTipL_msh.visibility', 0),
+                           ('pr_head013_bottomTipR_msh.visibility', 0)],
             'paola001': [('shoes003_fix_grp.Weight', 0), ],
             'paola002': [('shoes003_fix_grp.Weight', 0), ],
         }
