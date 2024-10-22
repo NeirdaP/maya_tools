@@ -1,6 +1,10 @@
 from pathlib import Path
+from typing import Optional
 
 from smks_core.logging import LOGGER
+from smks_core.pymonk.api.limb_models import get_root_limb_models
+from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.exceptions import PymonkException
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file)
 from smks_core.python.ordered_dicts import (decrement_key_index,
@@ -26,6 +30,18 @@ class HookConfigController(object):
     @property
     def limbs(self):
         return list(self.data.keys())
+
+    @property
+    def asset(self) -> Optional[MayaAsset]:
+        root_limbs = get_root_limb_models(ignore_referenced=False)
+        if len(root_limbs) != 1:
+            raise PymonkException(f'Expected exactly 1 root limb, '
+                                  f'got: {root_limbs}.')
+        return MayaAsset(root_limbs[0])
+
+    @property
+    def structure_dict(self):
+        return self.asset.get_structure_dict(config=False)
 
     @property
     def view(self):

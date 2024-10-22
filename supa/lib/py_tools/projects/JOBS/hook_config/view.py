@@ -70,6 +70,8 @@ class HookConfigDialog(MayaDialog):
 
     def update_limbs_widget(self):
         self.limbs_widget.clear()
+        limbs = self.controller.limbs
+        self.limbs_widget.addItems(limbs)
         self.limbs_widget.addItems(self.data.keys())
 
     def update_props_shopping(self, limb):

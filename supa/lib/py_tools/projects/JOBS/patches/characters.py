@@ -1,8 +1,14 @@
+from pathlib import Path
+import os
+
 from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 
 from smks_core.logging import SPACE, get_
+
+from smks_core.file.tools import get_constant_from_file_ast
+
 from smks_core.maya.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.constraints.get.pymel import get_incoming_constraint
 from smks_core.maya.constraints.enums import ConstraintType
@@ -23,13 +29,11 @@ from supa.lib.py_tools.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)
 
 from supa.lib.py_tools.projects.JOBS.patches.config import (ADULT_SIZE,
-                                                            LIMB_TO_PROP,
                                                             NAMESPACE, SIDES,
                                                             RIG_COMPOUND_GRP,
                                                             DEFAULT_SIZE,
                                                             COG_NULL,
                                                             COG_HEELS_POS,
-                                                            ASSET_NAME_TO_TEETH,
                                                             ADULT_TEETH)
 from supa.lib.py_tools.projects.JOBS.patches.exceptions import (
     MissingPropsError, NoRigCompoundGrpChildrenError)
@@ -253,7 +257,16 @@ class CharacterPatcher(AbstractPatcher):
     def _get_removable_limbs_set_from_asset_casting(self) -> list:
         self.log.info('Getting removable_limbs from asset_casting...')
         removable_limb_types_set = []
-        for limb_type, props in LIMB_TO_PROP.items():
+
+        # Example usage
+        file_path = Path('M:', os.path.sep, 'KABARET_PROJECTS', 'JOBS',
+                         'COMMON_RESOURCES', 'hook_scripts', 'VERSIONS',
+                         'limb_to_prop_dict.VALID.py')
+        limb_to_prop = get_constant_from_file_ast(file_path, 'LIMB_TO_PROP')
+        assert isinstance(limb_to_prop, dict), ('Expected a LIMB_TO_PROP '
+                                                f'dict, got: {limb_to_prop}.')
+
+        for limb_type, props in limb_to_prop.items():
             self.log.info(f'{get_(1)}- limb_type: {limb_type}, props: {props}')
             if props and self._has_a_prop_cast(props):
                 self.log.info(f'{get_(2)}needs a {limb_type}. Keeping '
