@@ -8,6 +8,8 @@ COG_NULL = f'cog_1_null'
 
 COG_HEELS_POS = [0.0, 28.45143699645996, 4.135988712310791]
 
+HEELS_CHARA = ('francineEspionne001', )
+
 ASSET_NAME_TO_TEETH = {
     'bernard': ('bernard', 'bernard002', 'bernard003', 'bernard004',
                 'bernard005', 'bernard006', 'bernard007', 'bernard008',
