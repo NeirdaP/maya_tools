@@ -74,7 +74,7 @@ class CharacterPatcher(AbstractPatcher):
         True if character has a high heel shoe shopping prop cast,
         False otherwise.
         """
-        mesh_name = 'pr_shoes002_msh'
+        mesh_name = 'pr_shoes002_grp'
         self.log.info(f'Looking for heels mesh: {mesh_name}')
         if pm.ls(mesh_name):
             self.log.info('Found it!')

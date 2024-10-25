@@ -8,6 +8,7 @@ from smks_core.pipe.kitsu.tools import (get_assets_from_shot,
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import (Priority,
                                                                      Tags)
 from supa.lib.py_tools.projects.JOBS.patches.config import HEELS_PROPS
+from supa.lib.py_tools.projects.METI.patches.config import HEELS_CHARA
 from supa.lib.py_tools.projects.METI.kitsu_controller.config import (
     PROJECT_NAME, MetiDataKey)
 
@@ -198,14 +199,17 @@ class MetiKitsuController(KitsuController):
     def has_eyelashes(self, asset_name):
         return self.is_woman(asset_name)
 
+
     def needs_heels_patch(self, asset_name) -> bool:
         """
+        Checks if the asset requires a heels patch based on its name.
+
         Args:
-            asset_name: kitsu asset name
+            asset_name (str): The name of the asset (e.g., from Kitsu).
 
         Returns:
-            True if corresponding kitsu asset has any high heels prop in its
-            casting.
+            bool: True if the asset name matches one of the characters in HEELS_CHARA.
         """
-        return any([cast in HEELS_PROPS
-                    for cast in self.get_asset_casting(asset_name)])
+        needs_heels = asset_name in HEELS_CHARA
+        return needs_heels
+    
