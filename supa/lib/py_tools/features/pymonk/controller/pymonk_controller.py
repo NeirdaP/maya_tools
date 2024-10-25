@@ -1,46 +1,8 @@
-from smks_core.logging import LOGGER
-
 from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_graph_view_controller import _PymonkGraphViewController
-from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus\
-    import AssetEditMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import \
-    ContextMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
-    import LimbEditMenu
 
 
 class PymonkController(_PymonkGraphViewController):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.read_only = False
-
-    def _get_context_menu(self) -> ContextMenu:
-        """
-        :return: Either a LimbContextMenu instance, or a AssetContextMenu
-        depending on the fact that some graph nodes are hovered or not.
-        :rtype: LimbContextMenu or CharacterContextMenu (ContextMenu)
-        """
-        graph = self.view.current_graph
-        model = graph.model
-        hovered_graph_nodes = model.hovered_graph_nodes
-        LOGGER.info(f'hovered_graph_nodes: {hovered_graph_nodes}')
-        if hovered_graph_nodes:
-            context_menu = LimbEditMenu()
-            context_menu.set_model(model)
-        else:
-            context_menu = AssetEditMenu()
-
-        context_menu.set_controller(self)
-        return context_menu
-
-    # def build_asset_rig(self):
-    #     """
-    #     Build the rig for every limb of the asset
-    #     """
-    #     self.asset.add_handler(self.progress_dialog.increment_progress)
-    #     super().build_asset_rig()
-        
-    # def delete_asset_rig(self):
-    #     self.asset.add_handler(self.progress_dialog.increment_progress)
-    #     super().delete_asset_rig()

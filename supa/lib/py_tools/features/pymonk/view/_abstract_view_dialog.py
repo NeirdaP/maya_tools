@@ -1,11 +1,14 @@
+from typing import Optional
+
 from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtGui import QCursor
 
 from supa.lib.py_tools.features.pymonk.view.\
     _mirror_direction_radio_button_layout import (
     _MirrorDirectionRadioButtonLayout)
+from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import \
+    ContextMenu
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 
 class _AbstractViewDialog(MayaDialog):
@@ -34,10 +37,31 @@ class _AbstractViewDialog(MayaDialog):
     ui_name = '_abstract_view_dialog'
     icon_name = 'pymonk_yellow'
 
+    @staticmethod
+    def place_and_open_context_menu(menu: ContextMenu) -> Optional[str]:
+        """
+        Places and opens the context menu.
+
+        Args:
+            menu ([`BaseContextMenu`]): The context menu.
+
+        Returns:
+            [str]: The text of the selected action.
+
+        Raises:
+            `UserCancelledWarning` if the user cancels the context menu.
+        """
+        position = menu.pos()
+        menu.move(position.x() + 1, position.y() + 1)
+        selected_q_action = menu.exec_(QCursor.pos())
+        if selected_q_action:
+            return selected_q_action.text()
+        else:
+            return None
+
     def __init__(self):
         super().__init__()
         self._controller = None
-        self.menu = None
 
         self.mirror_direction_radio_button_layout = (
             _MirrorDirectionRadioButtonLayout())
@@ -56,29 +80,6 @@ class _AbstractViewDialog(MayaDialog):
     def controller(self):
         return self._controller
 
-    def place_and_open_context_menu(self, menu):
-        """
-        Places and opens the context menu.
-
-        Args:
-            menu ([`BaseContextMenu`]): The context menu.
-
-        Returns:
-            [str]: The text of the selected action.
-
-        Raises:
-            `UserCancelledWarning` if the user cancels the context menu.
-        """
-        self.menu = menu
-        position = self.menu.pos()
-        self.menu.move(position.x() + 1, position.y() + 1)
-        selected_q_action = self.menu.exec_(QCursor.pos())
-        # if not selected_q_action:
-        #     raise UserCancelledWarning()
-        if selected_q_action:
-            return selected_q_action.text()
-        else:
-            return None
 
     def closeEvent(self, event):
         """

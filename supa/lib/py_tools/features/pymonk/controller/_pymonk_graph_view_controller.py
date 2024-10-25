@@ -1,3 +1,5 @@
+from qtpy.QtWidgets import QMenu, QAction
+
 from smks_core.logging import LOGGER
 from smks_core.maya.selection.pymel import select_items
 from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
@@ -566,7 +568,6 @@ class _PymonkGraphViewController(PymonkViewController):
         graph = self.view.current_graph
         graph.set_read_only(self.read_only)
         graph.initialize(asset=asset)
-
         if asset and asset.model:
             self._recursive_draw_limb(graph, asset.model,
                                       parent_limb_model=None)

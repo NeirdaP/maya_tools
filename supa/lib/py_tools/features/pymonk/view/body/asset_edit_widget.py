@@ -1,5 +1,6 @@
 from qtpy.QtWidgets import QTabWidget
 
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.body._abstract_asset_edit_widget \
     import _AbstractAssetEditWidget
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
@@ -35,14 +36,16 @@ class AssetEditWidget(_AbstractAssetEditWidget):
 
         self.layout().addWidget(self.tab_widget, 0, 1)
 
-    def set_controller(self, controller):
-        self._controller = controller
+    @property
+    def controller(self):
+        return self._controller
 
-        for graph in self.graphs:
-            graph.set_controller(self.controller)
+    def set_controller(self, controller):
+        super().set_controller(controller)
 
         self.limbs_graph.set_model(self.model.limbs)
         self.guides_graph.set_model(self.model.guides)
         self.anim_picker_graph.set_model(self.model.controllers)
 
+        self.tab_changed(0)
         self.tab_widget.currentChanged.connect(self.tab_changed)

@@ -1,4 +1,6 @@
 import subprocess
+from pathlib import Path
+from typing import Tuple
 
 from smks_core.exceptions import NoAllSkinSetMembersError
 from smks_core.logging import LOGGER
@@ -64,29 +66,25 @@ class PymonkViewController(_PymonkViewAnimController):
         return self._skin_controller
 
     @property
-    def mirror_vector(self):
+    def mirror_vector(self) -> Tuple[int, int, int]:
         return -1, 1, 1
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _get_user_limb_type_input(self):
+    def _get_user_limb_type_input(self) -> str:
         """
-        Query a custom limb type from user
-        :return: any custom limb name
-        :rtype: str
+        Returns:
+            User defined custom limb name.
         """
         return self.view_controller.get_custom_limb_type()
 
-    def _get_user_limb_type(self):
+    def _get_user_limb_type(self) -> str:
         """
-        Query a limb type from user
-        :return: limb type name
-        :rtype: str
+        Returns:
+            User defined limb type name.
         """
         limb_names = LimbSettingsManager.get_names()
-        for name in limb_names:
-            LOGGER.debug(f'name: {name}')
         limb_type_menu = SelectContextMenu(limb_names)
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
@@ -131,10 +129,10 @@ class PymonkViewController(_PymonkViewAnimController):
     @staticmethod
     def _get_user_custom_shapes():
         """
-        UNUSED
+        TODO - Remove? (UNUSED)
         Ask user to choose if custom shapes should be mirrored
-        :return:
-        :rtype:
+        Returns:
+
         """
         dialog = MirrorLimbsDialog('Would you like to mirror custom shapes or '
                                    'keep circle with radius attribute '
@@ -145,7 +143,7 @@ class PymonkViewController(_PymonkViewAnimController):
             return result
 
     @staticmethod
-    def run_script_from_filepath(script_filepath):
+    def run_script_from_filepath(script_filepath: Path):
         LOGGER.info(f'Running patch_file from: {script_filepath}.')
         try:
             with open(script_filepath, 'r') as script_file:
@@ -190,8 +188,6 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         If a non-empty all_skin_set has geometry members, tries to import
         saves skin weights on them.
-        Args:
-            asset: maya asset instance.
         """
         scene = self.maya_controller
         all_skin_set_members = scene.all_skin_set_members
@@ -214,6 +210,11 @@ class PymonkViewController(_PymonkViewAnimController):
         - Build the rig controllers for every limb of the asset
         - constrain the msh_grp to the fly anim controller (optional).
         (you need to create an asset and build its guides first).
+        Args:
+            asset: Pymonk MayaAsset instance.
+            rebuild: Set to True for rebuild mode.
+            auto_skin: Set to True to automatically re apply skin weights on
+            geometries members of the all_skin set.
         """
         particle = 're -' if rebuild else ''
         self.maya_controller.close_node_editor()
@@ -410,7 +411,6 @@ class PymonkViewController(_PymonkViewAnimController):
     def set_view_title_from_root_limb_model_index(self, index):
         try:
             asset_namespace = self.asset_namespaces[index]
-            LOGGER.info(f'asset_namespace: {asset_namespace}')
             self.view.setWindowTitle(asset_namespace)
         except IndexError as e:
             LOGGER.warning(str(e))
