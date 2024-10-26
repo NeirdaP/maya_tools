@@ -17,14 +17,15 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         super().__init__(model, view)
         self._maya_controller = PymonkMayaViewController(model, view)
 
-    def _build_asset_guides(self, asset, rebuild=False):
+    def _build_asset_guides(self, asset):
         """
         Create asset guides for every limb of the asset.
         """
         self.maya_controller.close_node_editor()
         self.log.info(f'Building asset guides')
-        self.progress_dialog.start(asset, asset.size)
+        self.progress_dialog.start(asset, asset.size * 3)
         asset.build_all_guides()
+        self.import_latest_guides_placement()
 
     def export_asset_structure(self, auto=False,
                                ext=DataTypesExtension.ASSET_STRUCTURE) -> None:
@@ -64,16 +65,14 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
             rebuild = self._get_user_confirm(f'{e}.\nWould you like to '
                                              f'rebuild them?')
             if rebuild:
-                self.progress_dialog.start(asset, asset.size)
+                self.progress_dialog.start(asset, asset.size * 2)
                 self.log.info('Re-building asset guides')
                 self._delete_asset_guides(asset=asset)
-                self._build_asset_guides(asset=asset, rebuild=True)
-                self.log.info(f'Asset Guides have been successfully '
-                                      f're-built.')
+                self._build_asset_guides(asset=asset)
+                self.log.info(f'Asset Guides have been successfully re-built.')
             else:
                 self.log.warning('Asset guides re-building interrupted.')
                 raise e
-
 
     @notify_user
     def delete_asset_guides(self):
