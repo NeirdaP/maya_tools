@@ -1,7 +1,6 @@
 from qtpy.QtWidgets import QMenu
 
-from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt.tools import get_nice_name
+from supa.lib.py_tools.qt.tools import get_nice_name, get_tool_tip
 
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -20,17 +19,23 @@ class ContextMenu(QMenu):
         self._controller = controller
 
     def _add_actions(self, action_settings):
-        for callback, icon_name in action_settings:
+        """
+        Add either sections or actions to the QMenu, based on given
+        action_settings.
+        Args:
+            action_settings:
+        """
+        for setting_element, icon_name in action_settings:
             icon = SmartIcon(icon_name)
-            if isinstance(callback, str):
-                self.addSection(icon, callback)
+            if isinstance(setting_element, str):
+                label = setting_element
+                self.addSection(icon, label)
             else:
-                self.addAction(icon, get_nice_name(callback), callback)
+                callback = setting_element
+                nice_name = get_nice_name(callback)
+                self.addAction(icon, nice_name, callback)
                 action = self.actions()[-1]
-                tooltip = callback.__doc__
-                if tooltip:
-                    tooltip.strip()
-                LOGGER.debug(f'Setting tooltip {tooltip} to QAction {action}')
+                tooltip = get_tool_tip(callback)
                 action.setToolTip(tooltip)
 
     def _add_constraint_switch_actions(self, constraint_switch_action_settings):
@@ -54,9 +59,8 @@ class ContextMenu(QMenu):
             else:
                 self.addAction(icon, get_nice_name(callback), callback)
                 action = self.actions()[-1]
-                tooltip = callback.__doc__
+                tooltip = get_tool_tip(callback)
                 if tooltip:
-                    tooltip.strip()
                     action.setToolTip(tooltip)
                 sub_menu = SubContextMenu()
                 action.setMenu(sub_menu)

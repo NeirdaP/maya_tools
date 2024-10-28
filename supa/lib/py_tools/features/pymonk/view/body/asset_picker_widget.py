@@ -13,9 +13,6 @@ class AssetPickerWidget(_AbstractAssetEditWidget):
             self.layout().addWidget(graph, row, 0)
 
     def set_controller(self, controller):
-        self._controller = controller
-
-        for graph in self.graphs:
-            graph.set_controller(self.controller)
+        super().set_controller(controller)
 
         self.anim_picker_graph.set_model(self.model.controllers)

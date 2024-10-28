@@ -1,3 +1,5 @@
+from typing import Tuple
+
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor, QPixmap
 
@@ -61,9 +63,6 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
 
         self.asset_name = asset_name
 
-        # Context Menu
-        self.setContextMenuPolicy(Qt.CustomContextMenu)
-
         # Scene
         self.scene().selectionChanged.connect(self._selection_changed)
 
@@ -85,10 +84,29 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     def set_read_only(self, state):
         self._read_only = state
 
+    def connect_context_menu_signal(self):
+        """
+        Make sure the customContextMenuRequested is connected only once by
+        trying to disconnect it first.
+        """
+        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        try:
+            self.customContextMenuRequested.disconnect()
+        except RuntimeError as e:
+            LOGGER.debug(str(e))
+        self.customContextMenuRequested.connect(
+                self.controller.get_and_open_context_menu)
+
     def set_controller(self, controller):
         self._controller = controller
-        self.customContextMenuRequested.connect(
-                controller.get_and_open_context_menu)
+
+    def disconnect_context_menu_signal(self):
+        try:
+            self.customContextMenuRequested.disconnect()
+            self.setContextMenuPolicy(Qt.NoContextMenu)
+
+        except Exception as e:
+            LOGGER.warning(str(e))
 
     def set_model(self, model):
         self._model = model
@@ -101,17 +119,17 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     def _draw_icon(self):
         self.scene().addItem(PymonkIcon())
 
-    def draw_background(self, path: str, pos=(0, 0), scale=1.0):
+    def draw_background(self, path: str, pos: Tuple[int]=(0, 0),
+                        scale: float=1.0) -> BackgroundGraphicsPixmapItem:
         """
         Draw a background image in the QGraphicsScene of the QGraphicsView.
-        :param path: Path to the background image.
-        :type path:
-        :param pos:
-        :type pos:
-        :param scale:
-        :type scale:
-        :return:
-        :rtype:
+        Args:
+            path: Path to the background image.
+            pos:
+            scale:
+
+        Returns:
+
         """
         assert isinstance(path, str), f'Expected a path of type str, got: ' \
                                       f'{path} of type: {type(path)}.'

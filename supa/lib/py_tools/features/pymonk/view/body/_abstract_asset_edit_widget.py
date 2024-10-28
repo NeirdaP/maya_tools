@@ -8,7 +8,7 @@ from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
 
 class _AbstractAssetEditWidget(QWidget):
     def __init__(self, *args, **kwargs):
-        super(_AbstractAssetEditWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = None
 
         self._current_graph_index = 0
@@ -27,11 +27,11 @@ class _AbstractAssetEditWidget(QWidget):
         return self._controller
 
     @property
-    def refresh(self):
+    def refresh(self) -> bool:
         """
         Set to True to force the self.current_graph to re draw itself.
-        :return: refresh desired state for the QGraphicsScene.
-        :rtype: bool
+        Returns:
+            refresh desired state for the QGraphicsScene.
         """
         return self._refresh
 
@@ -45,13 +45,22 @@ class _AbstractAssetEditWidget(QWidget):
 
     @abstractmethod
     def set_controller(self, controller):
-        pass
+        self._controller = controller
+        for graph in self.graphs:
+            graph.set_controller(self.controller)
+            graph.connect_context_menu_signal()
 
-    def set_mode(self, index):
+    def set_mode(self, index: int):
         self.controller.set_mode(index)
 
-    def tab_changed(self, index):
+    def tab_changed(self, index: int):
         self._current_graph_index = index
+        # for graph in self.graphs:
+        #     if graph is self.current_graph:
+        #         graph.connect_context_menu_signal()
+        #     else:
+        #         graph.disconnect_context_menu_signal()
+
         if self.refresh:
             self.controller.update_current_asset_display()
             # self.set_mode(index)  # TO FIX

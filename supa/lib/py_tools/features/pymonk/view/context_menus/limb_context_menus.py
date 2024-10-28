@@ -6,7 +6,7 @@ from .context_menu import ContextMenu
 
 class _AbstractLimbMenu(ContextMenu):
     def __init__(self, *args, **kwargs):
-        super(_AbstractLimbMenu, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._model = None
 
     @property

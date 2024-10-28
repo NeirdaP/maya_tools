@@ -8,26 +8,25 @@ from qtpy.QtWidgets import QGraphicsItem
 
 from smks_core.python.math_tools import PI
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.graph_node import \
+    GraphNode
 
 
 class Edge(QGraphicsItem):
     Type = QGraphicsItem.UserType + 2
 
-    def __init__(self, source_node, destination_node, color, *args, **kwargs):
+    def __init__(self, source_node: GraphNode, destination_node: GraphNode,
+                 color: str, *args, **kwargs):
         """
-        
-        :param source_node: 
-        :type source_node: 
-        :param destination_node: 
-        :type destination_node: 
-        :param color: edge color name
-        :type color: str
-        :param args: 
-        :type args: list, tuple
-        :param kwargs: 
-        :type kwargs: dict
+
+        Args:
+            source_node:
+            destination_node:
+            color:
+            *args:
+            **kwargs:
         """
-        super(Edge, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.arrowSize = 8.0
         self.sourcePoint = QPointF()
@@ -97,7 +96,6 @@ class Edge(QGraphicsItem):
                                                  -self.arrowSize,
                                                  self.arrowSize,
                                                  self.arrowSize)
-
         return output_rect
 
     def paint(self, painter, option, widget):

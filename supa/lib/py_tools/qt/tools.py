@@ -1,9 +1,9 @@
-from qtpy.QtWidgets import QFrame, QWidget, QLayout
+from typing import Callable
+
+from qtpy.QtWidgets import QFrame, QLayout
 from qtpy.QtGui import QColor, QPalette
 
 from smks_core.logging import LOGGER, get_, Indent
-from smks_core.python.lists import print_list
-from supa.lib.py_tools.exceptions import NoLayoutError
 
 
 #  __             ___ ___ ___  ___
@@ -39,11 +39,11 @@ def create_separator(shape=QFrame.HLine, shadow=QFrame.Sunken):
     return sep
 
 
-def get_nice_name(callback):
+def get_nice_name(callback: Callable):
     return ' '.join([n.capitalize() for n in callback.__name__.split('_')])
 
 
-def get_tool_tip(callback):
+def get_tool_tip(callback: Callable):
     tool_tip = callback.__doc__
     if tool_tip:
         tool_tip = tool_tip.strip()

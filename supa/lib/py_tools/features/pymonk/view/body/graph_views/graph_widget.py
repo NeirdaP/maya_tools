@@ -1,9 +1,15 @@
+from typing import List
+
+from smks_core.pymonk.assets.maya.limbs.maya_limb import MayaLimb
+from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import \
+    MayaLimbModel
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,
                                             MicroBadge, BendExtremeBadge, )
 from .abstract_graph_widget import AbstractGraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
     graph_edge import Edge
+from .graph_items.graph_node import GraphNode
 from .graph_items.limb_graph_nodes import LimbNode
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
     AttributesEnum as Ae)
@@ -115,18 +121,17 @@ class GraphWidget(AbstractGraphWidget):
         return abs_position
 
     @staticmethod
-    def get_relative_position(absolute_position, offset=(0, 0),
-                              parent_node=None):
+    def get_relative_position(absolute_position: List[int],
+                              offset: List[int]=(0, 0),
+                              parent_node: GraphNode=None):
         """
         Get relative position from given absolute position.
-        :param absolute_position: x, y position
-        :type absolute_position:  (int, int), [int, int]
-        :param offset: x, y offset
-        :type offset: (int, int), [int, int]
-        :param parent_node: optional parent node, if any.
-        :type parent_node: QGraphicsItem
-        :return: absolute position
-        :rtype: (int, int), [int, int]
+        Args:
+            absolute_position: x, y position
+            offset: x, y offset
+            parent_node: optional parent node, if any.
+
+        Returns: absolute position
         """
         if absolute_position == (0, 0):
             # Get relative position
@@ -141,18 +146,18 @@ class GraphWidget(AbstractGraphWidget):
             relative_position = absolute_position
         return relative_position
 
-    def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
+    def draw_limb(self, limb_model: MayaLimbModel, limb: MayaLimb,
+                  edge_color: str, parent_node: GraphNode=None) -> GraphNode:
         """
-        :param limb_model:
-        :type limb_model: MayaLimbModel
-        :param limb:
-        :type limb: MayaLimb
-        :param edge_color:
-        :type edge_color:
-        :param parent_node:
-        :type parent_node: GraphNode
-        :return:
-        :rtype: GraphNode
+
+        Args:
+            limb_model:
+            limb:
+            edge_color:
+            parent_node:
+
+        Returns:
+
         """
         assert self.controller, f'Expected self.controller, got: ' \
                                 f'{self.controller}. Please set_controller ' \
