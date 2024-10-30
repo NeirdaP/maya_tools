@@ -41,7 +41,6 @@ class CharacterPatcher(AbstractPatcher):
         self._is_adult = self.kitsu.is_adult(self.asset_name)
         self._is_woman = self.kitsu.is_woman(self.asset_name)
         self._has_eyelashes = self.kitsu.has_eyelashes(self.asset_name)
-        self._has_heels = self.kitsu.needs_heels_patch(self.asset_name)
 
         self.log.info(f'self.is_adult: {self.is_adult}')
         self.log.info(f'self.is_woman: {self.is_woman}')
@@ -122,8 +121,7 @@ class CharacterPatcher(AbstractPatcher):
 
     @try_report
     def woman_lips_patch(self):
-        """Apply roll offset to the foot ik nulls in order to lift the heels at
-            a proper height for high heels shoes."""
+        """Apply men/child or woman lips if needed."""
         self.log.info('Applying woman_lips_patch...')
         # value = self.is_woman
         # self.log.info(f'Setting female_attr: {self.female_attr} to value: '
@@ -140,6 +138,11 @@ class CharacterPatcher(AbstractPatcher):
         self.woman_lips_patch()
 
     def _patch_space_switch_parents(self):
+        """
+        Adjusts space switch parent matrices for IK controls on specified limbs.
+        Iterates over left and right sides to align parent matrices for `hand` and `foot` IK controls with a reference parent. Ensures consistent transformations by updating parent constraints.
+        """
+
         suffix = '_parent'
         self.log.info('Patching space switch parents...')
         for side in 'lr':
@@ -148,7 +151,7 @@ class CharacterPatcher(AbstractPatcher):
                 self.log.info(f'{get_(2)}limb: {limb}')
                 self.log.info(f'{get_(2)}ref_limb: {ref_limb}')
                 base_name = f'{side}_{limb}_ik'
-                parents = pm.ls(f'{base_name}*{suffix}')
+                parents = pm.ls(f'{base_name}*{suffix}', recursive=True)
 
                 ref_parent = None
                 for i, parent in enumerate(parents):
