@@ -227,6 +227,8 @@ class CharacterPatcher(AbstractPatcher):
                            ('pr_head013_leftScale_msh.visibility', 0),
                            ('pr_head013_bottomTipL_msh.visibility', 0),
                            ('pr_head013_bottomTipR_msh.visibility', 0)],
+            'conductriceTaxi001': [
+                ('c_shirt_shoulder_front_auto_follow_10_mdl', 0.3), ],
             'papyBernard009': [('pr_head013_lockFront_msh.visibility', 0),
                            ('pr_head013_lockBottom_msh.visibility', 0),
                            ('pr_head013_bottomStraps_msh.visibility', 0),
