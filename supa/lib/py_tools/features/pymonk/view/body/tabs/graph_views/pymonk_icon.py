@@ -6,7 +6,7 @@ from supa import resources
 class PymonkIcon(QtSvg.QGraphicsSvgItem):
     def __init__(self):
         self.file_path = resources.get_icon_path_from_name('pymonk_yellow')
-        super(PymonkIcon, self).__init__(self.file_path)
+        super().__init__(self.file_path)
         self.icon_width = 128
         self.icon_height = 128
 

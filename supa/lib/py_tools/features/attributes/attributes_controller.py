@@ -177,7 +177,7 @@ class AttributesController(object):
 
     @property
     def _ignored_channels(self):
-        # xforms = self.model.ignored_xforms
+        # xforms = self.models.ignored_xforms
         # axes = 'xyz'
 
         # xforms_short = [xform + axis for axis in axes for xform in xforms]

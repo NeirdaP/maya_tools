@@ -14,7 +14,7 @@ class AnimAnimateMenu(_AbstractLimbMenu):
         super().set_controller(controller)
         assert self.controller, f'Expected a self.controller, got: ' \
                                 f'{self.controller}.'
-        assert self.model, 'Please set a model using set_model() method first.'
+        assert self.model, 'Please set a models using set_model() method first.'
 
         self.controller.set_hovered_as_target()
 

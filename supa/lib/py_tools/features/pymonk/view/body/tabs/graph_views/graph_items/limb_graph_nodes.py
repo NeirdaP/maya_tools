@@ -2,8 +2,7 @@ from qtpy.QtGui import QColor
 
 from smks_core.logging import LOGGER
 
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import GraphNode
 
 
 class LimbNode(GraphNode):

@@ -21,7 +21,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     **Attributes:**
 
     * `_controller` (Controller): The controller for the graph widget.
-    * `_model` (Model): The model for the graph widget.
+    * `_model` (Model): The models for the graph widget.
     * `asset_name` (str): The name of the asset that the graph widget is
     displaying.
 
@@ -89,6 +89,8 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         Make sure the customContextMenuRequested is connected only once by
         trying to disconnect it first.
         """
+        assert self.controller, (f'Expected a controller, got: '
+                                 f'{self.controller}')
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         try:
             self.customContextMenuRequested.disconnect()

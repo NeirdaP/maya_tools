@@ -2,8 +2,8 @@ from abc import abstractmethod
 
 from qtpy.QtWidgets import QWidget, QGridLayout
 
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
-    picker_graph_widget import PickerGraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.picker.anim_picker_tab_widget import \
+    AnimPickerTabWidget
 
 
 class _AbstractAssetEditWidget(QWidget):
@@ -11,7 +11,7 @@ class _AbstractAssetEditWidget(QWidget):
         super().__init__(*args, **kwargs)
         self._controller = None
 
-        self._current_graph_index = 0
+        self._current_tab_index = 0
 
         self.setEnabled(False)
 
@@ -20,11 +20,16 @@ class _AbstractAssetEditWidget(QWidget):
         self.layout().setContentsMargins(0, 0, 0, 0)
 
         # Graph Layout --------------------------------------------------------
-        self.anim_picker_graph = PickerGraphWidget()
+        # self.anim_picker_graph = PickerGraphWidget()
+        self.picker_tab = AnimPickerTabWidget()
 
     @property
     def controller(self):
         return self._controller
+
+    @property
+    def model(self):
+        return self.controller.model
 
     @property
     def refresh(self) -> bool:
@@ -36,25 +41,21 @@ class _AbstractAssetEditWidget(QWidget):
         return self._refresh
 
     @property
-    def model(self):
-        return self.controller.model
-
-    @property
     def current_graph(self):
-        return self.graphs[self._current_graph_index]
+        return self.tabs[self._current_tab_index].graph
 
     @abstractmethod
     def set_controller(self, controller):
         self._controller = controller
-        for graph in self.graphs:
-            graph.set_controller(self.controller)
-            graph.connect_context_menu_signal()
+        for tab in self.tabs:
+            tab.set_controller(controller)
+
 
     def set_mode(self, index: int):
         self.controller.set_mode(index)
 
     def tab_changed(self, index: int):
-        self._current_graph_index = index
+        self._current_tab_index = index
         # for graph in self.graphs:
         #     if graph is self.current_graph:
         #         graph.connect_context_menu_signal()
@@ -67,8 +68,8 @@ class _AbstractAssetEditWidget(QWidget):
 
     def initialize(self):
         self.setEnabled(True)
-        for graph in self.graphs:
-            graph.initialize()
+        for tab in self.tabs:
+            tab.graph.initialize()
 
     def set_current_limbs(self, selected_limbs, limbs_dict):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)

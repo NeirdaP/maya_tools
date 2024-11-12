@@ -1,7 +1,6 @@
 from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
-from smks_core.maya.selection.pymel import select_items
 from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.python.dicts import count_key_occurrences
@@ -45,13 +44,13 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
     def _create_asset(self) -> MayaAsset:
         """
         Check if no asset_root already exists in the scene. If not,
-        ask user to input a new original character name and order model to
+        ask user to input a new original character name and order models to
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
         self.show_progress_dialog('_create_asset')
         self.log.info('Creating asset')
-        select_items([])
+        self.maya_controller.select_items([])
         name = self._get_user_name_input()
         asset = MayaAsset(model=None, name=name,
                          naming_convention_name=self.ui_naming_convention_name)
@@ -133,7 +132,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
     def create_asset(self) -> MayaAsset:
         """
         Check if no asset_root already exists in the scene. If not,
-        ask user to input a new original character name and order model to
+        ask user to input a new original character name and order models to
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """

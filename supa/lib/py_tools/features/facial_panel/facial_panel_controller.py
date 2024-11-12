@@ -93,7 +93,7 @@ class FacialPanelController(PymonkMayaController):
         Add To Result Set.
 
         Add selected items to the result set which should contain any
-        final geometry that should affect the main model as blendshapes
+        final geometry that should affect the main models as blendshapes
         (head, eyebrows, eyelids, etc...)
         Their name should follow that pattern:
         - head_result_bs -> head_msh or body_msh
@@ -139,7 +139,7 @@ class FacialPanelController(PymonkMayaController):
             self.model.replace_result_set = True
         else:
             self.model.replace_result_set = False
-        LOGGER.debug(f'self.model.replace_result_set: '
+        LOGGER.debug(f'self.models.replace_result_set: '
                      f'{self.model.replace_result_set}')
 
     def add_to_head_children_set_check_box_changed(self, state):
@@ -147,7 +147,7 @@ class FacialPanelController(PymonkMayaController):
             self.model.replace_head_children_set = True
         else:
             self.model.replace_head_children_set = False
-        LOGGER.debug(f'self.model.replace_head_children_set: '
+        LOGGER.debug(f'self.models.replace_head_children_set: '
                      f'{self.model.replace_head_children_set}')
 
     def add_to_hide_set_check_box_changed(self, state):
@@ -155,5 +155,5 @@ class FacialPanelController(PymonkMayaController):
             self.model.replace_hide_set = True
         else:
             self.model.replace_hide_set = False
-        LOGGER.debug(f'self.model.replace_hide_set: '
+        LOGGER.debug(f'self.models.replace_hide_set: '
                      f'{self.model.replace_hide_set}')

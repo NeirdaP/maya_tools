@@ -14,7 +14,7 @@ from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 # class CreateWidgetModel(extendable_model.ExtendableModel):
-#     """Attributes holder model."""
+#     """Attributes holder models."""
 #     def __init__(self):
 #         """Initialize constructor."""
 #         super(CreateWidgetModel, self).__init__()

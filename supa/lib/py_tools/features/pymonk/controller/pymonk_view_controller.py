@@ -15,8 +15,10 @@ from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.assets.asset_structures import AssetStructures
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.python.lists import print_list
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -72,19 +74,20 @@ class PymonkViewController(_PymonkViewAnimController):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _get_user_limb_type_input(self) -> str:
+    def _get_user_limb_label_input(self) -> str:
         """
         Returns:
             User defined custom limb name.
         """
-        return self.view_controller.get_custom_limb_type()
+        return self.view_controller.get_limb_label_from_user()
 
     def _get_user_limb_type(self) -> str:
         """
         Returns:
             User defined limb type name.
         """
-        limb_names = LimbSettingsManager.get_names()
+        limb_names = LimbSettingsRegistry.get_names()
+        print_list(limb_names, 'limb_names')
         limb_type_menu = SelectContextMenu(limb_names)
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
@@ -235,7 +238,16 @@ class PymonkViewController(_PymonkViewAnimController):
 
         self.set_animation_mode()
 
-    def _create_asset_guides_and_msh_grp(self):
+    @staticmethod
+    def _set_asset_guides_dimensions(asset, height, size):
+        fly_guide = asset.guides[2]
+        fly_guide.ty.set(height * 0.66)
+        for guide_jnt in asset.guide_joints:
+            # adapt size to a joint radius (half diameter) and add 10%
+            radius = (size * .5) * 1.1
+            guide_jnt.radius.set(radius)
+
+    def _create_sized_asset_guides_and_msh_grp_from_selection(self):
         """
         Run a half actorize:
         - Ask for an asset name and then use it to create a new Pymonk Asset
@@ -252,20 +264,15 @@ class PymonkViewController(_PymonkViewAnimController):
         height, size = get_height_and_size_from_items(selected_transforms)
 
         self._create_asset()
-        # self.build_asset_guides()
+
         asset = self.asset
+
         if not self.create_fly:
             asset.segments = 2
-            LOGGER.info(f'asset.segments: {asset.segments}')
-            assert asset.segments == 2, (f'Expected segments == 2, '
-                                         f'got: {asset.segments}')
+
         asset.build_all_guides()
-        fly_guide = asset.guides[2]
-        fly_guide.ty.set(height * 0.66)
-        for guide_jnt in asset.guide_joints:
-            # adapt size to a joint radius (half diameter) and add 10%
-            radius = (size * .5) * 1.1
-            guide_jnt.radius.set(radius)
+
+        self._set_asset_guides_dimensions(asset, height, size)
 
         self._build_asset_mod(asset)
         asset.add_msh_grp_content(selected_transforms)
@@ -326,7 +333,7 @@ class PymonkViewController(_PymonkViewAnimController):
         self.show_progress_dialog('actorize')
         LOGGER.info(f'self.handler.dialog: {self.handler.dialog}')
         self.log.info('Actorizing asset')
-        self._create_asset_guides_and_msh_grp()
+        self._create_sized_asset_guides_and_msh_grp_from_selection()
         self._build_asset_rig(asset=self.asset)
 
     @undoable
@@ -435,7 +442,7 @@ class PymonkViewController(_PymonkViewAnimController):
         (Don't forget to build the final rig when done)
         """
         self.show_progress_dialog('create_asset_guides_and_msh_grp ')
-        self._create_asset_guides_and_msh_grp()
+        self._create_sized_asset_guides_and_msh_grp_from_selection()
 
     def set_mode(self, index):
         mode_label = self.modes[index]
@@ -443,16 +450,21 @@ class PymonkViewController(_PymonkViewAnimController):
         callback()
 
     def set_limbs_mode(self):
+        """Set limb mode."""
         self.message('Limbs mode')
         self.asset.set_limbs_mode()
         # self.maya_controller.set_maya_to_limbs_mode()
 
     def set_guides_mode(self):
+        """Show Guides and Hide limbs, system and anim groups."""
         self.message('Guides mode')
         self.asset.set_guides_mode()
         # self.maya_controller.set_maya_to_guides_mode()
 
     def set_animation_mode(self):
+        """
+        Show Animation Controllers and Hide limbs, system and guides.
+        """
         self.message('Animation mode')
         self.asset.set_animation_mode()
         # self.maya_controller.set_maya_to_animation_mode()

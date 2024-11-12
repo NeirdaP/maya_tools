@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
@@ -27,5 +28,4 @@ class PymonkView(_AbstractGraphViewDialog):
         super().set_controller(controller)
 
         self.header.set_controller(controller)
-        self.asset_edit_widget.set_controller(controller)
         self.footer_widget.set_controller(controller)

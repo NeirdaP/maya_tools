@@ -6,7 +6,7 @@ try:
     # reload(scene_dialog)
 
     print('Creating SceneDialog() instance...')
-    # model = scene_dialog.SceneDialogModel()
+    # models = scene_dialog.SceneDialogModel()
     new_ui = scene_dialog.SceneDialog()
     new_ui.show()
 

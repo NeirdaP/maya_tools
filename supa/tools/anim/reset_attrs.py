@@ -33,7 +33,7 @@ class ResetAttrs(AMTool):
         force_init_model = False
 
         if not self.model or force_init_model:
-            print('creating new model')
+            print('creating new models')
             self.model = reset_attributes_dialog.ResetAttributesModel()
         my_ui = reset_attributes_dialog.ResetAttributesDialog(self.model)
         my_ui.show()

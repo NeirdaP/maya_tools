@@ -39,7 +39,7 @@ class _AbstractHeader(QWidget):
     **Attributes:**
 
     * `controller` ([`Controller`]): The controller for this layout.
-    * `model` ([`Model`]): The model for this layout.
+    * `models` ([`Model`]): The models for this layout.
     * `asset_name` ([`str`]): The name of the asset that is currently being
     displayed.
 

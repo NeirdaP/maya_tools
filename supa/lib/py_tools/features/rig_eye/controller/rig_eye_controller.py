@@ -17,7 +17,7 @@ from supa.lib.py_tools.qt.decorators import notify_user
 class RigEyeController(PymonkViewController):
     """
     Class that deals with User's actions in the view, and updates the UI
-    model and the Maya scene accordingly (the model)
+    models and the Maya scene accordingly (the models)
     """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -122,7 +122,7 @@ class RigEyeController(PymonkViewController):
     #     :rtype: Nonetype
     #     """
     #     ind = Indent(indent)
-    #     LOGGER.debug('{}Initializing eye_loc model...'.format(ind.nt()))
+    #     LOGGER.debug('{}Initializing eye_loc models...'.format(ind.nt()))
     #
     #     # self.eye_loc.set_value('naming_convention', self.naming_convention)
     #     self.ui_naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
@@ -143,7 +143,7 @@ class RigEyeController(PymonkViewController):
     # @undoable
     # def create_eye_limb(self, indent=0):
     #     """
-    #     Create a new EyeModelLoc that holds a new model and initialize it
+    #     Create a new EyeModelLoc that holds a new models and initialize it
     #     """
     #     # limb_controller = LimbController()
     #     LOGGER.info('self.ui_side: {} ({})'.format(
@@ -202,7 +202,7 @@ class RigEyeController(PymonkViewController):
     #
     #         LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
     #         self.core.select()
-    #         # pprint.pprint(self.model.__dict__)
+    #         # pprint.pprint(self.models.__dict__)
     #         LOGGER.info('Done creating msh.')
     #
     # @undoable
@@ -332,7 +332,7 @@ class RigEyeController(PymonkViewController):
             LOGGER.debug(f'{SPACE}- {_}')
 
         for part in self.buildable_parts:
-            LOGGER.info(f'self.global_setup_grp (after set model): '
+            LOGGER.info(f'self.global_setup_grp (after set models): '
                         f'{self.global_setup_grp}')
             part.update_uvs()
 

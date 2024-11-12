@@ -70,8 +70,8 @@ class Ui(MayaDialog):
         logger.setLevel(LOGGER.INFO)
 
         logger.debug(f'self: {self}')
-        logger.debug('Initializing self.model...')
-        logger.debug(f'self.model: {self.model}')
+        logger.debug('Initializing self.models...')
+        logger.debug(f'self.models: {self.model}')
 
         # Settings ############################################################
         # Styles
@@ -378,7 +378,7 @@ class Ui(MayaDialog):
         # # Set selected_asset to asset_name_property
         # logger.info(
         #     'self.asset_name_property: {}'.format(
-        #         self.model.asset_name_property))
+        #         self.models.asset_name_property))
 
         # Set export_name_line to data_name
         export_name = self.model.anim_data[self.model.selected_data_file].get(
@@ -461,11 +461,11 @@ class Ui(MayaDialog):
         logger.debug('Getting registered projects...')
         self.model.registered_projects = data_manager.get_registered_projects()
         logger.debug(
-            'self.model.registered_projects: {}'
+            'self.models.registered_projects: {}'
             .format(self.model.registered_projects))
 
         if not self.model.registered_projects:
-            message = (f'No self.model.registered_projects: '
+            message = (f'No self.models.registered_projects: '
                        f'{self.model.registered_projects}')
             logger.warning(message)
             # raise RuntimeError(message)

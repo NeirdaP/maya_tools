@@ -43,14 +43,17 @@ class ViewController(MayaMVCController):
         else:
             raise NameError('Unable to get character name.')
 
-    def get_custom_limb_type(self, prefilled=''):
+    def get_limb_label_from_user(self, prefilled: str=None) -> str:
         """
-        Run an InputDialog to ask the User to type a custom limb type
-        :param prefilled: optional prefilled type name
-        :type prefilled: str
-        :return: custom limb type
-        :rtype: str
+        Run an InputDialog to ask the User to type a custom limb label
+        Args:
+            prefilled: optional prefilled type name
+
+        Returns:
+            User defined label str.
         """
+        if prefilled is None:
+            prefilled = ''
         name_dialog = NameInputDialog(name=prefilled, parent=self.view)
         if name_dialog.exec_():
             custom_limb_type = name_dialog.textValue()

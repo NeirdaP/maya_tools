@@ -8,7 +8,7 @@ from qtpy.QtWidgets import QGraphicsItem
 
 from smks_core.python.math_tools import PI
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.graph_node import \
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import \
     GraphNode
 
 

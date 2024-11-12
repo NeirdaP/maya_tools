@@ -3222,7 +3222,7 @@ class Ui_FacialToolBox(object):
     def retranslateUi(self, FacialToolBox):
         FacialToolBox.setWindowTitle(qt_abstraction.QApplication.translate("FacialToolBox", "Ubisoft | Facial Tool Box 1.0", None))
         self.toolButtonPrepareModel.setToolTip(qt_abstraction.QApplication.translate("FacialToolBox", "Head preparation.", None))
-        self.toolButtonPrepareModel.setText(qt_abstraction.QApplication.translate("FacialToolBox", "Prepare model", None))
+        self.toolButtonPrepareModel.setText(qt_abstraction.QApplication.translate("FacialToolBox", "Prepare models", None))
         self.label_13.setText(qt_abstraction.QApplication.translate("FacialToolBox", "Model scene: ", None))
         self.lineEditModelScene.setToolTip(qt_abstraction.QApplication.translate("FacialToolBox", "The modeling scene.", None))
         self.pushButtonLoadModelScene.setToolTip(qt_abstraction.QApplication.translate("FacialToolBox", "Load the modeling scene.", None))

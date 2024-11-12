@@ -52,7 +52,7 @@ class MixamoToolsDialog(MayaDialog):
         self.setWindowIcon(self.icon)
 
         LOGGER.debug(
-            'self.model.connect_mode: {}'.format(self.model.connect_mode))
+            'self.models.connect_mode: {}'.format(self.model.connect_mode))
 
         main_layout = QVBoxLayout()
 
@@ -230,17 +230,17 @@ class MixamoToolsDialog(MayaDialog):
             self._connect_mode_changed)
 
     def _initialize(self):
-        LOGGER.debug('self.model {}'.format(self.model))
-        LOGGER.debug('self.model.mesh: {}'.format(self.model.mesh))
-        LOGGER.debug('self.model.root_joint: {}'.format(
+        LOGGER.debug('self.models {}'.format(self.model))
+        LOGGER.debug('self.models.mesh: {}'.format(self.model.mesh))
+        LOGGER.debug('self.models.root_joint: {}'.format(
             self.model.root_joint))
-        LOGGER.debug('self.model.rest_frame: {}'.format(
+        LOGGER.debug('self.models.rest_frame: {}'.format(
             self.model.rest_frame))
         LOGGER.debug(
-            'self.model.bind_pose_frame: {}'.format(
+            'self.models.bind_pose_frame: {}'.format(
                 self.model.bind_pose_frame))
         LOGGER.debug(
-            'self.model.connect_mode: {}'.format(self.model.connect_mode))
+            'self.models.connect_mode: {}'.format(self.model.connect_mode))
 
         self.mesh_line.setText(self.model.mesh)
         self.root_joint_line.setText(self.model.root_joint)
@@ -302,20 +302,20 @@ class MixamoToolsDialog(MayaDialog):
         LOGGER.debug('text: {}'.format(text))
         self.model.bind_pose_frame = int(text)
         LOGGER.debug(
-            'self.model.bind_pose_frame: {}'.format(
+            'self.models.bind_pose_frame: {}'.format(
                 self.model.bind_pose_frame))
 
     def _rest_frame_changed(self, text):
         LOGGER.debug('text: {}'.format(text))
         self.model.rest_frame = int(text)
-        LOGGER.debug('self.model.rest_frame: {}'.format(
+        LOGGER.debug('self.models.rest_frame: {}'.format(
             self.model.rest_frame))
 
     def _connect_mode_changed(self, mode_index):
         LOGGER.debug('mode_index: {}'.format(mode_index))
         self.model.connect_mode = mode_index
         LOGGER.debug(
-            'self.model.connect_mode: {}'.format(self.model.connect_mode))
+            'self.models.connect_mode: {}'.format(self.model.connect_mode))
 
     def import_mixamo_scene(self):
         scene_path = file_dialog(load=True,
@@ -336,7 +336,7 @@ class MixamoToolsDialog(MayaDialog):
         import_automonk_file(scene_path)
 
     def set_bind_pose(self):
-        LOGGER.debug('self.model.mesh: {}'.format(self.model.mesh))
+        LOGGER.debug('self.models.mesh: {}'.format(self.model.mesh))
         if not self.model.mesh:
             error_dialog = ErrorDialog(
                 'Please Provide a Mesh which is bound to a mixamo skeleton '
@@ -357,7 +357,7 @@ class MixamoToolsDialog(MayaDialog):
         return True
 
     def connect(self):
-        LOGGER.debug('self.model.connect_mode: {}'.format(
+        LOGGER.debug('self.models.connect_mode: {}'.format(
             self.model.connect_mode))
         message = mixamo_tools.connect_mixamo(mode=self.model.connect_mode)
         if message:
@@ -366,6 +366,6 @@ class MixamoToolsDialog(MayaDialog):
             error_dialog.exec_()
 
     def convert(self):
-        LOGGER.debug('self.model.root_joint: {}'.format(
+        LOGGER.debug('self.models.root_joint: {}'.format(
             self.model.root_joint))
         mixamo_tools.convert_skeleton(root_joint=self.model.root_joint)

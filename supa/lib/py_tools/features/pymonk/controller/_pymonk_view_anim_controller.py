@@ -1,5 +1,6 @@
 import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
+from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.decorators import undoable
 from smks_core.python.time import measure_elapsed_time
 
@@ -25,25 +26,25 @@ class _PymonkViewAnimController(_PymonkViewModController):
         assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
 
         amount = len(selected_anims)
-        self.job.start_progress(asset, amount,
-                                status=f'Getting mirror table from '
-                                                   f'{amount} selected '
-                                                   f'controllers')
+        # self.job.start_progress(asset, amount,
+        #                         status=f'Getting mirror table from '
+        #                                            f'{amount} selected '
+        #                                            f'controllers')
         LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
         mirror_table = asset.get_mirror_table(selected_anims,
                                               from_side=self.mirror_from_side)
-        self.job.end_progress(f'mirror_table has been '
-                                          f'successfully queried.')
+        # self.job.end_progress(f'mirror_table has been '
+        #                                   f'successfully queried.')
 
         # ---------------------------------------------------
         filtered_amount = len(mirror_table)
-        self.job.start_progress(asset, filtered_amount,
-                                status=f'Mirroring '
-                                                   f'{filtered_amount} '
-                                                   f'filtered controllers')
+        # self.job.start_progress(asset, filtered_amount,
+        #                         status=f'Mirroring '
+        #                                            f'{filtered_amount} '
+        #                                            f'filtered controllers')
         mirrored = asset.flip_anims_from_table(mirror_table)
-        self.job.end_progress(f'{mirrored}/{amount} controllers '
-                                          f'have been successfully mirrored.')
+        # self.job.end_progress(f'{mirrored}/{amount} controllers '
+        #                                   f'have been successfully mirrored.')
 
         # self.message(f'Mirrored {all_asset_controllers} controllers.')
 
@@ -61,25 +62,25 @@ class _PymonkViewAnimController(_PymonkViewModController):
         assert selected_anims, f'Expected selected_anims, got: {selected_anims}'
 
         amount = len(selected_anims)
-        self.job.start_progress(asset, amount,
-                                status=f'Getting mirror table from '
-                                                   f'{amount} selected '
-                                                   f'controllers')
+        # self.job.start_progress(asset, amount,
+        #                         status=f'Getting mirror table from '
+        #                                            f'{amount} selected '
+        #                                            f'controllers')
         LOGGER.info(f'Querying mirror table from side: {self.from_side}...')
         mirror_table = asset.get_mirror_table(selected_anims,
                                               from_side=self.from_side)
-        self.job.end_progress(f'mirror_table has been '
-                                          f'successfully queried.')
+        # self.job.end_progress(f'mirror_table has been '
+        #                                   f'successfully queried.')
 
         # ---------------------------------------------------
         filtered_amount = len(mirror_table)
-        self.job.start_progress(asset, filtered_amount,
-                                status=f'Mirroring '
-                                                   f'{filtered_amount} '
-                                                   f'filtered controllers')
+        # self.job.start_progress(asset, filtered_amount,
+        #                         status=f'Mirroring '
+        #                                            f'{filtered_amount} '
+        #                                            f'filtered controllers')
         mirrored = asset.mirror_anims_from_table(mirror_table)
-        self.job.end_progress(f'{mirrored}/{amount} controllers '
-                                          f'have been successfully mirrored.')
+        # self.job.end_progress(f'{mirrored}/{amount} controllers '
+        #                                   f'have been successfully mirrored.')
 
         # self.message(f'Mirrored {all_asset_controllers} controllers.')
 
@@ -113,12 +114,13 @@ class _PymonkViewAnimController(_PymonkViewModController):
 
         amount = len(selected_anims)
 
-        self.job.start_progress(asset, amount,
-                                status=f'Resetting {amount} '
-                                                   f'selected controllers')
-        self.maya_controller.reset_anim_controllers(selected_anims)
-        self.job.end_progress(f'{amount} controllers have been '
-                                          f'successfully reset.')
+        # self.job.start_progress(asset, amount,
+        #                         status=f'Resetting {amount} '
+        #                                            f'selected controllers')
+        # self.maya_controller.reset_anim_controllers(selected_anims)
+        reset_items_attrs(selected_anims)
+        # self.job.end_progress(f'{amount} controllers have been '
+        #                                   f'successfully reset.')
 
         self.message(f'Reset {amount} controllers.')
 
@@ -131,7 +133,7 @@ class _PymonkViewAnimController(_PymonkViewModController):
 
     def set_level_of_detail(self, level):
         """
-        Set the level of detail for the nodes in the current model.
+        Set the level of detail for the nodes in the current models.
 
         Args:
             level: The level of detail.

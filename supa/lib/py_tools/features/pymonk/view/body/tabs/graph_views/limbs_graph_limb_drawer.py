@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 
-from supa.lib.py_tools.features.pymonk.view.body.graph_views._abstract_limb_drawer import \
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views._abstract_limb_drawer import \
     _AbstractLimbDrawer
 
 

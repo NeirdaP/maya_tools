@@ -1,18 +1,17 @@
 from typing import List
 
 from smks_core.pymonk.assets.maya.limbs.maya_limb import MayaLimb
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import \
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import \
     MayaLimbModel
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,
                                             MicroBadge, BendExtremeBadge, )
 from .abstract_graph_widget import AbstractGraphWidget
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    graph_edge import Edge
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_edge import Edge
 from .graph_items.graph_node import GraphNode
 from .graph_items.limb_graph_nodes import LimbNode
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
-    AttributesEnum as Ae)
+    AttributeRegistry as Ae)
 
 
 class GraphWidget(AbstractGraphWidget):

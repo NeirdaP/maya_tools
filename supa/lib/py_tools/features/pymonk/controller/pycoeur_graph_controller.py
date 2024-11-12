@@ -24,15 +24,15 @@ class PycoeurGraphController(_PymonkGraphViewController):
     PycoeurController class.
 
     This class is a controller for the Pycoeur view. It provides methods for
-    handling user input and interacting with the model.
+    handling user input and interacting with the models.
 
     Attributes:
-        model: The model for the view.
+        models: The models for the view.
         view: The view for the controller.
         read_only: Whether the controller is read-only.
 
     Methods:
-        __init__(model, view):
+        __init__(models, view):
             Initializes the controller.
         _get_context_menu():
             Gets the context menu for the view.

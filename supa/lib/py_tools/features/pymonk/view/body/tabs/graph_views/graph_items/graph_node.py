@@ -1,5 +1,4 @@
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    _abstract_oriented_graph_node import _AbstractOrientedGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._abstract_oriented_graph_node import _AbstractOrientedGraphNode
 
 
 class GraphNode(_AbstractOrientedGraphNode):

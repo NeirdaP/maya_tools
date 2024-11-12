@@ -124,7 +124,7 @@ class SavedDataTableWidget(QTableWidget):
             progress_callback=progress_callback)
 
         logger.debug(
-            'self.model.anim_data: {}'.format(self.model.anim_data))
+            'self.models.anim_data: {}'.format(self.model.anim_data))
         return True
 
     def create_context_menu(self):
@@ -343,7 +343,7 @@ class SavedDataTableWidget(QTableWidget):
                             if self._import_widget.get_data_lock_state(
                                     file_name):
                                 logger.debug(
-                                    "self.model.self.model.selected_data_file "
+                                    "self.models.self.models.selected_data_file "
                                     "'{}' is locked".format(file_name))
                                 table_widget_item.setText('locked')
                         else:

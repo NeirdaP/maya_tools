@@ -17,6 +17,6 @@ class BaseMVCController(object):
         return self._view
 
     def print_model(self):
-        LOGGER.info('self.model: {}'.format(self.model))
+        LOGGER.info('self.models: {}'.format(self.model))
         for key, value in self.model.__dict__.items():
             LOGGER.info('{}- {}: {}'.format(SPACE, key, value))

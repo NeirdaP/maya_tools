@@ -67,7 +67,7 @@ def createCg(name, parent = None, doCtrlSet = True, doSkinSet = True):
     if not mc.isConnected('{0}.message'.format(rigGroup), '{0}.rigGroup'.format(cg)):
         mc.connectAttr('{0}.message'.format(rigGroup), '{0}.rigGroup'.format(cg), f = True)
     mc.select(cl = True)
-    # create ctrlSet attributes.py
+    # create ctrlSet attribute_registry.py
     if not mc.attributeQuery('doCtrlSet', node = cg, ex = True):
         mc.addAttr(cg, ln = 'doCtrlSet', at = 'bool')
     if not mc.attributeQuery('ctrlSet', node = cg, ex = True):
@@ -79,7 +79,7 @@ def createCg(name, parent = None, doCtrlSet = True, doSkinSet = True):
         else: ctrlSet = 'ctrl_{0}'.format(name)
         if not mc.isConnected('{0}.message'.format(ctrlSet), '{0}.ctrlSet'.format(cg)):
             mc.connectAttr('{0}.message'.format(ctrlSet), '{0}.ctrlSet'.format(cg), f = True)
-    # create skinSet attributes.py
+    # create skinSet attribute_registry.py
     if not mc.attributeQuery('doSkinSet', node = cg, ex = True):
         mc.addAttr(cg, ln = 'doSkinSet', at = 'bool')
     if not mc.attributeQuery('skinSet', node = cg, ex = True):
@@ -109,7 +109,7 @@ def createCg(name, parent = None, doCtrlSet = True, doSkinSet = True):
     # create templates attribute
     if not mc.attributeQuery('templates', node = cg, ex = True):
         mc.addAttr(cg, ln = 'templates', multi = True, at = 'message')
-    # create membersVisibility attributes.py
+    # create membersVisibility attribute_registry.py
     if not mc.attributeQuery('membersVisibility', node = cg, ex = True):
         mc.addAttr(cg, ln = 'membersVisibility', at = 'bool')
     membersVisibilityAttr = '{0}.membersVisibility'.format(cg)

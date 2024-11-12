@@ -35,10 +35,10 @@ class RigSelectedWidget(QWidget):
 
         settings = (
             ('Nulls', self.create_nulls_widget),
-            # ('Snap', snap_items_ui.SnapItemsUi(model=self.model)),
-            # ('Display', display_ui.DisplayUi(model=self.model)),
+            # ('Snap', snap_items_ui.SnapItemsUi(models=self.models)),
+            # ('Display', display_ui.DisplayUi(models=self.models)),
             # ('Rivet', rivets_ui.RivetsUi(
-            #     controller=self.controller, model=self.model)),
+            #     controller=self.controller, models=self.models)),
             ('Squash', squash_ui.SquashUi()),
         )
         grid_layout = QGridLayout()

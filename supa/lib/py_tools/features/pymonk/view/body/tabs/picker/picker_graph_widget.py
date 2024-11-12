@@ -1,16 +1,13 @@
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    limb_graph_nodes import PycoeurLimbNode
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
-    square_selection_graph_widget import SquareSelectionGraphWidget
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items. \
-    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
-                             BendExtremeAnim, )
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.limb_graph_nodes import PycoeurLimbNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.square_selection_graph_widget import SquareSelectionGraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
+                                                                                                       BendExtremeAnim, )
 
 
 class PickerGraphWidget(SquareSelectionGraphWidget):
-    tab_label = 'Picker'
+    # tab_label = 'Picker'
 
     def __init__(self, asset_name=None, *args, **kwargs):
         super().__init__(asset_name, *args, **kwargs)
@@ -94,7 +91,7 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
     #     # Create node
     #     node = ControllerNode(self, label=label)
     #     node.set_controller(self.controller)
-    #     node.set_model(self.model)
+    #     node.set_model(self.models)
     #     self.scene().addItem(node)
     #
     #     node.set_node_color(color)

@@ -3,8 +3,7 @@ from qtpy.QtGui import QTextOption
 from qtpy.QtCore import Qt
 
 from smks_core.pymonk.settings.graph_settings import GraphSettings
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    _abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
 
 
 class _AbstractGraphNodeSubPart(_AbstractGraphNode):

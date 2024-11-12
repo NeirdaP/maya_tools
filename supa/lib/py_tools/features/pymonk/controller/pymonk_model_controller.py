@@ -1,14 +1,15 @@
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
 
 from smks_core.pymonk.exceptions import ParentingError
 
@@ -162,5 +163,9 @@ class PymonkModelController(PymonkBaseController):
         self.delete_limb_guides(self.model.limbs.target_limb)
 
     @staticmethod
-    def _get_limb_settings(limb_type):
-        return LimbSettingsManager.get_from_name(limb_type)
+    def _get_limb_settings(build_type, limb_label=None):
+        if limb_label:
+            return LimbSettingsRegistry.get_limb_settings(build_type,
+                                                          limb_label=limb_label)
+        else:
+            return LimbSettingsRegistry.get_limb_settings(build_type)

@@ -37,7 +37,7 @@ class DevDialog(AMTool):
         # return 240, 220, 0
 
     # @property
-    # def model(self):
+    # def models(self):
     #     if not self._model:
     #         from supa.lib.py_tools.qt.dialogs import display_dialog
     #         self._model = display_dialog.DisplayDialogModel()

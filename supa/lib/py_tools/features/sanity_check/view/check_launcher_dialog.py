@@ -76,7 +76,7 @@ class CheckLauncherDialog(DockableDialog):
         checks_tab.setLayout(self.checks_layout)  # N1c0
 
 
-        tabs.addTab(test_tab, SmartIcon('model'), "Test blocs")  # N1c0
+        tabs.addTab(test_tab, SmartIcon('models'), "Test blocs")  # N1c0
         tabs.addTab(checks_tab, SmartIcon('clipboard'), "Checks")  # N1c0
         tabs.addTab(bg_color_tab, SmartIcon('rainbow'), "Bg Color")  # N1c0
 

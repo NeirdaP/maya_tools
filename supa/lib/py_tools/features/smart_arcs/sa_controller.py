@@ -37,7 +37,7 @@ class SmartArcsController(object):
         self.view.set_controller(self)
 
     def set_model(self, model):
-        """Set a new model instance."""
+        """Set a new models instance."""
         self.model = model
 
     def query_base_name(self):

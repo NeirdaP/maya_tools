@@ -7,10 +7,8 @@ from qtpy.QtGui import QPen, QTextOption
 from smks_core.logging import LOGGER
 from smks_core.pymonk.settings.graph_settings import GraphSettings
 
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    _abstract_graph_node import _AbstractGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    exceptions import NodeDirectionError
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.exceptions import NodeDirectionError
 
 
 AXES_2D = 'xy'
@@ -359,7 +357,7 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
                 self.controller.add_position_to_update(self, position)
                 try:
                     self.position_callback()
-                    # self.model.add_size_to_update(self, node_size)
+                    # self.models.add_size_to_update(self, node_size)
                     # self.controller.set_pymel_graph_size()
 
                 except RuntimeError as e:

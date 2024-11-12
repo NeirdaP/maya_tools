@@ -85,7 +85,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
         LOGGER.debug('saved_data_text_changed({})'.format(text))
         self.model.export_name_property = text
         LOGGER.debug(
-            'self.model.export_name_property: {}'
+            'self.models.export_name_property: {}'
             .format(self.model.export_name_property))
 
     # QListWidget.currentItemChanged
@@ -219,7 +219,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
                 progress_callback=progress_callback)
 
         LOGGER.debug(
-            'self.model.anim_data: {}'.format(self.model.anim_data))
+            'self.models.anim_data: {}'.format(self.model.anim_data))
 
         if self.model.anim_data:
             progress_dialog = supa.lib.py_tools.qt.dialogs.progress_dialog.ProgressDialog('Filtering Data...')
@@ -291,12 +291,12 @@ class SavedDataWidget(QtWidgets.QListWidget):
 
                         if self._import_widget.get_data_lock_state(file_name):
                             LOGGER.debug(
-                                "self.model.anim_file_property '{}' is "
+                                "self.models.anim_file_property '{}' is "
                                 "locked".format(file_name))
                             self._import_widget.set_item_locked(list_item)
                         else:
                             LOGGER.debug(
-                                "self.model.anim_file_property '{}' is "
+                                "self.models.anim_file_property '{}' is "
                                 "unlocked".format(file_name))
                             self._import_widget.set_item_unlocked(list_item)
 
@@ -309,6 +309,6 @@ class SavedDataWidget(QtWidgets.QListWidget):
 
         else:
             LOGGER.debug(
-                "self.model.anim_data is empty '{}'"
+                "self.models.anim_data is empty '{}'"
                 .format(self.model.anim_data))
             return False

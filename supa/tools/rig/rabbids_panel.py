@@ -35,11 +35,11 @@ class RabbidsPanel(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        # from supa.lib.py_tools.features.pymonk import model, controller
+        # from supa.lib.py_tools.features.pymonk import models, controller
         # initialize_model = True
-        # if not self.model or initialize_model:
-        #     self.model = model.Model()
-        # new_controller = controller.Controller(self.model)
+        # if not self.models or initialize_model:
+        #     self.models = models.Model()
+        # new_controller = controller.Controller(self.models)
         # new_controller.fire_view()
 
         # os.environ['UAS_SCRIPTS_ROOT']=r'd:\dev\__UAS_GIT\auto_rig_for_supa\python-libs'

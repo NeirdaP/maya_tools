@@ -6,7 +6,7 @@ try:
     # reload(optimize_ui)
 
     print('Creating SceneDialog() instance...')
-    # model = optimize_ui.OptimizeDialogModel()
+    # models = optimize_ui.OptimizeDialogModel()
     new_ui = optimize_ui.OptimizeDialog()
     new_ui.show()
 

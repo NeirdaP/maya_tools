@@ -26,7 +26,7 @@ class CurveToolsUi(QtWidgets.QWidget):
         """Constructor."""
         super(CurveToolsUi, self).__init__(*args, **kwargs)
         self.controller = controller
-        # self.model = self.controller.model
+        # self.models = self.controller.models
 
         # Extend Model
         # self.controller.extend_model(g_crv_ui.RigIkChainUiModel())

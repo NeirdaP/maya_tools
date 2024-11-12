@@ -1,12 +1,10 @@
-from smks_core.logging import LOGGER
-from .graph_items.badge_graph_nodes import FkBadge
-from .graph_widget import GraphWidget
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.guide_graph_nodes import \
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget import GraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.guide_graph_nodes import \
     (BaseGuideGraphNode, TipGuideGraphNode, UpGuideGraphNode, SplitGuideGraphNode, )
 
 
 class GuidesGraphWidget(GraphWidget):
-    tab_label = 'Guides'
+    # tab_label = 'Guides'
 
     def __init__(self, asset_name=None, *args, **kwargs):
         super().__init__(asset_name, *args, **kwargs)
@@ -26,7 +24,7 @@ class GuidesGraphWidget(GraphWidget):
     #     # Create node
     #     node = LimbNode(self, label=label)
     #     node.set_controller(self.controller)
-    #     node.set_model(self.model)
+    #     node.set_model(self.models)
     #     self.scene().addItem(node)
     #
     #     node.set_node_color(color)

@@ -75,9 +75,9 @@ class ResetAttributesDialog(MayaDialog):
 
     def _init_ui(self):
         # LOGGER.debug(
-        #     'self.model.ignored_xforms: {}'.format(self.model.ignored_xforms))
+        #     'self.models.ignored_xforms: {}'.format(self.models.ignored_xforms))
         # for check_box, xform_short in zip(self.check_boxes, BASE_XFORMS):
-        #     state = (1 - int(xform_short in self.model.ignored_xforms))
+        #     state = (1 - int(xform_short in self.models.ignored_xforms))
         #     LOGGER.debug('setting check_box {} at state {}'.format(
         #         check_box.text(), state))
         #     check_box.setChecked(state)
@@ -98,16 +98,16 @@ class ResetAttributesDialog(MayaDialog):
     # QPushButton clicked callbacks
 
     # def _update_ignored_xforms(self):
-    #     self.model.ignored_xforms = ''
+    #     self.models.ignored_xforms = ''
     #     for xform_short, check_box in zip(BASE_XFORMS, self.check_boxes):
-    #         self.model.ignored_xforms += (
+    #         self.models.ignored_xforms += (
     #             xform_short * (1 - int(check_box.isChecked()))
     #         )
-    #     LOGGER.debug('self.model.ignored_xforms are now: {}'.format(
-    #         self.model.ignored_xforms))
+    #     LOGGER.debug('self.models.ignored_xforms are now: {}'.format(
+    #         self.models.ignored_xforms))
 
     # def _get_exceptions(self):
-    #     return self.model.exceptions + self.ignored_channels()
+    #     return self.models.exceptions + self.ignored_channels()
 
     # QCheckBox stateChanged callbacks
     # @decorators.notify_user

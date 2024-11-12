@@ -83,7 +83,7 @@ class CreateSkinProxyWidget(QWidget):
 
     def _set_pre_inter(self, value):
         """
-        Set model attr to text value
+        Set models attr to text value
         :param value: new pre_inter text
         :type value: float
         """
@@ -91,7 +91,7 @@ class CreateSkinProxyWidget(QWidget):
 
     def _set_post_inter(self, value):
         """
-        Set model attr to text value
+        Set models attr to text value
         :param value: new pre_inter text
         :type value: float
         """

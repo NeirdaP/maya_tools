@@ -7,7 +7,7 @@ class StickerfaceToolsDialog(MayaDialog):
     ui_name = 'Squash_Dialog'
 
     def __init__(self, parent=None):
-        # self.model = model
+        # self.models = models
         super().__init__()
 
         self.setLayout(QVBoxLayout())

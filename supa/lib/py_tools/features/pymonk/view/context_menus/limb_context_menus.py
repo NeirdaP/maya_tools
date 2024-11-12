@@ -23,7 +23,7 @@ class LimbEditMenu(_AbstractLimbMenu):
 
     def set_controller(self, controller):
         super().set_controller(controller)
-        assert self.model, 'Please set a model using set_model() method first.'
+        assert self.model, 'Please set a models using set_model() method first.'
 
         controller.set_hovered_as_target()
         action_settings = controller.get_limb_edit_action_settings()
@@ -38,7 +38,7 @@ class LimbAnimateMenu(_AbstractLimbMenu):
         super().set_controller(controller)
         assert self.controller, f'Expected a self.controller, got: ' \
                                 f'{self.controller}.'
-        assert self.model, 'Please set a model using set_model() method first.'
+        assert self.model, 'Please set a models using set_model() method first.'
 
         assert controller.limb, f'Expected a limb from controller, got: ' \
                                 f'{controller.limb}.'

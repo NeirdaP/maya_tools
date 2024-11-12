@@ -1,5 +1,6 @@
 from qtpy.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout, QCheckBox
 
+from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
 from supa.lib.py_tools.features.pymonk.view.dialogs.footers.\
     abstract_footer_layout import AbstractFooterWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -21,6 +22,9 @@ class PycoeurFooterWidget(AbstractFooterWidget):
         label.setPixmap(pixmap)
         self.hierarchy_check_box = QCheckBox('Hierarchy')
         self.hierarchy_check_box.setChecked(True)
+
+        self.lod_slider = LodSlider()
+        self.lod_slider.setValue(3)
 
         graph_buttons_layout.addWidget(label)
         graph_buttons_layout.addWidget(self.lod_slider)

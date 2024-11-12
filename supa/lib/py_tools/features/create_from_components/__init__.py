@@ -10,9 +10,9 @@ if __name__ == "__main__":
         from supa.lib.py_tools.features.create_from_components import View
         from supa.lib.py_tools.features.create_from_components import Controller
         
-        model = Model()
+        models = Model()
         view = View()
-        controller = Controller(model, view)
+        controller = Controller(models, view)
     except Exception:
         traceback.print_exc()
     """

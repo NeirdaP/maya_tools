@@ -22,7 +22,7 @@ class RoleDesc ( object ):
 
 class ItemStruct ( object ):
     """
-    Describes the columns of the model and the action to take on qt events/roles.
+    Describes the columns of the models and the action to take on qt events/roles.
 
     .. code:: python
 
@@ -81,7 +81,7 @@ class ItemStruct ( object ):
         Create a RoleDesc. Can be chained. eg Item_struct.build_role(Qt.DisplayRole, 'shotname').add_role(Qt.CheckStateRole, 'checked')
 
         :param role: The role eg: Qt.DisplayRole, Qt.CheckStateRole.
-        :param str attrname: The key in the model datas.
+        :param str attrname: The key in the models datas.
         :param callback: An optionnal function called when accessing or setting the data. If none provided a simple getter/setter is called.
         :return: The new Role.
         :rtype: RoleDesc
@@ -128,7 +128,7 @@ class ItemStruct ( object ):
 
 class GenericTableModel ( QAbstractTableModel ):
     """
-    A Generic table model.
+    A Generic table models.
 
     .. code:: python
 

@@ -172,7 +172,7 @@ re-inject new UVs back into the main geometries on second click.
 
     def update_eye_loc_model(self):
         """
-        Update the current_eye_loc model display
+        Update the current_eye_loc models display
         """
         model_list = [f'{a}: {b}' for a, b
                       in list(self.controller.pymel_limb.safe_model.items())]

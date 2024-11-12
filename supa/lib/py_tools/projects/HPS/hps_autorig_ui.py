@@ -26,7 +26,7 @@ class AutorigUi(MayaDialog):
         self.setWindowIcon(SmartIcon('automonk', color='yellow'))
 
         # Update Model --------------------------------------------------------
-        # self.model = model
+        # self.models = models
         label = QLabel('Reference locator')
         label.setAlignment(Qt.AlignCenter)
         self.root_holder = ItemInputWidget(label=' ', item_type='locator',

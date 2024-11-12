@@ -349,7 +349,7 @@ def getCurrentCamera():
     panel = mc.getPanel(withFocus=True)
     
     if mc.getPanel(typeOf=panel) != 'modelPanel':
-        #just get the first visible model panel we find, hopefully the correct one.
+        #just get the first visible models panel we find, hopefully the correct one.
         for p in mc.getPanel(visiblePanels=True):
             if mc.getPanel(typeOf=p) == 'modelPanel':
                 panel = p

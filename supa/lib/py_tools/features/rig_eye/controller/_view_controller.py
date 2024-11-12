@@ -90,5 +90,5 @@ class ViewController(object):
         LOGGER.info('Checking view type...')
         LOGGER.info('self.view: {}'.format(type(self.view)))
         if isinstance(self.view, EyeDevDialog):
-            LOGGER.info('View is EyeDevDialog! Updating model label...')
+            LOGGER.info('View is EyeDevDialog! Updating models label...')
             self.view.update_eye_loc_model()

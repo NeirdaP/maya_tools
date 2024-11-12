@@ -72,7 +72,7 @@ class PymonkModel(object):
     def current_root_limb_model_index(self):
         """
         integer property stored through a private attribute in the PymonkModel.
-        :return: stored index for the current root limb model
+        :return: stored index for the current root limb models
         """
         return self._current_root_limb_model_index
 

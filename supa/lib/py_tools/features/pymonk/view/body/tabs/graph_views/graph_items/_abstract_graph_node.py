@@ -8,6 +8,8 @@ from qtpy.QtCore import Qt
 from qtpy.QtCore import QRectF
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import \
+    ExtendedMayaLimb
 from smks_core.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import \
     SortableGraphicsItem
@@ -16,14 +18,14 @@ from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import \
 class _AbstractGraphNode(SortableGraphicsItem):
     """
     Abstract Graph Node used in Pymonk Graph view. Can have Edges linking
-    toward children nodes and updates some model attributes when selected by
+    toward children nodes and updates some models attributes when selected by
     user.
     Attributes:
         - color
         - graph
     Properties:
         - controller
-        - model
+        - models
         - label
     Methods:
         - set_controller
@@ -40,7 +42,8 @@ class _AbstractGraphNode(SortableGraphicsItem):
     """
     Type = QGraphicsItem.UserType + 1
 
-    def __init__(self, graph_widget, limb, color=Qt.yellow, *args,
+    def __init__(self, graph_widget, limb: ExtendedMayaLimb, color=Qt.yellow,
+                 *args,
                  **kwargs):
         super().__init__(*args, **kwargs)
         self._controller = None
@@ -57,7 +60,7 @@ class _AbstractGraphNode(SortableGraphicsItem):
         self.margin = GraphSettings.MARGIN
         self.unit = GraphSettings.GRID_UNIT
 
-        self._edges = []  # should it be stored in the model instead?
+        self._edges = []  # should it be stored in the models instead?
 
         self.setToolTip(self.label)
 

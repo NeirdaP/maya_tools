@@ -1,12 +1,12 @@
-from qtpy.QtWidgets import QMenu, QAction
-
 from smks_core.logging import LOGGER
 from smks_core.maya.selection.pymel import select_items
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
 from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 
 from smks_core.python.time import measure_elapsed_time
@@ -17,8 +17,11 @@ from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.\
-    graph_items.guide_graph_nodes import GuideGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.guide_graph_nodes import GuideGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget import \
+    GraphWidget
+from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog import \
+    ChangeLimbTypeDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -30,19 +33,14 @@ from supa.lib.py_tools.features.pymonk.controller._decorators import (
 from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller \
     import PymonkViewController
 
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    background_pixmap import BackgroundGraphicsPixmapItem
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.background_pixmap import BackgroundGraphicsPixmapItem
 from supa.lib.py_tools.features.pymonk.exceptions import (
     MoreThaOneLimbError, MoreThaOneAnimError)
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    exceptions import UnregisteredNodeError
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    graph_node import GraphNode
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
-                             AnimGraphNode)
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    limb_graph_nodes import LimbNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.exceptions import UnregisteredNodeError
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
+                                                                                                       AnimGraphNode)
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.limb_graph_nodes import LimbNode
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog \
     import BackgroundScaleDialog
@@ -63,10 +61,6 @@ class _PymonkGraphViewController(PymonkViewController):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.read_only = False
-
-    @property
-    def asset(self):
-        return self.current_asset
 
     @property
     def hovered_limb_nodes(self):
@@ -105,11 +99,13 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @property
     def hovered_limb_models(self):
-        """pymel_limbs corresponding to the graph nodes currently hovered by
+        """
+        pymel_limbs corresponding to the graph nodes currently hovered by
         user mouse in the graph view.
         Note: if a contextMenu is cast, this property returns an empty list.
         To act on hovered_limb_models when a contextMenu is active, please
-        use target_limb_models property instead."""
+        use target_limb_models property instead.
+        """
         return self.get_hovered_limb_models()
 
     @property
@@ -123,6 +119,18 @@ class _PymonkGraphViewController(PymonkViewController):
         model = graph.model
         return [node for node in model.selected_graph_nodes
                 if isinstance(node, FkAnim)]
+
+    @property
+    def selected_limbs(self):
+        selected_limb_models = self.get_selected_limb_models()
+        return list(map(ExtendedMayaLimb, selected_limb_models))
+
+    @property
+    def selected_limb(self) -> ExtendedMayaLimb:
+        selected_limbs = self.selected_limbs
+        assert len(selected_limbs) == 1, ('Expected exactly 1 selected limb, '
+                                          f'got {len(selected_limbs)}.')
+        return selected_limbs[0]
 
     @property
     def hovered_ik_anims(self):
@@ -413,10 +421,10 @@ class _PymonkGraphViewController(PymonkViewController):
             f'Expected a node of type {AnimGraphNode}, got: {node} (type: ' \
             f'{type(node)}.'
         try:
-            # anim = get_dict_key_from_value(model.nodes, node)
+            # anim = get_dict_key_from_value(models.nodes, node)
             anim = model.nodes.get(node)
         except StopIteration:
-            LOGGER.warning('model.nodes:')
+            LOGGER.warning('models.nodes:')
             for key, value in model.nodes.items():
                 LOGGER.warning(f'    - {key}: {value}')
             raise UnregisteredNodeError(f'Unable to get anim from node '
@@ -445,10 +453,10 @@ class _PymonkGraphViewController(PymonkViewController):
             f'Expected a node of type {GuideGraphNode}, got: {node} (type: ' \
             f'{type(node)}.'
         try:
-            # anim = get_dict_key_from_value(model.nodes, node)
+            # anim = get_dict_key_from_value(models.nodes, node)
             guide = model.nodes.get(node)
         except StopIteration:
-            LOGGER.warning('model.nodes:')
+            LOGGER.warning('models.nodes:')
             for key, value in model.nodes.items():
                 LOGGER.warning(f'    - {key}: {value}')
             raise UnregisteredNodeError(f'Unable to get anim from node '
@@ -511,24 +519,26 @@ class _PymonkGraphViewController(PymonkViewController):
         LOGGER.debug(f'Returning {edge_color}')
         return edge_color
 
-    def _recursive_draw_limb(self, graph, limb_model, parent_limb_model=None,
-                             indent=0):
+    def _recursive_draw_limb(self, graph: GraphWidget,
+                             limb_model: MayaLimbModel,
+                             parent_limb_model: MayaLimbModel=None,
+                             indent: int=0):
         """
         Recursive function that goes through all children limbs in given
         limb's hierarchy.
-        :param limb_model: PymelLimb instance
-        :type limb_model: PymelLimb
-        :param parent_limb_model: parent limb, optional
-        :type parent_limb_model: PymelLimb or None
-        :param indent: logging only indentation depth
-        :type indent: int
-        :raise ValueError: if pymel_limb is False (Empty or None)
-        """
-        assert graph, f'Expected a graph, got: {graph}'
+        Args:
+            graph:
+            limb_model: PymelLimb instance
+            parent_limb_model: parent limb, optional
+            indent: logging only indentation depth
 
+        Raises:
+            ValueError: if limb_model is False (Empty or None)
+        """
+        if not isinstance(graph, GraphWidget):
+            raise TypeError(f'Expected a GraphWidget, got {graph}')
         if not isinstance(limb_model, MayaLimbModel):
             raise ValueError(f'Expected a limb_model, got {limb_model}')
-        # self.asset_controller.check_pymel_limb(limb_model)
 
         # Set new node's position
         parent_node = self.get_node_from_limb_model(parent_limb_model)
@@ -538,10 +548,8 @@ class _PymonkGraphViewController(PymonkViewController):
         edge_color = self.get_edge_color(limb)
         graph.draw_limb(limb_model, limb, edge_color, parent_node=parent_node)
 
-        # Get limb's children
-        children = limb_model.get_children()
-        for child in children:
-            # Recursively draw children (if any)
+        children = limb_model.get_children()  # Get limb's children
+        for child in children:  # Recursively draw children (if any)
             self._recursive_draw_limb(graph, child,
                                       parent_limb_model=limb_model,
                                       indent=indent + 1)
@@ -575,7 +583,7 @@ class _PymonkGraphViewController(PymonkViewController):
     def store_graph_position(self):
         """
         Set the graph_position attribute of any graph_node that is declared
-        in the positions_to_update list of the model.
+        in the positions_to_update list of the models.
         """
         positions_to_update = self.model.positions_to_update
         for node, position in positions_to_update:
@@ -613,7 +621,7 @@ class _PymonkGraphViewController(PymonkViewController):
     def store_graph_background_position(self):
         """
         Set the background graph_position attribute of any graph_node that is
-        declared in the positions_to_update list of the model.
+        declared in the positions_to_update list of the models.
         """
         positions_to_update = self.model.positions_to_update
         for node, position in positions_to_update:
@@ -644,7 +652,7 @@ class _PymonkGraphViewController(PymonkViewController):
         Fit the view so that the entire graph is visible.
         """
         self.view.current_graph.fit_view()
-        # self.set_mode(self.model.current_root_limb_model_index)
+        # self.set_mode(self.models.current_root_limb_model_index)
 
     def select_limb_models_from_graph_nodes(self):
         """
@@ -748,22 +756,20 @@ class _PymonkGraphViewController(PymonkViewController):
     # |    |  |\/| |__) /__`
     # |___ |  |  | |__) .__/
 
-    @staticmethod
-    def is_custom_limb_type(limb_type: str) -> bool:
-        return limb_type in (PymonkEnum.CUSTOM, PymonkEnum.PYCOEUR)
-
-    def _get_normalized_limb_type(self, limb_type: str):
+    def _get_limb_label_from_build_type(self, build_type) -> str:
         """
         Args:
-            limb_type:
+            build_type:
 
         Returns:
-            any valid limb type that is not Custom or Pycoeur.
+            - given build_type if build_type is not a custom_limb_type
+            - user defined limb_label is build_type is a custom_limb_type
+
         """
-        if not self.is_custom_limb_type(limb_type):
-            return limb_type
-        user_custom_limb_type = self._get_user_limb_type_input()
-        return user_custom_limb_type
+        if LimbSettingsRegistry.is_custom_limb_type(build_type):
+            return self._get_user_limb_label_input()  # if custom
+        else:
+            return build_type  # default
 
     def _get_user_limb_settings(self):
         """
@@ -772,9 +778,13 @@ class _PymonkGraphViewController(PymonkViewController):
         Returns (LimbSettings):
             LimbSettings instance to create a new limb from.
         """
-        user_limb_type = self._get_user_limb_type()
-        normalized_limb_type = self._get_normalized_limb_type(user_limb_type)
-        return self._get_limb_settings(normalized_limb_type)
+        build_type = self._get_user_limb_type()
+        LOGGER.info(f'build_type: {build_type}')
+
+        limb_label = self._get_limb_label_from_build_type(build_type)
+        LOGGER.info(f'limb_label: {limb_label}')
+
+        return self._get_limb_settings(build_type, limb_label)
 
     def set_edges_display(self, state):
         self.view.current_graph.set_edges_display(state)
@@ -792,9 +802,13 @@ class _PymonkGraphViewController(PymonkViewController):
         asset = self.current_asset
 
         child_limb_settings = self._get_user_limb_settings()
+        LOGGER.info(f'child_limb_settings: {child_limb_settings}')
         self.progress_dialog.start(asset, len(self.target_limbs))
         for limb in self.target_limbs:
             child_limb = asset.add_child_limb(limb, child_limb_settings)
+            LOGGER.info(f'Added new Child limb {child_limb} to {limb}.')
+            LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
+            LOGGER.info(f'child_limb.type: {child_limb.type}.')
             self.log.info(f'Added new Child limb {child_limb} to {limb}.')
 
     @undoable
@@ -861,6 +875,35 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @undoable
     @notify_user
+    # @update_asset_display
+    def change_limb_type(self):
+        """
+        Change limb type
+        """
+        LOGGER.info(f'Changing {self.selected_limb}\'s type...')
+        limb = self.selected_limb
+
+        # TODO - Remove #####
+        # guide_builders = limb.get_conditional_builders(Ae.GUIDE_BUILDER_NAMES)
+        # mod_builders = limb.get_conditional_builders(Ae.MOD_BUILDER_NAMES)
+        # rig_builders = limb.get_conditional_builders(Ae.RIG_BUILDER_NAMES)
+        # TODO - Remove #####
+
+        dialog = ChangeLimbTypeDialog(limb_name=limb.nice_name,
+                                      limb_color=limb.color,
+                                      build_type=limb.build_type,
+                                      limb_label=limb.type)
+        dialog.set_controller(self)
+
+        result = dialog.exec_()
+        LOGGER.info(f'result: {result}')
+
+        if result:
+            LOGGER.info('Changing limb_type...')
+            limb.build_type = dialog.build_type.lower()
+
+    @undoable
+    @notify_user
     @update_asset_display
     def set_limb_model_attributes(self, node):
         """
@@ -879,7 +922,7 @@ class _PymonkGraphViewController(PymonkViewController):
             raise UserCancelledWarning()
 
         # DEPRECATED
-        # limb_model.set_attributes_from_dict(model.user_attributes_dict)
+        # limb_model.set_attributes_from_dict(models.user_attributes_dict)
         limb.apply_settings_dict(model.user_attributes_dict)
 
         # self.asset_controller.rename_existing_pymel_limbs_of_same_type(

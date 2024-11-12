@@ -4,9 +4,9 @@ from abc import abstractmethod
 class _AbstractLimbDrawer(object):
     """
     Class that handles the drawing of a limbs and all of it's sub contents, and
-    updates the model accordingly.
+    updates the models accordingly.
     Properties:
-        - model
+        - models
     Methods:
 
     """

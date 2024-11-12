@@ -58,42 +58,42 @@ class EyeDevDialog(EyeRigDialog):
     # @decorators.notify_user
     # def _print_current_eye_loc_model(self):
     #     """
-    #     Print model stored in selected eye locator
+    #     Print models stored in selected eye locator
     #     """
     #     self.controller.print_current_eye_loc_model()
 
     # @decorators.notify_user
     # def _print_current_model(self):
     #     """
-    #     Print Current model
+    #     Print Current models
     #     """
     #     self.controller.print_current_model()
 
     # @decorators.notify_user
     # def _export_current_model(self):
     #     """
-    #     Export Current model
+    #     Export Current models
     #     """
     #     self.controller.export_current_model()
 
     # @decorators.notify_user
     # def _export_stored_model(self):
     #     """
-    #     Export Stored model from selected eye locator
+    #     Export Stored models from selected eye locator
     #     """
     #     self.controller.export_stored_model()
 
     # @decorators.notify_user
     # def update_core_model(self):
     #     """
-    #     Update eye_loc model from current_model
+    #     Update eye_loc models from current_model
     #     """
     #     self.controller.update_core_model()
 
     # @decorators.notify_user
     # def set_current_model_from_current_eye_loc(self):
     #     """
-    #     Set Current model from selected eye locaor
+    #     Set Current models from selected eye locaor
     #     """
     #     self.controller._set_current_model_from_current_eye_loc()
 

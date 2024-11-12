@@ -1,8 +1,7 @@
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.background_pixmap import \
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.background_pixmap import \
     BackgroundGraphicsPixmapItem
-from supa.lib.py_tools.features.pymonk.view.body.graph_views.graph_items.\
-    graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import GraphNode
 
 
 class BasePymonkModel(object):
@@ -22,6 +21,7 @@ class BasePymonkModel(object):
 
         self._hovered_graph_nodes = set()
         self.target_limb_models = set()
+        self.selected_limb_models = set()
 
     @property
     def nodes(self):
@@ -55,7 +55,7 @@ class BasePymonkModel(object):
     @property
     def target_limb_model(self):
         """
-        Get target_limb_model from model
+        Get target_limb_model from models
         :return: target LimbModel.
         :rtype: LimbModel
         """
@@ -84,7 +84,7 @@ class BasePymonkModel(object):
 
     def _check_node(self, node, limb_model, indent=0):
         """
-        check that given node is well registered in the model nodes with
+        check that given node is well registered in the models nodes with
         pymel_lim key
         :param node: graph_node
         :type node: Node (QGraphicsItem)
@@ -104,7 +104,7 @@ class BasePymonkModel(object):
 
     def _check_pixmap(self, pixmap, limb_model, indent=0):
         """
-        check that given node is well registered in the model nodes with
+        check that given node is well registered in the models nodes with
         pymel_lim key
         :param node: graph_node
         :type node: Node (QGraphicsItem)

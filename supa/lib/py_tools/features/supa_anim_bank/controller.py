@@ -72,25 +72,25 @@ class Controller(object):
     def set_selected_project(self, project):
         LOGGER.debug('project: {}'.format(project))
 
-        # Update model's 'selected_project' value
-        LOGGER.debug('Setting selected project in model...')
+        # Update models's 'selected_project' value
+        LOGGER.debug('Setting selected project in models...')
         self.model.selected_project = project
         LOGGER.debug(
-            'self.model.selected_project: {}'
+            'self.models.selected_project: {}'
             .format(self.model.selected_project))
 
         LOGGER.debug('Getting registered_users...')
         self.model.registered_users = data_manager.get_registered_users(
             self.model.selected_project)
         LOGGER.debug(
-            'self.model.registered_users: {}'
+            'self.models.registered_users: {}'
             .format(self.model.registered_users))
 
         LOGGER.debug('Getting registered_assets...')
         self.model.registered_assets = data_manager.get_registered_assets(
             self.model.selected_project)
         LOGGER.debug(
-            'self.model.registered_assets: {}'
+            'self.models.registered_assets: {}'
             .format(self.model.registered_assets))
 
     def set_selected_time_mode(self, time_mode):

@@ -29,6 +29,7 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     def export_asset_structure(self, auto=False,
                                ext=DataTypesExtension.ASSET_STRUCTURE) -> None:
+        """Export asset structure"""
         self.progress_dialog.start(self.asset, self.asset.size)
         self.log.info('Exporting asset structure')
         file_path = super().export_asset_structure(auto, ext=ext)
@@ -96,18 +97,30 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     @notify_user
     def import_guides_placement(self):
+        """
+        Import Guides Placement
+        """
         super().import_guides_placement()
         
     @notify_user
     def lock_selected_guides(self):
+        """
+        Lock Selected Guides
+        """
         super().lock_selected_guides()
 
     @notify_user
     def unlock_selected_guides(self):
+        """
+        Unlock Selected Guides
+        """
         super().unlock_selected_guides()
 
     @notify_user
     def export_guides_matrix(self, *args, **kwargs):
+        """
+        Export Guides Placement
+        """
         self.progress_dialog.start(self.asset, self.asset.size)
         self.log.info('Exporting guides matrix')
         file_path = super().export_guides_matrix(*args, **kwargs)
@@ -115,6 +128,9 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     @notify_user
     def export_guide_joints_shape(self, *args, **kwargs):
+        """
+        Export Guide Joints Shape
+        """
         self.progress_dialog.start(self.asset, self.asset.size)
         self.log.info('Exporting guide joints shape')
         try:
@@ -125,6 +141,9 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     @notify_user
     def export_anims_shape(self, *args, **kwargs):
+        """
+        Export anim controllers shapes
+        """
         self.progress_dialog.start(self.asset, self.asset.size)
         self.log.info('Exporting anim shapes')
         try:
@@ -135,8 +154,14 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
 
     @notify_user
     def import_anims_shape(self, *args, **kwargs):
+        """
+        Import anim controllers shapes
+        """
         super().import_anims_shape(*args, **kwargs)
 
     @notify_user
     def import_guide_joints_shape(self, *args, **kwargs):
+        """
+        Import Guide Joints Shape
+        """
         super().import_guide_joints_shape(*args, **kwargs)

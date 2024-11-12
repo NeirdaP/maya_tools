@@ -35,7 +35,7 @@ class ResetAttrsRigDialog(AMTool):
         force_init_model = False
 
         if not self.model or force_init_model:
-            print('creating new model')
+            print('creating new models')
             self.model = reset_attributes_dialog.ResetAttributesModel()
         my_ui = ResetAttributesRigDialog(self.model)
         my_ui.show()

@@ -419,7 +419,7 @@ class ExportWidget(QWidget):
         if result == self.thumbnail_dialog.Accepted:
             thumbnail_pixmap = self.thumbnail_dialog.get_thumbnail()
             self._main_widget.thumbnail_icon = QIcon(thumbnail_pixmap)
-            LOGGER.debug(f'self.model.thumbnail_icon: '
+            LOGGER.debug(f'self.models.thumbnail_icon: '
                          f'{self._main_widget.thumbnail_icon}')
             self._main_widget.thumbnail_button.setIcon(
                 self._main_widget.thumbnail_icon)
@@ -584,7 +584,7 @@ class ExportWidget(QWidget):
                     self.model.update_saved_data_required = True
 
                     LOGGER.debug(
-                        'self.model.update_saved_data_required set to: {}...'
+                        'self.models.update_saved_data_required set to: {}...'
                         .format(self.model.update_saved_data_required))
 
                 # Save thumbnail_icon as a jpg file
@@ -592,7 +592,7 @@ class ExportWidget(QWidget):
                 native_parent = self._main_widget
                 LOGGER.debug('native_parent: {}'.format(native_parent))
                 LOGGER.debug(
-                    'self.model.thumbnail_icon: {}'
+                    'self.models.thumbnail_icon: {}'
                     .format(native_parent.thumbnail_icon))
                 if native_parent.thumbnail_icon:
                     thumbnail_width = model.Model.SETTINGS.get(
