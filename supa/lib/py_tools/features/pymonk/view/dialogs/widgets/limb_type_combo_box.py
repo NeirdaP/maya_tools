@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
+from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+    get_limb_settings_names)
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -13,7 +13,7 @@ class LimbTypeComboBox(AbstractComboBox):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.items = LimbSettingsRegistry.get_names()
+        self.items = get_limb_settings_names()
         self.set_items()
 
     def set_items(self):

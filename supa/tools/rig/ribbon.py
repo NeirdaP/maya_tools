@@ -13,7 +13,7 @@ class Ribbon(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(Ribbon, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return self.__class__.__name__
@@ -25,7 +25,7 @@ class Ribbon(AMTool):
         return self.get_color('gray')
 
     def run(self, session, environment, context_oid):
-        super(Ribbon, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
         from smks_core.pymonk.assets.maya.builders.rig_builders.\
             ribbon_rig_builder import RibbonRigBuilder

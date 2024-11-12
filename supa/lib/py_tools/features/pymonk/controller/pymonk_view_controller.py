@@ -8,6 +8,8 @@ from smks_core.pymonk.assets.asset_structures.asset_structure import (
     AssetStructure)
 from smks_core.pymonk.assets.maya.builders.tools import (
     get_height_and_size_from_items)
+from smks_core.pymonk.assets.maya.limbs.settings.tools import \
+    get_limb_settings_names
 
 from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
@@ -15,8 +17,6 @@ from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.assets.asset_structures import AssetStructures
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.lists import print_list
 
@@ -86,8 +86,7 @@ class PymonkViewController(_PymonkViewAnimController):
         Returns:
             User defined limb type name.
         """
-        limb_names = LimbSettingsRegistry.get_names()
-        print_list(limb_names, 'limb_names')
+        limb_names = get_limb_settings_names()
         limb_type_menu = SelectContextMenu(limb_names)
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type

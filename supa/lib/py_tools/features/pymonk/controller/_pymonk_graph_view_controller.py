@@ -2,8 +2,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.selection.pymel import select_items
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
+from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+    is_custom_build_type)
 from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ae)
@@ -17,11 +17,12 @@ from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.guide_graph_nodes import GuideGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget import \
-    GraphWidget
-from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog import \
-    ChangeLimbTypeDialog
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    guide_graph_nodes import GuideGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget\
+    import GraphWidget
+from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog\
+    import ChangeLimbTypeDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -766,7 +767,7 @@ class _PymonkGraphViewController(PymonkViewController):
             - user defined limb_label is build_type is a custom_limb_type
 
         """
-        if LimbSettingsRegistry.is_custom_limb_type(build_type):
+        if is_custom_build_type(build_type):
             return self._get_user_limb_label_input()  # if custom
         else:
             return build_type  # default
@@ -930,7 +931,7 @@ class _PymonkGraphViewController(PymonkViewController):
         #     side=limb_model.get_side_name())
 
         asset.rename_existing_limb_models_of_same_type(
-            limb_type=limb_model.otherType.get(),
+            limb_type=limb_model.build_type.get(),
             side=limb_model.get_side_name())
 
     @update_asset_display

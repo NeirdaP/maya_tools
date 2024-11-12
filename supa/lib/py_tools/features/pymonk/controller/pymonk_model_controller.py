@@ -8,8 +8,7 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
 from smks_core.pymonk.exceptions import ParentingError
 
@@ -165,7 +164,6 @@ class PymonkModelController(PymonkBaseController):
     @staticmethod
     def _get_limb_settings(build_type, limb_label=None):
         if limb_label:
-            return LimbSettingsRegistry.get_limb_settings(build_type,
-                                                          limb_label=limb_label)
+            return get_limb_settings(build_type, limb_label=limb_label)
         else:
-            return LimbSettingsRegistry.get_limb_settings(build_type)
+            return get_limb_settings(build_type)
