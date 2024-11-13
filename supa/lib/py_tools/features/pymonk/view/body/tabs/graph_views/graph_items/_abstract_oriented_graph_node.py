@@ -357,7 +357,7 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
                 self.controller.add_position_to_update(self, position)
                 try:
                     self.position_callback()
-                    # self.models.add_size_to_update(self, node_size)
+                    # self.model.add_size_to_update(self, node_size)
                     # self.controller.set_pymel_graph_size()
 
                 except RuntimeError as e:

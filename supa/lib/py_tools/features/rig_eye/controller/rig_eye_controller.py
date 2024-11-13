@@ -202,7 +202,7 @@ class RigEyeController(PymonkViewController):
     #
     #         LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
     #         self.core.select()
-    #         # pprint.pprint(self.models.__dict__)
+    #         # pprint.pprint(self.model.__dict__)
     #         LOGGER.info('Done creating msh.')
     #
     # @undoable

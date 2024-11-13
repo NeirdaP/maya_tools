@@ -90,7 +90,7 @@ class FileDialogController(object):
     @notify_user
     def import_file(self):
         import_file_path = self.task_path_controller.file_path
-        # namespace = self.models.namespace
+        # namespace = self.model.namespace
         namespace = self.view.scene_type
         import_mode = self.model.import_mode
 

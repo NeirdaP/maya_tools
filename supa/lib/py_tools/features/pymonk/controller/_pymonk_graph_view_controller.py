@@ -653,7 +653,7 @@ class _PymonkGraphViewController(PymonkViewController):
         Fit the view so that the entire graph is visible.
         """
         self.view.current_graph.fit_view()
-        # self.set_mode(self.models.current_root_limb_model_index)
+        # self.set_mode(self.model.current_root_limb_model_index)
 
     def select_limb_models_from_graph_nodes(self):
         """

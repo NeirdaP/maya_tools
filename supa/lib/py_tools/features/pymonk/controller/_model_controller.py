@@ -19,17 +19,17 @@ class ModelController(object):
 
     # # set methods
     # def set_target_limb_models(self, pymel_limbs):
-    #     self.models.set_target_limb_models(pymel_limbs)
+    #     self.model.set_target_limb_models(pymel_limbs)
     #
     # def set_user_segments(self, segments):
-    #     self.models.user_segments = segments
+    #     self.model.user_segments = segments
     #
     # def set_user_ik_fk(self, ik_fk):
     #     LOGGER.info('controller set_user_ik_fk')
-    #     self.models.user_ik_fk = ik_fk
+    #     self.model.user_ik_fk = ik_fk
     #
     # def set_user_orient_switch(self, orient_switch):
-    #     self.models.user_orient_switch = orient_switch
+    #     self.model.user_orient_switch = orient_switch
 
     # # add/remove methods
     # def add_hovered_graph_node(self, item):
@@ -39,7 +39,7 @@ class ModelController(object):
     #     :param item:
     #     :type item:
     #     """
-    #     self.models.limbs.add_hovered_graph_node(item)
+    #     self.model.limbs.add_hovered_graph_node(item)
 
     # def remove_hovered_graph_node(self, item):
     #     """
@@ -48,4 +48,4 @@ class ModelController(object):
     #     :param item:
     #     :type item:
     #     """
-    #     self.models.limbs.remove_hovered_graph_node(item)
+    #     self.model.limbs.remove_hovered_graph_node(item)

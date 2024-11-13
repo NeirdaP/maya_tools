@@ -218,7 +218,7 @@ class BlendShapesDialog(MayaDialog):
     @base_item.setter
     def base_item(self, item_name):
         self.model.base_item = item_name
-        print(('self.models.base_item: {}'.format(self.model.base_item)))
+        print(('self.model.base_item: {}'.format(self.model.base_item)))
         self._update_base_item_line()
 
     @property
@@ -232,7 +232,7 @@ class BlendShapesDialog(MayaDialog):
     @remote_item.setter
     def remote_item(self, item_name):
         self.model.remote_item = item_name
-        print(('self.models.remote_item: {}'.format(self.model.remote_item)))
+        print(('self.model.remote_item: {}'.format(self.model.remote_item)))
         self._update_remote_item_line()
 
     #  __   __              ___  ___           ___ ___       __   __   __
@@ -291,7 +291,7 @@ class BlendShapesDialog(MayaDialog):
     def _load_bs_grp(self):
         if self.selected_items:
             self.model.remote_bs_grp = self.selected_item
-            print(('self.models.remote_bs_grp: {}'.format(
+            print(('self.model.remote_bs_grp: {}'.format(
                 self.model.remote_bs_grp)))
             self._update_remote_bs_grp_line()
 
@@ -341,7 +341,7 @@ class BlendShapesDialog(MayaDialog):
         """
         self.model.extract_weight_values = [int(v) for v in text.split(',')]
         LOGGER.debug(
-            'self.models.extract_weight_values: {}'.format(
+            'self.model.extract_weight_values: {}'.format(
                 self.model.extract_weight_values))
 
     @decorators.notify_user

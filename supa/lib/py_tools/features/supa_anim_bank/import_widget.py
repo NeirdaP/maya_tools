@@ -37,7 +37,7 @@ class ImportWidget(QWidget):
             self.model.current_project)
         logging = self._init_logging('__init__')
         LOGGER.debug(
-            'self.models.registered_users: {}'
+            'self.model.registered_users: {}'
             .format(self.model.registered_users))
 
         self.set_selected_user(self.model.current_user)
@@ -99,12 +99,12 @@ class ImportWidget(QWidget):
     def update_datum_properties(self):
         logging = self._init_logging('update_datum_properties')
 
-        LOGGER.debug(f'self.models.selected_file_name: '
+        LOGGER.debug(f'self.model.selected_file_name: '
                      f'{self.model.selected_file_name}')
 
         for key, anim_datum in self.model.anim_data.items():
             if anim_datum['anim_file'] == self.model.selected_file_name:
-                # self.models.export_name_property = text
+                # self.model.export_name_property = text
                 self.model.author_property = anim_datum.get(
                     'author', 'Unknown')
                 self.model.asset_name_property = anim_datum.get(
@@ -121,7 +121,7 @@ class ImportWidget(QWidget):
                     'icon')
                 self.model.items_property = anim_datum.get('items_amount', {})
                 LOGGER.debug(
-                    'self.models.items_property: {}'
+                    'self.model.items_property: {}'
                     .format(self.model.items_property))
 
                 if self.get_data_lock_state(self.model.selected_data_file):
@@ -184,10 +184,10 @@ class ImportWidget(QWidget):
                 self.set_privacy(self.model.selected_data_file)
                 self.state_info.setText(state)
 
-                # Update self.models.anim_file attribute
+                # Update self.model.anim_file attribute
                 self.model.anim_file = str(self.model.selected_data_file)
                 LOGGER.debug(
-                    'self.models.anim_file: {}'
+                    'self.model.anim_file: {}'
                     .format(self.model.anim_file))
 
     # Get methods -------------------------------------------------------------
@@ -346,7 +346,7 @@ class ImportWidget(QWidget):
         logging = self._init_logging('confirm_lock_anim_data')
         if self.get_data_lock_state(self.model.selected_data_file):
             LOGGER.debug(
-                'self.models.selected_data_file {} is already locked.'
+                'self.model.selected_data_file {} is already locked.'
                 .format(self.model.selected_data_file))
             mPrint('This file is already locked.'.format(
                     self.model.selected_data_file))
@@ -473,7 +473,7 @@ class ImportWidget(QWidget):
             thumbnail_pixmap = self.thumbnail_dialog.get_thumbnail()
             self.model.thumbnail_icon = QIcon(thumbnail_pixmap)
             LOGGER.debug(
-                'self.models.thumbnail_icon: {}'
+                'self.model.thumbnail_icon: {}'
                 .format(self.model.thumbnail_icon))
 
             icon_destination_file_path = self.model.thumbnail_property
@@ -518,9 +518,9 @@ class ImportWidget(QWidget):
     def import_button_clicked(self):
         logging = self._init_logging('import_button_clicked')
         LOGGER.setLevel(LOGGER.INFO)
-        LOGGER.debug('Looking for self.models.selected_data_file...')
+        LOGGER.debug('Looking for self.model.selected_data_file...')
         LOGGER.debug(
-            'self.models.selected_data_file: {}'
+            'self.model.selected_data_file: {}'
             .format(self.model.selected_data_file))
 
         if not self.model.selected_data_file:
@@ -539,7 +539,7 @@ class ImportWidget(QWidget):
 
             # Calculate time offset (if needed)
             time_offset = 0.0
-            # start_frame = self.models.min_time_property
+            # start_frame = self.model.min_time_property
             data = self.model.filtered_anim_data[self.model.selected_data_file]
             start_frame = data.get('min_time')
             LOGGER.debug('start_frame: {}'.format(start_frame))

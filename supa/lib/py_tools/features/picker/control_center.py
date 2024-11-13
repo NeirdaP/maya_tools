@@ -147,11 +147,11 @@ class ControlCenter(object):
     def update_model_prefix(self, text):
 
         self.model.prefix = text
-        LOGGER.debug('self.models.prefix: {}'.format(self.model.prefix))
+        LOGGER.debug('self.model.prefix: {}'.format(self.model.prefix))
 
     def update_model_suffix(self, text):
         self.model.suffix = text
-        LOGGER.debug('self.models.suffix: {}'.format(self.model.suffix))
+        LOGGER.debug('self.model.suffix: {}'.format(self.model.suffix))
 
     def update_assets(self):
         """
@@ -167,7 +167,7 @@ class ControlCenter(object):
             self.view.assets_combo_box.addItem('None')
             self.view.assets_combo_box.setDisabled(True)
         else:
-            LOGGER.debug('self.models.assets:')
+            LOGGER.debug('self.model.assets:')
             for asset in self.model.assets:
                 LOGGER.debug('{}- {}'.format(SPACE, asset))
             self.view.assets_combo_box.addItems(self.model.assets)
@@ -179,7 +179,7 @@ class ControlCenter(object):
         'Name Pattern'
         '''
         LOGGER.debug(
-            "self.models.selected_asset: {}".format(self.model.selected_asset))
+            "self.model.selected_asset: {}".format(self.model.selected_asset))
 
         prefixes = self.model.prefix.split(',')
         LOGGER.debug('prefixes: {}'.format(prefixes))
@@ -407,8 +407,8 @@ class ControlCenter(object):
     #             LOGGER.debug('{}deleting empty_row {}...'.format(SPACE, row))
     #             grid_instance.remove_row(row)
     #     self.view.graph.draw_controllers(
-    #         ignore_empty_rows=self.models.simplify_rows,
-    #         ignore_empty_columns=self.models.simplify_columns)
+    #         ignore_empty_rows=self.model.simplify_rows,
+    #         ignore_empty_columns=self.model.simplify_columns)
 
     # def delete_empty_columns(self):
     #     for grid_instance in self.view.graph.grid_instances:
@@ -420,8 +420,8 @@ class ControlCenter(object):
     #                 '{}deleting empty_column {}...'.format(SPACE, column))
     #             grid_instance.remove_column(column)
     #     self.view.graph.draw_controllers(
-    #         ignore_empty_rows=self.models.simplify_rows,
-    #         ignore_empty_columns=self.models.simplify_columns)
+    #         ignore_empty_rows=self.model.simplify_rows,
+    #         ignore_empty_columns=self.model.simplify_columns)
 
     def display_landmarks(self, state):
         LOGGER.debug('landmark_items:')

@@ -46,7 +46,7 @@ class SavedDataFilterWidget(QtWidgets.QWidget):
             QtWidgets.QComboBox.AdjustToContents)
         self._main_widget.user_combo_box.activated[str].connect(
             self.user_combo_box_activated)
-        # self.models.update_user_combo_box()
+        # self.model.update_user_combo_box()
 
         # Asset Combo Box
         logger.debug('Creating asset_combo_box...')
@@ -55,7 +55,7 @@ class SavedDataFilterWidget(QtWidgets.QWidget):
             QtWidgets.QComboBox.AdjustToContents)
         self._main_widget.asset_combo_box.activated[str].connect(
             self.asset_combo_box_activated)
-        # self.models.update_asset_combo_box()
+        # self.model.update_asset_combo_box()
 
         settings_layout.addWidget(user_label, 0, 0)
         settings_layout.addWidget(

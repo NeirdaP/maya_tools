@@ -16,7 +16,7 @@ class OptimizeDialog(MayaDialog):
     ui_name = 'Optimize_Dialog'
 
     def __init__(self):
-        # self.models = model_instance
+        # self.model. = model_instance
 
         # Delete any previous instances that is detected.
         # (Do this before parenting self to main window!)
