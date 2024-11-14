@@ -122,7 +122,7 @@ class EyeModWidget(AbstractMVCWidget):
         self.edit_uvs_button.setChecked(True)
         self._active = False
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _edit_uvs(self):
         """
         Create duplicates of eye geometries to edit UVs amd then re-inject new
@@ -141,14 +141,14 @@ class EyeModWidget(AbstractMVCWidget):
             self._uncheck_button()
             raise
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _update_uvs(self):
         """
         Update eyes UVs from edit UVs duplicates.
         """
         self.controller.update_uvs()
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _toggle_edit_uvs(self, checked=False):
         """
         Create duplicates of eye geometries to edit UVs on first click and

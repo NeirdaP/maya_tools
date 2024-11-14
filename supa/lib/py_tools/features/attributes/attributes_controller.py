@@ -16,7 +16,7 @@ from smks_core.maya.selection.pymel import (get_selected_attributes,
 from smks_core.pipe.config import VRAY_ATTR
 from smks_core.maya.rigging.attributes.vray import get_vray_attr_value
 
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import \
     NameInputDialog
 from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
@@ -114,14 +114,14 @@ class AttributesController(object):
             name = my_instance.textValue()
             return name
 
-    @notify_user
+    @show_error_dialog
     def add_separator_attribute(self):
         if self.selected_transforms:
             name = self._query_name()
             for item in self.selected_transforms:
                 add_attr(item, 'separator', name)
 
-    @notify_user
+    @show_error_dialog
     def _update_vray_user_attribute(self):
         """
         Create a new vrayUserAttributes, or update its value for selected items
@@ -129,7 +129,7 @@ class AttributesController(object):
         for transform in self.selected_transforms:
             update_vray_attr_from_asset(transform)
 
-    @notify_user
+    @show_error_dialog
     def _get_vray_user_attribute(self):
         """Shows the value of select items' vrayUserAttributes."""
         message = []
@@ -203,14 +203,14 @@ class AttributesController(object):
         LOGGER.info('{}: {}'.format(item, reset_attr_data))
         return reset_attr_data
 
-    @notify_user
+    @show_error_dialog
     def store_reset_data(self):
         """Store reset data values."""
         LOGGER.debug('self.selected_transforms: {}'.format(
             self.selected_transforms))
         store_items_reset_attr_data(self.selected_transforms)
 
-    @notify_user
+    @show_error_dialog
     def query_reset_data(self):
         """Query reset data stored on selected items."""
         for item in self.selected_transforms:

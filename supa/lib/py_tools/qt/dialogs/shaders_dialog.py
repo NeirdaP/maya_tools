@@ -12,7 +12,7 @@ from smks_core.maya.nodes.shapes.get.pymel import (get_ghost_shapes,
                                                    get_intermediate_state)
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.widgets.buttons.icon_button import IconWidget
@@ -310,7 +310,7 @@ class ShadersDialog(MayaDialog):
             else:
                 shape_item.set_shader(None)
 
-    @notify_user
+    @show_error_dialog
     def _assign_shader(self):
         dialog = Dialog(shaders=self.shaders,
                         message='please select shader to assign')
@@ -339,7 +339,7 @@ class ShadersDialog(MayaDialog):
                 assignObjectListToShader(objList=[self.selected_shape],
                                          shader=cast_node(shader_to_assign))
 
-    @notify_user
+    @show_error_dialog
     def _unassign_shader(self):
         dialog = ConfirmDialog(message='Are you sure you want to unassign '
                                        f'shader from shape '
@@ -348,7 +348,7 @@ class ShadersDialog(MayaDialog):
             raise RuntimeError('Aborted by user')
         unassign_shader(self.selected_shape)
 
-    @notify_user
+    @show_error_dialog
     def _delete_ghost_shape(self):
         """Delete selected shape (only if it's a real ghost shape)"""
         dialog = ConfirmDialog(message=f'Are you sure you want '
@@ -370,6 +370,6 @@ class ShadersDialog(MayaDialog):
         #         '\nDelete aborted.'
         #         .format(self.selected_shape))
 
-    @notify_user
+    @show_error_dialog
     def _restore_shaders(self):
         raise RuntimeError('Not implemented yet.')

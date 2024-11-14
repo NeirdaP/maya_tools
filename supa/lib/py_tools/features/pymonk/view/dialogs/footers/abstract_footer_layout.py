@@ -15,7 +15,8 @@ class AbstractFooterWidget(QWidget):
         refresh_icon = SmartIcon('refresh')
         fit_icon = SmartIcon('fit_view', color='yellow')
         image_icon = SmartIcon('character_image', color='yellow')
-        select_icon = SmartIcon('select', color='yellow')
+        select_icon = SmartIcon('select')
+        show_log_icon = SmartIcon('chat', color='yellow')
 
         patch_icon = SmartIcon('patch', color='yellow')
 
@@ -27,6 +28,7 @@ class AbstractFooterWidget(QWidget):
         self.set_background_btn = SmartButton(icon=image_icon, label=None)
         self.select_additional_anims_btn = SmartButton(icon=select_icon,
                                                        label=None)
+        self.show_log_btn = SmartButton(icon=show_log_icon, label=None)
 
         self.mirror_direction_radio_button_layout = (
             _MirrorDirectionRadioButtonLayout())
@@ -35,19 +37,20 @@ class AbstractFooterWidget(QWidget):
     def controller(self):
         return self._controller
 
-    def set_controller(self, controller):
-        self._controller = controller
-        _ = controller
-        for smart_button, callback in (
-                (self.refresh_btn, _.update_current_asset_display),
-                (self.fit_view_btn, _.fit_view),
-                (self.set_background_btn, _.set_background_path),
-                (self.select_additional_anims_btn, _.select_additional_anims),
-        ):
+    def set_controller(self, ctrl):
+        self._controller = ctrl
+        subscribes = {
+            self.refresh_btn: ctrl.update_current_asset_display,
+            self.fit_view_btn: ctrl.fit_view,
+            self.set_background_btn: ctrl.set_background_path,
+            self.select_additional_anims_btn: ctrl.select_additional_anims,
+            self.show_log_btn: ctrl.show_progress_dialog,
+        }
+        for smart_button, callback in subscribes.items():
             smart_button.subscribe(callback)
 
         self.constraint_msh_grp_check_box.stateChanged.connect(
-                controller.set_constraint_msh_grp_state)
+                ctrl.set_constraint_msh_grp_state)
         self.constraint_msh_grp_check_box.setChecked(False)
 
-        self.mirror_direction_radio_button_layout.set_controller(controller)
+        self.mirror_direction_radio_button_layout.set_controller(ctrl)

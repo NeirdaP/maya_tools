@@ -39,7 +39,7 @@ from supa.lib.py_tools.features.rigging_dialog.controller.model_controller\
     import ModelController
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import (
     SelectionDialog)
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
 
@@ -172,7 +172,7 @@ class RiggingDialogController(ModelController):
                                mode=mode)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def create_from_components(self):
         if not self.transform_type:
             raise TypeError('Expected a transform_type got: {}'.format(
@@ -307,14 +307,14 @@ class RiggingDialogController(ModelController):
         """
         set_items_rotate_order_for_anim(self.selected_transforms)
 
-    @notify_user
+    @show_error_dialog
     def select_cvs(self):
         """Select CVs."""
         selected_items = self.selected_items
         atomic_components = get_atomic_components(selected_items)
         select_items(atomic_components)
 
-    @notify_user
+    @show_error_dialog
     @undoable
     def update_shape_from_shape_preset(self):
         """Use selected shape preset to update selected transforms' shape."""
@@ -330,7 +330,7 @@ class RiggingDialogController(ModelController):
         select_items(selected_items, replace=True)
         return results
 
-    @notify_user
+    @show_error_dialog
     def update_shape_from_last_selected(self):
         """Update Selected items' shapes from the last item's shape."""
         LOGGER.debug('Updating shapes...')
@@ -349,7 +349,7 @@ class RiggingDialogController(ModelController):
                            replace_shape=self.replace_shape,
                            scale=self.scale_vec)
 
-    @notify_user
+    @show_error_dialog
     def update_shape_from_selected_vertices(self):
         """
         Update shape from selected vertices (Selection Order Sensitive).
@@ -360,7 +360,7 @@ class RiggingDialogController(ModelController):
                             components_selection=self.ordered_selected_items,
                             delete_original_shapes=self.replace_shape)
 
-    @notify_user
+    @show_error_dialog
     def update_shape_with_locator_shape(self):
         selected_items = self.selected_items
 
@@ -384,7 +384,7 @@ class RiggingDialogController(ModelController):
             traceback.print_exc()
             LOGGER.error(e)
 
-    @notify_user
+    @show_error_dialog
     def export_shape_data(self):
         """Export Shape data from selected items."""
         items_amount = len(self.selected_curves)
@@ -462,7 +462,7 @@ class RiggingDialogController(ModelController):
                         'Successfully written animation file: \n{}... '.format(
                             destination_file_path))
 
-    @notify_user
+    @show_error_dialog
     def import_shape_data(self):
         """Import shape Data."""
         # Get Selected Curves
@@ -525,7 +525,7 @@ class RiggingDialogController(ModelController):
         """Check Export Items."""
         return True
 
-    @notify_user
+    @show_error_dialog
     def rig_selected_transforms(self):
         """Rig Select transforms."""
 
@@ -554,7 +554,7 @@ class RiggingDialogController(ModelController):
         LOGGER.info('controllers: {}'.format(controllers))
         # LOGGER.info('followers_dict: {}'.format(followers_dict))
 
-    @notify_user
+    @show_error_dialog
     def orient_selected_items(self):
         """
         aim first selected item toward second selected item with an optional
@@ -565,7 +565,7 @@ class RiggingDialogController(ModelController):
                        up_axis=self.up_axis,
                        auto_up_axis=self.auto_up_axis)
 
-    @notify_user
+    @show_error_dialog
     def generate_items_from_ffd(self, indent=0):
         """Generate Items From Ffd."""
         ind = Indent(indent)

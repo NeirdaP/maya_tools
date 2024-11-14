@@ -11,7 +11,7 @@ from supa.lib.py_tools.features.file_dialog.model import FileDialogModel
 from supa.lib.py_tools.features.file_dialog.view import FileDialog
 from supa.lib.py_tools.features.path_manager.task_path_controller import (
     TaskPathController)
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.dialogs.report_dialog import ReportDialog
 
@@ -87,7 +87,7 @@ class FileDialogController(object):
         LOGGER.debug('Removing File...')
         delete_namespace(self.scene_type)
 
-    @notify_user
+    @show_error_dialog
     def import_file(self):
         import_file_path = self.task_path_controller.file_path
         # namespace = self.model.namespace

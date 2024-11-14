@@ -33,7 +33,7 @@ from smks_core.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.xport_path_controller import (
     XportPathController)
 
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.input_dialogs.file_path_input_dialog import \
     FilePathInputDialog
@@ -196,7 +196,7 @@ class SkinningPanelController(SkinViewController):
         for destination_item in self.destination_items:
             self._mass_skin_action(mirror=_mirror)
 
-    @notify_user
+    @show_error_dialog
     def create_skin_proxy(self):
         """Create a skin proxy from the selected joints."""
         selected_items = self.selected_items
@@ -217,7 +217,7 @@ class SkinningPanelController(SkinViewController):
 
                 skin_proxy_builder.build()
 
-    @notify_user
+    @show_error_dialog
     def copy_skin(self):
         """
         Copy Skin.
@@ -241,7 +241,7 @@ class SkinningPanelController(SkinViewController):
                               destination_geo=destination_geo,
                               mirror=None)
 
-    @notify_user
+    @show_error_dialog
     def create_unique_skin_cluster_duplicate(self):
         LOGGER.info(f'self.source_item: {self.source_item}')
         LOGGER.info(f'self.selected_source_skin_cluster: '
@@ -249,7 +249,7 @@ class SkinningPanelController(SkinViewController):
         create_unique_skin_cluster_duplicate(self.source_item,
                                              self.selected_source_skin_cluster)
 
-    @notify_user
+    @show_error_dialog
     def create_new_dest_skin_cluster(self):
         selected_joints = self.selected_joints
         if not selected_joints:
@@ -258,7 +258,7 @@ class SkinningPanelController(SkinViewController):
         for destination_geo in self.destination_items:
             add_skin_cluster_to_geometry(destination_geo, self.selected_joints)
 
-    @notify_user
+    @show_error_dialog
     def set_skin_cluster_geometry(self, geometry):
         """Get skin file path for export."""
         self.skin_cluster_geometry = geometry
@@ -267,7 +267,7 @@ class SkinningPanelController(SkinViewController):
                           f'{type(geometry)}.')
         self.xport_path_controller.set_skin_cluster_geometry(geometry)
 
-    @notify_user
+    @show_error_dialog
     def import_skin(self):
         """
         Import skin weights from Json file located at "Import / Export file
@@ -297,7 +297,7 @@ class SkinningPanelController(SkinViewController):
                                           remap_dict=_remap_dict)
 
 
-    @notify_user
+    @show_error_dialog
     @measure_elapsed_time
     def export_skin(self):
         """
@@ -370,11 +370,11 @@ class SkinningPanelController(SkinViewController):
                       surface_association=self.surface_association,
                       influence_association=self.influence_association)
 
-    @notify_user
+    @show_error_dialog
     def export_skin_weights_from_selected(self):
         super().export_skin_weights_from_selected()
 
-    @notify_user
+    @show_error_dialog
     def import_skin_weight_on_selected(self):
         super().import_skin_weight_on_selected()
 

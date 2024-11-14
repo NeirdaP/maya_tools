@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QSlider, QVBoxLayout, QCheckBox, QLabel,
                             QComboBox, QLineEdit, QHBoxLayout, QPushButton,
                             QGridLayout)
 from supa.lib.py_tools.qt import DockableDialog
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 
 class DefinitionSlider(QSlider):
@@ -119,7 +119,7 @@ class MyWidget(DockableDialog):
     def wire_definition(self):
         return self.definition_slider.definition_value()
 
-    @notify_user
+    @show_error_dialog
     def create_wire_system(self):
         self.controller.check_symetry()
         self.controller.generate_wire_system()

@@ -1,34 +1,37 @@
+from functools import wraps
 from typing import Any, Callable
 
-from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.qt.dialogs.error_dialog import ErrorDialog
 
 
-def notify_user(func: Callable) -> Any:
+def show_error_dialog(func: Callable) -> Callable:
     """
-    Decorator that displays a user notification for any raised exception.
-    Filters any UserCancelledWarning exception and does not raise it.
+    Decorator that displays an error dialog if an exception occurs during
+    function execution, except for UserCancelledWarning, which is handled
+    silently.
+
     Args:
-        func: callable function
+        func: The function to wrap and execute.
 
     Returns:
-        Any return value that func returns when executed.
+        A callable that executes the wrapped function and handles exceptions.
 
     Raises:
-        Any exception that is raised when executing func.
+        Any exception raised by the wrapped function, displayed in an error
+        dialog, except for UserCancelledWarning.
     """
-    def inner(*args, **kwargs):
-        LOGGER.debug(f"Applying 'notify_user' decorator to func: "
-                     f"{func.__name__}...")
+    @wraps(func)
+    def inner(*args, **kwargs) -> Any:
         try:
-            func(*args, **kwargs)
+            return func(*args, **kwargs)
         except UserCancelledWarning as e:
-            print(str(e))
+            # Log or handle silently, since it's user-cancelled action
+            print(f"User cancelled: {e}")
         except Exception as e:
+            # Show an error dialog for unexpected exceptions
             error_dialog = ErrorDialog(e)
             error_dialog.exec_()
-            raise e
-    inner.__name__ = func.__name__
-    inner.__doc__ = func.__doc__
+            raise
+
     return inner

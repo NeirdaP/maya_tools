@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout
 
 import supa.lib.py_tools.qt.dialogs.info_dialog
 from supa.lib.py_tools.projects.HPS import hps_facial_autorig
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -42,7 +42,7 @@ class FacialAutorigUi(MayaDialog):
         layout.addWidget(run_btn)
         self.setLayout(layout)
 
-    @notify_user
+    @show_error_dialog
     def _init_facial_autorig(self):
         """Initialize by creating guided eye joints."""
         self.autorig.initialize()
@@ -50,17 +50,17 @@ class FacialAutorigUi(MayaDialog):
                                                'successfully.')
         info_dialog.exec_()
 
-    @notify_user
+    @show_error_dialog
     def _match_left_to_right(self):
         """Initialize by creating guided eye joints."""
         self.autorig.match_side('Left', 'Right')
 
-    @notify_user
+    @show_error_dialog
     def _match_right_to_left(self):
         """Initialize by creating guided eye joints."""
         self.autorig.match_side('Right', 'Left')
 
-    @notify_user
+    @show_error_dialog
     def _run_facial_autorig(self):
         """Run autorig on initialized eye joints."""
         self.autorig.autorig()

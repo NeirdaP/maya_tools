@@ -10,7 +10,7 @@ from smks_core.maya.display import display_hud_message
 from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 from smks_core.python.lists import plural, get_list_as_string
 
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -181,7 +181,7 @@ class ItemInputWidget(QWidget):
         self.line.setText(self.text)
         self._set_tool_tip()
 
-    @notify_user
+    @show_error_dialog
     def _clicked(self):
         """Load selected item."""
         try:

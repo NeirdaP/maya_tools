@@ -12,7 +12,7 @@ from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.pymonk.assets.maya.limbs import PymonkMayaController
 from smks_core.maya.rigging.selection_sets import create_set
 
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 from supa.third_party.max_scripts.modrig_duplicate import for_rig_naming
 from supa.third_party.max_scripts.rivet_tool import Facial_Tool
@@ -82,7 +82,7 @@ class FacialPanelController(PymonkMayaController):
         facial_t = Facial_Tool()
         facial_t.Facial_tool_w()
 
-    @notify_user
+    @show_error_dialog
     def check_scene(self):
         success_message = test_facial_scene.run()
         dialog = InfoDialog(success_message)

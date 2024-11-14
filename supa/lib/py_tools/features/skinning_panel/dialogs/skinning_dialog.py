@@ -109,7 +109,7 @@ class SkinningDialog(MayaDialog):
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _reset_skin(self):
         reset_skin_cluster()
 

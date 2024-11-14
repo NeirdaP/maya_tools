@@ -38,12 +38,12 @@ class ButtonsLayout(QGridLayout):
     # def _set_color(self):
     #     self.controller.set_color()
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _create(self):
         """Create items."""
         self.controller.create_items()
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _create_multiple(self):
         """Create items."""
         self.controller.create_multiple_items()

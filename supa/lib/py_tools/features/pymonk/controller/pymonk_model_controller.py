@@ -14,7 +14,7 @@ from smks_core.pymonk.exceptions import ParentingError
 
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 
 class PymonkModelController(PymonkBaseController):
@@ -77,7 +77,7 @@ class PymonkModelController(PymonkBaseController):
             leader.add_follower(follower)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def create_limb_mod(self):
         """
         Build the mod of target PymelLimb
@@ -86,7 +86,7 @@ class PymonkModelController(PymonkBaseController):
         self.model.limbs.target_limb_model.build_mod()
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def build_limb_rig(self):
         self.maya_controller.close_node_editor()
         self.model.limbs.target_limb_model.build_rig()
@@ -154,7 +154,7 @@ class PymonkModelController(PymonkBaseController):
         self.model.create_fly = state
 
 
-    @notify_user
+    @show_error_dialog
     def delete_target_limbs_guides(self):
         """
         Delete given limb's guide

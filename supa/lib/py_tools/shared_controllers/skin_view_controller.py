@@ -36,7 +36,7 @@ from supa.lib.py_tools.features.remap_dialog.controller import (
     RemapDialogController)
 from supa.lib.py_tools.features.skinning_panel.dialogs.\
     skin_cluster_selection_dialog import SkinClusterSelectionDialog
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
@@ -411,7 +411,7 @@ class SkinViewController(MayaRiggingController):
         self.destination_items = destination_items
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
         source_item = self.source_item

@@ -85,7 +85,7 @@ class GuidesDialog(MayaDialog):
     def up_axis_vec(self):
         return self.up_combo_box.get_axis_vec()
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _guide_item(self):
         """
         Guide single item toward another guide. Ideal for clavicles or
@@ -94,7 +94,7 @@ class GuidesDialog(MayaDialog):
         guide_item(*self.selected_transforms, aim_axis=self.aim_axis_vec,
                    up_axis=self.up_axis_vec)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _guide_items(self):
         """
         Guide multiple items in a single chain. Ideal for limbs like Spine,
@@ -103,12 +103,12 @@ class GuidesDialog(MayaDialog):
         guide_items(self.selected_transforms, aim_axis=self.aim_axis_vec,
                     up_axis=self.up_axis_vec)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _unguide_items(self):
         """Unguide selected items"""
         unguide_items(self.selected_transforms)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _orient_item(self):
         """
         Orient first selected item to aim toward second selected item along his

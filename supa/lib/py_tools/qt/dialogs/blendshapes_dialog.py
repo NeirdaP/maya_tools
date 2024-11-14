@@ -281,13 +281,13 @@ class BlendShapesDialog(MayaDialog):
 # |__) |  |  |   |  /  \ |\ |    /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
 # |__) \__/  |   |  \__/ | \|    \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
 #
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _load_source_item(self):
         if self.selected_items:
             LOGGER.debug('self.selected_item: {}'.format(self.selected_item))
             self._update_source_item_line()
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _load_bs_grp(self):
         if self.selected_items:
             self.model.remote_bs_grp = self.selected_item
@@ -295,19 +295,19 @@ class BlendShapesDialog(MayaDialog):
                 self.model.remote_bs_grp)))
             self._update_remote_bs_grp_line()
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _load_base_item(self):
         self.base_item = self.selected_item
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _load_remote_item(self):
         self.remote_item = self.selected_item
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _select_bs_node(self):
         select_items(self.model.bs_nodes)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _extract_blendshapes(self):
         if not self.model.bs_nodes:
             LOGGER.error(
@@ -319,7 +319,7 @@ class BlendShapesDialog(MayaDialog):
                 keep_current_weights=self.model.keep_current_weights)
             LOGGER.debug('Extracted {} blendshapes'.format(len(bs_names)))
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _remote_blendshapes_from_bs_node(self):
         remote_blendshapes(bs_node=self.model.remote_bs_node,
                            bs_grp=self.model.remote_bs_grp,
@@ -327,11 +327,11 @@ class BlendShapesDialog(MayaDialog):
                            remote_item=self.model.remote_item,
                            remote_factor=self.model.remote_factor)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _update_keep_current_weights(self, state):
         self.model.keep_current_weights = state
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _update_extract_weight_values(self, text):
         """
         Update Extract Weight Values.
@@ -344,13 +344,13 @@ class BlendShapesDialog(MayaDialog):
             'self.model.extract_weight_values: {}'.format(
                 self.model.extract_weight_values))
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _add_input_blendshapes(self):
         LOGGER.info('self.selected_deformables: {}'.format(
             self.selected_deformables))
         add_smart_input_blendshapes(self.selected_deformables)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _copy_blendshape_node(self):
         """Copy Blendshape Node."""
         if not self.selected_meshes:
@@ -392,11 +392,11 @@ class BlendShapesDialog(MayaDialog):
         for related_blendShape_node in related_blendShape_nodes:
             print(related_blendShape_node)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _get_all_static_blendshapes(self):
         get_all_static_blendshapes(create_set=self.create_set)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _select_item_blendshapes(self):
         item_blendshapes = get_item_blendshapes(self.selected_item)
         select_items(item_blendshapes)

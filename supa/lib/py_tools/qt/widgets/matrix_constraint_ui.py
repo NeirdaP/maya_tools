@@ -54,6 +54,6 @@ class MatrixConstraintUi(MayaDialog):
     def maintain_offset(self):
         return self.mo_check_box.isChecked()
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _matrix_constraint(self):
         matrix_constraint(self.leader, self.followers)

@@ -51,15 +51,15 @@ class AutorigUi(MayaDialog):
     def root(self):
         return self.root_holder.get()
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _mirror_radius(self):
         hps_tools.mirror_radius('Right', 'Left', ns='sk:')
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _place_roll_bones(self):
         hps_tools.place_roll_bones(self.root)
 
-    @decorators.notify_user
+    @decorators.show_error_dialog
     def _run_autorig(self):
         autorig = HpsAutoRig(self.root)
         autorig.run()

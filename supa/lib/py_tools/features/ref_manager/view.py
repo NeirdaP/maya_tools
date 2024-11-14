@@ -3,7 +3,7 @@ from qtpy.QtWidgets import (QListWidget, QHBoxLayout, QVBoxLayout, QLabel,
                             QGridLayout, QGroupBox, QLineEdit, )
 from smks_core.maya.references import rename_reference
 from smks_core.maya.references.cmds import get_references, get_ref_namespace
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -138,7 +138,7 @@ class View(MayaDialog):
     def _update_ref_properties(self, text):
         self.namespace_display.setText(self.selected_ref_namespace(text))
 
-    @notify_user
+    @show_error_dialog
     def _rename_ref(self):
         """
         Rename a selected reference node and associated namespace through

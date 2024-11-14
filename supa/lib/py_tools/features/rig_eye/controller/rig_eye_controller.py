@@ -10,7 +10,7 @@ from smks_core.pymonk.exceptions import EyeLocSelectionError
 from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller\
     import PymonkViewController
 
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 
 
@@ -61,7 +61,7 @@ class RigEyeController(PymonkViewController):
     def set_tip(self, tip_item):
         self.tip_item = tip_item
 
-    @notify_user
+    @show_error_dialog
     def set_items(self, checked):
         if checked:
             self.center_item = self.maya_controller.selected_transforms[0]
@@ -261,7 +261,7 @@ class RigEyeController(PymonkViewController):
         return asset.add_child_limb(asset.root, eye_limb_settings)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def create_eye(self):
         """
         Function to easily create an eye with minimum technical considerations.
@@ -285,7 +285,7 @@ class RigEyeController(PymonkViewController):
         pass
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def toggle_edit_uvs_button_state(self):
         for eye_loc in self.selected_eye_locs:
             self.eye_loc = eye_loc
@@ -310,7 +310,7 @@ class RigEyeController(PymonkViewController):
         smks_core.maya.selection.pymel.select_items(items)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def edit_uvs(self):
         LOGGER.debug('uv_mshs:')
         for _ in self.uv_mshs:
@@ -320,7 +320,7 @@ class RigEyeController(PymonkViewController):
 
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def update_uvs(self):
         """
         sampleSpace is set to component based by default

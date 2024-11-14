@@ -9,7 +9,7 @@ from smks_core.maya.nodes.shapes.uvs import get_valid_dest_shape
 from smks_core.maya.nodes.shapes.uvs import transfert_shape_uvs
 
 from smks_core.maya.controllers.scene_controller import MayaSceneController
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.choice_dialog import ChoiceDialog
 
 
@@ -72,14 +72,14 @@ class UvController(MayaSceneController):
     def show_view(self):
         self.view.show()
 
-    @notify_user
+    @show_error_dialog
     def get_ghost_shapes(self):
         ghost_shapes = []
         for shape in self.selected_deformables:
             ghost_shapes += get_ghost_shapes(shape)
         select_items(ghost_shapes)
 
-    @notify_user
+    @show_error_dialog
     def transfer_uvs(self):
         """
         Transfer UVs from first selected item to evey other selected item.
@@ -114,10 +114,10 @@ class UvController(MayaSceneController):
                                 delete_history=self.delete_history,
                                 relock=self.re_lock)
 
-    @notify_user
+    @show_error_dialog
     def _import_uvs(self):
         pass
 
-    @notify_user
+    @show_error_dialog
     def _export_uvs(self):
         pass

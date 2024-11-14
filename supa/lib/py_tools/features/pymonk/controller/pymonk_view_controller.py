@@ -3,32 +3,30 @@ from pathlib import Path
 from typing import Tuple
 
 from smks_core.exceptions import NoAllSkinSetMembersError
+
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.asset_structures.asset_structure import (
-    AssetStructure)
+
 from smks_core.pymonk.assets.maya.builders.tools import (
     get_height_and_size_from_items)
-from smks_core.pymonk.assets.maya.limbs.settings.tools import \
-    get_limb_settings_names
+from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+    get_limb_settings_names)
 
 from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.maya.decorators import undoable
 
-from smks_core.pymonk.assets.asset_structures import AssetStructures
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.python.lists import print_list
-
 from smks_core.python.time import measure_elapsed_time
 
-from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller \
+from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller\
     import _PymonkViewAnimController
+from supa.lib.py_tools.features.pymonk.controller.decorators import (
+    log_exception, log_time_and_status)
 
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
     import AssetEditMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import \
-    ContextMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import (
+    ContextMenu)
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
     import LimbEditMenu
 
@@ -38,8 +36,9 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog\
     import MirrorLimbsDialog
+from supa.lib.py_tools.features.pymonk.view.tools import get_user_confirm
 from supa.lib.py_tools.projects.config import get_asset_patch_function
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
     SkinViewController)
 
@@ -90,24 +89,6 @@ class PymonkViewController(_PymonkViewAnimController):
         limb_type_menu = SelectContextMenu(limb_names)
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
-
-    def _get_user_asset_structure(self) -> AssetStructure:
-        """
-        Ask user to select an asset_structure
-        Returns:
-            Selected asset_structure
-        """
-        asset_structures = AssetStructures()
-        # dialog = SelectListDialog(asset_structures.names())
-        # dialog.exec_()
-        asset_structure_menu = SelectContextMenu(asset_structures.names(),
-                                                 color=PymonkEnum.YELLOW)
-        asset_structure_menu.set_controller(self)
-        selected_asset_structure_name = self.view.place_and_open_context_menu(
-                asset_structure_menu)
-        asset_structure = AssetStructures.get_from_name(
-                selected_asset_structure_name)
-        return asset_structure
 
     def _get_context_menu(self) -> ContextMenu:
         """
@@ -280,7 +261,7 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @measure_elapsed_time
     @undoable
-    @notify_user
+    @show_error_dialog
     def _build_or_rebuild_asset_rig(self, asset):
         """
         Create or rebuild asset rig for every limb of the asset.
@@ -289,8 +270,7 @@ class PymonkViewController(_PymonkViewAnimController):
         try:
             self._build_asset_rig(asset=asset)
         except ExistingRigError as e:
-            rebuild = self._get_user_confirm(f'{e}.\nWould you like to '
-                                             f'rebuild them?')
+            rebuild = get_user_confirm(f'{e}\nWould you like to rebuild them?')
             if rebuild:
                 self._backup_skin_weights()
                 self._delete_asset_rig(asset)
@@ -301,16 +281,16 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @measure_elapsed_time
     @undoable
-    @notify_user
+    @show_error_dialog
     def _build_or_rebuild_asset_mod(self, asset):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
+        self.show_progress_dialog('_build_or_rebuild_asset_mod')
         try:
             self._build_asset_mod(asset=asset)
         except ExistingModError as e:
-            rebuild = self._get_user_confirm(f'{e}.\nWould you like to '
-                                             f'rebuild them?')
+            rebuild = get_user_confirm(f'{e}\nWould you like to rebuild them?')
             if rebuild:
                 self._delete_asset_mod(asset=asset)
                 self._build_asset_mod(asset=asset, rebuild=True)
@@ -319,7 +299,7 @@ class PymonkViewController(_PymonkViewAnimController):
                 raise e
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def actorize(self):
         """
         Run a complete actorize:
@@ -336,7 +316,7 @@ class PymonkViewController(_PymonkViewAnimController):
         self._build_asset_rig(asset=self.asset)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def build_asset_rig(self, rebuild=False):
         """
         - Build the rig controllers for every limb of the asset
@@ -347,7 +327,7 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @measure_elapsed_time
     @undoable
-    @notify_user
+    @show_error_dialog
     def build_or_rebuild_asset_rig(self):
         """
         Create or rebuild asset rig for every limb of the asset.
@@ -356,7 +336,7 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @measure_elapsed_time
     @undoable
-    @notify_user
+    @show_error_dialog
     def build_or_rebuild_asset_mod(self):
         """
         Create or rebuild asset mod for every limb of the asset.
@@ -380,7 +360,7 @@ class PymonkViewController(_PymonkViewAnimController):
             self.log.warning(str(e))
 
     @measure_elapsed_time
-    @notify_user
+    @show_error_dialog
     def delete_asset_rig(self):
         """
         Delete the rig for every limb of the asset
@@ -426,7 +406,9 @@ class PymonkViewController(_PymonkViewAnimController):
         self.set_view_title_from_root_limb_model_index(index)
 
     @undoable
-    @notify_user
+    @show_error_dialog
+    @log_exception
+    @log_time_and_status
     def create_asset_guides_and_msh_grp(self):
         """
         Run a half actorize:
@@ -440,7 +422,7 @@ class PymonkViewController(_PymonkViewAnimController):
             - to adjust the guide controllers size
         (Don't forget to build the final rig when done)
         """
-        self.show_progress_dialog('create_asset_guides_and_msh_grp ')
+        self.show_progress_dialog()
         self._create_sized_asset_guides_and_msh_grp_from_selection()
 
     def set_mode(self, index):
@@ -469,7 +451,7 @@ class PymonkViewController(_PymonkViewAnimController):
         # self.maya_controller.set_maya_to_animation_mode()
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def mirror_limb_guides(self):
         for target_limb in self.model.limbs.target_limbs:
             target_limb.mirror_guides(from_side=self.from_side,
@@ -480,7 +462,7 @@ class PymonkViewController(_PymonkViewAnimController):
             #                                          custom_shapes=False)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def mirror_limb_guides_with_custom_shapes(self):
         for target_limb in self.model.limbs.target_limbs:
             target_limb.mirror_guides(from_side=self.from_side,
@@ -491,7 +473,7 @@ class PymonkViewController(_PymonkViewAnimController):
             #                                          custom_shapes=True)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def mirror_asset_guides(self):
         asset = self.asset
         self.progress_dialog.start(asset, asset.size)
@@ -505,7 +487,7 @@ class PymonkViewController(_PymonkViewAnimController):
         #     custom_shapes=False)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def mirror_asset_guides_with_custom_shapes(self):
         asset = self.asset
         self.progress_dialog.start(asset, asset.size)

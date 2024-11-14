@@ -1,5 +1,8 @@
 from smks_core.logging import LOGGER
+
+from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
+
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.assets.maya.limbs.settings.tools import (
@@ -11,7 +14,6 @@ from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 
 from smks_core.python.time import measure_elapsed_time
 from smks_core.python.dicts import get_dict_key_from_value
-from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
@@ -19,12 +21,13 @@ from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode
+
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget\
     import GraphWidget
 from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog\
     import ChangeLimbTypeDialog
 
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 
@@ -34,14 +37,19 @@ from supa.lib.py_tools.features.pymonk.controller._decorators import (
 from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller \
     import PymonkViewController
 
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.background_pixmap import BackgroundGraphicsPixmapItem
-from supa.lib.py_tools.features.pymonk.exceptions import (
-    MoreThaOneLimbError, MoreThaOneAnimError)
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.exceptions import UnregisteredNodeError
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import GraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    background_pixmap import BackgroundGraphicsPixmapItem
+from supa.lib.py_tools.features.pymonk.exceptions import (MoreThaOneLimbError,
+                                                          MoreThaOneAnimError)
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    exceptions import UnregisteredNodeError
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
                                                                                                        AnimGraphNode)
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.limb_graph_nodes import LimbNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    limb_graph_nodes import LimbNode
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog \
     import BackgroundScaleDialog
@@ -232,7 +240,7 @@ class _PymonkGraphViewController(PymonkViewController):
         super().rename_asset()
 
     @undoable
-    @notify_user
+    @show_error_dialog
     @update_asset_display
     def parent_selected_limbs(self):
         """
@@ -262,7 +270,7 @@ class _PymonkGraphViewController(PymonkViewController):
         for follower in followers:
             leader.add_follower(follower)
 
-    @notify_user
+    @show_error_dialog
     @update_asset_display
     def reparent_limb(self, *args, **kwargs):
         """
@@ -687,7 +695,7 @@ class _PymonkGraphViewController(PymonkViewController):
         super().select_and_apply_preset()
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def create_or_rebuild_guides_on_hovered(self):
         """
         Create given limb's guide
@@ -710,7 +718,7 @@ class _PymonkGraphViewController(PymonkViewController):
                     raise e
 
     @undoable
-    @notify_user
+    @show_error_dialog
     @update_asset_display
     def mirror_hovered_limbs(self):
         for limb in self.target_limbs:
@@ -721,16 +729,10 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         Mirror all sided limbs that should be mirrored
         """
-        self.show_progress_dialog('mirror_asset_limbs')
-        self.progress_dialog.start(self.asset, self.asset.size)
-
         super().mirror_asset_limbs()
 
     @update_asset_display
     def delete_asset_limbs(self):
-        self.show_progress_dialog('delete_asset_limbs')
-        self.progress_dialog.start(self.asset, self.asset.size)
-
         self._delete_asset_limbs(asset=self.current_asset)
 
     @update_asset_display
@@ -791,7 +793,7 @@ class _PymonkGraphViewController(PymonkViewController):
         self.view.current_graph.set_edges_display(state)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     @update_asset_display
     def add_child_limb_on_hovered(self):
         """
@@ -813,7 +815,7 @@ class _PymonkGraphViewController(PymonkViewController):
             self.log.info(f'Added new Child limb {child_limb} to {limb}.')
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def add_limb_geometries_on_hovered(self):
         geometries = self.maya_controller.selected_deformables
         amount = len(geometries)
@@ -822,14 +824,14 @@ class _PymonkGraphViewController(PymonkViewController):
             self.message(f'Added {amount} geometries to {limb}.')
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def remove_limb_geometries_from_hovered(self):
         for limb in self.target_limbs:
             limb.remove_limb_geometries()
             self.message(f'Removed all geometries from {limb}.')
 
     @undoable
-    @notify_user
+    @show_error_dialog
     @update_asset_display
     def delete_hovered_limbs(self):
         """
@@ -844,7 +846,7 @@ class _PymonkGraphViewController(PymonkViewController):
                 pass
 
     @undoable
-    @notify_user
+    @show_error_dialog
     def build_asset_rig(self, rebuild=False):
         """
         - Build the rig controllers for every limb of the asset
@@ -856,7 +858,7 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @measure_elapsed_time
     @undoable
-    @notify_user
+    @show_error_dialog
     def build_or_rebuild_asset_rig(self):
         """
         Create or rebuild asset rig for every limb of the asset.
@@ -864,7 +866,7 @@ class _PymonkGraphViewController(PymonkViewController):
         self._build_or_rebuild_asset_rig(asset=self.current_asset)
 
     @undoable
-    @notify_user
+    @show_error_dialog
     @update_asset_display
     def delete_hovered_limbs_rig(self):
         """
@@ -875,20 +877,13 @@ class _PymonkGraphViewController(PymonkViewController):
             limb.delete_rig()
 
     @undoable
-    @notify_user
-    # @update_asset_display
+    @show_error_dialog
     def change_limb_type(self):
         """
         Change limb type
         """
         LOGGER.info(f'Changing {self.selected_limb}\'s type...')
         limb = self.selected_limb
-
-        # TODO - Remove #####
-        # guide_builders = limb.get_conditional_builders(Ae.GUIDE_BUILDER_NAMES)
-        # mod_builders = limb.get_conditional_builders(Ae.MOD_BUILDER_NAMES)
-        # rig_builders = limb.get_conditional_builders(Ae.RIG_BUILDER_NAMES)
-        # TODO - Remove #####
 
         dialog = ChangeLimbTypeDialog(limb_name=limb.nice_name,
                                       limb_color=limb.color,
@@ -904,7 +899,7 @@ class _PymonkGraphViewController(PymonkViewController):
             limb.build_type = dialog.build_type.lower()
 
     @undoable
-    @notify_user
+    @show_error_dialog
     @update_asset_display
     def set_limb_model_attributes(self, node):
         """
@@ -922,13 +917,7 @@ class _PymonkGraphViewController(PymonkViewController):
         if not limb_type_dialog.exec_():
             raise UserCancelledWarning()
 
-        # DEPRECATED
-        # limb_model.set_attributes_from_dict(models.user_attributes_dict)
         limb.apply_settings_dict(model.user_attributes_dict)
-
-        # self.asset_controller.rename_existing_pymel_limbs_of_same_type(
-        #     limb_type=limb_model.otherType.get(),
-        #     side=limb_model.get_side_name())
 
         asset.rename_existing_limb_models_of_same_type(
             limb_type=limb_model.build_type.get(),

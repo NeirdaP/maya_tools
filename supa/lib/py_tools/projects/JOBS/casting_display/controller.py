@@ -4,7 +4,7 @@ from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
     import JobsKitsuController
 from supa.lib.py_tools.projects.JOBS.casting_display.config import (
     RIG_COMPOUND_GRP_NAME)
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.widgets.message_widget import MessageWidget
 
 
@@ -84,7 +84,7 @@ class CastingDisplay(object):
         self.message_widget.show()
         self.message_widget.center_message()
 
-    @notify_user
+    @show_error_dialog
     def display_asset_compounds(self, asset_name: str) -> None:
         casting = self.kitsu_controller.get_asset_casting(asset_name)
         for compound_grp in self.compound_grps:

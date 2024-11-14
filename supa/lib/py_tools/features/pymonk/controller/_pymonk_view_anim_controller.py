@@ -1,7 +1,7 @@
-import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
 from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.decorators import undoable
+from smks_core.maya.selection.pymel import select_items
 from smks_core.python.time import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_mod_controller\
@@ -91,6 +91,10 @@ class _PymonkViewAnimController(_PymonkViewModController):
         self.select_all_asset_controllers(self.current_asset)
 
     def select_additional_anims(self):
+        """
+        Select additional animation controllers (anims) that are not part of
+        the asset.
+        """
         assets = self.assets
         assert assets, f'Expected an assets, got: {assets}'
         all_anims = set(self.maya_controller.anim_controllers)
@@ -100,7 +104,7 @@ class _PymonkViewAnimController(_PymonkViewModController):
         additional_anims = list(all_anims - asset_anims)
         self.message(f'Found {len(additional_anims)} that are not connected '
                      f'to assets: {[asset.name for asset in assets]}.')
-        smks_core.maya.selection.pymel.select_items(additional_anims)
+        select_items(additional_anims)
 
     def reset_selected(self):
         """

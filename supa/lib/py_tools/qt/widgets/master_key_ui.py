@@ -9,7 +9,7 @@ from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.pymel import get_selected_transforms
 from supa.lib.py_tools.qt.widgets.combo_boxes.display_type_combo_box import \
     DisplayTypeComboBox
-from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -65,7 +65,7 @@ class DisplayTypeUi(QGroupBox):
     def all_transforms(self):
         return get_all_transforms()
 
-    @notify_user
+    @show_error_dialog
     def _set_display_type(self):
         if self.selected_transforms:
             items = self.selected_transforms
@@ -95,11 +95,11 @@ class LockNodeUi(QWidget):
                 SmartButton(callback, icon=SmartIcon(icon_name,
                                                      color=icon_color)))
 
-    @notify_user
+    @show_error_dialog
     def _lock_nodes(self):
         lock_nodes(get_selected_items(), True)
 
-    @notify_user
+    @show_error_dialog
     def _unlock_nodes(self):
         lock_nodes(get_selected_items(), False)
 
@@ -113,7 +113,7 @@ class HistoryUi(QWidget):
         self.layout().addWidget(SmartButton(self._reveal_history,
                                             icon=SmartIcon('reveal_history')))
 
-    @notify_user
+    @show_error_dialog
     def _reveal_history(self):
         make_interesting()
 

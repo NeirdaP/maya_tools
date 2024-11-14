@@ -19,14 +19,11 @@ class PymonkFooterWidget(AbstractFooterWidget):
         buttons_layout = QHBoxLayout()
         buttons_layout.setContentsMargins(0, 0, 0, 0)
 
-        for widget in (
-                self.mirror_direction_radio_button_layout,
-                None,
-                self.constraint_msh_grp_check_box,
-                self.set_background_btn,
-                self.select_additional_anims_btn,
-                self.fit_view_btn,
-                self.refresh_btn):
+        widgets = (self.mirror_direction_radio_button_layout, None,
+                   self.constraint_msh_grp_check_box, self.set_background_btn,
+                   self.select_additional_anims_btn, self.fit_view_btn,
+                   self.refresh_btn, self.show_log_btn)
+        for widget in widgets:
             if widget is None:
                 buttons_layout.addStretch(1)
             else:
