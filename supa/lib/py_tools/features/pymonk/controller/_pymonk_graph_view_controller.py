@@ -652,9 +652,13 @@ class _PymonkGraphViewController(PymonkViewController):
         state of the asset.
         """
         self.view.initialize()
-        asset = self.current_asset
-        # self.view.set_asset_name(asset.name)
-        self.draw_asset(asset)
+        try:
+            asset = self.current_asset
+            # self.view.set_asset_name(asset.name)
+            self.draw_asset(asset)
+        except Exception as e:
+            self.log.error(f'{e} occurred when trying to update the current '
+                           'asset display.')
 
     def fit_view(self):
         """
