@@ -1,4 +1,4 @@
-from qtpy.QtWidgets import QMenu, QAction
+from typing import Optional
 
 from smks_core.logging import LOGGER
 from smks_core.maya.selection.pymel import select_items
@@ -113,6 +113,10 @@ class _PymonkGraphViewController(PymonkViewController):
         return self.get_hovered_limb_models()
 
     @property
+    def selected_limb_models(self):
+        return self.get_selected_limb_models()
+
+    @property
     def hovered_fk_anims(self):
         return [node for node in self.model.hovered_graph_nodes
                 if isinstance(node, FkAnim)]
@@ -142,6 +146,10 @@ class _PymonkGraphViewController(PymonkViewController):
     @property
     def hovered_limbs(self):
         return list(map(ExtendedMayaLimb, self.hovered_limb_models))
+
+    @property
+    def selected_limbs(self):
+        return list(map(ExtendedMayaLimb, self.selected_limb_models))
 
     @property
     def hovered_anims(self):
@@ -239,29 +247,14 @@ class _PymonkGraphViewController(PymonkViewController):
         for child in children:
             child.set_parent(new_parent)
 
-    def set_follower_limbs(self):
-        """
-        Set each selected limb as a follower of the last limb selected.
-        """
-        selected_limb_models = self.get_selected_limb_models()
-        if len(selected_limb_models) < 2:
-            raise ParentingError(f'Expected at least two limbs selected to '
-                                 f'perform set_follower, '
-                                 f'got {selected_limb_models}.')
-        leader = selected_limb_models[-1]
-        followers = selected_limb_models[:-1]
-        for follower in followers:
-            leader.add_follower(follower)
-
     @notify_user
     @update_asset_display
     def reparent_limb(self, *args, **kwargs):
         """
         Run reparent_limb method and then update graph view asset display
-        :param args:
-        :type args:
-        :param kwargs:
-        :type kwargs:
+        Args:
+            *args:
+            **kwargs:
         """
         super().reparent_limb(*args, **kwargs)
 
@@ -269,10 +262,6 @@ class _PymonkGraphViewController(PymonkViewController):
         super().set_controller()
         if self.assets:
             self.update_current_asset_display()
-
-    def get_selected_limb_models(self):
-        selected_graph_nodes = self.current_model.selected_graph_nodes
-        return self.get_limb_models_from_nodes(selected_graph_nodes)
 
     def get_selected_anims(self):
         selected_graph_nodes = self.current_model.selected_graph_nodes
@@ -338,52 +327,6 @@ class _PymonkGraphViewController(PymonkViewController):
             LOGGER.info(f'    - {graph_node}')
 
         return self.get_anim_from_nodes(hovered_graph_nodes)
-
-    def get_limb_model_from_node(self, node):
-        """
-        Return the ModelLimb associated with given graph node instance in
-        self._nodes dict.
-        :param node: graph node.
-        :type node: Node
-        :return: LimbModel instance.
-        :rtype: LimbModel
-        """
-        if node is None:
-            return None
-
-        assert self.current_model, f'Expected a current_model, got: ' \
-                                   f'{self.current_model}'
-        model = self.current_model
-
-        if isinstance(node, LimbNode):
-            try:
-                limb_model = model.nodes.get(node)
-            except StopIteration:
-                raise UnregisteredNodeError(
-                    f'Unable to get limb_model from node '
-                    f'{node}. Please register node with '
-                    f'the register_node() method.')
-        elif isinstance(node, BackgroundGraphicsPixmapItem):
-            try:
-                limb_model = model.pixmaps.get(node)
-            except StopIteration:
-                raise UnregisteredNodeError(
-                    f'Unable to get limb_model from node '
-                    f'{node}. Please register node with '
-                    f'the register_node() method.')
-        else:
-            raise TypeError(f'Expected a node of type: {LimbNode} or '
-                            f'{BackgroundGraphicsPixmapItem}, got: '
-                            f'{type(node)}.')
-
-        if limb_model is None:
-            raise RuntimeError(f'Expected a limb_model from node {node}, got '
-                               f'{limb_model}.')
-        return limb_model
-
-    def get_limb_models_from_nodes(self, nodes):
-        return [self.get_limb_model_from_node(node) for node in nodes
-                if isinstance(node, LimbNode)]
 
     def get_hovered_limb_models(self):
         """
@@ -726,7 +669,7 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @update_asset_display
     def set_follower_limbs(self):
-        super().set_follower_limbs()
+        self._set_follower_limbs(self.selected_limbs)
 
     @update_asset_display
     def import_asset_structure(self):
@@ -893,6 +836,56 @@ class _PymonkGraphViewController(PymonkViewController):
     @update_asset_display
     def set_root_limb_model_index(self, index):
         super().set_root_limb_model_index(index)
+
+    def get_limb_model_from_node(self, node) -> Optional[MayaLimbModel]:
+        """
+        Args:
+            node: graph node
+
+        Returns:
+            the MayaLimbModel associated with given graph node instance in the
+            self._nodes dict.
+        """
+        if node is None:
+            return None
+
+        assert self.current_model, f'Expected a current_model, got: ' \
+                                   f'{self.current_model}'
+        model = self.current_model
+
+        if isinstance(node, LimbNode):
+            try:
+                limb_model = model.nodes.get(node)
+            except StopIteration:
+                raise UnregisteredNodeError(
+                    f'Unable to get limb_model from node '
+                    f'{node}. Please register node with '
+                    f'the register_node() method.')
+        elif isinstance(node, BackgroundGraphicsPixmapItem):
+            try:
+                limb_model = model.pixmaps.get(node)
+            except StopIteration:
+                raise UnregisteredNodeError(
+                    f'Unable to get limb_model from node '
+                    f'{node}. Please register node with '
+                    f'the register_node() method.')
+        else:
+            raise TypeError(f'Expected a node of type: {LimbNode} or '
+                            f'{BackgroundGraphicsPixmapItem}, got: '
+                            f'{type(node)}.')
+
+        if limb_model is None:
+            raise RuntimeError(f'Expected a limb_model from node {node}, got '
+                               f'{limb_model}.')
+        return limb_model
+
+    def get_limb_models_from_nodes(self, nodes):
+        return [self.get_limb_model_from_node(node) for node in nodes
+                if isinstance(node, LimbNode)]
+
+    def get_selected_limb_models(self):
+        selected_graph_nodes = self.current_model.selected_graph_nodes
+        return self.get_limb_models_from_nodes(selected_graph_nodes)
 
     def set_background_scale(self, pixmap_item):
         limb_model = self.get_limb_model_from_node(pixmap_item)
