@@ -10,8 +10,6 @@ from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
 from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
-from smks_core.pymonk.exceptions import ParentingError
-
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
@@ -61,20 +59,6 @@ class PymonkModelController(PymonkBaseController):
     @property
     def mirror_from_side(self):
         return self.model.from_side
-
-    def set_follower_limbs(self):
-        """
-        Set each selected limb as a follower of the last limb selected.
-        """
-        selected_limb_models = self.model.limbs.get_selected_limb_models()
-        if len(selected_limb_models) < 2:
-            raise ParentingError(f'Expected at least two limbs selected to '
-                                 f'perform set_follower, '
-                                 f'got {selected_limb_models}.')
-        leader = selected_limb_models[-1]
-        followers = selected_limb_models[:-1]
-        for follower in followers:
-            leader.add_follower(follower)
 
     @undoable
     @show_error_dialog

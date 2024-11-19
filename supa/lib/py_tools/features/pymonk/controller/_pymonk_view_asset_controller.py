@@ -6,6 +6,7 @@ from smks_core.pymonk.assets.asset_structures.asset_structure import (
 from smks_core.pymonk.assets.asset_structures.tools import (
     get_asset_structure_names, get_asset_structure_from_name)
 from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.assets.tools import create_maya_asset
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.python.dicts import count_key_occurrences
@@ -49,8 +50,10 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
                 LOGGER.warning(str(e))
         return self.view_controller.get_asset_name(pre_filled_name)
 
+    @undoable
+    @show_error_dialog
     @log_time_and_status
-    def _create_asset(self) -> MayaAsset:
+    def create_asset(self):
         """
         Check if no asset_root already exists in the scene. If not,
         ask user to input a new original character name and order models to
@@ -60,8 +63,9 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         self.show_progress_dialog()
         self.maya_controller.select_items([])
         name = self._get_user_name_input()
-        asset = MayaAsset(model=None, name=name,
-                         naming_convention_name=self.ui_naming_convention_name)
+        asset = create_maya_asset(
+                name=name,
+                naming_convention_name=self.ui_naming_convention_name)
         # self.log.info(f'Created asset: {name}')
         return asset
 
@@ -133,17 +137,6 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         asset.delete_all_limbs(memory_locs=self.memory_locs,
                                protected_groups=self.protected_groups)
         self._root_limb_models = []
-
-    @undoable
-    @show_error_dialog
-    def create_asset(self) -> MayaAsset:
-        """
-        Check if no asset_root already exists in the scene. If not,
-        ask user to input a new original character name and order models to
-        create a new character instance named accordingly.
-        Triggers character representation in the graph view as well.
-        """
-        return self._create_asset()
 
     @undoable
     @show_error_dialog
