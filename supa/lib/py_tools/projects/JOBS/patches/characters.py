@@ -49,7 +49,10 @@ class CharacterPatcher(AbstractPatcher):
 
         self.kitsu = JobsKitsuController()
         self.casting = self.kitsu.get_asset_casting(self.asset_name)
-
+        self._hook_scripts_path = Path('M:', os.path.sep,
+                                       'KABARET_PROJECTS', 'JOBS',
+                                       'COMMON_RESOURCES', 'hook_scripts',
+                                       'VERSIONS')
         self.namespace = NAMESPACE
 
         print(f'Printing with logger: {self.log}')
@@ -148,6 +151,10 @@ class CharacterPatcher(AbstractPatcher):
                                                 'could be found.')
         return groups
 
+    @property
+    def hook_scripts_path(self):
+        return self._hook_scripts_path
+
     @try_report
     def set_eyes(self):
         value = 1 - self.is_adult
@@ -207,41 +214,23 @@ class CharacterPatcher(AbstractPatcher):
         self.lineup_attr.set(lock=False)
         self.lineup_attr.set(size, lock=True)
 
+    @staticmethod
+    def set_attribute(attr, value, update_dv=False):
+        pm.setAttr(attr, value)
+        if update_dv:
+            pm.addAttr(attr, e=True, dv=value)
+
+    @try_report
+    def set_auto_follow(self, attr='c_jaw_anim.shirt_auto_follow', value=0.0):
+        self.log.info(f'Setting {attr} to: {value}...')
+        self.set_attribute(attr, value, update_dv=True)
+
     @try_report
     def set_asset_specific_settings(self):
-        character_settings = {
-            'bernard003': [('haircut034_Bernard003_fix_grp.Weight', 1), ],
-            'bernard009': [('haircut034_Bernard009_fix_grp.Weight', 1), ],
-            'bernard010': [('haircut034_Bernard010_fix_grp.Weight', 1), ],
-            'bernard014': [('top010_fix_grp.weight', 1),
-                           ('hands_fix_grp.Weight', 1),
-                           ('right_nails_msh.visibility', 0),
-                           ('left_nails_msh.visibility', 0), ],
-            'bernard019': [('pr_head013_lockFront_msh.visibility', 0),
-                           ('pr_head013_lockBottom_msh.visibility', 0),
-                           ('pr_head013_bottomStraps_msh.visibility', 0),
-                           ('pr_head013_upStraps_msh.visibility', 0),
-                           ('pr_head013_rightScale_msh.visibility', 0),
-                           ('pr_head013_upTipR_msh.visibility', 0),
-                           ('pr_head013_upTipL_msh.visibility', 0),
-                           ('pr_head013_leftScale_msh.visibility', 0),
-                           ('pr_head013_bottomTipL_msh.visibility', 0),
-                           ('pr_head013_bottomTipR_msh.visibility', 0)],
-            'conductriceTaxi001': [
-                ('c_shirt_shoulder_front_auto_follow_10_mdl', 0.3), ],
-            'papyBernard009': [('pr_head013_lockFront_msh.visibility', 0),
-                           ('pr_head013_lockBottom_msh.visibility', 0),
-                           ('pr_head013_bottomStraps_msh.visibility', 0),
-                           ('pr_head013_upStraps_msh.visibility', 0),
-                           ('pr_head013_rightScale_msh.visibility', 0),
-                           ('pr_head013_upTipR_msh.visibility', 0),
-                           ('pr_head013_upTipL_msh.visibility', 0),
-                           ('pr_head013_leftScale_msh.visibility', 0),
-                           ('pr_head013_bottomTipL_msh.visibility', 0),
-                           ('pr_head013_bottomTipR_msh.visibility', 0)],
-            'paola001': [('shoes003_fix_grp.Weight', 0), ],
-            'paola002': [('shoes003_fix_grp.Weight', 0), ],
-        }
+        file_path = Path(self.hook_scripts_path,
+                         'character_settings.VALID.py')
+        character_settings = get_constant_from_file_ast(file_path,
+                                                        'CHARACTER_SETTINGS')
         for attr, value in character_settings.get(self.asset_name, []):
             cmds.setAttr(attr, value)
 
@@ -261,9 +250,7 @@ class CharacterPatcher(AbstractPatcher):
         removable_limb_types_set = []
 
         # Example usage
-        file_path = Path('M:', os.path.sep, 'KABARET_PROJECTS', 'JOBS',
-                         'COMMON_RESOURCES', 'hook_scripts', 'VERSIONS',
-                         'limb_to_prop_dict.VALID.py')
+        file_path = Path(self.hook_scripts_path, 'limb_to_prop_dict.VALID.py')
         limb_to_prop = get_constant_from_file_ast(file_path, 'LIMB_TO_PROP')
         assert isinstance(limb_to_prop, dict), ('Expected a LIMB_TO_PROP '
                                                 f'dict, got: {limb_to_prop}.')
@@ -577,12 +564,15 @@ class CharacterPatcher(AbstractPatcher):
         self.check_casting(actually_cast)  # Quality Check
 
         self.hide_and_show_rig_grps()  # Animation Settings
+        self.set_auto_follow()  # Animation Settings
 
         self.delete_guides_grp()  # Optim
         self.remove_skin_proxies()  # Optim
 
         self.set_lineup_size()  # Technical Settings
+
         self.set_asset_specific_settings()
+
         reset_all_assets_controllers_cmds()
 
         super().run()
