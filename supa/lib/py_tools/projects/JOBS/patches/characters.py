@@ -292,7 +292,9 @@ class CharacterPatcher(AbstractPatcher):
         Returns:
         """
         self.log.info(f'Deleting removable limb_type: {limb_type} ...')
-        limbs = self.pymonk_asset.filter_limbs(limb_type, side=None,
+        limbs = self.pymonk_asset.filter_limbs(limb_label=limb_type,
+                                                build_type=limb_type,
+                                                side=None,
                                                increment=None)
         self.log.info(f'{get_(1)}limbs: {limbs}')
         self.pymonk_asset.delete_limbs(limbs)
@@ -303,7 +305,8 @@ class CharacterPatcher(AbstractPatcher):
         limbs_set = set()
         for limb_type in limb_types:
             limbs_set.update(set(self.pymonk_asset.filter_limbs(
-                    limb_type, side=None, increment=None)))
+                    limb_label=limb_type, build_type=limb_type, side=None,
+                    increment=None)))
             # self.delete_removable_limb_type(limb_type)
         limbs = list(limbs_set)
         self.log.info(f'{get_(1)}limbs: {limbs}')
