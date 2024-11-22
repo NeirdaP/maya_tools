@@ -14,6 +14,7 @@ from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.assets.tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
+from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 from smks_core.python.dicts import get_dict_key_from_value
@@ -222,15 +223,22 @@ class _PymonkGraphViewController(PymonkViewController):
     @property
     def current_root_limb_model(self):
         models = self.root_limb_models
+        LOGGER.info(f'models: {models}')
         if not models:
+            LOGGER.info(f'Returning: {None}')
             return None
-        return models[self.model.current_root_limb_model_index]
+        result = models[self.model.current_root_limb_model_index]
+        LOGGER.info(f'Returning: {result}')
+        return result
 
     @property
     def current_asset(self):
         model = self.current_root_limb_model
+        LOGGER.info(f'model: {model}')
+        if not model:
+            return None
         # current_asset = MayaAsset(model) if model else None
-        asset = get_maya_asset_from_root_limb_model(f'{model}')
+        asset = get_maya_asset_from_root_limb_model(model)
         if asset:
             return asset
         return None

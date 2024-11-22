@@ -5,7 +5,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 
-from smks_core.logging import SPACE, get_
+from smks_core.logging import SPACE, get_, LOGGER
 
 from smks_core.file.tools import get_constant_from_file_ast
 
@@ -17,6 +17,8 @@ from smks_core.maya.deformers.skin_clusters.set.cmds import (
 from smks_core.maya.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.maya.rigging.reset_attributes import (store_reset_data,
+                                                     get_reset_data_dict)
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.python.lists import print_list
@@ -231,8 +233,17 @@ class CharacterPatcher(AbstractPatcher):
                          'character_settings.VALID.py')
         character_settings = get_constant_from_file_ast(file_path,
                                                         'CHARACTER_SETTINGS')
+
         for attr, value in character_settings.get(self.asset_name, []):
-            cmds.setAttr(attr, value)
+            self.log.info(f'Setting {attr} to {value}...')
+            # cmds.setAttr(attr, value)
+            node, attr_name = attr.split('.')
+            reset_data = get_reset_data_dict(node)
+            self.log.info(f'reset_data: {reset_data}')
+            reset_data[attr_name] = value
+            self.log.info(f'reset_data: {reset_data}')
+            store_reset_data(f'{node}', reset_data)
+            cmds.setAttr(f'{node}.{attr}', value)
 
     @try_report
     def remove_skin_proxies(self):

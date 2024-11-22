@@ -198,11 +198,6 @@ class AttributesController(object):
     def reset_attributes(self):
         reset_items_attrs(self.selected_transforms, self._ignored_channels)
 
-    def get_reset_attr_data(self, item):
-        reset_attr_data = get_stored_reset_attr_data(item)
-        LOGGER.info('{}: {}'.format(item, reset_attr_data))
-        return reset_attr_data
-
     @show_error_dialog
     def store_reset_data(self):
         """Store reset data values."""
@@ -214,14 +209,12 @@ class AttributesController(object):
     def query_reset_data(self):
         """Query reset data stored on selected items."""
         for item in self.selected_transforms:
-            LOGGER.debug('item: {}'.format(item))
-            reset_attrs_data = self.get_reset_attr_data(item)
-            LOGGER.info('reset_attrs_data: {}'.format(reset_attrs_data))
+            reset_attrs_data = get_stored_reset_attr_data(f'{item}')
             message = ''
             if reset_attrs_data:
                 for key, value in sorted(reset_attrs_data.items()):
-                    line = '{}{}: {}'.format(SPACE, key, value)
-                    message += '\n{}'.format(line)
+                    line = f'{SPACE}{key}: {value}'
+                    message += f'\n{line}'
                     LOGGER.info(line)
             info_dialog = InfoDialog(message)
             info_dialog.exec_()
