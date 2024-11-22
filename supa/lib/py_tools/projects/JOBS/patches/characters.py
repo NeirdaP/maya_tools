@@ -243,7 +243,7 @@ class CharacterPatcher(AbstractPatcher):
             reset_data[attr_name] = value
             self.log.info(f'reset_data: {reset_data}')
             store_reset_data(f'{node}', reset_data)
-            cmds.setAttr(f'{node}.{attr}', value)
+            cmds.setAttr(attr, value)
 
     @try_report
     def remove_skin_proxies(self):
