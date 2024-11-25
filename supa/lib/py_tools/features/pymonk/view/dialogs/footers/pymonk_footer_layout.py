@@ -1,24 +1,43 @@
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton
 
 from supa.lib.py_tools.features.pymonk.view.body.limb_editor.buttons_widget import(
     ButtonsWidget)
 from supa.lib.py_tools.features.pymonk.view.dialogs.footers.\
     abstract_footer_layout import AbstractFooterWidget
-from supa.lib.py_tools.qt.widgets.mass_skin_export_widget import (
-    MassSkinExportWidget)
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class PymonkFooterWidget(AbstractFooterWidget):
     def __init__(self):
         super().__init__()
 
-        footer_layout = QVBoxLayout()
+        footer_layout = QHBoxLayout()
         footer_layout.setContentsMargins(0, 0, 0, 0)
         self.setLayout(footer_layout)
 
+        buttons_layout = QVBoxLayout()
+
+        mode_buttons_layout = QVBoxLayout()
+        mode_buttons_layout.setContentsMargins(0, 0, 0, 0)
+
+        limbs_icn = SmartIcon('limbs')
+        guides_icn = SmartIcon('guides')
+        anim_icn = SmartIcon('anim')
+
+        self.limbs_mode_btn = QPushButton(text='Limbs')
+        self.limbs_mode_btn.setToolTip('Set Limb Mode')
+        self.guides_mode_btn = QPushButton(text='Guides')
+        self.guides_mode_btn.setToolTip('Set Guides Mode')
+        self.anim_mode_btn = QPushButton(text='Anim')
+        self.anim_mode_btn.setToolTip('Set Animation Mode')
+
+        mode_buttons_layout.addWidget(self.limbs_mode_btn)
+        mode_buttons_layout.addWidget(self.guides_mode_btn)
+        mode_buttons_layout.addWidget(self.anim_mode_btn)
+
         # buttons ------------------------------
-        buttons_layout = QHBoxLayout()
-        buttons_layout.setContentsMargins(0, 0, 0, 0)
+        buttons_sub_layout = QHBoxLayout()
+        buttons_sub_layout.setContentsMargins(0, 0, 0, 0)
 
         widgets = (self.mirror_direction_radio_button_layout, None,
                    self.constraint_msh_grp_check_box, self.set_background_btn,
@@ -26,23 +45,34 @@ class PymonkFooterWidget(AbstractFooterWidget):
                    self.refresh_btn, self.show_log_btn)
         for widget in widgets:
             if widget is None:
-                buttons_layout.addStretch(1)
+                buttons_sub_layout.addStretch(1)
             else:
                 if isinstance(widget, QWidget):
-                    buttons_layout.addWidget(widget)
+                    buttons_sub_layout.addWidget(widget)
                 else:
-                    buttons_layout.addLayout(widget)
+                    buttons_sub_layout.addLayout(widget)
         # -------------------------------------
-
         self.buttons_widget = ButtonsWidget()
 
-        # self.mass_skin_import_widget = MassSkinExportWidget()
+        buttons_layout.addWidget(self.buttons_widget)
 
-        self.layout().addLayout(buttons_layout)
-        self.layout().addWidget(self.buttons_widget)
+        stack_layout = QVBoxLayout()
+        stack_layout.addLayout(buttons_sub_layout)
+        stack_layout.addLayout(buttons_layout)
+
+        footer_layout.addLayout(mode_buttons_layout)
+        footer_layout.addLayout(stack_layout)
         # self.layout().addWidget(self.mass_skin_import_widget)
 
     def set_controller(self, controller):
         super().set_controller(controller)
         self.buttons_widget.set_controller(controller)
         # self.mass_skin_import_widget.set_controller(controller.skin_controller)
+
+        settings = {
+            self.limbs_mode_btn : controller.set_limbs_mode,
+            self.guides_mode_btn: controller.set_guides_mode,
+            self.anim_mode_btn  : controller.set_animation_mode,
+        }
+        for widget, callback in settings.items():
+            widget.clicked.connect(callback)

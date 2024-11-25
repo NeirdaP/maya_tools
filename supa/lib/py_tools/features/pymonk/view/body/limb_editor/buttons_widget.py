@@ -1,9 +1,9 @@
 from qtpy.QtWidgets import (QGroupBox, QHBoxLayout, QGridLayout, QWidget,
-                            QVBoxLayout, QLabel)
+                            QVBoxLayout, QPushButton)
+from qtpy.QtCore import Qt
 
 from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import (
     AbstractButtonsWidget)
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
@@ -37,15 +37,11 @@ class ButtonsWidget(AbstractButtonsWidget):
         self.mass_export_skin_button = self._get_button(self.export_icn)
         self.mass_import_skin_button = self._get_button(self.import_icn)
 
-        self.limbs_mode_btn = SmartButton()
-        self.guides_mode_btn = SmartButton()
-        self.anim_mode_btn = SmartButton()
-
-        display_mode_layout = QHBoxLayout()
-        display_mode_layout.setContentsMargins(0, 0, 0, 0)
-        display_mode_layout.addWidget(self.limbs_mode_btn)
-        display_mode_layout.addWidget(self.guides_mode_btn)
-        display_mode_layout.addWidget(self.anim_mode_btn)
+        # display_mode_layout = QHBoxLayout()
+        # display_mode_layout.setContentsMargins(0, 0, 0, 0)
+        # display_mode_layout.addWidget(self.limbs_mode_btn)
+        # display_mode_layout.addWidget(self.guides_mode_btn)
+        # display_mode_layout.addWidget(self.anim_mode_btn)
 
         settings = (('Limbs', (self.export_asset_structure_btn,
                                self.import_asset_structure_btn)),
@@ -64,6 +60,7 @@ class ButtonsWidget(AbstractButtonsWidget):
 
             widget.setLayout(section_layout)
             group = QGroupBox(group_label)
+            group.setAlignment(Qt.AlignCenter)
             section_layout.addWidget(group)
             group_layout = QVBoxLayout()
             group_layout.setContentsMargins(0, 0, 0 ,0)
@@ -72,7 +69,7 @@ class ButtonsWidget(AbstractButtonsWidget):
                 group_layout.addWidget(button)
             grid_layout.addWidget(widget, 0, column)
 
-        self.layout().addLayout(display_mode_layout)
+        # self.layout().addLayout(display_mode_layout)
         self.layout().addLayout(grid_layout)
 
 
@@ -83,11 +80,15 @@ class ButtonsWidget(AbstractButtonsWidget):
     def set_controller(self, ctrl):
         self._controller = ctrl
 
-        settings = {
-            self.limbs_mode_btn: ctrl.set_limbs_mode,
-            self.guides_mode_btn: ctrl.set_guides_mode,
-            self.anim_mode_btn: ctrl.set_animation_mode,
+        # settings = {
+        #     self.limbs_mode_btn : ctrl.set_limbs_mode,
+        #     self.guides_mode_btn: ctrl.set_guides_mode,
+        #     self.anim_mode_btn  : ctrl.set_animation_mode,
+        # }
+        # for widget, callback in settings.items():
+        #     widget.clicked.connect(callback)
 
+        settings = {
             self.export_asset_structure_btn: ctrl.export_asset_structure,
             self.import_asset_structure_btn: ctrl.import_asset_structure,
 

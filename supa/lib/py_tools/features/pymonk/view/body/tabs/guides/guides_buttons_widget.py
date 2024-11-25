@@ -22,9 +22,12 @@ class GuidesButtonsWidget(AbstractButtonsWidget):
         lock_layout.addWidget(self.lock_guides_btn)
         lock_layout.addWidget(self.unlock_guides_btn)
 
-        grid_layout = self._add_grid_layout([('Lock', lock_layout),])
+        print_layout = QHBoxLayout()
+        print_layout.addWidget(self.print_guides_matrix_btn)
+
+        grid_layout = self._add_grid_layout([('Lock', lock_layout),
+                                             ('Print', print_layout)])
         self.layout().addLayout(grid_layout)
-        self.layout().addWidget(self.print_guides_matrix_btn)
 
     def set_controller(self, ctrl):
         super().set_controller(ctrl)

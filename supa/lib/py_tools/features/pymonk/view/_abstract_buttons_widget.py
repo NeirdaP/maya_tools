@@ -21,21 +21,28 @@ class AbstractButtonsWidget(QWidget):
     def _add_grid_layout(widgets_list):
         grid_layout = QGridLayout()
 
+        row = 0
         for col, (text, item) in enumerate(widgets_list):
             assert isinstance(text, str)
             assert isinstance(item, (QLayout, QWidget))
-            group = QGroupBox(text)
+            stretch = 0
+            widget = QGroupBox(text)
             layout = QHBoxLayout()
             layout.setContentsMargins(2, 2, 2, 2)
-            group.setLayout(layout)
+            widget.setLayout(layout)
             if isinstance(item, QWidget):
                 layout.addWidget(item)
             elif isinstance(item, QLayout):
                 layout.addLayout(item)
-            grid_layout.addWidget(group, 0, col)
-            grid_layout.setColumnStretch(col, 0)
+            grid_layout.addWidget(widget, 0, col)
+            grid_layout.setColumnStretch(col, stretch)
         # grid_layout.addWidget(QLabel(''), 0, col)
-        grid_layout.setColumnStretch(col, 1)
+
+        # add a last column with a stretch
+        last_column = col + 1
+        grid_layout.addWidget(QWidget(), row, last_column)
+        grid_layout.setColumnStretch(last_column, 1)
+
         return grid_layout
 
     def __init__(self, parent=None):
