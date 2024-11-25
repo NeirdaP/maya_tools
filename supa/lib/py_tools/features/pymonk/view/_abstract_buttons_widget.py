@@ -1,5 +1,5 @@
-from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel, QLayout,
-                            QPushButton, QGroupBox, QHBoxLayout)
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLayout,
+                            QGroupBox, QHBoxLayout)
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -47,6 +47,7 @@ class AbstractButtonsWidget(QWidget):
         self.export_icn = SmartIcon('save', color='yellow')
         self.import_icn = SmartIcon('load', color='yellow')
         self.print_icn = SmartIcon('print')
+        self.preset_icon = SmartIcon('preset')
 
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)

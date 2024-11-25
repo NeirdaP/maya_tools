@@ -187,6 +187,24 @@ class PymonkViewController(_PymonkViewAnimController):
         finally:
             self.log.info('Successfully restored skin weights.')
 
+    def import_skin_weight_on_selected(self):
+        """
+        Import skin weights from all the selected deformable items into a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        # self.skin_controller.import_skin_weight_on_selected()
+        self.maya_controller.import_skin_weight_on_selected()
+
+    def export_skin_weights_from_selected(self):
+        """
+        Export skin weights from all the selected deformable items to a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        # self.skin_controller.export_skin_weights_from_selected()
+        self.maya_controller.export_skin_weights_from_selected()
+
     def _build_asset_rig(self, asset: MayaAsset, rebuild: bool=False,
                          auto_skin=True):
         """

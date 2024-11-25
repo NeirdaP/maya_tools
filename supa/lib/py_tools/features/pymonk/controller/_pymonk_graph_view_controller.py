@@ -604,7 +604,7 @@ class _PymonkGraphViewController(PymonkViewController):
         self.model.clear_positions_to_update()
 
     # update methods
-    @log_time_and_status
+    # @log_time_and_status
     def update_current_asset_display(self):
         """
         Update both the asset label and the graph to display the latest
