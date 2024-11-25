@@ -1,13 +1,13 @@
 from typing import Optional
 
-from qtpy.QtWidgets import QVBoxLayout
+from qtpy.QtWidgets import QGridLayout
 from qtpy.QtGui import QCursor
 
 from supa.lib.py_tools.features.pymonk.view.\
     _mirror_direction_radio_button_layout import (
     _MirrorDirectionRadioButtonLayout)
-from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import \
-    ContextMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import (
+    ContextMenu)
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 
@@ -69,7 +69,9 @@ class _AbstractViewDialog(MayaDialog):
         self.left_to_right_btn = None
         self.right_to_left_btn = None
 
-        self.setLayout(QVBoxLayout())
+        grid_layout = QGridLayout()
+
+        self.setLayout(grid_layout)
 
 
     #  __   __   __   __   ___  __  ___    ___  __

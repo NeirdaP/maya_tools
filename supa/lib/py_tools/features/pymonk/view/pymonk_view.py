@@ -1,4 +1,3 @@
-from smks_core.logging import LOGGER
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
@@ -19,10 +18,11 @@ class PymonkView(_AbstractGraphViewDialog):
         self.header = PymonkHeader()
         self.asset_edit_widget = AssetEditWidget()
         self.footer_widget = PymonkFooterWidget()
-
-        self.layout().addWidget(self.header)
-        self.layout().addWidget(self.asset_edit_widget)
-        self.layout().addWidget(self.footer_widget)
+        for row, (widget, stretch) in enumerate([(self.header, 0),
+                                                 (self.asset_edit_widget, 1),
+                                                 (self.footer_widget, 0)]):
+            self.layout().addWidget(widget)
+            self.layout().setRowStretch(row, stretch)
 
     def set_controller(self, controller):
         super().set_controller(controller)

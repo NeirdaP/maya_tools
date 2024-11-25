@@ -3,10 +3,9 @@ from qtpy.QtWidgets import QGridLayout
 from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtWidgets import QComboBox
 
-from smks_core.logging import LOGGER
 from smks_core.python.properties import ctrl_property
-from supa.lib.py_tools.features.pymonk.view.body.buttons import GreenButton, \
-    YellowButton
+from supa.lib.py_tools.features.pymonk.view.body.buttons import (GreenButton,
+                                                                 YellowButton)
 
 
 class AssetComboBox(QComboBox):
