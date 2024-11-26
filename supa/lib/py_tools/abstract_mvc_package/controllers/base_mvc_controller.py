@@ -1,5 +1,5 @@
 from qtpy.QtWidgets import QDialog
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, get_
 
 
 class BaseMVCController(object):
@@ -19,4 +19,4 @@ class BaseMVCController(object):
     def print_model(self):
         LOGGER.info('self.models: {}'.format(self.model))
         for key, value in self.model.__dict__.items():
-            LOGGER.info('{}- {}: {}'.format(SPACE, key, value))
+            LOGGER.info(f'{get_(1)}- {key}: {value}')

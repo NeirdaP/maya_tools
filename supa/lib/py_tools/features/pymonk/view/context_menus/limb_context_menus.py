@@ -46,7 +46,7 @@ class LimbAnimateMenu(_AbstractLimbMenu):
         controller.set_hovered_as_target()
 
         # Menu title ----------------------------------------------------------
-        title = controller.limb.label
+        title = controller.limb.unique_label
         add_ik = controller.limb.add_ik
         ik = controller.limb.ik
         fk = controller.limb.fk

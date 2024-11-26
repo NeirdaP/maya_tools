@@ -42,7 +42,10 @@ class _AbstractGraphNode(SortableGraphicsItem):
     """
     Type = QGraphicsItem.UserType + 1
 
-    def __init__(self, graph_widget, limb: ExtendedMayaLimb, color=Qt.yellow,
+    def __init__(self,
+                 graph_widget,
+                 limb: ExtendedMayaLimb,
+                 color=Qt.yellow,
                  *args,
                  **kwargs):
         super().__init__(*args, **kwargs)
@@ -50,7 +53,7 @@ class _AbstractGraphNode(SortableGraphicsItem):
         self._model = None
 
         self._graph = graph_widget
-        self._label = limb.label.capitalize()
+        self._label = limb.unique_label.capitalize()
 
         # Color
         self._color = color

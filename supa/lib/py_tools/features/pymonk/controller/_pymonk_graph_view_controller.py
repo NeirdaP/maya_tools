@@ -1,5 +1,7 @@
 import traceback
-from typing import Optional
+from typing import Optional, List, Tuple
+
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
@@ -223,18 +225,14 @@ class _PymonkGraphViewController(PymonkViewController):
     @property
     def current_root_limb_model(self):
         models = self.root_limb_models
-        LOGGER.info(f'models: {models}')
         if not models:
-            LOGGER.info(f'Returning: {None}')
             return None
         result = models[self.model.current_root_limb_model_index]
-        LOGGER.info(f'Returning: {result}')
         return result
 
     @property
     def current_asset(self):
         model = self.current_root_limb_model
-        LOGGER.info(f'model: {model}')
         if not model:
             return None
         # current_asset = MayaAsset(model) if model else None
@@ -310,49 +308,45 @@ class _PymonkGraphViewController(PymonkViewController):
         except IndexError:
             return None
 
-    def add_position_to_update(self, node, position):
+    def add_position_to_update(self, node: GraphNode,
+                               position: Tuple[int, int]):
         """
         Add a tuple of PymelLimb and position based on given node and position,
         in self._positions_to_update list attribute.
-        :param node: node instance
-        :type node: Node
-        :param position: 2D position (x, y)
-        :type position: tuple, list
+        Args:
+            node: graph node instance
+            position: 2d pixel integer position (x, y)
         """
-        # limb_model = self.get_limb_model_from_node(node)
         self.current_model.add_position_to_update(node, position)
 
-    def get_node_from_limb_model(self, limb_model):
+    def get_node_from_limb_model(
+            self, limb_model: MayaLimbModel) -> Optional[GraphNode]:
         """
-        Return the graph node instance associated with given limb_model in
-        self._nodes dict.
-        :param limb_model: PymelLimb instance
-        :type limb_model: PymelLimb
-        :return: graph node
-        :rtype: QGraphicsItem
+        Args:
+            limb_model:
+
+        Returns:
+            graph node instance associated with given limb_model in
+            self._nodes dict.
         """
         if limb_model is None:
             return None
-        # limb_model_controller = PymelLimbController()
-        # limb_model_controller.check_limb_model(limb_model)
         return get_dict_key_from_value(self.current_model.nodes, limb_model)
-        # return self.current_model.nodes.get(limb_model)
 
     def set_hovered_as_target(self):
         """
         Set currently hovered limb_models as target_limb_models
-        :return:
-        :rtype:
         """
         hovered_limb_models = self.get_hovered_limb_models()
         self.current_model.target_limb_models = set(hovered_limb_models)
         target_limb_models = self.current_model.target_limb_models
 
-    def get_nodes_from_limb_models(self, limb_models):
+    def get_nodes_from_limb_models(
+            self, limb_models: List[MayaLimbModel]) -> List[GraphNode]:
         return [self.get_node_from_limb_model(limb_model) for limb_model in
                 limb_models]
 
-    def get_hovered_anims(self):
+    def get_hovered_anims(self) -> List[Transform]:
         hovered_graph_nodes = self.current_model.hovered_graph_nodes
 
         LOGGER.info(f'hovered_graph_nodes ({len(hovered_graph_nodes)})')
@@ -603,8 +597,6 @@ class _PymonkGraphViewController(PymonkViewController):
             asset.set_attribute(Ae.BACKGROUND_POS, (0, 0))
         self.model.clear_positions_to_update()
 
-    # update methods
-    # @log_time_and_status
     def update_current_asset_display(self):
         """
         Update both the asset label and the graph to display the latest
@@ -849,7 +841,7 @@ class _PymonkGraphViewController(PymonkViewController):
         LOGGER.info(f'Changing {self.selected_limb}\'s type...')
         limb = self.selected_limb
 
-        dialog = ChangeLimbTypeDialog(limb_name=limb.nice_name,
+        dialog = ChangeLimbTypeDialog(limb_name=limb.sided_unique_label,
                                       limb_color=limb.color,
                                       build_type=limb.build_type,
                                       limb_label=limb.type)

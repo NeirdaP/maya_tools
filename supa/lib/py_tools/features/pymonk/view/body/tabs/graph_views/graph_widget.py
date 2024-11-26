@@ -3,6 +3,7 @@ from typing import List
 from smks_core.pymonk.assets.maya.limbs.maya_limb import MayaLimb
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import \
     MayaLimbModel
+from smks_core.python.time import measure_elapsed_time
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,
                                             MicroBadge, BendExtremeBadge, )
@@ -145,8 +146,10 @@ class GraphWidget(AbstractGraphWidget):
             relative_position = absolute_position
         return relative_position
 
-    def draw_limb(self, limb_model: MayaLimbModel, limb: MayaLimb,
-                  edge_color: str, parent_node: GraphNode=None) -> GraphNode:
+    def draw_limb(self, limb_model: MayaLimbModel,
+                  limb: MayaLimb,
+                  edge_color: str,
+                  parent_node: GraphNode=None) -> GraphNode:
         """
 
         Args:

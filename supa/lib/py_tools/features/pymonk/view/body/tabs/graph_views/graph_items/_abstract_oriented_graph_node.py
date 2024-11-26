@@ -1,17 +1,21 @@
 from collections import OrderedDict
+from typing import Tuple
 
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt, QRectF
 from qtpy.QtGui import QPen, QTextOption
 
 from smks_core.logging import LOGGER
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+    ExtendedMayaLimb)
 from smks_core.pymonk.settings.graph_settings import GraphSettings
+from smks_core.python.maths_constants import AXES_2D
 
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.exceptions import NodeDirectionError
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    _abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    exceptions import NodeDirectionError
 
-
-AXES_2D = 'xy'
 
 class _AbstractOrientedGraphNode(_AbstractGraphNode):
     """
@@ -21,22 +25,23 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
     """
     Type = QGraphicsItem.UserType + 1
 
-    @staticmethod
-    def type():
+    def type(self):
         return _AbstractOrientedGraphNode.Type
 
     @staticmethod
-    def _get_badge_dimensions():
+    def _get_badge_dimensions() -> Tuple[int, int]:
         """
-        Return a couple of pixel values for both width and height.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
+        Returns:
+            Tuple of pixel dimensions (width, height)
         """
         width = GraphSettings.GRID_UNIT
         height = GraphSettings.GRID_UNIT
         return width, height
 
-    def __init__(self, graph_widget, limb, *args, **kwargs):
+    def __init__(self,
+                 graph_widget,
+                 limb: ExtendedMayaLimb,
+                 *args, **kwargs):
         super().__init__(graph_widget, limb, *args, **kwargs)
         # limb settings
         self._direction_x = limb.graph_direction[0]

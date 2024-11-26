@@ -56,15 +56,8 @@ class _AbstractAssetEditWidget(QWidget):
 
     def tab_changed(self, index: int):
         self._current_tab_index = index
-        # for graph in self.graphs:
-        #     if graph is self.current_graph:
-        #         graph.connect_context_menu_signal()
-        #     else:
-        #         graph.disconnect_context_menu_signal()
-
         if self.refresh:
             self.controller.update_current_asset_display()
-            # self.set_mode(index)  # TO FIX
 
     def initialize(self):
         self.setEnabled(True)
