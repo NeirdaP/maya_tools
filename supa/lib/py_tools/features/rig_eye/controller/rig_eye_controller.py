@@ -258,7 +258,7 @@ class RigEyeController(PymonkViewController):
         eye_limb_settings.set_side(side)
         naming_conv_name = self.ui_naming_convention_name
         eye_limb_settings.naming_convention_name = naming_conv_name
-        return asset.add_child_limb(asset.root, eye_limb_settings)
+        return asset.structure.add_child_limb(asset.root, eye_limb_settings)
 
     @undoable
     @show_error_dialog

@@ -764,7 +764,8 @@ class _PymonkGraphViewController(PymonkViewController):
         LOGGER.info(f'child_limb_settings: {child_limb_settings}')
         self.progress_dialog.start(asset, len(self.target_limbs))
         for limb in self.target_limbs:
-            child_limb = asset.add_child_limb(limb, child_limb_settings)
+            child_limb = asset.structure.add_child_limb(limb,
+                                                      child_limb_settings)
             LOGGER.info(f'Added new Child limb {child_limb} to {limb}.')
             LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
             LOGGER.info(f'child_limb.type: {child_limb.type}.')

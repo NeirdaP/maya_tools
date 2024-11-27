@@ -40,10 +40,6 @@ class HookConfigController(object):
         return MayaAsset(root_limbs[0])
 
     @property
-    def structure_dict(self):
-        return self.asset.get_structure_dict(config=False)
-
-    @property
     def view(self):
         return self._view
 

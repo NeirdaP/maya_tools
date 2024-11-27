@@ -245,6 +245,27 @@ class PymonkViewController(_PymonkViewAnimController):
             radius = (size * .5) * 1.1
             guide_jnt.radius.set(radius)
 
+    def get_initialized_asset(self) -> MayaAsset:
+        """
+        Create asset and set its segments based on the create_fly property.
+        Returns:
+            MayaAsset instance
+        """
+        self.create_asset()
+
+        asset = self.asset
+        if not self.create_fly:
+            asset.segments = 2
+        return asset
+
+    def build_all_guides(self, asset, height, size):
+        asset.build_all_guides()
+        self._set_asset_guides_dimensions(asset, height, size)
+
+    def build_all_mod(self, asset, selected_transforms):
+        self._build_asset_mod(asset)
+        asset.add_msh_grp_content(selected_transforms)
+
     def _create_sized_asset_guides_and_msh_grp_from_selection(self):
         """
         Run a half actorize:
@@ -261,19 +282,15 @@ class PymonkViewController(_PymonkViewAnimController):
         selected_transforms = self.maya_controller.selected_transforms
         height, size = get_height_and_size_from_items(selected_transforms)
 
-        self.create_asset()
+        asset = self.get_initialized_asset()
 
-        asset = self.asset
+        steps = [(self.build_all_guides, (asset, height, size)),
+                 (self.build_all_mod, (asset, selected_transforms))]
+        depth = len(steps)
+        self.progress_dialog.start(asset, depth)
 
-        if not self.create_fly:
-            asset.segments = 2
-
-        asset.build_all_guides()
-
-        self._set_asset_guides_dimensions(asset, height, size)
-
-        self._build_asset_mod(asset)
-        asset.add_msh_grp_content(selected_transforms)
+        for i, (step, args )in enumerate(steps):
+            step(*args)
 
         return asset
 

@@ -1,16 +1,17 @@
 from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
+from smks_core.python.json_tools import get_ordered_dict_from_file
+from smks_core.python.object_types import check_type
+
 from smks_core.pymonk.assets.asset_structures.asset_structure import (
     AssetStructure)
 from smks_core.pymonk.assets.asset_structures.tools import (
     get_asset_structure_names, get_asset_structure_from_name)
-from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.assets.tools import create_maya_asset
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
-from smks_core.python.dicts import count_key_occurrences
-from smks_core.python.json_tools import get_ordered_dict_from_file
+
 from supa.lib.py_tools.features.pymonk.controller.decorators import (
     log_time_and_status)
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
@@ -27,11 +28,10 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
     def __init__(self, model, view):
         super().__init__(model, view)
 
-    def _get_user_name_input(self):
+    def _get_user_name_input(self) -> str:
         """
-        Get character name from the scene, and query it from user if None
-        :return: existing or asset_name
-        :rtype: str
+        Returns:
+            character name from the scene, and query it from user if None
         """
         try:
             asset_name = self.asset_name
@@ -61,27 +61,24 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         Triggers character representation in the graph view as well.
         """
         self.show_progress_dialog()
-        self.maya_controller.select_items([])
+        self.maya_controller.clear_selection()
         name = self._get_user_name_input()
-        asset = create_maya_asset(
-                name=name,
-                naming_convention_name=self.ui_naming_convention_name)
-        # self.log.info(f'Created asset: {name}')
-        return asset
+        nc = self.ui_naming_convention_name
+        return create_maya_asset(name=name, naming_convention_name=nc)
 
-    def _get_asset_structure_dict_from_user(self) -> dict:
+    def _get_asset_structure_dict_from_user(self) -> AssetStructure:
         """
         Get the asset structure data file path from pipe controller.
         Ask user to specify the file path from this location.
-        Return the content of the selected json file as a dict.
         Returns:
-
+            New AssetStructure with the content of a json file as dict.
         """
         directory = self.pipe_controller.get_asset_structure_data_file_path()
         user_file_path = self.maya_controller.get_user_file_path(True,
                                                                  directory)
-        asset_structure_dict = get_ordered_dict_from_file(user_file_path)
-        return asset_structure_dict
+        asset_structure = AssetStructure()
+        asset_structure.dict = get_ordered_dict_from_file(user_file_path)
+        return asset_structure
 
     @undoable
     @show_error_dialog
@@ -179,11 +176,11 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
     @log_time_and_status
     def apply_asset_structure(self, asset_structure: AssetStructure):
         self.log.info(f'Preset name: {asset_structure.get_name()}')
-        asset_structure_dict = asset_structure.dict
+        depth = asset_structure.depth
+        check_type(depth, int, 'depth')
         asset = self.asset
-        depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
         self.progress_dialog.start(asset, depth)
-        asset.apply_preset(asset_structure_dict)
+        asset.apply_preset(asset_structure)
 
     @undoable
     def select_and_apply_preset(self):
