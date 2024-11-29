@@ -4,13 +4,12 @@ from pathlib import Path
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.maya.nodes.attributes.lock import lock_attributes
 from smks_core.maya.nodes.xforms.pymel import set_limits
 from smks_core.pipe.config import FilExtension
 from smks_core.pipe.file_paths import get_latest_file_path_from_directory
-from supa.lib.py_tools.projects.JOBS.patches.config import (RIG_COMPOUND_GRP,
-                                                            POSITION_ANIM)
+from supa.lib.py_tools.projects.JOBS.patches.config import POSITION_ANIM
 
 from supa.lib.py_tools.projects.JOBS.patches.shared import (unlock_lineup_size,
                                                             set_enum_dv)

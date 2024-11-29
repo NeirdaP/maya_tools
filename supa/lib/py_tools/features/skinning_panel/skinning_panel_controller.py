@@ -8,19 +8,21 @@ from smks_core.exceptions import (NoSkinClusterError, MissingInfluencesError,
                                   SelectionError)
 
 from smks_core.logging import LOGGER
-from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
 from smks_core.maya.naming import get_base_name
+from smks_core.maya.nodes.attributes.connections import get_connected_elements
+from smks_core.maya.nodes.deformers.skin_clusters.enums import \
+    SurfaceAssociation
+from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import \
+    get_skin_cluster
 
-from smks_core.maya.deformers.skin_clusters.tools import (
+from smks_core.maya.nodes.deformers.skin_clusters.tools import (
     copy_skin, export_skin_weights_to_file, import_skin_weights_from_file,
     MirrorTuple, create_unique_skin_cluster_duplicate,
     add_skin_cluster_to_geometry)
-from smks_core.maya.deformers.skin_clusters.constants import (
+from smks_core.maya.nodes.deformers.skin_clusters.constants import (
     INFLUENCE_ASSOCIATIONS)
-from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
-                                                          InfluenceAssociation)
-from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder\
-    import SkinProxyBuilder
+from smks_core.pymonk.assets.maya.limbs.builders.rig_builders.skin_proxy_builder import \
+    SkinProxyBuilder
 
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
@@ -35,8 +37,8 @@ from supa.lib.py_tools.features.path_manager.xport_path_controller import (
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
-from supa.lib.py_tools.qt.input_dialogs.file_path_input_dialog import \
-    FilePathInputDialog
+from supa.lib.py_tools.qt.input_dialogs.file_path_input_dialog import (
+    FilePathInputDialog)
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.skinning_panel.dialogs.selection_dialog import(
@@ -209,8 +211,8 @@ class SkinningPanelController(SkinViewController):
                 limb_settings = self.get_limb_settings_from_pymel_limb(
                     pymel_limb)
                 skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
-                skin_proxy_builder.items = pymel_limb.get_connected_elements(
-                    'skin_joints')
+                skin_proxy_builder.items = get_connected_elements(
+                        'skin_joints')
                 skin_proxy_builder.pre_inter = self.pre_inter
                 skin_proxy_builder.post_inter = self.post_inter
                 skin_proxy_builder.name = my_instance.textValue()

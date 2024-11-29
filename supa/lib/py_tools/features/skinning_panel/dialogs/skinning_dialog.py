@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 from smks_core.logging import LOGGER
-from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin_cluster
+from smks_core.maya.nodes.deformers.skin_clusters.set.cmds import reset_skin_cluster
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.tools import get_tool_tip

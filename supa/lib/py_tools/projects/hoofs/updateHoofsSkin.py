@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 import maya.cmds
 
-from smks_core.maya.deformers.get import get_connected_deformers
-from smks_core.maya.deformers.skin_clusters.tools import copy_skin
+from smks_core.maya.nodes.deformers import get_connected_deformers
+from smks_core.maya.nodes.deformers.skin_clusters.tools import copy_skin
 
 
 def updateHoofsSkin():

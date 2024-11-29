@@ -1,11 +1,11 @@
 import pprint
 
 from smks_core.logging import SPACE, LOGGER
-from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.get import get_default_value
-from smks_core.maya.attributes.set import set_default_value
+from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.get import get_default_value
+from smks_core.maya.nodes.attributes.set import set_default_value
+from smks_core.maya.nodes.deformers.tools import report_deformer_attributes
 from smks_core.python.maths_constants import AXES
-from smks_core.maya.deformers.tools import report_deformer_attributes
 from smks_core.maya.rigging.attributes import reverse_attributes
 from smks_core.maya.rigging.reset_attributes import (
     store_items_reset_attr_data,
@@ -17,8 +17,8 @@ from smks_core.pipe.config import VRAY_ATTR
 from smks_core.maya.rigging.attributes.vray import get_vray_attr_value
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import \
-    NameInputDialog
+from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
+    NameInputDialog)
 from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
 
 
@@ -139,6 +139,7 @@ class AttributesController(object):
                            f'{get_vray_attr_value(transform)}')
         info_dialog = InfoDialog('\n'.join(message))
         info_dialog.exec_()
+
 
     @property
     def selected_transforms(self):

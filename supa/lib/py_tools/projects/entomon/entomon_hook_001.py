@@ -5,8 +5,9 @@ import traceback
 import maya.cmds
 
 from smks_core.maya.animation import remove_anim_curves
-from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.maya.nodes.attributes.lock import lock_attributes
 from smks_core.maya.nodes.cameras import get_scene_image_planes, get_scene_cameras
+from smks_core.pipe.kabaret.organ.bksn import add_to_BKSN
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',

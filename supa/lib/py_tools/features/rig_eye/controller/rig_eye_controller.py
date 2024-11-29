@@ -1,8 +1,8 @@
-import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER, SPACE, Indent
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.maya.selection.pymel import select_items
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import EyeLocSelectionError
@@ -307,7 +307,7 @@ class RigEyeController(PymonkViewController):
         """
         self.maya_controller.view_fit(items)
         self.maya_controller.uv_editor()
-        smks_core.maya.selection.pymel.select_items(items)
+        select_items(items)
 
     @undoable
     @show_error_dialog

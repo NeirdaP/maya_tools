@@ -2,8 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.add import add_separator
+from smks_core.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.maya.create.pole_vector import create_pole_vector
 from smks_core.maya.create.locator import create_locator
 from smks_core.maya.rigging.rig_tools import create_controller
@@ -157,7 +156,7 @@ def rig_ik_chain(ik_jnts, ik_pv, base_name):
 
     scale_factor = hps_tools.get_scale_factor(end_jnt)
 
-    anim = smks_core.maya.nodes.create.dag.create_controller(
+    anim = create_controller(
         'Cube',
         name='{}_ik'.format(end_jnt),
         suffix='anim',

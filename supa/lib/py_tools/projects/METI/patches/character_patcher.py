@@ -6,9 +6,9 @@ from smks_core.logging import SPACE, get_
 from smks_core.maya.constraints.enums import ConstraintType
 from smks_core.maya.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.constraints.get.pymel import get_incoming_constraint
-from smks_core.maya.deformers.skin_clusters.get.cmds import (
+from smks_core.maya.nodes.deformers.skin_clusters.get import (
     get_skin_clusters_from_selection)
-from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin_cluster
+from smks_core.maya.nodes.deformers.skin_clusters.set.cmds import reset_skin_cluster
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.pymonk.api.assets import reset_all_assets_controllers_cmds
 from supa.lib.py_tools.projects.JOBS.decorators import try_report

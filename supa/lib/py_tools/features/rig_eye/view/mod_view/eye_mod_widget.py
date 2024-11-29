@@ -1,7 +1,7 @@
-import smks_core.maya.create.eye_guide
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 
+from smks_core.maya.create.eye_guide import create_eye_guide
 from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
@@ -189,6 +189,5 @@ re-inject new UVs back into the main geometries on second click.
         # except:
         #     import traceback
         #     traceback.print_exc()
-        self.create_meshes_button.subscribe(
-            smks_core.maya.create.eye_guide.create_eye_guide)
+        self.create_meshes_button.subscribe(create_eye_guide)
         self.options.set_controller(controller)

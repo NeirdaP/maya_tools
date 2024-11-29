@@ -1,12 +1,9 @@
 """Smart Arcs."""
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.display import set_color
-from smks_core.maya.attributes.connections import break_connections
-
-
-# from . import sa_system
+from smks_core.maya.nodes.attributes.connections import break_connections
 
 
 class SmartArcsBuilder(object):

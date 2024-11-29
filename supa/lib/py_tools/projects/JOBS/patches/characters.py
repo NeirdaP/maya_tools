@@ -5,16 +5,16 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 
-from smks_core.logging import SPACE, get_, LOGGER
+from smks_core.logging import SPACE, get_
 
 from smks_core.file.tools import get_constant_from_file_ast
 
 from smks_core.maya.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.constraints.get.pymel import get_incoming_constraint
 from smks_core.maya.constraints.enums import ConstraintType
-from smks_core.maya.deformers.skin_clusters.set.cmds import (
+from smks_core.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
-from smks_core.maya.deformers.skin_clusters.get.cmds import (
+from smks_core.maya.nodes.deformers.skin_clusters.get import (
     get_skin_clusters_from_selection)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.reset_attributes import (store_reset_data,

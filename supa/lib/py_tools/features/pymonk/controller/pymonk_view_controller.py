@@ -6,8 +6,7 @@ from smks_core.exceptions import NoAllSkinSetMembersError
 
 from smks_core.logging import LOGGER
 
-from smks_core.pymonk.assets.maya.builders.tools import (
-    get_height_and_size_from_items)
+from smks_core.maya.nodes.xforms.tools import get_height_and_size_from_items
 from smks_core.pymonk.assets.maya.limbs.settings.tools import (
     get_limb_settings_names)
 
@@ -301,7 +300,6 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
-        self.show_progress_dialog('_build_or_rebuild_asset_rig')
         try:
             self._build_asset_rig(asset=asset)
         except ExistingRigError as e:
@@ -321,7 +319,6 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
-        self.show_progress_dialog('_build_or_rebuild_asset_mod')
         try:
             self._build_asset_mod(asset=asset)
         except ExistingModError as e:

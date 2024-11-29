@@ -1,11 +1,11 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QGridLayout, QVBoxLayout, QHBoxLayout,
-                            QRadioButton, QComboBox, QLabel, )
+                            QRadioButton, QComboBox, QLabel)
 
-from smks_core.logging import LOGGER
-from smks_core.maya.deformers.skin_clusters.constants import \
-    INFLUENCE_ASSOCIATIONS
-from smks_core.maya.deformers.skin_clusters.enums import SurfaceAssociation
+from smks_core.maya.nodes.deformers.skin_clusters.constants import (
+    INFLUENCE_ASSOCIATIONS)
+from smks_core.maya.nodes.deformers.skin_clusters.enums import (
+    SurfaceAssociation)
 
 
 class CopySkinWeightsOptionsWidget(QWidget):
@@ -24,11 +24,10 @@ class CopySkinWeightsOptionsWidget(QWidget):
 
         # Surface association -------------------------------------------------
         surface_association_layout = QVBoxLayout()
-        self.closest_point_rb = QRadioButton(
-            SurfaceAssociation.CLOSEST_POINT)
+        self.closest_point_rb = QRadioButton(SurfaceAssociation.CLOSEST_POINT)
         self.ray_cast_rb = QRadioButton(SurfaceAssociation.RAY_CAST)
         self.closest_component_rb = QRadioButton(
-            SurfaceAssociation.CLOSEST_COMPONENT)
+                SurfaceAssociation.CLOSEST_COMPONENT)
 
         surface_association_layout.addWidget(QLabel('Surface Association:'))
         surface_association_layout.addWidget(self.closest_point_rb)

@@ -9,10 +9,10 @@ from smks_core.maya.constraints.tools.cmds import remove_constraints
 
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.deformers.add import add_non_linear
-from smks_core.maya.deformers.non_linears.get import get_deformer_from_handle
-
 from smks_core.maya.display import set_color
+from smks_core.maya.nodes.deformers.add import add_non_linear
+from smks_core.maya.nodes.deformers.non_linears.get import \
+    get_deformer_from_handle
 
 from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 

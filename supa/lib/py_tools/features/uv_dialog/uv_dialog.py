@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
 
-import smks_core.maya.nodes.shapes.get.pymel
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.shapes.get.pymel import get_ghost_shapes
 
 from smks_core.maya.nodes.shapes.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
 
@@ -103,8 +103,7 @@ class UvWidget(AbstractMVCWidget):
             self._set_sample_space)
         self.transfer_uvs_combo_box.currentIndexChanged.connect(
             self.controller.set_transfer_uvs)
-        self._get_ghost_shapes_btn.subscribe(
-            smks_core.maya.nodes.shapes.get.pymel.get_ghost_shapes)
+        self._get_ghost_shapes_btn.subscribe(get_ghost_shapes)
         self._transfer_uvs_btn.subscribe(self.controller.transfer_uvs)
 
         self.sample_space_combo_box.setCurrentIndex(

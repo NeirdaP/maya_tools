@@ -2,12 +2,11 @@ import os
 import traceback
 
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.maya.attributes.set import (show_items_joint_orient,
-                                           set_items_rotate_order_for_anim)
+from smks_core.maya.nodes.attributes.set import (show_items_joint_orient,
+                                                 set_items_rotate_order_for_anim)
 from smks_core.maya.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
 from smks_core.maya.decorators import undoable
-from smks_core.maya.deformers.tools import MirrorFfd
 from smks_core.maya.display import set_items_display_type, set_color
 from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.maya.naming import filter_name

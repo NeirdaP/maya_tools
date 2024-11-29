@@ -4,8 +4,7 @@ from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QGridLayout,
                             QLabel, QCheckBox, QSpinBox)
 
 from smks_core.logging import LOGGER
-
-from smks_core.maya.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)

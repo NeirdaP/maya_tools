@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.maya.attributes.constants import CHANNELS
 from smks_core.maya.display import get_viewport_visiblity
 from smks_core.maya.naming import get_scene_homonyms
+from smks_core.maya.nodes.attributes.constants import CHANNELS
 from smks_core.python import math_tools as s_math
 
 
@@ -119,7 +119,7 @@ class ColoredShaderTest(Test):
     character body mesh
     '''
     def __init__(self):
-        super(ColoredShaderTest, self).__init__('Colored Shader Applyied')
+        super().__init__('Colored Shader Applyied')
 
     def run_test(self):
         shading_engines = maya.cmds.ls(type='shadingEngine')

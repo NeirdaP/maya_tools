@@ -11,21 +11,22 @@ from smks_core.exceptions import (MissingInfluencesError, NoSkinClusterError,
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
-from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
-from smks_core.maya.deformers.skin_clusters.enums import (SkinClusterArg,
-                                                          SurfaceAssociation,
-                                                          InfluenceAssociation)
-from smks_core.maya.deformers.skin_clusters.get.pymel import (
+from smks_core.maya.nodes.deformers.skin_clusters.config import MirrorTuple
+from smks_core.maya.nodes.deformers.skin_clusters.create import (
+    create_skin_cluster)
+from smks_core.maya.nodes.deformers.skin_clusters.enums import (
+    InfluenceAssociation, SurfaceAssociation, SkinClusterArg)
+from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters, get_skin_cluster_config_dict, check_skin_clusters_order)
-from smks_core.maya.deformers.skin_clusters.set.pymel import (
+
+from smks_core.maya.nodes.deformers.skin_clusters.set.pymel import (
     update_dest_skin_cluster)
-from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
-                                                          create_destination_skin_cluster_from_source,
-                                                          get_geometries_from_items,
-                                                          make_skin_cluster_unique,
-                                                          restore_skin_clusters,
-                                                          get_shape_orig)
+from smks_core.maya.nodes.deformers.skin_clusters.tools import (copy_skin,
+                                                                create_destination_skin_cluster_from_source,
+                                                                get_geometries_from_items,
+                                                                make_skin_cluster_unique,
+                                                                restore_skin_clusters,
+                                                                get_shape_orig)
 from smks_core.maya.nodes.shapes.get.cmds import get_deformables_from_items
 from smks_core.maya.selection.pymel import get_related_transforms
 from smks_core.python.lists import get_list_as_string

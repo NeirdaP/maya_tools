@@ -12,7 +12,6 @@ from uas.common.time_utils import date_to_str, date_time_to_str
 from uas.common.ui.qt_abstraction import load_ui, Qt, QWidget, QDialog, QVBoxLayout, QHBoxLayout, QPlainTextEdit, QPushButton, QLabel,\
                                          QMenu, QCursor, QPixmap, QIcon, qt_signal, QSize, QMessageBox
 
-import smks_core.maya.files.actions
 
 
 class StepWidget(QLabel):
@@ -200,7 +199,7 @@ class FileItem_Widget(QWidget):
         if not self.file.exists_on_local():
             self.file.pull()
             self.update_data()
-        smks_core.maya.files.actions.reference_file(self.file.absolute_path())
+        reference_file(self.file.absolute_path())
 
     def open_file_in_new_app(self):
         if not self.app_common_module: return

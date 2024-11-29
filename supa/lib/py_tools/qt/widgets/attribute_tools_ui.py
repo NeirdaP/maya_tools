@@ -3,8 +3,8 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 
+from smks_core.maya.nodes.attributes.get import get_attr_variations
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from smks_core.maya.attributes.get import get_attr_variations
 from smks_core.maya.scene import get_selection
 
 

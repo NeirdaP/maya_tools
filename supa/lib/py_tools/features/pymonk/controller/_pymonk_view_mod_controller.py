@@ -27,31 +27,30 @@ class _PymonkViewModController(_PymonkViewGuidesControllers):
 
         # self.log.info(f'Asset Mod has been successfully {particle}built.')
 
+    @log_time_and_status
     def _delete_asset_mod(self, asset):
         """
         Delete the rig for every limb of the asset
         """
         self.progress_dialog.start(asset, asset.size)
-        self.log.info('Deleting asset mod')
         asset.delete_all_mod()
-        self.log.info('Asset Mod has been successfully deleted.')
 
     @undoable
     @show_error_dialog
+    @log_time_and_status
     def build_asset_mod(self):
         """
         Build the mod of every limb in the asset starting from the root.
         """
-        self.show_progress_dialog('build_asset_mod')
         asset = self.asset
         self.progress_dialog.start(asset, asset.size)
 
         try:
-            self._build_asset_mod(self.asset, rebuild=False)
+            self._build_asset_mod(asset, rebuild=False)
         except Exception:
             confirm_dialog = ConfirmDialog('Do you want to rebuild Mod?')
             if confirm_dialog.exec_():
-                self._build_asset_mod(self.asset, rebuild=True)
+                self._build_asset_mod(asset, rebuild=True)
 
     def delete_asset_mod(self):
         """
