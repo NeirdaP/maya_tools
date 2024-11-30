@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QDialog, QGridLayout, QLabel, QVBoxLayout,
 from qtpy.QtCore import Qt
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_builders_widget import LimbBuildersWidget
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\

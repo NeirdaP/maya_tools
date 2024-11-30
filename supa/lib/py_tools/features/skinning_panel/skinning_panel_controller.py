@@ -21,7 +21,7 @@ from smks_core.maya.nodes.deformers.skin_clusters.tools import (
     add_skin_cluster_to_geometry)
 from smks_core.maya.nodes.deformers.skin_clusters.constants import (
     INFLUENCE_ASSOCIATIONS)
-from smks_core.pymonk.assets.maya.limbs.builders.rig_builders.skin_proxy_builder import \
+from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import \
     SkinProxyBuilder
 
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (

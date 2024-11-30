@@ -6,7 +6,7 @@ from qtpy.QtCore import QPointF, Qt, QRectF
 from qtpy.QtGui import QPen, QTextOption
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+from smks_core.pymonk.maya.extended_maya_limb import (
     ExtendedMayaLimb)
 from smks_core.pymonk.settings.graph_settings import GraphSettings
 from smks_core.python.maths_constants import AXES_2D

@@ -6,9 +6,9 @@ from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QGridLayout,
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 
-from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+from smks_core.pymonk.maya.extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.model import PymonkModel

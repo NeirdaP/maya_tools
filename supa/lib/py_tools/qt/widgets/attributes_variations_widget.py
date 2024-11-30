@@ -1,5 +1,6 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
 
+import smks_core.maya.nodes.attributes.set.pymel
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -88,7 +89,8 @@ class AttributesVariationsWidget(QWidget):
 
         self.get_attribute_variations_btn.subscribe(
             controller.get_attribute_variations)
-        self.set_default_value_btn.subscribe(controller.set_default_value)
+        self.set_default_value_btn.subscribe(
+            smks_core.maya.nodes.attributes.set.pymel.set_default_value)
         self.blend_attributes_btn.subscribe(controller.blend_attributes)
 
     def update_source_attr(self):

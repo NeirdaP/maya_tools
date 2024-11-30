@@ -1,4 +1,4 @@
-from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.limb_graph_nodes import PycoeurLimbNode
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.square_selection_graph_widget import SquareSelectionGraphWidget

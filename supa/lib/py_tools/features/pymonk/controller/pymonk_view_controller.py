@@ -7,10 +7,10 @@ from smks_core.exceptions import NoAllSkinSetMembersError
 from smks_core.logging import LOGGER
 
 from smks_core.maya.nodes.xforms.tools import get_height_and_size_from_items
-from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+from smks_core.pymonk.limbs.settings.tools import (
     get_limb_settings_names)
 
-from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.assets.asset import Asset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.maya.decorators import undoable
@@ -139,7 +139,7 @@ class PymonkViewController(_PymonkViewAnimController):
         except Exception as e:
             LOGGER.error(f"Error reading script '{script_filepath}': {e}")
 
-    def _run_asset_patch(self, project_name: str, asset: MayaAsset) -> bool:
+    def _run_asset_patch(self, project_name: str, asset: Asset) -> bool:
         """
 
         Args:
@@ -204,7 +204,7 @@ class PymonkViewController(_PymonkViewAnimController):
         # self.skin_controller.export_skin_weights_from_selected()
         self.maya_controller.export_skin_weights_from_selected()
 
-    def _build_asset_rig(self, asset: MayaAsset, rebuild: bool=False,
+    def _build_asset_rig(self, asset: Asset, rebuild: bool=False,
                          auto_skin=True):
         """
         - Build the rig controllers for every limb of the asset
@@ -244,7 +244,7 @@ class PymonkViewController(_PymonkViewAnimController):
             radius = (size * .5) * 1.1
             guide_jnt.radius.set(radius)
 
-    def get_initialized_asset(self) -> MayaAsset:
+    def get_initialized_asset(self) -> Asset:
         """
         Create asset and set its segments based on the create_fly property.
         Returns:
@@ -404,7 +404,7 @@ class PymonkViewController(_PymonkViewAnimController):
             self._delete_asset_rig(self.asset)
 
     @measure_elapsed_time
-    def _delete_asset_rig(self, asset: MayaAsset):
+    def _delete_asset_rig(self, asset: Asset):
         """
         Delete the rig for every limb of the asset
         """

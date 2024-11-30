@@ -3,7 +3,7 @@ from typing import Optional
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.api.limb_models import get_root_limb_models
-from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.assets.asset import Asset
 from smks_core.pymonk.exceptions import PymonkException
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file)
@@ -32,12 +32,12 @@ class HookConfigController(object):
         return list(self.data.keys())
 
     @property
-    def asset(self) -> Optional[MayaAsset]:
+    def asset(self) -> Optional[Asset]:
         root_limbs = get_root_limb_models(ignore_referenced=False)
         if len(root_limbs) != 1:
             raise PymonkException(f'Expected exactly 1 root limb, '
                                   f'got: {root_limbs}.')
-        return MayaAsset(root_limbs[0])
+        return Asset(root_limbs[0])
 
     @property
     def view(self):

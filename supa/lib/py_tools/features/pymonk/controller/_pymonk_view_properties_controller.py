@@ -1,6 +1,6 @@
 import logging
 
-from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.assets.asset import Asset
 
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\
     import PymonkMayaViewController
@@ -63,7 +63,7 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
             f'Expected only one root_limb_model, got: {root_limb_models}.')
         if not root_limb_models:
             return None
-        return MayaAsset(root_limb_models[0])
+        return Asset(root_limb_models[0])
 
     def show_progress_dialog(self, title: str=None):
         if title:

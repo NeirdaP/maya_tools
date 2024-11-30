@@ -1,14 +1,14 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+from smks_core.pymonk.maya.extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
 
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
-from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 

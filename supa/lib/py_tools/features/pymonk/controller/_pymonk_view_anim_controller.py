@@ -78,7 +78,7 @@ class _PymonkViewAnimController(_PymonkViewModController):
         #                         status=f'Mirroring '
         #                                            f'{filtered_amount} '
         #                                            f'filtered controllers')
-        mirrored = asset.mirror_anims_from_table(mirror_table)
+        mirrored = asset.animation.mirror_anims_from_table(mirror_table)
         # self.job.end_progress(f'{mirrored}/{amount} controllers '
         #                                   f'have been successfully mirrored.')
 

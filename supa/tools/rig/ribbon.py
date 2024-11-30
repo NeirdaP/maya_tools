@@ -27,7 +27,7 @@ class Ribbon(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from smks_core.pymonk.assets.maya.limbs.builders.rig_builders.ribbon_rig_builder import RibbonRigBuilder
+        from smks_core.pymonk.maya.builders.rig_builders.ribbon_rig_builder import RibbonRigBuilder
         from smks_core.pymonk.controllers.pymonk_maya_controller import (
             PymonkMayaController)
 

@@ -5,7 +5,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, get_
-from smks_core.maya.nodes.attributes.set import set_default_value
+from smks_core.maya.nodes.attributes.set.pymel import set_default_value
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.python.lists import plural
 

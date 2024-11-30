@@ -7,26 +7,23 @@ from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
 
-from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
+from smks_core.pymonk.maya.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+from smks_core.pymonk.limbs.settings.tools import (
     is_custom_build_type)
-from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
-from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+from smks_core.pymonk.assets.asset import Asset
+from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.assets.tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
-from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 from smks_core.python.dicts import get_dict_key_from_value
 
-from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+from smks_core.pymonk.maya.extended_maya_limb import (
     ExtendedMayaLimb)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.controller.decorators import \
-    log_time_and_status
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode
 
@@ -573,7 +570,7 @@ class _PymonkGraphViewController(PymonkViewController):
                                 f'{BackgroundGraphicsPixmapItem}, got: '
                                 f'{type(node)}.')
 
-            valid_types = (MayaLimbModel, MayaAsset)
+            valid_types = (MayaLimbModel, Asset)
             assert isinstance(limb_model, valid_types), (
                 f'Expected a {valid_types}, got : {limb_model} of type: ' 
                 f'{type(limb_model)}.')
@@ -876,7 +873,7 @@ class _PymonkGraphViewController(PymonkViewController):
 
         limb.apply_settings_dict(model.user_attributes_dict)
 
-        asset.rename_existing_limb_models_of_same_type(
+        asset.model_manager.rename_existing_limb_models_of_same_type(
             limb_type=limb_model.build_type.get(),
             side=limb_model.get_side_name())
 

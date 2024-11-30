@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+from smks_core.pymonk.limbs.settings.tools import (
     get_limb_settings_names)
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)
