@@ -6,8 +6,7 @@ from qtpy.QtCore import QPointF, Qt, QRectF
 from qtpy.QtGui import QPen, QTextOption
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.extended_maya_limb import (
-    ExtendedMayaLimb)
+from smks_core.pymonk.maya.maya_limb import MayaLimb
 from smks_core.pymonk.settings.graph_settings import GraphSettings
 from smks_core.python.maths_constants import AXES_2D
 
@@ -40,21 +39,23 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
 
     def __init__(self,
                  graph_widget,
-                 limb: ExtendedMayaLimb,
+                 limb: MayaLimb,
                  *args, **kwargs):
         super().__init__(graph_widget, limb, *args, **kwargs)
         # limb settings
-        self._direction_x = limb.graph_direction[0]
-        self._direction_y = limb.graph_direction[1]
-        self._secondary_direction_x = limb.secondary_graph_direction[0]
-        self._secondary_direction_y = limb.secondary_graph_direction[1]
-        self._segments = limb.segments
-        self._sub_parts = limb.sub_parts
-        self._guide_sub_parts = limb.guide_sub_parts
-        self._x_units = limb.get_x_units()
-        self._y_units = limb.get_y_units()
-        self._x_guide_units = limb.get_x_guide_units()
-        self._y_guide_units = limb.get_y_guide_units()
+        self._direction_x = limb.attribute.graph_direction[0]
+        self._direction_y = limb.attribute.graph_direction[1]
+        self._secondary_direction_x = (
+            limb.attribute.secondary_graph_direction)[0]
+        self._secondary_direction_y = (
+            limb.attribute.secondary_graph_direction)[1]
+        self._segments = limb.attribute.segments
+        self._sub_parts = limb.elements.sub_parts
+        self._guide_sub_parts = limb.elements.guide_sub_parts
+        self._x_units = limb.graph_representation.get_x_units()
+        self._y_units = limb.graph_representation.get_y_units()
+        self._x_guide_units = limb.graph_representation.get_x_guide_units()
+        self._y_guide_units = limb.graph_representation.get_y_guide_units()
 
 
         # dimensions property's private attribute
