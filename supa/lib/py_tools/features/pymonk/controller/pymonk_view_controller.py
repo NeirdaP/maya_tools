@@ -10,7 +10,7 @@ from smks_core.maya.nodes.xforms.tools import get_height_and_size_from_items
 from smks_core.pymonk.limbs.settings.tools import (
     get_limb_settings_names)
 
-from smks_core.pymonk.assets.asset import Asset
+from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.maya.decorators import undoable
@@ -286,7 +286,7 @@ class PymonkViewController(_PymonkViewAnimController):
         steps = [(self.build_all_guides, (asset, height, size)),
                  (self.build_all_mod, (asset, selected_transforms))]
         depth = len(steps)
-        self.progress_dialog.start(asset, depth)
+        self.progress_dialog.start(asset.root.progress, depth)
 
         for i, (step, args )in enumerate(steps):
             step(*args)

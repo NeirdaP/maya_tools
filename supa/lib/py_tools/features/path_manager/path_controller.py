@@ -2,7 +2,7 @@ import os
 
 from smks_core.logging import LOGGER
 from smks_core.maya.controllers.scene_controller import MayaSceneController
-from smks_core.pymonk.config import get_data_type_from_name
+from smks_core.pymonk.data_types import get_data_type_from_name
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
 from smks_core.python.properties import model_property

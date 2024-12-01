@@ -1,6 +1,6 @@
 import logging
 
-from smks_core.pymonk.assets.asset import Asset
+from smks_core.pymonk.asset import Asset
 
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\
     import PymonkMayaViewController

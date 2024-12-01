@@ -1,14 +1,13 @@
 from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
+from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 from smks_core.python.json_tools import get_ordered_dict_from_file
 from smks_core.python.object_types import check_type
 
-from smks_core.pymonk.assets.asset_structures.asset_structure import (
-    AssetStructure)
-from smks_core.pymonk.assets.asset_structures.tools import (
+from smks_core.pymonk.asset_structures.tools import (
     get_asset_structure_names, get_asset_structure_from_name)
-from smks_core.pymonk.assets.tools import create_maya_asset
+from smks_core.pymonk.maya.maya_asset_tools import create_maya_asset
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 
@@ -179,7 +178,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         depth = asset_structure.depth
         check_type(depth, int, 'depth')
         asset = self.asset
-        self.progress_dialog.start(asset, depth)
+        self.progress_dialog.start(asset.progress, depth)
         asset.apply_preset(asset_structure)
 
     @undoable

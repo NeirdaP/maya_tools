@@ -11,10 +11,10 @@ from smks_core.pymonk.maya.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.limbs.settings.tools import (
     is_custom_build_type)
-from smks_core.pymonk.assets.asset import Asset
+from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
-from smks_core.pymonk.assets.tools import get_maya_asset_from_root_limb_model
+from smks_core.pymonk.maya.maya_asset_tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 
 from smks_core.python.time import measure_elapsed_time

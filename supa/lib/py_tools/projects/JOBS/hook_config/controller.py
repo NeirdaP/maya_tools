@@ -3,7 +3,7 @@ from typing import Optional
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.api.limb_models import get_root_limb_models
-from smks_core.pymonk.assets.asset import Asset
+from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.exceptions import PymonkException
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file)
