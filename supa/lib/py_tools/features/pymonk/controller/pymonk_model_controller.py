@@ -1,8 +1,6 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.extended_maya_limb import (
-    ExtendedMayaLimb)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.extended_maya_limb import ExtendedMayaLimb
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
 from smks_core.maya.decorators import undoable
 
@@ -11,6 +9,7 @@ from smks_core.maya.naming_conventions.naming_convention_controller import (
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
+from smks_core.pymonk.maya.maya_limb import MayaLimb
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 
@@ -84,38 +83,38 @@ class PymonkModelController(PymonkBaseController):
     def _reset_connected_anims(self, pymonk_type):
         LOGGER.info(f'self.model.limbs.target_limb_model'
                     f': {self.model.limbs.target_limb_model}')
-        target_limb = ExtendedMayaLimb(self.model.limbs.target_limb_model)
+        target_limb = MayaLimb(self.model.limbs.target_limb_model)
         LOGGER.info(f'Resetting {pymonk_type}...')
-        target_limb.disconnect_connected_elements(pymonk_type)
-        target_limb.reset_multi_attr(pymonk_type)
+        target_limb.elements.disconnect(pymonk_type)
+        target_limb.attribute.reset_multi_attr(pymonk_type)
 
     def connect_selected_anims_as_fk(self):
-        self._connect_selected_anims(Ae.FK_ANIMS)
+        self._connect_selected_anims(AttributeRegistry.FK_ANIMS)
 
     def connect_selected_anims_as_ik(self):
-        self._connect_selected_anims(Ae.IK_ANIMS)
+        self._connect_selected_anims(AttributeRegistry.IK_ANIMS)
 
     def connect_selected_anims_as_leader(self):
         LOGGER.info(f'self.model.limbs.target_limb_model: '
                     f'{self.model.limbs.target_limb_model}')
-        self._connect_selected_anims(Ae.LEADER_ANIMS)
+        self._connect_selected_anims(AttributeRegistry.LEADER_ANIMS)
 
     def connect_selected_anims_as_follower(self):
         LOGGER.info(f'self.model.limbs.target_limb_model: '
                     f'{self.model.limbs.target_limb_model}')
-        self._connect_selected_anims(Ae.MICRO_ANIMS)
+        self._connect_selected_anims(AttributeRegistry.MICRO_ANIMS)
 
     def reset_connected_fk_anims(self):
-        self._reset_connected_anims(Ae.FK_ANIMS)
+        self._reset_connected_anims(AttributeRegistry.FK_ANIMS)
 
     def reset_connected_ik_anims(self):
-        self._reset_connected_anims(Ae.IK_ANIMS)
+        self._reset_connected_anims(AttributeRegistry.IK_ANIMS)
 
     def reset_connected_leader_anims(self):
-        self._reset_connected_anims(Ae.LEADER_ANIMS)
+        self._reset_connected_anims(AttributeRegistry.LEADER_ANIMS)
 
     def reset_connected_follower_anims(self):
-        self._reset_connected_anims(Ae.MICRO_ANIMS)
+        self._reset_connected_anims(AttributeRegistry.MICRO_ANIMS)
 
     def set_constraint_msh_grp_state(self, state):
         """

@@ -121,7 +121,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     def _draw_icon(self):
         self.scene().addItem(PymonkIcon())
 
-    def draw_background(self, path: str, pos: Tuple[int]=(0, 0),
+    def draw_background(self, path: str, pos: Tuple[int, int]=(0, 0),
                         scale: float=1.0) -> BackgroundGraphicsPixmapItem:
         """
         Draw a background image in the QGraphicsScene of the QGraphicsView.
@@ -159,18 +159,21 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         self.model.clear_nodes()
         # self._draw_icon()
         if asset:
-            background_path = asset.background_path
+            root = asset.root
+            model = root.model
+            attribute = root.attribute
+            background_path = attribute.background_path
             if background_path:
-                position = asset.background_pos
-                if position is None:
-                    asset.background_pos = (0, 0)
-                scale = asset.background_scale
-                if scale is None:
-                    asset.background_scale = 1
+                background_pos = attribute.background_pos
+                if background_pos is None:
+                    background_pos = (0, 0)
+                background_scale = attribute.background_scale
+                if background_scale is None:
+                    background_scale = 1
 
                 pixmap_item = self.draw_background(background_path,
-                                                   pos=asset.background_pos,
-                                                   scale=asset.background_scale)
-                self.model.register_pixmap(pixmap_item, asset.model)
+                                                   pos=background_pos,
+                                                   scale=background_scale)
+                self.model.register_pixmap(pixmap_item, model)
 
         self.draw_landmarks()
