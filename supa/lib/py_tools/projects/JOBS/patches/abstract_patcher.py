@@ -1,4 +1,6 @@
+import os
 from abc import abstractmethod
+from pathlib import Path
 
 import pymel.core as pm
 
@@ -16,6 +18,14 @@ class AbstractPatcher(object):
         self.tags = tags
         self.log = logger
         self.report = Report('Patch', item_type='item')
+
+        self._hook_scripts_path = Path('M:', os.path.sep, 'KABARET_PROJECTS',
+                                       'JOBS', 'COMMON_RESOURCES',
+                                       'hook_scripts', 'VERSIONS')
+
+    @property
+    def hook_scripts_path(self):
+        return self._hook_scripts_path
 
     @try_report
     def lock_rig(self):

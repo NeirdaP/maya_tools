@@ -5,7 +5,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 
-from smks_core.logging import SPACE, get_, LOGGER
+from smks_core.logging import SPACE, get_
 
 from smks_core.file.tools import get_constant_from_file_ast
 
@@ -51,10 +51,6 @@ class CharacterPatcher(AbstractPatcher):
 
         self.kitsu = JobsKitsuController()
         self.casting = self.kitsu.get_asset_casting(self.asset_name)
-        self._hook_scripts_path = Path('M:', os.path.sep,
-                                       'KABARET_PROJECTS', 'JOBS',
-                                       'COMMON_RESOURCES', 'hook_scripts',
-                                       'VERSIONS')
         self.namespace = NAMESPACE
 
         print(f'Printing with logger: {self.log}')
@@ -152,10 +148,6 @@ class CharacterPatcher(AbstractPatcher):
             raise NoRigCompoundGrpChildrenError('No rig_compound_grp child '
                                                 'could be found.')
         return groups
-
-    @property
-    def hook_scripts_path(self):
-        return self._hook_scripts_path
 
     @try_report
     def set_eyes(self):
@@ -587,4 +579,3 @@ class CharacterPatcher(AbstractPatcher):
         reset_all_assets_controllers_cmds()
 
         super().run()
-
