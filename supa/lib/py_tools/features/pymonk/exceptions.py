@@ -1,5 +1,7 @@
 from smks_core.pymonk.exceptions import PymonkException
 
+class NoAssetError(PymonkException): pass
+
 
 class MoreThaOneLimbError(PymonkException): pass
 

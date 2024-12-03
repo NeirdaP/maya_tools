@@ -1,7 +1,7 @@
 from qtpy.QtGui import QPixmap
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
 from smks_core.python.object_types import check_type
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.\
     graph_items.background_pixmap import BackgroundGraphicsPixmapItem

@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.extended_maya_limb import ExtendedMayaLimb
+from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import ExtendedMayaLimb
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
 from smks_core.maya.decorators import undoable
@@ -9,7 +9,7 @@ from smks_core.maya.naming_conventions.naming_convention_controller import (
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
-from smks_core.pymonk.maya.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 

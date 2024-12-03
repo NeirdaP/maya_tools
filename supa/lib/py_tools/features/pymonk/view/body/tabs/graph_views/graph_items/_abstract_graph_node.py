@@ -8,7 +8,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtCore import QRectF
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 
-from smks_core.pymonk.maya.extended_maya_limb import \
+from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import \
     ExtendedMayaLimb
 from smks_core.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import \

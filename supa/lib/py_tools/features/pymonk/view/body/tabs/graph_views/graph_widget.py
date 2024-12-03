@@ -1,7 +1,7 @@
 from typing import List
 
-from smks_core.pymonk.maya.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limb_model import \
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
     MayaLimbModel
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,

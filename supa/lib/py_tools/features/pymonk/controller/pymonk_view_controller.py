@@ -21,6 +21,7 @@ from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller\
     import _PymonkViewAnimController
 from supa.lib.py_tools.features.pymonk.controller.decorators import (
     log_exception, log_time_and_status)
+from supa.lib.py_tools.features.pymonk.exceptions import NoAssetError
 
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
     import AssetEditMenu
@@ -250,11 +251,15 @@ class PymonkViewController(_PymonkViewAnimController):
         Returns:
             MayaAsset instance
         """
-        self.create_asset()
+        _asset = self.create_asset()
+        LOGGER.info(f'_asset: {_asset}')
 
         asset = self.asset
+        LOGGER.info(f'asset: {asset}')
+        if not asset:
+            raise NoAssetError(f'Expected an asset, got: {asset}')
         if not self.create_fly:
-            asset.segments = 2
+            asset.root.segments = 2
         return asset
 
     def build_all_guides(self, asset, height, size):

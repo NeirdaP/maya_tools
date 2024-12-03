@@ -7,20 +7,20 @@ from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
 
-from smks_core.pymonk.maya.maya_limb_model import (
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.limbs.settings.tools import (
     is_custom_build_type)
 from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
-from smks_core.pymonk.maya.maya_asset_tools import get_maya_asset_from_root_limb_model
+from smks_core.pymonk.maya.maya_assets.maya_asset_tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 
 from smks_core.python.time import measure_elapsed_time
 from smks_core.python.dicts import get_dict_key_from_value
 
-from smks_core.pymonk.maya.extended_maya_limb import (
+from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import (
     ExtendedMayaLimb)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
