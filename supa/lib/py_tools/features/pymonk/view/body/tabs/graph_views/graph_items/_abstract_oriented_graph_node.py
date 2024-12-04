@@ -1,5 +1,5 @@
 from collections import OrderedDict
-from typing import Tuple
+from typing import Tuple, List
 
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt, QRectF
@@ -43,15 +43,13 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
                  *args, **kwargs):
         super().__init__(graph_widget, limb, *args, **kwargs)
         # limb settings
-        self._direction_x = limb.attribute.graph_direction[0]
-        self._direction_y = limb.attribute.graph_direction[1]
-        self._secondary_direction_x = (
-            limb.attribute.secondary_graph_direction)[0]
-        self._secondary_direction_y = (
-            limb.attribute.secondary_graph_direction)[1]
-        self._segments = limb.attribute.segments
-        self._sub_parts = limb.elements.sub_parts
-        self._guide_sub_parts = limb.elements.guide_sub_parts
+        self._direction_x = limb.graph_direction[0]
+        self._direction_y = limb.graph_direction[1]
+        self._secondary_direction_x = limb.secondary_graph_direction[0]
+        self._secondary_direction_y = limb.secondary_graph_direction[1]
+        self._segments = limb.segments
+        self._sub_parts = limb.sub_parts
+        self._guide_sub_parts = limb.guide_sub_parts
         self._x_units = limb.graph_representation.get_x_units()
         self._y_units = limb.graph_representation.get_y_units()
         self._x_guide_units = limb.graph_representation.get_x_guide_units()
@@ -178,25 +176,21 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
                                f'{direction_x}, {direction_y}.')
         return slots
 
-
-
     @property
-    def slots(self):
+    def slots(self) -> OrderedDict:
         """
-        Return a list of slots centers in node's direction order
-        :return: slot centers
-        :rtype: [QpointF, QPointF, etc...]
+        Returns:
+            list of slots centers in node's direction order
         """
         return self._get_slots_from_centers_and_sub_parts(self.get_x_centers(),
                                                           self.get_y_centers(),
                                                           self.sub_parts.keys())
 
     @property
-    def guide_slots(self):
+    def guide_slots(self) -> OrderedDict:
         """
-        Return a list of slots centers in node's direction order
-        :return: slot centers
-        :rtype: [QpointF, QPointF, etc...]
+        Returns:
+            list of slots centers in node's direction order
         """
         return self._get_slots_from_centers_and_sub_parts(
             self.get_guide_x_centers(), self.get_guide_y_centers(),
@@ -290,13 +284,13 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
                 splits.append(y_split_points)
         return splits
 
-    def get_axis_centers(self, axis):
+    def get_axis_centers(self, axis: int) -> List[int]:
         """
-        Get a list of center on specified axis based on the same axis units.
-        :param axis: axis index (0 for x, 1 for y)
-        :type axis: int
-        :return:
-        :rtype:
+        Args:
+            axis: axis index (0 for x, 1 for y)
+
+        Returns:
+            List of center on specified axis based on the same axis units.
         """
         axis_name = AXES_2D[axis]
         axis_min = (self.min_x, self.min_y)[axis]
@@ -307,13 +301,13 @@ class _AbstractOrientedGraphNode(_AbstractGraphNode):
         centers = [first_center + (step * i) for i in range(axis_units)]
         return centers
 
-    def get_guide_axis_centers(self, axis):
+    def get_guide_axis_centers(self, axis: int) -> List[int]:
         """
-        Get a list of center on specified axis based on the same axis units.
-        :param axis: axis index (0 for x, 1 for y)
-        :type axis: int
-        :return:
-        :rtype:
+        Args:
+            axis: axis index (0 for x, 1 for y)
+
+        Returns:
+            List of center on specified axis based on the same axis units.
         """
         axis_name = AXES_2D[axis]
         axis_min = (self.min_x, self.min_y)[axis]
