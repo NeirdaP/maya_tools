@@ -175,10 +175,8 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
     @log_time_and_status
     def apply_asset_structure(self, asset_structure: AssetStructure):
         self.log.info(f'Preset name: {asset_structure.get_name()}')
-        depth = asset_structure.depth
-        check_type(depth, int, 'depth')
         asset = self.asset
-        self.progress_dialog.start(asset.progress, depth)
+        self.progress_dialog.start(asset.progress, asset_structure.depth)
         asset.apply_preset(asset_structure)
 
     @undoable
@@ -190,7 +188,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         asset_structure = self.select_preset()
 
         # ask user confirmation for altering existing asset structure
-        if self.root_limb_model.get_children():
+        if self.asset.root.children:
             message = ('Root already has attached limbs that may be '
                        'overwritten by new preset.\nDo you want to continue?')
             user_confirm = get_user_confirm(message)
