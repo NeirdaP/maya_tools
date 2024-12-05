@@ -95,6 +95,7 @@ def patch_bracelet():
 def patch_accessory007(core_name: str='_accessory007_cuff_', sides='lr'):
     for side in sides:
         args = (f'{side}{core_name}rivet', f'{side}{core_name}main_1_null')
+        LOGGER.info(f'constraining {args}...')
         pm.parentConstraint(*args, mo=True)
         pm.scaleConstraint(*args, mo=True)
 
