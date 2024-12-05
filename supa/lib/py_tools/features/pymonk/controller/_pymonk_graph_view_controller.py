@@ -531,7 +531,8 @@ class _PymonkGraphViewController(PymonkViewController):
         for node, position in positions_to_update:
             limb_model = self.get_limb_model_from_node(node)
             if isinstance(node, GraphNode):
-                limb = ExtendedMayaLimb(limb_model)
+                # limb = ExtendedMayaLimb(limb_model)
+                limb = MayaLimb(limb_model)
                 parent_limb = limb.parent
                 if parent_limb is None:
                     parent_position = (0, 0)
