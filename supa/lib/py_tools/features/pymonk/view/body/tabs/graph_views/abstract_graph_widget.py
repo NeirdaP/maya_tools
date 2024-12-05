@@ -161,13 +161,12 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         if asset:
             root = asset.root
             model = root.model
-            attribute = root.attribute
-            background_path = attribute.background_path
+            background_path = root.background_path
             if background_path:
-                background_pos = attribute.background_pos
+                background_pos = root.background_pos
                 if background_pos is None:
                     background_pos = (0, 0)
-                background_scale = attribute.background_scale
+                background_scale = root.background_scale
                 if background_scale is None:
                     background_scale = 1
 

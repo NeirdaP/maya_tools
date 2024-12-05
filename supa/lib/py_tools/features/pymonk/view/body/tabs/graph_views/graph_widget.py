@@ -145,16 +145,11 @@ class GraphWidget(AbstractGraphWidget):
             relative_position = absolute_position
         return relative_position
 
-    def draw_limb(self, limb_model: MayaLimbModel,
-                  limb: MayaLimb,
-                  edge_color: str,
+    def draw_limb(self, limb: MayaLimb,
                   parent_node: GraphNode=None) -> GraphNode:
         """
-
         Args:
-            limb_model:
             limb:
-            edge_color:
             parent_node:
 
         Returns:
@@ -170,12 +165,14 @@ class GraphWidget(AbstractGraphWidget):
         if not limb.color:
             raise ValueError(f'Expected a color, got {limb.color}')
         # Create node
+        edge_color = limb.edge_color
+
         node = self.limb_node_class(self, limb, parent=parent_node)
         node.set_controller(self.controller)
         if not self.read_only:
             node.set_position_callback(self.controller.store_graph_position)
         node.set_model(self.model)
-        self.model.register_node(node, limb_model)
+        self.model.register_node(node, limb.model)
 
         node.set_controller(self.controller)
 

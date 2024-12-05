@@ -238,9 +238,9 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @staticmethod
     def _set_asset_guides_dimensions(asset, height, size):
-        fly_guide = asset.guides[2]
+        fly_guide = asset.root.guides[2]
         fly_guide.ty.set(height * 0.66)
-        for guide_jnt in asset.guide_joints:
+        for guide_jnt in asset.root.guide_joints:
             # adapt size to a joint radius (half diameter) and add 10%
             radius = (size * .5) * 1.1
             guide_jnt.radius.set(radius)

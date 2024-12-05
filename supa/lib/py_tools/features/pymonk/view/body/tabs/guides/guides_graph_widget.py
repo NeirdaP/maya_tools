@@ -9,9 +9,8 @@ class GuidesGraphWidget(GraphWidget):
     def __init__(self, asset_name=None, *args, **kwargs):
         super().__init__(asset_name, *args, **kwargs)
 
-    def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
-        node = super().draw_limb(limb_model, limb, edge_color,
-                                 parent_node=parent_node)
+    def draw_limb(self, limb, parent_node=None):
+        node = super().draw_limb(limb, parent_node)
         self.draw_guides(limb, parent_node=node)
 
     # def draw_limb(self, limb_model, limb, edge_color, parent_node=None):

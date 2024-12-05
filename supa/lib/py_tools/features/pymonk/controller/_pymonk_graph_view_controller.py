@@ -16,6 +16,8 @@ from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.maya.maya_assets.maya_asset_tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 from smks_core.python.dicts import get_dict_key_from_value
@@ -326,8 +328,6 @@ class _PymonkGraphViewController(PymonkViewController):
             graph node instance associated with given limb_model in
             self._nodes dict.
         """
-        if limb_model is None:
-            return None
         return get_dict_key_from_value(self.current_model.nodes, limb_model)
 
     def set_hovered_as_target(self):
@@ -470,48 +470,31 @@ class _PymonkGraphViewController(PymonkViewController):
         return [self.get_guide_from_node(node) for node in nodes
                 if isinstance(node, GuideGraphNode)]
 
-    @staticmethod
-    def get_edge_color(limb):
-        edge_color = PymonkEnum.GREY
-        if limb.is_followed:
-            edge_color = PymonkEnum.YELLOW
-        LOGGER.debug(f'Returning {edge_color}')
-        return edge_color
+    def _get_parent_node(self, limb) -> Optional[GraphNode]:
+        if limb.parent:
+            limb_parent_model = limb.parent.model
+            return self.get_node_from_limb_model(limb_parent_model)
+        return None
 
-    def _recursive_draw_limb(self, graph: GraphWidget,
-                             limb_model: MayaLimbModel,
-                             parent_limb_model: MayaLimbModel=None,
-                             indent: int=0):
+    def _recursive_draw_limb(self, graph: GraphWidget, limb: MayaLimb):
         """
         Recursive function that goes through all children limbs in given
         limb's hierarchy.
         Args:
             graph:
-            limb_model: PymelLimb instance
-            parent_limb_model: parent limb, optional
-            indent: logging only indentation depth
+            limb: MayaLimb instance
 
         Raises:
             ValueError: if limb_model is False (Empty or None)
         """
-        if not isinstance(graph, GraphWidget):
-            raise TypeError(f'Expected a GraphWidget, got {graph}')
-        if not isinstance(limb_model, MayaLimbModel):
-            raise ValueError(f'Expected a limb_model, got {limb_model}')
+        check_type(graph, GraphWidget)
+        check_type(limb.model, MayaLimbModel)
 
         # Set new node's position
-        parent_node = self.get_node_from_limb_model(parent_limb_model)
+        graph.draw_limb(limb, parent_node=self._get_parent_node(limb))
 
-        limb = ExtendedMayaLimb(limb_model)
-
-        edge_color = self.get_edge_color(limb)
-        graph.draw_limb(limb_model, limb, edge_color, parent_node=parent_node)
-
-        children = limb_model.get_children()  # Get limb's children
-        for child in children:  # Recursively draw children (if any)
-            self._recursive_draw_limb(graph, child,
-                                      parent_limb_model=limb_model,
-                                      indent=indent + 1)
+        for child in limb.children:  # Recursively draw children (if any)
+            self._recursive_draw_limb(graph, child)
 
     def get_and_open_context_menu(self):
         """
@@ -535,9 +518,9 @@ class _PymonkGraphViewController(PymonkViewController):
         graph = self.view.current_graph
         graph.set_read_only(self.read_only)
         graph.initialize(asset=asset)
-        if asset and asset.model:
-            self._recursive_draw_limb(graph, asset.model,
-                                      parent_limb_model=None)
+
+        if asset and asset.root:
+            self._recursive_draw_limb(graph, asset.root)
 
     def store_graph_position(self):
         """
