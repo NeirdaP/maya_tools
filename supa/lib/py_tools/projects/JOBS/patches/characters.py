@@ -12,8 +12,7 @@ from smks_core.file.tools import get_constant_from_file_ast
 from smks_core.maya.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.constraints.get.pymel import get_incoming_constraint
 from smks_core.maya.constraints.enums import ConstraintType
-from smks_core.maya.deformers.skin_clusters.set.cmds import (
-    reset_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.set.cmds import reset_skin_cluster
 from smks_core.maya.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
@@ -149,19 +148,20 @@ class CharacterPatcher(AbstractPatcher):
                                                 'could be found.')
         return groups
 
+    @staticmethod
+    def reset_and_lock_xform(name):
+        transform_node = pm.PyNode(name)
+        pm.xform(transform_node, ws=True, matrix=MAYA_IDENTITY)
+        transform_node.t.set(lock=True)
+        transform_node.r.set(lock=True)
+        transform_node.s.set(lock=True)
+
     @try_report
     def set_eyes(self):
-        value = 1 - self.is_adult
-        self.log.info(f'Setting eyes to {value}.')
         for side in SIDES:
-            kid_attr = self.maya_attr(f'{side}_eye_center_anim.kid')
-            self.log.info(f'{get_(1)}Setting {kid_attr} to value: {value}.')
-            kid_attr.set(value)
-            eye_anim_grp = pm.PyNode(f'{side}_eye_anim_grp')
-            pm.xform(eye_anim_grp, ws=True, matrix=MAYA_IDENTITY)
-            eye_anim_grp.t.set(lock=True)
-            eye_anim_grp.r.set(lock=True)
-            eye_anim_grp.s.set(lock=True)
+            self.store_and_set_attr(attr=f'{side}_eye_center_anim.kid',
+                                    value=1 - self.is_adult)
+            self.reset_and_lock_xform(f'{side}_eye_anim_grp')
 
     def _get_teeth_enum_search(self):
         if self.is_adult:
@@ -210,14 +210,39 @@ class CharacterPatcher(AbstractPatcher):
 
     @staticmethod
     def set_attribute(attr, value, update_dv=False):
+
         pm.setAttr(attr, value)
         if update_dv:
             pm.addAttr(attr, e=True, dv=value)
 
+    def store_and_set_attr(self, attr: str, value):
+        """
+        TODO - Move to maya.attributes
+        Args:
+            attr:
+            value:
+
+        Returns:
+
+        """
+        node, attr_name = attr.split('.')
+        reset_data = get_reset_data_dict(node)
+        self.log.info(f'reset_data: {reset_data}')
+        reset_data[attr_name] = value
+        self.log.info(f'reset_data: {reset_data}')
+        store_reset_data(f'{node}', reset_data)
+        self.log.info(f'Setting attr: {attr} to value: {value}.')
+        cmds.setAttr(attr, value)
+
     @try_report
-    def set_auto_follow(self, attr='c_jaw_anim.shirt_auto_follow', value=0.0):
-        self.log.info(f'Setting {attr} to: {value}...')
-        self.set_attribute(attr, value, update_dv=True)
+    def set_general_settings(self):
+        general_settings = [
+            ('c_jaw_anim.shirt_auto_follow', 0),
+            ('l_eye_center_anim.auto_squash', 1),
+            ('r_eye_center_anim.auto_squash', 1),
+        ]
+        for attribute, value in general_settings:
+            self.store_and_set_attr(attribute, value)
 
     @try_report
     def set_asset_specific_settings(self):
@@ -225,17 +250,9 @@ class CharacterPatcher(AbstractPatcher):
                          'character_settings.VALID.py')
         character_settings = get_constant_from_file_ast(file_path,
                                                         'CHARACTER_SETTINGS')
-
         for attr, value in character_settings.get(self.asset_name, []):
             self.log.info(f'Setting {attr} to {value}...')
-            # cmds.setAttr(attr, value)
-            node, attr_name = attr.split('.')
-            reset_data = get_reset_data_dict(node)
-            self.log.info(f'reset_data: {reset_data}')
-            reset_data[attr_name] = value
-            self.log.info(f'reset_data: {reset_data}')
-            store_reset_data(f'{node}', reset_data)
-            cmds.setAttr(attr, value)
+            self.store_and_set_attr(attr, value)
 
     @try_report
     def remove_skin_proxies(self):
@@ -567,15 +584,15 @@ class CharacterPatcher(AbstractPatcher):
         self.check_casting(actually_cast)  # Quality Check
 
         self.hide_and_show_rig_grps()  # Animation Settings
-        self.set_auto_follow()  # Animation Settings
+        self.set_general_settings()  # Animation Settings
 
         self.delete_guides_grp()  # Optim
         self.remove_skin_proxies()  # Optim
 
         self.set_lineup_size()  # Technical Settings
 
-        self.set_asset_specific_settings()
+        self.set_asset_specific_settings()  # Technical Settings
 
-        reset_all_assets_controllers_cmds()
+        reset_all_assets_controllers_cmds()  # Animation Settings
 
         super().run()

@@ -92,6 +92,11 @@ def patch_bracelet():
     pm.parentConstraint(rivet, null, mo=True)
     pm.scaleConstraint(rivet, null)
 
+def patch_accessory007(core_name: str='_accessory007_cuff_', sides='lr'):
+    for side in sides:
+        args = (f'{side}{core_name}rivet', f'{side}{core_name}main_1_null')
+        pm.parentConstraint(*args, mo=True)
+        pm.scaleConstraint(*args, mo=True)
 
 def patch_shirt_offset():
     LOGGER.info('Running patch_shirt_offset...')
@@ -208,6 +213,7 @@ def patch_generic(namespace='facial:'):
     patch_upper_teeth()
     patch_mustache()
     patch_bracelet()
+    patch_accessory007()
     patch_shirt_offset()
     unlock_rig_root_grp()
     unlock_lineup_size()
