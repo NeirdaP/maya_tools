@@ -12,8 +12,7 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
 from smks_core.pymonk.limbs.settings.tools import (
     is_custom_build_type)
 from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.maya_assets.maya_asset_tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -22,10 +21,6 @@ from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 from smks_core.python.dicts import get_dict_key_from_value
 
-from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import (
-    ExtendedMayaLimb)
-
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode
 
@@ -53,8 +48,8 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
-    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
-                                                                                                       AnimGraphNode)
+    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim, 
+                             AnimGraphNode)
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     limb_graph_nodes import LimbNode
 
@@ -125,8 +120,16 @@ class _PymonkGraphViewController(PymonkViewController):
         return self.get_hovered_limb_models()
 
     @property
-    def selected_limb_models(self):
+    def selected_limb_models(self) -> List[MayaLimbModel]:
         return self.get_selected_limb_models()
+
+    @property
+    def hovered_limbs(self) -> List[MayaLimb]:
+        return list(map(MayaLimb, self.hovered_limb_models))
+
+    @property
+    def selected_limbs(self) -> List[MayaLimb]:
+        return list(map(MayaLimb, self.selected_limb_models))
 
     @property
     def hovered_fk_anims(self):
@@ -134,23 +137,18 @@ class _PymonkGraphViewController(PymonkViewController):
                 if isinstance(node, FkAnim)]
 
     @property
+    def selected_limb(self) -> MayaLimb:
+        selected_limbs = self.selected_limbs
+        assert len(selected_limbs) == 1, ('Expected exactly 1 selected limb, '
+                                          f'got {len(selected_limbs)}.')
+        return selected_limbs[0]
+
+    @property
     def selected_fk_anim_nodes(self):
         graph = self.view.current_graph
         model = graph.model
         return [node for node in model.selected_graph_nodes
                 if isinstance(node, FkAnim)]
-
-    @property
-    def selected_limbs(self):
-        selected_limb_models = self.get_selected_limb_models()
-        return list(map(ExtendedMayaLimb, selected_limb_models))
-
-    @property
-    def selected_limb(self) -> ExtendedMayaLimb:
-        selected_limbs = self.selected_limbs
-        assert len(selected_limbs) == 1, ('Expected exactly 1 selected limb, '
-                                          f'got {len(selected_limbs)}.')
-        return selected_limbs[0]
 
     @property
     def hovered_ik_anims(self):
@@ -166,14 +164,6 @@ class _PymonkGraphViewController(PymonkViewController):
     def hovered_follower_anims(self):
         return [node for node in self.model.hovered_graph_nodes
                 if isinstance(node, MicroAnim)]
-
-    @property
-    def hovered_limbs(self):
-        return list(map(ExtendedMayaLimb, self.hovered_limb_models))
-
-    @property
-    def selected_limbs(self):
-        return list(map(ExtendedMayaLimb, self.selected_limb_models))
 
     @property
     def hovered_anims(self):
@@ -208,16 +198,16 @@ class _PymonkGraphViewController(PymonkViewController):
 
     @property
     def target_limbs(self):
-        return list(map(ExtendedMayaLimb, self.target_limb_models))
+        return list(map(MayaLimb, self.target_limb_models))
 
     @property
     def guides_grp(self):
-        return self.asset.get_element(Ae.GUIDES_GRP)
+        return self.asset.root.guides_grp
         # return self.root_limb_model.get_connected_element()
 
     @property
     def system_grp(self):
-        return self.asset.get_element(Ae.SYSTEM_GRP)
+        return self.asset.root.system_grp
         # return self.root_limb_model.get_connected_element(
         #     AttributesEnum.SYSTEM_GRP)
 
@@ -573,9 +563,9 @@ class _PymonkGraphViewController(PymonkViewController):
                 f'Expected a MayaLimbModel, got : {limb_model} of type: ' 
                 f'{type(limb_model)}.')
             asset = get_maya_asset_from_root_limb_model(limb_model)
-            # limb_model.set_locked_attribute(Ae.BACKGROUND_POS,
+            # limb_model.set_locked_attribute(AttributeRegistry.BACKGROUND_POS,
             #                                 (0, 0))
-            asset.set_attribute(Ae.BACKGROUND_POS, (0, 0))
+            asset.root.background_pos = 0, 0
         self.model.clear_positions_to_update()
 
     def update_current_asset_display(self):
