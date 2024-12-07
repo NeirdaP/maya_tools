@@ -14,6 +14,8 @@ from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.maya.decorators import undoable
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
+    delete_root_limb_models
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -461,6 +463,12 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         self.show_progress_dialog()
         self._create_sized_asset_guides_and_msh_grp_from_selection()
+
+    @log_time_and_status
+    def delete_asset(self):
+        amount = delete_root_limb_models()
+        self.log.info(f'Deleted: {amount} asset(s).')
+
 
     def set_mode(self, index):
         mode_label = self.modes[index]

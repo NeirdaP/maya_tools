@@ -5,7 +5,8 @@ from qtpy.QtWidgets import QComboBox
 
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.features.pymonk.view.body.buttons import (GreenButton,
-                                                                 YellowButton)
+                                                                 YellowButton,
+                                                                 RedButton)
 
 
 class AssetComboBox(QComboBox):
@@ -97,22 +98,30 @@ class PymonkHeader(_AbstractHeader):
         super().__init__(*args, **kwargs)
 
         self.create_asset_btn = GreenButton(icon='plus')
+        self.delete_asset_btn = RedButton(icon='minus')
         self.rename_char_btn = YellowButton(icon='set_value')
 
         self.setLayout(QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 
-        for column, (widget, stretch) in enumerate(((self.create_asset_btn, 0),
-                                         (self.asset_name_combo_box, 100),
-                                         (self.rename_char_btn, 0))):
+        for column, (widget, stretch) in enumerate((
+                (self.create_asset_btn, 0),
+                (self.delete_asset_btn, 0),
+                (self.asset_name_combo_box, 100),
+                (self.rename_char_btn, 0)
+        )):
             self.layout().addWidget(widget, 0, column)
             self.layout().setColumnStretch(column, stretch)
 
-    def set_controller(self, controller):
-        super().set_controller(controller)
-        self.create_asset_btn.subscribe(
-            self.controller.create_asset_guides_and_msh_grp)
-        self.rename_char_btn.subscribe(self.controller.rename_asset)
+    def set_controller(self, ctrl):
+        super().set_controller(ctrl)
+        settings = {
+            self.create_asset_btn: ctrl.create_asset_guides_and_msh_grp,
+            self.delete_asset_btn: ctrl.delete_asset,
+            self.rename_char_btn: ctrl.rename_asset,
+        }
+        for smart_button, callback in settings.items():
+            smart_button.subscribe(callback)
 
 
 class PycoeurHeader(_AbstractHeader):
