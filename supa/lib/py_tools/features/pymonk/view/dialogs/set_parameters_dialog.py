@@ -5,12 +5,15 @@ from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QGridLayout,
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
+    MayaLimbModel
 
 from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.attribute_registry import (AttributeRegistry as Ae,
+                                                      AttributeRegistry)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from supa.lib.py_tools.features.pymonk.model import PymonkModel
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.limb_type_combo_box import \
     LimbTypeComboBox
@@ -215,7 +218,7 @@ class SetParametersDialog(QDialog):
                             f'{amount}.'
         return target_limb_models[0]
 
-    def set_default_values_from_limb_model(self, limb_model: ExtendedMayaLimb):
+    def set_default_values_from_limb_model(self, limb_model: MayaLimbModel):
         """
         Set widget's starting values based on target_limb_model
         Args:
@@ -223,7 +226,8 @@ class SetParametersDialog(QDialog):
         """
         self.setWindowTitle(limb_model.name())
 
-        limb = ExtendedMayaLimb(model=limb_model)
+        # limb = ExtendedMayaLimb(model=limb_model)
+        limb = MayaLimb(limb_model)
 
         # Add extra attributes for Eye Limbs
         # TODO - Refactor later with:
@@ -236,6 +240,8 @@ class SetParametersDialog(QDialog):
 
         user_settings_dict = limb.get_user_settings_attributes_dict(
             attributes=self.attributes)
+
+        # side_attribute = user_settings_dict.pop(AttributeRegistry.SIDE)
         for attribute, value in user_settings_dict.items():
             LOGGER.info(f'attribute: {attribute}')
             LOGGER.info(f'value: {value}')
