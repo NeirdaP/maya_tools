@@ -15,6 +15,8 @@ from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.maya_assets.maya_asset_tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
+    rename_existing_limb_models_of_same_type
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.python.object_types import check_type
 
@@ -241,6 +243,10 @@ class _PymonkGraphViewController(PymonkViewController):
     @update_asset_display
     def create_asset_guides_and_msh_grp(self):
         super().create_asset_guides_and_msh_grp()
+
+    @update_asset_display
+    def delete_asset(self):
+        super().delete_asset()
 
     @update_asset_display
     def rename_asset(self):
@@ -837,7 +843,7 @@ class _PymonkGraphViewController(PymonkViewController):
         asset = self.current_asset
         limb_model = self.get_limb_model_from_node(node)
         model = self.current_model
-        limb = ExtendedMayaLimb(model=limb_model)
+        limb = MayaLimb(limb_model)
         limb_type_dialog = SetParametersDialog()
         limb_type_dialog.set_model(model)
         limb_type_dialog.set_controller(self)
@@ -847,9 +853,9 @@ class _PymonkGraphViewController(PymonkViewController):
 
         limb.apply_settings_dict(model.user_attributes_dict)
 
-        asset.model_manager.rename_existing_limb_models_of_same_type(
-            limb_type=limb_model.build_type.get(),
-            side=limb_model.get_side_name())
+        rename_existing_limb_models_of_same_type(
+                limb_type=limb_model.build_type.get(),
+                side=limb_model.get_side_name())
 
     @update_asset_display
     def set_root_limb_model_index(self, index):

@@ -46,8 +46,8 @@ class SetParametersDialog(QDialog):
             LOGGER.info(f'{attribute} == Ae.SIDE')
             LOGGER.info(f'returning {SidesComboBox}')
             return SidesComboBox
-        elif attribute == Ae.TYPE:
-            LOGGER.info(f'{attribute} == Ae.TYPE')
+        elif attribute == Ae.BUILD_TYPE:
+            LOGGER.info(f'{attribute} == Ae.BUILD_TYPE')
             LOGGER.info(f'returning {LimbTypeComboBox}')
             return LimbTypeComboBox
 
