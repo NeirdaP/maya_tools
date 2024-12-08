@@ -1,8 +1,8 @@
 from typing import List
 
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_edge_color
+
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,
                                             MicroBadge, BendExtremeBadge, )
@@ -10,8 +10,7 @@ from .abstract_graph_widget import AbstractGraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_edge import Edge
 from .graph_items.graph_node import GraphNode
 from .graph_items.limb_graph_nodes import LimbNode
-from smks_core.pymonk.limbs.settings.limb_settings import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.limbs.settings.limb_settings import LimbAttribute
 
 
 class GraphWidget(AbstractGraphWidget):
@@ -72,13 +71,13 @@ class GraphWidget(AbstractGraphWidget):
         controller = self.controller
         model = self.model
 
-        badge_classes = {Ae.FK: FkBadge,
-                         Ae.IK: IkBadge,
-                         Ae.BEND: BendBadge,
-                         Ae.BEND_EXTREME: BendExtremeBadge,
-                         Ae.MICRO: MicroBadge,
-                         Ae.RIBBON: RibbonBadge,
-                         Ae.IK_SPLINE: IkSplineBadge}
+        badge_classes = {LimbAttribute.FK: FkBadge,
+                         LimbAttribute.IK: IkBadge,
+                         LimbAttribute.BEND: BendBadge,
+                         LimbAttribute.BEND_EXTREME: BendExtremeBadge,
+                         LimbAttribute.MICRO: MicroBadge,
+                         LimbAttribute.RIBBON: RibbonBadge,
+                         LimbAttribute.IK_SPLINE: IkSplineBadge}
         badges = []
         for sub_type, slots in node.slots.items():
             for i, slot in enumerate(slots):
@@ -165,7 +164,7 @@ class GraphWidget(AbstractGraphWidget):
         if not limb.color:
             raise ValueError(f'Expected a color, got {limb.color}')
         # Create node
-        edge_color = limb.edge_color
+        edge_color = get_edge_color(limb)
 
         node = self.limb_node_class(self, limb, parent=parent_node)
         node.set_controller(self.controller)

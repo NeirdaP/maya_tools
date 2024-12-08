@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QDialog, QGridLayout, QLabel, QVBoxLayout,
 from qtpy.QtCore import Qt
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_builders_widget import LimbBuildersWidget
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
@@ -101,7 +101,7 @@ class ChangeLimbTypeDialog(QDialog):
 
     def set_type(self, build_type):
         LOGGER.info(f'Setting type: {build_type}...')
-        limb_settings = get_limb_settings(build_type, limb_label=self.limb_label)
+        limb_settings = get_default_limb_settings(build_type, limb_label=self.limb_label)
         LOGGER.info(f'limb_settings: {limb_settings}...')
 
         self._build_type = build_type

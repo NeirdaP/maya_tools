@@ -62,6 +62,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         self.show_progress_dialog()
         self.maya_controller.clear_selection()
         name = self._get_user_name_input()
+        LOGGER.info(f'name: {name}')
         nc = self.ui_naming_convention_name
         return create_maya_asset(name=name, naming_convention_name=nc)
 

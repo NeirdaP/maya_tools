@@ -8,10 +8,10 @@ from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
     MayaLimbModel
 
-from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import (
+from smks_core.pymonk.maya.maya_limbs._extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.maya.attribute_registry import (AttributeRegistry as Ae,
-                                                      AttributeRegistry)
+from smks_core.pymonk.maya.limb_attributes import (LimbAttribute as Ae,
+                                                   LimbAttribute)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from supa.lib.py_tools.features.pymonk.model import PymonkModel
