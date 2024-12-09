@@ -177,7 +177,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
     def apply_asset_structure(self, asset_structure: AssetStructure):
         self.log.info(f'Preset name: {asset_structure.get_name()}')
         asset = self.asset
-        self.progress_dialog.start(asset.progress, asset_structure.depth)
+        self.progress_dialog.start(asset.root.progress, asset_structure.depth)
         asset.apply_preset(asset_structure)
 
     @undoable
