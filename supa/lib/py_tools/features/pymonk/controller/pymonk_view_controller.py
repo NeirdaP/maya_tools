@@ -14,8 +14,8 @@ from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.maya.decorators import undoable
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
-    delete_root_limb_models
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    delete_root_limb_models)
 
 from smks_core.python.time import measure_elapsed_time
 
