@@ -18,7 +18,7 @@ from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
     rename_existing_limb_models_of_same_type
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_limb_parent
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_parent_limb
 from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
@@ -468,7 +468,7 @@ class _PymonkGraphViewController(PymonkViewController):
                 if isinstance(node, GuideGraphNode)]
 
     def _get_parent_node(self, limb) -> Optional[GraphNode]:
-        if get_limb_parent(limb):
+        if get_parent_limb(limb):
             limb_parent_model = limb.parent.model
             return self.get_node_from_limb_model(limb_parent_model)
         return None
