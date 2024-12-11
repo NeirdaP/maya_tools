@@ -3,7 +3,6 @@ from typing import List
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import get_
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
