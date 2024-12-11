@@ -12,11 +12,11 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
 from smks_core.pymonk.limbs.settings.tools import (
     is_custom_build_type)
 from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_assets.maya_asset_tools import get_maya_asset_from_root_limb_model
+from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
+    get_maya_asset_from_root_limb_model)
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
-    rename_existing_limb_models_of_same_type
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    rename_existing_limb_models_of_same_type)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_parent_limb
 from smks_core.python.object_types import check_type
