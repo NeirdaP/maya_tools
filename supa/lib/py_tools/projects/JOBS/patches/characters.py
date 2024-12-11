@@ -18,6 +18,7 @@ from smks_core.maya.deformers.skin_clusters.get.cmds import (
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.reset_attributes import (store_reset_data,
                                                      get_reset_data_dict)
+from smks_core.pipe.kabaret.burrow.exceptions import BakeOutputError
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.python.lists import print_list
@@ -564,6 +565,22 @@ class CharacterPatcher(AbstractPatcher):
         self.woman_lips_patch()
         # self.connect_female_attr()
 
+    @try_report
+    def check_bake_output(self):
+        bake_output_name = f'{self.asset_name}_bake_output'
+        members = cmds.sets(bake_output_name, q=True)
+        self.log.info(f'{bake_output_name} members:')
+        for member in members:
+            self.log.info(member)
+        # namespace = 'generic02_id1:'
+        namespace = ''
+        expected_nodes = ['msh_grp', 'generic02|rig_root_grp|rig_compound_grp']
+        for node_name in expected_nodes:
+            item = f'{namespace}{node_name}'
+            if item not in members:
+                raise BakeOutputError(f'Expected {item} to be a member of the '
+                                      f'{bake_output_name} set.')
+
     def run(self):
 
         self.log.info(f'Patching character: {self.asset_name}...')
@@ -594,5 +611,7 @@ class CharacterPatcher(AbstractPatcher):
         self.set_asset_specific_settings()  # Technical Settings
 
         reset_all_assets_controllers_cmds()  # Animation Settings
+
+        self.check_bake_output()
 
         super().run()
