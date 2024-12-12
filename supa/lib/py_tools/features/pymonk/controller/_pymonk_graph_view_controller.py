@@ -16,9 +16,10 @@ from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    rename_existing_limb_models_of_same_type)
+    rename_existing_limb_models_of_same_type, get_parent_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_parent_limb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (get_parent_limb,
+                                                              get_maya_limb)
 from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
@@ -445,7 +446,8 @@ class _PymonkGraphViewController(PymonkViewController):
         return [self.get_anim_from_node(node) for node in nodes
                 if isinstance(node, AnimGraphNode)]
 
-    def get_guides_from_nodes(self, nodes):
+    def get_guides_from_nodes(self,
+                              nodes: List[GuideGraphNode]) -> List[Transform]:
         """
         Retrieves the Maya Animation Controllers associated with a list of
         nodes.
@@ -454,23 +456,21 @@ class _PymonkGraphViewController(PymonkViewController):
         Controllers
         associated with each valid node. Nodes must be instances of
         AnimGraphNode.
+        Args:
+            nodes: A list of nodes for which to retrieve Animation Controllers.
+            Nodes should be instances of AnimGraphNode.
 
-        :param nodes: A list of nodes for which to retrieve Animation
-        Controllers.
-                      Nodes should be instances of AnimGraphNode.
-        :type nodes: list[AnimGraphNode] or iterable
-
-        :return: A list of Maya Animation Controllers associated with the
-        provided nodes.
-        :rtype: list[MayaAnimController]
+        Returns:
+            list of Maya Animation Controllers associated with the provided
+            nodes.
         """
         return [self.get_guide_from_node(node) for node in nodes
                 if isinstance(node, GuideGraphNode)]
 
     def _get_parent_node(self, limb) -> Optional[GraphNode]:
-        if get_parent_limb(limb):
-            limb_parent_model = limb.parent.model
-            return self.get_node_from_limb_model(limb_parent_model)
+        parent_limb_model = get_parent_limb_model(limb.model)
+        if parent_limb_model:
+            return self.get_node_from_limb_model(parent_limb_model)
         return None
 
     def _recursive_draw_limb(self, graph: GraphWidget, limb: MayaLimb):
@@ -529,8 +529,9 @@ class _PymonkGraphViewController(PymonkViewController):
             limb_model = self.get_limb_model_from_node(node)
             if isinstance(node, GraphNode):
                 # limb = ExtendedMayaLimb(limb_model)
-                limb = MayaLimb(limb_model)
-                parent_limb = limb.parent
+                parent_limb_model = get_parent_limb_model(limb_model)
+                limb = get_maya_limb(limb_model)
+                parent_limb = get_maya_limb(parent_limb_model)
                 if parent_limb is None:
                     parent_position = (0, 0)
                 else:
