@@ -80,6 +80,8 @@ class CharacterPatcher(AbstractPatcher):
         self._has_eyelashes = self.kitsu.has_eyelashes(self.asset_name)
         self._has_heels = self.kitsu.needs_heels_patch(self.asset_name)
 
+        self._has_gloves = self.kitsu.wears_gloves(self.asset_name)
+
         self.log.info(f'self.is_adult: {self.is_adult}')
         self.log.info(f'self.is_woman: {self.is_woman}')
         self.log.info(f'self.has_heels: {self.has_heels}')
@@ -110,6 +112,10 @@ class CharacterPatcher(AbstractPatcher):
         False otherwise.
         """
         return self._has_heels
+
+    @property
+    def has_gloves(self) -> bool:
+        return self._has_gloves
 
     @property
     def has_eyelashes(self) -> bool:
@@ -239,6 +245,7 @@ class CharacterPatcher(AbstractPatcher):
     def set_general_settings(self):
         general_settings = [
             ('c_jaw_anim.shirt_auto_follow', 0),
+            ('facial:c_shirt_shoulder_front_auto_follow_10_mdl.input2', 0.3),
             ('l_eye_center_anim.auto_squash', 1),
             ('r_eye_center_anim.auto_squash', 1),
         ]
@@ -500,6 +507,12 @@ class CharacterPatcher(AbstractPatcher):
             self._patch_cog_null()
             self._patch_heels_settings()
 
+    @try_report
+    def nails_fix(self):
+        if self.has_gloves:
+            self.log.info('Applying nails fix...')
+            for side in ('left', 'right'):
+                cmds.setAttr(f'{side}_nails_fix_grp.Weight', 1)
 
     def _has_a_prop_cast(self, props) -> bool:
         """
@@ -594,6 +607,8 @@ class CharacterPatcher(AbstractPatcher):
         self.set_eyelashes()  # Technical Settings
         self.set_woman_lips()
         self.set_heels_patch()  # Technical Settings
+
+        self.nails_fix() # Technical Settings
 
         self.remove_unnecessary_limbs()  # Optim
 

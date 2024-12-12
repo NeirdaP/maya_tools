@@ -28,9 +28,14 @@ class LimbProp(object):
         self.props = props
 
 
-
-
 HEELS_PROPS = ('shoes002', )
+
+GLOVES_PROPS = (
+    'accessory007',
+    'accessory008',
+    'accessory014',
+    'accessory017',
+)
 
 ADULT_TEETH = 'adult'
 
