@@ -20,6 +20,7 @@ from smks_core.maya.nodes.deformers.skin_clusters.set.cmds import (
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.reset_attributes import (store_reset_data,
                                                      get_reset_data_dict)
+from smks_core.pipe.kabaret.burrow.exceptions import BakeOutputError
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.python.lists import print_list
@@ -52,10 +53,6 @@ class CharacterPatcher(AbstractPatcher):
 
         self.kitsu = JobsKitsuController()
         self.casting = self.kitsu.get_asset_casting(self.asset_name)
-        self._hook_scripts_path = Path('M:', os.path.sep,
-                                       'KABARET_PROJECTS', 'JOBS',
-                                       'COMMON_RESOURCES', 'hook_scripts',
-                                       'VERSIONS')
         self.namespace = NAMESPACE
 
         print(f'Printing with logger: {self.log}')
@@ -84,6 +81,8 @@ class CharacterPatcher(AbstractPatcher):
         self._is_woman = self.kitsu.is_woman(self.asset_name)
         self._has_eyelashes = self.kitsu.has_eyelashes(self.asset_name)
         self._has_heels = self.kitsu.needs_heels_patch(self.asset_name)
+
+        self._has_gloves = self.kitsu.wears_gloves(self.asset_name)
 
         self.log.info(f'self.is_adult: {self.is_adult}')
         self.log.info(f'self.is_woman: {self.is_woman}')
@@ -115,6 +114,10 @@ class CharacterPatcher(AbstractPatcher):
         False otherwise.
         """
         return self._has_heels
+
+    @property
+    def has_gloves(self) -> bool:
+        return self._has_gloves
 
     @property
     def has_eyelashes(self) -> bool:
@@ -154,23 +157,20 @@ class CharacterPatcher(AbstractPatcher):
                                                 'could be found.')
         return groups
 
-    @property
-    def hook_scripts_path(self):
-        return self._hook_scripts_path
+    @staticmethod
+    def reset_and_lock_xform(name):
+        transform_node = pm.PyNode(name)
+        pm.xform(transform_node, ws=True, matrix=MAYA_IDENTITY)
+        transform_node.t.set(lock=True)
+        transform_node.r.set(lock=True)
+        transform_node.s.set(lock=True)
 
     @try_report
     def set_eyes(self):
-        value = 1 - self.is_adult
-        self.log.info(f'Setting eyes to {value}.')
         for side in SIDES:
-            kid_attr = self.maya_attr(f'{side}_eye_center_anim.kid')
-            self.log.info(f'{get_(1)}Setting {kid_attr} to value: {value}.')
-            kid_attr.set(value)
-            eye_anim_grp = pm.PyNode(f'{side}_eye_anim_grp')
-            pm.xform(eye_anim_grp, ws=True, matrix=MAYA_IDENTITY)
-            eye_anim_grp.t.set(lock=True)
-            eye_anim_grp.r.set(lock=True)
-            eye_anim_grp.s.set(lock=True)
+            self.store_and_set_attr(attr=f'{side}_eye_center_anim.kid',
+                                    value=1 - self.is_adult)
+            self.reset_and_lock_xform(f'{side}_eye_anim_grp')
 
     def _get_teeth_enum_search(self):
         if self.is_adult:
@@ -219,14 +219,40 @@ class CharacterPatcher(AbstractPatcher):
 
     @staticmethod
     def set_attribute(attr, value, update_dv=False):
+
         pm.setAttr(attr, value)
         if update_dv:
             pm.addAttr(attr, e=True, dv=value)
 
+    def store_and_set_attr(self, attr: str, value):
+        """
+        TODO - Move to maya.attributes
+        Args:
+            attr:
+            value:
+
+        Returns:
+
+        """
+        node, attr_name = attr.split('.')
+        reset_data = get_reset_data_dict(node)
+        self.log.info(f'reset_data: {reset_data}')
+        reset_data[attr_name] = value
+        self.log.info(f'reset_data: {reset_data}')
+        store_reset_data(f'{node}', reset_data)
+        self.log.info(f'Setting attr: {attr} to value: {value}.')
+        cmds.setAttr(attr, value)
+
     @try_report
-    def set_auto_follow(self, attr='c_jaw_anim.shirt_auto_follow', value=0.0):
-        self.log.info(f'Setting {attr} to: {value}...')
-        self.set_attribute(attr, value, update_dv=True)
+    def set_general_settings(self):
+        general_settings = [
+            ('c_jaw_anim.shirt_auto_follow', 0),
+            ('facial:c_shirt_shoulder_front_auto_follow_10_mdl.input2', 0.3),
+            ('l_eye_center_anim.auto_squash', 1),
+            ('r_eye_center_anim.auto_squash', 1),
+        ]
+        for attribute, value in general_settings:
+            self.store_and_set_attr(attribute, value)
 
     @try_report
     def set_asset_specific_settings(self):
@@ -234,17 +260,9 @@ class CharacterPatcher(AbstractPatcher):
                          'character_settings.VALID.py')
         character_settings = get_constant_from_file_ast(file_path,
                                                         'CHARACTER_SETTINGS')
-
         for attr, value in character_settings.get(self.asset_name, []):
             self.log.info(f'Setting {attr} to {value}...')
-            # cmds.setAttr(attr, value)
-            node, attr_name = attr.split('.')
-            reset_data = get_reset_data_dict(node)
-            self.log.info(f'reset_data: {reset_data}')
-            reset_data[attr_name] = value
-            self.log.info(f'reset_data: {reset_data}')
-            store_reset_data(f'{node}', reset_data)
-            cmds.setAttr(attr, value)
+            self.store_and_set_attr(attr, value)
 
     @try_report
     def remove_skin_proxies(self):
@@ -491,6 +509,12 @@ class CharacterPatcher(AbstractPatcher):
             self._patch_cog_null()
             self._patch_heels_settings()
 
+    @try_report
+    def nails_fix(self):
+        if self.has_gloves:
+            self.log.info('Applying nails fix...')
+            for side in ('left', 'right'):
+                cmds.setAttr(f'{side}_nails_fix_grp.Weight', 1)
 
     def _has_a_prop_cast(self, props) -> bool:
         """
@@ -556,6 +580,22 @@ class CharacterPatcher(AbstractPatcher):
         self.woman_lips_patch()
         # self.connect_female_attr()
 
+    @try_report
+    def check_bake_output(self):
+        bake_output_name = f'{self.asset_name}_bake_output'
+        members = cmds.sets(bake_output_name, q=True)
+        self.log.info(f'{bake_output_name} members:')
+        for member in members:
+            self.log.info(member)
+        # namespace = 'generic02_id1:'
+        namespace = ''
+        expected_nodes = ['msh_grp', 'generic02|rig_root_grp|rig_compound_grp']
+        for node_name in expected_nodes:
+            item = f'{namespace}{node_name}'
+            if item not in members:
+                raise BakeOutputError(f'Expected {item} to be a member of the '
+                                      f'{bake_output_name} set.')
+
     def run(self):
 
         self.log.info(f'Patching character: {self.asset_name}...')
@@ -570,22 +610,25 @@ class CharacterPatcher(AbstractPatcher):
         self.set_woman_lips()
         self.set_heels_patch()  # Technical Settings
 
+        self.nails_fix() # Technical Settings
+
         self.remove_unnecessary_limbs()  # Optim
 
         actually_cast = self.patch_visibility()
         self.check_casting(actually_cast)  # Quality Check
 
         self.hide_and_show_rig_grps()  # Animation Settings
-        self.set_auto_follow()  # Animation Settings
+        self.set_general_settings()  # Animation Settings
 
         self.delete_guides_grp()  # Optim
         self.remove_skin_proxies()  # Optim
 
         self.set_lineup_size()  # Technical Settings
 
-        self.set_asset_specific_settings()
+        self.set_asset_specific_settings()  # Technical Settings
 
-        reset_all_assets_controllers_cmds()
+        reset_all_assets_controllers_cmds()  # Animation Settings
+
+        self.check_bake_output()
 
         super().run()
-

@@ -8,8 +8,7 @@ from smks_core.maya.nodes.deformers.tools import report_deformer_attributes
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.rigging.attributes import reverse_attributes
 from smks_core.maya.rigging.reset_attributes import (
-    store_items_reset_attr_data,
-    get_stored_reset_attr_data, )
+    store_items_reset_attr_data, get_stored_reset_attr_data)
 from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.selection.pymel import (get_selected_attributes,
                                             get_selected_transforms)

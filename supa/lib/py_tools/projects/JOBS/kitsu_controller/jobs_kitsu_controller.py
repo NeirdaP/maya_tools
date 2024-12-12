@@ -9,7 +9,8 @@ from smks_core.pipe.kitsu.tools import (get_assets_from_shot,
 from smks_core.python.lists import print_list
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import (
     Priority, JobsDataKey, PROJECT_NAME)
-from supa.lib.py_tools.projects.JOBS.patches.config import HEELS_PROPS
+from supa.lib.py_tools.projects.JOBS.patches.config import (HEELS_PROPS,
+                                                            GLOVES_PROPS)
 
 
 class JobsKitsuController(KitsuController):
@@ -173,3 +174,7 @@ class JobsKitsuController(KitsuController):
         """
         return any([cast in HEELS_PROPS
                     for cast in self.get_asset_casting(asset_name)])
+
+    def wears_gloves(self, asset_name) -> bool:
+        return any([cast in GLOVES_PROPS for cast in
+                    self.get_asset_casting(asset_name)])
