@@ -5,18 +5,15 @@ from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QGridLayout,
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 
-from smks_core.pymonk.maya.maya_limbs._extended_maya_limb import (
-    ExtendedMayaLimb)
-from smks_core.pymonk.maya.limb_attributes import (LimbAttribute as Ae,
-                                                   LimbAttribute)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from supa.lib.py_tools.features.pymonk.model import PymonkModel
-from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.limb_type_combo_box import \
-    LimbTypeComboBox
+from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
+    limb_type_combo_box import LimbTypeComboBox
 
 from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
     SidesComboBox)
@@ -45,12 +42,12 @@ class SetParametersDialog(QDialog):
             MayaAttributeType.STRING: SidesComboBox}
 
         widget_type = attribute_to_widget.get(attribute.attribute_type, None)
-        if attribute == Ae.SIDE:
-            LOGGER.info(f'{attribute} == Ae.SIDE')
+        if attribute == LimbAttribute.SIDE:
+            LOGGER.info(f'{attribute} == LimbAttribute.SIDE')
             LOGGER.info(f'returning {SidesComboBox}')
             return SidesComboBox
-        elif attribute == Ae.BUILD_TYPE:
-            LOGGER.info(f'{attribute} == Ae.BUILD_TYPE')
+        elif attribute == LimbAttribute.BUILD_TYPE:
+            LOGGER.info(f'{attribute} == LimbAttribute.BUILD_TYPE')
             LOGGER.info(f'returning {LimbTypeComboBox}')
             return LimbTypeComboBox
 
@@ -73,24 +70,30 @@ class SetParametersDialog(QDialog):
 
         grid_layout = QGridLayout()
 
-        self.attributes = Ae.USER_SETTINGS
-        all_attributes = (Ae.USER_SETTINGS + Ae.EYE_USER_SETTINGS)
+        self.attributes = LimbAttribute.USER_SETTINGS
+        all_attributes = (LimbAttribute.USER_SETTINGS + LimbAttribute.EYE_USER_SETTINGS)
 
         first_col = (
-            # Ae.TYPE,
-            Ae.SIDE,
-            Ae.SEGMENTS,
-            Ae.RIG_MODE,
-            Ae.AIM_VECTOR,
-            Ae.UP_VECTOR,
-            Ae.GRAPH_DIRECTION,
-            Ae.SECONDARY_GRAPH_DIRECTION,
-            Ae.AUTO_FOLLOW,
-            Ae.AUTO_MIRROR)
-        second_col = (Ae.ADD_FK, Ae.IS_FK_CHAIN, Ae.ADD_IK,
-                      Ae.FK_ORIENT_SWITCH, Ae.FK_PARENT_SWITCH,
-                      Ae.IK_PARENT_SWITCH, Ae.ADD_RIBBON, Ae.SECTIONS,
-                      Ae.ADD_MID_ANIMS, Ae.GEOMETRIES_VISIBILITY_SWITCH)
+            # LimbAttribute.TYPE,
+            LimbAttribute.SIDE,
+            LimbAttribute.SEGMENTS,
+            LimbAttribute.RIG_MODE,
+            LimbAttribute.AIM_VECTOR,
+            LimbAttribute.UP_VECTOR,
+            LimbAttribute.GRAPH_DIRECTION,
+            LimbAttribute.SECONDARY_GRAPH_DIRECTION,
+            LimbAttribute.AUTO_FOLLOW,
+            LimbAttribute.AUTO_MIRROR)
+        second_col = (LimbAttribute.ADD_FK,
+                      LimbAttribute.IS_FK_CHAIN,
+                      LimbAttribute.ADD_IK,
+                      LimbAttribute.FK_ORIENT_SWITCH,
+                      LimbAttribute.FK_PARENT_SWITCH,
+                      LimbAttribute.IK_PARENT_SWITCH,
+                      LimbAttribute.ADD_RIBBON,
+                      LimbAttribute.SECTIONS,
+                      LimbAttribute.ADD_MID_ANIMS,
+                      LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH)
 
         self.widgets = {}
         self.labels = {}
@@ -235,11 +238,11 @@ class SetParametersDialog(QDialog):
         #  - Optionally use LimbSettings to define setting check_boxes
         #  attributes per limb type (Eye, Tongue).
         if limb.type == PymonkEnum.EYE:
-            self.attributes += Ae.EYE_USER_SETTINGS
+            self.attributes += LimbAttribute.EYE_USER_SETTINGS
         # ----------------------------------------------------------------------
 
         user_settings_dict = limb.get_user_settings_attributes_dict(
-            attributes=self.attributes)
+                self.attributes)
 
         # side_attribute = user_settings_dict.pop(AttributeRegistry.SIDE)
         for attribute, value in user_settings_dict.items():

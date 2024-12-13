@@ -9,8 +9,7 @@ from smks_core.maya.selection.pymel import select_items
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.limbs.settings.tools import (
-    is_custom_build_type)
+from smks_core.pymonk.limbs.settings.tools import is_custom_build_type
 from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
@@ -18,8 +17,8 @@ from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     rename_existing_limb_models_of_same_type, get_parent_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (get_parent_limb,
-                                                              get_maya_limb)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
+    get_maya_limb_from_model)
 from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
@@ -530,8 +529,11 @@ class _PymonkGraphViewController(PymonkViewController):
             if isinstance(node, GraphNode):
                 # limb = ExtendedMayaLimb(limb_model)
                 parent_limb_model = get_parent_limb_model(limb_model)
-                limb = get_maya_limb(limb_model)
-                parent_limb = get_maya_limb(parent_limb_model)
+                # limb = get_maya_limb(limb_model)
+                limb = get_maya_limb_from_model(limb_model)
+
+                # parent_limb = get_maya_limb(parent_limb_model)
+                parent_limb = get_maya_limb_from_model(parent_limb_model)
                 if parent_limb is None:
                     parent_position = (0, 0)
                 else:

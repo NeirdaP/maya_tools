@@ -1,5 +1,4 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.maya_limbs._extended_maya_limb import ExtendedMayaLimb
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 from smks_core.maya.decorators import undoable
@@ -75,7 +74,7 @@ class PymonkModelController(PymonkBaseController):
         self.model.limbs.target_limb_model.build_rig()
 
     def _connect_selected_anims(self, pymonk_type):
-        target_limb = ExtendedMayaLimb(self.model.limbs.target_limb_model)
+        target_limb = MayaLimb(self.model.limbs.target_limb_model)
         selected_anims = self.maya_controller.selected_controllers
         LOGGER.info(f'Connecting {len(selected_anims)}...')
         target_limb.connect_anims(selected_anims, pymonk_type)
