@@ -245,7 +245,7 @@ class CharacterPatcher(AbstractPatcher):
     def set_general_settings(self):
         general_settings = [
             ('c_jaw_anim.shirt_auto_follow', 0),
-            ('facial:c_shirt_shoulder_front_auto_follow_10_mdl.input2', 0.3),
+            ('c_shirt_shoulder_front_auto_follow_10_mdl.input2', 0.3),
             ('l_eye_center_anim.auto_squash', 1),
             ('r_eye_center_anim.auto_squash', 1),
         ]
