@@ -13,8 +13,8 @@ from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.model import PymonkModel
-from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.limb_type_combo_box import \
-    LimbTypeComboBox
+from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
+    limb_type_combo_box import LimbTypeComboBox
 
 from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
     SidesComboBox)
