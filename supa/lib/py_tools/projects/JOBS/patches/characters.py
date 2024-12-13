@@ -1,5 +1,4 @@
 from pathlib import Path
-import os
 
 from maya import cmds
 from pymel import core as pm
