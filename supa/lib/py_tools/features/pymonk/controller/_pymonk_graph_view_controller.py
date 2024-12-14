@@ -15,7 +15,9 @@ from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    rename_existing_limb_models_of_same_type, get_parent_limb_model)
+    rename_existing_limb_models_of_same_label_and_type, get_parent_limb_model,
+    get_build_type_from_limb_model, get_limb_label_from_limb_model,
+    get_side_from_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
     get_maya_limb_from_model)
@@ -857,9 +859,10 @@ class _PymonkGraphViewController(PymonkViewController):
 
         limb.apply_settings_dict(model.user_attributes_dict)
 
-        rename_existing_limb_models_of_same_type(
-                limb_type=limb_model.build_type.get(),
-                side=limb_model.get_side_name())
+        rename_existing_limb_models_of_same_label_and_type(
+                limb_label=get_limb_label_from_limb_model(limb_model),
+                build_type=get_build_type_from_limb_model(limb_model),
+                side=get_side_from_limb_model(limb_model))
 
     @update_asset_display
     def set_root_limb_model_index(self, index):
