@@ -2,9 +2,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_tools import get_children_limbs
 from smks_core.python.json_tools import get_ordered_dict_from_file
-from smks_core.python.object_types import check_type
 
 from smks_core.pymonk.asset_structures.tools import (
     get_asset_structure_names, get_asset_structure_from_name)

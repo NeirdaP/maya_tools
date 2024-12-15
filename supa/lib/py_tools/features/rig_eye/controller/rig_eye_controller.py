@@ -6,6 +6,7 @@ from smks_core.maya.selection.pymel import select_items
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import EyeLocSelectionError
+from smks_core.pymonk.maya.limb_tools import add_child_limb
 
 from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller\
     import PymonkViewController
@@ -258,7 +259,12 @@ class RigEyeController(PymonkViewController):
         eye_limb_settings.set_side(side)
         naming_conv_name = self.ui_naming_convention_name
         eye_limb_settings.naming_convention_name = naming_conv_name
-        return asset.structure.add_child_limb(asset.root, eye_limb_settings)
+        # return asset.structure.add_child_limb(asset.root, eye_limb_settings)
+
+        root = self.root  # TODO - Define Later
+        eye_limb = add_child_limb(root_model_name=root.model.name(),
+                                  parent=root, limb_settings=eye_limb_settings)
+        return eye_limb
 
     @undoable
     @show_error_dialog

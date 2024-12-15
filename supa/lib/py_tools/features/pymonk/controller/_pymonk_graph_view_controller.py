@@ -22,8 +22,9 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     get_build_type_from_limb_model, get_limb_label_from_limb_model,
     get_side_from_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
-    get_maya_limb_from_model, get_children_limbs)
+from smks_core.pymonk.maya.limb_tools import (get_maya_limb_from_model,
+                                              get_children_limbs,
+                                              add_child_limb)
 from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
@@ -751,8 +752,12 @@ class _PymonkGraphViewController(PymonkViewController):
         LOGGER.info(f'child_limb_settings: {child_limb_settings}')
         self.progress_dialog.start(asset, len(self.target_limbs))
         for limb in self.target_limbs:
-            child_limb = asset.structure.add_child_limb(limb,
-                                                      child_limb_settings)
+            # child_limb = asset.structure.add_child_limb(limb,
+            #                                           child_limb_settings)
+            root = asset.root
+            child_limb = add_child_limb(root_model_name=root.model.name(),
+                                  parent=root,
+                                  limb_settings=child_limb_settings)
             LOGGER.info(f'Added new Child limb {child_limb} to {limb}.')
             LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
             LOGGER.info(f'child_limb.type: {child_limb.type}.')
