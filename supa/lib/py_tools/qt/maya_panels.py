@@ -1,7 +1,9 @@
+from typing import Optional, List
+
 import shiboken2
 from qtpy.QtWidgets import QMainWindow, QWidget
 from maya import OpenMayaUI
-import pymel.core as pm
+
 from smks_core.logging import LOGGER
 
 
@@ -12,7 +14,7 @@ def get_maya_main_window():
     return shiboken2.wrapInstance(int(maya_main_window_ptr),
                                   QMainWindow)
 
-def get_node_editor_widgets():
+def get_node_editor_widgets() -> List:
     # Get Maya main window
     maya_main_window = get_maya_main_window()
 
@@ -26,39 +28,21 @@ def get_node_editor_widgets():
     return node_editor_widgets
 
 
-def close_node_editors_windows():
+def close_node_editors_windows() -> Optional[int]:
     """
     List MainWindow's children NodeEditor widget and close them.
     Does not close docked NodeEditor Tabs.
-    :return:
-    :rtype:
+    Returns:
+        Amount of node editor windows closed, or None.
     """
     node_editor_widgets = get_node_editor_widgets()
     if not node_editor_widgets:
-        print('No Node Editor could be found.')
-        return
+        LOGGER.info('No Node Editor could be found.')
+        return None
 
     # Print the names of the NodeEditor panels
+    amount = len(node_editor_widgets)
     for widget in node_editor_widgets:
-        print(f'Closing: {widget.objectName()}...')
+        LOGGER.info(f'Closing: {widget.objectName()}...')
         widget.close()
-
-
-def close_node_editors():
-    """
-    Close Every instance of NodeEditor, even docked ones.
-    :return: amount of closed NodeEditor panels.
-    :rtype: int
-    """
-    scripted_panels = pm.getPanel(type="scriptedPanel")
-    LOGGER.debug(f'scripted_panels: {scripted_panels}')
-
-    closed = 0
-    for panel in scripted_panels:
-        if 'nodeeditorpanel' in str(panel).lower():
-            LOGGER.info(f'panel: {panel} (parent: {panel.getParent()})')
-            #pm.deleteUI(panel)
-            #closed += 1
-    if not closed:
-        print('No Node Editor could be found.')
-    return closed
+    return amount

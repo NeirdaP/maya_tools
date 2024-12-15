@@ -21,6 +21,7 @@ from . import attributes_dialog
 from . import guides_dialog
 from . import object_sets_dialog
 from . import geometries_dialog
+
 # from . import eye_rig_dialog_tool
 
 from . import ribbon
@@ -46,3 +47,5 @@ from . import yzWeightSaveUI
 from . import automonk_dialog
 from . import lock_monk
 from . import shape_tools_dialog
+
+from . import pymonk_fix

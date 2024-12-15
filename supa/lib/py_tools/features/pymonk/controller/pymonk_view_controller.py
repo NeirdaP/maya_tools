@@ -254,12 +254,10 @@ class PymonkViewController(_PymonkViewAnimController):
             MayaAsset instance
         """
         _asset = self.create_asset()
-        LOGGER.info(f'_asset: {_asset}')
-
         asset = self.asset
-        LOGGER.info(f'asset: {asset}')
         if not asset:
             raise NoAssetError(f'Expected an asset, got: {asset}')
+
         if not self.create_fly:
             asset.root.segments = 2
         return asset
@@ -434,11 +432,10 @@ class PymonkViewController(_PymonkViewAnimController):
         self.delete_asset_limbs()
 
     def set_view_title_from_root_limb_model_index(self, index):
-        try:
-            asset_namespace = self.asset_namespaces[index]
-            self.view.setWindowTitle(asset_namespace)
-        except IndexError as e:
-            LOGGER.warning(str(e))
+        if not self.asset_namespaces:
+            return
+        asset_namespace = self.asset_namespaces[index]
+        self.view.setWindowTitle(asset_namespace)
 
     def set_root_limb_model_index(self, index):
         self.model.set_root_limb_model_index(index)
