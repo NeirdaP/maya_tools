@@ -15,12 +15,15 @@ from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 from smks_core.pymonk.exceptions import ParentingError, ExistingGuidesError
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    rename_existing_limb_models_of_same_label_and_type, get_parent_limb_model,
+    rename_existing_limb_models_of_same_label_and_type)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import \
+    get_parent_limb_model
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     get_build_type_from_limb_model, get_limb_label_from_limb_model,
     get_side_from_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
-    get_maya_limb_from_model)
+    get_maya_limb_from_model, get_children_limbs)
 from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
@@ -491,7 +494,8 @@ class _PymonkGraphViewController(PymonkViewController):
         # Set new node's position
         graph.draw_limb(limb, parent_node=self._get_parent_node(limb))
 
-        for child in limb.children:  # Recursively draw children (if any)
+        for child in get_children_limbs(limb):  # Recursively draw
+            # children (if any)
             self._recursive_draw_limb(graph, child)
 
     def get_and_open_context_menu(self):

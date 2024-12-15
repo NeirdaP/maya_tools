@@ -2,6 +2,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
 from smks_core.python.json_tools import get_ordered_dict_from_file
 from smks_core.python.object_types import check_type
 
@@ -189,7 +190,8 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         asset_structure = self.select_preset()
 
         # ask user confirmation for altering existing asset structure
-        if self.asset.root.children:
+        children = get_children_limbs(self.asset.root)
+        if children:
             message = ('Root already has attached limbs that may be '
                        'overwritten by new preset.\nDo you want to continue?')
             user_confirm = get_user_confirm(message)

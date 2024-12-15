@@ -1,7 +1,8 @@
 from typing import List
 
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_edge_color
+from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_tools import \
+    get_edge_color
 
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,

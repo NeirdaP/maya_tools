@@ -22,6 +22,7 @@ from smks_core.maya.rigging.reset_attributes import (store_reset_data,
 from smks_core.pipe.kabaret.burrow.exceptions import BakeOutputError
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import delete_limbs
 from smks_core.python.lists import print_list
 from supa.lib.py_tools.projects.JOBS.decorators import try_report
 from smks_core.pymonk.api.assets import reset_all_assets_controllers_cmds
@@ -313,7 +314,7 @@ class CharacterPatcher(AbstractPatcher):
                                                 side=None,
                                                increment=None)
         self.log.info(f'{get_(1)}limbs: {limbs}')
-        self.pymonk_asset.delete_limbs(limbs)
+        delete_limbs(limbs)
 
     @try_report
     def _delete_removable_limbs(self, limb_types: set):
@@ -326,7 +327,7 @@ class CharacterPatcher(AbstractPatcher):
             # self.delete_removable_limb_type(limb_type)
         limbs = list(limbs_set)
         self.log.info(f'{get_(1)}limbs: {limbs}')
-        self.pymonk_asset.delete_limbs(limbs)
+        delete_limbs(limbs)
 
     @try_report
     def remove_unnecessary_limbs(self):
