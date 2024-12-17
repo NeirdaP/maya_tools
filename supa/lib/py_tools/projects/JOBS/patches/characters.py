@@ -91,6 +91,32 @@ class CharacterPatcher(AbstractPatcher):
 
         print_list(self.casting, 'casting')
 
+    def _get_hook_script(self, name: str):
+        return Path(self.hook_scripts_path, f'{name}.VALID.py')
+
+    def _get_hook_constant(self, name: str):
+        hook_path = self._get_hook_script(name.lower())
+        return get_constant_from_file_ast(hook_path, name.upper())
+
+    def _store_and_set_attr(self, attr: str, value):
+        """
+        TODO - Move to maya.attributes
+        Args:
+            attr:
+            value:
+
+        Returns:
+
+        """
+        node, attr_name = attr.split('.')
+        reset_data = get_reset_data_dict(node)
+        self.log.info(f'reset_data: {reset_data}')
+        reset_data[attr_name] = value
+        self.log.info(f'reset_data: {reset_data}')
+        store_reset_data(f'{node}', reset_data)
+        self.log.info(f'Setting attr: {attr} to value: {value}.')
+        cmds.setAttr(attr, value)
+
     def maya_attr(self, node_attr) -> Attribute:
         assert '.' in node_attr, 'Expected attr name including .'
         return pm.PyNode(f'{self.namespace}{node_attr}')
@@ -168,8 +194,8 @@ class CharacterPatcher(AbstractPatcher):
     @try_report
     def set_eyes(self):
         for side in SIDES:
-            self.store_and_set_attr(attr=f'{side}_eye_center_anim.kid',
-                                    value=1 - self.is_adult)
+            self._store_and_set_attr(attr=f'{side}_eye_center_anim.kid',
+                                     value=1 - self.is_adult)
             self.reset_and_lock_xform(f'{side}_eye_anim_grp')
 
     def _get_teeth_enum_search(self):
@@ -217,32 +243,6 @@ class CharacterPatcher(AbstractPatcher):
         self.lineup_attr.set(lock=False)
         self.lineup_attr.set(size, lock=True)
 
-    @staticmethod
-    def set_attribute(attr, value, update_dv=False):
-
-        pm.setAttr(attr, value)
-        if update_dv:
-            pm.addAttr(attr, e=True, dv=value)
-
-    def store_and_set_attr(self, attr: str, value):
-        """
-        TODO - Move to maya.attributes
-        Args:
-            attr:
-            value:
-
-        Returns:
-
-        """
-        node, attr_name = attr.split('.')
-        reset_data = get_reset_data_dict(node)
-        self.log.info(f'reset_data: {reset_data}')
-        reset_data[attr_name] = value
-        self.log.info(f'reset_data: {reset_data}')
-        store_reset_data(f'{node}', reset_data)
-        self.log.info(f'Setting attr: {attr} to value: {value}.')
-        cmds.setAttr(attr, value)
-
     @try_report
     def set_general_settings(self):
         general_settings = [
@@ -252,17 +252,24 @@ class CharacterPatcher(AbstractPatcher):
             ('r_eye_center_anim.auto_squash', 1),
         ]
         for attribute, value in general_settings:
-            self.store_and_set_attr(attribute, value)
+            self._store_and_set_attr(attribute, value)
+
+    @try_report
+    def set_casting_conditional_settings(self):
+        """Activate fix based on casting props."""
+        conditional_settings = self._get_hook_constant('conditional_settings')
+        for props_shopping, settings_dict in conditional_settings:
+            if all([prop in self.casting for prop in props_shopping]):
+                for attr, value in settings_dict.items():
+                    self.log.info(f'Setting {attr} to {value}...')
+                    self._store_and_set_attr(attr, value)
 
     @try_report
     def set_asset_specific_settings(self):
-        file_path = Path(self.hook_scripts_path,
-                         'character_settings.VALID.py')
-        character_settings = get_constant_from_file_ast(file_path,
-                                                        'CHARACTER_SETTINGS')
+        character_settings = self._get_hook_constant('character_settings')
         for attr, value in character_settings.get(self.asset_name, []):
             self.log.info(f'Setting {attr} to {value}...')
-            self.store_and_set_attr(attr, value)
+            self._store_and_set_attr(attr, value)
 
     @try_report
     def remove_skin_proxies(self):
@@ -278,10 +285,7 @@ class CharacterPatcher(AbstractPatcher):
     def _get_removable_limbs_set_from_asset_casting(self) -> list:
         self.log.info('Getting removable_limbs from asset_casting...')
         removable_limb_types_set = []
-
-        # Example usage
-        file_path = Path(self.hook_scripts_path, 'limb_to_prop_dict.VALID.py')
-        limb_to_prop = get_constant_from_file_ast(file_path, 'LIMB_TO_PROP')
+        limb_to_prop = self._get_hook_constant('limb_to_prop_dict')
         assert isinstance(limb_to_prop, dict), ('Expected a LIMB_TO_PROP '
                                                 f'dict, got: {limb_to_prop}.')
 
@@ -624,6 +628,8 @@ class CharacterPatcher(AbstractPatcher):
         self.remove_skin_proxies()  # Optim
 
         self.set_lineup_size()  # Technical Settings
+
+        self.set_casting_conditional_settings()  # Technical Settings
 
         self.set_asset_specific_settings()  # Technical Settings
 
