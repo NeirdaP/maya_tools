@@ -15,7 +15,8 @@ from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
 
 from smks_core.maya.decorators import undoable
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    delete_root_limb_models)
+    delete_root_limb_models, get_root_limb_models)
+from smks_core.python.lists import plural
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -207,6 +208,7 @@ class PymonkViewController(_PymonkViewAnimController):
         # self.skin_controller.export_skin_weights_from_selected()
         self.maya_controller.export_skin_weights_from_selected()
 
+    @log_time_and_status
     def _build_asset_rig(self, asset: Asset, rebuild: bool=False,
                          auto_skin=True):
         """
@@ -224,11 +226,8 @@ class PymonkViewController(_PymonkViewAnimController):
         # LOGGER.flush_log_file()
 
         self.progress_dialog.start(asset, asset.size)
-        self.log.info('Building asset rig')
 
         asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
-
-        self.log.info(f'Asset Rig has been successfully {particle}built.')
 
         if auto_skin:
             self._restore_skin_weights()
@@ -300,7 +299,6 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @measure_elapsed_time
     @undoable
-    @show_error_dialog
     def _build_or_rebuild_asset_rig(self, asset):
         """
         Create or rebuild asset rig for every limb of the asset.
@@ -364,7 +362,6 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @measure_elapsed_time
     @undoable
-    @show_error_dialog
     def build_or_rebuild_asset_rig(self):
         """
         Create or rebuild asset rig for every limb of the asset.
@@ -463,9 +460,22 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @log_time_and_status
     def delete_asset(self):
-        amount = delete_root_limb_models()
-        self.log.info(f'Deleted: {amount} asset(s).')
+        amount = get_root_limb_models(ignore_referenced=True)
 
+        message = (
+            f'You are about to delete all assets ({amount}) from the scene and'
+            f' loose their asset structures.\nIf you continue, you won\'t '
+            f'be able to generate guides or rig controllers without creating '
+            'a new asset.\nDo you wish to continue?')
+        if not get_user_confirm(message):
+            cancel_message = 'Deletion cancelled by user.'
+            LOGGER.warning(cancel_message)
+            self.log.warning(cancel_message)
+            self.message(cancel_message)
+            return
+
+        post_amount = delete_root_limb_models()
+        self.log.info(f'Deleted: {post_amount}/{amount} asset{plural(amount)}.')
 
     def set_mode(self, index):
         mode_label = self.modes[index]

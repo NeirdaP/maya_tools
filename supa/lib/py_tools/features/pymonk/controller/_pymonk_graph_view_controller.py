@@ -22,9 +22,9 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     get_build_type_from_limb_model, get_limb_label_from_limb_model,
     get_side_from_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_tools import (get_maya_limb_from_model,
-                                              get_children_limbs,
-                                              add_child_limb)
+from smks_core.pymonk.maya.limb_tools import (add_child_limb)
+from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time

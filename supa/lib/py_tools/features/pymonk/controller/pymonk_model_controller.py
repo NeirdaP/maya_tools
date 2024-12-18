@@ -43,12 +43,12 @@ class PymonkModelController(PymonkBaseController):
         return self.model.create_fly
 
     @property
-    def memory_locs(self):
-        return self.model.memory_locs
+    def delete_memory_locs(self):
+        return self.model.delete_memory_locs
 
     @property
-    def protected_groups(self):
-        return self.model.protected_groups
+    def delete_protected_groups(self):
+        return self.model.delete_protected_groups
 
     @property
     def from_side(self):

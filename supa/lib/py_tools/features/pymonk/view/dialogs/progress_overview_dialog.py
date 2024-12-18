@@ -6,6 +6,7 @@ from maya import cmds
 from qtpy.QtWidgets import QDialog, QVBoxLayout, QGridLayout, QTextEdit
 from qtpy.QtGui import QColor, QTextCursor, QTextCharFormat
 
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_bar\
     import ProgressBar
 
@@ -135,6 +136,7 @@ class ProgressOverviewDialog(QDialog):
 
     def start(self, observer, max_progress: int):
         observer.add_handler(self.increment_progress)
+        LOGGER.info(f'Setting max_progress to: {max_progress}')
         self.progress_bar.start_progress(max_progress)
 
     def increment_progress(self):

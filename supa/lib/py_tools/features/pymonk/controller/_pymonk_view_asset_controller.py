@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.json_tools import get_ordered_dict_from_file
 
 from smks_core.pymonk.asset_structures.tools import (
@@ -116,9 +116,8 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         """
         message = (
             'You are about to delete all limbs from the scene and loose the '
-            'asset structure.\nYou won\'t be able to generate guides or rig '
-            'controllers without creating a new asset.\nDo you wish to '
-            'continue?')
+            'asset structure.\nOnly the root limb will remain.\nDo you wish to'
+            ' continue?')
         if not get_user_confirm(message):
             cancel_message = 'Deletion cancelled by user.'
             LOGGER.warning(cancel_message)
@@ -129,9 +128,9 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         self.show_progress_dialog()
 
         self.progress_dialog.start(asset, asset.size * 4)
-        LOGGER.info(f'self.protected_groups: {self.protected_groups}')
-        asset.delete_all_limbs(memory_locs=self.memory_locs,
-                               protected_groups=self.protected_groups)
+        LOGGER.info(f'self.protected_groups: {self.delete_protected_groups}')
+        asset.delete_all_limbs(memory_locs=self.delete_memory_locs,
+                               protected_groups=self.delete_protected_groups)
         self._root_limb_models = []
 
     @undoable

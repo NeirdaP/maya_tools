@@ -26,7 +26,7 @@ class PymonkModel(object):
         self._constraint_msh_grp = False
         self._create_fly = False
         self._memory_locs = False
-        self._protected_groups = True
+        self._delete_protected_groups = False
         self._from_side = PymonkEnum.LEFT
 
     @property
@@ -108,14 +108,14 @@ class PymonkModel(object):
         self._memory_locs = value
 
     @property
-    def protected_groups(self):
-        return self._protected_groups
+    def delete_protected_groups(self):
+        return self._delete_protected_groups
 
-    @protected_groups.setter
-    def protected_groups(self, value):
+    @delete_protected_groups.setter
+    def delete_protected_groups(self, value):
         assert isinstance(value, int), ('Expected a value of type bool, got: '
                                         f'{value} (type: {type(value)}).')
-        self._protected_groups = value
+        self._delete_protected_groups = value
 
     @property
     def from_side(self):
