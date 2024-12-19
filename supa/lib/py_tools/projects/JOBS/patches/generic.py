@@ -78,7 +78,7 @@ def patch_mustache():
 
 
 def patch_bracelet():
-    LOGGER.info('Running patch_upper_teeth...')
+    LOGGER.info('Running patch_bracelet...')
     nulls = pm.ls(f'accessory015_1_null')
     LOGGER.info(f'nulls: {nulls}')
     rivets = pm.ls(f'r_bracelet_rivet')
@@ -93,11 +93,39 @@ def patch_bracelet():
     pm.scaleConstraint(rivet, null)
 
 def patch_accessory007(core_name: str='_accessory007_cuff_', sides='lr'):
+    LOGGER.info('Running patch_accessory007...')
     for side in sides:
-        args = (f'{side}{core_name}rivet', f'{side}{core_name}main_1_null')
+        rivet = pm.ls(f'{side}{core_name}rivet')[0]
+        LOGGER.info(f'rivet: {rivet}')
+        null = f'{side}{core_name}main_1_null'
+        LOGGER.info(f'null: {null}')
+        connect_global_scale_into_item_scales(rivet)
+        args = (rivet, null)
         LOGGER.info(f'constraining {args}...')
         pm.parentConstraint(*args, mo=True)
         pm.scaleConstraint(*args, mo=True)
+
+def patch_accessory021():
+    LOGGER.info('Running patch_accessory021...')
+    rivet = pm.ls("accessory021_rivet")[0]
+    LOGGER.info(f'rivet: {rivet}')
+    null = "accessory021_1_null"
+    LOGGER.info(f'null: {null}')
+    connect_global_scale_into_item_scales(rivet)
+    LOGGER.info(f'parentConstraining: {rivet} -> {null}')
+    pm.parentConstraint(rivet, null, mo=True)
+    pm.scaleConstraint(rivet, null)
+
+def patch_serviette_serveur():
+    LOGGER.info('Running patch_serviette_serveur...')
+    parent = "l_arm_bend2_follower_1_skin"
+    LOGGER.info(f'parent: {parent}')
+    null = "servietteserveur001_main_1_null"
+    LOGGER.info(f'null: {null}')
+    LOGGER.info(f'parentConstraining: {parent} -> {null}')
+    pm.parentConstraint(parent, null, mo=True)
+    pm.scaleConstraint(parent, null)
+
 
 def patch_shirt_offset():
     LOGGER.info('Running patch_shirt_offset...')
@@ -215,6 +243,8 @@ def patch_generic(namespace='facial:'):
     patch_mustache()
     patch_bracelet()
     patch_accessory007()
+    patch_accessory021()
+    patch_serviette_serveur()
     patch_shirt_offset()
     unlock_rig_root_grp()
     unlock_lineup_size()
