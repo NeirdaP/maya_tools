@@ -49,7 +49,6 @@ class Arm(Member): pass
 
 
 class Root(Member):
-
     def __init__(self, char):
         super().__init__(parent=None)
         self.char = char

@@ -9,8 +9,6 @@ from supa.lib.py_tools.features.pymonk.controller._pymonk_view_mod_controller\
 
 
 class _PymonkViewAnimController(_PymonkViewModController):
-    def __init__(self, model, view):
-        super().__init__( model, view)
 
     @undoable
     @measure_elapsed_time

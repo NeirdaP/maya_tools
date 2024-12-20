@@ -1,14 +1,15 @@
 from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.python.object_types import check_type
 
-from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import \
-    BasePymonkModel
-from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import \
-    LimbsGraphModel
-from supa.lib.py_tools.features.pymonk.model.guides_graph_model import \
-    GuidesGraphModel
-from supa.lib.py_tools.features.pymonk.model.picker_graph_model import \
-    PickerGraphModel
+from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import (
+    BasePymonkModel)
+from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import (
+    LimbsGraphModel)
+from supa.lib.py_tools.features.pymonk.model.guides_graph_model import (
+    GuidesGraphModel)
+from supa.lib.py_tools.features.pymonk.model.picker_graph_model import (
+    PickerGraphModel)
 
 
 class PymonkModel(object):
@@ -25,7 +26,7 @@ class PymonkModel(object):
         self._animation_picker_graph_model = PickerGraphModel()
         self._constraint_msh_grp = False
         self._create_fly = False
-        self._memory_locs = False
+        self._delete_memory_locs = False
         self._delete_protected_groups = False
         self._from_side = PymonkEnum.LEFT
 
@@ -71,8 +72,8 @@ class PymonkModel(object):
     # @measure_elapsed_time
     def current_root_limb_model_index(self):
         """
-        integer property stored through a private attribute in the PymonkModel.
-        :return: stored index for the current root limb models
+        Returns:
+            stored index for the current root limb models.
         """
         return self._current_root_limb_model_index
 
@@ -82,8 +83,7 @@ class PymonkModel(object):
 
     @constraint_msh_grp.setter
     def constraint_msh_grp(self, value):
-        assert isinstance(value, int), ('Expected a value of type bool, got: '
-                                        f'{value} (type: {type(value)}).')
+        check_type(value, int)
         self._constraint_msh_grp = value
 
     @property
@@ -92,20 +92,18 @@ class PymonkModel(object):
 
     @create_fly.setter
     def create_fly(self, value):
-        assert isinstance(value, int), ('Expected a value of type bool, got: '
-            f'{value} (type: {type(value)}).')
+        check_type(value, int)
         self._create_fly = value
 
 
     @property
-    def memory_locs(self):
-        return self._memory_locs
+    def delete_memory_locs(self):
+        return self._delete_memory_locs
 
-    @memory_locs.setter
-    def memory_locs(self, value):
-        assert isinstance(value, int), ('Expected a value of type bool, got: '
-                                        f'{value} (type: {type(value)}).')
-        self._memory_locs = value
+    @delete_memory_locs.setter
+    def delete_memory_locs(self, value):
+        check_type(value, int)
+        self._delete_memory_locs = value
 
     @property
     def delete_protected_groups(self):
@@ -113,8 +111,7 @@ class PymonkModel(object):
 
     @delete_protected_groups.setter
     def delete_protected_groups(self, value):
-        assert isinstance(value, int), ('Expected a value of type bool, got: '
-                                        f'{value} (type: {type(value)}).')
+        check_type(value, int)
         self._delete_protected_groups = value
 
     @property

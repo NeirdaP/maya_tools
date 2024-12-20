@@ -696,8 +696,9 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         Delete asset guides for every limb of the asset.
         """
-        self.show_progress_dialog('delete_asset_guides')
-        self._delete_asset_guides(asset=self.current_asset)
+        dialog = ConfirmDialog('Do you really want to delete all the guides?')
+        if dialog.exec_():
+            self._delete_asset_guides(asset=self.current_asset)
 
     #               __   __
     # |    |  |\/| |__) /__`

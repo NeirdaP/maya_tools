@@ -1,32 +1,34 @@
-import supa.lib.py_tools.qt.widgets.combo_boxes.naming_convention_combo_box
-import supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QGroupBox, QLabel, QVBoxLayout, QGridLayout,
+                            QHBoxLayout)
+
 from smks_core.logging import LOGGER
-from qtpy import QtCore, QtWidgets
 from smks_core.python.properties import ctrl_property
+from supa.lib.py_tools.qt.widgets.combo_boxes.naming_convention_combo_box\
+    import NamingConventionComboBox
+from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
+    SidesComboBox)
+from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 
 
-class OptionsGroupBox(QtWidgets.QGroupBox):
+class OptionsGroupBox(QGroupBox):
     def __init__(self, *args, **kwargs):
-        super(OptionsGroupBox, self).__init__('Create options', *args, **kwargs)
+        super().__init__('Create options', *args, **kwargs)
         self._controller = None
         self._naming_convention_controller = None
         self._maya_controller = None
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
         # Grid Layout ---------------------------------------------------------
-        grid_layout = QtWidgets.QGridLayout()
+        grid_layout = QGridLayout()
 
-        settings = (
-            ['Side',
-             supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box.SidesComboBox],
-            ['Naming Convention',
-             supa.lib.py_tools.qt.widgets.combo_boxes.naming_convention_combo_box.NamingConventionComboBox],
-        )
+        settings = (['Side', SidesComboBox],
+                    ['Naming Convention', NamingConventionComboBox])
         cbs = []
         for col, (name, cb) in enumerate(settings):
-            label = QtWidgets.QLabel(name)
-            label.setAlignment(QtCore.Qt.AlignCenter)
+            label = QLabel(name)
+            label.setAlignment(Qt.AlignCenter)
             grid_layout.addWidget(label, col, 0)
             cb = cb()
             grid_layout.addWidget(cb, col, 1)
@@ -35,18 +37,17 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
         # ---------------------------------------------------------------------
 
         # Center Tip Layout ---------------------------------------------------
-        self.center_tip_group = QtWidgets.QGroupBox(
+        self.center_tip_group = QGroupBox(
             'Specify Eye center and tip (optional)')
         self.center_tip_group.setCheckable(True)
         self.center_tip_group.setChecked(False)
-        self.center_tip_group.setLayout(QtWidgets.QVBoxLayout())
+        self.center_tip_group.setLayout(QVBoxLayout())
 
-        h_layout = QtWidgets.QHBoxLayout()
-        self.center_field = holders.ItemInputWidget(
-            icon='eye_center', label=None,
-            item_type='Eye Center transform')
-        self.tip_field = holders.ItemInputWidget(
-            icon='eye_tip', label=None, item_type='Eye Tip transform')
+        h_layout = QHBoxLayout()
+        self.center_field = ItemInputWidget(icon='eye_center', label=None,
+                                            item_type='Eye Center transform')
+        self.tip_field = ItemInputWidget(icon='eye_tip', label=None,
+                                         item_type='Eye Tip transform')
         h_layout.addWidget(self.center_field)
         h_layout.addWidget(self.tip_field)
         self.center_tip_group.layout().addLayout(h_layout)
@@ -110,26 +111,22 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
     # def selected_transforms(self):
     #     return selection.get_selected_transforms()
 
-    def _update_naming_convention(self, naming_convention_name):
+    def _update_naming_convention(self, naming_convention_name: str):
         """
         Update controller's naming_convention name
-        :param naming_convention_name: naming convention name
-        :type naming_convention_name: str
-        :return:
-        :rtype:
+        Args:
+            naming_convention_name:
         """
         self.controller.set_naming_convention_name(naming_convention_name)
         LOGGER.info(f'self.ui_naming_convention_name : '
                     f'{self.ui_naming_convention_name}')
         LOGGER.info(f'self.ui_naming_convention : {self.ui_naming_convention}')
 
-    def _update_side(self, side):
+    def _update_side(self, side: str):
         """
         Updated controller's side
-        :param side:
-        :type side:
-        :return:
-        :rtype:
+        Args:
+            side:
         """
         LOGGER.info(f'side : {side}')
         self.ui_side = None if side == 'None' else side

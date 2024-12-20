@@ -41,7 +41,7 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         self.log.info(f'Exported asset_structure at: {file_path}')
 
     @undoable
-    @show_error_dialog
+    @log_time_and_status
     def _delete_asset_guides(self, asset, auto_backup=True):
         """
         Delete asset guides for every limb of the asset. If auto_backup is
@@ -82,7 +82,6 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         """
         dialog = ConfirmDialog('Do you really want to delete all the guides?')
         if dialog.exec_():
-            self.show_progress_dialog('delete_asset_guides')
             self._delete_asset_guides(asset=self.asset)
 
     # @measure_elapsed_time

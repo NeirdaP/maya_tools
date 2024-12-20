@@ -10,8 +10,6 @@ from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 
 class _PymonkViewModController(_PymonkViewGuidesControllers):
-    def __init__(self, model, view):
-        super().__init__(model, view)
 
     @log_time_and_status
     def _build_asset_mod(self, asset, rebuild=False):
