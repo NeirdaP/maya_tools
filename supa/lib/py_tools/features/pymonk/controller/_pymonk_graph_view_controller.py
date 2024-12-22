@@ -795,6 +795,10 @@ class _PymonkGraphViewController(PymonkViewController):
                 LOGGER.warning(str(e))
                 pass
 
+    @update_asset_display
+    def delete_asset_rig(self):
+        super().delete_asset_rig()
+
     @undoable
     @show_error_dialog
     def build_asset_rig(self, rebuild=False):
