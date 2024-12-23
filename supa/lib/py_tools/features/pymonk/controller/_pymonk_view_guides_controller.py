@@ -1,5 +1,5 @@
 from smks_core.pipe.config import DataTypesExtension
-from smks_core.pymonk.exceptions import ExistingGuidesError
+from smks_core.pymonk.exceptions.limbs.guides import ExistingGuidesError
 from supa.lib.py_tools.features.pymonk.controller.decorators import (
     log_time_and_status)
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\

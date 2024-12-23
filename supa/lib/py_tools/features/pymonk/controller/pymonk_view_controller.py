@@ -11,7 +11,8 @@ from smks_core.pymonk.limbs.settings.tools import (
     get_limb_settings_names)
 
 from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
+from smks_core.pymonk.exceptions.builders import (ExistingModError,
+                                                  ExistingRigError)
 
 from smks_core.maya.decorators import undoable
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (

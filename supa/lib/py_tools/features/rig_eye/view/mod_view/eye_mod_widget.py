@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 
 from smks_core.maya.create.eye_guide import create_eye_guide
-from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
+from smks_core.pymonk.exceptions.builders import EditUvAlreadyActiveError
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget

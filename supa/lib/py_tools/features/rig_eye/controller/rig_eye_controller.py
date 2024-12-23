@@ -5,7 +5,7 @@ from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.maya.selection.pymel import select_items
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import EyeLocSelectionError
+from smks_core.pymonk.exceptions.builders import EyeLocSelectionError
 from smks_core.pymonk.maya.limb_tools import add_child_limb
 
 from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller\

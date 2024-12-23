@@ -9,7 +9,7 @@ from smks_core.pymonk.asset_structures.tools import (
     get_asset_structure_names, get_asset_structure_from_name)
 from smks_core.pymonk.maya.maya_assets.maya_asset_tools import create_maya_asset
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import ExistingAssetStructureError
+from smks_core.pymonk.exceptions.assets import ExistingAssetStructureError
 
 from supa.lib.py_tools.features.pymonk.controller.decorators import (
     log_time_and_status)

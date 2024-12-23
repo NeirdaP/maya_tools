@@ -4,9 +4,6 @@ from .context_menu import ContextMenu
 
 
 class AssetEditMenu(ContextMenu):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def set_controller(self, controller):
         super().set_controller(controller)
         action_settings = self.controller.get_asset_edit_action_settings()
@@ -14,9 +11,6 @@ class AssetEditMenu(ContextMenu):
 
 
 class AssetAnimateMenu(ContextMenu):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def set_controller(self, controller):
         super().set_controller(controller)
         assert self.controller, f'Expected a self.controller, got: ' \
