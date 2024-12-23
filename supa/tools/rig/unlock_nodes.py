@@ -24,7 +24,7 @@ class UnlockNodes(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from smks_core.maya.scene import lock_nodes
+        from smks_core.maya.nodes.tools import lock_nodes
         from smks_core.maya.selection.pymel import get_selected_items
         lock_nodes(get_selected_items(), False)
 

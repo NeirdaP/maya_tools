@@ -272,9 +272,14 @@ def get_controllers_groups(controllers, get_direction=False):
 
 
 def get_item_color(item):
-    '''
+    """
     Returns the color of a maya item in RGB 255 code
-    '''
+    Args:
+        item:
+
+    Returns:
+
+    """
     color = None
     color_index = None
     # First look through the shapes

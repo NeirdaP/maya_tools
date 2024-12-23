@@ -3,10 +3,11 @@ from qtpy.QtGui import QDoubleValidator, QIntValidator
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QLineEdit, QHBoxLayout, QCheckBox)
 
+import smks_core.maya.animation.cmds
 from smks_core.logging import LOGGER
 
 from smks_core.maya.animation import get_anim_curves, offset_anim_curves
-from smks_core.maya.scene import offset_time_range
+from smks_core.maya.animation.cmds import offset_time_range
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -68,7 +69,8 @@ class TimeOffsetUi(QWidget):
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         update_scene_range_label = QLabel(nice_name)
         update_scene_range_check_box = QCheckBox()
-        update_scene_range_check_box.setChecked(self.controller.offset_time_range)
+        update_scene_range_check_box.setChecked(
+            smks_core.maya.animation.cmds.offset_time_range)
         update_scene_range_check_box.stateChanged.connect(callback)
 
         update_scene_range_layout.addWidget(update_scene_range_check_box)
@@ -133,10 +135,10 @@ class TimeOffsetUi(QWidget):
 
     def offset_time_range(self, state):
         logger = LOGGER.getLogger('maya_tools.py_tools')
-        self.controller.offset_time_range = state
+        smks_core.maya.animation.cmds.offset_time_range = state
         logger.debug(
             'self.controller.offset_time_range: {}'.format(
-                self.controller.offset_time_range))
+                    smks_core.maya.animation.cmds.offset_time_range))
 
     def _apply_time_offset(self):
         """Apply a time offset to every animation curve in the scene."""
@@ -161,5 +163,5 @@ class TimeOffsetUi(QWidget):
                 len(animation_curves),
                 's' * curves_plural))
         offset_anim_curves(animation_curves, offset_value)
-        if self.controller.offset_time_range:
+        if smks_core.maya.animation.cmds.offset_time_range:
             offset_time_range(offset_value)

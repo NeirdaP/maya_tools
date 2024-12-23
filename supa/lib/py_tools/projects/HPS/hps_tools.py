@@ -8,7 +8,7 @@ from smks_core.maya.nodes.attributes.constants import \
     JOINTS_XFORM_ATTS_EXTENDED
 from smks_core.maya.references.cmds import (remove_reference, import_reference,
                                             get_references)
-from smks_core.maya.scene import get_scene_full_path
+from smks_core.maya.files.file_paths import get_scene_full_path
 from smks_core.pipe.file_paths import split_path
 
 LINE = '-' * 80

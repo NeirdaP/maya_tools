@@ -8,7 +8,7 @@ from smks_core.maya.animation import (apply_anim_data_on_item,
                                       get_selected_time_range,
                                       get_items_anim_data, )
 from smks_core.maya.naming import check_item_candidate
-from smks_core.maya.scene import mPrint
+from smks_core.maya.ui.messgae import mPrint
 from smks_core.pipe import get_item_candidate
 from smks_core.python.json_tools import get_json_content, write_json_file
 

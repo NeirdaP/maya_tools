@@ -1,4 +1,5 @@
 import pprint
+from typing import List, Dict, Any
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.shapes.presets.controller import (
@@ -9,7 +10,8 @@ from smks_core.maya.nodes.shapes.presets.exceptions import (
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_script
 from smks_core.maya.controllers.scene_controller import MayaSceneController
-from smks_core.python.properties import model_property
+from smks_core.python.dicts import print_dict
+from smks_core.python.object_types import check_type
 
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
@@ -17,13 +19,18 @@ from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
 
 
 class ShapeToolsController(MayaSceneController):
+    @staticmethod
+    def init_model_attribute(model: object, attribute_name: str):
+        if not hasattr(model, attribute_name):
+            model.__dict__[attribute_name] = None
+
     def __init__(self, view, model):
         super().__init__()
         self._view = view
         self._model = model
         self.shape_preset_controller = ShapePresetController()
 
-    curve_scripts = model_property('curve_scripts', None)
+        self.init_model_attribute(self.model, 'curve_script')
 
     @property
     def view(self):
@@ -33,6 +40,20 @@ class ShapeToolsController(MayaSceneController):
     def model(self):
         return self._model
 
+    @property
+    def curve_script(self) -> Dict[str, List[Dict[str, Any]]]:
+        return self.model.curve_script
+
+    @curve_script.setter
+    def curve_script(self, dict_list: Dict[str, List[Dict[str, Any]]]):
+        check_type(dict_list, dict, 'dict_list')
+        # print_dict(dict_list, 'dict_list')
+        curve_names = list(dict_list.keys())
+        shape_dict_lists = list(dict_list.values())
+        check_type(curve_names[0], str, 'curve_name')
+        check_type(shape_dict_lists[0], list, 'shape_dict_list')
+        self.model.curve_script = dict_list
+
     def set_controller(self):
         self.view.set_controller(self)
 
@@ -41,27 +62,30 @@ class ShapeToolsController(MayaSceneController):
 
     def script_selected_curve(self):
         selected_item = self.selected_item
-        self.curve_scripts = get_curve_script(selected_item)
-        LOGGER.debug(f'self.curve_scripts: {self.curve_scripts} '
-                     f'(type: {type(self.curve_scripts)})')
+        curve_script = get_curve_script(selected_item)
 
-        if self.curve_scripts:
-            pprint.pprint(self.curve_scripts)
+        self.curve_script = {'curve_script': curve_script}
+        LOGGER.debug(f'self.curve_scripts: {self.curve_script} '
+                     f'(type: {type(self.curve_script)})')
+
+        if self.curve_script:
+            pprint.pprint(self.curve_script)
 
     def store_curve_script(self):
+        shape_data = self.curve_script.values()  # ignore name
         name_dialog = NameInputDialog(parent=self)
         store_curve_script = self.shape_preset_controller.store_curve_script
         if name_dialog.exec_():
             shape_name = name_dialog.textValue()
             try:
-                message = store_curve_script(shape_name, self.curve_scripts)
+                message = store_curve_script(shape_name, shape_data)
                 self.display_hud_message(message)
             except ShapeNameAlreadyExistsError as e:
                 override_dialog = ConfirmDialog(f'{e} '
                                                 f'Do you want to override it?')
                 if override_dialog.exec_():
                     message = store_curve_script(shape_name,
-                                                 self.curve_scripts,
+                                                 self.curve_script,
                                                  override=True)
                 else:
                     message = 'Cancelled by user.'
@@ -71,4 +95,4 @@ class ShapeToolsController(MayaSceneController):
 
 
     def create_curve_from_script(self):
-        build_curve(self.curve_scripts)
+        build_curve(self.curve_script)

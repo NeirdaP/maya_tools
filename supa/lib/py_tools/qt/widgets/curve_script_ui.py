@@ -15,7 +15,7 @@ class CurveScriptUi(QGroupBox):
 
     def __init__(self, title='Curve Script', parent=None):
         """Constructor."""
-        super(CurveScriptUi, self).__init__(title, parent=parent)
+        super().__init__(title, parent=parent)
 
         self._controller = None
 
@@ -69,8 +69,8 @@ class CurveScriptUi(QGroupBox):
         return self.controller.model
 
     @property
-    def curve_scripts(self):
-        return self.controller.curve_scripts
+    def curve_script(self):
+        return self.controller.curve_script
 
     @property
     def selected_items(self):
@@ -91,7 +91,7 @@ class CurveScriptUi(QGroupBox):
 
     # Private callbacks
     def _update_curve_scripts_line(self):
-        self.curve_scripts_line.setText(str(self.curve_scripts))
+        self.curve_scripts_line.setText(str(self.curve_script))
 
     def _group_box_clicked(self):
         self.visibility_widget.setVisible(self.isChecked())

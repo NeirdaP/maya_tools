@@ -5,7 +5,7 @@ from qtpy import QtWidgets
 
 from smks_core.maya.nodes.attributes.old_get import get_attr_variations
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from smks_core.maya.scene import get_selection
+from smks_core.maya.selection.cmds import get_selection
 
 
 class AttributeToolsUi(MayaDialog):

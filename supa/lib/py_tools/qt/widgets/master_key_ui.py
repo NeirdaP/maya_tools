@@ -4,7 +4,8 @@ from qtpy.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QCheckBox,
 
 from smks_core.maya.display import set_items_display_type
 from smks_core.maya.history import make_interesting
-from smks_core.maya.scene import get_all_transforms, lock_nodes
+from smks_core.maya.nodes.xforms.cmds import get_all_transforms
+from smks_core.maya.nodes.tools import lock_nodes
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.pymel import get_selected_transforms
 from supa.lib.py_tools.qt.widgets.combo_boxes.display_type_combo_box import \

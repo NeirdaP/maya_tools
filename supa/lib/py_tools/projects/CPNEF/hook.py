@@ -34,7 +34,7 @@ try:
     from smks_core.maya.references.cmds import import_references
     from smks_core.maya.rigging.rig_tools import lock_rig
     from smks_core.maya.rigging.selection_sets import create_pattern_set
-    from smks_core.maya.scene import delete_empty_layers
+    from smks_core.maya.display_layers import delete_empty_layers
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
