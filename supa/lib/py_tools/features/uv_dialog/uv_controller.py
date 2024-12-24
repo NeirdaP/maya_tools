@@ -6,7 +6,7 @@ from smks_core.python.properties import model_property
 from smks_core.maya.selection.pymel import select_items
 from smks_core.maya.nodes.shapes.uvs import get_valid_source_shape
 from smks_core.maya.nodes.shapes.uvs import get_valid_dest_shape
-from smks_core.maya.nodes.shapes.uvs import transfert_shape_uvs
+from smks_core.maya.nodes.shapes.uvs import transfer_shape_uvs
 
 from smks_core.maya.controllers.scene_controller import MayaSceneController
 from supa.lib.py_tools.qt.decorators import show_error_dialog
@@ -107,12 +107,12 @@ class UvController(MayaSceneController):
                     destination_shapes.append(destination_shape)
                     # uvs.check_destination_shapes(dest_msh)
         for destination_shape in destination_shapes:
-            transfert_shape_uvs(source_shape=source_shape,
-                                destination_shape=destination_shape,
-                                transfer_uvs=self.uv_transfer_mode,
-                                sample_space=self.sample_space,
-                                delete_history=self.delete_history,
-                                relock=self.re_lock)
+            transfer_shape_uvs(source_shape=source_shape,
+                               destination_shape=destination_shape,
+                               transfer_uvs=self.uv_transfer_mode,
+                               sample_space=self.sample_space,
+                               delete_history=self.delete_history,
+                               relock=self.re_lock)
 
     @show_error_dialog
     def _import_uvs(self):
