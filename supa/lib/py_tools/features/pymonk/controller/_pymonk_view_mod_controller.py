@@ -50,12 +50,10 @@ class _PymonkViewModController(_PymonkViewGuidesControllers):
             if confirm_dialog.exec_():
                 self._build_asset_mod(asset, rebuild=True)
 
+    @undoable
+    @log_time_and_status
     def delete_asset_mod(self):
-        """
-        Delete the mod for every limb of the asset
-        """
+        """Delete the mod for every limb of the asset"""
         asset = self.asset
-        self.progress_dialog.start(asset, asset.size)
-        self.log.info('Deleting asset mod')
+        self.progress_dialog.start(asset, asset.size * 2)
         asset.delete_all_mod()
-        self.log.info('Asset Mod has been successfully deleted.')
