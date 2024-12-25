@@ -2,6 +2,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
+from smks_core.pymonk.maya.limb_build_tools import \
+    set_level_of_detail_recursively
 from smks_core.python.time import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_mod_controller\
@@ -143,4 +145,4 @@ class _PymonkViewAnimController(_PymonkViewModController):
         Returns:
             None.
         """
-        self.current_asset.set_level_of_detail(level, recursive=True)
+        set_level_of_detail_recursively(self.current_asset.root, level)
