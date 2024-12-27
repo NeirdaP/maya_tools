@@ -5,6 +5,7 @@ from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QGridLayout,
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 
@@ -71,7 +72,8 @@ class SetParametersDialog(QDialog):
         grid_layout = QGridLayout()
 
         self.attributes = LimbAttribute.USER_SETTINGS
-        all_attributes = (LimbAttribute.USER_SETTINGS + LimbAttribute.EYE_USER_SETTINGS)
+        all_attributes = (LimbAttribute.USER_SETTINGS +
+                          EyeLimbAttribute.EYE_USER_SETTINGS)
 
         first_col = (
             # LimbAttribute.TYPE,
@@ -238,7 +240,7 @@ class SetParametersDialog(QDialog):
         #  - Optionally use LimbSettings to define setting check_boxes
         #  attributes per limb type (Eye, Tongue).
         if limb.type == PymonkEnum.EYE:
-            self.attributes += LimbAttribute.EYE_USER_SETTINGS
+            self.attributes += EyeLimbAttribute.EYE_USER_SETTINGS
         # ----------------------------------------------------------------------
 
         user_settings_dict = limb.get_user_settings_attributes_dict(
