@@ -379,6 +379,7 @@ class PymonkViewController(_PymonkViewAnimController):
         self._build_or_rebuild_asset_mod(asset=self.asset)
 
     @measure_elapsed_time
+    @log_time_and_status
     def _backup_skin_weights(self):
         """
         Save skin weights from every geometry that is a member of the
@@ -386,8 +387,7 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         amount = len(self.skin_controller.all_skin_set_members)
         self.progress_dialog.start(self.skin_controller, amount)
-        self.log.info(f'Exporting skin weights for {amount} all_skin_set '
-                      f'member geometries.')
+        self.log.debug(f'all_skin_set has: {amount} member geometries.')
         try:
             self.skin_controller.export_all_skin_set_members_skin_weights()
             self.log.info('Successfully exported skin weights.')
