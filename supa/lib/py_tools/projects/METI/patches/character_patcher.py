@@ -362,6 +362,26 @@ class CharacterPatcher(AbstractPatcher):
         for attr, value in character_settings.get(self.asset_name, []):
             cmds.setAttr(attr, value)
 
+    def _fix_body_msh_parent(self):
+        """
+        Check if body_msh is parented to msh_grp and parent it if not.
+        Raises:
+            RuntimeError: if parenting does not succeed.
+        """
+        body_msh = 'body_msh'
+        msh_grp = 'msh_grp'
+        parent = cmds.listRelatives(body_msh, parent=True)[0]
+        if parent != msh_grp:
+            self.log.warning(f'{body_msh} is not parented to {msh_grp} like '
+                             f'it should. Parenting it...')
+            cmds.parent(body_msh, msh_grp)
+
+        # check parenting is right.
+        parent = cmds.listRelatives(body_msh, parent=True)[0]
+        if parent != msh_grp:
+            raise RuntimeError(f'Unable to parent {body_msh} to {msh_grp}.')
+
+
     def run(self):
 
         self.log.info(f'Patching character: {self.asset_name}...')
@@ -388,5 +408,7 @@ class CharacterPatcher(AbstractPatcher):
         self.set_lineup_size()  # Technical Settings
         self.set_asset_specific_settings()
         reset_all_assets_controllers_cmds()
+
+        self._fix_body_msh_parent()
 
         super().run()
