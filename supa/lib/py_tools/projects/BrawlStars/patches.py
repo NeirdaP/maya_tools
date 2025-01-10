@@ -20,8 +20,8 @@ from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTIO
 
 from smks_core.maya.nodes.enums import MayaNodeType
 
-from smks_core.maya.rigging.mass_conservation import (get_stretch_ratio_attr,
-                                                      add_volume_preservation)
+from smks_core.maya.rigging.volume_preservation import (get_stretch_ratio_attr,
+                                                        add_volume_preservation)
 from smks_core.maya.rigging.rig_tools import create_controller
 from smks_core.maya.rigging.rivet import create_rivet
 from smks_core.maya.rigging.squash import create_squash
@@ -182,7 +182,7 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
     # rest_value = curve_info.arcLength.get()
     stretch_ratio_attr = get_stretch_ratio_attr(
             input_attr=curve_info.arcLength, base_name=base_name,
-            global_scale_attr=pm.Attribute('superROOT.globalScale'))
+            global_scale_attr=pm.PyNode('superROOT.globalScale'))
 
     mass_comp_attr = add_volume_preservation(
             stretch_ratio_attr=stretch_ratio_attr, core_name=base_name,
