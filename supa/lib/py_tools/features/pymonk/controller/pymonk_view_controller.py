@@ -1,6 +1,6 @@
 import subprocess
 from pathlib import Path
-from typing import Tuple
+from typing import Tuple, List, Callable
 
 from smks_core.exceptions import NoAllSkinSetMembersError
 
@@ -554,8 +554,8 @@ class PymonkViewController(_PymonkViewAnimController):
         #     custom_shapes=True)
 
 
-    def get_asset_edit_action_settings(self) -> tuple:
-        return ((self.rename_asset, 'set_value'),
+    def get_asset_edit_action_settings(self) -> List[Tuple[Callable, str]]:
+        return [(self.rename_asset, 'set_value'),
                 (self.select_and_apply_preset, 'preset'),
                 (self.mirror_asset_limbs, 'mirror_asset_limbs'),
                 (self.delete_asset_limbs, 'delete'),
@@ -571,10 +571,10 @@ class PymonkViewController(_PymonkViewAnimController):
                 ('Rig', 'rig'),
                 (self.build_or_rebuild_asset_rig, 'rig'),
                 (self.delete_asset_rig, 'delete'),
-                )
+                ]
 
-    def get_limb_edit_action_settings(self) -> tuple:
-        return ((self.add_child_limb_on_selected, 'add'),
+    def get_limb_edit_action_settings(self) -> List[Tuple[Callable, str]]:
+        return [(self.add_child_limb_on_selected, 'add'),
                 (self.parent_selected_limbs, 'parent'),
                 (self.set_follower_limbs, 'follower'),
                 (self.add_limb_geometries_on_selected, 'geometries'),
@@ -600,7 +600,7 @@ class PymonkViewController(_PymonkViewAnimController):
                 (self.reset_connected_leader_anims, 'leader'),
                 (self.reset_connected_follower_anims, 'follower'),
                 (self.delete_selected_limbs_rig, 'delete'),
-                )
+                ]
 
     def get_asset_animate_action_settings(self) -> tuple:
         return ((self.select_all, 'select'),

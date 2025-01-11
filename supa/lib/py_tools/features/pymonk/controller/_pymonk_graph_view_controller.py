@@ -1,5 +1,5 @@
 import traceback
-from typing import Optional, List, Tuple
+from typing import Optional, List, Tuple, Callable
 
 from pymel.core.nodetypes import Transform
 
@@ -17,8 +17,8 @@ from smks_core.pymonk.exceptions.limbs.guides import ExistingGuidesError
 from smks_core.pymonk.exceptions.limbs.hierarchy import ParentingError
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     rename_existing_limb_models_of_same_label_and_type)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import \
-    get_parent_limb_model
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+    get_parent_limb_model, parent_limb_models)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     get_build_type_from_limb_model, get_limb_label_from_limb_model,
     get_side_from_limb_model)
@@ -271,15 +271,7 @@ class _PymonkGraphViewController(PymonkViewController):
         """
         Parent every selected limb to the last limb selected.
         """
-        selected_limb_models = self.get_selected_limb_models()
-        if len(selected_limb_models) < 2:
-            raise ParentingError(f'Expected at least two limbs selected to '
-                                 f'perform parenting, got '
-                                 f'{selected_limb_models}.')
-        new_parent = selected_limb_models[-1]
-        children = selected_limb_models[:-1]
-        for child in children:
-            child.set_parent(new_parent)
+        parent_limb_models(self.get_selected_limb_model_names())
 
     @show_error_dialog
     @update_asset_display
@@ -929,9 +921,12 @@ class _PymonkGraphViewController(PymonkViewController):
         return [self.get_limb_model_from_node(node) for node in nodes
                 if isinstance(node, LimbNode)]
 
-    def get_selected_limb_models(self):
+    def get_selected_limb_models(self) -> List[MayaLimbModel]:
         selected_graph_nodes = self.current_model.selected_graph_nodes
         return self.get_limb_models_from_nodes(selected_graph_nodes)
+
+    def get_selected_limb_model_names(self) -> List[str]:
+        return [f'{_}' for _ in self.get_selected_limb_models()]
 
     def set_background_scale(self, pixmap_item):
         limb_model = self.get_limb_model_from_node(pixmap_item)
@@ -940,14 +935,15 @@ class _PymonkGraphViewController(PymonkViewController):
                                                         self.view)
         background_scale_dialog.exec_()
 
-    def get_limb_edit_action_settings(self) -> tuple:
+    def get_limb_edit_action_settings(self):
         """
         Subclassed get_limb_edit_action_settings method with hovered (from
         graph) methods.
-        Returns tuple: (callback, icon_name) tuples.
+        Returns:
+             tuple (callback, icon_name).
 
         """
-        return ((self.add_child_limb_on_hovered, 'add'),
+        return [(self.add_child_limb_on_hovered, 'add'),
                 (self.parent_selected_limbs, 'parent'),
                 (self.set_follower_limbs, 'follower'),
                 (self.add_limb_geometries_on_hovered, 'geometries'),
@@ -973,4 +969,4 @@ class _PymonkGraphViewController(PymonkViewController):
                 (self.reset_connected_leader_anims, 'leader'),
                 (self.reset_connected_follower_anims, 'follower'),
                 (self.delete_hovered_limbs_rig, 'delete'),
-                )
+                ]
