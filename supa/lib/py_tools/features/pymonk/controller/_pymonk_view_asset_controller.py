@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
+from smks_core.maya.ui.dialogs import FileMode
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.json_tools import get_ordered_dict_from_file
@@ -70,9 +71,10 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         Returns:
             New AssetStructure with the content of a json file as dict.
         """
-        directory = self.pipe_controller.get_asset_structure_data_file_path()
-        user_file_path = self.maya_controller.get_user_file_path(True,
-                                                                 directory)
+        directory = self.pipe_controller.get_asset_structure_data_file_path(
+                self.asset.data_directory, self.asset.task_name)
+        user_file_path = self.maya_controller.get_user_file_path(
+                FileMode.SINGLE_EXISTING_FILE, directory)
         asset_structure = AssetStructure()
         asset_structure.dict = get_ordered_dict_from_file(user_file_path)
         return asset_structure

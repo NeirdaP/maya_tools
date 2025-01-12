@@ -6,6 +6,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
+from smks_core.pymonk.maya.limb_build_tools import delete_limb_and_children
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -783,7 +784,8 @@ class _PymonkGraphViewController(PymonkViewController):
         target_limbs = self.target_limbs
         for limb in target_limbs:
             try:
-                limb.delete()
+                # limb.delete()  # Deprecated
+                delete_limb_and_children(limb)
             except Exception as e:
                 LOGGER.warning(str(e))
                 pass

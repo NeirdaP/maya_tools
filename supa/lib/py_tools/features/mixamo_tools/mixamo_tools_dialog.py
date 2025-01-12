@@ -13,7 +13,7 @@ from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import \
     get_skin_cluster
 from smks_core.maya.selection.pymel import (get_selected_joints,
                                             get_selected_meshes)
-from smks_core.maya.ui.dialogs import file_dialog
+from smks_core.maya.ui.dialogs import file_dialog, FileMode
 from .mixamo_tools import set_bind_pose
 from ...qt.dialogs.maya_dialog import MayaDialog
 from . import mixamo_tools
@@ -319,7 +319,7 @@ class MixamoToolsDialog(MayaDialog):
             'self.model.connect_mode: {}'.format(self.model.connect_mode))
 
     def import_mixamo_scene(self):
-        scene_path = file_dialog(load=True,
+        scene_path = file_dialog(file_mode=FileMode.SINGLE_EXISTING_FILE,
                                  starting_directory=self.model.start_dir)
         LOGGER.debug('scene_path: {}'.format(scene_path))
         if not scene_path:
@@ -328,7 +328,7 @@ class MixamoToolsDialog(MayaDialog):
         import_mixamo_file(scene_path)
 
     def import_automonk_scene(self):
-        scene_path = file_dialog(load=True,
+        scene_path = file_dialog(file_mode=FileMode.SINGLE_EXISTING_FILE,
                                  starting_directory=self.model.start_dir)
         LOGGER.debug('scene_path: {}'.format(scene_path))
         if not scene_path:
