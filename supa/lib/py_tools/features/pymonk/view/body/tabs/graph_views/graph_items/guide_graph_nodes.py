@@ -1,8 +1,8 @@
 from qtpy.QtCore import Qt
 
-from smks_core.pymonk.enums.guides_enum import GuideTypes
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._abstract_graph_node_sub_part import \
-    _AbstractGraphNodeSubPart
+from smks_core.pymonk.enums.guides_enum import GuideType
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    _abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
 
 
 class GuideGraphNode(_AbstractGraphNodeSubPart):
@@ -30,24 +30,16 @@ class GuideGraphNode(_AbstractGraphNodeSubPart):
 
 
 class BaseGuideGraphNode(GuideGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.label = GuideTypes.BASE
+    _label = GuideType.BASE
 
 
 class TipGuideGraphNode(GuideGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.label = GuideTypes.TIP
+    _label = GuideType.TIP
 
 
 class UpGuideGraphNode(GuideGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.label = GuideTypes.UP
+    _label = GuideType.UP
 
 
 class SplitGuideGraphNode(GuideGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.label = GuideTypes.SPLIT
+    _label = GuideType.SPLIT

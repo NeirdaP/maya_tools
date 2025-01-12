@@ -1,5 +1,6 @@
 from typing import List
 
+from smks_core.pymonk.exceptions import PymonkException
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_tools import \
     get_edge_color
@@ -155,15 +156,18 @@ class GraphWidget(AbstractGraphWidget):
         Returns:
 
         """
-        assert self.controller, f'Expected self.controller, got: ' \
-                                f'{self.controller}. Please set_controller ' \
-                                f'first.'
-        assert self.model, f'Expected self.model, got: {self.model}. Please ' \
-                           f'set_model first.'
+        if not self.controller:
+            raise PymonkException(f'Expected self.controller, got: '
+                                  f'{self.controller}. Please set_controller '
+                                  f'first.')
+        if not self.model:
+            raise PymonkException(f'Expected self.model, got: {self.model}. '
+                                  f'Please set_model first.')
         if not limb:
             raise ValueError(f'Expected a limb, got {limb}')
         if not limb.color:
             raise ValueError(f'Expected a color, got {limb.color}')
+
         # Create node
         edge_color = get_edge_color(limb)
 

@@ -131,6 +131,7 @@ class BasePymonkModel(object):
         """
         Register a node with an associated limb_model to allow selection from
         one to another
+        TODO - Use UID to register limb_model
         """
         self._nodes[node] = limb_model
 

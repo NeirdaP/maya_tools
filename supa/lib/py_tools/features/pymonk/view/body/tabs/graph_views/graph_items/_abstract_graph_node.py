@@ -1,4 +1,5 @@
 import weakref
+from typing import Tuple
 
 from qtpy.QtCore import QRect
 from qtpy.QtWidgets import QGraphicsItem
@@ -133,62 +134,56 @@ class _AbstractGraphNode(SortableGraphicsItem):
     def model(self):
         return self._model
 
-    def get_width(self):
+    def get_width(self) -> int:
         """
-        Return node width in pixel base on GRID_UNIT and the amount of x_units.
-        :return: self.unit * self.x_units
-        :rtype: int
-        """
-        return self.unit
-
-    def get_height(self):
-        """
-        Return node height in pixel base on GRID_UNIT and the amount of y_units.
-        :return: self.unit * self.x_units
-        :rtype: int
+        Returns:
+            node width in pixel unit * self.x_units.
         """
         return self.unit
 
-    def _get_label_width(self):
+    def get_height(self) -> int:
         """
-        Return a smaller width equal to: width - (2 * margin)
-        :return: width subtracted by twice the margin value
-        :rtype: int
+        Returns:
+            Node height in pixels (self.unit * self.x_units)
+        """
+        return self.unit
+
+    def _get_label_width(self) -> int:
+        """
+        Returns:
+             Smaller width: width - (2 * margin)
         """
         label_width = self.get_width() - (self.margin * 2)
         return label_width
 
-    def _get_label_height(self):
+    def _get_label_height(self) -> int:
         """
-        Return a smaller width equal to: height - (2 * margin)
-        :return: height subtracted by twice the margin value
-        :rtype: int
+        Returns:
+            Smaller height: height - (2 * margin)
         """
         label_height = self.get_height()
         return label_height
 
-    def _get_dimensions(self):
+    def _get_dimensions(self) -> Tuple[int, int]:
         """
-        Return a couple of pixel values for both width and height.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
+        Returns:
+            A couple of pixel values for both width and height (width, height).
         """
         unit = self.unit
         width = unit
         height = unit
         return width, height
 
-    def _get_label_dimensions(self):
+    def _get_label_dimensions(self) -> Tuple[int, int]:
         return self._get_label_width(), self._get_label_height()
 
-    def _get_bounding_dimensions(self):
+    def _get_bounding_dimensions(self) -> Tuple[int, int]:
         """
-        Return a couple of pixel values for both width and height, including
-        twice the pen width.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
+        Returns:
+            A couple of pixel values for both width and height, including
+            twice the pen width.
         """
-        return [_ + 2 * self.pen.width() for _ in self._get_dimensions()]
+        return tuple(_ + 2 * self.pen.width() for _ in self._get_dimensions())
 
     def _get_center(self):
         """

@@ -1,3 +1,9 @@
+from typing import Tuple, List, Type
+
+from smks_core.logging import LOGGER, get_
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.python.dicts import print_dict
+from smks_core.python.lists import print_list
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget import GraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.guide_graph_nodes import \
     (BaseGuideGraphNode, TipGuideGraphNode, UpGuideGraphNode, SplitGuideGraphNode, )
@@ -6,37 +12,38 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.gu
 class GuidesGraphWidget(GraphWidget):
     # tab_label = 'Guides'
 
-    def __init__(self, asset_name=None, *args, **kwargs):
-        super().__init__(asset_name, *args, **kwargs)
-
-    def draw_limb(self, limb, parent_node=None):
+    def draw_limb(self, limb: MayaLimb, parent_node=None):
         node = super().draw_limb(limb, parent_node)
         self.draw_guides(limb, parent_node=node)
 
-    # def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
-    #     label = limb.label
-    #     color = limb.color
-    #     if not label:
-    #         raise ValueError('Expected a label, got {}'.format(label))
-    #     if not color:
-    #         raise ValueError('Expected a color, got {}'.format(color))
-    #     # Create node
-    #     node = LimbNode(self, label=label)
-    #     node.set_controller(self.controller)
-    #     node.set_model(self.models)
-    #     self.scene().addItem(node)
-    #
-    #     node.set_node_color(color)
-    #     if parent_node:
-    #         self.scene().addItem(Edge(parent_node, node, edge_color))
-    #     return node
+    @staticmethod
+    def _get_graph_nodes_from_guides(
+            limb: MayaLimb) -> List[Tuple[str, Type[BaseGuideGraphNode]]]:
+        base_guide = limb.base_guide
+        split_guides_list = limb.split_guides
+        tip_guide = limb.tip_guide
+        up_guide = limb.up_guide
 
-    def draw_guides(self, limb, parent_node=None) -> list:
+        guide_joints_list = limb.guide_joints
+        graph_nodes = [(base_guide, BaseGuideGraphNode), ]
+        for guide in split_guides_list:
+            graph_nodes.append((guide, SplitGuideGraphNode))
+        if tip_guide:
+            graph_nodes.append((tip_guide, TipGuideGraphNode))
+        if up_guide:
+            graph_nodes.append((up_guide, UpGuideGraphNode))
+
+        print_list(graph_nodes, 'settings')
+        return graph_nodes
+
+    def draw_guides(self, limb: MayaLimb, parent_node=None) -> list:
         if not limb:
             raise ValueError(f'Expected a limb, got {limb}')
         # if not color:
         #     raise ValueError('Expected a color, got {}'.format(color))
         # Create node
+
+        LOGGER.info(f'limb: {limb}')
 
         assert self.controller, (f'Expected a controller, got: '
                                  f'{self.controller}.')
@@ -46,27 +53,22 @@ class GuidesGraphWidget(GraphWidget):
 
         guide_nodes_list = []
 
-        guides_list = limb.guides
-        if not guides_list:
+        if not limb.guides:
             return []
 
-        base_guide = limb.base_guide
-        split_guides_list = limb.split_guides
-        tip_guide = limb.tip_guide
-        up_guide = limb.up_guide
 
-        guide_joints_list = limb.guide_joints
         slots = parent_node.guide_slots
+        print_dict(slots, 'slots')
 
-        for n, (sub_type, slots) in enumerate(slots.items()):
+        for sub_type, slots in slots.items():
+            LOGGER.info(f'sub_type: {sub_type}')
+            LOGGER.info(f'slots: {slots}')
             if sub_type == 'guides':
-                settings = [(base_guide, BaseGuideGraphNode), ]
-                for guide in split_guides_list:
-                    settings.append((guide, SplitGuideGraphNode))
-                settings.append((tip_guide, TipGuideGraphNode))
-                settings.append((up_guide, UpGuideGraphNode))
 
-                for i, (guide, guide_graph_node_class) in enumerate(settings):
+                graph_nodes = self._get_graph_nodes_from_guides(limb)
+
+                for i, (guide, guide_graph_node_class) in enumerate(graph_nodes):
+                    LOGGER.info(f'{get_(1)}i: {i}')
                     slot = slots[i]
                     label = f'{sub_type}{i}'
 

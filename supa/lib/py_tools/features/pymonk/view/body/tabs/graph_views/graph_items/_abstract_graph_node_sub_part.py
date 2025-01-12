@@ -1,9 +1,12 @@
+from typing import Any
+
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtGui import QTextOption
 from qtpy.QtCore import Qt
 
 from smks_core.pymonk.settings.graph_settings import GraphSettings
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    _abstract_graph_node import _AbstractGraphNode
 
 
 class _AbstractGraphNodeSubPart(_AbstractGraphNode):
@@ -24,34 +27,33 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         text_option.setWrapMode(QTextOption.WrapAnywhere)
         return text_option
 
-    def itemChange(self, change, value):
+    def itemChange(self, change, value) -> Any:
         """
         Subclassing of built function that watches any change on Graph items.
         If an item position change occurs, update the edges linking the nodes
         together.
-        :param change: type of change
-        :type change:
-        :param value:
-        :type value:
-        :return: inherited return value from mother class.itemChange method
-        :rtype: Unknown
+        Args:
+            change: type of change
+            value:
+
+        Returns:
+            inherited return value from mother class.itemChange method
         """
         return super().itemChange(change, value)
 
-    def _get_label_width(self):
+    def _get_label_width(self) -> int:
         """
-        Return a smaller width equal to: width - (2 * margin)
-        :return: width subtracted by twice the margin value
-        :rtype: int
+        Returns:
+            Return a smaller width equal to: width - (2 * margin)
         """
         label_width = self.get_width() - (self.margin * 2)
         return label_width
 
-    def _get_label_height(self):
+    def _get_label_height(self) -> int:
         """
-        Return a smaller width equal to: height - (2 * margin)
-        :return: height subtracted by twice the margin value
-        :rtype: int
+
+        Returns:
+            Return a smaller width equal to: height - (2 * margin)
         """
         label_height = self.get_height() - (self.margin * 2)
         return label_height
