@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QRadioButton
 
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 
@@ -13,10 +13,10 @@ class _MirrorDirectionRadioButtonLayout(QVBoxLayout):
             radio_btn = QRadioButton(label)
 
             self.addWidget(radio_btn)
-            if value == SupaSide.LEFT:
+            if value == SideName.LEFT:
                 self.left_to_right_btn = radio_btn
 
-            elif value == SupaSide.RIGHT:
+            elif value == SideName.RIGHT:
                 self.right_to_left_btn = radio_btn
         self.left_to_right_btn.setChecked(True)
 
