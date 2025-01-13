@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 
-from smks_core.maya.enums import MayaSides
+from smks_core.maya.enums import MayaSide
 from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCDialog
 from supa.lib.py_tools.abstract_mvc_package.view import \
@@ -27,9 +27,9 @@ class PykerWidget(AbstractMVCWidget):
         super(PykerWidget, self).__init__(*args, **kwargs)
         self.setLayout(QtWidgets.QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
-        self.RIGHT = MayaSides.RIGHT
-        self.CENTER = MayaSides.CENTER
-        self.LEFT = MayaSides.LEFT
+        self.RIGHT = MayaSide.RIGHT
+        self.CENTER = MayaSide.CENTER
+        self.LEFT = MayaSide.LEFT
 
         right_group_box = QtWidgets.QGroupBox(self.RIGHT)
         center_group_box = QtWidgets.QGroupBox(self.CENTER)

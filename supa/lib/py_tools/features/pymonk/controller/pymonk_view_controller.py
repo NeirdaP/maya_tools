@@ -536,7 +536,7 @@ class PymonkViewController(_PymonkViewAnimController):
         self.log.info('Asset Guides have been successfully mirrored.')
         # root = self.root_limb_model
         # self.asset_controller.recursive_mirror_limb_guides(
-        #     root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+        #     root, from_side=SupaSide.LEFT, mirror_vector=(-1, 1, 1),
         #     custom_shapes=False)
 
     @undoable
@@ -550,7 +550,7 @@ class PymonkViewController(_PymonkViewAnimController):
         self.log.info('Asset Guides have been successfully mirrored.')
         # root = self.root_limb_model
         # self.asset_controller.recursive_mirror_limb_guides(
-        #     root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+        #     root, from_side=SupaSide.LEFT, mirror_vector=(-1, 1, 1),
         #     custom_shapes=True)
 
 

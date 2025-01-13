@@ -5,11 +5,10 @@ from qtpy.QtCore import Qt, QPointF, QLineF, QRectF, QSizeF
 from qtpy.QtGui import QPen, QPolygonF
 from qtpy.QtWidgets import QGraphicsItem
 
-
+from smks_core.maya.enums import MayaColorNames
 from smks_core.python.math_tools import PI
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import \
-    GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    graph_node import GraphNode
 
 
 class Edge(QGraphicsItem):
@@ -41,13 +40,13 @@ class Edge(QGraphicsItem):
 
     @property
     def pen_color(self):
-        if self._color_name == PymonkEnum.YELLOW:
+        if self._color_name == MayaColorNames.YELLOW:
             return Qt.yellow
         return Qt.lightGray
 
     @property
     def brush_color(self):
-        if self._color_name == PymonkEnum.YELLOW:
+        if self._color_name == MayaColorNames.YELLOW:
             return Qt.darkYellow
         return Qt.darkGray
 

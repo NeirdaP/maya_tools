@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.constants import MIRROR_SIDES
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.object_types import check_type
 
@@ -28,7 +30,7 @@ class PymonkModel(object):
         self._create_fly = False
         self._delete_memory_locs = False
         self._delete_protected_groups = False
-        self._from_side = PymonkEnum.LEFT
+        self._from_side = SupaSide.LEFT
 
     @property
     def limbs(self):
@@ -120,9 +122,9 @@ class PymonkModel(object):
 
     @from_side.setter
     def from_side(self, side):
-        assert side in PymonkEnum.MIRROR_SIDES, (f'Expected a side from '
-                                                 f'{PymonkEnum.MIRROR_SIDES}, '
-                                                 f'got: {side}')
+        if not side in MIRROR_SIDES:
+            raise ValueError(f'Expected a side from {MIRROR_SIDES}, got: '
+                             f'{side}')
         self._from_side = side
 
     def set_root_limb_model_index(self, index):

@@ -78,10 +78,10 @@ class RigEyeController(PymonkViewController):
             LOGGER.debug('self.ui_naming_convention: {}'.format(
                 self.naming_convention_controller.ui_naming_convention))
             center_side = \
-                self.naming_convention_controller.ui_naming_convention.get_side(
+                self.naming_convention_controller.ui_naming_convention.get_side_from_name(
                     self.center_item)
             tip_side = self.naming_convention_controller.ui_naming_convention\
-                .get_side(self.tip_item)
+                .get_side_from_name(self.tip_item)
             if center_side != tip_side:
                 raise RuntimeError(
                     'Center and tip items have different sides ("{}", "{}"").'

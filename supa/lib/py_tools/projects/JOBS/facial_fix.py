@@ -53,7 +53,7 @@ def restore_controllers():
     anims = []
     for jnt in pm.ls(sl=True, type='joint'):
         LOGGER.info(f'{get_(1)}- {jnt}')
-        side = NC.get_side(jnt.name())
+        side = NC.get_side_from_name(jnt.name())
         core_name = NC.get_core_name(jnt.name())
         matrix = pm.xform(jnt, q=True, ws=True, matrix=True)
 
