@@ -1,9 +1,17 @@
-from typing import Callable
+from typing import Callable, Any
 
-from qtpy.QtWidgets import QFrame, QLayout
+from qtpy.QtWidgets import QFrame, QWidget, QLayout, QCheckBox, QSpinBox
 from qtpy.QtGui import QColor, QPalette
 
 from smks_core.logging import LOGGER, get_, Indent
+from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
+    limb_type_combo_box import LimbTypeComboBox
+from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
+    Axis2DComboBox)
+from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import (
+    AxisComboBox)
+from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
+    SidesComboBox)
 
 
 #  __             ___ ___ ___  ___
@@ -83,6 +91,55 @@ def get_widgets_from_layout(layout: QLayout, indent: int=0) -> list:
         elif _layout:
             widgets.append(_layout)
     return widgets
+
+
+def get_widget_value(widget: QWidget) -> Any:
+    """
+    Return the appropriate method to get desired output from given widget
+    based on its type.
+    Args:
+        widget: PySide widget instance
+
+    Returns:
+        value
+    """
+    if isinstance(widget, (SidesComboBox, LimbTypeComboBox)):
+        return widget.get()
+    elif isinstance(widget, (AxisComboBox, Axis2DComboBox)):
+        return widget.get_axis_vec()
+    elif isinstance(widget, QSpinBox):
+        return widget.value()
+    elif isinstance(widget, QCheckBox):
+        return widget.isChecked()
+    else:
+        raise ValueError(f'Unable to get value from widget {widget}.')
+
+
+def set_widget_value(widget: QWidget, value: Any):
+    """
+    Uses the appropriate method from given widget, based on its type, to
+    set it's new current value from value argument.
+    Args:
+        widget: PySide widget instance
+        value: new value to set for the given widget
+
+    Raises:
+        ValueError: if widget is of an unexpected type.
+    """
+    widget.setVisible(True)
+    if isinstance(widget, (AxisComboBox, Axis2DComboBox)):
+        return widget.set_current_axis(value)
+    elif isinstance(widget, SidesComboBox):
+        LOGGER.info(f'value: {value}')
+        value = value.capitalize()
+        return widget.setCurrentText(value)
+    elif isinstance(widget, LimbTypeComboBox):
+        return widget.setCurrentText(value)
+    elif isinstance(widget, QSpinBox):
+        return widget.setValue(value)
+    elif isinstance(widget, QCheckBox):
+        return widget.setChecked(value)
+    raise ValueError(f'Unable to set value {value} for widget {widget}.')
 
 
 # def find_attribute(widget, attribute, indent=0):

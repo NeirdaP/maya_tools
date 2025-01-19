@@ -1,27 +1,23 @@
-from typing import Any
+from typing import Type
 
-from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QGridLayout,
-                            QLabel, QCheckBox, QSpinBox)
+from qtpy.QtWidgets import QDialog, QWidget, QVBoxLayout, QGridLayout, QLabel
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from supa.lib.py_tools.features.pymonk.model import PymonkModel
+from supa.lib.py_tools.features.pymonk.model import LimbsGraphModel
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
+from supa.lib.py_tools.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
+from supa.lib.py_tools.qt.tools import (set_widget_value, get_widget_value)
 
 from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
     SidesComboBox)
-from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
-    Axis2DComboBox)
-from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import (
-    AxisComboBox)
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -32,31 +28,17 @@ class SetParametersDialog(QDialog):
     list of items in a QListWidget, with a QPushButton connectable to a
     controller.
     """
-
-    @classmethod
-    def _get_widget_type(cls, attribute) -> QWidget:
-        attribute_to_widget = {
-            MayaAttributeType.BOOL  : QCheckBox,
-            MayaAttributeType.SHORT : QSpinBox,
-            MayaAttributeType.SHORT2: Axis2DComboBox,
-            MayaAttributeType.SHORT3: AxisComboBox,
-            MayaAttributeType.STRING: SidesComboBox}
-
-        widget_type = attribute_to_widget.get(attribute.attribute_type, None)
+    @staticmethod
+    def get_widget_type(attribute) -> Type[QWidget]:
         if attribute == LimbAttribute.SIDE:
-            LOGGER.info(f'{attribute} == LimbAttribute.SIDE')
-            LOGGER.info(f'returning {SidesComboBox}')
             return SidesComboBox
         elif attribute == LimbAttribute.BUILD_TYPE:
-            LOGGER.info(f'{attribute} == LimbAttribute.BUILD_TYPE')
-            LOGGER.info(f'returning {LimbTypeComboBox}')
             return LimbTypeComboBox
 
+        widget_type = MAYA_ATTR_TYPE_TO_WIDGET.get(attribute.attribute_type,
+                                                   None)
         if widget_type:
-            LOGGER.info(f'{attribute} in attribute_to_widget dict.')
-            LOGGER.info(f'returning {widget_type}')
             return widget_type
-
         raise RuntimeError(f'Expected a widget_type from attribute '
                            f'{attribute}, got: {widget_type}.')
 
@@ -85,7 +67,9 @@ class SetParametersDialog(QDialog):
             LimbAttribute.GRAPH_DIRECTION,
             LimbAttribute.SECONDARY_GRAPH_DIRECTION,
             LimbAttribute.AUTO_FOLLOW,
-            LimbAttribute.AUTO_MIRROR)
+            LimbAttribute.AUTO_MIRROR,
+            LimbAttribute.RIGHT_HANDED,
+        )
         second_col = (LimbAttribute.ADD_FK,
                       LimbAttribute.IS_FK_CHAIN,
                       LimbAttribute.ADD_IK,
@@ -102,7 +86,7 @@ class SetParametersDialog(QDialog):
         _row = -1
         for i, attribute in enumerate(all_attributes):
             LOGGER.info(f'attribute: {attribute}')
-            widget_type = self._get_widget_type(attribute)
+            widget_type = self.get_widget_type(attribute)
             label = QLabel(attribute)
             LOGGER.info(f'Casting a widget of type: {widget_type} for '
                         f'attribute: {attribute}..')
@@ -136,57 +120,8 @@ class SetParametersDialog(QDialog):
         return self._controller
 
     @property
-    def model(self) -> PymonkModel:
+    def model(self) -> LimbsGraphModel:
         return self._model
-
-    @staticmethod
-    def _get_widget_value(widget: QWidget) -> Any:
-        """
-        Return the appropriate method to get desired output from given widget
-        based on its type.
-        Args:
-            widget: PySide widget instance
-
-        Returns:
-            value
-        """
-        if isinstance(widget, (SidesComboBox, LimbTypeComboBox)):
-            return widget.get()
-        elif isinstance(widget, (AxisComboBox, Axis2DComboBox)):
-            return widget.get_axis_vec()
-        elif isinstance(widget, QSpinBox):
-            return widget.value()
-        elif isinstance(widget, QCheckBox):
-            return widget.isChecked()
-        else:
-            raise ValueError(f'Unable to get value from widget {widget}.')
-
-    @staticmethod
-    def _set_widget_value(widget: QWidget, value: Any):
-        """
-        Uses the appropriate method from given widget, based on its type, to
-        set it's new current value from value argument.
-        Args:
-            widget: PySide widget instance
-            value: new value to set for the given widget
-
-        Raises:
-            ValueError: if widget is of an unexpected type.
-        """
-        widget.setVisible(True)
-        if isinstance(widget, (AxisComboBox, Axis2DComboBox)):
-            return widget.set_current_axis(value)
-        elif isinstance(widget, SidesComboBox):
-            LOGGER.info(f'value: {value}')
-            value = value.capitalize()
-            return widget.setCurrentText(value)
-        elif isinstance(widget, LimbTypeComboBox):
-            return widget.setCurrentText(value)
-        elif isinstance(widget, QSpinBox):
-            return widget.setValue(value)
-        elif isinstance(widget, QCheckBox):
-            return widget.setChecked(value)
-        raise ValueError(f'Unable to set value {value} for widget {widget}.')
 
     def _validate_params(self):
         """
@@ -197,17 +132,17 @@ class SetParametersDialog(QDialog):
         attributes_dict = {}
         for attribute in self.attributes:
             widget = self.widgets.get(attribute)
-            attributes_dict[attribute] = self._get_widget_value(widget)
+            attributes_dict[attribute] = get_widget_value(widget)
 
         self.model.user_attributes_dict.update(attributes_dict)
         self.done(1)
 
     @property
-    def target_limb_model(self):
+    def target_limb_model(self) -> MayaLimbModel:
         """
         Get target_limb_model from models
-        :return: target LimbModel.
-        :rtype: LimbModel
+        Returns:
+            target LimbModel.
         """
         target_limb_models = list(self.model.target_limb_models)
 
@@ -215,12 +150,14 @@ class SetParametersDialog(QDialog):
         for limb_model in target_limb_models:
             LOGGER.info(f'    - {limb_model}')
 
-        assert target_limb_models, f'Expected a list with 1 target_limb_model' \
-                                   f', got {target_limb_models}.'
+        if not target_limb_models:
+            raise ValueError(f'Expected a list with 1 target_limb_model, got: '
+                             f'{target_limb_models}.')
 
         amount = len(target_limb_models)
-        assert amount == 1, f'Expected a single target_limb_model, got: ' \
-                            f'{amount}.'
+        if not amount == 1:
+            raise ValueError(f'Expected a single target_limb_model, got: '
+                             f'{amount}.')
         return target_limb_models[0]
 
     def set_default_values_from_limb_model(self, limb_model: MayaLimbModel):
@@ -231,8 +168,9 @@ class SetParametersDialog(QDialog):
         """
         self.setWindowTitle(limb_model.name())
 
-        # limb = ExtendedMayaLimb(model=limb_model)
-        limb = MayaLimb(limb_model)
+        # limb = ExtendedMayaLimb(model=limb_model)  # deprecated
+        # limb = MayaLimb(limb_model)  # not accurate
+        limb = get_maya_limb_from_model(limb_model)
 
         # Add extra attributes for Eye Limbs
         # TODO - Refactor later with:
@@ -241,7 +179,7 @@ class SetParametersDialog(QDialog):
         #  attributes per limb type (Eye, Tongue).
         if limb.type == PymonkEnum.EYE:
             self.attributes += EyeLimbAttribute.EYE_USER_SETTINGS
-        # ----------------------------------------------------------------------
+        # --------------------------------------------------------------------
 
         user_settings_dict = limb.get_user_settings_attributes_dict(
                 self.attributes)
@@ -250,7 +188,7 @@ class SetParametersDialog(QDialog):
         for attribute, value in user_settings_dict.items():
             LOGGER.info(f'attribute: {attribute}')
             LOGGER.info(f'value: {value}')
-            self._set_widget_value(self.widgets.get(attribute), value)
+            set_widget_value(self.widgets.get(attribute), value)
             label = self.labels.get(attribute)
             label.setVisible(True)
 
