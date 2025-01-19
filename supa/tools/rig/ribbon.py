@@ -39,10 +39,10 @@ class Ribbon(AMTool):
             raise SelectionError(f'Expected only 1 PymelLimb, got '
                                  f'{len(selected_limb_models)}')
         pymel_limb = selected_limb_models[0]
-        limb_settings = pymonk_controller.get_limb_settings_from_pymel_limb(
-            pymel_limb)
-        builder = RibbonRigBuilder(pymel_limb=pymel_limb,
-                                   limb_settings=limb_settings)
+        # limb_settings = pymonk_controller.get_limb_settings_from_pymel_limb(
+        #     pymel_limb)
+        limb = get_limb()
+        builder = RibbonRigBuilder(limb)
         builder.build()
 
 

@@ -509,8 +509,7 @@ class PymonkViewController(_PymonkViewAnimController):
         for target_limb in self.model.limbs.target_limbs:
             target_limb.mirror_guides(from_side=self.from_side,
                                       mirror_vector=self.mirror_vector,
-                                      custom_shapes=False,
-                                      recursive=True)
+                                      custom_shapes=False)
             # self.asset_controller.mirror_limb_guides(target_limb,
             #                                          custom_shapes=False)
 
@@ -520,8 +519,7 @@ class PymonkViewController(_PymonkViewAnimController):
         for target_limb in self.model.limbs.target_limbs:
             target_limb.mirror_guides(from_side=self.from_side,
                                       mirror_vector=self.mirror_vector,
-                                      custom_shapes=True,
-                                      recursive=False)
+                                      custom_shapes=True)
             # self.asset_controller.mirror_limb_guides(target_limb,
             #                                          custom_shapes=True)
 
