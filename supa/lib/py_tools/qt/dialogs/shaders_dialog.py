@@ -7,7 +7,7 @@ from smks_core.exceptions import ReferencedShadingError
 from smks_core.maya.pymel.virtual_instances.get import cast_node
 from smks_core.maya.rigging.shaders import remove_reference_shader_edits
 from smks_core.maya.shaders import (get_assigned_shaders,
-                                    assignObjectListToShader, unassign_shader)
+                                    assign_shader_to_items, unassign_shader)
 from smks_core.maya.nodes.shapes.get.pymel import (get_ghost_shapes,
                                                    get_intermediate_state)
 
@@ -321,8 +321,8 @@ class ShadersDialog(MayaDialog):
             raise RuntimeError('Aborted by user')
         try:
             shader_to_assign = str(self.shaders[shader_index])
-            assignObjectListToShader(objList=[self.selected_shape],
-                                             shader=self.shaders[shader_index])
+            assign_shader_to_items([self.selected_shape],
+                                   shader=self.shaders[shader_index])
 
         except ReferencedShadingError as e:
             dialog = ConfirmDialog(
@@ -335,9 +335,8 @@ class ShadersDialog(MayaDialog):
                         f'continue ?')
             if dialog.exec_():
                 remove_reference_shader_edits(e.reference, e.shape)
-
-                assignObjectListToShader(objList=[self.selected_shape],
-                                         shader=cast_node(shader_to_assign))
+                assign_shader_to_items([self.selected_shape, ],
+                                       shader_to_assign)
 
     @show_error_dialog
     def _unassign_shader(self):
