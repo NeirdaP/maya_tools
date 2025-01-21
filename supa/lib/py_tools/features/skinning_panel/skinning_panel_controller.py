@@ -178,7 +178,7 @@ class SkinningPanelController(SkinViewController):
         self.influence_association3 = INFLUENCE_ASSOCIATIONS[index]
 
     def _mass_skin_action(self):
-        for destination_item in self.destination_items:
+        for destination_item in self.destination_components:
             self._skin_action(
                     source_skin_cluster=self.selected_source_skin_cluster,
                     dest_skin_cluster=self.selected_destination_skin_cluster,
@@ -193,7 +193,7 @@ class SkinningPanelController(SkinViewController):
         Select destination items and a source item last.
         """
         _mirror = MirrorTuple(search='l_', replace='r_')
-        for destination_item in self.destination_items:
+        for destination_item in self.destination_components:
             self._mass_skin_action(mirror=_mirror)
 
     @show_error_dialog
@@ -255,8 +255,7 @@ class SkinningPanelController(SkinViewController):
         if not selected_joints:
             raise SelectionError('Please select at least on joint to bind a '
                                  'new SkinCluster to destination geometry.')
-        for destination_geo in self.destination_items:
-            add_skin_cluster_to_geometry(destination_geo, self.selected_joints)
+        add_skin_cluster_to_geometry(self.dest_geometry, self.selected_joints)
 
     @show_error_dialog
     def set_skin_cluster_geometry(self, geometry):
