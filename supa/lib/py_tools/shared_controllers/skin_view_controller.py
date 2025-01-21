@@ -21,10 +21,10 @@ from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
 
 from smks_core.maya.nodes.deformers.skin_clusters.set.pymel import (
     update_dest_skin_cluster)
-from smks_core.maya.deformers.skin_clusters.tools import (
-    copy_skin, create_destination_skin_cluster_from_source,
+from smks_core.maya.nodes.deformers.skin_clusters.tools import (
     get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters,
-    get_shape_orig)
+    copy_skin, get_shape_orig, create_destination_skin_cluster_from_source)
+
 from smks_core.maya.nodes.shapes.get.cmds import get_deformables_from_items
 from smks_core.maya.nodes.tools import check_maya_geometry
 from smks_core.maya.selection.pymel import get_related_transforms
