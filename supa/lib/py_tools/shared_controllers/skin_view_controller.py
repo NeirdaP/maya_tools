@@ -1,4 +1,4 @@
-from typing import Callable, List
+from typing import Callable, List, Optional
 
 import pymel.core as pm
 from pymel.core import PyNode
@@ -21,13 +21,12 @@ from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
 
 from smks_core.maya.nodes.deformers.skin_clusters.set.pymel import (
     update_dest_skin_cluster)
-from smks_core.maya.nodes.deformers.skin_clusters.tools import (copy_skin,
-                                                                create_destination_skin_cluster_from_source,
-                                                                get_geometries_from_items,
-                                                                make_skin_cluster_unique,
-                                                                restore_skin_clusters,
-                                                                get_shape_orig)
+from smks_core.maya.deformers.skin_clusters.tools import (
+    copy_skin, create_destination_skin_cluster_from_source,
+    get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters,
+    get_shape_orig)
 from smks_core.maya.nodes.shapes.get.cmds import get_deformables_from_items
+from smks_core.maya.nodes.tools import check_maya_geometry
 from smks_core.maya.selection.pymel import get_related_transforms
 from smks_core.python.lists import get_list_as_string
 from smks_core.python.object_types import check_type
@@ -170,7 +169,8 @@ class SkinViewController(MayaRiggingController):
     surface_association = model_property('surface_association', None)
     yes_for_all = model_property('yes_for_all', None)
     source_item = model_property('source_item', None)
-    destination_items = model_property('destination_items', None)
+    dest_geometry = model_property('dest_geometry', None)
+    destination_components = model_property('destination_items', None)
     source_skin_clusters = model_property('source_skin_clusters', None)
     dest_skin_clusters = model_property('dest_skin_clusters', None)
     selected_source_skin_cluster = model_property(
@@ -194,7 +194,7 @@ class SkinViewController(MayaRiggingController):
 
     @property
     def destination_geos(self):
-        return get_geometries_from_items(self.destination_items)
+        return get_geometries_from_items(self.destination_components)
 
     @property
     def destination_geo(self):
@@ -202,24 +202,24 @@ class SkinViewController(MayaRiggingController):
         if len(destination_geos) > 1:
             raise SelectionError('Found more than one geometry from '
                                  f'self.destination_items: '
-                                 f'{self.destination_items}.')
+                                 f'{self.destination_components}.')
         elif not destination_geos:
             raise SelectionError('No geometry could be found from '
                                  f'self.destination_items: '
-                                 f'{self.destination_items}.')
+                                 f'{self.destination_components}.')
         geo, components = self.destination_geos.items()
         return geo
 
     def set_source_item(self, item):
         self.source_item = item
 
-    def _set_selected_source_skin_cluster(self, skin_cluster: str):
+    def _set_selected_source_skin_cluster(self, skin_cluster: Optional[str]):
         self.selected_source_skin_cluster = skin_cluster
         self.view.source_skin_cluster_widget.update_selected_skin_cluster(
                 skin_cluster)
 
     def _set_selected_destination_skin_cluster(self,
-                                               skin_cluster: str):
+                                               skin_cluster: Optional[str]):
         LOGGER.info(f'Setting destination skin_cluster...')
         LOGGER.info(f'skin_cluster: {skin_cluster}')
         self.selected_destination_skin_cluster = skin_cluster
@@ -241,6 +241,8 @@ class SkinViewController(MayaRiggingController):
         """
         self.source_skin_clusters = self._set_geometry_from_deformable(
                 deformable, widget, self._set_selected_source_skin_cluster)
+        if not self.source_skin_clusters:
+            self._set_selected_source_skin_cluster(None)  # reset field
         if len(self.source_skin_clusters) == 1:
             self._set_selected_source_skin_cluster(
                     self.source_skin_clusters[0].nodeName())
@@ -261,20 +263,21 @@ class SkinViewController(MayaRiggingController):
             widget: QWidget subclass instance of type SkinClusterInputWidget.
         """
         skin_clusters = []
-        if not isinstance(transforms, list):
-            raise TypeError(f'Expected list, got: {transforms} of type '
-                            f'{type(transforms)}.')
+        check_type(transforms, list, 'transforms')
+
         str_items = [str(item) for item in transforms]
         deformables = get_deformables_from_items(str_items)
         if len(deformables) > 1:
             raise TooManyDeformablesError('Expected only one deformable shape,'
                                           f' got: {deformables}.')
-        deformable = pm.PyNode(deformables[0])
+        self.dest_geometry = pm.PyNode(deformables[0])
         skin_clusters = self._set_geometry_from_deformable(
-                deformable, widget,
+                self.dest_geometry, widget,
                 self._set_selected_destination_skin_cluster,
                 selected_components=selected_items)
         self.dest_skin_clusters = skin_clusters
+        if not self.dest_skin_clusters:
+            self._set_selected_destination_skin_cluster(None) # reset field
         if len(self.dest_skin_clusters) == 1:
             self._set_selected_destination_skin_cluster(
                     self.dest_skin_clusters[0].nodeName())
@@ -395,8 +398,6 @@ class SkinViewController(MayaRiggingController):
             # check_weights_copy(source_geo, source_skin_cluster,
             #                    destination_geo, dest_skin_cluster)
 
-
-
     def set_source_geometry_from_selection(self):
         deformable = self.selected_deformable
         self._set_source_geometry(deformable,
@@ -404,12 +405,15 @@ class SkinViewController(MayaRiggingController):
         self.set_source_item(deformable)
 
     def set_destination_geometry_from_selection(self):
-        destination_items = self.selected_items
-        geometries = get_related_transforms(destination_items)
+        # use selected items to get components as well
+        deformable_components = self.selected_deformable_components
+        geometries = get_related_transforms(deformable_components)
+        for item in geometries:
+            check_maya_geometry(f'{item}')
         self._set_destination_geometry(geometries,
                                        self.view.dest_skin_cluster_widget,
-                                       selected_items=destination_items)
-        self.destination_items = destination_items
+                                       selected_items=deformable_components)
+        self.destination_components = deformable_components
 
     @undoable
     @show_error_dialog
@@ -418,7 +422,7 @@ class SkinViewController(MayaRiggingController):
         source_item = self.source_item
         source_skin_clusters = self.source_skin_clusters
         source_skin_cluster = pm.PyNode(self.selected_source_skin_cluster)
-        dest_items = self.destination_items
+        dest_items = self.destination_components
         dest_skin_clusters = self.dest_skin_clusters
 
         dest_skin_cluster = self.selected_destination_skin_cluster
@@ -443,12 +447,14 @@ class SkinViewController(MayaRiggingController):
 
         for geo, components in self.destination_geos.items():
             geometry = pm.PyNode(geo)
-            dest_shape_orig = get_shape_orig(dest_skin_clusters[0],
-                                        recursive=True)
+
             dest = SkinClusterTuple(geometry=geometry,
                                     skin_clusters=dest_skin_clusters,
                                     skin_cluster=dest_skin_cluster)
             dest.index = self._prepare_skin_cluster_for_copy_skin(dest)
+
+            dest_shape_orig = get_shape_orig(dest_skin_clusters[0],
+                                             recursive=True)
             dest.shape_orig = dest_shape_orig
 
             try:

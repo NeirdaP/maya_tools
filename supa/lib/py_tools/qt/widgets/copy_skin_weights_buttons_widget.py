@@ -43,7 +43,6 @@ class CopySkinWeightsButtonsWidget(QWidget):
         self.create_new_skin_cluster_btn = SmartButton(icon=SmartIcon(
                 'create'))
 
-
         source_label = QLabel('Source')
         source_label.setAlignment(Qt.AlignCenter)
         destination_label = QLabel('Destination')
