@@ -22,7 +22,7 @@ from smks_core.maya.nodes.deformers.skin_clusters.tools import (
 from smks_core.maya.nodes.deformers.skin_clusters.constants import (
     INFLUENCE_ASSOCIATIONS)
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import \
-    SkinProxyBuilder
+    SkinProxyRigBuilder
 
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
@@ -210,7 +210,7 @@ class SkinningPanelController(SkinViewController):
             for pymel_limb in self.selected_limb_models:
                 limb_settings = self.get_limb_settings_from_pymel_limb(
                     pymel_limb)
-                skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
+                skin_proxy_builder = SkinProxyRigBuilder(pymel_limb, limb_settings)
                 skin_proxy_builder.items = get_connected_elements(
                         'skin_joints')
                 skin_proxy_builder.pre_inter = self.pre_inter
