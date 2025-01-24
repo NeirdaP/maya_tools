@@ -2,7 +2,6 @@ from pathlib import Path
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core import Attribute
 
 from smks_core.logging import SPACE, get_
 
@@ -11,8 +10,8 @@ from smks_core.file.tools import get_constant_from_file_ast
 from smks_core.maya.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.constraints.get.pymel import get_incoming_constraint
 from smks_core.maya.constraints.enums import ConstraintType
-from smks_core.maya.nodes.deformers.skin_clusters.get.cmds import \
-    get_skin_clusters_from_selection
+from smks_core.maya.nodes.deformers.skin_clusters.get.cmds import (
+    get_skin_clusters_from_selection)
 from smks_core.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
@@ -117,7 +116,7 @@ class CharacterPatcher(AbstractPatcher):
         self.log.info(f'Setting attr: {attr} to value: {value}.')
         cmds.setAttr(attr, value)
 
-    def maya_attr(self, node_attr) -> Attribute:
+    def maya_attr(self, node_attr) -> pm.Attribute:
         assert '.' in node_attr, 'Expected attr name including .'
         return pm.PyNode(f'{self.namespace}{node_attr}')
 
@@ -157,19 +156,19 @@ class CharacterPatcher(AbstractPatcher):
         return self._cog_null
 
     @property
-    def female_attr(self) -> Attribute:
+    def female_attr(self) -> pm.Attribute:
         return self._female_attr
 
     @property
-    def eyelashes_attr(self) -> Attribute:
+    def eyelashes_attr(self) -> pm.Attribute:
         return self._eyelashes_attr
 
     @property
-    def lineup_attr(self) -> Attribute:
+    def lineup_attr(self) -> pm.Attribute:
         return self._lineup_attr
 
     @property
-    def woman_lips_attr(self) -> Attribute:
+    def woman_lips_attr(self) -> pm.Attribute:
         return self._woman_lips_attr
 
     @property

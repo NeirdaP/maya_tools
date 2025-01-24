@@ -68,7 +68,7 @@ class SetParametersDialog(QDialog):
             LimbAttribute.SECONDARY_GRAPH_DIRECTION,
             LimbAttribute.AUTO_FOLLOW,
             LimbAttribute.AUTO_MIRROR,
-            LimbAttribute.RIGHT_HANDED,
+            LimbAttribute.LEFT_HANDED,
         )
         second_col = (LimbAttribute.ADD_FK,
                       LimbAttribute.IS_FK_CHAIN,

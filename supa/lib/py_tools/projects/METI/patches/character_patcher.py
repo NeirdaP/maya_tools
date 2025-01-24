@@ -1,6 +1,5 @@
-import pymel.core as pm
 from maya import cmds
-from pymel.core import Attribute
+import pymel.core as pm
 
 from smks_core.logging import SPACE, get_
 from smks_core.maya.constraints.enums import ConstraintType
@@ -61,11 +60,11 @@ class CharacterPatcher(AbstractPatcher):
         return self._is_woman
 
     @property
-    def woman_lips_attr(self) -> Attribute:
+    def woman_lips_attr(self) -> pm.Attribute:
         return self._woman_lips_attr
 
     @property
-    def eyelashes_attr(self) -> Attribute:
+    def eyelashes_attr(self) -> pm.Attribute:
         return self._eyelashes_attr
 
     @property
@@ -91,18 +90,18 @@ class CharacterPatcher(AbstractPatcher):
         return self._has_eyelashes
 
     @property
-    def lineup_attr(self) -> Attribute:
+    def lineup_attr(self) -> pm.Attribute:
         return self._lineup_attr
 
     @property
     def cog_null(self):
         return self._cog_null
 
-    def maya_attr(self, node_attr) -> Attribute:
+    def maya_attr(self, node_attr) -> pm.Attribute:
         assert '.' in node_attr, 'Expected attr name including .'
         return pm.PyNode(f'{self.namespace}{node_attr}')
 
-    def maya_node(self, node_name: str) -> Attribute:
+    def maya_node(self, node_name: str) -> pm.Attribute:
         return pm.PyNode(f'{self.namespace}{node_name}')
 
     @try_report
