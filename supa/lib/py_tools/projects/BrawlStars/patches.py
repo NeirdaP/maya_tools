@@ -15,7 +15,7 @@ from smks_core.maya.nodes.create.dg import dg_node
 from smks_core.maya.nodes.deformers.add import add_non_linear
 from smks_core.maya.nodes.deformers.non_linears.get import \
     get_deformer_from_handle
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
@@ -195,7 +195,7 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
     if test_sphere:
         sphere, sphere_node = pm.sphere(
                 n=naming_convention.get_name(f'{base_name}_test_sphere',
-                                             MayaShape.NURBS_SURFACE))
+                                             MayaShapeType.NURBS_SURFACE))
         pm.connectAttr(stretch_ratio_attr, sphere.scaleX)
         pm.connectAttr(mass_comp_attr, sphere.scaleY)
         pm.connectAttr(stretch_ratio_attr, sphere.scaleZ)
