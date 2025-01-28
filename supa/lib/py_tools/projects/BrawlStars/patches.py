@@ -10,15 +10,19 @@ from smks_core.maya.constraints.tools.cmds import remove_constraints
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.display import set_color
+from smks_core.maya.nodes.create.dag import dag_node
+from smks_core.maya.nodes.create.dg import dg_node
 from smks_core.maya.nodes.deformers.add import add_non_linear
 from smks_core.maya.nodes.deformers.non_linears.get import \
     get_deformer_from_handle
+from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType, RigDagType
 
 from smks_core.maya.rigging.volume_preservation import (get_stretch_ratio_attr,
                                                         add_volume_preservation)
@@ -40,7 +44,7 @@ def insert_child_null(item, name, transform_ref=None):
     else:
         item = item_homonyms[0]
         children = mc.listRelatives(item, c=True)
-        child_null = mc.createNode('transform', n=name)
+        child_null = dag_node(name, transform_type=MayaXform.TRANSFORM)
 
         mc.parent(child_null, item, r=True)
         if transform_ref:
@@ -74,8 +78,8 @@ def lamp_patch():
         #     LOGGER.warning('No curve_null could be found for {}.'.format(
         #         anim_null))
         for channel in 'trs':
-            md = pm.createNode('multiplyDivide', n='{}_{}_md'.format(
-                anim_null, channel))
+            md = dg_node(MayaDgType.MULTIPLY_DIVIDE,
+                         f'{anim_null}_{channel}_md')
             if channel == 's':
                 md.input1.set(1, 1, 1)
             else:
@@ -158,25 +162,23 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
         curve, curve_node = pm.polyToCurve(
             edge, form=2, degree=1, conformToSmoothMeshPreview=1,
             n=naming_convention.get_name(f'{base_name}_{i + 1}',
-                                         MayaNodeType.NURBS_CURVE))
+                                         MayaDgType.NURBS_CURVE))
         curves.append(curve)
     LOGGER.info(f'{SPACE}curves: {curves}')
 
     loft, loft_node = pm.loft(curves, n=naming_convention.get_name(
-        base_name, MayaNodeType.LOFT))
+        base_name, MayaDgType.LOFT))
     LOGGER.info(f'{SPACE}loft: {loft}')
     LOGGER.info(f'{SPACE}loft_node: {loft_node}')
 
     loft_shape = loft.getShapes()[0]
     LOGGER.info(f'{SPACE}loft_shape: {loft_shape}')
 
-    cfsi = pm.createNode(MayaNodeType.CURVE_FROM_SURFACE_ISO,
-                         n=f'{base_name}_cfsi')
+    cfsi = dg_node(MayaDgType.CURVE_FROM_SURFACE_ISO, f'{base_name}_cfsi')
     cfsi.isoparmValue.set(0.5)
     pm.connectAttr(loft_shape.worldSpace[0], cfsi.inputSurface)
 
-    curve_info = pm.createNode(MayaNodeType.CURVE_INFO,
-                               n=f'{base_name}_ci')
+    curve_info = dg_node(MayaDgType.CURVE_INFO, f'{base_name}_ci')
     pm.connectAttr(cfsi.outputCurve, curve_info.inputCurve)
 
     # rest_value = curve_info.arcLength.get()
@@ -193,7 +195,7 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
     if test_sphere:
         sphere, sphere_node = pm.sphere(
                 n=naming_convention.get_name(f'{base_name}_test_sphere',
-                                             MayaNodeType.NURBS_SURFACE))
+                                             MayaShape.NURBS_SURFACE))
         pm.connectAttr(stretch_ratio_attr, sphere.scaleX)
         pm.connectAttr(mass_comp_attr, sphere.scaleY)
         pm.connectAttr(stretch_ratio_attr, sphere.scaleZ)
@@ -216,8 +218,9 @@ def squash_patch(geometries, edges, face_root='face_anim_root',
                  anim_root='ROOT', apply_patch=True,
                  naming_convention=DEFAULT_NAMING_CONVENTION):
     LOGGER.info('Applying Squash patch...')
-    squash_system_grp = pm.createNode(
-        'transform', n=naming_convention.get_name('squash_system', 'group'))
+    squash_system_grp = dag_node(
+            naming_convention.get_name('squash_system', RigDagType.GROUP),
+            transform_type=MayaXform.TRANSFORM)
 
     head_rivet = create_rivet(edges, name='head')
     pm.parent(head_rivet, squash_system_grp)

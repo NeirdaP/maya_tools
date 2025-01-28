@@ -284,6 +284,7 @@ class PymonkViewController(_PymonkViewAnimController):
     (Don't forget to build the final rig when done)
         """
         selected_transforms = self.maya_controller.selected_transforms
+        print(selected_transforms)
         height, size = get_height_and_size_from_items(selected_transforms)
 
         asset = self.get_initialized_asset()

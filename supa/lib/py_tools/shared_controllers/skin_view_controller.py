@@ -26,7 +26,7 @@ from smks_core.maya.nodes.deformers.skin_clusters.tools import (
     copy_skin, get_shape_orig, create_destination_skin_cluster_from_source)
 
 from smks_core.maya.nodes.shapes.get.cmds import get_deformables_from_items
-from smks_core.maya.nodes.tools import check_maya_geometry
+from smks_core.maya.nodes.types.checks import check_maya_geometry_transform
 from smks_core.maya.selection.pymel import get_related_transforms
 from smks_core.python.lists import get_list_as_string
 from smks_core.python.object_types import check_type
@@ -409,7 +409,7 @@ class SkinViewController(MayaRiggingController):
         deformable_components = self.selected_deformable_components
         geometries = get_related_transforms(deformable_components)
         for item in geometries:
-            check_maya_geometry(f'{item}')
+            check_maya_geometry_transform(f'{item}')
         self._set_destination_geometry(geometries,
                                        self.view.dest_skin_cluster_widget,
                                        selected_items=deformable_components)
