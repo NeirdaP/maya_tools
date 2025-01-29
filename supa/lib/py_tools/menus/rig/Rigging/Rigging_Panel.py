@@ -2,8 +2,8 @@
 import traceback
 
 from supa.lib.py_tools.features.rigging_dialog.model import Model
-from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import \
-    RiggingDialog
+from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import (
+    RiggingDialog)
 
 try:
     from supa.lib.py_tools.features.skinning_panel.skinning_panel_controller\

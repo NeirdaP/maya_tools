@@ -52,7 +52,8 @@ class SkinningDialogTool(AMTool):
             skinning_panel_controller import SkinningPanelController
 
         controller = SkinningPanelController(self.model, self.view)
-        controller.view.show()
+        # controller.view.show()
+        controller.show_view()
 
 
 SkinningDialogTool(get_toolbox_for(__file__))

@@ -46,10 +46,15 @@ class CopySkin(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from smks_core.maya.deformers.skin_clusters.tools import copy_skin
-        source_geo = self.source_geo
-        for destination_geo in self.destination_geometries:
-            copy_skin(source_geo=source_geo, destination_geo=destination_geo)
+        # from smks_core.maya.deformers.skin_clusters.tools import copy_skin
+        #
+        # source_geo = self.source_geo
+        # for destination_geo in self.destination_geometries:
+        #     copy_skin(source_geo=source_geo, destination_geo=destination_geo)
+        from smks_core.maya.controllers.rigging_controller import (
+            MayaRiggingController)
+        controller = MayaRiggingController()
+        controller.copy_skin()
 
 
 CopySkin(get_toolbox_for(__file__))

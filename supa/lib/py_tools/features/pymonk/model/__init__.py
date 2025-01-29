@@ -1,17 +1,18 @@
 from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import \
-    BasePymonkModel
-from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import \
-    LimbsGraphModel
-from supa.lib.py_tools.features.pymonk.model.guides_graph_model import \
-    GuidesGraphModel
-from supa.lib.py_tools.features.pymonk.model.picker_graph_model import \
-    PickerGraphModel
+from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import (
+    BasePymonkModel)
+from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import (
+    LimbsGraphModel)
+from supa.lib.py_tools.features.pymonk.model.guides_graph_model import (
+    GuidesGraphModel)
+from supa.lib.py_tools.features.pymonk.model.picker_graph_model import (
+    PickerGraphModel)
+from supa.lib.py_tools.features.skinning_panel.skin_model import Model
 
 
-class PymonkModel(object):
+class PymonkModel(Model):
     """
     Meta Model that centralises all different models needed for the different
     Pymonk graph views.
