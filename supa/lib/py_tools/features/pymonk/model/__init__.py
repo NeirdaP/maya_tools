@@ -11,9 +11,10 @@ from supa.lib.py_tools.features.pymonk.model.guides_graph_model import (
     GuidesGraphModel)
 from supa.lib.py_tools.features.pymonk.model.picker_graph_model import (
     PickerGraphModel)
+from supa.lib.py_tools.features.skinning_panel.skin_model import Model
 
 
-class PymonkModel(object):
+class PymonkModel(Model):
     """
     Meta Model that centralises all different models needed for the different
     Pymonk graph views.
@@ -27,9 +28,10 @@ class PymonkModel(object):
         self._animation_picker_graph_model = PickerGraphModel()
         self._constraint_msh_grp = False
         self._create_fly = False
-        self._delete_memory_locs = False
-        self._delete_protected_groups = False
-        self._from_side = SideName.LEFT
+        self._create_cog = False
+        self._memory_locs = False
+        self._protected_groups = True
+        self._from_side = PymonkEnum.LEFT
 
     @property
     def limbs(self):
@@ -73,8 +75,9 @@ class PymonkModel(object):
     # @measure_elapsed_time
     def current_root_limb_model_index(self):
         """
+        integer property stored through a private attribute in the PymonkModel.
         Returns:
-            stored index for the current root limb models.
+            stored index for the current root limb models
         """
         return self._current_root_limb_model_index
 
@@ -84,7 +87,7 @@ class PymonkModel(object):
 
     @constraint_msh_grp.setter
     def constraint_msh_grp(self, value):
-        check_type(value, int)
+        check_type(value, int, 'constraint_msh_grp value')
         self._constraint_msh_grp = value
 
     @property
@@ -93,8 +96,19 @@ class PymonkModel(object):
 
     @create_fly.setter
     def create_fly(self, value):
-        check_type(value, int)
+        check_type(value, int, 'create_fly value')
         self._create_fly = value
+        LOGGER.info(f'self.create_fly: {self.create_fly}')
+
+    @property
+    def create_cog(self):
+        return self._create_cog
+
+    @create_cog.setter
+    def create_cog(self, value):
+        check_type(value, int, 'create_cog value')
+        self._create_cog = value
+        LOGGER.info(f'self.create_cog: {self.create_cog}')
 
 
     @property

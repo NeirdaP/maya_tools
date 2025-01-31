@@ -1,8 +1,11 @@
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.projects.JOBS.patches.generic import patch_generic
+from supa.lib.py_tools.projects.JOBS.patches.generic import (patch_generic,
+                                                             patch_dog001)
 
-PROJECT_PATCHES = {'JOBS': {'generic02': patch_generic},
-                   '': {}}
+PROJECT_PATCHES = {
+    'JOBS': {'generic02': patch_generic},
+    'JOBS': {'dog001': patch_dog001},
+    '': {}}
 
 
 def get_asset_patch_function(project, asset):

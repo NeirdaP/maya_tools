@@ -1,16 +1,18 @@
 """Reset Attrs Rig Dialog Module."""
+from supa.lib.py_tools.features.attributes.attributes_controller import \
+    AttributesController
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class ResetAttrsRigDialog(AMTool):
+class ResetAttrsRigDialogTool(AMTool):
     """
     <p><h3>Store default Values to Reset Selected Items' Attributes</h3></p>
     """
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(ResetAttrsRigDialog, self).__init__(toolbox)
+        super().__init__(toolbox)
         self.model = None
 
     def title(self):
@@ -37,10 +39,15 @@ class ResetAttrsRigDialog(AMTool):
         if not self.model or force_init_model:
             print('creating new models')
             self.model = reset_attributes_dialog.ResetAttributesModel()
-        my_ui = ResetAttributesRigDialog(self.model)
-        my_ui.show()
+
+
+        view = ResetAttributesRigDialog(self.model)
+
+        controller = AttributesController(self.model, view)
+        controller.show_view()
+
         # maya.cmds.headsUpMessage(
         #     'Selected {} animation curves.'.format(amount))
 
 
-ResetAttrsRigDialog(get_toolbox_for(__file__))
+ResetAttrsRigDialogTool(get_toolbox_for(__file__))

@@ -16,7 +16,7 @@ from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import \
     get_skin_cluster
 
 from smks_core.maya.nodes.deformers.skin_clusters.tools import (
-    copy_skin, export_skin_weights_to_file, import_skin_weights_from_file,
+    export_skin_weights_to_file, import_skin_weights_from_file,
     MirrorTuple, create_unique_skin_cluster_duplicate,
     add_skin_cluster_to_geometry)
 from smks_core.maya.nodes.deformers.skin_clusters.constants import (
@@ -29,6 +29,7 @@ from smks_core.pymonk.controllers.pymonk_pipe_controller import (
 
 from smks_core.python.file_paths import check_file_exists
 from smks_core.pipe.file_paths import (increment_file_path)
+from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
 from smks_core.python.properties import model_property
@@ -69,7 +70,6 @@ class SkinningPanelController(SkinViewController):
     def __init__(self, model, view):
         super().__init__(model, view)
 
-
         self.pre_inter = 0
         self.post_inter = 0
 
@@ -84,6 +84,12 @@ class SkinningPanelController(SkinViewController):
 
         self.view.set_controller(self)
         self.set_surface_association(SurfaceAssociation.CLOSEST_POINT)
+        self.set_influence_association1(
+                INFLUENCE_ASSOCIATIONS.index(InfluenceAssociation.LABEL))
+        self.set_influence_association2(INFLUENCE_ASSOCIATIONS.index(
+                InfluenceAssociation.NAME))
+        self.set_influence_association3(INFLUENCE_ASSOCIATIONS.index(
+                InfluenceAssociation.ONE_TO_ONE))
 
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -164,29 +170,37 @@ class SkinningPanelController(SkinViewController):
 
         return skinned
 
-    def set_surface_association(self, text):
-        self.surface_association = text
-
     #         ___
     # \  / | |__  |  |
     #  \/  | |___ |/\|
-    def set_influence_association1(self, index):
-        self.influence_association1 = INFLUENCE_ASSOCIATIONS[index]
+    def set_surface_association(self, text: str):
+        check_type(text, str, 'surface_association text')
+        LOGGER.info(f'text: {text}')
+        self.model.surface_association = text
+        LOGGER.info(f'self.surface_association: {self.surface_association}')
 
-    def set_influence_association2(self, index):
-        self.influence_association2 = INFLUENCE_ASSOCIATIONS[index]
+    def set_influence_association1(self, index: int):
+        self.model.influence_association1 = INFLUENCE_ASSOCIATIONS[index]
+        LOGGER.info(f'self.influence_association1: '
+                    f'{self._influence_association1}')
 
-    def set_influence_association3(self, index):
-        self.influence_association3 = INFLUENCE_ASSOCIATIONS[index]
+    def set_influence_association2(self, index: int):
+        self.model.influence_association2 = INFLUENCE_ASSOCIATIONS[index]
+        LOGGER.info(f'self.influence_association2: '
+                    f'{self._influence_association2}')
+
+    def set_influence_association3(self, index: int):
+        self.model.influence_association3 = INFLUENCE_ASSOCIATIONS[index]
+        LOGGER.info(f'self.influence_association3: '
+                    f'{self._influence_association3}')
 
     def _mass_skin_action(self):
         for destination_item in self.destination_components:
-            self._skin_action(
-                    source_skin_cluster=self.selected_source_skin_cluster,
-                    dest_skin_cluster=self.selected_destination_skin_cluster,
-                    source_geo=self.source_item,
-                    destination_geo=destination_item,
-                    mirror=_mirror)
+            self._skin_action(self.selected_source_skin_cluster,
+                              self.selected_destination_skin_cluster,
+                              self.source_item,
+                              destination_item,
+                              mirror=_mirror)
 
     def _mirror_skin(self):
         """
@@ -218,30 +232,6 @@ class SkinningPanelController(SkinViewController):
                 skin_proxy_builder.name = my_instance.textValue()
 
                 skin_proxy_builder.build()
-
-    @show_error_dialog
-    def copy_skin(self):
-        """
-        Copy Skin.
-
-        Select destination items and a source item last.
-        """
-        LOGGER.info('running copy_skin...')
-        selected_deformables = self.selected_deformables
-        source_item = selected_deformables.pop(-1)
-        LOGGER.info(f'source_item: {source_item}')
-        destination_geos = selected_deformables
-        LOGGER.info(f'destination_geos: {destination_geos}')
-        for destination_geo in destination_geos:
-            source_skin_cluster = get_skin_cluster(source_item)
-            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
-            dest_skin_cluster = get_skin_cluster(destination_geo)
-            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
-            self._skin_action(source_skin_cluster=source_skin_cluster,
-                              dest_skin_cluster=dest_skin_cluster,
-                              source_geo=source_item,
-                              destination_geo=destination_geo,
-                              mirror=None)
 
     @show_error_dialog
     def create_unique_skin_cluster_duplicate(self):
@@ -355,21 +345,6 @@ class SkinningPanelController(SkinViewController):
         if not file_path:
             file_path = self.file_path
         import_skin_weights_from_file(self.deformable_item, file_path)
-
-    def copy_skin_from_proxy(self, source_skin_proxy,
-                             mirror: MirrorTuple=None):
-        assert isinstance(source_skin_proxy, pm.nt.Transform), (
-            f'Expected a transform node, got: {source_skin_proxy}')
-        selected_deformables = self.selected_deformables
-
-        for destination_geo in selected_deformables:
-            LOGGER.info(f'Copying skin weights from {source_skin_proxy} to '
-                        f'{destination_geo}...')
-            copy_skin(source_geo=source_skin_proxy,
-                      destination_geo=destination_geo,
-                      mirror=mirror,
-                      surface_association=self.surface_association,
-                      influence_association=self.influence_association)
 
     @show_error_dialog
     def export_skin_weights_from_selected(self):
