@@ -1,6 +1,5 @@
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.sides import SideName, MIRROR_SIDES
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.object_types import check_type
 
 from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import (
@@ -31,7 +30,7 @@ class PymonkModel(Model):
         self._create_cog = False
         self._memory_locs = False
         self._protected_groups = True
-        self._from_side = PymonkEnum.LEFT
+        self._from_side = SideName.LEFT
 
     @property
     def limbs(self):

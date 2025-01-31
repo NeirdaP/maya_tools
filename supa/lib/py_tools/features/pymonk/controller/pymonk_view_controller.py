@@ -2,8 +2,6 @@ import subprocess
 from pathlib import Path
 from typing import Tuple, List, Callable
 
-from maya import cmds
-
 from smks_core.exceptions import NoAllSkinSetMembersError
 
 from smks_core.logging import LOGGER
@@ -248,7 +246,7 @@ class PymonkViewController(_PymonkViewAnimController):
         # adapt size to a joint radius (half diameter) and add 10%
         radius = (size * .5) * 1.1
 
-        for guide_jnt in asset.guide_joints:
+        for guide_jnt in asset.root.guide_joints:
             guide_jnt.radius.set(radius)
 
         try:
@@ -262,7 +260,7 @@ class PymonkViewController(_PymonkViewAnimController):
         except Exception as e:
             LOGGER.warning(f'{e}')
 
-    def get_initialized_asset(self) -> MayaAsset:
+    def get_initialized_asset(self) -> Asset:
         """
         Create asset and set its segments based on the create_fly property.
         Returns:
