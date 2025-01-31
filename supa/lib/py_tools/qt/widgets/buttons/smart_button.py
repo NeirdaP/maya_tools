@@ -66,6 +66,7 @@ class SmartButton(QPushButton):
         if self._icon:
             self.setIcon(self.valid_icon)
 
+
     def enable_label(self):
         if self._label:
             self.setText(self.valid_text)
@@ -73,13 +74,6 @@ class SmartButton(QPushButton):
     def enable_tooltip(self):
         if self.valid_tooltip:
             self.setToolTip(self.valid_tooltip)
-
-    # def clicked(self, *args, **kwargs):
-    #     LOGGER.info(f'args: {args}')
-    #     LOGGER.info(f'kwargs: {kwargs}')
-    #     LOGGER.info(f'self.callback: {self.callback}')
-    #
-    #     super().clicked(*args, **kwargs)
 
     def subscribe(self, callback):
         if self._callback:

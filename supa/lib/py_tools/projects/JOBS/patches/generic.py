@@ -175,10 +175,10 @@ def limit_ik_limbs():
             set_limits(item, channel, limb_settings)
 
 
-def patch_eyes():
+def patch_eyes(facial_eye_anim_grp_name='eye_anim_grp'):
     for side in 'lr':
         eye_anim = pm.PyNode(f'{side}_eye_1_anim')
-        facial_eye_anim_grp = f'facial:{side}_eye_anim_grp'
+        facial_eye_anim_grp = f'facial:{side}_{facial_eye_anim_grp_name}'
 
         # duplicate = pm.duplicate(eye_anim, po=True)[0]
         # pm.parentConstraint(duplicate, facial_eye_anim_grp, mo=True)
@@ -234,11 +234,14 @@ def get_dk_anim_path():
 
 
 def set_paws_to_ik():
-    settings = {'clavicle_switch_anim': {'ik': 1}, }
-    for switch_anim, reset_data in settings.items():
-        store_reset_data(switch_anim, reset_data)
-        attr, value = reset_data.items()
-        cmds.setAttr(f'{switch_anim}.{attr}', value)
+    settings = {'clavicle_switch_anim': ('ik', 1), }
+    for core_name, reset_data in settings.items():
+        for side in 'lr':
+            switch_anim = f'{side}_{core_name}'
+            LOGGER.info(f'reset_data: {reset_data}')
+            attr, value = reset_data
+            store_reset_data(switch_anim, {attr: value})
+            cmds.setAttr(f'{switch_anim}.{attr}', value)
 
 
 def patch_generic(namespace='facial:'):
@@ -273,6 +276,7 @@ def patch_dog001():
                'foot_ik': 'traj'}
     patch_dvs(dv_dict)
     set_paws_to_ik()
+    patch_eyes(facial_eye_anim_grp_name='eye_center_anim_null')
 
 
 if pymonk_view_controller and __name__ == pymonk_view_controller.__name__:

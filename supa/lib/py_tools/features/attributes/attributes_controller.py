@@ -28,8 +28,6 @@ class AttributesController(object):
         self._model = model
         self._view = view
 
-        self.view.set_controller(self)
-
     @property
     def model(self):
         return self._model
@@ -70,6 +68,9 @@ class AttributesController(object):
     # |  _ \| | | | __| __/ _ \| '_ \  | |   / _` | | | '_ \ / _` |/ __| |/ / __|
     # | |_) | |_| | |_| || (_) | | | | | |__| (_| | | | |_) | (_| | (__|   <\__ \
     # |____/ \__,_|\__|\__\___/|_| |_|  \____\__,_|_|_|_.__/ \__,_|\___|_|\_\___/
+    def show_view(self):
+        self.view.set_controller(self)
+        self.view.show()
 
     def set_default_value(self):
         """Set Default Value."""
