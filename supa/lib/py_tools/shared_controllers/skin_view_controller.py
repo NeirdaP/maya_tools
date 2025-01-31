@@ -366,7 +366,6 @@ class SkinViewController(MayaRiggingController):
 
         for geo, components in self.destination_geos.items():
             geometry = pm.PyNode(geo)
-
             dest = SkinClusterTuple(geometry=geometry,
                                     skin_clusters=dest_skin_clusters,
                                     skin_cluster=dest_skin_cluster)
@@ -380,7 +379,7 @@ class SkinViewController(MayaRiggingController):
                 # copy_skin(source_skin_cluster, dest_skin_cluster, source_item,
                 #           component_selection=components)
                 self._skin_action(source_skin_cluster, dest_skin_cluster,
-                                  source_item, geo)
+                                  source_item, geo, components=components)
             except NoSkinClusterError as e:
                 LOGGER.warning(str(e))
                 confirm_dialog = ConfirmDialog(f'{e}\nWould you like to '
@@ -420,7 +419,7 @@ class SkinViewController(MayaRiggingController):
                                               ext, remap_dict=_remap_dict)
 
     def show_view(self):
-        self.view.set_controller(self)
+        # self.view.set_controller(self)
         self.view.show()
     # endregion
 

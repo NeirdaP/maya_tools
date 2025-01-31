@@ -24,11 +24,10 @@ class CopySkinWeightsOptionsWidget(QWidget):
 
         # Surface association -------------------------------------------------
         surface_association_layout = QVBoxLayout()
-        self.closest_point_rb = QRadioButton(
-            SurfaceAssociation.CLOSEST_POINT)
+        self.closest_point_rb = QRadioButton(SurfaceAssociation.CLOSEST_POINT)
         self.ray_cast_rb = QRadioButton(SurfaceAssociation.RAY_CAST)
         self.closest_component_rb = QRadioButton(
-            SurfaceAssociation.CLOSEST_COMPONENT)
+                SurfaceAssociation.CLOSEST_COMPONENT)
 
         surface_association_layout.addWidget(QLabel('Surface Association:'))
         surface_association_layout.addWidget(self.closest_point_rb)
@@ -75,6 +74,7 @@ class CopySkinWeightsOptionsWidget(QWidget):
         selected_option = self.sender().text()
 
         # Emit the custom textSignal with the selected option's text
+        LOGGER.info(f'Emitting selected_option: {selected_option}')
         self.surface_association_text_signal.emit(selected_option)
 
     def set_controller(self, controller):
@@ -88,9 +88,11 @@ class CopySkinWeightsOptionsWidget(QWidget):
 
         self.closest_point_rb.clicked.connect(self._set_surface_association)
         self.ray_cast_rb.clicked.connect(self._set_surface_association)
-        self.closest_component_rb.clicked.connect(self._set_surface_association)
+        self.closest_component_rb.clicked.connect(
+                self._set_surface_association)
 
-        for cb in (self.inf_ass1_cb_box, self.inf_ass2_cb_box,
+        for cb in (self.inf_ass1_cb_box,
+                   self.inf_ass2_cb_box,
                    self.inf_ass3_cb_box):
             cb.addItems(INFLUENCE_ASSOCIATIONS)
         self.inf_ass1_cb_box.currentIndexChanged.connect(
@@ -102,8 +104,7 @@ class CopySkinWeightsOptionsWidget(QWidget):
         self.surface_association_text_signal.connect(
             controller.set_surface_association)
 
-        self.closest_point_rb.setChecked(True)
-
+        self.closest_component_rb.setChecked(True)
         self.inf_ass1_cb_box.setCurrentText(controller.influence_association1)
         self.inf_ass2_cb_box.setCurrentText(controller.influence_association2)
         self.inf_ass3_cb_box.setCurrentText(controller.influence_association3)

@@ -2,6 +2,8 @@ import subprocess
 from pathlib import Path
 from typing import Tuple
 
+from maya import cmds
+
 from smks_core.exceptions import NoAllSkinSetMembersError
 
 from smks_core.logging import LOGGER
@@ -9,7 +11,7 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya.builders.tools import (
     get_height_and_size_from_items)
 from smks_core.pymonk.assets.maya.limbs.settings.tools import (
-    get_limb_settings_names)
+    get_limb_settings_names, get_limb_settings)
 
 from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.exceptions import ExistingRigError, ExistingModError
@@ -238,12 +240,25 @@ class PymonkViewController(_PymonkViewAnimController):
 
     @staticmethod
     def _set_asset_guides_dimensions(asset, height, size):
-        fly_guide = asset.guides[2]
+        fly_guide = asset.root.guides[2]
         fly_guide.ty.set(height * 0.66)
+
+        # adapt size to a joint radius (half diameter) and add 10%
+        radius = (size * .5) * 1.1
+
         for guide_jnt in asset.guide_joints:
-            # adapt size to a joint radius (half diameter) and add 10%
-            radius = (size * .5) * 1.1
             guide_jnt.radius.set(radius)
+
+        try:
+            LOGGER.info(f'Setting cog base guide position...')
+            cog = asset.root.children[0]
+            cog_base_guide = cog.guides[0]
+            LOGGER.info(f'cog_base_guide: {cog_base_guide}')
+            cog_base_guide.ty.set(height * 0.5)
+            cog.guide_joints[0].radius.set(radius * 1.1)
+
+        except Exception as e:
+            LOGGER.warning(f'{e}')
 
     def get_initialized_asset(self) -> MayaAsset:
         """
@@ -256,6 +271,10 @@ class PymonkViewController(_PymonkViewAnimController):
         asset = self.asset
         if not self.create_fly:
             asset.segments = 2
+
+        if self.create_cog:
+            asset.structure.add_child_limb(asset.root,
+                                           get_limb_settings('cog'))
         return asset
 
     def build_all_guides(self, asset, height, size):

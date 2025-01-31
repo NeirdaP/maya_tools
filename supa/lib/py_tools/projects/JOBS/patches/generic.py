@@ -1,12 +1,14 @@
 import os
 from pathlib import Path
 
+from maya import cmds
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.nodes.xforms.pymel import set_limits
+from smks_core.maya.rigging.reset_attributes import store_reset_data
 from smks_core.pipe.config import FilExtension
 from smks_core.pipe.file_paths import get_latest_file_path_from_directory
 from supa.lib.py_tools.projects.JOBS.patches.config import (RIG_COMPOUND_GRP,
@@ -153,11 +155,7 @@ def auto_animate():
     import_dk_anim(file_path)
 
 
-def patch_dvs():
-    dv_dict = {'arm_pv': 'fly',
-               'hand_ik': 'fly',
-               'leg_pv': 'foot',
-               'foot_ik': 'traj'}
+def patch_dvs(dv_dict):
     LOGGER.info('Setting default_values...')
     for name, limb in dv_dict.items():
         LOGGER.info(f'- name: {name}, limb: {limb}')
@@ -235,6 +233,14 @@ def get_dk_anim_path():
     return mel_path.replace('\\', '/')
 
 
+def set_paws_to_ik():
+    settings = {'clavicle_switch_anim': {'ik': 1}, }
+    for switch_anim, reset_data in settings.items():
+        store_reset_data(switch_anim, reset_data)
+        attr, value = reset_data.items()
+        cmds.setAttr(f'{switch_anim}.{attr}', value)
+
+
 def patch_generic(namespace='facial:'):
     LOGGER.info('Running patch_generic...')
     constrain_facial(namespace=namespace)
@@ -248,12 +254,25 @@ def patch_generic(namespace='facial:'):
     patch_shirt_offset()
     unlock_rig_root_grp()
     unlock_lineup_size()
-    patch_dvs()
+    dv_dict = {'arm_pv': 'fly',
+               'hand_ik': 'fly',
+               'leg_pv': 'foot',
+               'foot_ik': 'traj'}
+    patch_dvs(dv_dict)
     # limit_ik_limbs()
     patch_eyes()
     patch_rig_compound_grp()
     auto_animate()
     LOGGER.info('patch_generic done.')
+
+
+def patch_dog001():
+    dv_dict = {'arm_pv': 'traj',
+               'hand_ik': 'traj',
+               'leg_pv': 'traj',
+               'foot_ik': 'traj'}
+    patch_dvs(dv_dict)
+    set_paws_to_ik()
 
 
 if pymonk_view_controller and __name__ == pymonk_view_controller.__name__:

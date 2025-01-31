@@ -1,10 +1,11 @@
 """Actorize tool user interface."""
+from qtpy.QtWidgets import QWidget, QLayout
 from qtpy.QtWidgets import (QVBoxLayout, QGridLayout,
                             QHBoxLayout, QLabel, QCheckBox)
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
-    ExpandingButton
+from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
+    ExpandingButton)
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -33,20 +34,29 @@ class ActorizeDialog(MayaDialog):
                                              label=None)
         self.constraint_msh_grp_check_box = QCheckBox()
         self.create_fly_check_box = QCheckBox()
+        self.create_cog_check_box = QCheckBox()
         sequential_buttons_layout = QVBoxLayout()
         for button in (self.create_asset_and_guides_btn, self.build_rig_button,
                        self.unactorize_button):
             sequential_buttons_layout.addWidget(button)
-        # ----------------------------------------------------------------------
-        self.layout().addWidget(QLabel('Constraint msh_grp'), 0, 0)
-        self.layout().addWidget(self.constraint_msh_grp_check_box, 0, 1)
+        # ---------------------------------------------------------------------
 
-        self.layout().addWidget(QLabel('Create Fly'), 1, 0)
-        self.layout().addWidget(self.create_fly_check_box, 1, 1)
-
-        self.layout().addWidget(self.actorize_button, 2, 0)
-        self.layout().addLayout(sequential_buttons_layout, 2, 1)
-
+        settings = [
+            (QLabel('Constraint msh_grp'), self.constraint_msh_grp_check_box),
+            (QLabel('Create Fly'), self.create_fly_check_box),
+            (QLabel('Create Cog'), self.create_cog_check_box),
+            (self.actorize_button, sequential_buttons_layout),
+        ]
+        for row, q_objects in enumerate(settings):
+            for col, q_object in enumerate(q_objects):
+                if isinstance(q_object, QWidget):
+                    self.layout().addWidget(q_object, row, col)
+                elif isinstance(q_object, QLayout):
+                    self.layout().addLayout(q_object, row, col)
+                else:
+                    raise TypeError(f'Expected q_object of type '
+                                    f'{QWidget, QLayout}, got: {q_object} of '
+                                    f'type: {type(q_object)}.')
         self.setLayout(self.layout())
 
     @property
@@ -69,3 +79,7 @@ class ActorizeDialog(MayaDialog):
         self.create_fly_check_box.stateChanged.connect(
             controller.set_create_fly_state)
         self.create_fly_check_box.setChecked(True)
+
+        self.create_cog_check_box.stateChanged.connect(
+                controller.set_create_cog_state)
+        self.create_cog_check_box.setChecked(True)

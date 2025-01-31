@@ -26,6 +26,7 @@ from smks_core.pymonk.controllers.pymonk_pipe_controller import (
 
 from smks_core.python.file_paths import check_file_exists
 from smks_core.pipe.file_paths import (increment_file_path)
+from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
 from smks_core.python.properties import model_property
@@ -169,21 +170,24 @@ class SkinningPanelController(SkinViewController):
     #         ___
     # \  / | |__  |  |
     #  \/  | |___ |/\|
-    def set_surface_association(self, text):
-        self._surface_association = text
+    def set_surface_association(self, text: str):
+        check_type(text, str, 'surface_association text')
+        LOGGER.info(f'text: {text}')
+        self.model.surface_association = text
+        LOGGER.info(f'self.surface_association: {self.surface_association}')
 
     def set_influence_association1(self, index: int):
-        self._influence_association1 = INFLUENCE_ASSOCIATIONS[index]
+        self.model.influence_association1 = INFLUENCE_ASSOCIATIONS[index]
         LOGGER.info(f'self.influence_association1: '
                     f'{self._influence_association1}')
 
     def set_influence_association2(self, index: int):
-        self._influence_association2 = INFLUENCE_ASSOCIATIONS[index]
+        self.model.influence_association2 = INFLUENCE_ASSOCIATIONS[index]
         LOGGER.info(f'self.influence_association2: '
                     f'{self._influence_association2}')
 
     def set_influence_association3(self, index: int):
-        self._influence_association3 = INFLUENCE_ASSOCIATIONS[index]
+        self.model.influence_association3 = INFLUENCE_ASSOCIATIONS[index]
         LOGGER.info(f'self.influence_association3: '
                     f'{self._influence_association3}')
 
