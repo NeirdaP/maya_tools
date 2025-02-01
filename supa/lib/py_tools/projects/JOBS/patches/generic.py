@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from maya import cmds
+from maya.internal.common.ae.matrix_fields import IDENTITY
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
@@ -24,9 +25,13 @@ except Exception as e:
     pymonk_view_controller = None
 
 
-def constrain_facial(namespace=''):
+def constrain_facial(namespace=None, core_name='facial_anim_grp'):
+    if namespace is None:
+        namespace = ''
+    facial_main = f'{namespace}{core_name}'
     LOGGER.info('running constrain_facial...')
-    args = ('head_1_anim', f'{namespace}facial_anim_grp')
+    cmds.xform(facial_main, ws=True, m=IDENTITY)
+    args = ('head_1_anim', facial_main)
     kwargs = {'mo': True}
     pm.parentConstraint(*args, **kwargs)
     pm.scaleConstraint(*args, **kwargs)
@@ -269,13 +274,26 @@ def patch_generic(namespace='facial:'):
 
 
 def patch_dog001():
+    LOGGER.info('Running patch_dog001...')
+    constrain_facial(namespace='facial:')
+    LOGGER.info('constrain_facial done')
+    patch_jaw()
+    LOGGER.info('patch_jaw done')
+    patch_upper_teeth()
+    LOGGER.info('patch_upper_teeth done')
+    unlock_rig_root_grp()
+    LOGGER.info('unlock_rig_root_grp done')
     dv_dict = {'arm_pv': 'traj',
                'hand_ik': 'traj',
                'leg_pv': 'traj',
                'foot_ik': 'traj'}
     patch_dvs(dv_dict)
+    LOGGER.info('patch_dvs done')
     set_paws_to_ik()
+    LOGGER.info('set_paws_to_ik done')
     patch_eyes(facial_eye_anim_grp_name='eye_center_anim_null')
+    LOGGER.info('patch_eyes done')
+    cmds.parent('facial:facial_anim_grp', 'head_children_anims_anchor_null')
 
 
 if pymonk_view_controller and __name__ == pymonk_view_controller.__name__:
