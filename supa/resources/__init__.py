@@ -1,5 +1,7 @@
 import os
 
+from smks_core.exceptions import SupaException
+
 RASTER_EXTS = ('png', 'bmp', 'tif', 'tiff', 'gif', 'jpg', 'jpeg')
 VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
 EXTS = VECTOR_EXTS + RASTER_EXTS
@@ -34,14 +36,10 @@ _ICON_FOLDERS = []
 _ICONS_CACHE = {}
 
 
-class ResourcesRegistrationError(Exception):
-    def __init__(self, message):
-        super(ResourcesRegistrationError, self).__init__(message)
+class ResourcesRegistrationError(SupaException): pass
 
 
-class MissingResourceError(Exception):
-    def __init__(self, message):
-        super(MissingResourceError, self).__init__(message)
+class MissingResourceError(SupaException): pass
 
 
 def register_icon_folder(folder):
@@ -54,7 +52,7 @@ def register_icon_folder(folder):
     """
     global _ICON_FOLDERS
     if not os.path.isdir(folder):
-        raise OSError("folder {} is not valid".format(folder))
+        raise OSError(f"folder {folder} is not valid")
     if folder not in _ICON_FOLDERS:
         _ICON_FOLDERS.append(folder)
 

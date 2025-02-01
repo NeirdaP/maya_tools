@@ -35,20 +35,8 @@ class PymonkPanel(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        import warnings
-        from supa.lib.py_tools.features.pymonk.model import PymonkModel
-        from supa.lib.py_tools.features.pymonk.view.pymonk_view import (
-            PymonkView)
-        from supa.lib.py_tools.features.pymonk.controller.pymonk_controller \
-            import PymonkController
-        from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-
-        warnings.filterwarnings("ignore", category=UserCancelledWarning)
-        self._model = PymonkModel()
-        self._view = PymonkView()
-        self._controller = PymonkController(model=self._model, view=self._view)
-        self._controller.set_controller()
-        self._controller.show_view()
+        from supa.lib.py_tools.features.pymonk.run import run_pymonk
+        run_pymonk()
 
 
 PymonkPanel(get_toolbox_for(__file__))
