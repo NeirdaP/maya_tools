@@ -10,6 +10,7 @@ def remove_modules_from_packages(root_packages=ROOT_PACKAGES,
     Removes modules and classes from sys.modules based on the given root package
     names.
     """
+    print('removing _modules_from_packages...')
     # Collect all module names to remove
     modules_to_remove = []
     for package_name in root_packages:
