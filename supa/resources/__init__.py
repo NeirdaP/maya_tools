@@ -1,4 +1,5 @@
 import os
+from typing import List, Optional
 
 from smks_core.exceptions import SupaException
 
@@ -42,33 +43,31 @@ class ResourcesRegistrationError(SupaException): pass
 class MissingResourceError(SupaException): pass
 
 
-def register_icon_folder(folder):
+def register_icon_folder(folder: str):
     """
     Add given folder to the registered icon folders list, if not already in.
-    :param folder:
-    :type folder:
-    :return:
-    :rtype:
+    Args:
+        folder:
     """
     global _ICON_FOLDERS
     if not os.path.isdir(folder):
-        raise OSError(f"folder {folder} is not valid")
+        raise OSError(f'folder {folder} is not valid.')
     if folder not in _ICON_FOLDERS:
         _ICON_FOLDERS.append(folder)
 
 
-def get_icon_path(folder, icon_name, extensions=EXTS):
+def get_icon_path(folder: str, icon_name: str,
+                  extensions: List[str]=EXTS) -> Optional[str]:
     """
     Get an existing icon path from given folder, icon_name and list of
     possible extensions. If no icon can be found, return None.
-    :param folder: root path containing icon files
-    :type folder: str
-    :param icon_name: name of the icon file (without extension)
-    :type icon_name: str
-    :param extensions: list of extension strings
-    :type extensions: list
-    :return: icon path if a file exists
-    :rtype: str
+    Args:
+        folder: root path containing icon files
+        icon_name: name of the icon file (without extension)
+        extensions: list of valid extension strings
+
+    Returns:
+        icon path if a file exists or None.
     """
     for ext in extensions:
         final_icon_name = icon_name
@@ -82,14 +81,12 @@ def get_icon_path(folder, icon_name, extensions=EXTS):
     return None
 
 
-def update_cache(icon_name):
+def update_cache(icon_name: str):
     """
     Look for given icon name in every registered icon folder and updates the
     icons cache if an actual icon file is found.
-    :param icon_name: icon name (without extension)
-    :type icon_name:
-    :return:
-    :rtype:
+    Args:
+        icon_name: icon name (without extension)
     """
     global _ICON_FOLDERS
     global _ICONS_CACHE
@@ -100,13 +97,14 @@ def update_cache(icon_name):
             break
 
 
-def get_icon_path_from_name(icon_name):
+def get_icon_path_from_name(icon_name: str) -> str:
     """
     Get an existing icon path from given icon name (without extension)
-    :param icon_name: icon name (without extension)
-    :type icon_name: str
-    :return: existing icon file path
-    :rtype: str
+    Args:
+        icon_name: icon name (without extension)
+
+    Returns:
+        existing icon file path
     """
     global _ICON_FOLDERS
     if not _ICON_FOLDERS:

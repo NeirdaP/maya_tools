@@ -14,7 +14,7 @@ from smks_core.maya.animation import (get_current_frame,
                                       get_global_time_range_max,
                                       get_playback_slider, )
 
-from smks_core.maya.ui.messgae import mPrint
+from smks_core.maya.ui.messages import mPrint
 
 from smks_core.maya.selection.cmds import select_controllers, get_selection
 

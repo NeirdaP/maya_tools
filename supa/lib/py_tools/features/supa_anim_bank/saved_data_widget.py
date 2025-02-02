@@ -7,7 +7,7 @@ from supa.lib.py_tools.supa_anim_bank import dialog
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import data_manager
 
-from smks_core.maya.ui.messgae import mPrint
+from smks_core.maya.ui.messages import mPrint
 
 
 class SavedDataWidget(QtWidgets.QListWidget):

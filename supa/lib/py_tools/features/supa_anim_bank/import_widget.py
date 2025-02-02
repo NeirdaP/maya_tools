@@ -10,7 +10,7 @@ import supa.lib.py_tools.qt.dialogs.thumbnail_dialog
 from smks_core.logging import LOGGER
 
 from smks_core.maya.animation import get_current_frame
-from smks_core.maya.ui.messgae import mPrint
+from smks_core.maya.ui.messages import mPrint
 from smks_core.maya.selection.cmds import get_selection
 from supa.lib.py_tools.features.supa_anim_bank.animation import (
     import_from_file)

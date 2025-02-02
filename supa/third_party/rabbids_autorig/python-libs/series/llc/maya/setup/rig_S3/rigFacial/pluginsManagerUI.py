@@ -320,13 +320,13 @@ class PluginsManagerUI(QWidget, Ui_pluginsManager, QtUtils):
 
             pluginItem.setText(0, plugin.name)
 
-            if not plugin.iconPath:
-                plugin.iconPath = self.iconPath
+            if not plugin.icon_path:
+                plugin.icon_path = self.iconPath
                 self.registeredPlugins[i].iconPath = self.iconPath
             if not plugin.iconName:
                 plugin.iconName = 'pluginIcon'
                 self.registeredPlugins[i].iconName = 'pluginIcon'
-            ressource = Ressources(plugin.iconPath)
+            ressource = Ressources(plugin.icon_path)
             icon = ressource.icon(plugin.iconName)
             pluginItem.setIcon(0, icon)
 
