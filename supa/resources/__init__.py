@@ -1,46 +1,12 @@
 import os
 from typing import List, Optional
 
-from smks_core.exceptions import SupaException
-
-RASTER_EXTS = ('png', 'bmp', 'tif', 'tiff', 'gif', 'jpg', 'jpeg')
-VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
-EXTS = VECTOR_EXTS + RASTER_EXTS
-
-# name match dict for maya icons with nice names
-MAYA_ICONS = {
-    'objectSet': 'out_objectSet',
-    'nurbsCurve': 'out_nurbsCurve',
-    'nurbsSurface': 'out_nurbsSurface',
-    'mesh': 'pickGeometryObj',
-    'lattice': 'out_lattice',
-    'locator': 'out_locator',
-    'joint': 'out_joint',
-    'transform': 'out_transform',
-    'loops': 'out_dragField',
-    'rivet': 'out_locator',
-    'bind_pose': 'goToBindPose',
-    'connect_mixamo': 'detachSkin',
-    'parent': 'parent',
-    'none': 'Mute_ON',
-    'camera': 'out_camera',
-    'ik_spline': 'out_ikSplineSolver',
-    'connection': 'input',
-    'hierarchy': 'parent',
-    'pointConstraint': 'out_pointConstraint',
-    'orientConstraint': 'orientConstraint',
-    'parentConstraint': 'parentConstraint',
-    'point and orient': 'rotate_M',
-}
+from supa.resources.constants import RASTER_EXTS, VECTOR_EXTS, EXTS, MAYA_ICONS
+from supa.resources.exceptions import (ResourcesRegistrationError,
+                                       MissingResourceError)
 
 _ICON_FOLDERS = []
 _ICONS_CACHE = {}
-
-
-class ResourcesRegistrationError(SupaException): pass
-
-
-class MissingResourceError(SupaException): pass
 
 
 def register_icon_folder(folder: str):
@@ -57,7 +23,7 @@ def register_icon_folder(folder: str):
 
 
 def get_icon_path(folder: str, icon_name: str,
-                  extensions: List[str]=EXTS) -> Optional[str]:
+                  extensions: List[str]= EXTS) -> Optional[str]:
     """
     Get an existing icon path from given folder, icon_name and list of
     possible extensions. If no icon can be found, return None.
