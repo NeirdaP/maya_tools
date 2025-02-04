@@ -27,12 +27,13 @@ def _install_script_package(*args):
 
     # path_str = "C:/Work/scripts/install_script_packages.py"
     path = Path(__file__)
-
-    maya_tools_path = get_maya_tools_parent_dir_path(path)
-
     module_name = os.path.splitext(os.path.basename(path))[0]
-    maya_tools_path = Path(path.parent, 'maya_tools')
-    smks_path = Path(path.parent, 'smks')
+    print(f'Installing {module_name}...')
+
+    # maya_tools_path = Path(path.parent, 'maya_tools')
+    maya_tools_path = get_maya_tools_parent_dir_path(path)
+    scripts_path = maya_tools_path.parent
+    smks_path = Path(scripts_path, 'smks')
 
     for path_to_add in (maya_tools_path, smks_path):
         if not path_to_add.exists():
