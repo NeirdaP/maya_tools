@@ -71,6 +71,10 @@ class AbstractPatcher(object):
                                   'long name.')
 
     @property
+    def msh_grp(self) -> str:
+        return 'msh_grp'
+
+    @property
     def rig_compound_grp_children(self) -> list:
         """
         Return all transform children of the rig_compound_grp.
@@ -283,9 +287,8 @@ class AbstractPatcher(object):
         self.log.info(f'{bake_output_name} members:')
         for member in members:
             self.log.info(member)
-        # namespace = 'generic02_id1:'
         namespace = ''
-        expected_nodes = ['msh_grp', 'generic02|rig_root_grp|rig_compound_grp']
+        expected_nodes = [self.msh_grp, self.rig_compound_grp]
         for node_name in expected_nodes:
             item = f'{namespace}{node_name}'
             if item not in members:
