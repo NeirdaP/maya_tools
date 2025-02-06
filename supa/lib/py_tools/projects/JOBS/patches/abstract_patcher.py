@@ -80,6 +80,11 @@ class AbstractPatcher(object):
             raise NoRigCompoundGrpChildrenError('No rig_compound_grp child '
                                                 'could be found.')
         return groups
+
+    @property
+    def general_settings(self):
+        return [('l_eye_center_anim.auto_squash', 1),
+                ('r_eye_center_anim.auto_squash', 1), ]
     # endregion
 
     # region Static Methods
@@ -166,13 +171,7 @@ class AbstractPatcher(object):
 
     @try_report
     def set_general_settings(self):
-        general_settings = [
-            ('c_jaw_anim.shirt_auto_follow', 0),
-            ('c_shirt_shoulder_front_auto_follow_10_mdl.input2', 0.3),
-            ('l_eye_center_anim.auto_squash', 1),
-            ('r_eye_center_anim.auto_squash', 1),
-        ]
-        for attribute, value in general_settings:
+        for attribute, value in self.general_settings:
             self._store_and_set_attr(attribute, value)
 
     @try_report

@@ -61,6 +61,13 @@ class HumanPatcher(AbstractPatcher):
         return HUMAN_RIG_COMPOUND_GRP
 
     @property
+    def general_settings(self):
+        return [('c_jaw_anim.shirt_auto_follow', 0),
+                ('c_shirt_shoulder_front_auto_follow_10_mdl.input2', 0.3),
+                ('l_eye_center_anim.auto_squash', 1),
+                ('r_eye_center_anim.auto_squash', 1), ]
+
+    @property
     def is_adult(self) -> bool:
         """True if character is adult, according to Kitsu, False otherwise."""
         return self._is_adult
