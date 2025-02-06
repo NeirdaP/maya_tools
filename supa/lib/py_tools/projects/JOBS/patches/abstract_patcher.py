@@ -86,11 +86,15 @@ class AbstractPatcher(object):
     @staticmethod
     def hide_and_show_rig_grps():
         settings = {
-            'system_grp'          : False, 'additional_rig_grp': False,
-            'anim_grp'            : True, 'additional_anim_grp': True, }
+            'system_grp'          : False,
+            'additional_rig_grp': False,
+            'additional_system_grp': False,
+            'anim_grp'            : True,
+            'additional_anim_grp': True,
+        }
         for name, visibility_state in settings.items():
-            grp = pm.PyNode(name)
-            grp.v.set(visibility_state)
+            for item in pm.ls(name):
+                item.v.set(visibility_state)
 
     @staticmethod
     def delete_guides_grp():
