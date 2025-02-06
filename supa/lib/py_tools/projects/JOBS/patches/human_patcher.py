@@ -22,7 +22,8 @@ from supa.lib.py_tools.projects.JOBS.patches.config import (ADULT_SIZE, SIDES,
                                                             DEFAULT_SIZE,
                                                             COG_NULL,
                                                             COG_HEELS_POS,
-                                                            ADULT_TEETH)
+                                                            ADULT_TEETH,
+                                                            HUMAN_RIG_COMPOUND_GRP)
 from supa.lib.py_tools.projects.JOBS.patches.shared import set_enum_dv
 
 
@@ -55,7 +56,9 @@ class HumanPatcher(AbstractPatcher):
 
         print_list(self.casting, 'casting')
 
-
+    @property
+    def rig_compound_grp(self):
+        return HUMAN_RIG_COMPOUND_GRP
 
     @property
     def is_adult(self) -> bool:

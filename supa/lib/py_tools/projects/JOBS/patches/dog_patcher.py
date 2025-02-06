@@ -10,7 +10,9 @@ from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
 from supa.lib.py_tools.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)
 
-from supa.lib.py_tools.projects.JOBS.patches.config import NAMESPACE,COG_NULL
+from supa.lib.py_tools.projects.JOBS.patches.config import (NAMESPACE,
+                                                            COG_NULL,
+                                                            DOG_RIG_COMPOUND_GRP)
 
 
 class DogPatcher(AbstractPatcher):
@@ -40,6 +42,10 @@ class DogPatcher(AbstractPatcher):
         self.log.info(f'self.lineup_attr: {self.lineup_attr}')
 
         print_list(self.casting, 'casting')
+
+    @property
+    def rig_compound_grp(self):
+        return DOG_RIG_COMPOUND_GRP
 
     def run(self):
         self.log.info(f'Patching character: {self.asset_name}...')

@@ -1,5 +1,4 @@
 import os
-from abc import abstractmethod
 from pathlib import Path
 
 import pymel.core as pm
@@ -23,8 +22,7 @@ from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
     import JobsKitsuController
 from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             NAMESPACE,
-                                                            DEFAULT_SIZE,
-                                                            RIG_COMPOUND_GRP)
+                                                            DEFAULT_SIZE)
 from supa.lib.py_tools.projects.JOBS.patches.exceptions import (
     MissingPropsError, NoRigCompoundGrpChildrenError)
 
@@ -68,11 +66,16 @@ class AbstractPatcher(object):
         return self._lineup_attr
 
     @property
+    def rig_compound_grp(self) -> str:
+        raise NotImplementedError('Please override to return the appropriate '
+                                  'long name.')
+
+    @property
     def rig_compound_grp_children(self) -> list:
         """
         Return all transform children of the rig_compound_grp.
         """
-        groups = pm.ls(f'{RIG_COMPOUND_GRP}|*', type='transform')
+        groups = pm.ls(f'{self.rig_compound_grp}|*', type='transform')
         if not groups:
             raise NoRigCompoundGrpChildrenError('No rig_compound_grp child '
                                                 'could be found.')
