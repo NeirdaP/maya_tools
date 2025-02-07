@@ -12,7 +12,8 @@ LINEUP_SIZE_ATTR = 'position_anim.lineupSize'
 
 SIDES = 'lr'
 
-RIG_COMPOUND_GRP = 'generic02|rig_root_grp|rig_compound_grp'
+HUMAN_RIG_COMPOUND_GRP = 'generic02|rig_root_grp|rig_compound_grp'
+DOG_RIG_COMPOUND_GRP = 'dogGeneric001|rig_root_grp|rig_compound_grp'
 POSITION_ANIM = 'position_anim'
 COG_NULL = 'cog_1_null'
 

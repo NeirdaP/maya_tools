@@ -2,9 +2,10 @@ from smks_core.logging import LOGGER
 from supa.lib.py_tools.projects.JOBS.patches.generic import (patch_generic,
                                                              patch_dog001)
 
+
 PROJECT_PATCHES = {
-    'JOBS': {'generic02': patch_generic},
-    'JOBS': {'dog001': patch_dog001},
+    'JOBS': {'generic02': patch_generic,
+             'dog001': patch_dog001},
     '': {}}
 
 

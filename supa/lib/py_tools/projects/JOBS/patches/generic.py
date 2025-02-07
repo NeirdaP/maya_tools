@@ -273,9 +273,9 @@ def patch_generic(namespace='facial:'):
     LOGGER.info('patch_generic done.')
 
 
-def patch_dog001():
+def patch_dog001(namespace='facial:'):
     LOGGER.info('Running patch_dog001...')
-    constrain_facial(namespace='facial:')
+    constrain_facial(namespace=namespace)
     LOGGER.info('constrain_facial done')
     patch_jaw()
     LOGGER.info('patch_jaw done')
@@ -293,7 +293,6 @@ def patch_dog001():
     LOGGER.info('set_paws_to_ik done')
     patch_eyes(facial_eye_anim_grp_name='eye_center_anim_null')
     LOGGER.info('patch_eyes done')
-    cmds.parent('facial:facial_anim_grp', 'head_children_anims_anchor_null')
 
 
 if pymonk_view_controller and __name__ == pymonk_view_controller.__name__:
