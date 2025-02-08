@@ -3,6 +3,6 @@ from supa.lib.py_tools.features.pymonk.controller.\
 
 
 class PymonkController(_PymonkGraphViewController):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, model, view):
+        super().__init__(model, view)
         self.read_only = False

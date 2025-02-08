@@ -20,6 +20,16 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         self._maya_controller = PymonkMayaViewController(model, view)
 
     @undoable
+    @log_time_and_status
+    def import_latest_guides_placement(self):
+        """
+        Import guides placement from the latest file
+        """
+        file_path = self.get_guides_matrix_data_file_path()
+        self.log.info(f'file_path: {file_path}')
+        self._import_guides_placement_from_file(file_path)
+
+    @undoable
     @show_error_dialog
     @log_time_and_status
     def _build_asset_guides(self, asset):

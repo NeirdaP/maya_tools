@@ -287,9 +287,6 @@ class RigEyeController(PymonkViewController):
         LOGGER.info(f'Created new eye_limb: {eye_limb}')
         return eye_limb
 
-    def create_eye_guide(self):
-        pass
-
     @undoable
     @show_error_dialog
     def toggle_edit_uvs_button_state(self):
