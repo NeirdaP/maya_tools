@@ -1,12 +1,13 @@
 import traceback
-from typing import Optional, List, Tuple, Callable
+from typing import Optional, List, Tuple
 
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
-from smks_core.pymonk.maya.limb_build_tools import delete_limb_and_children
+from smks_core.pymonk.maya.limb_part_tools.limb_build_tools import delete_limb_and_children
+from smks_core.pymonk.maya.limb_tools import add_child_limb
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -15,7 +16,6 @@ from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 from smks_core.pymonk.exceptions.limbs.guides import ExistingGuidesError
-from smks_core.pymonk.exceptions.limbs.hierarchy import ParentingError
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     rename_existing_limb_models_of_same_label_and_type)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
@@ -24,7 +24,6 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     get_build_type_from_limb_model, get_limb_label_from_limb_model,
     get_side_from_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_tools import (add_child_limb)
 from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.object_types import check_type

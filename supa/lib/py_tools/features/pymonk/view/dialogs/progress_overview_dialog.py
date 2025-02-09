@@ -1,39 +1,17 @@
 from collections import namedtuple
-from enum import Enum
 
 from maya import cmds
 
-from qtpy.QtWidgets import QDialog, QVBoxLayout, QGridLayout, QTextEdit
-from qtpy.QtGui import QColor, QTextCursor, QTextCharFormat
+from qtpy.QtWidgets import (QWidget, QLayout, QDialog, QVBoxLayout,
+                            QGridLayout, QTextEdit)
+from qtpy.QtGui import QTextCursor, QTextCharFormat
 
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_bar\
     import ProgressBar
+from supa.lib.py_tools.features.pymonk.view.q_colors import LogColor
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-
-
-Setting = namedtuple('Setting',['row', 'stretch'])
-
-
-class Color(Enum):
-    DEBUG = QColor('gray')
-    INFO = QColor('lime')
-    WARNING = QColor('yellow')
-    ERROR = QColor('orange')
-    CRITICAL = QColor('darkred')
-    DEFAULT = QColor('black')
-
-    @classmethod
-    def from_level(cls, level: str) -> QColor:
-        """
-        Return the QColor associated with the given level, or DEFAULT if the
-        level is invalid.
-        """
-        try:
-            return cls[level].value
-        except KeyError:
-            return cls.DEFAULT.value
 
 
 class ProgressOverviewDialog(QDialog):
@@ -74,20 +52,20 @@ class ProgressOverviewDialog(QDialog):
         self.footer_layout.addWidget(self.progress_bar)
         self.footer_layout.addWidget(self.ok_button)
 
-        header = Setting(row=0, stretch=False)
-        body = Setting(row=1, stretch=True)
-        footer = Setting(row=2, stretch=False)
         column = 0
+        Setting = namedtuple("Setting", ["q_object", "row", "stretch"])
+        layout_settings = [Setting(self.header_layout, 0, False),
+                           Setting(self.text_edit, 1, True),
+                           Setting(self.footer_layout, 2, False), ]
+        for setting in layout_settings:
+            q_object = setting.q_object
+            if isinstance(q_object, QWidget):
+                self.layout().addWidget(q_object, setting.row, column)
+            elif isinstance(q_object, QLayout):
+                self.layout().addLayout(q_object, setting.row, column)
+            self.layout().setRowStretch(setting.row, setting.stretch)
 
-        self.layout().addLayout(self.header_layout, header.row, column)
-        self.layout().setRowStretch(header.row, header.stretch)
-
-        self.layout().addWidget(self.text_edit, body.row, column)
-        self.layout().setRowStretch(body.row, body.stretch)
-
-        self.layout().addLayout(self.footer_layout, footer.row, column)
-        self.layout().setRowStretch(footer.row, footer.stretch)
-
+    # region Properties
     @property
     def progress_bar(self) -> ProgressBar:
         return self._progress_bar
@@ -99,9 +77,11 @@ class ProgressOverviewDialog(QDialog):
     @progress.setter
     def progress(self, progress):
         self.progress_bar.progress = progress
+    # endregion
 
+    # region Public Methods
     def append_log(self, message: str, level: str):
-        color = Color.from_level(level)
+        color = LogColor.from_level(level)
         self.append_colored_text(message, color)
 
     def clear_log(self):
@@ -150,3 +130,4 @@ class ProgressOverviewDialog(QDialog):
     def update_progress_bar(self, progress, max_progress, status):
         self.progress_bar.update_progress_bar(progress, max_progress)
         self.job_widget.status = status
+    # endregion

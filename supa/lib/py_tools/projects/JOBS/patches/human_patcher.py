@@ -12,7 +12,7 @@ from smks_core.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.pymonk.maya.limb_tools import delete_limbs
+from smks_core.pymonk.maya.limb_part_tools import delete_limbs
 from smks_core.python.lists import print_list
 from supa.lib.py_tools.projects.JOBS.decorators import try_report
 from smks_core.pymonk.api.assets import reset_all_assets_controllers_cmds

@@ -96,13 +96,13 @@ class PathController(object):
         self.scene_type = scene_type
         data_type = self.data_type
         assert data_type, f'Expected data_type, got: {data_type}'
-        self.default_file_path = self.pipe_controller.get_data_file_path(
+        self.default_file_path = self.pipe_controller.get_latest_data_file_path(
             data_type)
         self._update_file_path_from_default()
 
     def set_version(self, version_name):
         self.version = version_name
-        self.default_file_path = self.pipe_controller.get_data_file_path(
+        self.default_file_path = self.pipe_controller.get_latest_data_file_path(
             self.data_type)
         self._update_file_path_from_default()
 
