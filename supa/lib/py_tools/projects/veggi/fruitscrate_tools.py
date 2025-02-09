@@ -3,7 +3,7 @@ import pymel.core as pm
 
 from smks_core.maya.constraints.get.pymel import get_weight_alias_list
 from smks_core.maya.decorators import undoable
-from smks_core.maya.rigging.attributes import reverse_attributes
+from smks_core.maya.rigging.attributes.reverse import reverse_attributes
 
 
 def create_config_locs():

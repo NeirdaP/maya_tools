@@ -1,4 +1,4 @@
-from smks_core.maya.rigging.attributes import reverse_attributes
+from smks_core.maya.rigging.attributes.reverse import reverse_attributes
 
 
 def rig_caterpillar_paw(first_anim, last_anim, first_ribbonJnt, last_ribbonJnt, root_anim):

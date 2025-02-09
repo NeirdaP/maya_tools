@@ -63,7 +63,7 @@ try:
 
     from smks_core.maya.animation import remove_anim_curves
     from smks_core.maya.references.cmds import import_references
-    from smks_core.maya.rigging.attributes import add_scale_attributes
+    from smks_core.maya.rigging.attributes.add import add_scale_attributes
     from smks_core.maya.rigging.rig_tools import lock_rig
     from smks_core.maya.rigging.selection_sets import create_pattern_set
     from smks_core.pipe.kabaret.burrow.assets import (get_asset_type,
