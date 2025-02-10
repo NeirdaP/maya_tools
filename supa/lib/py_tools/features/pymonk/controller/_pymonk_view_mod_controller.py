@@ -18,7 +18,7 @@ class _PymonkViewModController(_PymonkViewGuidesControllers):
         create an asset and build its guides first).
         """
         # particle = 're -' if rebuild else ''
-        self.maya_controller.close_node_editor()
+        self.close_node_editor()
         # LOGGER.flush_log_file()
         self.progress_dialog.start(asset, asset.size)
         asset.build_all_mod()

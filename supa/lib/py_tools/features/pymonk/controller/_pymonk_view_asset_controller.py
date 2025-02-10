@@ -103,7 +103,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
         """
         Mirror all sided limbs that should be mirrored
         """
-        self.maya_controller.close_node_editor()
+        self.close_node_editor()
         self.progress_dialog.start(asset, asset.size)
         asset.mirror_all_limbs()
 

@@ -11,12 +11,17 @@ from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
+from supa.lib.py_tools.qt.maya_panels import close_node_editors_windows
 
 
 class PymonkModelController(PymonkBaseController):
     def __init__(self, model):
         super().__init__()
         self._naming_convention_controller = NamingConventionController(model)
+
+    @staticmethod
+    def close_node_editor():
+        close_node_editors_windows()
 
     @property
     def naming_convention_controller(self):
@@ -68,13 +73,13 @@ class PymonkModelController(PymonkBaseController):
         """
         Build the mod of target PymelLimb
         """
-        self.maya_controller.close_node_editor()
+        self.close_node_editor()
         self.model.limbs.target_limb_model.build_mod()
 
     @undoable
     @show_error_dialog
     def build_limb_rig(self):
-        self.maya_controller.close_node_editor()
+        self.close_node_editor()
         self.model.limbs.target_limb_model.build_rig()
 
     def _connect_selected_anims(self, pymonk_type):

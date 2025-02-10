@@ -223,7 +223,7 @@ class PymonkViewController(_PymonkViewAnimController):
             geometries members of the all_skin set.
         """
         particle = 're -' if rebuild else ''
-        self.maya_controller.close_node_editor()
+        self.close_node_editor()
         # LOGGER.flush_log_file()
 
         self.progress_dialog.start(asset, asset.size)

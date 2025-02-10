@@ -30,14 +30,13 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         self._import_guides_placement_from_file(file_path)
 
     @undoable
-    @show_error_dialog
     @log_time_and_status
     def _build_asset_guides(self, asset):
         """
         Create asset guides for every limb of the asset.
         """
-        self.maya_controller.close_node_editor()
-        self.progress_dialog.start(asset, asset.size * 3)
+        self.close_node_editor()
+        self.progress_dialog.start(asset, asset.size)
         asset.build_all_guides()
         self.import_latest_guides_placement()
 
@@ -62,7 +61,7 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
             self.export_asset_structure(auto=True)
             self.export_guides_matrix(auto=True)
             self.export_anims_shape(auto=True)
-        self.maya_controller.close_node_editor()
+        self.close_node_editor()
         self.progress_dialog.start(asset, asset.size)
         asset.delete_all_guides()
 
