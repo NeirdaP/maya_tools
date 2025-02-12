@@ -3,6 +3,7 @@ from pymel import core as pm
 from pymel.core import Attribute
 
 from smks_core.logging import SPACE, get_
+from smks_core.maya.attributes.tools import reorder_enum_attr
 
 from smks_core.maya.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.constraints.get.pymel import get_incoming_constraint
@@ -157,6 +158,11 @@ class HumanPatcher(AbstractPatcher):
         for prefix in ('low', 'upp'):
             full_attr = f'{prefix}erteeth_1_anim.geometry_visibility_switch'
             set_enum_dv(full_attr, search)
+
+    def fix_teeth_order(self):
+        # Usage Example
+        reorder_enum_attr("pSphere1", "myEnumAttr",
+                          ["OptionA", "OptionC", "OptionB"])
 
     def _get_size_value(self):
         if self.is_adult:
