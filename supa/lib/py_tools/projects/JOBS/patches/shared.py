@@ -6,6 +6,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.nodes.attributes.set.pymel import set_default_value
+from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.python.lists import plural
 
@@ -90,3 +91,15 @@ def set_enum_dv(full_attr: str, search: str):
     set_default_value(attr, dv)
     LOGGER.info('')
     return dv
+
+
+@undoable
+def patch_dog_controllers():
+
+    shape_offsets = [('l_ear_chain_anim_?Shape.cv[*]', (0, 8.070506, 0)),
+                     ('r_ear_chain_anim_?Shape.cv[*]', (0, -8.070506, 0)),
+                     ('tail_chain_anim_?Shape.cv[*]', (0, 10.097053, 0))]
+    for shape_cvs, offset in shape_offsets:
+        cmds.select(shape_cvs, r=True)
+        cmds.move(*offset, r=True, os=True, wd=True)
+        cmds.select(cl=True)
