@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 
-from smks_core.maya.constraints.get.pymel import get_weight_alias_list
+from smks_core.maya.nodes.constraints.get.pymel import get_weight_alias_list
 from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.attributes.reverse import reverse_attributes
 
