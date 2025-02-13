@@ -31,6 +31,7 @@ class PymonkModel(Model):
         self._memory_locs = False
         self._protected_groups = True
         self._from_side = SideName.LEFT
+        self._delete_protected_groups: bool = False
 
     @property
     def limbs(self):

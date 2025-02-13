@@ -6,7 +6,8 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
-from smks_core.pymonk.maya.limb_part_tools.limb_build_tools import delete_limb_and_children
+from smks_core.pymonk.maya.limb_part_tools.limb_build_tools import (
+    delete_limb_and_children)
 from smks_core.pymonk.maya.limb_tools import add_child_limb
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (

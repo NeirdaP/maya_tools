@@ -9,6 +9,7 @@ from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from supa.lib.py_tools.features.pymonk.model import PymonkModel
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.maya_panels import close_node_editors_windows
@@ -36,7 +37,7 @@ class PymonkModelController(PymonkBaseController):
         return self.naming_convention_controller.ui_naming_convention_name
 
     @property
-    def model(self):
+    def model(self) -> PymonkModel:
         return self.naming_convention_controller.model
 
     @property
@@ -58,6 +59,10 @@ class PymonkModelController(PymonkBaseController):
     @property
     def delete_protected_groups(self):
         return self.model.delete_protected_groups
+
+    @property
+    def delete_memory_locs(self):
+        return self.model.delete_memory_locs
 
     @property
     def from_side(self):
