@@ -2,7 +2,7 @@ from maya import cmds
 import pymel.core as pm
 
 from smks_core.logging import SPACE, get_
-from smks_core.maya.nodes.constraints import ConstraintType
+from smks_core.maya.nodes.constraints.enums import ConstraintType
 from smks_core.maya.nodes.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.nodes.constraints.get.pymel import get_incoming_constraint
 from smks_core.maya.nodes.deformers.skin_clusters.get.cmds import (

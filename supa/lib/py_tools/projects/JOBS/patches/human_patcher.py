@@ -3,10 +3,10 @@ from pymel import core as pm
 
 from smks_core.logging import SPACE, get_
 from smks_core.maya.nodes.attributes.tools import reorder_enum_attr
+from smks_core.maya.nodes.constraints.enums import ConstraintType
 
 from smks_core.maya.nodes.constraints.get.cmds import get_constraint_leaders
 from smks_core.maya.nodes.constraints.get.pymel import get_incoming_constraint
-from smks_core.maya.nodes.constraints import ConstraintType
 from smks_core.maya.nodes.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
 from smks_core.maya.nodes.deformers.skin_clusters.set.cmds import (
