@@ -2,6 +2,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor
 
 from smks_core.logging import LOGGER
+from supa.lib.py_tools.qt.colors.enums import NiceQColor
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -106,7 +107,7 @@ class RoundButton(SmartButton):
 
 
 class GreenButton(RoundButton):
-    def __init__(self, callback, bg_color=QColor(Qt.darkGreen),
+    def __init__(self, callback, bg_color=NiceQColor.GREEN,
                  icon_color=QColor(Qt.green).lighter(LIGHT_SHIFT),
                  tx_color=QColor(Qt.green).lighter(LIGHT_SHIFT), label=False,
                  *args, **kwargs):
@@ -116,7 +117,7 @@ class GreenButton(RoundButton):
 
 
 class YellowButton(RoundButton):
-    def __init__(self, callback, bg_color=QColor(Qt.darkYellow),
+    def __init__(self, callback, bg_color=NiceQColor.YELLOW,
             icon_color=QColor(Qt.yellow).lighter(LIGHT_SHIFT),
             tx_color=QColor(Qt.yellow).lighter(LIGHT_SHIFT), label=False,
             *args, **kwargs):
@@ -126,7 +127,7 @@ class YellowButton(RoundButton):
 
 
 class RedButton(RoundButton):
-    def __init__(self, callback, bg_color=QColor(Qt.darkRed),
+    def __init__(self, callback, bg_color=NiceQColor.RED,
                  icon_color=QColor(Qt.red).lighter(LIGHT_SHIFT),
                  tx_color=QColor(Qt.red).lighter(LIGHT_SHIFT), label=False,
                  *args, **kwargs):

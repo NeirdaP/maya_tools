@@ -9,7 +9,7 @@ from qtpy.QtGui import QTextCursor, QTextCharFormat
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_bar\
     import ProgressBar
-from supa.lib.py_tools.features.pymonk.view.q_colors import LogColor
+from supa.lib.py_tools.qt.colors.enums import LogColor
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
