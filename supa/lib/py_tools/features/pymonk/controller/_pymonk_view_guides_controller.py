@@ -1,3 +1,5 @@
+from smks_core.exceptions import SelectionError
+from smks_core.maya.ui.dialogs import FileMode
 from smks_core.pipe.config import DataTypesExtension
 from smks_core.pymonk.exceptions.limbs.guides import ExistingGuidesError
 from supa.lib.py_tools.features.pymonk.controller.decorators import (
@@ -108,7 +110,16 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         """
         Import Guides Placement
         """
-        super().import_guides_placement()
+        directory = self.get_guides_matrix_data_file_path()
+        user_file_path = self.maya_controller.get_user_file_path(
+                FileMode.SINGLE_EXISTING_FILE, directory)
+        self.log.info(f'user_file_path: {user_file_path}')
+        try:
+            selection = self.maya_controller.selected_transforms
+        except SelectionError as e:
+            selection = None
+        self._import_guides_placement_from_file(user_file_path,
+                                                selection=selection)
         
     @show_error_dialog
     def lock_selected_guides(self):

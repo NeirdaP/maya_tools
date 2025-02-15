@@ -10,7 +10,8 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.model import LimbsGraphModel
+from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import \
+    LimbsGraphModel
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET

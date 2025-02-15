@@ -36,7 +36,8 @@ class PycoeurPanel(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         import warnings
-        from supa.lib.py_tools.features.pymonk.model import PymonkModel
+        from supa.lib.py_tools.features.pymonk.model.pymonk_model import \
+            PymonkModel
         from supa.lib.py_tools.features.pymonk.view.pycoeur_view import (
             PycoeurView)
         from supa.lib.py_tools.features.pymonk.controller.pycoeur_graph_controller \

@@ -32,7 +32,7 @@ Supamonks MayaTools is a collection of Python tools for Autodesk Maya, designed 
    from supa import resources
    from supa.resources import icons
          
-   from supa.lib.py_tools.features.pymonk.model import PymonkModel
+   from supa.lib.py_tools.features.pymonk.model.pymonk_model import PymonkModel
    from supa.lib.py_tools.features.pymonk.view.pycoeur_view import \
       PycoeurView
    from supa.lib.py_tools.features.pymonk.controller.pycoeur_controller \

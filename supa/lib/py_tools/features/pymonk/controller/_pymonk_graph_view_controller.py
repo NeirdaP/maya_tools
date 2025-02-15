@@ -8,6 +8,8 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.selection.pymel import select_items
 from smks_core.pymonk.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
+from smks_core.pymonk.maya.limb_part_tools.limb_geometries import (
+    add_limb_geometries, remove_limb_geometries)
 from smks_core.pymonk.maya.limb_tools import add_child_limb
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
@@ -764,14 +766,14 @@ class _PymonkGraphViewController(PymonkViewController):
         geometries = self.maya_controller.selected_deformables
         amount = len(geometries)
         for limb in self.target_limbs:
-            limb.add_limb_geometries(geometries)
+            add_limb_geometries(limb, geometries)
             self.message(f'Added {amount} geometries to {limb}.')
 
     @undoable
     @show_error_dialog
     def remove_limb_geometries_from_hovered(self):
         for limb in self.target_limbs:
-            limb.remove_limb_geometries()
+            remove_limb_geometries(limb)
             self.message(f'Removed all geometries from {limb}.')
 
     @undoable

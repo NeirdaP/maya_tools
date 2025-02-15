@@ -9,7 +9,7 @@ from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from supa.lib.py_tools.features.pymonk.model import PymonkModel
+from supa.lib.py_tools.features.pymonk.model.pymonk_model import PymonkModel
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.maya_panels import close_node_editors_windows
