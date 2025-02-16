@@ -30,7 +30,8 @@ from supa.lib.py_tools.features.supa_anim_bank.dialog import (ThumbnailDialog,
                                                               ConfirmDialog,
                                                               ProgressDialog,
                                                               ErrorDialog, )
-from supa.lib.py_tools.features.supa_anim_bank.path import get_default_icon_path
+from supa.lib.py_tools.features.supa_anim_bank.path import (
+    get_default_icon_path)
 
 
 class ExportWidget(QWidget):
@@ -222,7 +223,7 @@ class ExportWidget(QWidget):
         self.duration_time_line = QLabel()
         self.duration_time_line.setMargin(0)
         self.duration_time_line.setStyleSheet(
-            self._main_widget.duration_time_line_style)
+                self._main_widget.duration_time_line_style)
 
         duration_time_line_layout.addStretch(1)
         duration_time_line_layout.addWidget(self.duration_time_line)

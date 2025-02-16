@@ -5,18 +5,14 @@ from qtpy.QtWidgets import (QDialog, QGridLayout, QLabel, QVBoxLayout,
 from qtpy.QtCore import Qt
 
 from smks_core.logging import LOGGER
+from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
+from smks_core.pymonk.maya.builders.enums import Category
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_builders_widget import LimbBuildersWidget
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-
-
-class Sections(Enum):
-    GUIDE = 'Guide'
-    MOD = 'Mod'
-    RIG = 'Rig'
 
 
 class ChangeLimbTypeDialog(QDialog):
@@ -50,7 +46,7 @@ class ChangeLimbTypeDialog(QDialog):
         label_row = 1
         list_widget_row = 2
 
-        for col, section in enumerate(Sections):
+        for col, section in enumerate(Category):
             q_label = QLabel(section.value)
             q_label.setAlignment(Qt.AlignCenter)
             q_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Fixed)
@@ -58,12 +54,16 @@ class ChangeLimbTypeDialog(QDialog):
             list_widget = LimbBuildersWidget(limb_name)
             sections_layout.addWidget(list_widget, list_widget_row, col)
             sections_layout.setColumnStretch(col, 0)
-            if section is Sections.GUIDE:
+            if section is Category.GUIDE:
                 self.guide_builders_widget = list_widget
-            elif section is Sections.MOD:
+            elif section is Category.POST_GUIDE:
+                self.post_guide_builders_widget = list_widget
+            elif section is Category.MOD:
                 self.mod_builders_widget = list_widget
-            elif section is Sections.RIG:
+            elif section is Category.RIG:
                 self.rig_builders_widget = list_widget
+            elif section is Category.POST_RIG:
+                self.post_rig_builders_widget = list_widget
 
         self.set_new_type_btn = SmartButton()
 
@@ -101,19 +101,25 @@ class ChangeLimbTypeDialog(QDialog):
 
     def set_type(self, build_type):
         LOGGER.info(f'Setting type: {build_type}...')
-        limb_settings = get_default_limb_settings(build_type, limb_label=self.limb_label)
-        LOGGER.info(f'limb_settings: {limb_settings}...')
-
         self._build_type = build_type
-
-        self.guide_builders_widget.set_builders(
-                limb_settings.conditional_guide_builders)
-        self.mod_builders_widget.set_builders(
-                limb_settings.conditional_mod_builders)
-        self.rig_builders_widget.set_builders(
-                limb_settings.conditional_rig_builders)
+        limb_settings = get_default_limb_settings(build_type,
+                                                  limb_label=self.limb_label)
+        LOGGER.info(f'limb_settings: {limb_settings}...')
+        self._set_builders_from_limb_settings(limb_settings)
 
     def set_controller(self, ctrl):
         self._controller = ctrl
         self.limb_type_combo_box.currentTextChanged.connect(self.set_type)
         self.set_new_type_btn.subscribe(self.accept)
+
+    def _set_builders_from_limb_settings(self, limb_settings: LimbSettings):
+        self.guide_builders_widget.set_builders(
+                limb_settings.conditional_guide_builders)
+        self.post_guide_builders_widget.set_builders(
+                limb_settings.conditional_post_guide_builders)
+        self.mod_builders_widget.set_builders(
+                limb_settings.conditional_mod_builders)
+        self.rig_builders_widget.set_builders(
+                limb_settings.conditional_rig_builders)
+        self.post_rig_builders_widget.set_builders(
+                limb_settings.conditional_post_rig_builders)

@@ -9,7 +9,7 @@ from qtpy.QtGui import QTextCursor, QTextCharFormat
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_bar\
     import ProgressBar
-from supa.lib.py_tools.qt.colors.enums import LogColor
+from supa.lib.py_tools.qt.colors.enums import LogQColor
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
@@ -81,7 +81,7 @@ class ProgressOverviewDialog(QDialog):
 
     # region Public Methods
     def append_log(self, message: str, level: str):
-        color = LogColor.from_level(level)
+        color = LogQColor.from_level(level)
         self.append_colored_text(message, color)
 
     def clear_log(self):

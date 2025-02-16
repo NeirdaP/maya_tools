@@ -1,10 +1,10 @@
 
 
 class Model(object):
-    '''
-    Class that holds every usefulll attributes shared among different parts of
-    supa anim bank user interface.
-    '''
+    """
+    Class that holds every useful attributes shared among different parts of
+    Supa anim bank user interface.
+    """
 
     SETTINGS = {
         # file name separator string used tu split saved data
@@ -35,7 +35,7 @@ class Model(object):
     }
 
     def __init__(self):
-        super(Model, self).__init__()
+        super().__init__()
 
         # Parameter holders ###################################################
         # Ui Selection holder attributes
@@ -72,7 +72,7 @@ class Model(object):
         self.current_project = None
         self.current_user = None
 
-        # Enter a user name here to override current_user ( bperera )
+        # Enter a username here to override current_user ( bperera )
         self.current_user_override = ''
 
         self.registered_assets = []

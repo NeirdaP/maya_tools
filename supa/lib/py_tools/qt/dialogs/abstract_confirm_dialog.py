@@ -1,29 +1,46 @@
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QLabel
 
-from supa.lib.py_tools.qt.colors.enums import NiceQColor
-from supa.lib.py_tools.qt.dialogs.abstract_rounded_dialog import RoundedDialog
-from supa.lib.py_tools.qt.styles import Style
+from smks_core.python.object_types import check_type
+from supa.lib.py_tools.qt.colors.enums import StyleColor
+from supa.lib.py_tools.qt.dialogs.rounded_dialog import RoundedDialog
+from supa.lib.py_tools.qt.styles.tools import get_style
 
 
 class AbstractConfirmDialog(RoundedDialog):
-    def __init__(self, message=None, center=False, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, message: str=None, center=False, parent=None):
+        super().__init__(parent=parent)
 
         # Label
-        label = QLabel(str(message))
-        # label.setStyleSheet(LABEL_STYLE)
+        self.title_label = QLabel('')
 
-        if center:
-            label.setAlignment(Qt.AlignTop | Qt.AlignCenter)
+        label = self._get_label(message, center)
 
+        self.layout().addWidget(self.title_label)
         self.layout().addWidget(label)
         self.layout().addLayout(self.buttons_layout)
+        self._set_object_name_and_style(self.__class__.__name__)
 
     @property
-    def background_color(self):
-        return NiceQColor.RED
+    def font(self):
+        return 'bold'
 
+    def _get_label(self, message: str, center: bool) -> QLabel:
+        check_type(message, str, 'message')
+        check_type(center, bool, 'center')
 
-LABEL_STYLE = Style.get_style(q_class='QLabel', text_color='dark grey',
-                              font='bold')
+        label = QLabel(message)
+        label.setStyleSheet(get_style(q_class='QLabel',
+                                      text_color=self.text_color,
+                                      font=self.font))
+        if center:
+            label.setAlignment(Qt.AlignTop | Qt.AlignCenter)
+        check_type(label, QLabel, 'label')  # todo - Remove later
+        return label
+
+    def _set_object_name_and_style(self, object_name: str):
+        self.setObjectName(object_name)
+        style = get_style(q_class=f'QDialog#{self.objectName()}',
+                         bg_color=self.background_color,
+                         text_color=self.text_color, font=self.font)
+        self.setStyleSheet(style)

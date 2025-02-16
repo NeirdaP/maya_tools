@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QGraphicsView,
                             QGraphicsScene, QPushButton, QApplication)
 
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt.styles import Style
+from supa.lib.py_tools.qt.styles.tools import get_style
 
 
 class ThumbnailDialog(QDialog):
@@ -59,9 +59,9 @@ class ThumbnailDialog(QDialog):
     def create_save_button(self):
         debug = 0
         self.save_button = QPushButton('Save')
-        self.save_button.setStyleSheet(Style.get_style(bg_color='green',
-                                                       text_color='dark grey',
-                                                       font='bold'))
+        self.save_button.setStyleSheet(get_style(bg_color='green',
+                                                 text_color='dark grey',
+                                                 font='bold'))
         if debug:
             self.save_button.clicked.connect(self.save_button_clicked)
         else:

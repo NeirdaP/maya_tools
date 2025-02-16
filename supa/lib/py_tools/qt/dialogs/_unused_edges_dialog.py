@@ -23,7 +23,7 @@ class EdgesModel(object):
 
 class EdgesDialog(MayaDialog):
     def __init__(self, parent=None):
-        super(EdgesDialog, self).__init__()
+        super().__init__()
 
         self.data = EdgesModel()
 

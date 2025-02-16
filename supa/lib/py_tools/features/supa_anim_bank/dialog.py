@@ -1,10 +1,11 @@
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.lib.py_tools.qt.styles import Style
+
+from supa.lib.py_tools.qt.styles.tools import get_style
 
 
 class ProgressDialog(QtWidgets.QProgressDialog):
     def __init__(self, label_text):
-        super(ProgressDialog, self).__init__()
+        super().__init__()
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setLabelText(label_text)
         self.setCancelButton(None)
@@ -18,11 +19,11 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
 class Dialog(QtWidgets.QDialog):
     def __init__(self, message):
-        super(Dialog, self).__init__()
+        super().__init__()
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setModal(True)
 
-        self.setStyleSheet(Style.get_style(font='bold'))
+        self.setStyleSheet(get_style(font='bold'))
 
         self.layout = QtWidgets.QVBoxLayout()
 
@@ -39,15 +40,15 @@ class Dialog(QtWidgets.QDialog):
 
         self.accept_button = QtWidgets.QPushButton('Ok')
         self.accept_button.clicked.connect(self.accept)
-        self.accept_button.setStyleSheet(
-            Style.get_style(
-                bg_color='green', text_color='dark grey', font='bold'))
+        self.accept_button.setStyleSheet(get_style(bg_color='green',
+                                                   text_color='dark grey',
+                                                   font='bold'))
 
         self.reject_button = QtWidgets.QPushButton('Cancel')
         self.reject_button.clicked.connect(self.reject)
-        self.reject_button.setStyleSheet(
-            Style.get_style(
-                bg_color='red', text_color='dark grey', font='bold'))
+        self.reject_button.setStyleSheet(get_style(bg_color='red',
+                                                   text_color='dark grey',
+                                                   font='bold'))
 
         self.buttons_layout.addWidget(self.accept_button)
 
@@ -66,30 +67,30 @@ class Dialog(QtWidgets.QDialog):
 
 class ConfirmDialog(Dialog):
     def __init__(self, message):
-        super(ConfirmDialog, self).__init__(message)
+        super().__init__(message)
         self.buttons_layout.addWidget(self.reject_button)
 
-        self.setStyleSheet(Style.get_style(
-            bg_color='light yellow', text_color='dark grey', font='bold'))
+        self.setStyleSheet(get_style(bg_color='light yellow',
+                                     text_color='dark grey', font='bold'))
 
 
 class WarningDialog(Dialog):
     def __init__(self, message):
-        super(WarningDialog, self).__init__(message)
-        self.setStyleSheet(Style.get_style(
-            bg_color='yellow', text_color='dark grey', font='bold'))
+        super().__init__(message)
+        self.setStyleSheet(get_style(bg_color='yellow', text_color='dark grey',
+                                     font='bold'))
 
 
 class ErrorDialog(Dialog):
     def __init__(self, message):
-        super(ErrorDialog, self).__init__(message)
-        self.setStyleSheet(Style.get_style(
-            bg_color='red', text_color='dark grey', font='bold'))
+        super().__init__(message)
+        self.setStyleSheet(get_style(bg_color='red', text_color='dark grey',
+                                     font='bold'))
 
 
 class ThumbnailDialog(QtWidgets.QDialog):
     def __init__(self, parent):
-        super(ThumbnailDialog, self).__init__()
+        super().__init__()
         self.parent = parent
         offsetSize = self.parent.size()
 
@@ -141,9 +142,9 @@ class ThumbnailDialog(QtWidgets.QDialog):
     def create_save_button(self):
         debug = 0
         self.save_button = QtWidgets.QPushButton('Save')
-        self.save_button.setStyleSheet(
-            Style.get_style(
-                bg_color='green', text_color='dark grey', font='bold'))
+        self.save_button.setStyleSheet(get_style(bg_color='green',
+                                                 text_color='dark grey',
+                                                 font='bold'))
 
         if debug:
             self.save_button.clicked.connect(self.save_button_clicked)

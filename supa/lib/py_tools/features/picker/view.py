@@ -1,10 +1,12 @@
-from qtpy import QtWidgets, QtCore
-from qtpy.QtWidgets import QInputDialog
+from qtpy.QtWidgets import (QInputDialog, QHBoxLayout, QLabel, QCheckBox,
+                            QPushButton, QVBoxLayout, QComboBox, QLineEdit,
+                            QSizePolicy)
+from qtpy.QtCore import Qt
 
-import supa.lib.py_tools.qt.widgets.buttons.smart_button
+from ...qt.colors.enums import StyleColor
 from ...qt.dialogs.maya_dialog import MayaDialog
+from ...qt.styles.tools import get_style
 from ...qt.tools import get_tool_tip
-from supa.lib.py_tools.qt.styles import Style
 from . import picker_graph
 from ...qt.widgets.buttons.smart_button import SmartButton
 
@@ -29,20 +31,20 @@ class View(MayaDialog):
         self.model = model
 
         # Qt ##################################################################
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
 
         # Top Menu ------------------------------------------------------------
-        menu_layout = QtWidgets.QHBoxLayout()
+        menu_layout = QHBoxLayout()
         menu_layout.setContentsMargins(0, 0, 0, 0)
 
-        settings_layout = QtWidgets.QVBoxLayout()
+        settings_layout = QVBoxLayout()
         # Asset Settings ------------------------------------------------------
-        asset_layout = QtWidgets.QHBoxLayout()
+        asset_layout = QHBoxLayout()
 
         update_assets_button = SmartButton(self.control_center.update_assets)
         update_assets_button.setMaximumWidth(80)
 
-        self.assets_combo_box = QtWidgets.QComboBox()
+        self.assets_combo_box = QComboBox()
         self.assets_combo_box.setToolTip('Selected Asset')
         self.assets_combo_box.activated.connect(
             self.control_center.assets_combo_box_activated)
@@ -53,7 +55,7 @@ class View(MayaDialog):
         settings_layout.addLayout(asset_layout)
 
         # Name Pattern Settings -----------------------------------------------
-        name_pattern_layout = QtWidgets.QHBoxLayout()
+        name_pattern_layout = QHBoxLayout()
 
         self.reset_name_pattern_button = SmartButton(
                 self.control_center.reset_name_pattern)
@@ -65,11 +67,11 @@ class View(MayaDialog):
         lines = []
         for element in elements:
             if type(element) is str:
-                widget = QtWidgets.QLabel(element)
+                widget = QLabel(element)
             else:
                 tooltip = element.__name__.split('_')[0].capitalize()
-                widget = QtWidgets.QLineEdit()
-                widget.setAlignment(QtCore.Qt.AlignCenter)
+                widget = QLineEdit()
+                widget.setAlignment(Qt.AlignCenter)
                 widget.textChanged.connect(element)
                 widget.setToolTip(tooltip)
                 lines.append(widget)
@@ -82,10 +84,11 @@ class View(MayaDialog):
         load_character_controllers_button = SmartButton(
             self.control_center.load_character_controllers)
         load_character_controllers_button.setStyleSheet(
-            Style.get_style(
-                bg_color='green', text_color='dark grey', font='bold'))
-        size_policy = QtWidgets.QSizePolicy()
-        size_policy.setVerticalPolicy(QtWidgets.QSizePolicy.Preferred)
+            get_style(bg_color=StyleColor.GREEN,
+                      text_color=StyleColor.DARK_GREY,
+                      font='bold'))
+        size_policy = QSizePolicy()
+        size_policy.setVerticalPolicy(QSizePolicy.Preferred)
         load_character_controllers_button.setSizePolicy(size_policy)
         # load_character_controllers_button.setMaximumWidth(150)
         # ----------------------------------------------------------------------
@@ -100,21 +103,21 @@ class View(MayaDialog):
         # ----------------------------------------------------------------------
 
         # Bottom Menu ---------------------------------------------------------
-        view_menu_layout = QtWidgets.QHBoxLayout()
+        view_menu_layout = QHBoxLayout()
         view_menu_layout.setContentsMargins(0, 0, 0, 0)
 
         # Graph Option CheckBoxes ---------------------------------------------
-        checkboxes_layout = QtWidgets.QHBoxLayout()
+        checkboxes_layout = QHBoxLayout()
         checkboxes = []
         for callback in (
                 self.control_center.display_landmarks,
                 self.control_center.ignore_empty_rows,
                 self.control_center.ignore_empty_columns):
-            checkbox_layout = QtWidgets.QHBoxLayout()
+            checkbox_layout = QHBoxLayout()
             name_parts = callback.__name__.split('_')
             nice_name = ' '.join([n.capitalize() for n in name_parts])
-            landmarks_label = QtWidgets.QLabel(nice_name)
-            checkbox = QtWidgets.QCheckBox()
+            landmarks_label = QLabel(nice_name)
+            checkbox = QCheckBox()
             checkbox.setChecked(True)
             checkbox.stateChanged.connect(callback)
             checkbox_layout.addWidget(checkbox)
@@ -129,15 +132,13 @@ class View(MayaDialog):
         view_menu_layout.addLayout(checkboxes_layout)
 
         # Graph Buttons -------------------------------------------------------
-        for callback in (
-                self.graph.fit_view,
-                self.graph.select_loaded_controllers):
-            view_menu_layout.addWidget(
-                supa.lib.py_tools.qt.widgets.buttons.smart_button.SmartButton(callback))
+        for callback in (self.graph.fit_view,
+                         self.graph.select_loaded_controllers):
+            view_menu_layout.addWidget(SmartButton(callback))
         # ----------------------------------------------------------------------
 
         # Buttons from control_center callbacks
-        buttons_menu_layout = QtWidgets.QHBoxLayout()
+        buttons_menu_layout = QHBoxLayout()
         buttons_menu_layout.setContentsMargins(0, 0, 0, 0)
         for callback in (
                 self.control_center.select_anim_curves_button_clicked,
@@ -145,7 +146,7 @@ class View(MayaDialog):
                 self.control_center.select_all_controllers_button_clicked):
             name_parts = callback.__name__.split('_')[:-2]
             nice_name = ' '.join([p.capitalize() for p in name_parts])
-            button = QtWidgets.QPushButton(nice_name)
+            button = QPushButton(nice_name)
             button.clicked.connect(callback)
             if callback.__doc__:
                 button.setToolTip(get_tool_tip(callback))

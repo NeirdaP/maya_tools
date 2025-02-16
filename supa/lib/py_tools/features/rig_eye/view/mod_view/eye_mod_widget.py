@@ -3,10 +3,10 @@ from qtpy import QtCore, QtWidgets
 
 from smks_core.maya.create.eye_guide import create_eye_guide
 from smks_core.pymonk.exceptions.builders import EditUvAlreadyActiveError
-from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
 from smks_core.python.properties import ctrl_property
+from supa.lib.py_tools.qt.styles.tools import get_style
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from ..buttons import EditUVsButton
@@ -167,8 +167,8 @@ re-inject new UVs back into the main geometries on second click.
         LOGGER.info('eye_mod_dialog.')
         text = str(eye_loc) if eye_loc is not None else ''
         self.current_eye_loc_label.setText(text)
-        self.current_eye_loc_label.setStyleSheet(
-            Style.get_style(text_color='green', font='bold'))
+        self.current_eye_loc_label.setStyleSheet(get_style(text_color='green',
+                                                           font='bold'))
 
     def update_eye_loc_model(self):
         """

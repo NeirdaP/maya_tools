@@ -8,9 +8,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.ui.messages import mPrint
 
 from smks_core.python.environments import get_current_user
+from supa.lib.py_tools.features.supa_anim_bank.enums import UiColor
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.styles import Style
 
 from supa.lib.py_tools.features.supa_anim_bank import controller
 from supa.lib.py_tools.features.supa_anim_bank import path
@@ -19,6 +19,8 @@ from supa.lib.py_tools.features.supa_anim_bank import data_manager
 from supa.lib.py_tools.features.supa_anim_bank import model
 from supa.lib.py_tools.features.supa_anim_bank import import_widget
 from supa.lib.py_tools.features.supa_anim_bank import export_widget
+from supa.lib.py_tools.qt.styles.tools import get_colored_style, get_style
+from supa.lib.py_tools.qt.styles.enums import AlignType
 
 
 class Ui(MayaDialog):
@@ -75,56 +77,40 @@ class Ui(MayaDialog):
 
         # Settings ############################################################
         # Styles
-        self.ui_style = Style.get_style(font='bold')
+        self.ui_style = get_style(font='bold')
 
-        import_color = model.Model.SETTINGS.get('import_color')
-        export_color = model.Model.SETTINGS.get('export_color')
-        select_all_controllers_color = model.Model.SETTINGS.get(
-            'select_all_controllers_color')
-        project_color = model.Model.SETTINGS.get('project_color')
-        duration_color = model.Model.SETTINGS.get('duration_color')
-        asset_color = model.Model.SETTINGS.get('asset_color')
-        time_color = model.Model.SETTINGS.get('time_color')
-        user_color = model.Model.SETTINGS.get('user_color')
-        space_color = model.Model.SETTINGS.get('space_color')
-        state_color = model.Model.SETTINGS.get('state_color')
+        self.import_color_code = UiColor.IMPORT
+        self.export_color_code = UiColor.EXPORT
+        self.select_all_controllers_color_code = UiColor.SELECT_ALL_CONTROLLERS
+        self.project_color_code = UiColor.PROJECT
+        self.duration_color_code = UiColor.DURATION
+        self.asset_color_code = UiColor.ASSET
+        self.time_color_code = UiColor.TIME
+        self.user_color_code = UiColor.USER
+        self.space_color_code = UiColor.SPACE
+        self.state_color_code = UiColor.STATE
 
-        self.import_color_code = Style.get_color(import_color)
-        self.export_color_code = Style.get_color(export_color)
-        self.select_all_controllers_color_code = Style.get_color(
-            select_all_controllers_color)
-        self.project_color_code = Style.get_color(project_color)
-        self.duration_color_code = Style.get_color(duration_color)
-        self.asset_color_code = Style.get_color(asset_color)
-        self.time_color_code = Style.get_color(time_color)
-        self.user_color_code = Style.get_color(user_color)
-        self.space_color_code = Style.get_color(space_color)
-        self.state_color_code = Style.get_color(state_color)
+        self.import_button_style = get_colored_style(bg_color=UiColor.IMPORT)
+        self.export_button_style = get_colored_style(bg_color=UiColor.EXPORT)
+        self.select_all_controllers_button_style = get_colored_style(
+            bg_color=UiColor.SELECT_ALL_CONTROLLERS)
+        self.add_project_button_style = get_colored_style(
+                bg_color=UiColor.PROJECT)
 
-        self.import_button_style = Style.get_colored_style(
-            bg_color=import_color)
-        self.export_button_style = Style.get_colored_style(
-            bg_color=export_color)
-        self.select_all_controllers_button_style = Style.get_colored_style(
-            bg_color=select_all_controllers_color)
-        self.add_project_button_style = Style.get_colored_style(
-            bg_color=project_color)
-        self.duration_time_line_style = Style.get_style(
-            align='right', text_color=duration_color)
-        self.duration_info_style = Style.get_style(
-            align='right', text_color=duration_color)
-        self.asset_name_info_style = Style.get_style(
-            align='right', text_color=asset_color)
-        self.asset_id_info_style = Style.get_style(
-            align='right', text_color=asset_color)
-        self.time_range_info_style = Style.get_style(
-            align='right', text_color=time_color)
-        self.author_info_style = Style.get_style(
-            align='right', text_color=user_color)
-        self.space_info_style = Style.get_style(
-            align='right', text_color=space_color)
-        self.state_info_style = Style.get_style(
-            align='right', text_color=state_color)
+        kwargs = {'align': AlignType.RIGHT}
+        self.duration_time_line_style = get_style(text_color=UiColor.DURATION,
+                                                  **kwargs)
+        self.duration_info_style = get_style(text_color=UiColor.DURATION,
+                                             **kwargs)
+        self.asset_name_info_style = get_style(text_color=UiColor.ASSET,
+                                               **kwargs)
+        self.asset_id_info_style = get_style(text_color=UiColor.ASSET,
+                                             **kwargs)
+        self.time_range_info_style = get_style(text_color=UiColor.TIME,
+                                               **kwargs)
+        self.author_info_style = get_style(text_color=UiColor.USER, **kwargs)
+        self.space_info_style = get_style(text_color=UiColor.SPACE, **kwargs)
+        self.state_info_style = get_style(text_color=UiColor.STATE, **kwargs)
 
         # Apply Settings
         logger.debug('Applying settings...')

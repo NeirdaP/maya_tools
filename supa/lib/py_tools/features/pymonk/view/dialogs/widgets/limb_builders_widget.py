@@ -2,9 +2,11 @@ from enum import Enum
 
 from qtpy.QtWidgets import (QWidget, QGridLayout, QPushButton, QLabel,
                             QSizePolicy, QVBoxLayout)
+from qtpy.QtCore import Qt
 
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt.styles import Style
+from supa.lib.py_tools.qt.colors.enums import NiceQColor
+from supa.lib.py_tools.qt.styles.tools import get_style
 
 
 class Sections(Enum):
@@ -17,13 +19,13 @@ class LimbBuildersWidget(QWidget):
     def _get_color_from_condition(condition):
         LOGGER.info(f'Getting color from condition: {condition}')
         if condition is True:
-            color = 'green'
+            color = NiceQColor.GREEN
         elif isinstance(condition, str):
-            color = 'yellow'
+            color = NiceQColor.YELLOW
         else:
-            color = 'orange'
+            color = NiceQColor.ORANGE
         LOGGER.info(f'color: {color}')
-        style = Style.get_style(text_color=color)
+        style = get_style(text_color=color)
         return style
 
     @staticmethod
@@ -55,7 +57,6 @@ class LimbBuildersWidget(QWidget):
             # Finally, delete the item itself
             del item
 
-
     def __init__(self, limb_name, parent=None):
         super().__init__(parent=parent)
 
@@ -65,33 +66,35 @@ class LimbBuildersWidget(QWidget):
         main_layout = QVBoxLayout()
         self.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Expanding)
 
-        grid_layout = QGridLayout()
+        self.grid_layout = QGridLayout()
+
+        main_layout.addLayout(self.grid_layout)
+        main_layout.addStretch(1)
+        self.setLayout(main_layout)
+
+    def _add_condition_labels(self):
+        sections = [_.value for _ in Sections]
         for col in range(2):
-            sections = [_.value for _ in Sections]
             label = sections[col]
             # Column stretch
-            grid_layout.setColumnStretch(col, 0)
+            self.grid_layout.setColumnStretch(col, 0)
 
             # Label
             q_label = QLabel(label)
+            q_label.setAlignment(Qt.AlignCenter)
 
             q_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Fixed)
             layout = QVBoxLayout()
             layout.addWidget(q_label)
             layout.setStretch(0, 1)
-            grid_layout.addLayout(layout, 0, col)
-
-        self.grid_layout = grid_layout
-
-        main_layout.addLayout(self.grid_layout)
-        main_layout.addStretch(1)
-        self.setLayout(main_layout)
+            self.grid_layout.addLayout(layout, 0, col)
 
     def get_builders(self):
         return [self.item(i).text() for i in range(self.count())]
 
     def set_builders(self, builders: list):
         self.clear_layout(self.grid_layout)
+        self._add_condition_labels()
         for row, (condition, builder) in enumerate(builders):
             style = self._get_color_from_condition(condition)
             LOGGER.info(f'style: {style}')
@@ -100,4 +103,4 @@ class LimbBuildersWidget(QWidget):
             for col, string in enumerate([condition_text, builder]):
                 button = QPushButton(string)
                 button.setStyleSheet(style)
-                self.grid_layout.addWidget(button, row, col)
+                self.grid_layout.addWidget(button, row + 1, col)

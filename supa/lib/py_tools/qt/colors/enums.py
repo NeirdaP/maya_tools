@@ -3,9 +3,12 @@ from enum import Enum
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor
 
+from smks_core.colors.enums import RGBColor
+
 
 class BaseQColor:
     BLACK = QColor(Qt.black)
+    GRAY = QColor(Qt.gray)
     GRAY = QColor(Qt.gray)
     WHITE = QColor(Qt.white)
     BLUE = QColor(Qt.blue)
@@ -19,16 +22,7 @@ class BaseQColor:
     LIME = QColor('lime')
 
 
-class NiceQColor:
-    # Custom UI-friendly color palette
-    YELLOW = QColor(244, 208, 63)   #F4D03F - "Soft Yellow"
-    BLUE = QColor(52, 152, 219)  #3498DB - "Cool Blue"
-    GREEN = QColor(46, 204, 113)  # #2ECC71 - "Modern Green"
-    RED = QColor(211, 84, 84)  #D35454 - "Warm UI Red"
-    ORANGE = QColor(230, 126, 34)  #E67E22 - "Reddish Orange"
-
-
-class LogColor(Enum):
+class LogQColor(Enum):
     DEBUG = BaseQColor.GRAY
     INFO = BaseQColor.LIME
     WARNING = BaseQColor.YELLOW
@@ -46,3 +40,34 @@ class LogColor(Enum):
             return cls[level].value
         except KeyError:
             return cls.DEFAULT.value
+
+
+class StyleColor:
+    MAYA_WINDOW = QColor(*RGBColor.MAYA_WINDOW.value)
+    MAYA_WINDOW_TEXT = QColor(*RGBColor.MAYA_WINDOW_TEXT.value)
+    MAYA_BASE = QColor(*RGBColor.MAYA_BASE.value)
+    MAYA_ALTERNATE_BASE = QColor(*RGBColor.MAYA_ALTERNATE_BASE.value)
+    MAYA_TEXT = QColor(*RGBColor.MAYA_TEXT.value)
+    MAYA_BUTTON = QColor(*RGBColor.MAYA_BUTTON.value)
+    MAYA_BUTTON_TEXT = QColor(*RGBColor.MAYA_BUTTON_TEXT.value)
+    MAYA_HIGHLIGHT = QColor(*RGBColor.MAYA_HIGHLIGHT.value)
+    MAYA_HIGHLIGHTED_TEXT = QColor(*RGBColor.MAYA_HIGHLIGHTED_TEXT.value)
+
+
+    DARK_GREY = QColor(*RGBColor.DARK_GREY.value)
+    YELLOW = QColor(*RGBColor.YELLOW.value)
+    LIGHT_YELLOW = QColor(*RGBColor.LIGHT_YELLOW.value)
+    GREEN = QColor(*RGBColor.GREEN.value)
+    BLUE = QColor(*RGBColor.BLUE.value)
+    LIGHT_BLUE = QColor(*RGBColor.LIGHT_BLUE.value)
+    RED = QColor(*RGBColor.RED.value)
+    ORANGE = QColor(*RGBColor.ORANGE.value)
+
+
+class NiceQColor:
+    # Custom UI-friendly color palette
+    YELLOW = QColor(*RGBColor.SOFT_YELLOW.value)
+    BLUE = QColor(*RGBColor.COOL_BLUE.value)
+    GREEN = QColor(*RGBColor.MODERN_GREEN.value)
+    RED = QColor(*RGBColor.WARM_RED.value)
+    ORANGE = QColor(*RGBColor.REDDISH_ORANGE.value)

@@ -1,6 +1,6 @@
 from supa.lib.py_tools.qt.dialogs.abstract_confirm_dialog import (
     AbstractConfirmDialog)
-from supa.lib.py_tools.qt.styles import Style
+from supa.lib.py_tools.qt.styles.tools import get_style
 
 
 class InfoDialog(AbstractConfirmDialog):
@@ -11,10 +11,9 @@ class InfoDialog(AbstractConfirmDialog):
         super().__init__(message, center=center)
 
         self.setObjectName('InfoDialog')
-        css_style = Style.get_style(q_class=f'QDialog#{self.objectName()}',
-                                    bg_color='light yellow',
-                                    text_color='dark grey',
-                                    font='bold')
+        css_style = get_style(q_class=f'QDialog#{self.objectName()}',
+                              bg_color='light yellow', text_color='dark grey',
+                              font='bold')
         self.setStyleSheet(css_style)
 
         # self.accept_button.setStyleSheet(

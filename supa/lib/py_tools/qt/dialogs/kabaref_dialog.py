@@ -5,6 +5,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QLabel, QGroupBox, QPushButton, QComboBox,
                             QLineEdit, QSpinBox)
 
+from smks_core.colors.enums import CssColor
 from smks_core.logging import LOGGER
 
 from smks_core.maya.naming import check_namespace
@@ -21,11 +22,12 @@ from smks_core.pipe.config import ASSET_TYPES
 from smks_core.pipe.path_tools import get_asset_file_path
 from smks_core.python.file_paths import check_file
 from smks_core.python.lists import plural
+from supa.lib.py_tools.qt.colors.enums import StyleColor
+from supa.lib.py_tools.qt.styles.tools import get_style
 
 from supa.resources import get_icon_path, get_icon_path_from_name
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -35,18 +37,18 @@ class EditDialog(QDialog):
 
     def __init__(self, parameters, *args, **kwargs):
         """Constructor."""
-        super(EditDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.setWindowTitle('Edit Reference Dialog')
         self.setWindowIcon(SmartIcon('edit'))
         self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
         self.setModal(True)
 
-        red = 'coral'
-        yellow = 'yellow'
-        green = 'palegreen'
+        red = CssColor.RED.value
+        green = CssColor.GREEN.value
+        yellow = CssColor.YELLOW.value
 
-        self.setStyleSheet(Style.get_style(font='bold'))
+        self.setStyleSheet(get_style(font='bold'))
 
         layout = QVBoxLayout()
 
@@ -69,21 +71,20 @@ class EditDialog(QDialog):
 
         main_label = QLabel('You are about to edit a reference node')
         main_label.setAlignment(Qt.AlignCenter)
-        main_label.setStyleSheet('QLabel {color: %s}' % (yellow))
+        main_label.setStyleSheet(f'QLabel {{color: {yellow}}}')
 
         tooltip_layout = QGridLayout()
-        settings = (
-            ('The following', None),
-            ('Current Values', red),
-            ('Will be changed into', None),
-            ('New Values', green))
+        settings = (('The following', None),
+                    ('Current Values', red),
+                    ('Will be changed into', None),
+                    ('New Values', green))
 
         tooltip_layout.setColumnStretch(0, 50)
         tooltip_layout.setColumnStretch(5, 50)
         for i, (text, color) in enumerate(settings):
             column = i + 1
             label = QLabel(text)
-            label.setStyleSheet('QLabel {color: %s}' % (color))
+            label.setStyleSheet(f'QLabel {{color: {color}}}')
             tooltip_layout.addWidget(label, 0, column)
         center_layout.addWidget(main_label)
         center_layout.addLayout(tooltip_layout)
@@ -100,12 +101,12 @@ class EditDialog(QDialog):
         grid_layout.setColumnStretch(5, 50)
         for i, (label, (curr, new)) in enumerate(parameters):
             row = i
-            title_lbl = QLabel('{}:'.format(label))
+            title_lbl = QLabel(f'{label}:')
             old_lbl = QLabel(curr)
-            old_lbl.setStyleSheet('QLabel {color: %s}' % (red))
+            old_lbl.setStyleSheet(f'QLabel {{color: {red}}}')
             if new != curr:
-                new_lbl = QLabel('{}'.format(new))
-                new_lbl.setStyleSheet('QLabel {color: %s}' % (green))
+                new_lbl = QLabel(f'{new}')
+                new_lbl.setStyleSheet(f'QLabel {{color: {green}}}')
             else:
                 new_lbl = QLabel(new)
             grid_layout.addWidget(title_lbl, row, 0)
@@ -123,13 +124,14 @@ class EditDialog(QDialog):
 
         # Buttons -------------------------------------------------------------
         buttons_layout = QHBoxLayout()
-        settings = (
-            ('Ok', 'green', self.accept), ('Cancel', 'red', self.reject))
+        settings = (('Ok', green, self.accept),
+                    ('Cancel', red, self.reject))
         for label, color, callback in settings:
             button = QPushButton(label)
             button.clicked.connect(callback)
-            button.setStyleSheet(Style.get_style(
-                bg_color=color, text_color='dark grey', font='bold'))
+            button.setStyleSheet(get_style(bg_color=color,
+                                           text_color=StyleColor.DARK_GREY,
+                                           font='bold'))
             buttons_layout.addWidget(button)
         layout.addLayout(buttons_layout)
         # ----------------------------------------------------------------------
@@ -165,13 +167,13 @@ class KabarefDialog(MayaDialog):
 
     def __init__(self, parent=None):
         """Constructor."""
-        super(KabarefDialog, self).__init__(parent=parent)
+        super().__init__(parent=parent)
 
         self.setWindowIcon(SmartIcon('kabaref'))
 
         self.auto_tidy_asset = True
-        self.red = 'coral'
-        self.green = 'palegreen'
+        self.red = CssColor.RED.value
+        self.green = CssColor.GREEN.value
 
         layout = QVBoxLayout()
 
@@ -185,23 +187,19 @@ class KabarefDialog(MayaDialog):
         self.ref_combo_box = QComboBox()
         ref_nodes_layout.addWidget(self.ref_combo_box, 0, 0)
 
-        settings = (
-            (self._refresh_ref_nodes, 'refresh'),
-            (self._select_ref_node, 'select')
-        )
+        settings = ((self._refresh_ref_nodes, 'refresh'),
+                    (self._select_ref_node, 'select'))
         for i, (callback, icon) in enumerate(settings):
             button = SmartButton(callback=callback, label=False,
                                  icon=SmartIcon(icon))
             ref_nodes_layout.addWidget(button, 0, i + 1)
 
-        settings = (
-            ('Ref Node', ref_nodes_layout),
-            ('Namespace', QLabel),
-            ('Path', QLabel),
-            ('Asset', None),
-            ('New Namespace', QLabel),
-            ('New Path', QLabel)
-        )
+        settings = (('Ref Node', ref_nodes_layout),
+                    ('Namespace', QLabel),
+                    ('Path', QLabel),
+                    ('Asset', None),
+                    ('New Namespace', QLabel),
+                    ('New Path', QLabel))
         lines = []
         properties_layout = QGridLayout()
         properties_layout.setColumnStretch(1, 100)
@@ -293,10 +291,11 @@ class KabarefDialog(MayaDialog):
         LOGGER.debug('new_file_path: {}'.format(new_file_path))
         self.new_file_path_lbl.setText(new_file_path)
         state = check_file(new_file_path)
-        message = 'File {}exist{}.'.format(
-            'does not ' * (1 - state), 's' * state)
-        color = '{}'.format(self.green * state + self.red * (1 - state))
-        self.new_file_path_lbl.setStyleSheet("QLabel{color: %s}" % (color))
+        condition = 'does not ' * (1 - state)
+        _plural = 's' * state
+        message = f'File {condition}exist{_plural}.'
+        color = str(self.green * state + self.red * (1 - state))
+        self.new_file_path_lbl.setStyleSheet(f"QLabel {{color: {color}}}")
         self.new_file_path_lbl.setToolTip(message)
         LOGGER.debug(message)
         return state
@@ -306,10 +305,11 @@ class KabarefDialog(MayaDialog):
         LOGGER.debug('new_namespace: {}'.format(new_namespace))
         self.new_ns_lbl.setText(new_namespace)
         state = 1 - check_namespace(new_namespace)
-        message = 'Namespace {} exist{}.'.format(
-            'does not' * state + 'already' * (1 - state), 's' * (1 - state))
-        color = '{}'.format(self.green * state + self.red * (1 - state))
-        self.new_ns_lbl.setStyleSheet("QLabel{color: %s}" % (color))
+        condition = 'does not' * state + 'already' * (1 - state)
+        _plural = 's' * (1 - state)
+        message = f'Namespace {condition} exist{_plural}.'
+        color = str(self.green * state + self.red * (1 - state))
+        self.new_ns_lbl.setStyleSheet(f"QLabel {{color: {color}}}")
         self.new_ns_lbl.setToolTip(message)
         LOGGER.debug(message)
         return state
