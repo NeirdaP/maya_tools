@@ -251,8 +251,11 @@ class AbstractPatcher(object):
     def set_casting_conditional_settings(self):
         """Activate fix based on casting props."""
         conditional_settings = self._get_hook_constant('conditional_settings')
+        self.log.info('Conditional settings')
         for props_shopping, settings_dict in conditional_settings:
+            self.log.info(f'props_shopping: {props_shopping}')
             if all([prop in self.casting for prop in props_shopping]):
+                self.log.info(f'Using settings_dict: {settings_dict}')
                 for attr, value in settings_dict.items():
                     self.log.info(f'Setting {attr} to {value}...')
                     self._store_and_set_attr(attr, value)
@@ -333,9 +336,16 @@ class AbstractPatcher(object):
         self.log.info(f'Removing {len(limb_types)} limbs')
         limbs_set = set()
         for limb_type in limb_types:
-            limbs_set.update(set(self.pymonk_asset.filter_limbs(
-                    limb_label=limb_type, build_type=limb_type, side=None,
-                    increment=None)))
+            self.log.info(f'limb_type: {limb_type}')
+            if ' ' in limb_type:
+                raise ValueError('limb_type cannot contain any white space.')
+            result = self.pymonk_asset.filter_limbs(limb_label=limb_type,
+                                                    build_type=limb_type,
+                                                    side=None,
+                                                    increment=None)
+            self.log.info(f'result: {result}')
+            if result:
+                limbs_set.update(set(result))
             # self.delete_removable_limb_type(limb_type)
         limbs = list(limbs_set)
         self.log.info(f'{get_(1)}limbs: {limbs}')
