@@ -2,11 +2,14 @@ import traceback
 
 from maya import cmds
 from pymel import core as pm
+from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.attributes.set import set_default_value
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
+                                               set_world_matrix)
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.python.lists import plural
 
@@ -127,3 +130,41 @@ def postit_visibility():
 
         print(shape_xform)
         pm.connectAttr(f'{crv_xform}.geometry_visibility', shape_xform.v)
+
+
+def get_incomming_constraints(node):
+    return list(set(pm.listConnections(node, type='constraint', s=True,
+                                       d=False)))
+
+
+def create_null_parent(node: PyNode, matrix_ref: PyNode=None,
+                       extra_part=None):
+    if extra_part is None:
+        extra_part = ''
+
+    if matrix_ref is None:
+        matrix = get_world_matrix(node)
+    else:
+        matrix = get_world_matrix(matrix_ref)
+    orig_null = pm.createNode('transform', n=f'{node}{extra_part}_null',
+                                   parent=node.getParent())
+    set_world_matrix(orig_null, matrix)
+    pm.parent(node, orig_null)
+    return orig_null
+
+
+def  patch_serviette_serveur001():
+    serviette_anim_null = pm.PyNode('servietteserveur001_main_1_null')
+    serviette_skin_null = pm.PyNode('servietteserveur001_main_0_fk_fk_chain_connected_null')
+    l_bend_skin = pm.PyNode('l_arm_bend2_follower_1_skin')
+    r_bend_skin = pm.PyNode('r_arm_bend2_follower_1_skin')
+
+    orig_null = create_null_parent(serviette_anim_null, extra_part='_orig')
+    constraint_null = create_null_parent(orig_null, matrix_ref=l_bend_skin)
+
+    serviette_anim_null.t.connect(serviette_skin_null.t)
+    serviette_anim_null.r.connect(serviette_skin_null.r)
+    serviette_anim_null.s.connect(serviette_skin_null.s)
+
+    constraints = get_incomming_constraints(serviette_anim_null)
+    pm.delete(constraints)
