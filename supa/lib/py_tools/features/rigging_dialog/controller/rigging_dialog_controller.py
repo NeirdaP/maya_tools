@@ -2,8 +2,8 @@ import os
 import traceback
 
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.maya.nodes.attributes.set.pymel import (show_items_joint_orient,
-                                                       set_items_rotate_order_for_anim)
+from smks_core.maya.nodes.attributes.set.pymel import (
+    show_items_joint_orient, set_items_rotate_order_for_anim)
 from smks_core.maya.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
 from smks_core.maya.decorators import undoable

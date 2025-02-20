@@ -8,8 +8,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.nodes.attributes.set.pymel import set_default_value
 from smks_core.maya.decorators import undoable
-from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
-                                               set_world_matrix)
+from smks_core.maya.nodes.xforms.cmds import get_world_matrix, set_world_matrix
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.python.lists import plural
 
@@ -143,9 +142,8 @@ def create_null_parent(node: PyNode, matrix_ref: PyNode=None,
         extra_part = ''
 
     if matrix_ref is None:
-        matrix = get_world_matrix(node)
-    else:
-        matrix = get_world_matrix(matrix_ref)
+        matrix_ref = node
+    matrix = get_world_matrix(matrix_ref)
     orig_null = pm.createNode('transform', n=f'{node}{extra_part}_null',
                                    parent=node.getParent())
     set_world_matrix(orig_null, matrix)

@@ -1,4 +1,6 @@
-from smks_core.python.properties import model_property
+from typing import Tuple
+
+from smks_core.python.properties import model_property, init_model_property
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller \
     import MayaMVCController
@@ -30,7 +32,7 @@ class ModelController(MayaMVCController):
     # shape_direction = model_property('shape_direction', '')
     rig_mode = model_property('rig_mode', 'hierarchy')
     auto_color = model_property('auto_color', True)
-    aim_axis = model_property('aim_axis', (0, 1, 0))
+    # aim_axis = model_property('aim_axis', (0, 1, 0))
     up_axis = model_property('up_axis', (0, 0, 1))
     snap_targets = model_property('snap_targets', [])
     cancel_null = model_property('cancel_null', False)
@@ -45,6 +47,15 @@ class ModelController(MayaMVCController):
     auto_up_axis = model_property('auto_up_axis', (0, 0, 1))
     auto_skin = model_property('auto_skin', True)
     right_to_left_axis = model_property('right_to_left_axis', (1, 0, 0))
+
+    @property
+    def aim_axis(self) -> Tuple[float, float, float]:
+        init_model_property(self.model, 'aim_axis', (0, 1, 0))
+        return self.model.aim_axis
+
+    @aim_axis.setter
+    def aim_axis(self, vector: Tuple[float,float, float]):
+        self.model.aim_axis = vector
 
     @property
     def scale_vec(self):

@@ -1,31 +1,26 @@
 """Rivets Ui."""
-import supa.lib.py_tools.qt.input_dialogs.name_input_dialog
-from smks_core.logging import LOGGER, SPACE
+
+from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QGridLayout
 from qtpy import QtGui, QtWidgets
 
+from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.rivet import create_rivet
 from smks_core.maya.rigging.riveted_controllers import (
     create_riveted_controllers)
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.pymel import get_selected_edges
 from smks_core.python.properties import ctrl_property
+
+from supa.lib.py_tools.features.rigging_dialog.controller.\
+    rigging_dialog_controller import RiggingDialogController
+from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
+    NameInputDialog)
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa import resources
 from supa.lib.py_tools.qt.dialogs.error_dialog import ErrorDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.tools import get_nice_name, get_tool_tip
-
-
-# class RivetsUiModel(object):
-#     """Rivets Ui Model."""
-#
-#     def __init__(self):
-#         """Constructor."""
-#         super(RivetsUiModel, self).__init__()
-#         self.edges = []
-#         self.item_ref_position = ''
-#         self.cancel_null = 0
 
 
 class RivetsWidget(QtWidgets.QWidget):
@@ -43,7 +38,10 @@ class RivetsWidget(QtWidgets.QWidget):
     transform_type = ctrl_property('transform_type')
     shape_type = ctrl_property('shape_type')
     shape_preset = ctrl_property('shape_preset')
-    aim_axis = ctrl_property('aim_axis')
+
+    @property
+    def aim_axis(self):
+        return self.controller.aim_axis
 
     @staticmethod
     def _get_icon(icon_name):
@@ -54,17 +52,17 @@ class RivetsWidget(QtWidgets.QWidget):
 
     def __init__(self, *args, **kwargs):
         """Constructor."""
-        super(RivetsWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._controller = None
 
         # Qt ------------------------------------------------------------------
-        layout = QtWidgets.QVBoxLayout()
+        layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
 
-        h_layout = QtWidgets.QHBoxLayout()
+        h_layout = QHBoxLayout()
 
-        check_box_layout = QtWidgets.QHBoxLayout()
+        check_box_layout = QHBoxLayout()
 
         callback = self._add_ref_pos_item
         # tooltip = utils.get_tool_tip(callback)
@@ -78,7 +76,7 @@ class RivetsWidget(QtWidgets.QWidget):
         check_box_layout.addWidget(load_ref_item_button)
         # check_box_layout.addWidget(self.ref_item_position_line)
 
-        buttons_layout = QtWidgets.QGridLayout()
+        buttons_layout = QGridLayout()
 
         # Add Cancel Null
         callback = self._add_cancel_null
@@ -89,29 +87,25 @@ class RivetsWidget(QtWidgets.QWidget):
 
         h_layout.addWidget(self.ref_item_holder)
         h_layout.addWidget(self.cancel_null_check_box)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
-        # Buttons
-        settings = (
-            (self._create_rivet, 'rivet'),
-            (self._create_riveted_controller, 'riveted_controller'),
-        )
-        buttons = []
-        for column, (callback, icon_name) in enumerate(settings):
-            button = SmartButton(callback, SmartIcon(icon_name))
-            buttons_layout.addWidget(button, 1, column)
-            buttons.append(button)
-        # ----------------------------------------------------------------------
-        create_rivets_button, self.create_riveted_controller_button = buttons
+        self.create_rivets_button = SmartButton(icon=SmartIcon('rivet'))
+        self.create_riveted_controller_button = SmartButton(
+                icon=SmartIcon('riveted_controller'))
+        self.parent_to_rivet_on_plane_button = SmartButton(
+                icon=SmartIcon('rivet_on_plane'))
+        buttons_layout.addWidget(self.create_rivets_button, 1, 0)
+        buttons_layout.addWidget(self.create_riveted_controller_button, 1, 1)
+        buttons_layout.addWidget(self.parent_to_rivet_on_plane_button, 1, 2)
 
         layout.addLayout(h_layout)
         layout.addLayout(buttons_layout)
         layout.addStretch()
         self.setLayout(layout)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
     @property
-    def controller(self):
+    def controller(self) -> RiggingDialogController:
         return self._controller
 
     def _update_ref_item_position(self):
@@ -153,7 +147,7 @@ class RivetsWidget(QtWidgets.QWidget):
                 '{}self.item_ref_position: {}'
                 .format(SPACE, self.item_ref_position))
 
-            name_dialog = supa.lib.py_tools.qt.input_dialogs.name_input_dialog.NameInputDialog(parent=self)
+            name_dialog = NameInputDialog(parent=self)
             if not name_dialog.exec_():
                 raise RuntimeError('Aborted by user.')
 
@@ -178,17 +172,23 @@ class RivetsWidget(QtWidgets.QWidget):
         """
         if self._check_input_edges():
             LOGGER.debug('Creating riveted controller...')
-            my_instance = supa.lib.py_tools.qt.input_dialogs.name_input_dialog.NameInputDialog(parent=self)
-            if my_instance.exec_():
-                name = my_instance.textValue()
-                create_riveted_controllers(edges=self.edges,
-                                           transform_type=self.transform_type,
-                                           shape_type=self.shape_type,
-                                           shape_preset=self.shape_preset,
-                                           shape_direction=self.aim_axis,
-                                           item_ref_position=self.ref_item_holder.get(),
-                                           name=name,
-                                           cancel_null=self.cancel_null, )
+            name_dialog = NameInputDialog(parent=self)
+
+            if name_dialog.exec_():
+                name = name_dialog.textValue()
+
+            create_riveted_controllers(
+                    edges=self.edges, transform_type=self.transform_type,
+                    shape_type=self.shape_type,
+                    shape_preset=self.shape_preset,
+                    shape_direction=self.aim_axis,
+                    item_ref_position=self.ref_item_holder.get(),
+                    core_name=self.controller.get_base_name(),
+                    cancel_null=self.cancel_null, )
+
+    def _parent_to_rivet_on_plane(self):
+        print('_parent_to_rivet_on_plane')
+        LOGGER.info(f'plane_normal: {self.aim_axis}')
 
     def _add_cancel_null(self, state):
         """
@@ -213,8 +213,15 @@ class RivetsWidget(QtWidgets.QWidget):
         self.create_riveted_controller_button.setText(new_label)
         self.create_riveted_controller_button.setIcon(icon)
 
-    def set_controller(self, controller):
+    def set_controller(self, controller: RiggingDialogController):
         self._controller = controller
         self.ref_item_holder.subscribe(self._update_ref_item_position)
         self.cancel_null_check_box.setChecked(self.cancel_null)
         self.ref_item_holder.set(self.item_ref_position)
+
+        settings = {
+            self.create_rivets_button             : self._create_rivet,
+            self.create_riveted_controller_button: self._create_riveted_controller,
+            self.parent_to_rivet_on_plane_button : self._parent_to_rivet_on_plane}
+        for button, callback in settings.items():
+            button.subscribe(callback)

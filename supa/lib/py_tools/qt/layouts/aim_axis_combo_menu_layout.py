@@ -1,3 +1,5 @@
+from qtpy.QtWidgets import QAction
+
 from smks_core.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.axis_combo_menu_layout import (
     AxisComboMenuLayout)
@@ -15,20 +17,26 @@ class AimAxisComboMenuLayout(AxisComboMenuLayout):
         """
         Define private self._controller attribute with given controller
         parameter
-        :param controller: controller
-        :type controller: Controller
+        Args:
+            controller:
+
+        Returns:
+
         """
         self._controller = controller
         self.set_axis_vec(self.aim_axis)
 
-    def _set_action(self, q_action):
+    def _set_action(self, q_action: QAction):
         """
-         First run mother class's _set_action, then sets the particular
+        First run mother class's _set_action, then sets the particular
          controller property holding the setting and then run external
          callbacks
-         :param q_action: q_action passed as a connected signal
-         :type q_action: QAction
-         """
+        Args:
+            q_action: q_action passed as a connected signal
+
+        Returns:
+
+        """
         super()._set_action(q_action)
         self.aim_axis = self.get_axis_vec()
         self._run_external_callbacks()
