@@ -103,3 +103,27 @@ def patch_dog_controllers():
         cmds.select(shape_cvs, r=True)
         cmds.move(*offset, r=True, os=True, wd=True)
         cmds.select(cl=True)
+
+def postit_visibility():
+    """
+    from supa.lib.py_tools.projects.JOBS.patches.shared import postit_visibility
+    postit_visibility()
+    Returns:
+
+    """
+    for shape in pm.ls('pr_postIt004_postIt*_mshShapeDeformed'):
+        pm.select(f'{shape}.e[0]', f'{shape}.e[3:5]', f'{shape}.e[7:8]',
+                  f'{shape}.e[10:11]', r=True)
+        shape_xform = shape.getParent()
+        crv_xform_name, node = pm.polyToCurve(form=2, degree=1,
+                                              conformToSmoothMeshPreview=1,
+                                              n=f'{shape_xform}_anim')
+        crv_xform = pm.PyNode(crv_xform_name)
+        crv_xform.getShape().lineWidth.set(2.5)
+        print(crv_xform)
+        pm.xform(cpc=True)
+        pm.addAttr(crv_xform, at='bool', ln='geometry_visibility',
+                   k=True, dv=True)
+
+        print(shape_xform)
+        pm.connectAttr(f'{crv_xform}.geometry_visibility', shape_xform.v)
