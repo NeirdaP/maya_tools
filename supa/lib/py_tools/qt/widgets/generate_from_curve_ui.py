@@ -2,14 +2,14 @@ from qtpy.QtCore import Qt
 from qtpy.QtGui import QIntValidator, QDoubleValidator
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QLineEdit
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
-from smks_core.python.properties import ctrl_property
+from smks_core.src.python.properties import ctrl_property
 
-from smks_core.maya.rigging.curve_tools import create_curve_from_transforms
-from smks_core.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
+from smks_core.src.maya.rigging.curve_tools import create_curve_from_transforms
+from smks_core.src.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
 
-from smks_core.maya.selection.pymel import get_selected_curves
+from smks_core.src.maya.selection.pymel import get_selected_curves
 
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton

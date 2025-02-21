@@ -3,8 +3,8 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QPushButton)
 
-from smks_core.logging import LOGGER
-from smks_core.maya.rigging.smart_create import Mode
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.rigging.smart_create import Mode
 
 from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import \
     NameInputDialog

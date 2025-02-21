@@ -1,9 +1,9 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 
-from smks_core.maya.rigging.constraint_switches import add_constraint_switch
-from smks_core.maya.selection.pymel import get_selected_transforms
-from smks_core.python.properties import ctrl_property
+from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
+from smks_core.src.maya.selection.pymel import get_selected_transforms
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

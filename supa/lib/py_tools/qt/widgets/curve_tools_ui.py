@@ -1,11 +1,11 @@
 """Curve Tools Ui."""
 from qtpy import QtWidgets
 
-from smks_core.maya.decorators import undoable
-from smks_core.maya.rigging.rig_tools import rig_curve
-from smks_core.maya.selection.pymel import get_selected_curves
-from smks_core.maya.nodes.shapes.get.pymel import get_ring_centers
-from smks_core.python.properties import ctrl_property
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.rigging.rig_tools import rig_curve
+from smks_core.src.maya.selection.pymel import get_selected_curves
+from smks_core.src.maya.nodes.shapes.get.pymel import get_ring_centers
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets import generate_from_curve_ui as g_crv_ui

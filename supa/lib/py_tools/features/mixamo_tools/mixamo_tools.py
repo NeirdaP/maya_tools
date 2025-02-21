@@ -1,10 +1,10 @@
 from maya import cmds
 
-from smks_core.logging import LOGGER, SPACE, get_
+from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.maya.hierarchy import get_full_hierarchy
 
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.hierarchy import get_full_hierarchy
-from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import \
+from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import \
     get_skin_cluster
 
 CONNECT_MAPPING = {

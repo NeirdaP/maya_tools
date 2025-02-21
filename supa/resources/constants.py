@@ -1,6 +1,6 @@
-from smks_core.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.maya.nodes.types.enums import MayaDgType, RigDagType
-from smks_core.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.types.enums import MayaDgType, RigDagType
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 
 RASTER_EXTS = ('png', 'bmp', 'tif', 'tiff', 'gif', 'jpg', 'jpeg')

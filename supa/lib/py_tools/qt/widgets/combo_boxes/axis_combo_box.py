@@ -1,4 +1,4 @@
-from smks_core.python.maths_constants import ALL_AXES, ALL_AXES_VEC
+from smks_core.src.python.maths.constants import ALL_AXES, ALL_AXES_VEC
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_axis_combo_box import (
     AbstractAxisComboBox)
 from supa.lib.py_tools.qt.widgets.combo_boxes.constants import RGB_COLORS

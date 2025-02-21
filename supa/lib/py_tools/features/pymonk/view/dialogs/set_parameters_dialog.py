@@ -2,14 +2,14 @@ from typing import Type
 
 from qtpy.QtWidgets import QDialog, QWidget, QVBoxLayout, QGridLayout, QLabel
 
-from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+from smks_core.src.logging import LOGGER
+from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import \
     LimbsGraphModel
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\

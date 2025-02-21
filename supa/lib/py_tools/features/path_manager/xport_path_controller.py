@@ -1,13 +1,12 @@
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER
-from smks_core.pipe.directories import (get_item_data_directory,
-                                        get_skin_data_directory)
+from smks_core.src.logging import LOGGER
+from smks_core.src.pipe.config import TaskType, DataType, DataTypesExtension
+from smks_core.src.pipe.directories import (get_skin_data_directory,
+                                            get_item_data_directory)
+from smks_core.src.pipe.file_paths import get_latest_file_path_from_directory
 
-from smks_core.pipe.file_paths import get_latest_file_path_from_directory
-
-from smks_core.pipe.config import DataTypesExtension, TaskType, DataType
-from smks_core.python.properties import model_property
+from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.path_controller import (
     PathController)
 

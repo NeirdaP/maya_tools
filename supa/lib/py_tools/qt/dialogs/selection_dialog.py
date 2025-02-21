@@ -2,9 +2,9 @@ from qtpy.QtWidgets import (QPushButton, QVBoxLayout, QGroupBox,
                             QHBoxLayout, QCheckBox, QLabel, QComboBox)
 from qtpy.QtGui import QColor, QPalette
 
-from smks_core.logging import LOGGER
-from smks_core.maya.get_type_objects import get_items_of_type
-from smks_core.maya.selection.pymel import select_items
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.get_type_objects import get_items_of_type
+from smks_core.src.maya.selection.pymel import select_items
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 

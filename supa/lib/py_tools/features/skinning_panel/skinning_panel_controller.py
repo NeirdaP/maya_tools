@@ -4,35 +4,35 @@ from maya import cmds as mc
 
 import pymel.core as pm
 
-from smks_core.exceptions import (NoSkinClusterError, MissingInfluencesError,
-                                  SelectionError)
+from smks_core.src.exceptions import (NoSkinClusterError, MissingInfluencesError,
+                                      SelectionError)
 
-from smks_core.logging import LOGGER
-from smks_core.maya.naming import get_base_name
-from smks_core.maya.nodes.attributes.connections import get_connected_elements
-from smks_core.maya.nodes.deformers.skin_clusters.enums import \
-    SurfaceAssociation
-from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import \
-    get_skin_cluster
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.attributes.connections import get_connected_elements
+from smks_core.src.maya.nodes.deformers.skin_clusters.constants import \
+    INFLUENCE_ASSOCIATIONS
+from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
+    SurfaceAssociation, InfluenceAssociation)
 
-from smks_core.maya.nodes.deformers.skin_clusters.tools import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
     export_skin_weights_to_file, import_skin_weights_from_file,
     MirrorTuple, create_unique_skin_cluster_duplicate,
     add_skin_cluster_to_geometry)
-from smks_core.maya.nodes.deformers.skin_clusters.constants import (
-    INFLUENCE_ASSOCIATIONS)
-from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import \
+from smks_core.src.maya.nodes.naming.tools import get_base_name
+from smks_core.src.pipe.file_paths import increment_file_path
+from smks_core.src.pymonk.controllers.pymonk_pipe_controller import \
+    PymonkPipeController
+
+from smks_core.src.pymonk.maya.builders.rig_builders.skin_proxy_builder import \
     SkinProxyRigBuilder
 
-from smks_core.pymonk.controllers.pymonk_pipe_controller import (
-    PymonkPipeController)
 
-from smks_core.python.file_paths import check_file_exists
-from smks_core.pipe.file_paths import (increment_file_path)
-from smks_core.python.object_types import check_type
-from smks_core.python.time import measure_elapsed_time
 
-from smks_core.python.properties import model_property
+from smks_core.src.python.file_paths import check_file_exists
+from smks_core.src.python.object_types import check_type
+from smks_core.src.python.time import measure_elapsed_time
+
+from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.xport_path_controller import (
     XportPathController)
 

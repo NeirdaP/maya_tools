@@ -5,23 +5,23 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QLabel, QGroupBox, QPushButton, QComboBox,
                             QLineEdit, QSpinBox)
 
-from smks_core.colors.enums import CssColor
-from smks_core.logging import LOGGER
+from smks_core.src.colors.enums import CssColor
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.naming.namespaces import check_namespace
+from smks_core.src.maya.references import rename_ref_node, get_ref_nodes
+from smks_core.src.maya.references.cmds import (get_ref_root_nodes,
+                                                get_ref_file_path,
+                                                get_ref_namespace, edit_ref)
 
-from smks_core.maya.naming import check_namespace
-from smks_core.maya.tidy_items import tidy_asset
-from smks_core.maya.references.cmds import (rename_ref_node, get_ref_nodes,
-                                            get_ref_file_path,
-                                            get_ref_namespace,
-                                            get_ref_root_nodes, edit_ref)
-from smks_core.maya.selection.pymel import (get_selected_reference,
-                                            get_selected_transforms,
-                                            select_items)
+from smks_core.src.maya.selection.pymel import (get_selected_reference,
+                                                get_selected_transforms,
+                                                select_items)
+from smks_core.src.maya.tidy_items import tidy_asset
+from smks_core.src.pipe.config import ASSET_TYPES
+from smks_core.src.pipe.path_tools import get_asset_file_path
 
-from smks_core.pipe.config import ASSET_TYPES
-from smks_core.pipe.path_tools import get_asset_file_path
-from smks_core.python.file_paths import check_file
-from smks_core.python.lists import plural
+from smks_core.src.python.file_paths import check_file
+from smks_core.src.linguistics.english.morphology.plural import plural
 from supa.lib.py_tools.qt.colors.enums import StyleColor
 from supa.lib.py_tools.qt.styles.tools import get_style
 

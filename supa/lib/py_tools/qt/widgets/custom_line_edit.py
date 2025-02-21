@@ -1,7 +1,7 @@
 from qtpy.QtCore import QEvent
 from qtpy.QtWidgets import QLineEdit
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.qt.tools import CustomPalette
 
 

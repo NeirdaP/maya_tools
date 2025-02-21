@@ -1,34 +1,33 @@
 import pymel.core as pm
 import maya.cmds as mc
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.bounding_boxes import get_dimensions
 
-from smks_core.maya.bounding_boxes import get_dimensions
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
+from smks_core.src.maya.nodes.create.dag import dag_node
+from smks_core.src.maya.nodes.create.dg import dg_node
 
-from smks_core.maya.nodes.constraints.tools import remove_constraints
-
-from smks_core.maya.decorators import undoable
-
-from smks_core.maya.display import set_color
-from smks_core.maya.nodes.create.dag import dag_node
-from smks_core.maya.nodes.create.dg import dg_node
-from smks_core.maya.nodes.deformers.add import add_non_linear
-from smks_core.maya.nodes.deformers.non_linears.get import \
+from smks_core.src.maya.nodes.deformers.add import add_non_linear
+from smks_core.src.maya.nodes.deformers.non_linears.get import \
     get_deformer_from_handle
-from smks_core.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 
-from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
-from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 
-from smks_core.maya.nodes.types.enums import MayaDgType, RigDagType
+from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.rigging.volume_preservation import (get_stretch_ratio_attr,
-                                                        add_volume_preservation)
-from smks_core.maya.rigging.rig_tools import create_controller
-from smks_core.maya.rigging.rivet import create_rivet
-from smks_core.maya.rigging.squash import create_squash
+from smks_core.src.maya.nodes.types.enums import MayaDgType, RigDagType
+
+from smks_core.src.maya.rigging.volume_preservation import (get_stretch_ratio_attr,
+                                                            add_volume_preservation)
+from smks_core.src.maya.rigging.rig_tools import create_controller
+from smks_core.src.maya.rigging.rivet import create_rivet
+from smks_core.src.maya.rigging.squash import create_squash
 
 
 def insert_child_null(item, name, transform_ref=None):
@@ -232,7 +231,6 @@ def squash_patch(geometries, edges, face_root='face_anim_root',
     rest_length = create_facial_squash(edges, face_squash_null,
                                        squash_system_grp, test_sphere=True,
                                        naming_convention=naming_convention)
-
     remove_constraints(face_root)
     pm.parentConstraint(head_rivet, face_root, mo=True)
 

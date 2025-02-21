@@ -1,9 +1,10 @@
 from typing import List
 
-from smks_core.pymonk.exceptions import PymonkException
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_tools import \
-    get_edge_color
+from smks_core.src.pymonk.exceptions import PymonkException
+from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
+    get_edge_color)
 
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,
@@ -12,7 +13,6 @@ from .abstract_graph_widget import AbstractGraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_edge import Edge
 from .graph_items.graph_node import GraphNode
 from .graph_items.limb_graph_nodes import LimbNode
-from smks_core.pymonk.limbs.settings.limb_settings import LimbAttribute
 
 
 class GraphWidget(AbstractGraphWidget):

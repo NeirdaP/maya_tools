@@ -4,7 +4,7 @@ import shiboken2
 from qtpy.QtWidgets import QMainWindow, QWidget
 from maya import OpenMayaUI
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 
 def get_maya_main_window():

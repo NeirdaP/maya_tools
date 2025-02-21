@@ -1,6 +1,6 @@
-from smks_core.logging import LOGGER
-from smks_core.python.maths_constants import AXES_VEC, MIRROR_PLANES
-from smks_core.python.properties import model_property
+from smks_core.src.logging import LOGGER
+from smks_core.src.python.maths.constants import AXES_VEC, MIRROR_PLANES
+from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_axis_combo_box import (
     AbstractAxisComboBox)
 from supa.lib.py_tools.qt.widgets.combo_boxes.constants import RGB_COLORS

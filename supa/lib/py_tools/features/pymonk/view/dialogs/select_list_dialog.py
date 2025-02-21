@@ -1,5 +1,5 @@
 from qtpy import QtWidgets, QtCore
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 

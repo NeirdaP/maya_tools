@@ -1,8 +1,8 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy import QtWidgets
 
-from smks_core.maya.rigging.sets import (hide_shapes_from_set,
-                                         show_shapes_from_set)
+from smks_core.src.maya.rigging.sets import (hide_shapes_from_set,
+                                             show_shapes_from_set)
 
 
 class SetMembersDisplayUi(QtWidgets.QGroupBox):

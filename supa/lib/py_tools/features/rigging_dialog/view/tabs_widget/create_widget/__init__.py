@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QGridLayout, QWidget, QVBoxLayout
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\

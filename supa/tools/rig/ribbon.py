@@ -1,3 +1,4 @@
+from smks_core.src.maya.rigging.switch_kinematics import get_limb
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -27,11 +28,10 @@ class Ribbon(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from smks_core.pymonk.maya.builders.rig_builders.ribbon_rig_builder import RibbonRigBuilder
-        from smks_core.pymonk.controllers.pymonk_maya_controller import (
-            PymonkMayaController)
-
-        from smks_core.exceptions import SelectionError
+        from smks_core.src.pymonk.maya.builders.rig_builders.ribbon_rig_builder import RibbonRigBuilder
+        from smks_core.src.exceptions import SelectionError
+        from smks_core.src.pymonk.controllers.pymonk_maya_controller import \
+            PymonkMayaController
 
         pymonk_controller = PymonkMayaController()
         selected_limb_models = pymonk_controller.selected_limb_models

@@ -1,5 +1,5 @@
-from smks_core.logging import LOGGER
-from smks_core.pipe.config import RESULT_PART
+from smks_core.src.logging import LOGGER
+from smks_core.src.pipe.config import RESULT_PART
 
 
 class FileDialogModel():

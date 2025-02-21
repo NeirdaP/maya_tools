@@ -1,8 +1,8 @@
 """Rig Fk Ui Module."""
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 
-from smks_core.maya.rigging.rig_fk_chain import RigFkChain
-from smks_core.python.properties import ctrl_property
+from smks_core.src.maya.rigging.rig_fk_chain import RigFkChain
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton

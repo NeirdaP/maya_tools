@@ -1,8 +1,8 @@
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QPushButton, QDialog, QGridLayout
-from smks_core.logging import LOGGER
-from smks_core.maya.constants import MAYA_COLORS
-from smks_core.python.properties import ctrl_property
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.constants import MAYA_COLORS
+from smks_core.src.python.properties import ctrl_property
 
 
 class ColorButton(QPushButton):

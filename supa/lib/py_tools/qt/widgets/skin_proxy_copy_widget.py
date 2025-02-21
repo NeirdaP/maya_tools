@@ -4,7 +4,7 @@ from functools import partial
 from qtpy.QtWidgets import (QWidget, QLabel, QVBoxLayout, QGridLayout,
                             QPushButton, QScrollArea, QLineEdit)
 
-from smks_core.maya.selection.pymel import select_items
+from smks_core.src.maya.selection.pymel import select_items
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 

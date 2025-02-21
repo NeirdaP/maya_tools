@@ -1,7 +1,7 @@
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QGridLayout
-from smks_core.python.properties import ctrl_property
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.aim_axis_combo_menu_layout import (
     AimAxisComboMenuLayout)
 from supa.lib.py_tools.qt.layouts.naming_convention_combo_menu_layout import (

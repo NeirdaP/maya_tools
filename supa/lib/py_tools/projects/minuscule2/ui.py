@@ -1,11 +1,11 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QGridLayout, QGroupBox, QLabel, QLineEdit,
                             QPushButton, QVBoxLayout)
 from qtpy.QtGui import QMessageBox
 
-from smks_core.maya.nodes.attributes.copy import copy_attributes
+from smks_core.src.maya.nodes.attributes.copy import copy_attributes
 from supa.lib.py_tools.projects.minuscule2.eye_shader import (
     constrain_locators,
     create_locators_from_attributes, apply_cgfx_shader, create_shader_anim,

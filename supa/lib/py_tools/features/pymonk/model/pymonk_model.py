@@ -1,6 +1,6 @@
-from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.sides import SideName, MIRROR_SIDES
-from smks_core.python.object_types import check_type
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.naming_conventions.sides import SideName, MIRROR_SIDES
+from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.features.pymonk.model.guides_graph_model import (
     GuidesGraphModel)
 from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import (

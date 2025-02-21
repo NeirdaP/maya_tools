@@ -1,9 +1,10 @@
 import maya.cmds as mc
 
-from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.bounding_boxes import get_dimensions
-from smks_core.maya.nodes.create.dag import create_preset_curve
-from smks_core.maya.rigging.rig_tools import add_null
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.bounding_boxes import get_dimensions
+from smks_core.src.maya.nodes.create.dag import create_preset_curve
+
+from smks_core.src.maya.rigging.rig_tools import add_null
 
 
 def add_cores(items):

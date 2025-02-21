@@ -3,7 +3,7 @@ from typing import Callable, Any
 from qtpy.QtWidgets import QFrame, QWidget, QLayout, QCheckBox, QSpinBox
 from qtpy.QtGui import QColor, QPalette
 
-from smks_core.logging import LOGGER, get_, Indent
+from smks_core.src.logging import LOGGER, get_, Indent
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (

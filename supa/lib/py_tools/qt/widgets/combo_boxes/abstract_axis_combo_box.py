@@ -1,6 +1,6 @@
 from PySide2.QtGui import QPixmap, QColor, QIcon
 
-from smks_core.python.math_tools import get_axis_from_vector
+from smks_core.src.python.maths.tools import get_axis_from_vector
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import \
     AbstractComboBox
 

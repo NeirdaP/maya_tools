@@ -1,11 +1,10 @@
 import supa.lib.py_tools.qt.dialogs.progress_dialog
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 from qtpy import QtGui
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QTableWidget, QTableWidgetItem, QWidget
 from supa.lib.py_tools.supa_anim_bank import path
-from supa.lib.py_tools.supa_anim_bank import dialog
 from supa.lib.py_tools.supa_anim_bank import data_manager
 
 

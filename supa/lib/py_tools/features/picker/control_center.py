@@ -1,8 +1,7 @@
 import sys
 import math
-from smks_core.logging import LOGGER, SPACE
-
-from smks_core.maya.references.cmds import get_references
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.references import get_references
 
 from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
 

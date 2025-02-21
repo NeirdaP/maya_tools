@@ -3,8 +3,8 @@ import traceback
 
 import maya.cmds as mc
 
-from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.animation import remove_items_anim_curves
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.animation import remove_items_anim_curves
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -21,7 +21,7 @@ logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
 
 try:
-    from smks_core.maya.rigging.rig_tools import lock_rig, set_rotate_orders
+    from smks_core.src.maya.rigging.rig_tools import lock_rig, set_rotate_orders
 
     # Animation Curves --------------------------------------------------------
     remove_items_anim_curves(mc.ls('*_anim', 'facial:*_anim'))

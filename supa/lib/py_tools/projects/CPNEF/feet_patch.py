@@ -1,9 +1,9 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 import maya.cmds
 
-from smks_core.maya.rigging.create_placed_item import create_placed_clones
-from smks_core.maya.rigging.xforms import (snap_by_name_pattern,
-                                           get_matching_item_to_snap)
+from smks_core.src.maya.rigging.create_placed_item import create_placed_clones
+from smks_core.src.maya.rigging.xforms import (snap_by_name_pattern,
+                                               get_matching_item_to_snap)
 
 
 def patch_thumbs():

@@ -3,36 +3,36 @@ from typing import Optional, List, Tuple
 
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER
-from smks_core.maya.decorators import undoable
-from smks_core.maya.selection.pymel import select_items
-from smks_core.pymonk.maya.limb_part_tools.limb_build_tools import (
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.pymonk.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
-from smks_core.pymonk.maya.limb_part_tools.limb_geometries import (
+from smks_core.src.pymonk.maya.limb_part_tools.limb_geometries import (
     add_limb_geometries, remove_limb_geometries)
-from smks_core.pymonk.maya.limb_tools import add_child_limb
+from smks_core.src.pymonk.maya.limb_tools import add_child_limb
 
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.limbs.settings.tools import is_custom_build_type
-from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
+from smks_core.src.pymonk.limbs.settings.tools import is_custom_build_type
+from smks_core.src.pymonk.asset import Asset
+from smks_core.src.pymonk.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
-from smks_core.pymonk.exceptions.limbs.guides import ExistingGuidesError
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+from smks_core.src.pymonk.exceptions.limbs.guides import ExistingGuidesError
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     rename_existing_limb_models_of_same_label_and_type)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
     get_parent_limb_model, parent_limb_models)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     get_build_type_from_limb_model, get_limb_label_from_limb_model,
     get_side_from_limb_model)
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
-from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
-from smks_core.python.object_types import check_type
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
+from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.python.object_types import check_type
 
-from smks_core.python.time import measure_elapsed_time
-from smks_core.python.dicts import get_dict_key_from_value
+from smks_core.src.python.time import measure_elapsed_time
+from smks_core.src.python.dicts import get_dict_key_from_value
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode

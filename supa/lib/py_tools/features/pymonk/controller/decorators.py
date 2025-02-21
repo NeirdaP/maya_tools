@@ -1,7 +1,7 @@
 import time
 from functools import wraps
 
-from smks_core.python.functions import get_message_from_function
+from smks_core.src.python.functions import get_message_from_function
 
 
 def log_exception(func):

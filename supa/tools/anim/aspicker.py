@@ -40,7 +40,7 @@ class AnimSchoolPicker(Tool):
     def run(self, session, environment, context_oid):
         import sys
         import maya.mel
-        from smks_core.maya.version import get_maya_version
+        from smks_core.src.maya.version import get_maya_version
         maya_version = get_maya_version()
         # print('Current Maya version is: {}'.format(maya_version))
 

@@ -1,5 +1,5 @@
 import os
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from maya import cmds as mc
 
 

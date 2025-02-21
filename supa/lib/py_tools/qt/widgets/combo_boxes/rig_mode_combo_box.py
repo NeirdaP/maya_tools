@@ -1,4 +1,4 @@
-from smks_core.maya.rigging.constants import RIG_MODES
+from smks_core.src.maya.rigging.constants import RIG_MODES
 from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import \
     TypeComboBox
 

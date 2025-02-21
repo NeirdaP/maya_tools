@@ -2,17 +2,14 @@ import os
 import maya.OpenMayaUI as omui
 
 import supa.lib.py_tools.qt.dialogs.confirm_dialog
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 import maya
 from qtpy import QtGui, QtWidgets, QtCore
 from shiboken import wrapInstance
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
-from smks_core.maya.hierarchy import MayaItem
+from smks_core.src.maya.hierarchy import MayaItem
 from supa.lib.py_tools.projects.entomon import tests
-from supa.lib.py_tools.qt import supa_dialog
-
-
 
 ICON_PATH = os.path.join(
     'L:',

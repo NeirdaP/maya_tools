@@ -1,13 +1,11 @@
-from enum import Enum
-
 from qtpy.QtWidgets import (QDialog, QGridLayout, QLabel, QVBoxLayout,
                             QHBoxLayout, QSizePolicy)
 from qtpy.QtCore import Qt
 
-from smks_core.logging import LOGGER
-from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
-from smks_core.pymonk.maya.builders.enums import Category
+from smks_core.src.logging import LOGGER
+from smks_core.src.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.src.pymonk.limbs.settings.tools import get_default_limb_settings
+from smks_core.src.pymonk.maya.builders.enums import Category
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_builders_widget import LimbBuildersWidget
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\

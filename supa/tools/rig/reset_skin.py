@@ -27,7 +27,7 @@ class ResetSkin(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from smks_core.maya.nodes.deformers.skin_clusters.tools import (
+        from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
             reset_skin_cluster_from_selection)
         reset_skin_cluster_from_selection()
 

@@ -1,6 +1,11 @@
 import tempfile
 import json
 
+from smks_core.src.maya.nodes.naming.tools import \
+    remove_namespaces_from_maya_name
+from smks_core.src.maya.surfacing.shading import (get_shaders_assignations,
+                                                  get_shaders_from_objects,
+                                                  assign_shader)
 from supa.tools import UITool, get_toolbox_for
 import os
 
@@ -14,8 +19,6 @@ def json_buffer_file_path():
 def export_shader(geometries, export_file):
     import maya.cmds as cmds
 
-    from smks_core.maya.surfacing.shading import get_shaders_assignations
-    from smks_core.maya.naming import remove_namespaces_from_maya_name
 
     result = dict()
     for shader, assignations in list(
@@ -34,7 +37,7 @@ def export_shader(geometries, export_file):
 
 def execute_export(*args):
     import maya.cmds as cmds
-    from smks_core.maya.nodes.shapes.get.pymel import get_children_shapes
+    from smks_core.src.maya.nodes.shapes.get.pymel import get_children_shapes
 
     current_selection = cmds.ls(selection=True)
     current_selection = [str(o)
@@ -60,8 +63,7 @@ def execute_export(*args):
 
 def import_shaders(file):
     import maya.cmds as cmds
-    from smks_core.maya.surfacing.shading import (get_shaders_from_objects,
-                                                  assign_shader)
+
     # import tempfile
     import json
 

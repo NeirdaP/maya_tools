@@ -1,13 +1,12 @@
 from qtpy import QtCore, QtGui, QtWidgets
 
 import supa.lib.py_tools.qt.dialogs.progress_dialog
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
-from supa.lib.py_tools.supa_anim_bank import dialog
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import data_manager
 
-from smks_core.maya.ui.messages import mPrint
+from smks_core.src.maya.ui.messages import mPrint
 
 
 class SavedDataWidget(QtWidgets.QListWidget):

@@ -64,7 +64,7 @@ class Controller(object):
 
     @staticmethod
     def test_naming_conventions():
-        from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+        from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
         naming_convention = DEFAULT_NAMING_CONVENTION
         my_name_list = cmds.ls(type='transform')
         exceptions = []

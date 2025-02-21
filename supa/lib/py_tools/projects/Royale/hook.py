@@ -4,7 +4,11 @@ import traceback
 
 import maya.cmds as mc
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.animation import remove_all_anim_curves
+from smks_core.src.pipe.kabaret.burrow.assets import (get_asset,
+                                                      get_asset_name,
+                                                      get_asset_type)
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -41,11 +45,8 @@ try:
 
     logger.info('Imports...')
     from smks_studio.flow.organ.project.bank.asset import Prop, Char, Set, Cam
-    from smks_core.maya.animation import remove_all_anim_curves
-    from smks_core.pipe import kabaret as kbt
-    from smks_core.pipe.kabaret.burrow.assets import (get_asset_type,
-                                                      get_asset_name,
-                                                      get_asset, )
+    from smks_core.src.pipe import kabaret as kbt
+
 
     from supa.lib.py_tools.projects.Royale.royale_tools import (
         rig_color_switch, set_script_node)

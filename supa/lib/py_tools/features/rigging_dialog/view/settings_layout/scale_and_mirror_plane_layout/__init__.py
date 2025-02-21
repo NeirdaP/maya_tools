@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QLabel, QHBoxLayout, QWidget
 from .shape_scale_layout import ShapeScaleLayout
 from supa.lib.py_tools.qt.widgets.combo_boxes.mirror_plane_combo_box import \
     MirrorPlaneComboBox
-from smks_core.python.properties import ctrl_property
+from smks_core.src.python.properties import ctrl_property
 # from supa.lib.py_tools.qt.widgets.resize_controller_ui import ResizeControllerLayout
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import ResizeDialog
 from supa.lib.py_tools.qt.dialogs.color_dialog import ColorDialog

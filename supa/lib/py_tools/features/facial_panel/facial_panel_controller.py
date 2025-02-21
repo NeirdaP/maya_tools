@@ -1,16 +1,16 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
-from smks_core.python.properties import model_property
+from smks_core.src.python.properties import model_property
 
 from smks_core.tests.other_tests import test_facial_scene
 
-from smks_core.pipe.config import (RESULTS_SET_NAME, HIDE_SET_NAME,
+from smks_core.src.pipe.config import (RESULTS_SET_NAME, HIDE_SET_NAME,
                                    HEAD_CHILDREN_SET_NAME, )
 
-from smks_core.maya.rigging.facial.create import shape_network, base_rig
-from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.pymonk.limbs import PymonkMayaController
-from smks_core.maya.rigging.selection_sets import create_set
+from smks_core.src.maya.rigging.facial.create import shape_network, base_rig
+from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
+from smks_core.src.pymonk.limbs import PymonkMayaController
+from smks_core.src.maya.rigging.selection_sets import create_set
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog

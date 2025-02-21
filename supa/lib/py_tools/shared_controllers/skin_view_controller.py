@@ -4,32 +4,25 @@ import pymel.core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, SkinCluster
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
-from smks_core.exceptions import (MissingInfluencesError, NoSkinClusterError,
-                                  SelectionError, TooManyDeformablesError)
-from smks_core.maya.controllers.rigging_controller import MayaRiggingController
-from smks_core.maya.decorators import undoable
+from smks_core.src.exceptions import (MissingInfluencesError, NoSkinClusterError,
+                                      SelectionError, TooManyDeformablesError)
+from smks_core.src.maya.controllers.rigging_controller import MayaRiggingController
+from smks_core.src.maya.decorators import undoable
 
-from smks_core.maya.nodes.deformers.skin_clusters.config import MirrorTuple
-from smks_core.maya.nodes.deformers.skin_clusters.create import (
-    create_skin_cluster)
-from smks_core.maya.nodes.deformers.skin_clusters.enums import (
-    InfluenceAssociation, SurfaceAssociation, SkinClusterArg)
-from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
-    get_skin_clusters, get_skin_cluster_config_dict, check_skin_clusters_order)
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_skin_clusters, check_skin_clusters_order)
 
-from smks_core.maya.nodes.deformers.skin_clusters.set.pymel import (
-    update_dest_skin_cluster)
-from smks_core.maya.nodes.deformers.skin_clusters.tools import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
     get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters,
     copy_skin, get_shape_orig, create_destination_skin_cluster_from_source)
+from smks_core.src.maya.nodes.shapes.get.cmds import get_deformables_from_items
 
-from smks_core.maya.nodes.shapes.get.cmds import get_deformables_from_items
-from smks_core.maya.nodes.types.checks import check_maya_geometry_transform
-from smks_core.maya.selection.pymel import get_related_transforms
-from smks_core.python.lists import get_list_as_string
-from smks_core.python.object_types import check_type
+from smks_core.src.maya.nodes.types.checks import check_maya_geometry_transform
+from smks_core.src.maya.selection.pymel import get_related_transforms
+from smks_core.src.python.lists import get_list_as_string
+from smks_core.src.python.object_types import check_type
 
 from supa.lib.py_tools.features.remap_dialog.controller import (
     RemapDialogController)

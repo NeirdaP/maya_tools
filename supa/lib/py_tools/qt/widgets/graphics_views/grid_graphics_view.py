@@ -2,7 +2,7 @@ from qtpy.QtCore import Qt, QPoint
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QGraphicsLineItem
 
-from smks_core.python.math_tools import SIGNS
+from smks_core.src.python.maths.constants import SIGNS
 from supa.lib.py_tools.qt.widgets.graphics_views.sorted_graphics_view import (
     SortedGraphicsView)
 

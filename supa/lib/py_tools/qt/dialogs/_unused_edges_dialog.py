@@ -1,15 +1,15 @@
 from qtpy import QtWidgets
 
-from smks_core.maya.get_closest_edges import (get_closest_edges,
-                                              create_closest_rivet)
-from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.get_closest_edges import (create_closest_rivet,
+                                                  get_closest_edges)
+from smks_core.src.maya.selection.pymel import get_selected_items
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 
 
 class EdgesModel(object):
     def __init__(self):
-        super(EdgesModel, self).__init__()
+        super().__init__()
 
         self.ref_items = []
         self.geometry = ''

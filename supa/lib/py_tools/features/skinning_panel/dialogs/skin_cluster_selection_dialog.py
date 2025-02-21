@@ -3,7 +3,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                             QComboBox,
                             QPushButton)
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 
 class SkinClusterSelectionDialog(QDialog):

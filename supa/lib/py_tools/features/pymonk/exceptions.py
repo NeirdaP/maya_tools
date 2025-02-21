@@ -1,4 +1,4 @@
-from smks_core.pymonk.exceptions import PymonkException
+from smks_core.src.pymonk.exceptions import PymonkException
 
 
 class NoAssetError(PymonkException): pass

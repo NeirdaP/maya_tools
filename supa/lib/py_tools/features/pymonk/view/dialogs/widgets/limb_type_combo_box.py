@@ -1,6 +1,5 @@
-from smks_core.logging import LOGGER
-from smks_core.pymonk.limbs.settings.tools import (
-    get_limb_settings_names)
+from smks_core.src.logging import LOGGER
+from smks_core.src.pymonk.limbs.settings.tools import get_limb_settings_names
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

@@ -1,10 +1,10 @@
 import math
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
-from smks_core.maya.selection.cmds import select_controllers
-from smks_core.python.math_tools import SIGNS
+from smks_core.src.maya.selection.cmds import select_controllers
+from smks_core.src.python.maths.constants import SIGNS
 from . import model, graph_items
 
 

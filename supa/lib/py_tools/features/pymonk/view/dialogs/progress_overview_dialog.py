@@ -6,7 +6,7 @@ from qtpy.QtWidgets import (QWidget, QLayout, QDialog, QVBoxLayout,
                             QGridLayout, QTextEdit)
 from qtpy.QtGui import QTextCursor, QTextCharFormat
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_bar\
     import ProgressBar
 from supa.lib.py_tools.qt.colors.enums import LogQColor

@@ -1,13 +1,13 @@
 import os
 import sys
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
 
-from smks_core.maya.animation import remove_anim_curves
-from smks_core.maya.nodes.attributes.lock import lock_attributes
-from smks_core.maya.nodes.cameras import get_scene_image_planes, get_scene_cameras
-from smks_core.pipe.kabaret.organ.bksn import add_to_BKSN
+from smks_core.src.maya.animation import remove_anim_curves
+from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.nodes.cameras import get_scene_image_planes, get_scene_cameras
+from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',

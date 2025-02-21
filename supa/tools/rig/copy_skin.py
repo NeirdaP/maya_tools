@@ -18,7 +18,7 @@ class CopySkin(AMTool):
 
     @property
     def selected_items(self):
-        from smks_core.maya.selection.pymel import get_selected_items
+        from smks_core.src.maya.selection.pymel import get_selected_items
         selected_items = get_selected_items()
         if not selected_items:
             raise RuntimeError(
@@ -51,7 +51,7 @@ class CopySkin(AMTool):
         # source_geo = self.source_geo
         # for destination_geo in self.destination_geometries:
         #     copy_skin(source_geo=source_geo, destination_geo=destination_geo)
-        from smks_core.maya.controllers.rigging_controller import (
+        from smks_core.src.maya.controllers.rigging_controller import (
             MayaRiggingController)
         controller = MayaRiggingController()
         controller.copy_skin()

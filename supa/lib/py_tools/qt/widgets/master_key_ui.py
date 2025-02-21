@@ -1,13 +1,13 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QCheckBox,
                             QWidget)
 
-from smks_core.maya.display import set_items_display_type
-from smks_core.maya.history import make_interesting
-from smks_core.maya.nodes.xforms.cmds import get_all_transforms
-from smks_core.maya.nodes.tools import lock_nodes
-from smks_core.maya.selection.pymel import get_selected_items
-from smks_core.maya.selection.pymel import get_selected_transforms
+from smks_core.src.maya.display import set_items_display_type
+from smks_core.src.maya.history import make_interesting
+from smks_core.src.maya.nodes.tools import lock_nodes
+from smks_core.src.maya.nodes.xforms.cmds import get_all_transforms
+from smks_core.src.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.selection.pymel import get_selected_transforms
 from supa.lib.py_tools.qt.widgets.combo_boxes.display_type_combo_box import \
     DisplayTypeComboBox
 from supa.lib.py_tools.qt.decorators import show_error_dialog

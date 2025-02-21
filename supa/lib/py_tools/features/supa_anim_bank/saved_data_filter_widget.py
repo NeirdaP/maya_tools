@@ -1,5 +1,5 @@
-from smks_core.logging import LOGGER
-from qtpy import QtGui, QtWidgets
+from smks_core.src.logging import LOGGER
+from qtpy import QtWidgets
 
 
 class SavedDataFilterWidget(QtWidgets.QWidget):

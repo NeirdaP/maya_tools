@@ -1,12 +1,13 @@
 import os
 import sys
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 import traceback
 import maya.cmds
 
-from smks_core.maya.animation import remove_anim_curves
-from smks_core.maya.references.cmds import import_references
-from smks_core.maya.rigging.selection_sets import create_pattern_set
+from smks_core.src.maya.animation import remove_anim_curves
+from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.rigging.selection_sets import create_pattern_set
+from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
@@ -21,7 +22,7 @@ for path in sys.path:
 try:
     logger = LOGGER.getLogger('HOOK')
 
-    from smks_core.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.rig_tools import lock_rig
 
     logger.info('file: {}'.format(__file__))
 

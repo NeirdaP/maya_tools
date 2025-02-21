@@ -1,15 +1,16 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.decorators import undoable
-from smks_core.maya.nodes.attributes.connections import break_connections
-from smks_core.maya.nodes.attributes.constants import \
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.files.file_paths import get_scene_full_path
+from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.attributes.connections import break_connections
+from smks_core.src.maya.nodes.attributes.constants import \
     JOINTS_XFORM_ATTS_EXTENDED
-from smks_core.maya.references.cmds import (remove_reference, import_reference,
-                                            get_references)
-from smks_core.maya.files.file_paths import get_scene_full_path
-from smks_core.pipe.file_paths import split_path
+from smks_core.src.maya.references import get_references
+from smks_core.src.maya.references.cmds import (import_reference,
+                                                remove_reference)
+from smks_core.src.pipe.file_paths import split_path
 
 LINE = '-' * 80
 

@@ -1,10 +1,10 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QPushButton
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.rigging.optimize import (get_single_influence_items,
+                                                 skin_to_constraint)
 
-from smks_core.maya.rigging.optimize import (get_single_influence_items,
-                                             skin_to_constraint)
-from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.selection.pymel import get_selected_items
 from supa.lib.py_tools.qt.config import Color
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.tools import CustomPalette

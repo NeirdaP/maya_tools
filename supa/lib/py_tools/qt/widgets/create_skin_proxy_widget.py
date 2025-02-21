@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QInputDialog, QLabel,
                             QGridLayout, QDoubleSpinBox)
 
 import supa.lib.py_tools.qt.widgets.combo_boxes.optional_axis_combo_box
-from smks_core.python.properties import model_property
+from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.qt.tools import get_nice_name
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 

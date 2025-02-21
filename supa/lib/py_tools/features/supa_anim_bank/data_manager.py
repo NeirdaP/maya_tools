@@ -1,10 +1,10 @@
 import os
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.supa_anim_bank import model
 from supa.lib.py_tools.supa_anim_bank import path
 
-from smks_core.python.json_tools import (get_key_value_fom_file,
-                                         get_json_content, write_json_file)
+from smks_core.src.python import (get_key_value_fom_file,
+                                  get_json_content, write_json_file)
 from supa.lib.py_tools.features.supa_anim_bank.path import (
     get_project_anim_data_path)
 

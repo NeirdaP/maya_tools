@@ -3,20 +3,19 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
                             QCheckBox)
 
 import supa.lib.py_tools.qt.dialogs.confirm_dialog
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.blendshapes import (get_blendshapes_nodes_from_item,
+                                            get_all_static_blendshapes,
+                                            get_item_blendshapes)
 
-from smks_core.maya.blendshapes import (get_blendshapes_nodes_from_item,
-                                        get_all_static_blendshapes,
-                                        get_item_blendshapes)
-
-from smks_core.maya.rigging.blendshape_tools import (remote_blendshapes,
-                                                     add_smart_input_blendshapes,
-                                                     copy_blendshape_node)
-from smks_core.maya.rigging.extract_blendshapes import (
+from smks_core.src.maya.rigging.blendshape_tools import (remote_blendshapes,
+                                                         add_smart_input_blendshapes,
+                                                         copy_blendshape_node)
+from smks_core.src.maya.rigging.extract_blendshapes import (
     extract_blendshapes_from_item)
 
-from smks_core.maya.selection.pymel import get_selected_items
-from smks_core.maya.selection.pymel import get_selected_meshes, select_items
+from smks_core.src.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.selection.pymel import get_selected_meshes, select_items
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt import decorators

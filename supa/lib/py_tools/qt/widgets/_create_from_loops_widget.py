@@ -1,8 +1,8 @@
 """Create From Loops Ui Module."""
 import supa.lib.py_tools.qt.widgets.combo_boxes.mirror_plane_combo_box
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 from qtpy import QtWidgets
-from smks_core.python.properties import ctrl_property
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 

@@ -1,10 +1,10 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
-from smks_core.maya.rigging.create_placed_item import create_replace_locators
-from smks_core.maya.rigging.scale_tools import get_scale_from_frames
-from smks_core.maya.rigging.xforms import snap_by_name_pattern
-from smks_core.python.properties import ctrl_property
+from smks_core.src.maya.rigging.create_placed_item import create_replace_locators
+from smks_core.src.maya.rigging.scale_tools import get_scale_from_frames
+from smks_core.src.maya.rigging.xforms import snap_by_name_pattern
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

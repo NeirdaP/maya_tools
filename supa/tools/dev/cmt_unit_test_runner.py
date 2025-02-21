@@ -13,7 +13,7 @@ class CMTUnitTestRunnerTool(AMTool):
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(CMTUnitTestRunnerTool, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         """Define title."""
@@ -29,12 +29,12 @@ class CMTUnitTestRunnerTool(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(CMTUnitTestRunnerTool, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
         from supa import third_party
         # import sys
         import os
         third_party_root_path = os.path.dirname(third_party.__file__)
-        from smks_core.python.environments import add_path_to_env_var
+        from smks_core.src.python import add_path_to_env_var
         cmt_root_path = os.path.join(third_party_root_path, 'cmt')
         cmt_maya_path = cmt_root_path.replace('\\', '/')
         try:

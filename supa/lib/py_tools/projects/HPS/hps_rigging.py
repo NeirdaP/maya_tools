@@ -1,11 +1,11 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.create.pole_vector import create_pole_vector
 
-from smks_core.maya.nodes.attributes.add import add_attr, add_separator
-from smks_core.maya.create.pole_vector import create_pole_vector
-from smks_core.maya.create.locator import create_locator
-from smks_core.maya.rigging.rig_tools import create_controller
+from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
+from smks_core.src.maya.create.locator import create_locator
+from smks_core.src.maya.rigging.rig_tools import create_controller
 from . import hps_tools
 
 

@@ -1,5 +1,5 @@
 """Rigging Panel Model."""
-from smks_core.python.properties import init_model_property
+from smks_core.src.python.properties import init_model_property
 
 
 class Model(object):

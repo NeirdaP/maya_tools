@@ -2,15 +2,15 @@ import os
 import maya.cmds
 import maya.mel
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.animation import (get_selected_time_range,
+                                          apply_anim_data_on_item,
+                                          get_items_anim_data)
+from smks_core.src.maya.nodes.naming.tools import check_item_candidate
 
-from smks_core.maya.animation import (apply_anim_data_on_item,
-                                      get_selected_time_range,
-                                      get_items_anim_data, )
-from smks_core.maya.naming import check_item_candidate
-from smks_core.maya.ui.messages import mPrint
-from smks_core.pipe import get_item_candidate
-from smks_core.python.json_tools import get_json_content, write_json_file
+from smks_core.src.maya.ui.messages import mPrint
+from smks_core.src.pipe import get_item_candidate
+from smks_core.src.python.json_tools import get_json_content, write_json_file
 
 
 # sab_json

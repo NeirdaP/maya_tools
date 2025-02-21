@@ -2,9 +2,9 @@ from pathlib import Path
 
 from maya import cmds
 
-from smks_core.file.tools import get_constant_from_file_ast
-from smks_core.maya.rigging.reset_attributes import (get_reset_data_dict,
-                                                     store_reset_data)
+from smks_core.src.file.tools import get_constant_from_file_ast
+from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
+                                                         store_reset_data)
 from supa.lib.py_tools.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)
 

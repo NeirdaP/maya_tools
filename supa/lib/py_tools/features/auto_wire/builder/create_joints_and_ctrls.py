@@ -1,9 +1,9 @@
 import pymel.core as pm
 
-from smks_core.maya.nodes.create.dag import create_controller
-from smks_core.maya.nodes.xforms.pymel import create_joint
-from smks_core.maya.rigging.rig_tools import (add_null, add_cancel_null,
-                                              connect_items)
+from smks_core.src.maya.nodes.create.dag import create_controller
+from smks_core.src.maya.nodes.xforms.pymel import create_joint
+from smks_core.src.maya.rigging.rig_tools import (add_null, add_cancel_null,
+                                                  connect_items)
 
 
 def get_sorted_mcv_list(mcv, wire_type):

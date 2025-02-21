@@ -5,18 +5,18 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core import Attribute
 
-from smks_core.file.tools import get_constant_from_file_ast
-from smks_core.logging import LOGGER, get_
-from smks_core.logging.report import Report
-from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.enums import MayaAttributeType
-from smks_core.maya.attributes.lock import lock_attributes
-from smks_core.maya.rigging.reset_attributes import (get_reset_data_dict,
-                                                     store_reset_data)
-from smks_core.pipe.kabaret.burrow.exceptions import BakeOutputError
-from smks_core.pymonk.controllers.pymonk_sub_controllers_manager import (
+from smks_core.src.file.tools import get_constant_from_file_ast
+from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.report import Report
+from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
+                                                         store_reset_data)
+from smks_core.src.pipe.kabaret.burrow.exceptions import BakeOutputError
+from smks_core.src.pymonk.controllers.pymonk_sub_controllers_manager import (
     PymonkSubControllersManager)
-from smks_core.python.lists import print_list
 from supa.lib.py_tools.projects.JOBS.decorators import try_report
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
     import JobsKitsuController

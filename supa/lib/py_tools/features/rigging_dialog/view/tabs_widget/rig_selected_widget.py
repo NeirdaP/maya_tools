@@ -3,10 +3,9 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                                QGroupBox)
 
 import supa.lib.py_tools.qt.layouts.auto_up_axis_combo_menu_layout
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 from supa.lib.py_tools.qt.widgets import squash_ui
-from supa.lib.py_tools.qt.layouts import combo_menu_layout as cml
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.create_nulls_widget import CreateNullsWidget
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

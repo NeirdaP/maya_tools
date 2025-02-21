@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from smks_core.python.properties import model_property
+from smks_core.src.python.properties import model_property
 
 """
 from .local_axes_layout import LocalAxesLayout

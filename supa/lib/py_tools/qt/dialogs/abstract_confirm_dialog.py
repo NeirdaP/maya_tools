@@ -1,8 +1,7 @@
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QLabel
 
-from smks_core.python.object_types import check_type
-from supa.lib.py_tools.qt.colors.enums import StyleColor
+from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.qt.dialogs.rounded_dialog import RoundedDialog
 from supa.lib.py_tools.qt.styles.tools import get_style
 

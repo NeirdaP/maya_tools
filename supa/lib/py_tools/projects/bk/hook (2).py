@@ -1,8 +1,12 @@
 import sys
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
+
+from smks_core.src.maya.animation import remove_anim_curves
+from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.pipe.config import MSH_GRP
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -26,12 +30,10 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from smks_core.maya.rigging.selection_sets import create_pattern_set
-    from smks_core.maya.animation import remove_anim_curves
-    from smks_core.maya.references.cmds import import_references
-    from smks_core.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
-    from smks_core.pipe.config import MSH_GRP
+    from smks_core.src.maya.rigging.rig_tools import lock_rig
+
 
     from supa.lib.py_tools.projects.CPNEF import lib
 

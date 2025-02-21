@@ -12,7 +12,7 @@ class FixSkin(AMTool):
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(FixSkin, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         """Tool Title."""
@@ -30,7 +30,7 @@ class FixSkin(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super().run(session, environment, context_oid)
-        from smks_core.maya.nodes.deformers import force_eval
+        from smks_core.src.maya.nodes.deformers.tools import force_eval
         force_eval()
         print("Done")
 

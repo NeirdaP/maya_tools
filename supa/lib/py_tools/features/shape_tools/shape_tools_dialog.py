@@ -1,8 +1,8 @@
 from qtpy import QtWidgets
 
-from smks_core.logging import LOGGER
-from smks_core.maya.selection.pymel import select_items
-from smks_core.maya.nodes.shapes.get.pymel import get_items_ghost_shapes
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.nodes.shapes.get.pymel import get_items_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton

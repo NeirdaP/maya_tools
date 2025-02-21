@@ -1,9 +1,9 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 import traceback
 import maya.cmds as mc
 import sys
 
-from smks_core.maya.nodes.xforms.constants import ROTATE_ORDERS
+from smks_core.src.maya.nodes.xforms.constants import ROTATE_ORDERS
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES

@@ -1,4 +1,4 @@
-from smks_core.python.properties import ctrl_property
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.axis_combo_menu_layout import \
     AxisComboMenuLayout
 

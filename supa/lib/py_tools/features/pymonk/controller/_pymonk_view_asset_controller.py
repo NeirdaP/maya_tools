@@ -1,17 +1,17 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
-from smks_core.maya.decorators import undoable
-from smks_core.maya.enums import MayaColorNames
-from smks_core.maya.ui.dialogs import FileMode
-from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
-from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
-from smks_core.python.json_tools import get_ordered_dict_from_file
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.enums import MayaColorNames
+from smks_core.src.maya.ui.dialogs import FileMode
+from smks_core.src.pymonk.asset_structures.asset_structure import AssetStructure
+from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
-from smks_core.pymonk.asset_structures.tools import (
+from smks_core.src.pymonk.asset_structures.tools import (
     get_asset_structure_names, get_asset_structure_from_name)
-from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
+from smks_core.src.pymonk.maya.maya_assets.maya_asset_tools import (
     create_maya_asset)
-from smks_core.pymonk.exceptions.assets import ExistingAssetStructureError
+from smks_core.src.pymonk.exceptions.assets import ExistingAssetStructureError
+from smks_core.src.python.json_tools import get_ordered_dict_from_file
 
 from supa.lib.py_tools.features.pymonk.controller.decorators import (
     log_time_and_status)

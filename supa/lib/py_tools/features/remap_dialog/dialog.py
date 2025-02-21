@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import (QDialog, QLabel, QGridLayout, QVBoxLayout, QWidget,
                             QScrollArea, QPushButton)
 
-from smks_core.logging import LOGGER, get_
+from smks_core.src.logging import LOGGER, get_
 from supa.lib.py_tools.features.remap_dialog.widgets import (MissingLineEdit,
                                                              RemapLineEdit)
 # from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog

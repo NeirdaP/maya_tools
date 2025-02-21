@@ -1,4 +1,4 @@
-from smks_core.python.properties import model_property
+from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.abstract_mvc_package.controllers.base_mvc_controller import BaseMVCController
 
 

@@ -1,9 +1,8 @@
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                                QCheckBox)
 
-from smks_core.logging import LOGGER
-
-from smks_core.maya.nodes.constraints.tools import mass_constraint
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.constraints.tools.cmds import mass_constraint
 
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton

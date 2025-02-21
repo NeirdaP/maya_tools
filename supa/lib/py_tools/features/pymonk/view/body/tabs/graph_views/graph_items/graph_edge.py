@@ -5,8 +5,8 @@ from qtpy.QtCore import Qt, QPointF, QLineF, QRectF, QSizeF
 from qtpy.QtGui import QPen, QPolygonF
 from qtpy.QtWidgets import QGraphicsItem
 
-from smks_core.maya.enums import MayaColorNames
-from smks_core.python.math_tools import PI
+from smks_core.src.maya.enums import MayaColorNames
+from smks_core.src.python.maths.constants import PI
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     graph_node import GraphNode
 

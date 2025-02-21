@@ -28,7 +28,7 @@ class CreateShowroom(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        from smks_core.maya.td import showroom
+        from smks_core.src.maya.td import showroom
         from supa.lib.py_tools.qt.input_dialogs.name_pattern_input_dialog import \
             NamePatternInputDialog
         selection = pm.ls(sl=True)

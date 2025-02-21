@@ -1,17 +1,16 @@
 import pprint
 from typing import List, Dict, Any
 
-from smks_core.logging import LOGGER
-from smks_core.maya.nodes.shapes.presets.controller import (
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.controllers.scene_controller import MayaSceneController
+from smks_core.src.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
-from smks_core.maya.nodes.shapes.presets.exceptions import (
+from smks_core.src.maya.nodes.shapes.presets.exceptions import (
     ShapeNameAlreadyExistsError)
 
-from smks_core.maya.rigging.curve_tools import build_curve
-from smks_core.maya.rigging.script_curve import get_curve_script
-from smks_core.maya.controllers.scene_controller import MayaSceneController
-from smks_core.python.dicts import print_dict
-from smks_core.python.object_types import check_type
+from smks_core.src.maya.rigging.curve_tools import build_curve
+from smks_core.src.maya.rigging.script_curve import get_curve_script
+from smks_core.src.python.object_types import check_type
 
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (

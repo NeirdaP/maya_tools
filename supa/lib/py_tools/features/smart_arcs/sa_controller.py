@@ -1,8 +1,8 @@
 """Smart Arcs Controllers."""
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 import pprint
 
-from smks_core.maya.selection.pymel import get_selected_locators
+from smks_core.src.maya.selection.pymel import get_selected_locators
 from ...qt.input_dialogs.name_input_dialog import NameInputDialog
 from . import sa_builder
 from . import sa_dialogs

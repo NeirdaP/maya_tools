@@ -1,4 +1,4 @@
-from smks_core.maya.naming_conventions.constants import (
+from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)

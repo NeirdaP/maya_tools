@@ -2,24 +2,25 @@ import subprocess
 from pathlib import Path
 from typing import Tuple, List, Callable
 
-from smks_core.exceptions import NoAllSkinSetMembersError
+from smks_core.src.exceptions import NoAllSkinSetMembersError
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
-from smks_core.maya.nodes.xforms.tools import get_height_and_size_from_items
-from smks_core.pymonk.limbs.settings.tools import (get_limb_settings_names,
-                                                   get_limb_settings)
+from smks_core.src.maya.nodes.xforms.tools import (
+    get_height_and_size_from_items)
+from smks_core.src.pymonk.limbs.settings.tools import (get_limb_settings_names,
+                                                 get_limb_settings)
 
-from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.exceptions.builders import (ExistingModError,
+from smks_core.src.pymonk.asset import Asset
+from smks_core.src.pymonk.exceptions.builders import (ExistingModError,
                                                   ExistingRigError)
 
-from smks_core.maya.decorators import undoable
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     delete_root_limb_models, get_root_limb_models)
-from smks_core.python.lists import plural
+from smks_core.src.linguistics.english.morphology.plural import plural
 
-from smks_core.python.time import measure_elapsed_time
+from smks_core.src.python.time import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller\
     import _PymonkViewAnimController

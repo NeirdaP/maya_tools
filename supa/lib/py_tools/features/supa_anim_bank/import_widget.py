@@ -7,21 +7,26 @@ import supa.lib.py_tools.features.skinning_panel.dialogs.warning_dialog
 import supa.lib.py_tools.qt.dialogs.confirm_dialog
 import supa.lib.py_tools.qt.dialogs.progress_dialog
 import supa.lib.py_tools.qt.dialogs.thumbnail_dialog
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.animation import get_current_frame
 
-from smks_core.maya.animation import get_current_frame
-from smks_core.maya.ui.messages import mPrint
-from smks_core.maya.selection.cmds import get_selection
+from smks_core.src.maya.ui.messages import mPrint
+from smks_core.src.maya.selection.cmds import get_selection
+from supa.lib.py_tools.features.supa_anim_bank import model
 from supa.lib.py_tools.features.supa_anim_bank.animation import (
     import_from_file)
-
-from supa.lib.py_tools.supa_anim_bank import data_manager
-from supa.lib.py_tools.supa_anim_bank import path
-from supa.lib.py_tools.supa_anim_bank import dialog
-from supa.lib.py_tools.supa_anim_bank import model
-from supa.lib.py_tools.supa_anim_bank import saved_data_filter_widget
-from supa.lib.py_tools.supa_anim_bank import saved_data_table_widget
-from supa.lib.py_tools.supa_anim_bank import import_option_group_box
+from supa.lib.py_tools.features.supa_anim_bank.data_manager import (
+    get_locked_data, get_public_data, unpublish_data, publish_data, lock_data,
+    unlock_data, get_registered_users, get_registered_admins)
+from supa.lib.py_tools.features.supa_anim_bank.import_option_group_box import \
+    ImportOptionGroupBox
+from supa.lib.py_tools.features.supa_anim_bank.path import (
+    check_public_data_file, create_public_data_file, check_locked_data_file,
+    create_locked_data_file)
+from supa.lib.py_tools.features.supa_anim_bank.saved_data_filter_widget import \
+    SavedDataFilterWidget
+from supa.lib.py_tools.features.supa_anim_bank.saved_data_table_widget import \
+    SavedDataTableWidget
 
 
 class ImportWidget(QWidget):
@@ -34,8 +39,8 @@ class ImportWidget(QWidget):
         self.set_main_widget(parent)
 
         # Settings ############################################################
-        self.model.registered_users = data_manager.get_registered_users(
-            self.model.current_project)
+        self.model.registered_users = get_registered_users(
+                self.model.current_project)
         logging = self._init_logging('__init__')
         LOGGER.debug(
             'self.model.registered_users: {}'
@@ -44,7 +49,7 @@ class ImportWidget(QWidget):
         self.set_selected_user(self.model.current_user)
         self.set_selected_asset(
             model.Model.SETTINGS.get('combo_box_none_value'))
-        self.model.registered_admins = data_manager.get_registered_admins()
+        self.model.registered_admins = get_registered_admins()
 
         # Create Qt instances #################################################
         # QPixmap
@@ -62,14 +67,12 @@ class ImportWidget(QWidget):
         import_button.setStyleSheet(self._main_widget.import_button_style)
         import_button.clicked.connect(self.import_button_clicked)
 
-        self.saved_data_filter_widget = \
-            saved_data_filter_widget.SavedDataFilterWidget(self, self.model)
+        self.saved_data_filter_widget = SavedDataFilterWidget(self, self.model)
 
         # self.saved_data_widget = \
         #     saved_data_widget.SavedDataWidget(self, self.models)
 
-        self.saved_data_table_widget = \
-            saved_data_table_widget.SavedDataTableWidget(self, self.model)
+        self.saved_data_table_widget = SavedDataTableWidget(self, self.model)
 
         import_layout.addWidget(self.saved_data_filter_widget)
         # import_layout.addWidget(self.saved_data_widget)
@@ -77,8 +80,7 @@ class ImportWidget(QWidget):
         # import_layout.addWidget(
         #     saved_data_properties_widget.SavedDataPropertiesWidget(
         #         self, self.models))
-        import_layout.addWidget(
-            import_option_group_box.ImportOptionGroupBox(self, self.model))
+        import_layout.addWidget(ImportOptionGroupBox(self, self.model))
         import_layout.addWidget(import_button)
 
         LOGGER.debug('Setting import widget layout...')
@@ -224,7 +226,7 @@ class ImportWidget(QWidget):
         LOGGER.debug('data_file_name: {}'.format(data_file_name))
 
         LOGGER.debug('Getting locked_data...')
-        locked_data = data_manager.get_locked_data(self.model.selected_project)
+        locked_data = get_locked_data(self.model.selected_project)
         LOGGER.debug('locked_data: {}'.format(locked_data))
 
         if not locked_data:
@@ -248,8 +250,7 @@ class ImportWidget(QWidget):
 
         LOGGER.debug('data_file_name: {}'.format(data_file_name))
 
-        public_data = data_manager.get_public_data(
-            self.model.selected_project)
+        public_data = get_public_data(self.model.selected_project)
         if not public_data:
             LOGGER.debug('Data is private')
             return False
@@ -408,13 +409,13 @@ class ImportWidget(QWidget):
         LOGGER.debug('publishing anim data...')
 
         # Check if a public_data_file exists or create it
-        if not path.check_public_data_file(self.model.selected_project):
-            path.create_public_data_file(self.model.selected_project)
+        if not check_public_data_file(self.model.selected_project):
+            create_public_data_file(self.model.selected_project)
 
-        self.public_data = data_manager.get_public_data(
+        self.public_data = get_public_data(
             self.model.selected_project)
         LOGGER.debug('self.public_data: %r', self.public_data)
-        if data_manager.publish_data(
+        if publish_data(
                 self.model.selected_data_file,
                 self.model.selected_project):
             self.set_privacy(self.model.selected_data_file)
@@ -424,7 +425,7 @@ class ImportWidget(QWidget):
         LOGGER.setLevel(LOGGER.INFO)
         LOGGER.debug('unpublishing anim data...')
 
-        if data_manager.unpublish_data(
+        if unpublish_data(
                 self.model.selected_data_file,
                 self.model.selected_project):
             self.set_privacy(self.model.selected_data_file)
@@ -433,11 +434,10 @@ class ImportWidget(QWidget):
         logging = self._init_logging('lock_anim_data')
 
         # Check if a locked_data_file exists or create it
-        if not path.check_locked_data_file(self.model.selected_project):
-            path.create_locked_data_file(self.model.selected_project)
+        if not check_locked_data_file(self.model.selected_project):
+            create_locked_data_file(self.model.selected_project)
 
-        self.locked_data = data_manager.get_locked_data(
-            self.model.selected_project)
+        self.locked_data = get_locked_data(self.model.selected_project)
         LOGGER.debug('self.locked_data', self.locked_data)
 
         item = self.model.table_data_dict[self.model.selected_data_file].get(
@@ -445,7 +445,7 @@ class ImportWidget(QWidget):
         item.setBackground(self.model.unlocked_brush)
         item.setText('locked')
 
-        if data_manager.lock_data(
+        if lock_data(
                 self.model.selected_data_file,
                 self.model.selected_project):
             self.set_item_lock_state(item, True)
@@ -459,7 +459,7 @@ class ImportWidget(QWidget):
         item.setBackground(self.model.unlocked_brush)
         item.setText('unlocked')
 
-        if data_manager.unlock_data(
+        if unlock_data(
                 self.model.selected_data_file,
                 self.model.selected_project):
             self.set_item_lock_state(item, False)

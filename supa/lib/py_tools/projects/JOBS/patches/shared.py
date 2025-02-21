@@ -5,12 +5,13 @@ from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER, get_
-from smks_core.maya.nodes.attributes.set.pymel import set_default_value
-from smks_core.maya.decorators import undoable
-from smks_core.maya.nodes.xforms.cmds import get_world_matrix, set_world_matrix
-from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.python.lists import plural
+from smks_core.src.logging import LOGGER, get_
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
+from smks_core.src.maya.nodes.xforms.cmds import (set_world_matrix,
+                                                  get_world_matrix)
+from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
+from smks_core.src.linguistics.english.morphology.plural import plural
 
 from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             WIRE_NAME)
@@ -47,8 +48,7 @@ def connect_blendshapes():
 
 
 def add_geometries_to_wire(geometries, wire=WIRE_NAME):
-    plr = plural(geometries, plural_suffix='ies',
-                             singular_suffix='y')
+    plr = plural(geometries, singular_noun='geometry')
     label = f'geometr{plr}'
     dialog = ConfirmDialog(f'Do you want to add {len(geometries)} {label} to '
                            f'the {wire} deformer?')

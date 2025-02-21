@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.features.pymonk.view.body import buttons
 from . import buttons_widget

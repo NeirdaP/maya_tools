@@ -1,6 +1,6 @@
 import sys
 import traceback
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -24,10 +24,10 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from smks_core.maya.animation import remove_anim_curves
-    from smks_core.maya.references.cmds import import_references
-    from smks_core.maya.rigging.rig_tools import lock_rig
-    from smks_core.maya.rigging.squash import patch_squash
+    from smks_core.src.maya.animation import remove_anim_curves
+    from smks_core.src.maya.references.cmds import import_references
+    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.squash import patch_squash
     from supa.projects.DISNEYBOUNCE import lib
     from supa.projects.DISNEYBOUNCE import sticker_switch
 

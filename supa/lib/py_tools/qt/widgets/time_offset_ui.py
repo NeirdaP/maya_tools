@@ -3,11 +3,10 @@ from qtpy.QtGui import QDoubleValidator, QIntValidator
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QLineEdit, QHBoxLayout, QCheckBox)
 
-import smks_core.maya.animation.cmds
-from smks_core.logging import LOGGER
+import smks_core.src.maya.animation.cmds
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.animation import get_anim_curves
 
-from smks_core.maya.animation import get_anim_curves, offset_anim_curves
-from smks_core.maya.animation.cmds import offset_time_range
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 

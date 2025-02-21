@@ -1,4 +1,4 @@
-from smks_core.pymonk.maya.limb_part_tools.anims.display import (
+from smks_core.src.pymonk.maya.limb_part_tools.anims.display import (
     set_level_of_detail_recursively)
 from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
 from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import (

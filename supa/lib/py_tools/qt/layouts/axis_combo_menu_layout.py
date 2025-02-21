@@ -1,5 +1,5 @@
-from smks_core.logging import LOGGER
-from smks_core.python.maths_constants import ALL_AXES, ALL_AXES_VEC
+from smks_core.src.logging import LOGGER
+from smks_core.src.python.maths.constants import ALL_AXES, ALL_AXES_VEC
 from supa.lib.py_tools.qt.layouts.combo_menu_layout import ComboMenuLayout
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 

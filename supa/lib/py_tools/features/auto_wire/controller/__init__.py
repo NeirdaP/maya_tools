@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.maya.decorators import undoable
+from smks_core.src.maya.decorators import undoable
 
 from supa.lib.py_tools.features.auto_wire.builder.create_joints_and_ctrls\
     import create_joints, create_ctrls

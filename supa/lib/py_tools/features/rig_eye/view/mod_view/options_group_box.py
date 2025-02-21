@@ -2,8 +2,8 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QGroupBox, QLabel, QVBoxLayout, QGridLayout,
                             QHBoxLayout)
 
-from smks_core.logging import LOGGER
-from smks_core.python.properties import ctrl_property
+from smks_core.src.logging import LOGGER
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.combo_boxes.naming_convention_combo_box\
     import NamingConventionComboBox
 from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (

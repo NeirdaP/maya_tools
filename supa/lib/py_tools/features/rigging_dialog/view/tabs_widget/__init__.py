@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QTabWidget
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 from supa.lib.py_tools.qt.tools import get_tool_tip
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from .create_widget import CreateWidget

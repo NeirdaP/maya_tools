@@ -1,13 +1,12 @@
-import smks_core.maya.files.file_paths
+import smks_core.src.maya.files.file_paths
 
 
 def get_scene_name(queried_part):
     import os
-    import get_scene_full_path
 
     debug = 0
 
-    scene_full_path = smks_core.maya.files.file_paths.get_scene_full_path()
+    scene_full_path = smks_core.src.maya.files.file_paths.get_scene_full_path()
     print('scene_full_path: ' + scene_full_path)
 
     scene_path, scene_name = os.path.split(scene_full_path)

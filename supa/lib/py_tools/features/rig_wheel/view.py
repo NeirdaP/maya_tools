@@ -2,7 +2,7 @@ from qtpy.QtGui import QDoubleValidator
 from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
                                QHBoxLayout, QLabel, QLineEdit)
 
-from smks_core.python.properties import ctrl_property
+from smks_core.src.python.properties import ctrl_property
 
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget

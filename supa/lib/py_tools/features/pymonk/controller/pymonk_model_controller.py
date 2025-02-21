@@ -1,14 +1,15 @@
-from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.naming_conventions.naming_convention_controller import \
+    NamingConventionController
+from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 
-from smks_core.maya.decorators import undoable
+from smks_core.src.maya.decorators import undoable
 
-from smks_core.maya.naming_conventions.naming_convention_controller import (
-    NamingConventionController)
-from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
-from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.limbs.settings.tools import get_default_limb_settings
+
+from smks_core.src.pymonk.controllers.pymonk_controller import PymonkBaseController
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from supa.lib.py_tools.features.pymonk.model.pymonk_model import PymonkModel
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog

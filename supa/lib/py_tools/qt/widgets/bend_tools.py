@@ -2,7 +2,7 @@
 # from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 
-from smks_core.python.properties import ctrl_property
+from smks_core.src.python.properties import ctrl_property
 
 
 class BendTools(QtWidgets.QWidget):

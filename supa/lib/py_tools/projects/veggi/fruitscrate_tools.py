@@ -1,9 +1,9 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 import pymel.core as pm
 
-from smks_core.maya.nodes.constraints.get.pymel import get_weight_alias_list
-from smks_core.maya.decorators import undoable
-from smks_core.maya.rigging.attributes.reverse import reverse_attributes
+from smks_core.src.maya.nodes.constraints.get.pymel import get_weight_alias_list
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
 
 
 def create_config_locs():

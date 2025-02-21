@@ -3,17 +3,16 @@ from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QPushButton,
                                QHBoxLayout, QLabel, QLineEdit, QGridLayout,
                                QComboBox)
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.files.actions import (import_mixamo_file,
+                                              import_automonk_file)
+from smks_core.src.maya.hierarchy import check_root_joint
 
-
-from smks_core.maya.files.actions import (import_mixamo_file,
-                                          import_automonk_file)
-from smks_core.maya.hierarchy import check_root_joint
-from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import \
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import \
     get_skin_cluster
-from smks_core.maya.selection.pymel import (get_selected_joints,
-                                            get_selected_meshes)
-from smks_core.maya.ui.dialogs import file_dialog, FileMode
+from smks_core.src.maya.selection.pymel import (get_selected_joints,
+                                                get_selected_meshes)
+from smks_core.src.maya.ui.dialogs import file_dialog, FileMode
 from .mixamo_tools import set_bind_pose
 from ...qt.dialogs.maya_dialog import MayaDialog
 from . import mixamo_tools

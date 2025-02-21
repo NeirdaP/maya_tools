@@ -3,9 +3,9 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                             QPushButton, QCheckBox)
 
-from smks_core.logging import LOGGER
-from smks_core.maya.selection.pymel import get_selected_items_of_type
-from smks_core.python.properties import ctrl_property
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.selection.pymel import get_selected_items_of_type
+from smks_core.src.python.properties import ctrl_property
 
 from supa.lib.py_tools.abstract_mvc_package.view import (AbstractMVCDialog,
                                                          AbstractMVCWidget)

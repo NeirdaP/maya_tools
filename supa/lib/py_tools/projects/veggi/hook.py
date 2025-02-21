@@ -6,6 +6,7 @@ import maya.cmds as mc
 import pymel.core as pm
 
 
+
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
@@ -50,7 +51,7 @@ MSH_GRP = 'msh_grp'
 print(BALISE)
 
 # LOGGER SETTING ##############################################################
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 logger = LOGGER.getLogger()
 handler = LOGGER.StreamHandler(sys.stdout)
 formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
@@ -61,15 +62,14 @@ logger.setLevel(LOGGER.INFO)
 try:
     from smks_studio.flow.organ.project.bank.asset import Prop, Char
 
-    from smks_core.maya.animation import remove_anim_curves
-    from smks_core.maya.references.cmds import import_references
-    from smks_core.maya.rigging.attributes.add import add_scale_attributes
-    from smks_core.maya.rigging.rig_tools import lock_rig
-    from smks_core.maya.rigging.selection_sets import create_pattern_set
-    from smks_core.pipe.kabaret.burrow.assets import (get_asset_type,
-                                                      get_asset_name,
-                                                      get_asset, )
-
+    from smks_core.src.maya.animation import remove_anim_curves
+    from smks_core.src.maya.references.cmds import import_references
+    from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
+    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.selection_sets import create_pattern_set
+    from smks_core.src.pipe.kabaret.burrow.assets import (get_asset,
+                                                          get_asset_name,
+                                                          get_asset_type)
     from supa.lib.py_tools.projects.veggi.teeth_visibility_patch import run
 
     logger.info('file: {}'.format(__file__))

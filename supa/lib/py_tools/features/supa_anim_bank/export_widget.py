@@ -5,20 +5,18 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QGroupBox,
                             QLineEdit, QComboBox, QGridLayout, QHBoxLayout,
                             QLabel)
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.animation import (get_current_frame,
+                                          get_current_time_range_min,
+                                          get_global_time_range_min,
+                                          get_current_time_range_max,
+                                          get_global_time_range_max,
+                                          get_playback_slider)
 
-from smks_core.maya.animation import (get_current_frame,
-                                      get_current_time_range_min,
-                                      get_current_time_range_max,
-                                      get_global_time_range_min,
-                                      get_global_time_range_max,
-                                      get_playback_slider, )
+from smks_core.src.maya.ui.messages import mPrint
 
-from smks_core.maya.ui.messages import mPrint
-
-from smks_core.maya.selection.cmds import select_controllers, get_selection
-
-from smks_core.pipe.kabaret.organ.organ_tools import get_selected_assets
+from smks_core.src.maya.selection.cmds import select_controllers, get_selection
+from smks_core.src.pipe.kabaret.organ.organ_tools import get_selected_assets
 
 from supa.lib.py_tools.features.supa_anim_bank import model
 from supa.lib.py_tools.features.supa_anim_bank.animation import (

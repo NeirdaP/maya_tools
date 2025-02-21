@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 import maya.cmds as cmds
 from math import pow, sqrt
 

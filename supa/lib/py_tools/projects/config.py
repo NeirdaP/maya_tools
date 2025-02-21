@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.projects.JOBS.patches.generic import (patch_generic,
                                                              patch_dog001)
 

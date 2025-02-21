@@ -1,9 +1,9 @@
 import supa.lib.py_tools.qt.dialogs.choice_dialog
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
-from smks_core.maya.nodes.shapes.uvs import get_valid_source_shape
-from smks_core.maya.nodes.shapes.uvs import get_valid_dest_shape
-from smks_core.exceptions import TooManyShapesError
+from smks_core.src.maya.nodes.shapes.uvs import get_valid_source_shape
+from smks_core.src.maya.nodes.shapes.uvs import get_valid_dest_shape
+from smks_core.src.exceptions import TooManyShapesError
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.name_input_dialog import (
     NameInputDialog)

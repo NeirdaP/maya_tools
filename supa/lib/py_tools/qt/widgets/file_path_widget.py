@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 
-from smks_core.python.object_types import check_type
+from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from supa.lib.py_tools.qt.widgets.custom_line_edit import CustomLineEdit

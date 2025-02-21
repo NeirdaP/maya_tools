@@ -1,7 +1,7 @@
-from typing import Tuple
+from typing import Tuple, List
 
-from smks_core.python.properties import model_property, init_model_property
-from smks_core.logging import LOGGER
+from smks_core.src.python.properties import model_property, init_model_property
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller \
     import MayaMVCController
 
@@ -54,8 +54,17 @@ class ModelController(MayaMVCController):
         return self.model.aim_axis
 
     @aim_axis.setter
-    def aim_axis(self, vector: Tuple[float,float, float]):
-        self.model.aim_axis = vector
+    def aim_axis(self, aim_axis: Tuple[float, float, float]):
+        self.model.aim_axis = aim_axis
+
+    @property
+    def edges(self):
+        init_model_property(self.model, 'edges', None)
+        return self.model.edges
+
+    @edges.setter
+    def edges(self, edges: List):
+        self.model.edges = edges
 
     @property
     def scale_vec(self):

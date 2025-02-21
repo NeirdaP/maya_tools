@@ -4,39 +4,38 @@ from maya import cmds as mc
 from maya import mel
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 
-from smks_core.exceptions import GlobalScaleError, NoSkinClusterError
+from smks_core.src.exceptions import GlobalScaleError, NoSkinClusterError
+from smks_core.src.maya.hierarchy import get_all_parents
 
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.lock import lock_attributes
-from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
+from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster, get_skin_influences)
-from smks_core.maya.nodes.xforms.joints.constants import JointDisplayModes
 
-from smks_core.maya.decorators import undoable
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import \
+    normalize_weights
+from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 
-from smks_core.maya.hierarchy import get_all_parents
-from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 
-from smks_core.maya.rigging.attributes.vray import get_item_vray_user_attr_name
+from smks_core.src.maya.rigging.attributes.vray import get_item_vray_user_attr_name
 
-from smks_core.maya.rigging.connections import get_out_msh
-from smks_core.maya.rigging.naming import get_parent_name_from_digits
-from smks_core.maya.rigging.safe_duplicate import safe_duplicate
-from smks_core.maya.nodes.deformers.skin_clusters.tools import (transfer_skin,
-                                                                remove_unused_influences)
+from smks_core.src.maya.rigging.connections import get_out_msh
+from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
+from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
+from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (transfer_skin,
+                                                                    remove_unused_influences)
 
-from smks_core.maya.nodes.shapes.tools import is_mesh
+from smks_core.src.maya.nodes.shapes.tools import is_mesh
 
-from smks_core.maya.nodes.deformers.skin_clusters.create import create_skin_cluster
+from smks_core.src.maya.nodes.deformers.skin_clusters.create import create_skin_cluster
 
-from smks_core.maya.nodes.deformers.skin_clusters.set.pymel import normalize_weights
 
-from smks_core.maya.naming_conventions.constants import GLM_SUFFIX
-
-from smks_core.python import math_tools
-
+from smks_core.src.maya.naming_conventions.constants import GLM_SUFFIX
+from smks_core.src.python.maths.tools import is_close
 
 GRP_SUFFIX = 'grp'
 COLOR_ATTR_NAME = 'color'
@@ -271,7 +270,7 @@ def get_single_identical_value_from_list(input_list, tolerance=0.0):
     if tolerance:
         for i, item in enumerate(input_list):
             if i:
-                if math_tools.is_close(input_list[i - 1], input_list[i]):
+                if is_close(input_list[i - 1], input_list[i]):
                     continue
             work_list.append(item)
     else:
@@ -303,7 +302,7 @@ def get_global_scale(items, tolerance=0.001):
 
 def set_global_scale(skin_grp, global_scale):
     for value in pm.xform(skin_grp, q=True, ws=True, s=True):
-        if not math_tools.is_close(value, global_scale):
+        if not is_close(value, global_scale):
             pm.xform(skin_grp, ws=True, s=(global_scale,) * 3)
 
 

@@ -1,7 +1,7 @@
 from PySide2.QtCore import Qt
 from PySide2.QtWidgets import QListWidget, QSizePolicy
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 
 class ReorderableListWidget(QListWidget):

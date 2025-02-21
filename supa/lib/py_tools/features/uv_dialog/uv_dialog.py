@@ -1,9 +1,9 @@
 from qtpy import QtWidgets
 
-from smks_core.logging import LOGGER
-from smks_core.maya.nodes.shapes.get.pymel import get_ghost_shapes
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.shapes.get.pymel import get_ghost_shapes
 
-from smks_core.maya.nodes.shapes.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
+from smks_core.src.maya.nodes.shapes.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
 
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget

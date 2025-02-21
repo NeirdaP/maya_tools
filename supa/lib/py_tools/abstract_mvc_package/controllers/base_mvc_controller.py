@@ -1,5 +1,5 @@
 from qtpy.QtWidgets import QDialog
-from smks_core.logging import LOGGER, get_
+from smks_core.src.logging import LOGGER, get_
 
 
 class BaseMVCController(object):

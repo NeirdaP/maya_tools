@@ -1,4 +1,4 @@
-from smks_core.maya.nodes.attributes.constants import DISPLAY_TYPES
+from smks_core.src.maya.nodes.attributes.constants import DISPLAY_TYPES
 from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import (
     TypeComboBox)
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

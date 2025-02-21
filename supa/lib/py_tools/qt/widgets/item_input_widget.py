@@ -3,12 +3,13 @@ from typing import List, Any
 
 from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QLabel
 
-from smks_core.exceptions import SelectionError
-from smks_core.logging import LOGGER
+from smks_core.src.exceptions import SelectionError
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.display import display_hud_message
 
-from smks_core.maya.display import display_hud_message
-from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
-from smks_core.python.lists import plural, get_list_as_string
+from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
+from smks_core.src.linguistics.english.morphology.plural import (plural)
+from smks_core.src.python.lists import get_list_as_string
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -129,8 +130,7 @@ class ItemInputWidget(QWidget):
         if self.multi:
             instances = self.instances
             item_type = self.item_type
-            plural_suffix = 'es' if item_type.endswith('sh') else 's'
-            _plural = plural(instances, plural_suffix=plural_suffix)
+            _plural = plural(instances, singular_noun=item_type)
             return f'{len(instances)} {item_type}{_plural}'
         else:
             instance = self.instance

@@ -1,4 +1,4 @@
-from smks_core.maya.rigging.constants import DEFAULT_CONTROLLER
+from smks_core.src.maya.rigging.constants import DEFAULT_CONTROLLER
 from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import \
     TypeComboBox
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

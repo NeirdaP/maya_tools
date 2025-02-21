@@ -1,8 +1,8 @@
 """Visibility Switch."""
 from qtpy import QtWidgets
 
-from smks_core.logging import LOGGER
-from smks_core.maya.rigging.attribute_switches import create_switch_attribute
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.rigging.attribute_switches import create_switch_attribute
 
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton

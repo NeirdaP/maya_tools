@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 
-from smks_core.maya.nodes.deformers.tools import report_deformer_attributes
+from smks_core.src.maya.nodes.deformers.tools import report_deformer_attributes
 from supa.lib.py_tools.qt.extendable_model import ExtendableModel
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton

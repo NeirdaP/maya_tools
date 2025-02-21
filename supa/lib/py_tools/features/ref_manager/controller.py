@@ -1,4 +1,3 @@
-from smks_core.logging import LOGGER
 from . import view
 
 

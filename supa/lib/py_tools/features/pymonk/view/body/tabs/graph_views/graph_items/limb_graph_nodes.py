@@ -1,6 +1,6 @@
 from qtpy.QtGui import QColor
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import GraphNode
 

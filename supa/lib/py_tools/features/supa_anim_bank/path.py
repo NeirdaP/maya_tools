@@ -1,6 +1,6 @@
 import os
-from smks_core.python import json_tools
-from smks_core.logging import LOGGER
+from smks_core.src.python import json_tools
+from smks_core.src.logging import LOGGER
 
 # reload(json_tools)
 

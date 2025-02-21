@@ -1,4 +1,3 @@
-import pprint
 from typing import Any
 
 from smks_core.pipe.kitsu.config import KitsuKey
@@ -6,7 +5,6 @@ from smks_core.pipe.kitsu.controller import KitsuController
 from smks_core.pipe.kitsu.tools import (get_assets_from_shot,
                                         get_shots_from_episode,
                                         get_episode_name)
-from smks_core.python.lists import print_list
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import (
     Priority, JobsDataKey, PROJECT_NAME)
 from supa.lib.py_tools.projects.JOBS.patches.config import (HEELS_PROPS,

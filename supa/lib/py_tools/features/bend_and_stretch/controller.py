@@ -1,5 +1,5 @@
-from smks_core.maya.rigging.add_bend_and_stretch import add_bend_and_stretch
-from smks_core.python.properties import model_property
+from smks_core.src.maya.rigging.add_bend_and_stretch import add_bend_and_stretch
+from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
     import MayaMVCController
 

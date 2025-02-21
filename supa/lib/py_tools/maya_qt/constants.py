@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QCheckBox, QSpinBox
 
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
     Axis2DComboBox)
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import (

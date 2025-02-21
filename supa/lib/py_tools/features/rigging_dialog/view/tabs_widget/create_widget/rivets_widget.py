@@ -3,13 +3,14 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QGridLayout
 from qtpy import QtGui, QtWidgets
 
-from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.rigging.rivet import create_rivet
-from smks_core.maya.rigging.riveted_controllers import (
-    create_riveted_controllers)
-from smks_core.maya.selection.pymel import get_selected_items
-from smks_core.maya.selection.pymel import get_selected_edges
-from smks_core.python.properties import ctrl_property
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.rigging.rivet import create_rivet
+from smks_core.src.maya.rigging.riveted_controllers import \
+    create_riveted_controllers
+
+from smks_core.src.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.selection.pymel import get_selected_edges
+from smks_core.src.python.properties import ctrl_property
 
 from supa.lib.py_tools.features.rigging_dialog.controller.\
     rigging_dialog_controller import RiggingDialogController
@@ -28,7 +29,7 @@ class RivetsWidget(QtWidgets.QWidget):
 
     # Read/wright properties
     # default value is defined in this class.
-    edges = ctrl_property('radius', [])
+    # edges = ctrl_property('radius', [])
     item_ref_position = ctrl_property('item_ref_position', '')
     cancel_null = ctrl_property('cancel_null', False)
     check_twist = ctrl_property('check_twist', True)
@@ -42,6 +43,12 @@ class RivetsWidget(QtWidgets.QWidget):
     @property
     def aim_axis(self):
         return self.controller.aim_axis
+
+    @property
+    def edges(self):
+        return self.controller.edges
+
+
 
     @staticmethod
     def _get_icon(icon_name):

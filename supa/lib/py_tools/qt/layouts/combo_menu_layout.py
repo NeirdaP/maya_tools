@@ -3,7 +3,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QMenuBar, QLabel,
                             QLineEdit)
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 
 from supa.lib.py_tools.qt.widgets.buttons.icon_button import IconWidget
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

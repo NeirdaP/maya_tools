@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 
 
 def change_rotate_orders(ctrl, config, tilt, twist):

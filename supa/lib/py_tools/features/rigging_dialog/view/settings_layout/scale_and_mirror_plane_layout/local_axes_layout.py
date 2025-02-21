@@ -1,5 +1,5 @@
 from qtpy.QtWidgets import QHBoxLayout, QCheckBox, QLabel
-from smks_core.python.properties import model_property
+from smks_core.src.python.properties import model_property
 
 
 class LocalAxesLayout(QHBoxLayout):

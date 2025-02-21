@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout
 
-from smks_core.python.properties import ctrl_property
+from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.abstract_mvc_package.view import (AbstractMVCDialog,
                                                          AbstractMVCWidget)
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import (

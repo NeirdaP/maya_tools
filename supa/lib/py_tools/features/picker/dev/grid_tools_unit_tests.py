@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.lib.picker import grid_tools
 reload(grid_tools)
 

@@ -1,12 +1,13 @@
-from smks_core.exceptions import SelectionError
-from smks_core.maya.ui.dialogs import FileMode
-from smks_core.pipe.config import DataTypesExtension
-from smks_core.pymonk.exceptions.limbs.guides import ExistingGuidesError
+from smks_core.src.exceptions import SelectionError
+from smks_core.src.maya.ui.dialogs import FileMode
+from smks_core.src.pipe.config import DataTypesExtension
+
+from smks_core.src.pymonk.exceptions.limbs.guides import ExistingGuidesError
 from supa.lib.py_tools.features.pymonk.controller.decorators import (
     log_time_and_status)
 from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\
     import PymonkMayaViewController
-from smks_core.maya.decorators import undoable
+from smks_core.src.maya.decorators import undoable
 from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_view_asset_controller import _PymonkViewAssetController
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (

@@ -3,7 +3,7 @@ from typing import Tuple
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor, QPixmap
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from .graph_items.background_pixmap import BackgroundGraphicsPixmapItem
 
 from .maya_like_graph_widget import MayaLikeGraphWidget

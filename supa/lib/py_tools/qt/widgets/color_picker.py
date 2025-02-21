@@ -3,8 +3,8 @@
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QWidget, QGridLayout
 
-from smks_core.logging import LOGGER
-from smks_core.maya.constants import MAYA_COLORS
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.constants import MAYA_COLORS
 from supa.lib.py_tools.qt.widgets.buttons.color_button import ColorButton
 
 

@@ -1,15 +1,15 @@
 import os
 
-import maya.cmds
-import maya.mel
+from maya import mel
+from maya import cmds
 
-from smks_core.logging import LOGGER
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.connections import connect_attributes
-from smks_core.maya.nodes.attributes.set.pymel import set_default_value
-from smks_core.maya.nodes.deformers.add import add_wave_deformer
-from smks_core.maya.rigging.rivet import create_rivet
-from smks_core.maya.rigging.squash import create_squash
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.attributes.connections import connect_attributes
+from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
+from smks_core.src.maya.nodes.deformers.add import add_wave_deformer
+from smks_core.src.maya.rigging.rivet import create_rivet
+from smks_core.src.maya.rigging.squash import create_squash
 from supa.lib.py_tools.projects.veggi import veggiHairControl
 
 
@@ -17,9 +17,9 @@ SIDES = ('l', 'r')
 
 
 def patch_neck():
-    maya.cmds.parent('c_head_anim_jnt_null', 'c_neck_1_anim')
-    maya.cmds.parent('c_c_neck_2_anim_parent_grp', 'c_neck_1_anim')
-    maya.cmds.parent('c_neck_2_anim_jnt_null', 'c_head_anim')
+    cmds.parent('c_head_anim_jnt_null', 'c_neck_1_anim')
+    cmds.parent('c_c_neck_2_anim_parent_grp', 'c_neck_1_anim')
+    cmds.parent('c_neck_2_anim_jnt_null', 'c_head_anim')
 
 
 def patch_spine():
@@ -31,18 +31,18 @@ def patch_spine():
         ('j5ScaleBlend', .1),
     )
     for attr, value in settings:
-        maya.cmds.setAttr('c_spine_ribbon1_system_grp.{}'.format(attr), value)
+        cmds.setAttr('c_spine_ribbon1_system_grp.{}'.format(attr), value)
 
 
 def patch_clavicles_controllers():
-    clavicle_points = maya.cmds.ls(
+    clavicle_points = cmds.ls(
         'l_clavicle_animShape1.cv[2:3]',
         'l_clavicle_animShape1.cv[6:7]',
         'l_clavicle_animShape1.cv[12:15]',
         'r_clavicle_animShape1.cv[0:1]',
         'r_clavicle_animShape1.cv[4:5]',
         'r_clavicle_animShape1.cv[8:11]')
-    maya.cmds.scale(1, 1, 0, clavicle_points, r=True)
+    cmds.scale(1, 1, 0, clavicle_points, r=True)
 
 
 def patch_ik_feet_controllers():
@@ -64,10 +64,10 @@ def patch_ik_feet_controllers():
     )
     for side, direction, indexes in cvs:
         joint = '{}_foot_rf{}_jnt'.format(side, direction)
-        joint_position = maya.cmds.xform(joint, q=True, ws=True, t=True)
+        joint_position = cmds.xform(joint, q=True, ws=True, t=True)
         for index in indexes:
             cv = '{}_foot_ik_animShape1.cv[{}]'.format(side, index)
-            cv_position = maya.cmds.xform(cv, q=True, ws=True, t=True)
+            cv_position = cmds.xform(cv, q=True, ws=True, t=True)
             position = (0, 0, 0)
             if direction in ('In', 'Out'):
                 position = (joint_position[0], cv_position[1], cv_position[2])
@@ -76,33 +76,33 @@ def patch_ik_feet_controllers():
 
             print("Setting cv '{}' to position {}, {}, {}".format(
                 cv, position[0], position[1], position[2]))
-            maya.cmds.xform(
+            cmds.xform(
                 cv, ws=True,
                 t=(position[0], position[1], position[2]))
 
 
 def patch_hair_controllers():
-    maya.mel.eval('amSrc(amPath()+"amReplaceShape.mel");')
+    mel.eval('amSrc(amPath()+"amReplaceShape.mel");')
     hair_pattern = '?_hair?_?_anim'
     print("hair_pattern: {}".format(hair_pattern))
 
-    items = maya.cmds.ls(hair_pattern)
+    items = cmds.ls(hair_pattern)
     for item in items:
-        maya.mel.eval(
+        mel.eval(
             'amReplaceShapeFromType("circle", <<1,0,0>>, {"%s"})' % (item))
 
 
 def patch_controllers_shape():
     patch_hair_controllers()
     patch_clavicles_controllers()
-    if maya.cmds.objExists('l_foot_ik_anim'):
+    if cmds.objExists('l_foot_ik_anim'):
         patch_ik_feet_controllers()
 
 
 def patch_set_character(character):
     # Frutti Exception (since he is identical to Veggi)
     if character == 'Frutti':
-        maya.cmds.rename('veggi_set', '{}_set'.format(character))
+        cmds.rename('veggi_set', '{}_set'.format(character))
 
     print("Setting character '{}'...".format(character))
 
@@ -110,14 +110,14 @@ def patch_set_character(character):
     msh_grp = 'msh_grp'
 
     # Update
-    maya.cmds.setAttr(
+    cmds.setAttr(
         '{}.vrayUserAttributes'.format(msh_grp), '{}=sel'.format(character),
         type='string')
 
     # Patch BKSN
     base_bksn = 'Veggi_BKSN'
-    if maya.cmds.objExists(base_bksn):
-        maya.cmds.rename(base_bksn, '{}_BKSN'.format(character))
+    if cmds.objExists(base_bksn):
+        cmds.rename(base_bksn, '{}_BKSN'.format(character))
 
 
 def patch_color(character):
@@ -134,41 +134,41 @@ def patch_color(character):
             # Get character part Color
             source_shader = '_'.join((character_low, part, 'lambert'))
             print("source_shader: {}".format(source_shader))
-            color = maya.cmds.getAttr('{}.color'.format(source_shader))[0]
+            color = cmds.getAttr('{}.color'.format(source_shader))[0]
             print('color: {}'.format(color))
-            ambient_color = maya.cmds.getAttr(
+            ambient_color = cmds.getAttr(
                 '{}.ambientColor'.format(source_shader))[0]
             print('ambient_color: {}'.format(ambient_color))
             # Apply character part Color
             destination_shader = '_'.join((part, 'lambert'))
-            maya.cmds.setAttr(
+            cmds.setAttr(
                 '{}.color'.format(destination_shader),
                 color[0], color[1], color[2])
-            maya.cmds.setAttr(
+            cmds.setAttr(
                 '{}.ambientColor'.format(destination_shader),
                 ambient_color[0], ambient_color[1], ambient_color[2])
 
-    maya.cmds.setAttr('eyeball_lambert.ambientColor', 0.4, 0.4, 0.4)
-    maya.cmds.setAttr('specular_lambert.ambientColor', 1, 1, 1)
-    maya.cmds.setAttr('cornea_blinn.eccentricity', 0)
+    cmds.setAttr('eyeball_lambert.ambientColor', 0.4, 0.4, 0.4)
+    cmds.setAttr('specular_lambert.ambientColor', 1, 1, 1)
+    cmds.setAttr('cornea_blinn.eccentricity', 0)
 
 
 def patch_cloud():
     geometry = 'cloud_msh'
     controller = 'c_pelvis_anim'
-    maya.cmds.skinCluster('c_pelvis_skin', geometry, toSelectedBones=True)
+    cmds.skinCluster('c_pelvis_skin', geometry, toSelectedBones=True)
     geometry = 'cloud_msh'
     controller = 'c_pelvis_anim'
     name = 'cloud_wave'
     wave_handle = add_wave_deformer(geometry, name=name, controller=controller,
                                     remove_list=['cloud'])
-    maya.cmds.parent(wave_handle, controller)
+    cmds.parent(wave_handle, controller)
     presets = (
         ('wave_amplitude', 0.01),
         ('wave_wavelength', 1.5),
     )
     for attr, value in presets:
-        maya.cmds.setAttr('.'.join((controller, attr)), value)
+        cmds.setAttr('.'.join((controller, attr)), value)
 
 
 def patch_shoulder_twist(side):
@@ -177,37 +177,37 @@ def patch_shoulder_twist(side):
     clavicle_anim = '{}_clavicle_anim'.format(side)
     arm1_jnt = '{}_arm_1_ribbonJnt'.format(side)
     arm2_jnt = '{}_arm_2_ribbonJnt'.format(side)
-    maya.cmds.delete(
+    cmds.delete(
         '{}_parentConstraint1'.format(first_ribbon_null))
 
-    up_null = maya.cmds.duplicate(
+    up_null = cmds.duplicate(
         first_ribbon_null, po=True, n='{}_arm_fix_up_null'.format(side))[0]
     sign = 1
     if side == 'r':
         sign = -1
     value = 15 * sign
-    # maya.cmds.setAttr('{}.ty'.format(up_null), value)
-    maya.cmds.move(0, 0, value, up_null, r=True, os=True, wd=True,)
-    maya.cmds.parent(up_null, clavicle_anim)
-    maya.cmds.aimConstraint(
+    # cmds.setAttr('{}.ty'.format(up_null), value)
+    cmds.move(0, 0, value, up_null, r=True, os=True, wd=True,)
+    cmds.parent(up_null, clavicle_anim)
+    cmds.aimConstraint(
         arm2_jnt, first_ribbon_null, aimVector=(sign, 0, 0),
         upVector=(0, 0, sign), worldUpType="object", worldUpObject=up_null)
-    maya.cmds.pointConstraint(arm1_jnt, first_ribbon_null)
+    cmds.pointConstraint(arm1_jnt, first_ribbon_null)
 
 
 def patch_eyelashes(side, body_msh='body_msh'):
     msh = '{}_eyelash_msh'.format(side)
     skin_proxy = '{}_eyelash_skinProxy'.format(side)
-    maya.cmds.select(skin_proxy, body_msh, replace=True)
-    maya.cmds.CreateWrap()
+    cmds.select(skin_proxy, body_msh, replace=True)
+    cmds.CreateWrap()
 
-    maya.cmds.select(msh, skin_proxy, replace=True)
-    maya.cmds.CreateWrap()
+    cmds.select(msh, skin_proxy, replace=True)
+    cmds.CreateWrap()
 
 
 def patch_eye(side, character):
     # Parent eyes msh grps to msh_grp
-    maya.cmds.parent('{}_eye_msh_grp'.format(side), 'head_msh_grp')
+    cmds.parent('{}_eye_msh_grp'.format(side), 'head_msh_grp')
 
     # Set Iris/Pupil default values
     eye_anim = '{}_eye_anim'.format(side)
@@ -227,11 +227,11 @@ def patch_eye(side, character):
 
     for attr, default_value in settings:
         attribute = '.'.join((eye_anim, attr))
-        maya.cmds.setAttr(attribute, default_value)
+        cmds.setAttr(attribute, default_value)
         set_default_value(attribute, default_value)
 
     # Set Iris/Pupil default values
-    eye_position = maya.cmds.xform(
+    eye_position = cmds.xform(
         '{}_eye_offset_anim_null'.format(side), q=True, ws=True, t=True)
     print('{} eye_position: {}'.format(side, eye_position))
 
@@ -243,16 +243,16 @@ def patch_eye_offset(side):
     eye_aim_system_grp = '{}_eye_aim_system_grp'.format(side)
     eye_aim_offset_null = '{}_eye_aim_offset_null'.format(side)
 
-    offset_jnt = maya.cmds.duplicate(
+    offset_jnt = cmds.duplicate(
         facial_eye_jnt, po=True, n=offset_jnt_name)[0]
-    maya.cmds.xform(offset_jnt, ws=True, t=(0, 0, 0))
-    maya.cmds.parent(offset_jnt, eye_aim_system_grp, a=True)
-    offset_jnt_null = maya.cmds.duplicate(
+    cmds.xform(offset_jnt, ws=True, t=(0, 0, 0))
+    cmds.parent(offset_jnt, eye_aim_system_grp, a=True)
+    offset_jnt_null = cmds.duplicate(
         offset_jnt, po=True, n=offset_jnt_null_name)[0]
-    maya.cmds.parent(offset_jnt, offset_jnt_null)
+    cmds.parent(offset_jnt, offset_jnt_null)
     if side == 'r':
-        maya.cmds.setAttr('.'.join((offset_jnt_null, 'scaleX')), -1)
-    maya.cmds.parent(eye_aim_offset_null, offset_jnt)
+        cmds.setAttr('.'.join((offset_jnt_null, 'scaleX')), -1)
+    cmds.parent(eye_aim_offset_null, offset_jnt)
 
     for channel in ('t', 'r', 's'):
         src = 'facial:{}_eye_globalCtrl_anim'.format(side)
@@ -263,7 +263,7 @@ def patch_eye_offset(side):
 
 
 def patch_arm(side):
-    maya.cmds.setAttr('{}_arm_switch_anim.ik'.format(side), 0)
+    cmds.setAttr('{}_arm_switch_anim.ik'.format(side), 0)
 
     # Reparent Arm3 underneath Hand
     hand_null = '{}_hand_fk_anim_null'.format(side)
@@ -272,22 +272,22 @@ def patch_arm(side):
     arm3_anim = '{}_arm_3_fk_anim'.format(side)
     hand_anim = '{}_hand_fk_anim'.format(side)
 
-    maya.cmds.parent(hand_null, arm2_anim)
-    maya.cmds.parent(arm3_null, hand_anim)
+    cmds.parent(hand_null, arm2_anim)
+    cmds.parent(arm3_null, hand_anim)
     for item in (arm3_null, arm3_anim):
         for channel in ('t', 'r', 's'):
             for axis in ('x', 'y', 'z'):
-                maya.cmds.setAttr(
+                cmds.setAttr(
                     '{}.{}{}'.format(item, channel, axis), lock=True)
-        maya.cmds.setAttr('{}.v'.format(item), 0, lock=True)
+        cmds.setAttr('{}.v'.format(item), 0, lock=True)
 
     # Patch shoulders Average System
     avg_system_grp_attr = '{}_arm_avg_system_grp.rotation_factorY'.format(side)
-    maya.cmds.setAttr(avg_system_grp_attr, 0.0)
+    cmds.setAttr(avg_system_grp_attr, 0.0)
 
     for direction, value in (('min', -57.057434732), ('max', 63.786636701)):
         avg_attr = '{}_arm_{}_rotation_line.ry'.format(side, direction)
-        maya.cmds.setAttr(avg_attr, value)
+        cmds.setAttr(avg_attr, value)
 
     patch_shoulder_twist(side)
 
@@ -310,7 +310,7 @@ def patch_spine_ribbon():
     )
     for constraint, attr in zip(constraints, attrs):
         slave_attr = '.'.join((constraint, attr))
-        maya.cmds.connectAttr(master_attr, slave_attr)
+        cmds.connectAttr(master_attr, slave_attr)
 
 
 def patch_arms_blendshape(character):
@@ -318,7 +318,7 @@ def patch_arms_blendshape(character):
     bs_path = os.path.join(
         'P:', os.path.sep, 'KABARET_PROJECTS', 'FruttiVeggi', 'AWAY', 'Users',
         'simonreynaud', character, 'bs', 'shoulder_bs_grp.ma')
-    maya.cmds.file(bs_path, i=True)
+    cmds.file(bs_path, i=True)
 
     body_parts = (
         ('body', ('l_shoulder_bs', 'r_shoulder_bs', 'l_hip_bs')),
@@ -328,14 +328,14 @@ def patch_arms_blendshape(character):
         # Create bs_node
         bs_node_name = '_'.join((part, 'bsNode'))
         base_msh = '_'.join((part, 'msh'))
-        blendshapes = maya.cmds.ls(bs_patterns, sn=True)
-        if blendshapes and maya.cmds.objExists(base_msh):
-            bs_node = maya.cmds.blendShape(
+        blendshapes = cmds.ls(bs_patterns, sn=True)
+        if blendshapes and cmds.objExists(base_msh):
+            bs_node = cmds.blendShape(
                 blendshapes, base_msh, foc=True, n=bs_node_name)[0]
             print(('bs_node: {}'.format(bs_node)))
 
             # Get weights list from bs_node
-            weights = maya.cmds.listAttr(bs_node, m=True, st='weight')
+            weights = cmds.listAttr(bs_node, m=True, st='weight')
 
             for weight in weights:
                 # Get Side
@@ -351,7 +351,7 @@ def patch_arms_blendshape(character):
                     attr_name = 'ShoulderBS'
 
                 bs_attr_name = '.'.join((switch_anim, attr_name))
-                if not maya.cmds.objExists(bs_attr_name):
+                if not cmds.objExists(bs_attr_name):
                     print('Adding attr {} ...'.format(bs_attr_name))
                     bs_attr = add_attr(
                         switch_anim, 'double', attr_name, min_value=0.0,
@@ -365,15 +365,15 @@ def patch_arms_blendshape(character):
                 print(('bs_node_attr: {}'.format(bs_node_attr)))
 
                 print(('Connecting {} -> {} ...'.format(bs_attr, bs_node_attr)))
-                maya.cmds.connectAttr(bs_attr, bs_node_attr)
+                cmds.connectAttr(bs_attr, bs_node_attr)
 
-    maya.cmds.parent('shoulder_bs_grp', 'setup_grp')
+    cmds.parent('shoulder_bs_grp', 'setup_grp')
 
 
 def patch_restore_skin(character):
     body_parts = ('body', 'hair', 'shoes')
 
-    maya.mel.eval('amSrc(amPath()+"amSkinObject.mel");')
+    mel.eval('amSrc(amPath()+"amSkinObject.mel");')
 
     for part in body_parts:
         # Import latest skin backup file
@@ -385,7 +385,7 @@ def patch_restore_skin(character):
         namespace = 'skin'
         print('looking for file at: {}'.format(stored_skin_file_path))
         if os.path.isfile(stored_skin_file_path):
-            maya.cmds.file(stored_skin_file_path, i=True, namespace=namespace)
+            cmds.file(stored_skin_file_path, i=True, namespace=namespace)
             # geometry = '_'.join((character_low, part, 'msh'))
             geometry = '_'.join((part, 'msh'))
 
@@ -409,11 +409,11 @@ def patch_restore_skin(character):
                 stored_skin_file_path = os.path.join(
                     stored_skin_path, proxy_file_name)
                 print('looking for file at: {}'.format(stored_skin_file_path))
-                maya.cmds.file(
+                cmds.file(
                     stored_skin_file_path, i=True, namespace=proxy_namespace)
-                namespace_content = maya.cmds.namespaceInfo(
+                namespace_content = cmds.namespaceInfo(
                     proxy_namespace, listNamespace=True)
-                geometries = maya.cmds.ls(namespace_content, et='transform')
+                geometries = cmds.ls(namespace_content, et='transform')
                 if not geometries:
                     RuntimeError('No proxy found!')
                 if len(geometries) == 1:
@@ -433,9 +433,9 @@ def patch_restore_skin(character):
                 # patterns = ['hair_msh',]
 
             # Restore skin on body_msh from latest skin backup
-            namespace_content = maya.cmds.namespaceInfo(
+            namespace_content = cmds.namespaceInfo(
                 namespace, listNamespace=True)
-            skin_backup = maya.cmds.ls(namespace_content, et='transform')
+            skin_backup = cmds.ls(namespace_content, et='transform')
 
             print((
                 "Restoring skin on geometry '{}' from skin_backup '{}'"
@@ -443,25 +443,25 @@ def patch_restore_skin(character):
             restore_skin(geometry, skin_backup)
 
             # Delete imported skin backup
-            maya.cmds.namespace(
+            cmds.namespace(
                 removeNamespace=namespace, deleteNamespaceContent=True)
 
             # Copy Skin patterns
             if patterns:
                 for pattern in patterns:
-                    items = maya.cmds.ls(pattern)
+                    items = cmds.ls(pattern)
                     if items:
                         for item in items:
-                            maya.mel.eval(
+                            mel.eval(
                                 'amCopySkin("%s", {"%s"})' % (geometry, item))
 
     # Copy skin tongue
     skin_source = 'c_tongue_ribbon1_skin_proxy'
     tongue_msh = 'tongue_msh'
-    maya.mel.eval('amCopySkin("%s", {"%s"})' % (skin_source, tongue_msh))
+    mel.eval('amCopySkin("%s", {"%s"})' % (skin_source, tongue_msh))
 
     if proxy_namespace:
-        maya.cmds.namespace(
+        cmds.namespace(
             removeNamespace=proxy_namespace, deleteNamespaceContent=True)
 
 
@@ -470,44 +470,44 @@ def patch_rename_body(character):
     character_low = character.lower()
     body_msh_name = '{}_body_msh'.format(character_low)
     print('looking for {}...'.format(body_msh_name))
-    if maya.cmds.objExists(body_msh_name):
-        maya.cmds.rename(body_msh_name, 'body_msh')
+    if cmds.objExists(body_msh_name):
+        cmds.rename(body_msh_name, 'body_msh')
     else:
-        maya.cmds.rename('veggi_body_msh', 'body_msh')
+        cmds.rename('veggi_body_msh', 'body_msh')
 
 
 def patch_import_facial(character):
     # Import Facial
-    maya.mel.eval('amSrc(amPath()+"amFacialRig.mel");')
+    mel.eval('amSrc(amPath()+"amFacialRig.mel");')
     file_path = '/'.join(
         (
             'P:', 'KABARET_PROJECTS', 'FruttiVeggi', 'WORK', 'banks', 'Bank',
             'CHARS', 'Veggi', 'facial', 'VALID=Veggi_facial.ma'))
     print('file_path: {}'.format(file_path))
-    maya.mel.eval('amFacialRigImport("{}", 1)'.format(file_path))
+    mel.eval('amFacialRigImport("{}", 1)'.format(file_path))
 
     # Clean display
-    anim_grps = maya.cmds.ls('facial:*_*ANIM_GRP')
+    anim_grps = cmds.ls('facial:*_*ANIM_GRP')
     for anim_grp in anim_grps:
-        maya.cmds.setAttr('.'.join((anim_grp, 'v')), 0)
+        cmds.setAttr('.'.join((anim_grp, 'v')), 0)
 
     # Clean outliner
-    maya.cmds.parent('facial:Veggi_facial_grp', 'setup_grp')
+    cmds.parent('facial:Veggi_facial_grp', 'setup_grp')
 
     # Set Eyelids Default Values
     for side in SIDES:
         for part, value in (('High', 6), ('Low', -6)):
             attribute = 'facial:{}_lid{}_mid_anim.ty'.format(side, part)
-            maya.cmds.setAttr(attribute, value)
+            cmds.setAttr(attribute, value)
             # attributes.set_default_value(attribute, value)
 
     # Set Angry Mode to 0
     if character == 'Angry':
-        maya.cmds.setAttr('facial:ctrl_anim.SwitchAngry', 1)
+        cmds.setAttr('facial:ctrl_anim.SwitchAngry', 1)
     else:
-        maya.cmds.setAttr('facial:ctrl_anim.SwitchAngry', 0)
+        cmds.setAttr('facial:ctrl_anim.SwitchAngry', 0)
 
-    maya.cmds.reorderDeformers(
+    cmds.reorderDeformers(
         'facial:body_msh_bsNode', 'body_bsNode', 'body_msh')
 
 
@@ -519,46 +519,46 @@ def patch_teeth():
         rivet_name = 'c_teeth{}_rivet'.format(part)
         tongue_jnt_null = 'c_tongue_1_anim_jnt_null'
         teeth_rivet = create_rivet((edge1_name, edge2_name), rivet_name)
-        maya.cmds.parent(teeth_rivet, 'anim_grp')
+        cmds.parent(teeth_rivet, 'anim_grp')
         for axis in ('X', 'Y', 'Z'):
-            maya.cmds.setAttr(
+            cmds.setAttr(
                 '{}Shape.localScale{}'.format(teeth_rivet, axis), 0)
         print(teeth_rivet)
 
-        # duplicate = maya.cmds.duplicate(teeth_anim_null, po=True)[0]
-        # maya.cmds.parent(teeth_anim_null, teeth_rivet)
-        # maya.cmds.scaleConstraint(duplicate, teeth_anim_null)
-        maya.cmds.parentConstraint(teeth_rivet, teeth_anim_null, mo=True)
+        # duplicate = cmds.duplicate(teeth_anim_null, po=True)[0]
+        # cmds.parent(teeth_anim_null, teeth_rivet)
+        # cmds.scaleConstraint(duplicate, teeth_anim_null)
+        cmds.parentConstraint(teeth_rivet, teeth_anim_null, mo=True)
         if part == 'Low':
-            # duplicate = maya.cmds.duplicate(tongue_jnt_null, po=True)[0]
-            # maya.cmds.parent(tongue_jnt_null, teeth_rivet)
-            # maya.cmds.scaleConstraint(duplicate, tongue_jnt_null)
-            maya.cmds.parentConstraint(teeth_rivet, tongue_jnt_null, mo=True)
+            # duplicate = cmds.duplicate(tongue_jnt_null, po=True)[0]
+            # cmds.parent(tongue_jnt_null, teeth_rivet)
+            # cmds.scaleConstraint(duplicate, tongue_jnt_null)
+            cmds.parentConstraint(teeth_rivet, tongue_jnt_null, mo=True)
 
         # # Scale Teeth controller shape
-        # maya.cmds.scale(
+        # cmds.scale(
         #     0.318464, 1, 1, 'c_teeth{}_anim.cv[*]'.format(part), r=True)
 
-    maya.cmds.setAttr('facial:bs_lowTeeth_RESULT.lowTeeth_BS_msh', 0)
+    cmds.setAttr('facial:bs_lowTeeth_RESULT.lowTeeth_BS_msh', 0)
 
 
 def patch_clean_display():
-    anim_joints = maya.cmds.listRelatives(
+    anim_joints = cmds.listRelatives(
         'anim_grp', ad=True, typ='joint')
     for joint in anim_joints:
-        maya.cmds.setAttr('{}.drawStyle'.format(joint), 2)
-        maya.cmds.setAttr("{}.displayLocalAxis".format(joint), 0)
+        cmds.setAttr('{}.drawStyle'.format(joint), 2)
+        cmds.setAttr("{}.displayLocalAxis".format(joint), 0)
 
     items_to_hide = ('setup_grp', )
     for item_to_hide in items_to_hide:
-        maya.cmds.setAttr('{}.v'.format(item_to_hide), 0)
+        cmds.setAttr('{}.v'.format(item_to_hide), 0)
 
     msh_grp = 'msh_grp'
 
     # Delete empty msh_grp (not necessary if objects were imported
     # from the mod reference before generating rig)
-    if not maya.cmds.listRelatives(msh_grp):
-        maya.cmds.delete(msh_grp)
+    if not cmds.listRelatives(msh_grp):
+        cmds.delete(msh_grp)
 
     # Delete useless mod groups
     useless_groups = (
@@ -568,15 +568,15 @@ def patch_clean_display():
     )
     for group in useless_groups:
         print('deleting {}...'.format(group))
-        maya.cmds.delete(group)
+        cmds.delete(group)
 
 
 def patch_delete_useless_meshes(character):
     character_low = character.lower()
     # Delete other character meshes
     character_set = '{}_set'.format(character_low)
-    useless_meshes = maya.cmds.sets(character_set, q=True)
-    maya.cmds.delete(useless_meshes)
+    useless_meshes = cmds.sets(character_set, q=True)
+    cmds.delete(useless_meshes)
 
 
 def get_character():
@@ -586,7 +586,7 @@ def get_character():
 
 
 def patch_veggi():
-    maya.cmds.undoInfo(openChunk=True)
+    cmds.undoInfo(openChunk=True)
     logger = LOGGER.getLogger('patch_veggi')
 
     character = get_character()
@@ -606,9 +606,9 @@ def patch_veggi():
 
     # Set appropriate character colors
     rename_set = 'Veggi_rename_set'
-    rename_set = maya.cmds.rename(
+    rename_set = cmds.rename(
         rename_set, '{}_rename_set'.format(character))
-    maya.cmds.sets(character, addElement=rename_set)
+    cmds.sets(character, addElement=rename_set)
     patch_set_character(character=character)
 
     patch_color(character)
@@ -618,7 +618,7 @@ def patch_veggi():
         patch_arm(side)
 
     # Patch Spine/Pelvis Ribbon
-    maya.cmds.parent('c_spine_1_ribbonJnt', 'c_pelvis_anim')
+    cmds.parent('c_spine_1_ribbonJnt', 'c_pelvis_anim')
 
     # Patch Hair
     patch_hair(character)
@@ -626,12 +626,12 @@ def patch_veggi():
     # Add Squash Rig on Head (not undoable)
     head_anim = 'c_head_anim'
     head_skin = 'c_head_skin'
-    head_children = maya.cmds.listRelatives(head_anim, c=True,
+    head_children = cmds.listRelatives(head_anim, c=True,
                                             type='transform')
     head_children.remove(head_skin)
     squash_null = create_squash(head_skin)
     for child in head_children:
-        maya.cmds.parent(child, squash_null)
+        cmds.parent(child, squash_null)
 
     # Rename body_msh
     patch_rename_body(character)
@@ -662,5 +662,5 @@ def patch_veggi():
     patch_clean_display()
 
     logger.info('Done')
-    maya.cmds.undoInfo(closeChunk=True)
+    cmds.undoInfo(closeChunk=True)
     return True

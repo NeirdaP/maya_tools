@@ -1,4 +1,4 @@
-from smks_core.python.file_paths import check_file_exists
+from smks_core.src.python.file_paths import check_file_exists
 
 from supa.lib.py_tools.qt.config import Color
 

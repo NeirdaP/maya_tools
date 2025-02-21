@@ -32,7 +32,7 @@ class ManipHotkeys(AMTool):
         super().run(session, environment, context_oid)
 
         import pymel.core as pm
-        from smks_core.maya.animation import toggleManipTool
+        from smks_core.src.maya.animation import toggleManipTool
 
         # Get the module name from the function
         module_name = toggleManipTool.__module__

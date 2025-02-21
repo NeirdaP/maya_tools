@@ -1,7 +1,7 @@
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.qt.colors.enums import NiceQColor
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton

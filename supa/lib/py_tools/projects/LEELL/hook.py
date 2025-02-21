@@ -1,12 +1,13 @@
 """EMIRATES HOOK SCRIPT Module."""
 import sys
 import maya.cmds
-from smks_core.logging import LOGGER
-from smks_core.maya.animation import remove_anim_curves
-from smks_core.maya.naming import remove_all_namespaces
-from smks_core.maya.references.cmds import import_references
-from smks_core.maya.rigging.actor import actorize
-from smks_core.maya.rigging.rig_tools import lock_rig
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.animation import remove_anim_curves
+from smks_core.src.maya.nodes.naming.tools import remove_all_namespaces
+from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.rigging.actor import actorize
+from smks_core.src.maya.rigging.rig_tools import lock_rig
+from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 # Logger ----------------------------------------------------------------------
 logger = LOGGER.getLogger('hook')

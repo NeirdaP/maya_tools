@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QWidget, QGridLayout, QPushButton, QLabel,
                             QSizePolicy, QVBoxLayout)
 from qtpy.QtCore import Qt
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.qt.colors.enums import NiceQColor
 from supa.lib.py_tools.qt.styles.tools import get_style
 

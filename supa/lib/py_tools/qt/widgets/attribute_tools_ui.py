@@ -1,11 +1,11 @@
 """Attribute Tools Ui Module."""
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy import QtWidgets
 
-from smks_core.maya.animation.pymel import get_attr_variations
+from smks_core.src.maya.animation.pymel import get_attr_variations
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from smks_core.maya.selection.cmds import get_selection
+from smks_core.src.maya.selection.cmds import get_selection
 
 
 class AttributeToolsUi(MayaDialog):

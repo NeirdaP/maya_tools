@@ -3,12 +3,12 @@ from typing import List
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.create.dg import dg_node
-from smks_core.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.create.dg import dg_node
+from smks_core.src.maya.nodes.types.enums import MayaDgType
 
-from smks_core.maya.rigging.attribute_switches import create_switch_attribute
+from smks_core.src.maya.rigging.attribute_switches import create_switch_attribute
 
 
 def connect_visibility_grps(pattern='*pose*_grp', dv=0):

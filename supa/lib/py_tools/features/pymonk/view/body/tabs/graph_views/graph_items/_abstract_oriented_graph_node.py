@@ -5,10 +5,10 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt, QRectF
 from qtpy.QtGui import QPen, QTextOption
 
-from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.settings.graph_settings import GraphSettings
-from smks_core.python.maths_constants import AXES_2D
+from smks_core.src.logging import LOGGER
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.settings.graph_settings import GraphSettings
+from smks_core.src.python.maths.constants import AXES_2D
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node import _AbstractGraphNode

@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QCheckBox
 
 from supa.lib.py_tools.projects.BrawlStars.patches import (squash_scale_patch,

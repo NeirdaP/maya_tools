@@ -2,9 +2,10 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QGridLayout, QVBoxLayout, QHBoxLayout,
                             QRadioButton, QComboBox, QLabel)
 
-from smks_core.maya.nodes.deformers.skin_clusters.constants import (
-    INFLUENCE_ASSOCIATIONS)
-from smks_core.maya.nodes.deformers.skin_clusters.enums import (
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.deformers.skin_clusters.constants import \
+    INFLUENCE_ASSOCIATIONS
+from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SurfaceAssociation)
 
 

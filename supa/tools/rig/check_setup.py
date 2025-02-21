@@ -1,7 +1,5 @@
 import traceback
 
-from smks_core.maya.animation import get_anim_curves
-from smks_core.pipe.sanity_check import check_bksn, check_msh_grp
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -30,6 +28,8 @@ class CheckSetup(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
+        from smks_core.src.maya.animation import get_anim_curves
+        from smks_core.src.pipe.sanity_check import check_bksn, check_msh_grp
 
         errors = []
         try:

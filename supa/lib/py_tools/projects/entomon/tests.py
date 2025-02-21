@@ -1,14 +1,15 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.maya.display import get_viewport_visiblity
-from smks_core.maya.naming import get_scene_homonyms
-from smks_core.maya.nodes.attributes.constants import CHANNELS
-from smks_core.python import math_tools as s_math
+
+from smks_core.src.maya.display import get_viewport_visiblity
+from smks_core.src.maya.nodes.attributes.constants import CHANNELS
+from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
+from smks_core.src.python.maths import tools as s_math
 
 
 class Test(object):
     def __init__(self, test_label):
-        super(Test, self).__init__()
+        super().__init__()
 
         self.logger = LOGGER.getLogger(':')
         self.logger.setLevel(LOGGER.INFO)

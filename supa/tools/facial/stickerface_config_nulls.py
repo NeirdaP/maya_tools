@@ -30,7 +30,7 @@ class SelectStickerFaceConfigNulls(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from smks_core.maya.rigging.stickerface_tools import (
+        from smks_core.src.maya.rigging.stickerface_tools import (
             select_config_nulls)
         select_config_nulls()
 

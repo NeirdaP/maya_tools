@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from qtpy import QtWidgets
 
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\

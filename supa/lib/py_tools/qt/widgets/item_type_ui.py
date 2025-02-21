@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import (QWidget, QGridLayout, QLabel, QComboBox,
                                QLineEdit)
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 ITEM_TYPES = ('locator', 'joint', 'transform')

@@ -1,14 +1,10 @@
 import os
 
 import supa.lib.py_tools.qt.dialogs.confirm_dialog
-from smks_core.logging import LOGGER
-import maya.OpenMayaUI as omui
-import maya
-from shiboken import wrapInstance
+from smks_core.src.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
 
-from smks_core.maya.hierarchy import MayaItem
-from supa.lib.py_tools.qt.dialogs import supa_dialog
+from smks_core.src.maya.hierarchy import MayaItem
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.projects.entomon import tests
 

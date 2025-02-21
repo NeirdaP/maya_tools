@@ -1,10 +1,10 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 import maya.cmds as mc
 
-from smks_core.maya.decorators import undoable
-from smks_core.maya.rigging.autorig import AbstractAutorig
-from smks_core.maya.rigging.guides import guide_items, unguide_items
-from smks_core.maya.rigging.rig_tools import create_controller
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.rigging.autorig import AbstractAutorig
+from smks_core.src.maya.rigging.guides import guide_items, unguide_items
+from smks_core.src.maya.rigging.rig_tools import create_controller
 from . import hps_tools, hps_lib
 
 

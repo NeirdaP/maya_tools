@@ -1,38 +1,41 @@
 import os
 import traceback
 
-from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.maya.nodes.attributes.set.pymel import (
+from smks_core.src.logging import LOGGER, SPACE, Indent
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.display import set_items_display_type, set_color
+from smks_core.src.maya.nodes.naming.tools import filter_name
+from smks_core.src.maya.naming_conventions.naming_convention_controller import \
+    NamingConventionController
+from smks_core.src.maya.nodes.attributes.set.pymel import (
     show_items_joint_orient, set_items_rotate_order_for_anim)
-from smks_core.maya.nodes.xforms.local_rotation_axes import (
+from smks_core.src.maya.nodes.create.dag import update_with_nurbs
+from smks_core.src.maya.nodes.deformers.tools import MirrorFfd
+
+from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
-from smks_core.maya.decorators import undoable
-from smks_core.maya.display import set_items_display_type, set_color
-from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
-from smks_core.maya.naming import filter_name
-from smks_core.maya.naming_conventions.naming_convention_controller import (
-    NamingConventionController)
-from smks_core.maya.rigging.create_placed_item import create_placed_items
-from smks_core.maya.rigging.curve_tools import (curve_from_vertices,
-                                                export_curve_scripts,
-                                                import_curve_scripts)
-from smks_core.maya.rigging.display import set_auto_color
-from smks_core.maya.rigging.orient import reorient_items
-from smks_core.maya.rigging.rig_ffd import rig_ffd
-from smks_core.maya.rigging.rig_tools import rig_items
-from smks_core.maya.nodes.create.dag import update_with_nurbs
-from smks_core.maya.rigging.smart_create import smart_create_items, Mode
-from smks_core.maya.rigging.update_item_shape import (update_items_shape,
-                                                      add_shape_to_items)
-from smks_core.maya.rigging.xforms import snap_items
-from smks_core.maya.controllers.rigging_controller import MayaRiggingController
-from smks_core.maya.selection.pymel import (get_selected_items_of_type,
-                                            select_items)
-from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
-from smks_core.pipe.config import DataType
-from smks_core.pipe.directories import get_asset_data_directory
-from smks_core.pipe.file_paths import get_default_file_path
-from smks_core.python.lists import plural
+from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
+
+from smks_core.src.maya.rigging.create_placed_item import create_placed_items
+from smks_core.src.maya.rigging.curve_tools import (curve_from_vertices,
+                                                    export_curve_scripts,
+                                                    import_curve_scripts)
+from smks_core.src.maya.rigging.display import set_auto_color
+from smks_core.src.maya.rigging.orient import reorient_items
+from smks_core.src.maya.rigging.rig_ffd import rig_ffd
+from smks_core.src.maya.rigging.rig_tools import rig_items
+from smks_core.src.maya.rigging.smart_create import smart_create_items, Mode
+from smks_core.src.maya.rigging.update_item_shape import (update_items_shape,
+                                                          add_shape_to_items)
+from smks_core.src.maya.rigging.xforms import snap_items
+from smks_core.src.maya.controllers.rigging_controller import MayaRiggingController
+from smks_core.src.maya.selection.pymel import (get_selected_items_of_type,
+                                                select_items)
+from smks_core.src.maya.nodes.shapes.get.pymel import get_atomic_components
+from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.pipe.config import DataType
+from smks_core.src.pipe.directories import get_asset_data_directory
+from smks_core.src.pipe.file_paths import get_default_file_path
 
 from supa.lib.py_tools.features.rigging_dialog.controller.model_controller\
     import ModelController
@@ -611,9 +614,8 @@ class RiggingDialogController(ModelController):
 
             source_lattice = lattices[0]
             for dest_lattice in lattices[1:]:
-                MirrorFfd(
-                    source_lattice, dest_lattice,
-                    mirror_axis=self.axis_combo_box.get_axis_vec())
+                MirrorFfd(source_lattice, dest_lattice,
+                          mirror_axis=self.axis_combo_box.get_axis_vec())
 
     def create_nulls(self):
         return self.rigging_controller.create_nulls()

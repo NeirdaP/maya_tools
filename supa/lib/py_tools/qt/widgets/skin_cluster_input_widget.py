@@ -1,9 +1,6 @@
-from typing import List
-
 from qtpy.QtWidgets import (QWidget, QLineEdit, QComboBox, QPushButton,
                             QVBoxLayout, QHBoxLayout)
 
-from smks_core.python.lists import get_list_as_string
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 

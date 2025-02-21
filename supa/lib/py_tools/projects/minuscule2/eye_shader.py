@@ -2,15 +2,15 @@ import os
 import maya.cmds
 import maya.mel
 
-from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.bounding_boxes import get_dimensions
-from smks_core.maya.nodes.attributes.connections import connect_attributes
-from smks_core.maya.nodes.attributes.copy import copy_attributes
-from smks_core.maya.nodes.attributes.lock import lock_attributes
-from smks_core.maya.rigging.attributes import (connect_similar_attributes,
-                                               update_similar_attributes, )
-from smks_core.python.lists import print_list
-from smks_core.python.math_tools import get_higher_val
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.bounding_boxes import get_dimensions
+from smks_core.src.maya.nodes.attributes.connections import connect_attributes
+from smks_core.src.maya.nodes.attributes.copy import copy_attributes
+from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.rigging.attributes import (connect_similar_attributes,
+                                                   update_similar_attributes, )
+from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.python.maths.tools import get_higher_val
 
 
 def create_locators_from_attributes(source_item):

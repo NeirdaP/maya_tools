@@ -14,7 +14,7 @@ class PrintHandler(logging.StreamHandler):
 def setup():
     import os
     import sys
-    from smks_core.logging import LOGGER
+    from smks_core.src.logging import LOGGER
     import maya.mel as mel
     from supa.lib.mel_tools import am as am_module
 

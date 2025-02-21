@@ -1,19 +1,20 @@
 import pprint
 
-from smks_core.logging import SPACE, LOGGER
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.get.pymel import get_default_value
-from smks_core.maya.nodes.attributes.set.pymel import set_default_value
-from smks_core.maya.nodes.deformers.tools import report_deformer_attributes
-from smks_core.python.maths_constants import AXES
-from smks_core.maya.rigging.attributes.reverse import reverse_attributes
-from smks_core.maya.rigging.reset_attributes import (
+from smks_core.src.logging import SPACE, LOGGER
+from smks_core.src.maya.animation.pymel import reset_items_attrs
+from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.attributes.get.pymel import get_default_value
+from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
+
+from smks_core.src.maya.nodes.deformers.tools import report_deformer_attributes
+from smks_core.src.pipe.config import VRAY_ATTR
+from smks_core.src.python.maths.constants import AXES
+from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
+from smks_core.src.maya.rigging.reset_attributes import (
     store_items_reset_attr_data, get_stored_reset_attr_data)
-from smks_core.maya.animation.pymel import reset_items_attrs
-from smks_core.maya.selection.pymel import (get_selected_attributes,
-                                            get_selected_transforms)
-from smks_core.pipe.config import VRAY_ATTR
-from smks_core.maya.rigging.attributes.vray import get_vray_attr_value
+from smks_core.src.maya.selection.pymel import (get_selected_attributes,
+                                                get_selected_transforms)
+from smks_core.src.maya.rigging.attributes.vray import get_vray_attr_value
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (

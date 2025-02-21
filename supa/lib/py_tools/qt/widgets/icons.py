@@ -1,7 +1,7 @@
 from PySide2.QtCore import Qt
 from PySide2.QtGui import QIcon, QColor, QPixmap
 
-from smks_core.logging import LOGGER
+from smks_core.src.logging import LOGGER
 from supa.resources import get_icon_path_from_name, MissingResourceError
 
 
