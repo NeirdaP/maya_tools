@@ -1,5 +1,6 @@
 from typing import Tuple, List
 
+from smks_core.src.python.maths.data_formats import Vector3D
 from smks_core.src.python.properties import model_property, init_model_property
 from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller \
@@ -49,7 +50,7 @@ class ModelController(MayaMVCController):
     right_to_left_axis = model_property('right_to_left_axis', (1, 0, 0))
 
     @property
-    def aim_axis(self) -> Tuple[float, float, float]:
+    def aim_axis(self) -> Vector3D:
         init_model_property(self.model, 'aim_axis', (0, 1, 0))
         return self.model.aim_axis
 
@@ -58,7 +59,7 @@ class ModelController(MayaMVCController):
         self.model.aim_axis = aim_axis
 
     @property
-    def edges(self):
+    def edges(self) -> List:
         init_model_property(self.model, 'edges', None)
         return self.model.edges
 
@@ -70,7 +71,14 @@ class ModelController(MayaMVCController):
     def scale_vec(self):
         return (self.scale, ) * 3
 
-    def set_reverse_axis_combo_box(self, axis):
+    def set_reverse_axis_combo_box(self, axis: Vector3D):
+        """
+        Unused (To Remove or use later?)
+        Args:
+            axis:
+
+        Returns:
+        """
         if axis == 'X':
             self.shape_scale = (-1, 1, 1)
         elif axis == 'Y':

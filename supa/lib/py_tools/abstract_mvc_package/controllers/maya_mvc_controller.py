@@ -1,5 +1,6 @@
 from smks_core.src.maya.display import display_hud_message
-from smks_core.src.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.selection.pymel import (get_selected_items,
+                                                get_selected_edges)
 from smks_core.src.maya.selection.pymel import (get_selected_items_of_type,
                                                 get_selected_joints,
                                                 get_selected_curves,
@@ -66,5 +67,10 @@ class MayaMVCController(BaseMVCController):
             return selected_ffd[-1]
         else:
             raise RuntimeError('Please select a ffd first.')
+
+    @property
+    def selected_edges(self):
+        return get_selected_edges()
+
 
 

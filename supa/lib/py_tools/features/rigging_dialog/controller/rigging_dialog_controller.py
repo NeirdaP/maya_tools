@@ -1,7 +1,9 @@
 import os
 import traceback
 
-from smks_core.src.logging import LOGGER, SPACE, Indent
+import pymel.core as pm
+
+from smks_core.src.logging import LOGGER, SPACE, Indent, get_
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.display import set_items_display_type, set_color
 from smks_core.src.maya.nodes.naming.tools import filter_name
@@ -11,6 +13,7 @@ from smks_core.src.maya.nodes.attributes.set.pymel import (
     show_items_joint_orient, set_items_rotate_order_for_anim)
 from smks_core.src.maya.nodes.create.dag import update_with_nurbs
 from smks_core.src.maya.nodes.deformers.tools import MirrorFfd
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
@@ -24,11 +27,16 @@ from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.orient import reorient_items
 from smks_core.src.maya.rigging.rig_ffd import rig_ffd
 from smks_core.src.maya.rigging.rig_tools import rig_items
+from smks_core.src.maya.rigging.rivet import create_rivet
+from smks_core.src.maya.rigging.rivet_on_plane import parent_to_rivet_on_plane
+from smks_core.src.maya.rigging.riveted_controllers import (
+    create_riveted_controllers)
 from smks_core.src.maya.rigging.smart_create import smart_create_items, Mode
 from smks_core.src.maya.rigging.update_item_shape import (update_items_shape,
                                                           add_shape_to_items)
 from smks_core.src.maya.rigging.xforms import snap_items
-from smks_core.src.maya.controllers.rigging_controller import MayaRiggingController
+from smks_core.src.maya.controllers.rigging_controller import (
+    MayaRiggingController)
 from smks_core.src.maya.selection.pymel import (get_selected_items_of_type,
                                                 select_items)
 from smks_core.src.maya.nodes.shapes.get.pymel import get_atomic_components
@@ -44,6 +52,9 @@ from supa.lib.py_tools.features.rigging_dialog.view.dialogs import (
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
+
+from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
+    NameInputDialog)
 
 
 class RiggingDialogController(ModelController):
@@ -90,6 +101,22 @@ class RiggingDialogController(ModelController):
     @property
     def view(self):
         return self._view
+
+    @property
+    def edges(self):
+        return self.model.edges
+
+    @edges.setter
+    def edges(self, edges):
+        self.edges = edges
+
+    @property
+    def ref_item(self):
+        return self.model.ref_item
+
+    @ref_item.setter
+    def ref_item(self, ref_item):
+        self.model.ref_item = ref_item
 
     def get_pre_filled_base_name(self):
         """Get pre-filled base name."""
@@ -172,6 +199,84 @@ class RiggingDialogController(ModelController):
                                ref_transforms=ref_transforms,
                                selected_items=[item],
                                mode=mode)
+
+    def set_ref_item(self, ref_item):
+        # holder_value = self.ref_item_holder.get()
+        LOGGER.info(f'ref_item: {ref_item}')
+        self.item_ref_position = ref_item
+
+    def add_ref_pos_item(self):
+        """
+        Ref Position Item.
+
+        Load a 'reference position item' if you want to make the rivet find
+        the closest possible position from it during creation.
+        """
+        selected_items = self.selected_items
+        if selected_items:
+            self.item_ref_position = selected_items[0]
+        else:
+            self.item_ref_position = ''
+        self._update_ref_item_position_line()
+
+    def _check_input_edges(self):
+        edges = self.selected_edges
+        message = 'Please Select 2 edges.'
+        if edges:
+            if len(edges) == 2:
+                self.edges = edges
+                return True
+
+    def create_rivet(self):
+        """Create an item that will stick between two given edges."""
+        if self.check_input_edges():
+            LOGGER.debug(f'{get_(1)}self.edges: {self.edges}')
+            LOGGER.debug(f'{get_(1)}self.item_ref_position: '
+                         f'{self.item_ref_position}')
+
+            name_dialog = NameInputDialog(parent=self)
+            if not name_dialog.exec_():
+                raise RuntimeError('Aborted by user.')
+
+            name = name_dialog.textValue()
+
+            LOGGER.debug('Creating rivet...')
+            create_rivet(edges=self.edges, transform_type=self.transform_type,
+                         shape_type=self.shape_type,
+                         shape_preset=self.shape_preset,
+                         shape_direction=self.aim_axis,
+                         item_ref_position=self.item_ref_position,
+                         check_twist=self.check_twist, name=name,
+                         delete_tmp_curves=self.delete_tmp_curves,
+                         rivet_suffix=self.rivet_suffix, )
+
+    def create_riveted_controller(self):
+        """
+        Riveted Controller.
+
+        Create a simple hierarchy (with an optionnal cancel null) that will
+        stick between two given edges.
+        """
+        if self._check_input_edges():
+            LOGGER.debug('Creating riveted controller...')
+            name_dialog = NameInputDialog(parent=self)
+
+            if name_dialog.exec_():
+                name = name_dialog.textValue()
+
+            create_riveted_controllers(edges=self.edges,
+                                       transform_type=self.transform_type,
+                                       shape_type=self.shape_type,
+                                       shape_preset=self.shape_preset,
+                                       shape_direction=self.aim_axis,
+                                       item_ref_position=self.ref_item,
+                                       core_name=self.get_base_name(),
+                                       cancel_null=self.cancel_null, )
+
+    def parent_to_rivet_on_plane(self):
+        xforms = [str(_) for _ in self.selected_transforms]
+        parent_to_rivet_on_plane(self.aim_axis, xforms)
+
 
     @undoable
     @show_error_dialog
@@ -602,6 +707,7 @@ class RiggingDialogController(ModelController):
             raise RuntimeError('No items created during rig_ffd!')
 
     def set_color(self, color_name):
+        self.rigging_controller.set_color(color_name)
         for item in self.selected_transforms:
             set_color(item, color_name)
 
