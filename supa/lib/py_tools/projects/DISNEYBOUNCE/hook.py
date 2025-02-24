@@ -26,7 +26,7 @@ try:
     LOGGER.info('Start...')
     from smks_core.src.maya.animation import remove_anim_curves
     from smks_core.src.maya.references.cmds import import_references
-    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
     from smks_core.src.maya.rigging.squash import patch_squash
     from supa.projects.DISNEYBOUNCE import lib
     from supa.projects.DISNEYBOUNCE import sticker_switch

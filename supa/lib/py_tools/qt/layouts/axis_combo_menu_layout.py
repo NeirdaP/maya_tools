@@ -1,18 +1,24 @@
+from qtpy.QtWidgets import QAction
+
 from smks_core.src.logging import LOGGER
 from smks_core.src.python.maths.constants import ALL_AXES, ALL_AXES_VEC
-from supa.lib.py_tools.qt.layouts.combo_menu_layout import ComboMenuLayout
+from smks_core.src.python.maths.data_formats import Vector3D
+from supa.lib.py_tools.qt.layouts._combo_menu_layout import ComboMenuLayout
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class AxisComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
+    _data_type = Vector3D
+    menu_name = 'Axis'
+    tooltip = 'Choose axis'
+
     @staticmethod
     def get_icon(_type):
         return SmartIcon(_type.replace('-', 'minus_'))
 
-    def __init__(self, menu_name='Axis', tooltip='Choose axis', *args,
-                 **kwargs):
-        super().__init__(menu_name, tooltip, *args, **kwargs)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self._items = tuple(ALL_AXES)
         self._axes_vec = tuple(ALL_AXES_VEC)
         # self.items.insert(0, 'none')
@@ -34,22 +40,30 @@ class AxisComboMenuLayout(ComboMenuLayout):
         # index = self.items.index(self.get_axis())
         return self.axes_vec[self.index]
 
+    def _set_action(self, q_action: QAction):
+        """
+        First run mother class's _set_action, then sets the particular
+        controller property holding the setting and then run external callbacks
+        Args:
+            q_action: q_action passed as a connected signal
+        """
+        super()._set_action(q_action)
+        self.setter(self.data_type(*self.get_axis_vec()))
+        self._run_external_callbacks()
+
     def set_axis_vec(self, value):
         for i, action in enumerate(self.menu.actions()):
-            LOGGER.info('action.text(): {}'.format(action.text()))
             if tuple(value) == tuple(self.axes_vec[i]):
-                LOGGER.info(
-                    'Setting action number {} from matching value {}'.format(
-                        i, value))
                 self._set_action(action)
                 return
             elif value is None and action.text() == 'none':
-                LOGGER.info(f'Setting action number {i} from matching value '
-                            f'{value}')
                 self._set_action(action)
                 return
         raise ValueError('Unable to find any action with a text matching value'
-                         ': {value}')
+                         f': {value}')
+
+    def set_value(self, value: Vector3D):
+        super().set_value(value)
 
     def get(self):
         return self.get_axis_vec()

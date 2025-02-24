@@ -31,7 +31,7 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
 
     import_references()
     remove_all_anim_curves()

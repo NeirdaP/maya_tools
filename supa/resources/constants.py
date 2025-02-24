@@ -1,6 +1,8 @@
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.types.enums import MayaDgType, RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.rigging.enums import RigModeName
 
 
 RASTER_EXTS = ('png', 'bmp', 'tif', 'tiff', 'gif', 'jpg', 'jpeg')
@@ -9,25 +11,27 @@ EXTS = VECTOR_EXTS + RASTER_EXTS
 
 
 # name match dict for maya icons with nice names
-MAYA_ICONS = {MayaDgType.OBJECT_SET: 'out_objectSet',
-              MayaShapeType.NURBS_CURVE: 'out_nurbsCurve',
-              MayaShapeType.NURBS_SURFACE: 'out_nurbsSurface',
-              MayaShapeType.MESH: 'pickGeometryObj',
-              MayaShapeType.LATTICE: 'out_lattice',
-              MayaShapeType.LOCATOR: 'out_locator',
-              MayaXform.JOINT: 'out_joint',
-              MayaXform.TRANSFORM: 'out_transform',
+MAYA_ICONS = {MayaXform.JOINT.value: 'out_joint',
+              MayaXform.TRANSFORM.value: 'out_transform',
+              MayaXform.POINT_CONSTRAINT.value: 'out_pointConstraint',
+              MayaXform.ORIENT_CONSTRAINT.value: 'orientConstraint',
+              MayaXform.PARENT_CONSTRAINT.value: 'parentConstraint',
+              MayaShapeType.NURBS_CURVE.value: 'out_nurbsCurve',
+              MayaShapeType.NURBS_SURFACE.value: 'out_nurbsSurface',
+              MayaShapeType.MESH.value: 'pickGeometryObj',
+              MayaShapeType.LATTICE.value: 'out_lattice',
+              MayaShapeType.LOCATOR.value: 'out_locator',
+              MayaShapeType.CAMERA.value: 'out_camera',
+              MayaDgType.OBJECT_SET.value: 'out_objectSet',
+              RigModeName.CONNECTION.value: 'input',
+              RigModeName.HIERARCHY.value: 'parent',
+              RigModeName.POINT_AND_ORIENT.value: 'rotate_M',
+              RigDagType.RIVET.value: 'out_locator',
               'loops': 'out_dragField',
-              RigDagType.RIVET: 'out_locator',
               'bind_pose': 'goToBindPose',
               'connect_mixamo': 'detachSkin',
               'parent': 'parent',
               'none': 'Mute_ON',
-              MayaShapeType.CAMERA: 'out_camera',
-              'ik_spline': 'out_ikSplineSolver',
-              'connection': 'input',
-              'hierarchy': 'parent',
-              MayaXform.POINT_CONSTRAINT: 'out_pointConstraint',
-              MayaXform.ORIENT_CONSTRAINT: 'orientConstraint',
-              MayaXform.PARENT_CONSTRAINT: 'parentConstraint',
-              'point and orient': 'rotate_M'}
+              'ik_spline': 'out_ikSplineSolver'}
+print({k: type(k) for k in MAYA_ICONS.keys()})
+

@@ -7,7 +7,7 @@ import pymel.core as pm
 from smks_core.src.logging import LOGGER, SPACE
 
 from smks_core.src.exceptions import GlobalScaleError, NoSkinClusterError
-from smks_core.src.maya.hierarchy import get_all_parents
+from smks_core.src.maya.nodes.dag.hierarchy import get_all_ancestors
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
@@ -311,7 +311,7 @@ def get_best_parent(item, reference_list, indentation=0):
     :return: item's first maya relative that appears in reference_list
     :rtype: pm.nt.Transform
     """
-    all_parents = get_all_parents(item)
+    all_parents = get_all_ancestors(item)
     for degree, relative in enumerate(all_parents):
         if relative.name() == item.name():
             continue

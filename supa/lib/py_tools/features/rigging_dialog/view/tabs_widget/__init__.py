@@ -2,6 +2,7 @@ from qtpy.QtWidgets import QTabWidget
 
 from smks_core.src.logging import LOGGER, SPACE
 from supa.lib.py_tools.qt.tools import get_tool_tip
+from supa.lib.py_tools.qt.widgets.curve_tools_widget import CurveToolsWidget
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from .create_widget import CreateWidget
 from .create_from_components_widget import CreateFromComponentsWidget
@@ -50,6 +51,9 @@ class TabsWidget(QTabWidget):
 
         self.rig_selected_widget = RigSelectedWidget()
         self.add_widget(self.rig_selected_widget, 'rig')
+
+        self.rig_curve_widget = CurveToolsWidget()
+        self.add_widget(self.rig_curve_widget, 'curve')
 
         self.generate_items_from_ffd_ui = GenerateItemsFromFfdWidget()
         self.add_widget(self.generate_items_from_ffd_ui, 'ffd')

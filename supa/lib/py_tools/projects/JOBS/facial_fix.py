@@ -9,7 +9,7 @@ import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION as NC
-from smks_core.src.maya.nodes.create.dag import create_controller
+from smks_core.src.maya.nodes.dag.create import create_controller
 from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 

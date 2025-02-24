@@ -1,7 +1,7 @@
 import tempfile
 import json
 
-from smks_core.src.maya.nodes.naming.tools import \
+from smks_core.src.maya.nodes.naming.utils import \
     remove_namespaces_from_maya_name
 from smks_core.src.maya.surfacing.shading import (get_shaders_assignations,
                                                   get_shaders_from_objects,

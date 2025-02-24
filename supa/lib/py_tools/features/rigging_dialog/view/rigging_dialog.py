@@ -3,8 +3,6 @@ from qtpy.QtWidgets import QVBoxLayout
 from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.abstract_mvc_package.view import (AbstractMVCDialog,
                                                          AbstractMVCWidget)
-from supa.lib.py_tools.features.rigging_dialog.view.dialogs import (
-    RiggingNameInputDialog)
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout import (
     SettingsLayout)
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
@@ -31,18 +29,6 @@ class RiggingDialog(AbstractMVCDialog):
 
     def get_create_from_components_view(self):
         return self.widget.get_create_from_components_view()
-
-    def get_base_name(self, *args, **kwargs):
-        """
-
-        :param args:
-        :type args:
-        :param kwargs:
-        :type kwargs:
-        :return:
-        :rtype:
-        """
-        return self.widget.get_base_name(*args, **kwargs)
 
 
 class RiggingWidget(AbstractMVCWidget):
@@ -106,17 +92,3 @@ class RiggingWidget(AbstractMVCWidget):
 
     def initialize_up_axis(self, *args, **kwargs):
         self.combo_menu_layout.initialize_main_axis(*args, **kwargs)
-
-    def get_base_name(self, prefilled_name):
-        """
-        Create a NameInputDialog instance to ask user a name input and
-        returns it.
-        :param prefilled_name: prefilled name to put in the text line
-        :type prefilled_name: str, unicode
-        :return: name
-        :rtype: str, unicode
-        """
-        name_dialog = RiggingNameInputDialog(prefilled_name, self)
-        if name_dialog.exec_():
-            return name_dialog.textValue()
-        raise RuntimeError('Cancelled by user.')

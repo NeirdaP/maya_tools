@@ -31,13 +31,11 @@ class ShapeScaleLayout(QtWidgets.QHBoxLayout):
     def set_controller(self, controller):
         self._controller = controller
 
-        self._scale_spin_box.setValue(self.scale)
-        self._scale_spin_box.valueChanged.connect(self._set_scale)
-        self._auto_button.setChecked(self.auto_scale)
+        self._scale_spin_box.valueChanged.connect(controller.set_scale)
+        self._auto_button.stateChanged.connect(self._set_auto_scale)
+        self._scale_spin_box.setValue(controller.scale)
+        self._auto_button.setChecked(controller.auto_scale)
 
-    def _set_scale(self, value):
-        self.scale = -1 if self.auto_scale else value
-
-    def _set_auto_scale(self, state):
-        self.auto_scale = state
+    def _set_auto_scale(self, state: bool):
+        self.controller.set_auto_scale(state)
         self._scale_spin_box.setDisabled(state)

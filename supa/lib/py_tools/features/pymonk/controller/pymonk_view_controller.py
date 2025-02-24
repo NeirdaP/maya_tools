@@ -6,7 +6,7 @@ from smks_core.src.exceptions import NoAllSkinSetMembersError
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.maya.nodes.xforms.tools import (
+from smks_core.src.maya.nodes.xforms.utils import (
     get_height_and_size_from_items)
 from smks_core.src.pymonk.limbs.settings.tools import (get_limb_settings_names,
                                                  get_limb_settings)

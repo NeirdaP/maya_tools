@@ -22,7 +22,7 @@ for path in sys.path:
 try:
     logger = LOGGER.getLogger('HOOK')
 
-    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
 
     logger.info('file: {}'.format(__file__))
 

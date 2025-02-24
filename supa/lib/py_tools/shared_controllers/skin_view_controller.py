@@ -19,7 +19,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
     copy_skin, get_shape_orig, create_destination_skin_cluster_from_source)
 from smks_core.src.maya.nodes.shapes.get.cmds import get_deformables_from_items
 
-from smks_core.src.maya.nodes.types.checks import check_maya_geometry_transform
+from smks_core.src.maya.nodes.dag.checks import check_maya_geometry_transform
 from smks_core.src.maya.selection.pymel import get_related_transforms
 from smks_core.src.python.lists import get_list_as_string
 from smks_core.src.python.object_types import check_type

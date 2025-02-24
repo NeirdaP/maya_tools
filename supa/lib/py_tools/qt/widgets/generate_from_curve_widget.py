@@ -4,8 +4,6 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QLineEdit
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.python.properties import ctrl_property
-
 from smks_core.src.maya.rigging.curve_tools import create_curve_from_transforms
 from smks_core.src.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
 
@@ -16,31 +14,29 @@ from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class GenerateFromCurveUi(QWidget):
+class GenerateFromCurveWidget(QWidget):
     """Generate From Curve Ui Class."""
 
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'rig_ik_chain_ui'
 
     # Read Only properties
-    selected_nurbs_curve = ctrl_property('selected_nurbs_curve')
-    # Read Write properties
-    default_joints_amount = ctrl_property('default_joints_amount')
-    default_joints_radius = ctrl_property('default_joints_radius')
-    default_up_object = ctrl_property('default_up_object', '')
+    # selected_nurbs_curve = ctrl_property('selected_nurbs_curve')
+    # # Read Write properties
+    # default_joints_amount = ctrl_property('default_joints_amount')
+    # default_joints_radius = ctrl_property('default_joints_radius')
+    # default_up_object = ctrl_property('default_up_object', '')
 
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         """Constructor."""
-        self.controller = controller
+        self._controller = None
 
         super().__init__(*args, **kwargs)
 
         # Setup window's properties
         LOGGER.debug('Setting Window Flags...')
         self.setWindowFlags(Qt.Window)
-        self.setWindowFlags(
-            self.windowFlags() | Qt.WindowStaysOnTopHint
-        )
+        self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
         self.setObjectName(self.__class__.ui_name)
         self.setWindowTitle(self.__class__.ui_name)
         # self.resize(400, 10)
@@ -53,14 +49,10 @@ class GenerateFromCurveUi(QWidget):
         joints_amount_label = QLabel('Joints Amount')
         self.joints_amount_line = QLineEdit()
         self.joints_amount_line.setValidator(QIntValidator())
-        self.joints_amount_line.setText(str(self.joints_amount))
-        # joints_amount_line.textChanged.connect(self.joints_amount_changed)
 
         joints_radius_label = QLabel('Joints Radius')
         self.joints_radius_line = QLineEdit()
         self.joints_radius_line.setValidator(QDoubleValidator())
-        self.joints_radius_line.setText(str(self.joints_radius))
-        # joints_radius_line.textChanged.connect(self.joints_radius_changed)
 
         self.up_object_holder = ItemInputWidget(label='(Optional)',
                                                 item_type='Up Object')
@@ -84,33 +76,22 @@ class GenerateFromCurveUi(QWidget):
 
         self.setLayout(layout)
 
-        self._initialize()
+    @property
+    def controller(self):
+        return self._controller
 
-    def _initialize(self):
-        self.joints_radius_line.setText(str(self.default_joints_radius))
-        self.joints_amount_line.setText(str(self.default_joints_amount))
-        self.up_object_holder.set(self.default_up_object)
 
     @property
     def joints_radius(self):
-        return self.joints_radius_line.text()
+        return self.controller.joints_radius
 
     @property
-    def joints_amount(self):
-        return self.joints_amount_line.text()
+    def joints_amount(self) -> int:
+        return self.controller.joints_amount
 
     @property
     def up_object(self):
-        return self.up_object_holder.get()
-
-    # QPushButton clicked callbacks
-    # def update_up_object(self):
-    #     """Update up object."""
-    #     # self.controller.up_object = self.up_object_holder.get_short_name()
-    #     self.controller.up_object = self.up_object_holder.get()
-    #     LOGGER.debug('self.controller.up_object: {}'.format(self.controller.up_object))
-    #     LOGGER.debug('Using first selected item ({}) as up'.format(
-    #         self.controller.up_object))
+        return self.controller.up_object
 
     def _create_ik_chain_from_curve(self):
         """
@@ -119,7 +100,7 @@ class GenerateFromCurveUi(QWidget):
         Creates a complete ik spline rig from a single curve,
         using any given amount of joints.
         """
-        if self.controller.joints_amount < 1:
+        if self.joints_amount < 1:
             raise RuntimeError("Please provide a positive amount.")
 
         curves = get_selected_curves()
@@ -127,8 +108,8 @@ class GenerateFromCurveUi(QWidget):
         if not curves:
             raise RuntimeError("Please selected a Nurbs curve.")
 
-        LOGGER.debug(f'creating a {self.controller.joints_amount} joints chain')
-        create_ik_chain_from_curve(int(self.controller.joints_amount),
+        LOGGER.debug(f'creating a {self.joints_amount} joints chain')
+        create_ik_chain_from_curve(int(self.joints_amount),
                                    curve=curves[0], up_object=self.up_object,
                                    radius=self.joints_radius)
 
@@ -136,3 +117,13 @@ class GenerateFromCurveUi(QWidget):
         """Create Linear Curve From selected Joint Chain."""
         LOGGER.debug(f'creating a {len(self.selected_transforms)} points curve')
         create_curve_from_transforms(self.selected_transforms)
+
+    def set_controller(self, ctrl):
+        self._controller = ctrl
+
+        self.joints_amount_line.textChanged.connect(ctrl.set_joints_amount)
+
+        self.joints_amount_line.setText(str(self.joints_amount))
+        self.joints_radius_line.setText(str(self.joints_radius))
+
+        self.up_object_holder.set(self.up_object)

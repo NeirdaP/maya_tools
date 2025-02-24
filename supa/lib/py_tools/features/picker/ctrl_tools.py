@@ -1,7 +1,7 @@
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.bounding_boxes import get_items_bounding_box
 from smks_core.src.maya.display import get_index_color, get_rgb_code_from_index
-from smks_core.src.maya.nodes.naming.tools import get_items_from_name_pattern
+from smks_core.src.maya.nodes.naming.utils import get_items_from_name_pattern
 
 from smks_core.src.maya.selection.pymel import get_selected_items
 from smks_core.src.maya.selection.pymel import select_items

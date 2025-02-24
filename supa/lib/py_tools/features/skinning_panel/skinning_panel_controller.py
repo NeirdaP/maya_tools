@@ -18,7 +18,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
     export_skin_weights_to_file, import_skin_weights_from_file,
     MirrorTuple, create_unique_skin_cluster_duplicate,
     add_skin_cluster_to_geometry)
-from smks_core.src.maya.nodes.naming.tools import get_base_name
+from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.pipe.file_paths import increment_file_path
 from smks_core.src.pymonk.controllers.pymonk_pipe_controller import \
     PymonkPipeController

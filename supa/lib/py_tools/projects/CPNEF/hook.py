@@ -33,7 +33,7 @@ try:
     LOGGER.info('Start...')
     from supa.lib.py_tools.projects.CPNEF import lib
 
-    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
     from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
     # Set Env Variables from Project.Lib --------------------------------------

@@ -1,12 +1,14 @@
 
 from smks_core.src.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QGridLayout
+
+from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.aim_axis_combo_menu_layout import (
     AimAxisComboMenuLayout)
 from supa.lib.py_tools.qt.layouts.naming_convention_combo_menu_layout import (
     NamingConventionComboMenuLayout)
-from supa.lib.py_tools.qt.layouts.right_mode_combo_menu_layout import (
+from supa.lib.py_tools.qt.layouts.rig_mode_combo_menu_layout import (
     RigModeComboMenuLayout)
 from supa.lib.py_tools.qt.layouts.shape_preset_combo_menu_layout import (
     ShapePresetComboMenuLayout)
@@ -19,17 +21,15 @@ from supa.lib.py_tools.qt.layouts.up_axis_combo_menu_layout import (
 
 
 class MenusLayout(QVBoxLayout):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
         self._controller = None
         self.setContentsMargins(0, 0, 0, 0)
         self.transform_type_layout = TransformTypeComboMenuLayout()
         self.shape_type_layout = ShapeTypeComboMenuLayout()
         self.shape_preset_layout = ShapePresetComboMenuLayout()
-        self.aim_axis_layout = AimAxisComboMenuLayout(
-            menu_name='Aim', tooltip='Choose aim axis')
-        self.up_axis_layout = UpAxisComboMenuLayout(
-            menu_name='Up', tooltip='Choose up axis')
+        self.aim_axis_layout = AimAxisComboMenuLayout()
+        self.up_axis_layout = UpAxisComboMenuLayout()
 
         self.rig_mode_layout = RigModeComboMenuLayout()
         self.naming_convention_layout = NamingConventionComboMenuLayout()
@@ -110,6 +110,7 @@ class MenusLayout(QVBoxLayout):
         # Make preset_layout subscribe to shape_type_layout to update when
         # the later is triggered
         self.shape_type_layout.subscribe(self._update_preset_layout)
+        self._update_preset_layout()
 
     def set_naming_convention_index(self, naming_convention_index):
         self.controller.naming_convention_index = naming_convention_index
@@ -129,7 +130,7 @@ class MenusLayout(QVBoxLayout):
 
     def _update_preset_layout(self):
         LOGGER.info('Updating self.shape_preset_layout')
-        LOGGER.info('Updating self.shape_type: {}'.format(self.shape_type))
-        state = self.shape_type == 'nurbsCurve'
-        LOGGER.info('state: {}'.format(state))
+        LOGGER.info(f'Updating self.shape_type: {self.shape_type}')
+        state = self.shape_type is MayaShapeType.NURBS_CURVE
+        LOGGER.info(f'state: {state}')
         self.shape_preset_layout.set_widgets_enabled(state)

@@ -27,7 +27,7 @@ try:
     handler.setLevel(LOGGER.INFO)
     logger.addHandler(handler)
 
-    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
 
 
     # Import from Ref ---------------------------------------------------------

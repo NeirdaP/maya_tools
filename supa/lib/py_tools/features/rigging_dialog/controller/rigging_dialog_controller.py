@@ -1,19 +1,16 @@
 import os
 import traceback
 
-import pymel.core as pm
-
 from smks_core.src.logging import LOGGER, SPACE, Indent, get_
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.display import set_items_display_type, set_color
-from smks_core.src.maya.nodes.naming.tools import filter_name
-from smks_core.src.maya.naming_conventions.naming_convention_controller import \
-    NamingConventionController
+from smks_core.src.maya.nodes.naming.utils import filter_name
+from smks_core.src.maya.naming_conventions.naming_convention_controller import(
+    NamingConventionController)
 from smks_core.src.maya.nodes.attributes.set.pymel import (
     show_items_joint_orient, set_items_rotate_order_for_anim)
-from smks_core.src.maya.nodes.create.dag import update_with_nurbs
+from smks_core.src.maya.nodes.dag.create import update_with_nurbs
 from smks_core.src.maya.nodes.deformers.tools import MirrorFfd
-from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
@@ -26,7 +23,7 @@ from smks_core.src.maya.rigging.curve_tools import (curve_from_vertices,
 from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.orient import reorient_items
 from smks_core.src.maya.rigging.rig_ffd import rig_ffd
-from smks_core.src.maya.rigging.rig_tools import rig_items
+from smks_core.src.maya.rigging.utils import rig_items
 from smks_core.src.maya.rigging.rivet import create_rivet
 from smks_core.src.maya.rigging.rivet_on_plane import parent_to_rivet_on_plane
 from smks_core.src.maya.rigging.riveted_controllers import (
@@ -45,10 +42,12 @@ from smks_core.src.pipe.config import DataType
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import get_default_file_path
 
-from supa.lib.py_tools.features.rigging_dialog.controller.model_controller\
-    import ModelController
+from supa.lib.py_tools.features.rigging_dialog.controller._model_controller\
+    import _ModelController
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import (
-    SelectionDialog)
+    SelectionDialog, RiggingNameInputDialog)
+from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import (
+    RiggingDialog)
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
@@ -57,7 +56,7 @@ from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
     NameInputDialog)
 
 
-class RiggingDialogController(ModelController):
+class RiggingDialogController(_ModelController):
 
     @staticmethod
     def _get_creation_mode(selected_items):
@@ -73,64 +72,51 @@ class RiggingDialogController(ModelController):
         super().__init__(model, view)
 
         self._naming_convention_controller = NamingConventionController(model)
+        self._rigging_controller = MayaRiggingController()
 
         self.confirm_dialog = None
         self._view = view
-        self.rigging_controller = MayaRiggingController()
 
         self.view.set_controller(self)
         self.view.show()
 
     @property
-    def naming_convention_controller(self):
+    def naming_convention_controller(self) -> NamingConventionController:
         return self._naming_convention_controller
 
     @property
     def ui_naming_convention(self):
         return self.naming_convention_controller.ui_naming_convention
 
-    @property
-    def ui_naming_convention_name(self):
-        return self.naming_convention_controller.ui_naming_convention_name
-
-    @ui_naming_convention_name.setter
-    def ui_naming_convention_name(self, naming_convention_name):
-        self.naming_convention_controller.ui_naming_convention_name = \
-            naming_convention_name
+    # @ui_naming_convention_name.setter
+    # def ui_naming_convention_name(self, naming_convention_name: str):
+    #     self.naming_convention_controller.ui_naming_convention_name = \
+    #         naming_convention_name
 
     @property
-    def view(self):
+    def rigging_controller(self) -> MayaRiggingController:
+        return self._rigging_controller
+
+    @property
+    def view(self) -> RiggingDialog:
         return self._view
-
-    @property
-    def edges(self):
-        return self.model.edges
-
-    @edges.setter
-    def edges(self, edges):
-        self.edges = edges
-
-    @property
-    def ref_item(self):
-        return self.model.ref_item
-
-    @ref_item.setter
-    def ref_item(self, ref_item):
-        self.model.ref_item = ref_item
 
     def get_pre_filled_base_name(self):
         """Get pre-filled base name."""
         # Get base_name from first selected item
-        base_name = 'new_{}'.format(self.transform_type)
+        base_name = f'new_{self.transform_type}'
         # selected_transforms = self.selected_transforms
-        try:
-            base_name = self.selected_transforms[0]
-        except Exception:
-            first_selected_item = self.selected_items[0]
-            # Assuming that first_selected_item is a component
-            shape = first_selected_item.node()
-            # Get transform from shape
-            base_name = shape.getParent()
+
+        selected_items = self.selected_items
+        if selected_items:
+            try:
+                base_name = self.selected_transforms[0]
+            except Exception:
+                first_selected_item = self.selected_items[0]
+                # Assuming that first_selected_item is a component
+                shape = first_selected_item.node()
+                # Get transform from shape
+                base_name = shape.getParent()
         base_name = filter_name(base_name, show_namespace=False,
                                 search_replace={'_msh': '', '_geo': ''})
         return base_name
@@ -146,8 +132,23 @@ class RiggingDialogController(ModelController):
         else:
             return None
 
-    def get_base_name(self, pre_filled_base_name=''):
-        return self.view.get_base_name(pre_filled_base_name)
+    def get_base_name(self, prefilled_name: str=None) -> str:
+        """
+        Create a NameInputDialog instance to ask user a name input and
+        returns it.
+        Args:
+            prefilled_name: prefilled name to put in the text line
+
+        Returns:
+            name str
+
+        Raises:
+            RuntimeError: if user does not validate their input.
+        """
+        name_dialog = RiggingNameInputDialog(prefilled_name, parent=self.view)
+        if name_dialog.exec_():
+            return name_dialog.textValue()
+        raise RuntimeError('Cancelled by user.')
 
     def create_items(self):
         """
@@ -200,10 +201,6 @@ class RiggingDialogController(ModelController):
                                selected_items=[item],
                                mode=mode)
 
-    def set_ref_item(self, ref_item):
-        # holder_value = self.ref_item_holder.get()
-        LOGGER.info(f'ref_item: {ref_item}')
-        self.item_ref_position = ref_item
 
     def add_ref_pos_item(self):
         """
@@ -213,89 +210,71 @@ class RiggingDialogController(ModelController):
         the closest possible position from it during creation.
         """
         selected_items = self.selected_items
-        if selected_items:
-            self.item_ref_position = selected_items[0]
-        else:
-            self.item_ref_position = ''
-        self._update_ref_item_position_line()
-
-    def _check_input_edges(self):
-        edges = self.selected_edges
-        message = 'Please Select 2 edges.'
-        if edges:
-            if len(edges) == 2:
-                self.edges = edges
-                return True
+        self.set_ref_item(selected_items[0] if selected_items else None)
+        self.view._update_ref_item_position_line()
 
     def create_rivet(self):
         """Create an item that will stick between two given edges."""
-        if self.check_input_edges():
-            LOGGER.debug(f'{get_(1)}self.edges: {self.edges}')
-            LOGGER.debug(f'{get_(1)}self.item_ref_position: '
-                         f'{self.item_ref_position}')
+        self.set_edges(self.selected_edges)
+        LOGGER.debug(f'{get_(1)}self.edges: {self.edges}')
+        LOGGER.debug(f'{get_(1)}self.item_ref_position: '
+                     f'{self.item_ref_position}')
 
-            name_dialog = NameInputDialog(parent=self)
-            if not name_dialog.exec_():
-                raise RuntimeError('Aborted by user.')
-
-            name = name_dialog.textValue()
-
-            LOGGER.debug('Creating rivet...')
-            create_rivet(edges=self.edges, transform_type=self.transform_type,
-                         shape_type=self.shape_type,
-                         shape_preset=self.shape_preset,
-                         shape_direction=self.aim_axis,
-                         item_ref_position=self.item_ref_position,
-                         check_twist=self.check_twist, name=name,
-                         delete_tmp_curves=self.delete_tmp_curves,
-                         rivet_suffix=self.rivet_suffix, )
+        name_dialog = NameInputDialog(parent=self)
+        if not name_dialog.exec_():
+            raise RuntimeError('Aborted by user.')
+        LOGGER.debug('Creating rivet...')
+        create_rivet(edges=self.edges, transform_type=self.transform_type,
+                     shape_type=self.shape_type,
+                     shape_preset=self.shape_preset,
+                     shape_direction=self.aim_axis,
+                     item_ref_position=self.item_ref_position,
+                     check_twist=self.check_twist,
+                     name=name_dialog.textValue(),
+                     delete_tmp_curves=self.delete_tmp_curves,
+                     rivet_suffix=self.rivet_suffix)
 
     def create_riveted_controller(self):
         """
         Riveted Controller.
 
-        Create a simple hierarchy (with an optionnal cancel null) that will
+        Create a simple hierarchy (with an optional cancel null) that will
         stick between two given edges.
         """
-        if self._check_input_edges():
-            LOGGER.debug('Creating riveted controller...')
-            name_dialog = NameInputDialog(parent=self)
+        self.set_edges(self.selected_edges)
+        LOGGER.debug('Creating riveted controller...')
+        name_dialog = NameInputDialog(parent=self)
 
-            if name_dialog.exec_():
-                name = name_dialog.textValue()
-
-            create_riveted_controllers(edges=self.edges,
-                                       transform_type=self.transform_type,
-                                       shape_type=self.shape_type,
-                                       shape_preset=self.shape_preset,
-                                       shape_direction=self.aim_axis,
-                                       item_ref_position=self.ref_item,
-                                       core_name=self.get_base_name(),
-                                       cancel_null=self.cancel_null, )
+        if not name_dialog.exec_():
+            raise RuntimeError('Aborted by user.')
+        create_riveted_controllers(edges=self.edges,
+                                   transform_type=self.transform_type,
+                                   shape_type=self.shape_type,
+                                   shape_preset=self.shape_preset,
+                                   shape_direction=self.aim_axis,
+                                   item_ref_position=self.ref_item,
+                                   core_name=name_dialog.textValue(),
+                                   cancel_null=self.cancel_null)
 
     def parent_to_rivet_on_plane(self):
+        """
+        Parent selected transforms to rivets on plane.
+        Returns:
+
+        """
         xforms = [str(_) for _ in self.selected_transforms]
-        parent_to_rivet_on_plane(self.aim_axis, xforms)
+        return parent_to_rivet_on_plane(self.aim_axis, xforms)
 
 
     @undoable
     @show_error_dialog
     def create_from_components(self):
         if not self.transform_type:
-            raise TypeError('Expected a transform_type got: {}'.format(
-                self.transform_type))
-        LOGGER.debug('self.transform_type: {}'.format(self.transform_type))
-        LOGGER.debug('self.shape_type: {}'.format(self.shape_type))
-        LOGGER.debug('self.shape_preset: {}'.format(self.shape_preset))
-        LOGGER.debug('self.auto_orient: {}'.format(self.auto_orient))
-        LOGGER.debug('self.aim_axis: {}'.format(self.aim_axis))
-        LOGGER.debug('self.up_axis: {}'.format(self.up_axis))
-        LOGGER.debug('self.auto_parent: {}'.format(self.auto_parent))
-        LOGGER.debug('self.add_nulls: {}'.format(self.add_nulls))
-        LOGGER.info('self.mirror_plane: {}'.format(self.mirror_plane))
+            raise ValueError(f'Expected a transform_type got: '
+                             f'{self.transform_type}')
 
         base_name = self.get_base_name(self.get_pre_filled_base_name())
-        LOGGER.info('base_name: {}'.format(base_name))
+        LOGGER.info(f'base_name: {base_name}')
         if base_name:
             loops = self.center_selection_seq
             ups = self.ups_selection_seq

@@ -6,16 +6,18 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.rigging.smart_create import Mode
 
-from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import \
-    NameInputDialog
+from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
+    NameInputDialog)
 from supa.lib.py_tools.qt.tools import get_nice_name, get_tool_tip
 from supa.lib.py_tools.qt.widgets.resize_controller_ui import (
     ResizeControllerLayout)
 
 
 class RiggingNameInputDialog(NameInputDialog):
-    def __init__(self, prefilled_name, parent, *args, **kwargs):
-        super().__init__(name=prefilled_name, parent=parent, *args, **kwargs)
+    def __init__(self, prefilled_name, label_text='Please enter a base name',
+                 option_label=None, parent=None):
+        super().__init__(name=prefilled_name, label_text=label_text,
+                 option_label=option_label, parent=parent)
 
 
 class SelectionDialog(QDialog):
@@ -60,7 +62,7 @@ class SelectionDialog(QDialog):
             button = QPushButton(get_nice_name(callback))
             button.clicked.connect(callback)
             button.setToolTip(get_tool_tip(callback))
-            button.setStyleSheet('QPushButton {color: %s}' % (color))
+            button.setStyleSheet('QPushButton {color: %s}' % color)
             h_layout.addWidget(button)
 
         layout.addLayout(label_layout)

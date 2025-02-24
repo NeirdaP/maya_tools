@@ -7,8 +7,8 @@ from smks_core.src.maya.bounding_boxes import get_dimensions
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.display import set_color
 from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
-from smks_core.src.maya.nodes.create.dag import dag_node
-from smks_core.src.maya.nodes.create.dg import dg_node
+from smks_core.src.maya.nodes.dag.create import dag_node
+from smks_core.src.maya.nodes.dg.dg_create import dg_node
 
 from smks_core.src.maya.nodes.deformers.add import add_non_linear
 from smks_core.src.maya.nodes.deformers.non_linears.get import \
@@ -21,11 +21,12 @@ from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
-from smks_core.src.maya.nodes.types.enums import MayaDgType, RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.rigging.volume_preservation import (get_stretch_ratio_attr,
                                                             add_volume_preservation)
-from smks_core.src.maya.rigging.rig_tools import create_controller
+from smks_core.src.maya.rigging.utils import create_controller
 from smks_core.src.maya.rigging.rivet import create_rivet
 from smks_core.src.maya.rigging.squash import create_squash
 

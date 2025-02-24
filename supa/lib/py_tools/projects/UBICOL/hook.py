@@ -33,7 +33,7 @@ try:
     # START ###################################################################
     logger.info('Start...')
     from supa.lib.py_tools.projects.CPNEF import lib
-    from smks_core.src.maya.rigging.rig_tools import lock_rig, clean_rig
+    from smks_core.src.maya.rigging.utils import lock_rig, clean_rig
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)

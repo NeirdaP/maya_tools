@@ -29,7 +29,7 @@ try:
     # START ###################################################################
     logger.info('Start...')
     from smks_core.src.maya.references.cmds import import_references
-    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
     from supa.lib.py_tools.projects.SupaClash.selection_sets import (
         SupaClashSelectionSetsBuilder)
 

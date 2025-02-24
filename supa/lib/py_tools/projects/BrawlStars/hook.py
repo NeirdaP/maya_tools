@@ -3,7 +3,7 @@ from smks_core.src.logging import LOGGER
 import sys
 
 from smks_core.src.maya.animation import remove_all_anim_curves
-from smks_core.src.maya.rigging.rig_tools import create_controller
+from smks_core.src.maya.rigging.utils import create_controller
 from supa.lib.py_tools.projects.BrawlStars import patches
 from supa.lib.py_tools.projects.BrawlStars.patches import (lamp_patch,
                                                            resize_character, )

@@ -11,11 +11,11 @@ class ModelController(object):
      - pymel limb from hovered graph node
     """
     def __init__(self, model):
-        super(ModelController, self).__init__(model=model)
+        super().__init__(model=model)
 
-    ui_side = model_property('ui_side', 'center')
-    ui_naming_convention_name = model_property(
-        'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
+    # ui_side = model_property('ui_side', 'center')
+    # ui_naming_convention_name = model_property(
+    #     'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
 
     # # set methods
     # def set_target_limb_models(self, pymel_limbs):

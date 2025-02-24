@@ -2,7 +2,7 @@ from maya import cmds
 from pymel import core as pm
 
 from smks_core.src.logging import SPACE, get_
-from smks_core.src.maya.nodes.attributes.tools import reorder_enum_attr
+from smks_core.src.maya.nodes.attributes.utils import reorder_enum_attr
 from smks_core.src.maya.nodes.constraints.enums import ConstraintType
 
 from smks_core.src.maya.nodes.constraints.get.cmds import get_constraint_leaders

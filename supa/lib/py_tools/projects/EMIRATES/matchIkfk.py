@@ -981,7 +981,7 @@ def mattr_to_dict(obj, ct='args*', nicename=True, fixlist=None, force_eval=False
     :param bool nicename: Get nice names instead of long names
     :param list fixlist: String(s) to remove from attribute names to pass on resulting dictionary
     :param bool force_eval : always use eval to convert attributes (fails on string without quotes)
-    Typically used for types unsupported by Maya like lists or NoneType and stored in strings
+    Typically used for rigging unsupported by Maya like lists or NoneType and stored in strings
     :param bool ordered: Return an ordered dictionary instead of builtin dict type
 
     :return: Dictionary

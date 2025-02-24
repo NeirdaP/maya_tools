@@ -32,7 +32,7 @@ try:
     LOGGER.info('Start...')
     from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
-    from smks_core.src.maya.rigging.rig_tools import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
 
 
     from supa.lib.py_tools.projects.CPNEF import lib

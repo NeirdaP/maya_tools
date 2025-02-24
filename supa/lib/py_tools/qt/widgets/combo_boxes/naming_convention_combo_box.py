@@ -1,4 +1,4 @@
-from smks_core.src.maya.naming_conventions.tools import (get_conventions,
+from smks_core.src.maya.naming_conventions.utils import (get_conventions,
                                                          get_convention_names)
 from supa.lib.py_tools.qt.widgets.combo_boxes.type_combo_box import \
     TypeComboBox

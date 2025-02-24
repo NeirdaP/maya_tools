@@ -5,9 +5,6 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
 
 from smks_core.src.logging import LOGGER
 
-from supa.lib.py_tools.features.rigging_dialog.controller.\
-    rigging_dialog_controller import RiggingDialogController
-
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa import resources
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -67,7 +64,7 @@ class RivetsWidget(QWidget):
         # ---------------------------------------------------------------------
 
     @property
-    def controller(self) -> RiggingDialogController:
+    def controller(self):
         return self._controller
 
     @property
@@ -91,23 +88,22 @@ class RivetsWidget(QWidget):
         during the riveted controller's creation
         """
         self.cancel_null = state
-        LOGGER.debug('self.cancel_null: {}'.format(self.cancel_null))
+        LOGGER.debug(f'self.cancel_null: {self.cancel_null}')
 
     def _update_create_riveted_controller_button_label(self):
         """Unused"""
-        new_label = ("Create Riveted '{}' shaped Controller".format(
-            self.selected_shape))
-        LOGGER.debug('new_label: {}'.format(new_label))
+        new_label = f"Create Riveted '{self.selected_shape}' shaped Controller"
+        LOGGER.debug(f'new_label: {new_label}')
 
         icon_path = resources.get_icon_path_from_name('riveted_controller_icon')
-        LOGGER.debug('icon_path: {}'.format(icon_path))
+        LOGGER.debug(f'icon_path: {icon_path}')
         pixmap = QPixmap(icon_path)
         icon = QIcon(pixmap)
 
         self.create_riveted_anim_btn.setText(new_label)
         self.create_riveted_anim_btn.setIcon(icon)
 
-    def set_controller(self, ctrl: RiggingDialogController):
+    def set_controller(self, ctrl):
         self._controller = ctrl
 
         # connect signals

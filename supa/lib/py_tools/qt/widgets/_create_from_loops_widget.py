@@ -1,4 +1,5 @@
 """Create From Loops Ui Module."""
+import smks_core.src.maya.nodes.dag.hierarchy
 import supa.lib.py_tools.qt.widgets.combo_boxes.mirror_plane_combo_box
 from smks_core.src.logging import LOGGER, SPACE
 from qtpy import QtWidgets
@@ -172,9 +173,9 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
 
     def _parent_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
-        self.controller.parent_items = state
+        smks_core.src.maya.nodes.dag.hierarchy.parent_items = state
         LOGGER.info('self.controller.parent_items: {}'.format(
-            self.controller.parent_items))
+                smks_core.src.maya.nodes.dag.hierarchy.parent_items))
 
     def _show_local_axis(self, state):
         LOGGER.debug('State changed: {}'.format(state))

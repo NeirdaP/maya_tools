@@ -5,8 +5,8 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.create.dg import dg_node
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.dg_create import dg_node
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.rigging.attribute_switches import create_switch_attribute
 

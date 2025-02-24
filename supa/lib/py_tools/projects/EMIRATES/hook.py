@@ -3,7 +3,7 @@ import sys
 from smks_core.src.logging import LOGGER, SPACE
 import maya.cmds
 
-from smks_core.src.maya.nodes.naming.tools import remove_all_namespaces
+from smks_core.src.maya.nodes.naming.utils import remove_all_namespaces
 from smks_core.src.maya.references.cmds import import_references
 from smks_core.src.maya.rigging.actor import actorize
 

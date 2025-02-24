@@ -1,4 +1,5 @@
 from smks_core.src.maya.display import display_hud_message
+from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.selection.pymel import (get_selected_items,
                                                 get_selected_edges)
 from smks_core.src.maya.selection.pymel import (get_selected_items_of_type,
@@ -60,7 +61,7 @@ class MayaMVCController(BaseMVCController):
     @property
     def selected_ffd(self):
         # selected_ffd = selection.get_selected_items_of_type('lattice')
-        selected_ffd = get_selected_items_of_shape_type('lattice')
+        selected_ffd = get_selected_items_of_shape_type(MayaShapeType.LATTICE)
         if selected_ffd:
             if len(selected_ffd) > 1:
                 display_hud_message('Using only the last selected ffd')
