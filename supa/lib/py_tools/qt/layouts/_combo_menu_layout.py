@@ -107,11 +107,9 @@ class ComboMenuLayout(QVBoxLayout):
 
     # region Static Methods
     @staticmethod
-    def _get_icon_from_item(item: str):
+    def get_icon(item: str):
         check_type(item, str, 'item')
         icon_name = item
-        if icon_name.startswith('-'):
-            icon_name = f'minus_{icon_name[1:]}'
         return SmartIcon(icon_name)
     # endregion
 
@@ -137,7 +135,7 @@ class ComboMenuLayout(QVBoxLayout):
     def set_items(self):
         items = [str(_) for _ in self.items]
         for item in items:
-            self.menu.addAction(self._get_icon_from_item(item), item)
+            self.menu.addAction(self.get_icon(item), item)
 
     def set_value(self, value: Any):
         for i, action in enumerate(self.menu.actions()):

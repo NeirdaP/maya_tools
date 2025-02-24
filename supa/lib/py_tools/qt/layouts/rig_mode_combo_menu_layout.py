@@ -20,6 +20,7 @@ class RigModeComboMenuLayout(ComboMenuLayout):
     def set_controller(self, controller):
         self._controller = controller
         self.set_value(controller.rig_mode)
+        self._setter = controller.set_rig_mode
         
     def set_value(self, value: RigModeName):
         super().set_value(value)

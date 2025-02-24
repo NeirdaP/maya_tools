@@ -34,6 +34,8 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
             controller:
         """
         self._controller = controller
+        self._setter = controller.set_shape_preset
+
         self.set_value(self.shape_preset)
 
     def _set_action(self, q_action: QAction):
@@ -49,7 +51,7 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
         """
         super()._set_action(q_action)
         if q_action.text() == 'none':
-            self.controller.set_shape_preset(None)
+            self.setter(None)
         else:
-            self.controller.set_shape_preset(self.data_type(q_action.text()))
+            self.setter(self.data_type(q_action.text()))
         self._run_external_callbacks()

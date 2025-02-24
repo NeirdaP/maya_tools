@@ -7,11 +7,11 @@ from supa.lib.py_tools.qt.layouts._combo_menu_layout import ComboMenuLayout
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class AxisComboMenuLayout(ComboMenuLayout):
+class _AxisComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
     _data_type = Vector3D
-    menu_name = 'Axis'
-    tooltip = 'Choose axis'
+    _menu_name = 'Axis'
+    _tooltip = 'Choose axis'
 
     @staticmethod
     def get_icon(_type):
