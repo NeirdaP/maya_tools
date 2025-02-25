@@ -1,11 +1,13 @@
 from typing import List
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.data_formats import Vector3D
+from smks_core.src.python.object_types import check_type
 
 
 class Model(object):
@@ -43,7 +45,7 @@ class Model(object):
         self.shape_type: MayaShapeType = None
         self.shape_preset: ShapePreset = ShapePreset.CIRCLE
 
-        self.rig_mode: RigModeName = RigModeName.HIERARCHY
+        self._rig_mode: RigModeName = RigModeName.HIERARCHY
         self.rivet_suffix: str = 'rivet'
         self.base_name: str = ''
         self.item_ref_position: str = None
@@ -57,6 +59,16 @@ class Model(object):
         self.ups_selection_seq: List = []
         self.snap_targets: List = []
         self.edges: List = []
+
+    @property
+    def rig_mode(self):
+        return self._rig_mode
+
+    @rig_mode.setter
+    def rig_mode(self, rig_mode: RigModeName):
+        check_type(rig_mode, RigModeName)
+        LOGGER.info(f'rig_mode: {rig_mode}')
+        self._rig_mode = rig_mode
 
     @property
     def scale_vec(self) -> Vector3D:

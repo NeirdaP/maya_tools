@@ -137,6 +137,10 @@ class ComboMenuLayout(QVBoxLayout):
         for item in items:
             self.menu.addAction(self.get_icon(item), item)
 
+    def get_typed_data(self, data: str):
+        """Converts raw data into a data_type instance."""
+        return self.data_type(data)
+
     def set_value(self, value: Any):
         for i, action in enumerate(self.menu.actions()):
             if action.text() == 'none':
@@ -146,11 +150,9 @@ class ComboMenuLayout(QVBoxLayout):
                 continue
 
             # cast into Enum instance
-            transform_type = self.data_type(action.text())
-            if value is transform_type:
+            if value is self.get_typed_data(action.text()):
                 self._set_action(action)
                 return
-
         raise ValueError('Unable to find any action with a text matching '
                          f'value: {value}')
 

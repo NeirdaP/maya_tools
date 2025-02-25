@@ -3,6 +3,7 @@ from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout
 
 import smks_core.src.maya.nodes.dag.hierarchy
 import smks_core.src.maya.nodes.xforms.utils
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.rigging.utils import rig_curve
 from smks_core.src.maya.selection.pymel import get_selected_curves
@@ -95,6 +96,7 @@ class CurveToolsWidget(QWidget):
 
     @undoable
     def _rig_curve(self):
+        LOGGER.info(f'self.rig_mode: {self.rig_mode}')
         selected_curves = get_selected_curves()
         if selected_curves:
             for curve in selected_curves:

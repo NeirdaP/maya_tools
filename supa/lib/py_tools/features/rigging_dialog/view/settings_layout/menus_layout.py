@@ -3,7 +3,6 @@ from smks_core.src.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QGridLayout
 
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts.aim_axis_combo_menu_layout import (
     AimAxisComboMenuLayout)
 from supa.lib.py_tools.qt.layouts.naming_convention_combo_menu_layout import (
@@ -50,50 +49,9 @@ class MenusLayout(QVBoxLayout):
     def controller(self):
         return self._controller
 
-    transform_type = ctrl_property('transform_type')
-    shape_type = ctrl_property('shape_type')
-    shape_preset = ctrl_property('shape_preset')
-    aim_axis = ctrl_property('aim_axis')
-    up_axis = ctrl_property('up_axis')
-    rig_mode = ctrl_property('rig_mode')
-    naming_convention = ctrl_property('naming_convention')
-
-    scale = ctrl_property('scale')
-    transform_type_index = ctrl_property('transform_type_index', 0)
-    shape_type_index = ctrl_property('shape_type_index', 0)
-    shape_preset_index = ctrl_property('shape_preset_index', 0)
-    aim_axis_index = ctrl_property('aim_axis_index', 0)
-    up_axis_index = ctrl_property('up_axis_index', 0)
-    rig_mode_index = ctrl_property('rig_mode_index', 0)
-    naming_convention_index = ctrl_property('naming_convention_index', 0)
-
-    # @property
-    # def transform_type(self):
-    #     return self.transform_type_layout.get()
-    #
-    # @property
-    # def shape_type(self):
-    #     return self.shape_type_layout.get()
-    #
-    # @property
-    # def shape_preset(self):
-    #     return self.shape_preset_layout.get()
-    #
-    # @property
-    # def aim_axis(self):
-    #     return self.aim_axis_layout.get()
-    #
-    # @property
-    # def up_axis(self):
-    #     return self.up_axis_layout.get()
-    #
-    # @property
-    # def rig_mode(self):
-    #     return self.rig_mode_layout.get()
-    #
-    # @property
-    # def naming_convention(self):
-    #     return self.naming_convention_layout.get()
+    @property
+    def shape_type(self):
+        return self.controller.shape_type
 
     def set_controller(self, controller):
         LOGGER.info(f'Setting controller: {controller} on {self}')

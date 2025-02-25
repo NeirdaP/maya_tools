@@ -180,6 +180,7 @@ class _ModelController(MayaMVCController):
         self.model.up_axis = up_axis
 
     def set_rig_mode(self, rig_mode: str):
+        LOGGER.info(f'Setting rig_mode: {rig_mode}')
         self.model.rig_mode = rig_mode
 
     def set_joints_amount(self, joints_amount: str):

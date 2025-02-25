@@ -40,6 +40,9 @@ class _AxisComboMenuLayout(ComboMenuLayout):
         # index = self.items.index(self.get_axis())
         return self.axes_vec[self.index]
 
+    def get_typed_data(self, avis_vec) -> Vector3D:
+        return self.data_type(*avis_vec)
+
     def _set_action(self, q_action: QAction):
         """
         First run mother class's _set_action, then sets the particular
@@ -48,7 +51,7 @@ class _AxisComboMenuLayout(ComboMenuLayout):
             q_action: q_action passed as a connected signal
         """
         super()._set_action(q_action)
-        self.setter(self.data_type(*self.get_axis_vec()))
+        self.setter(self.get_typed_data(self.get_axis_vec()))
         self._run_external_callbacks()
 
     def set_axis_vec(self, value):
@@ -61,9 +64,6 @@ class _AxisComboMenuLayout(ComboMenuLayout):
                 return
         raise ValueError('Unable to find any action with a text matching value'
                          f': {value}')
-
-    def set_value(self, value: Vector3D):
-        super().set_value(value)
 
     def get(self):
         return self.get_axis_vec()

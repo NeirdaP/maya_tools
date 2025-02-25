@@ -26,6 +26,8 @@ class ShapeTypeComboMenuLayout(ComboMenuLayout):
             controller:
         """
         self._controller = controller
+        self._setter = controller.set_shape_type
+
         self.set_value(self.controller.shape_type)
 
     def set_value(self, value: MayaShapeType):
@@ -41,7 +43,7 @@ class ShapeTypeComboMenuLayout(ComboMenuLayout):
         """
         super()._set_action(q_action)
         if q_action.text() == 'none':
-            self.controller.set_shape_type(None)
+            self.setter(None)
         else:
-            self.controller.set_shape_type(self.data_type(q_action.text()))
+            self.setter(self.data_type(q_action.text()))
         self._run_external_callbacks()

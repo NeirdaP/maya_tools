@@ -31,9 +31,11 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
             controller:
         """
         self._controller = controller
-        self.set_value(self.transform_type)
+        self._setter = controller.set_transform_type
+
         self.menu.triggered.connect(self._set_action)
-        
+        self.set_value(self.transform_type)
+
     def set_value(self, value: Optional[MayaXform]):
         super().set_value(value)
 
@@ -47,7 +49,7 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
         """
         super()._set_action(q_action)
         if q_action.text() == 'none':
-            self.controller.set_transform_type(None)
+            self.setter(None)
         else:
-            self.controller.set_transform_type(self.data_type(q_action.text()))
+            self.setter(self.data_type(q_action.text()))
         self._run_external_callbacks()

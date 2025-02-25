@@ -19,11 +19,9 @@ class RigModeComboMenuLayout(ComboMenuLayout):
 
     def set_controller(self, controller):
         self._controller = controller
-        self.set_value(controller.rig_mode)
         self._setter = controller.set_rig_mode
-        
-    def set_value(self, value: RigModeName):
-        super().set_value(value)
+
+        self.set_value(controller.rig_mode)
 
     def _set_action(self, q_action: QAction):
         """
@@ -33,5 +31,5 @@ class RigModeComboMenuLayout(ComboMenuLayout):
             q_action: q_action passed as a connected signal
         """
         super()._set_action(q_action)
-        self.rig_mode = q_action.text()
+        self.setter(self.data_type(q_action.text()))
         self._run_external_callbacks()

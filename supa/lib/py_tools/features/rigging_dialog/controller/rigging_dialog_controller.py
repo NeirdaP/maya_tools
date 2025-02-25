@@ -686,9 +686,9 @@ class RiggingDialogController(_ModelController):
             raise RuntimeError('No items created during rig_ffd!')
 
     def set_color(self, color_name):
-        self.rigging_controller.set_color(color_name)
+        LOGGER.info(f'color_name: {color_name}')
         for item in self.selected_transforms:
-            set_color(item, color_name)
+            set_color(str(item), color_name)
 
     def mirror_ffd(self):
         lattices = get_selected_items_of_type('lattice')

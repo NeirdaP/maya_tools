@@ -10,16 +10,10 @@ from .parent_and_orient_layout import ParentAndOrientLayout
 class SettingsLayout(QVBoxLayout):
     def __init__(self):
         super().__init__()
-
-        self.menus_layout = MenusLayout()
-        self.scale_and_local_axes_layout = ScaleAndMirrorPlaneLayout()
-        self.parent_and_orient_layout = ParentAndOrientLayout()
-        self.item_type_layout = ItemTypeLayout()
-
-        self.sub_layouts = (self.menus_layout,
-                            self.scale_and_local_axes_layout,
-                            self.parent_and_orient_layout,
-                            self.item_type_layout)
+        self.sub_layouts = (MenusLayout(),
+                            ScaleAndMirrorPlaneLayout(),
+                            ParentAndOrientLayout(),
+                            ItemTypeLayout())
         for layout in self.sub_layouts:
             self.layout().addLayout(layout)
     
