@@ -1,9 +1,11 @@
 from typing import Callable, Any
 
-from qtpy.QtWidgets import QFrame, QWidget, QLayout, QCheckBox, QSpinBox
+from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
+                            QGraphicsItem)
 from qtpy.QtGui import QColor, QPalette
 
 from smks_core.src.logging import LOGGER, get_, Indent
+from smks_core.src.python.maths.data_formats import Vector2D
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
@@ -140,6 +142,59 @@ def set_widget_value(widget: QWidget, value: Any):
     elif isinstance(widget, QCheckBox):
         return widget.setChecked(value)
     raise ValueError(f'Unable to set value {value} for widget {widget}.')
+
+
+def get_abs_position(relative_position: Vector2D,
+                     offset: Vector2D=(0, 0),
+                     parent_node: QGraphicsItem=None) -> Vector2D:
+    """
+    Get absolute position from relative position the given node at given
+    position and update its edges.
+    Args:
+        relative_position: 2d vector position (x, y)
+        offset: 2d vector offset (x, y)
+        parent_node: optional parent node, if any.
+
+    Returns:
+        Absolute position 2d vector (x, y)
+    """
+    if relative_position == (0, 0):
+        # Get absolute position
+        if parent_node:
+            x_offset, y_offset = offset
+            abs_position = (parent_node.pos().x() + x_offset,
+                            parent_node.pos().y() + y_offset)
+        else:
+            abs_position = offset
+    else:
+        abs_position = relative_position
+    return abs_position
+
+
+def get_relative_position(absolute_position: Vector2D,
+                          offset: Vector2D=(0, 0),
+                          parent_node: QGraphicsItem=None):
+    """
+    Get relative position from given absolute position.
+    Args:
+        absolute_position: x, y position
+        offset: x, y offset
+        parent_node: optional parent node, if any.
+
+    Returns: absolute position
+    """
+    if absolute_position == (0, 0):
+        # Get relative position
+        if parent_node:
+            x_offset, y_offset = offset
+            relative_position = (
+                absolute_position[0] - parent_node.pos().x() + x_offset,
+                absolute_position[1] - parent_node.pos().y() + y_offset)
+        else:
+            relative_position = offset
+    else:
+        relative_position = absolute_position
+    return relative_position
 
 
 # def find_attribute(widget, attribute, indent=0):

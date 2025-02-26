@@ -1,6 +1,6 @@
 from typing import Type
 
-from qtpy.QtWidgets import QDialog, QWidget, QVBoxLayout, QGridLayout, QLabel
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
@@ -10,12 +10,12 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import \
-    LimbsGraphModel
+from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import (
+    LimbsGraphModel)
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
-from supa.lib.py_tools.qt.tools import (set_widget_value, get_widget_value)
+from supa.lib.py_tools.qt.utils import (set_widget_value, get_widget_value)
 
 from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
     SidesComboBox)
@@ -23,28 +23,14 @@ from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class SetParametersDialog(QDialog):
+class LimbSettingsWidget(QWidget):
     """
     Class of a QDialog with builtin widget and methods to display a filterable
     list of items in a QListWidget, with a QPushButton connectable to a
     controller.
     """
-    @staticmethod
-    def get_widget_type(attribute) -> Type[QWidget]:
-        if attribute == LimbAttribute.SIDE:
-            return SidesComboBox
-        elif attribute == LimbAttribute.BUILD_TYPE:
-            return LimbTypeComboBox
-
-        widget_type = MAYA_ATTR_TYPE_TO_WIDGET.get(attribute.attribute_type,
-                                                   None)
-        if widget_type:
-            return widget_type
-        raise RuntimeError(f'Expected a widget_type from attribute '
-                           f'{attribute}, got: {widget_type}.')
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
         self._controller = None
         self._model = None
 
@@ -116,6 +102,7 @@ class SetParametersDialog(QDialog):
         self.layout().addLayout(grid_layout)
         self.layout().addWidget(self.validate_button)
 
+    # region Properties
     @property
     def controller(self):
         return self._controller
@@ -123,20 +110,6 @@ class SetParametersDialog(QDialog):
     @property
     def model(self) -> LimbsGraphModel:
         return self._model
-
-    def _validate_params(self):
-        """
-        Update the models.user_attributes_dict from the widget's value for
-        each attribute in attributes to allow the later setting of the
-        MayaLimbModel attributes using this dict.
-        """
-        attributes_dict = {}
-        for attribute in self.attributes:
-            widget = self.widgets.get(attribute)
-            attributes_dict[attribute] = get_widget_value(widget)
-
-        self.model.user_attributes_dict.update(attributes_dict)
-        self.done(1)
 
     @property
     def target_limb_model(self) -> MayaLimbModel:
@@ -160,7 +133,19 @@ class SetParametersDialog(QDialog):
             raise ValueError(f'Expected a single target_limb_model, got: '
                              f'{amount}.')
         return target_limb_models[0]
+    # endregion
 
+    # region Static Methods
+    @staticmethod
+    def get_widget_type(attribute) -> Type[QWidget]:
+        if attribute == LimbAttribute.SIDE:
+            return SidesComboBox
+        elif attribute == LimbAttribute.BUILD_TYPE:
+            return LimbTypeComboBox
+        return MAYA_ATTR_TYPE_TO_WIDGET[attribute.attribute_type]
+    # endregion
+
+    # region Public Methods
     def set_default_values_from_limb_model(self, limb_model: MayaLimbModel):
         """
         Set widget's starting values based on target_limb_model
@@ -198,3 +183,20 @@ class SetParametersDialog(QDialog):
 
     def set_controller(self, controller):
         self._controller = controller
+    # endregion
+
+    # region Private Methods
+    def _validate_params(self):
+        """
+        Update the models.user_attributes_dict from the widget's value for
+        each attribute in attributes to allow the later setting of the
+        MayaLimbModel attributes using this dict.
+        """
+        attributes_dict = {}
+        for attribute in self.attributes:
+            widget = self.widgets.get(attribute)
+            attributes_dict[attribute] = get_widget_value(widget)
+
+        self.model.user_attributes_dict.update(attributes_dict)
+        self.done(1)
+    # endregion

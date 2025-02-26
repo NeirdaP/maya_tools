@@ -70,8 +70,8 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.background_scale_dialog \
     import BackgroundScaleDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
-from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
-    import SetParametersDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.limb_settings_dialog \
+    import LimbSettingsDialog
 
 
 class _PymonkGraphViewController(PymonkViewController):
@@ -861,7 +861,7 @@ class _PymonkGraphViewController(PymonkViewController):
         limb_model = self.get_limb_model_from_node(node)
         model = self.current_model
         limb = MayaLimb(limb_model)
-        limb_type_dialog = SetParametersDialog()
+        limb_type_dialog = LimbSettingsDialog()
         limb_type_dialog.set_model(model)
         limb_type_dialog.set_controller(self)
         limb_type_dialog.set_default_values_from_limb_model(limb_model)

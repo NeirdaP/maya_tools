@@ -7,7 +7,7 @@ from .copy_skin_weights_buttons_widget import CopySkinWeightsButtonsWidget
 from .copy_skin_weights_options_widget import CopySkinWeightsOptionsWidget
 from .skin_proxy_copy_widget import SkinProxyCopyWidget
 from .icons import SmartIcon
-from ..tools import get_tool_tip
+from ..utils import get_tool_tip
 
 
 class CopySkinWeightsWidget(QWidget):

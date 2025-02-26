@@ -4,7 +4,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import reset_skin_cluster
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.tools import get_tool_tip
+from supa.lib.py_tools.qt.utils import get_tool_tip
 from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
     CopySkinWeightsWidget)
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (

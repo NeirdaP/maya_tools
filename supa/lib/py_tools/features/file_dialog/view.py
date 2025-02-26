@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
 from smks_core.src.maya.files.actions import import_file
 from supa.lib.py_tools.qt.config import Color
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.tools import CustomPalette
+from supa.lib.py_tools.qt.utils import CustomPalette
 from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
 
 

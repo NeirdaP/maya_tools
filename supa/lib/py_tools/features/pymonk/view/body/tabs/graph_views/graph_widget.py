@@ -1,10 +1,14 @@
 from typing import List
 
+from qtpy.QtWidgets import QGraphicsItem
+
 from smks_core.src.pymonk.exceptions import PymonkException
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
     get_edge_color)
+from smks_core.src.python.maths.data_formats import Vector2D
+from supa.lib.py_tools.qt.utils import get_relative_position
 
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,
@@ -94,58 +98,6 @@ class GraphWidget(AbstractGraphWidget):
                 badges.append(badge)
         return badges
 
-    @staticmethod
-    def get_abs_position(relative_position, offset=(0, 0), parent_node=None):
-        """
-        Get absolute position from relative position the given node at given
-        position and update its edges.
-        :param relative_position: x, y position
-        :type relative_position:  (int, int), [int, int]
-        :param offset: x, y offset
-        :type offset: (int, int), [int, int]
-        :param parent_node: optional parent node, if any.
-        :type parent_node: QGraphicsItem
-        :return: absolute position
-        :rtype: (int, int), [int, int]
-        """
-        if relative_position == (0, 0):
-            # Get absolute position
-            if parent_node:
-                x_offset, y_offset = offset
-                abs_position = (parent_node.pos().x() + x_offset,
-                                parent_node.pos().y() + y_offset)
-            else:
-                abs_position = offset
-        else:
-            abs_position = relative_position
-        return abs_position
-
-    @staticmethod
-    def get_relative_position(absolute_position: List[int],
-                              offset: List[int]=(0, 0),
-                              parent_node: GraphNode=None):
-        """
-        Get relative position from given absolute position.
-        Args:
-            absolute_position: x, y position
-            offset: x, y offset
-            parent_node: optional parent node, if any.
-
-        Returns: absolute position
-        """
-        if absolute_position == (0, 0):
-            # Get relative position
-            if parent_node:
-                x_offset, y_offset = offset
-                relative_position = (
-                    absolute_position[0] - parent_node.pos().x() + x_offset,
-                    absolute_position[1] - parent_node.pos().y() + y_offset)
-            else:
-                relative_position = offset
-        else:
-            relative_position = absolute_position
-        return relative_position
-
     def draw_limb(self, limb: MayaLimb,
                   parent_node: GraphNode=None) -> GraphNode:
         """
@@ -186,9 +138,9 @@ class GraphWidget(AbstractGraphWidget):
         #                                      offset=limb.graph_offset,
         #                                      parent_node=parent_node)
         # node.set_position(abs_position)
-        relative_position = self.get_relative_position(
-            relative_position, offset=limb.graph_offset,
-            parent_node=parent_node)
+        relative_position = get_relative_position(relative_position,
+                                                  offset=limb.graph_offset,
+                                                  parent_node=parent_node)
         node.set_position(limb.graph_offset)
 
         q_color = self.get_q_color(limb.color)

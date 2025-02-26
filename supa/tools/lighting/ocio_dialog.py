@@ -3,7 +3,7 @@ import os
 from collections import OrderedDict
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt import tools as qtl
+from supa.lib.py_tools.qt import utils as qtl
 
 
 class OCIOConvertUi(MayaDialog):

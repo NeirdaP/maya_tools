@@ -6,7 +6,7 @@ from smks_core.src.python.properties import ctrl_property
 
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
-from supa.lib.py_tools.qt.tools import get_tool_tip
+from supa.lib.py_tools.qt.utils import get_tool_tip
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon

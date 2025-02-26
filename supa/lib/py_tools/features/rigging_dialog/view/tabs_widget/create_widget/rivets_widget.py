@@ -9,7 +9,7 @@ from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa import resources
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.tools import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
 
 
 class RivetsWidget(QWidget):

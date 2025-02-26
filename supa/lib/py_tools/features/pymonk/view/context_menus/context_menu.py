@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QMenu
 
-from supa.lib.py_tools.qt.tools import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
 
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 

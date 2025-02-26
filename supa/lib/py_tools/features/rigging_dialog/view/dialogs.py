@@ -8,7 +8,7 @@ from smks_core.src.maya.rigging.smart_create import Mode
 
 from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
     NameInputDialog)
-from supa.lib.py_tools.qt.tools import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
 from supa.lib.py_tools.qt.widgets.resize_controller_ui import (
     ResizeControllerLayout)
 

@@ -6,7 +6,7 @@ from qtpy.QtCore import Qt
 from ...qt.colors.enums import StyleColor
 from ...qt.dialogs.maya_dialog import MayaDialog
 from ...qt.styles.tools import get_style
-from ...qt.tools import get_tool_tip
+from ...qt.utils import get_tool_tip
 from . import picker_graph
 from ...qt.widgets.buttons.smart_button import SmartButton
 
