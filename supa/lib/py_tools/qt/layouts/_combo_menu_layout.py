@@ -1,7 +1,6 @@
 """Combo Menu Layouts."""
-from typing import Callable, Any
-
-from qtpy.QtCore import Qt
+from qtpy.QtGui import QIcon
+from qtpy.QtCore import Qt, Signal
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QMenuBar, QLabel,
                             QLineEdit, QAction)
 
@@ -13,15 +12,15 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class ComboMenuLayout(QVBoxLayout):
-    _data_type = None
+    index_changed = Signal(int)
+    text_changed = Signal(str)
+    value_changed = Signal()
+
     _menu_name = None
     _tooltip = None
 
     def __init__(self, label=False):
         super().__init__()
-        self._controller = None
-        self._setter = None
-
         self.setSpacing(0)
         menu_layout = QHBoxLayout()
         menu_bar = QMenuBar()
@@ -29,7 +28,7 @@ class ComboMenuLayout(QVBoxLayout):
         self.menu = menu_bar.addMenu(self.menu_name)
         if self.tooltip:
             menu_bar.setToolTip(self.tooltip)
-        self.menu.triggered.connect(self._set_action)
+        self.menu.triggered.connect(self._handle_menu_triggered)
         menu_layout.addStretch()
         menu_layout.addWidget(menu_bar)
         menu_layout.addStretch()
@@ -55,54 +54,22 @@ class ComboMenuLayout(QVBoxLayout):
         self.addStretch()
 
         self._disable_widgets = (self.menu, self.label, self.icon_widget)
-
-        self._items = []
-        self._index = 0
-        self._external_callbacks = []
+        # self._index = 0  # Deprecated
 
     # region Properties
     @property
-    def controller(self):
-        if not self._controller:
-            raise NotImplementedError(f'Please define a controller for '
-                                      f'{self.__class__.__name__}')
-        return self._controller
-
-    @property
-    def data_type(self):
-        if not self._data_type:
-            raise NotImplementedError(f'Please define a data_type for '
-                                      f'{self.__class__.__name__}')
-        return self._data_type
-
-    @property
     def menu_name(self) -> str:
         if not self._menu_name:
-            raise NotImplementedError(f'Please define a data_type for '
+            raise NotImplementedError(f'Please define a _menu_name for '
                                       f'{self.__class__.__name__}')
         return self._menu_name
 
     @property
     def tooltip(self) -> str:
         if not self._tooltip:
-            raise NotImplementedError(f'Please define a data_type for '
+            raise NotImplementedError(f'Please define a _tooltip for '
                                       f'{self.__class__.__name__}')
         return self._tooltip
-
-    @property
-    def setter(self):
-        if not self._setter:
-            raise NotImplementedError(f'Please define  a setter for '
-                                      f'{self.__class__.__name__}')
-        return self._setter
-
-    @property
-    def items(self):
-        return self._items
-
-    @property
-    def index(self):
-        return self._index
     # endregion
 
     # region Static Methods
@@ -115,7 +82,7 @@ class ComboMenuLayout(QVBoxLayout):
 
     # region Public Methods
     def initialize(self, index=None):
-        if not self.items:
+        if not self._items:
             return None
         index = 0 if index is None else index
         LOGGER.debug(f'Initializing {__name__}...')
@@ -126,65 +93,24 @@ class ComboMenuLayout(QVBoxLayout):
 
     def set_index(self, index):
         LOGGER.debug(f'{get_(1)}Setting current index to: {index}')
-        self._set_action(self.menu.actions()[index])
-
-    # def get_index(self):
-    #     LOGGER.info('self.index: {}'.format(self.index))
-    #     return self.index
+        self._handle_menu_triggered(self.menu.actions()[index])
 
     def set_items(self):
-        items = [str(_) for _ in self.items]
-        for item in items:
+        for item in [str(_) for _ in self._items]:
             self.menu.addAction(self.get_icon(item), item)
-
-    def get_typed_data(self, data: str):
-        """Converts raw data into a data_type instance."""
-        return self.data_type(data)
-
-    def set_value(self, value: Any):
-        for i, action in enumerate(self.menu.actions()):
-            if action.text() == 'none':
-                if value is None:
-                    self._set_action(action)
-                    return
-                continue
-
-            # cast into Enum instance
-            if value is self.get_typed_data(action.text()):
-                self._set_action(action)
-                return
-        raise ValueError('Unable to find any action with a text matching '
-                         f'value: {value}')
-
-    def get(self):
-        value = self.label.text()
-        return_value = None if value == 'none' else value
-        LOGGER.debug(f'return_value: {return_value} (type: '
-                     f'{type(return_value)})')
-        return return_value
 
     def set_widgets_enabled(self, state):
         for widget in self._disable_widgets:
             widget.setEnabled(state)
-
-    def subscribe(self, callback: Callable):
-        """
-        Observer pattern allowing distant function to be passed through the
-        callback parameter and executed on QMenu.triggered signal.
-        Args:
-            callback: callback function to be executed
-        """
-        if callback in self._external_callbacks:
-            LOGGER.warning(f'callback {callback} has already subscribed to '
-                           f'{self}')
-        else:
-            LOGGER.info(f'callback {callback} successfully subscribed to '
-                        f'{self}')
-            self._external_callbacks.append(callback)
     # endregion
 
     # region Private Methods
-    def _set_action(self, q_action: QAction):
+    def _add_none_choice(self):
+        """Insert a None option in the menu actions."""
+        self._typed_items.insert(0, None)  # add None type first
+        self._items.insert(0, 'none')  # add none label first
+
+    def _handle_menu_triggered(self, q_action: QAction):
         """
         Sets all at once the index, label and label icon based on
         passed parameter q_action.
@@ -193,22 +119,21 @@ class ComboMenuLayout(QVBoxLayout):
         Args:
             q_action: q_action passed as a connected signal
         """
-        LOGGER.debug(f'q_action: {q_action}')
-        self._index = self.menu.actions().index(q_action)
-        LOGGER.info(f'self.index: {self.index}')
+        index = self.menu.actions().index(q_action)
+        text = q_action.text()
+        self._set_tooltip(text)
+        self._set_icon(q_action.icon())
+        self.index_changed.emit(index)  # emit menu index
+        self.text_changed.emit(text)
+        self.value_changed.emit(self._typed_items[index])  # emit menu value
 
-        self.label.setText(q_action.text())
+    def _set_tooltip(self, text: str):
+        self.label.setText(text)
+        self.icon_widget.setToolTip(text)
 
-        self.icon_widget.setToolTip(q_action.text())
+    def _set_icon(self, icon: QIcon):
         if self.use_label:
-            self.icon_widget.setPixmap(q_action.icon().pixmap(24, 24))
+            self.icon_widget.setPixmap(icon.pixmap(24, 24))
         else:
-            self.icon_widget.setIcon(q_action.icon())
-
-    def _run_external_callbacks(self):
-        if self._external_callbacks:
-            LOGGER.info('Running external callback...')
-            for callback in self._external_callbacks:
-                LOGGER.info(f'{get_(1)}- {callback}')
-                callback()
+            self.icon_widget.setIcon(icon)
     # endregion

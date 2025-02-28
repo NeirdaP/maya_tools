@@ -1,7 +1,7 @@
 import weakref
 from typing import Tuple
 
-from qtpy.QtCore import QRect
+from qtpy.QtCore import QRect, Signal
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtWidgets import QStyle
 from qtpy.QtCore import QPointF
@@ -40,17 +40,20 @@ class _AbstractGraphNode(SortableGraphicsItem):
         - hoverLeaveEvent
         - mouseDoubleClickEvent
     """
-    Type = QGraphicsItem.UserType + 1
+    Type = SortableGraphicsItem.Type + 1
+
+    graph_node_is_hovered = Signal('_AbstractGraphNode')
+    graph_node_no_longer_hovered = Signal('_AbstractGraphNode')
+    position_changed = Signal('_AbstractGraphNode', QPointF)
 
     def __init__(self,
                  graph_widget,
                  limb: MayaLimb,
                  color=Qt.yellow,
-                 *args,
-                 **kwargs):
-        super().__init__(*args, **kwargs)
-        self._controller = None
-        self._model = None
+                 parent=None):
+        super().__init__(parent=parent)
+        # self._controller = None  # Deprecated
+        # self._model = None  # Deprecated
 
         self._graph = graph_widget
         self._label = limb.unique_label.capitalize()
@@ -126,13 +129,14 @@ class _AbstractGraphNode(SortableGraphicsItem):
     def label_rect(self):
         return QRectF(*self._get_label_center(), *self._get_label_dimensions())
 
-    @property
-    def controller(self):
-        return self._controller
+    # @property
+    # def controller(self):
+    #     return self._controller
 
-    @property
-    def model(self):
-        return self._model
+    # @property
+    # def model(self):
+    #     """Deprecated"""
+    #     return self._model
 
     def get_width(self) -> int:
         """
@@ -254,14 +258,16 @@ class _AbstractGraphNode(SortableGraphicsItem):
 
     def hoverEnterEvent(self, event):
         if self.isUnderMouse():
-            self.model.add_hovered_graph_node(self)
+            # self.model.add_hovered_graph_node(self)  # model is deprecated
+            self.graph_node_is_hovered.emit(self)
 
         # Call the base class implementation to enable default behavior
         QGraphicsItem.hoverEnterEvent(self, event)
 
     def hoverLeaveEvent(self, event):
         try:
-            self.model.remove_hovered_graph_node(self)
+            # self.model.remove_hovered_graph_node(self)  # model is deprecated
+            self.graph_node_no_longer_hovered.emit(self)
         except KeyError as e:
             pass
         # Call the base class implementation to enable default behavior

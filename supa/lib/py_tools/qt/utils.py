@@ -1,11 +1,12 @@
 from typing import Callable, Any
 
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
                             QGraphicsItem)
 from qtpy.QtGui import QColor, QPalette
 
 from smks_core.src.logging import LOGGER, get_, Indent
-from smks_core.src.python.maths.data_formats import Vector2D
+from smks_core.src.python.maths.vectors.data_formats import Vector2D
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
@@ -47,10 +48,6 @@ def create_separator(shape=QFrame.HLine, shadow=QFrame.Sunken):
     sep.setFrameShape(shape)
     sep.setFrameShadow(shadow)
     return sep
-
-
-def get_nice_name(callback: Callable):
-    return ' '.join([n.capitalize() for n in callback.__name__.split('_')])
 
 
 def get_tool_tip(callback: Callable):
@@ -116,6 +113,27 @@ def get_widget_value(widget: QWidget) -> Any:
     else:
         raise ValueError(f'Unable to get value from widget {widget}.')
 
+
+def get_widget_signal(widget: QWidget) -> Signal:
+    """
+    Return the appropriate method to get desired output from given widget
+    based on its type.
+    Args:
+        widget: PySide widget instance
+
+    Returns:
+        value
+    """
+    if isinstance(widget, (SidesComboBox, LimbTypeComboBox)):
+        return widget.get()
+    elif isinstance(widget, (AxisComboBox, Axis2DComboBox)):
+        return widget.get_axis_vec()
+    elif isinstance(widget, QSpinBox):
+        return widget.valueChanged
+    elif isinstance(widget, QCheckBox):
+        return widget.stateChanged
+    else:
+        raise ValueError(f'Unable to get value from widget {widget}.')
 
 def set_widget_value(widget: QWidget, value: Any):
     """

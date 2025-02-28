@@ -1,58 +1,58 @@
-from typing import List
+from typing import Type, List
 
+from qtpy.QtCore import Signal, QPointF
 from qtpy.QtWidgets import QGraphicsItem
 
-from smks_core.src.pymonk.exceptions import PymonkException
+from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
     get_edge_color)
-from smks_core.src.python.maths.data_formats import Vector2D
-from supa.lib.py_tools.qt.utils import get_relative_position
+from smks_core.src.python.maths.vectors.data_formats import Vector2D
 
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,
-                                            MicroBadge, BendExtremeBadge, )
+                                            MicroBadge, BendExtremeBadge,
+                                            BadgeGraphNode, )
 from .abstract_graph_widget import AbstractGraphWidget
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_edge import Edge
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    graph_edge import Edge
 from .graph_items.graph_node import GraphNode
 from .graph_items.limb_graph_nodes import LimbNode
 
 
 class GraphWidget(AbstractGraphWidget):
+    node_position_changed = Signal(QGraphicsItem, QPointF)
 
-    def __init__(self, asset_name=None, *args, **kwargs):
-        super().__init__(asset_name, *args, **kwargs)
-
+    def __init__(self, asset_name=None, parent=None):
+        super().__init__(asset_name, parent=parent)
         self._edges = set()
-        self.limb_node_class = LimbNode
 
     @property
     def edges(self):
         return self._edges
-        # return [_ for _ in self.scene().items() if isinstance(_, Edge)]
 
-    def add_badge(self, badge_class, limb, position, parent=None,
-                  override_label=''):
+    def add_badge(self, badge_class: Type[BadgeGraphNode], limb: MayaLimb,
+                  position: Vector2D, parent: GraphNode=None,
+                  override_label: str=None) -> BadgeGraphNode:
         """
         Cast a badge instance of given badge_class type, with given label, and
         point coordinates, with optional parent
-        :param badge_class: class type for new badge instance.
-        :type badge_class: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
-        :param limb: Limb instance.
-        :type limb: Limb
-        :param position: badge's position.
-        :type position: (int, int), [int, int]
-        :param parent: optional parent node.
-        :type parent: GraphNode
-        :param override_label:
-        :type override_label: str
-        :return: new badge instance of specified type
-        :rtype: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
+        Args:
+            badge_class: class type for new badge instance.
+            limb: Limb instance.
+            position: badge's position.
+            parent: optional parent node.
+            override_label:
+
+        Returns:
+            New badge instance of specified type
         """
         assert badge_class, f'Expected a badge_class, got: {badge_class}'
         badge = badge_class(self, limb, parent=parent)
-        badge.label = override_label
+
+        if override_label:
+            badge.label = override_label
 
         q_color = self.get_q_color(limb.color)
         badge.set_node_color(q_color)
@@ -61,21 +61,24 @@ class GraphWidget(AbstractGraphWidget):
         badge.set_position(position)
         return badge
 
-    def add_badges(self, node, limb):
+    def add_badges(self,
+                   node: GraphNode,
+                   limb: MayaLimb) -> List[BadgeGraphNode]:
         """
         Add badges on every slot of given node.
-        :param node:
-        :type node: GraphNode
-        :param limb:
-        :type limb: Limb
-        :return: new badges
-        :rtype: list
+        Args:
+            node:
+            limb:
+
+        Returns:
+            new badges
+
         """
-        assert self.controller, f'Expected a controller, got: ' \
-                                f'{self.controller}.'
-        assert self.model, f'Expected a model, got: {self.model}.'
-        controller = self.controller
-        model = self.model
+        # assert self.controller, f'Expected a controller, got: ' \
+        #                         f'{self.controller}.'
+        # assert self.model, f'Expected a model, got: {self.model}.'
+        # controller = self.controller
+        # model = self.model
 
         badge_classes = {LimbAttribute.FK: FkBadge,
                          LimbAttribute.IK: IkBadge,
@@ -93,10 +96,18 @@ class GraphWidget(AbstractGraphWidget):
                                      f'{badge_class}.')
                 badge = self.add_badge(badge_class, limb, position=slot,
                                        parent=node, override_label=sub_type)
-                badge.set_controller(controller)
-                badge.set_model(model)
+                # badge.set_controller(controller)  # deprecated
+                # badge.set_model(model)  # deprecated
                 badges.append(badge)
         return badges
+
+    def create_limb_node(self, limb, parent=None) -> LimbNode:
+        return LimbNode(self, limb, parent=parent)
+
+    def _emit_node_position_changed(self, node, pos):
+        LOGGER.info(f'Emitting node_position_changed signal from node: '
+                    f'{node} and pos: {pos}')
+        self.node_position_changed.emit(node, pos)
 
     def draw_limb(self, limb: MayaLimb,
                   parent_node: GraphNode=None) -> GraphNode:
@@ -108,13 +119,6 @@ class GraphWidget(AbstractGraphWidget):
         Returns:
 
         """
-        if not self.controller:
-            raise PymonkException(f'Expected self.controller, got: '
-                                  f'{self.controller}. Please set_controller '
-                                  f'first.')
-        if not self.model:
-            raise PymonkException(f'Expected self.model, got: {self.model}. '
-                                  f'Please set_model first.')
         if not limb:
             raise ValueError(f'Expected a limb, got {limb}')
         if not limb.color:
@@ -123,31 +127,21 @@ class GraphWidget(AbstractGraphWidget):
         # Create node
         edge_color = get_edge_color(limb)
 
-        node = self.limb_node_class(self, limb, parent=parent_node)
-        node.set_controller(self.controller)
+        node = self.create_limb_node(limb, parent=parent_node)
         if not self.read_only:
-            node.set_position_callback(self.controller.store_graph_position)
-        node.set_model(self.model)
+            node.position_changed.connect(self._emit_node_position_changed)
+            # node.set_position_callback(self.controller.store_graph_position)
+
         self.model.register_node(node, limb.model)
 
         node.set_controller(self.controller)
 
         self.scene().addItem(node)
-        relative_position = limb.graph_position
-        # abs_position = self.get_abs_position(relative_position,
-        #                                      offset=limb.graph_offset,
-        #                                      parent_node=parent_node)
-        # node.set_position(abs_position)
-        relative_position = get_relative_position(relative_position,
-                                                  offset=limb.graph_offset,
-                                                  parent_node=parent_node)
         node.set_position(limb.graph_offset)
 
         q_color = self.get_q_color(limb.color)
         node.set_node_color(q_color)
         if parent_node:
-            # self.scene().addItem(Edge(parent_node, node, edge_color,
-            #                           parent=parent_node))
             edge = Edge(parent_node, node, edge_color, parent=parent_node)
             parent_z_value = node.zValue()
             edge.setZValue(-1)

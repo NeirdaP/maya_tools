@@ -9,7 +9,6 @@ from smks_core.src.colors.enums import RGBColor
 class BaseQColor:
     BLACK = QColor(Qt.black)
     GRAY = QColor(Qt.gray)
-    GRAY = QColor(Qt.gray)
     WHITE = QColor(Qt.white)
     BLUE = QColor(Qt.blue)
     GREEN = QColor(Qt.green)

@@ -15,6 +15,8 @@ import maya.OpenMaya as openMaya  # @UnusedImport
 import maya.api.OpenMaya as om
 import maya.cmds as cmds
 import maya.mel as mel
+
+import smks_core.src.python.maths.scalars.utils
 from ..foundations import nameLib, typeLib, mathLib, attributeLib, dagLib, riggingLib, animLib, dgLib, openMayaUtils, \
     matrixLib, skeletonLib, sortLib
 from ..foundations.decorators import undoable
@@ -3956,7 +3958,7 @@ class Control(object):
                 if mathLib.equivalentTol(childDirection.length(), 0.0, axisTolerance):
                     cmds.warning('[getControlMainChildLoop] Unable to get valid direction for joint {0}, skipped'.format(child))
                 else:
-                    curDot = parentAim.normalize() * childDirection.normalize()
+                    curDot = smks_core.src.python.maths.scalars.utils.normalize() * smks_core.src.python.maths.scalars.utils.normalize()
                     curDot = math.fabs(curDot)
                     if curDot > maxDot:
                         maxDot = curDot
@@ -4043,16 +4045,16 @@ class Control(object):
                 cmds.warning('[getControlParentAim] {0} is superposed on {1}, using next parent'.format(ctrlParent, ctrl))
                 parentAimVector = cParents[0].getJointParentAim(space)
             else:
-                parentAimVector.normalize()
+                smks_core.src.python.maths.scalars.utils.normalize()
 
             if space == 1:
                 ctrlWorldInverseMatrix = om.MMatrix(cmds.getAttr(ctrl + '.worldInverseMatrix'))
                 parentAimVector *= ctrlWorldInverseMatrix
-                parentAimVector.normalize()
+                smks_core.src.python.maths.scalars.utils.normalize()
             elif space == 2:
                 parentWorldInverseMatrix = om.MMatrix(cmds.getAttr(ctrlParent + '.worldInverseMatrix'))
                 parentAimVector *= parentWorldInverseMatrix
-                parentAimVector.normalize()
+                smks_core.src.python.maths.scalars.utils.normalize()
 
         else:
             raise ValueError('[getControlParentAim] control {0} does not exist'.format(ctrl))
@@ -5682,9 +5684,9 @@ def setControlAimUpTranslation(c=None, axe='up', mode='reverse', verbose=False):
         parentAimUp = skeletonLib.readAimUpAxis(parent)
         parentAim = parentAimUp[0]
         parentUp = parentAimUp[1]
-        parentAim = parentAim.normalize()
-        parentT = (parentAim ^ parentUp).normalize()
-        parentUp = (parentT ^ parentAim).normalize()
+        parentAim = smks_core.src.python.maths.scalars.utils.normalize()
+        parentT = smks_core.src.python.maths.scalars.utils.normalize()
+        parentUp = smks_core.src.python.maths.scalars.utils.normalize()
         orig = om.MVector.kZeroVector
         basisMatrix = matrixLib.changeBasisMatrix44(orig, parentAim, parentUp, parentT)
         if verbose:

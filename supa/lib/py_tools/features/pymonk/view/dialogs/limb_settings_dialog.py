@@ -1,9 +1,5 @@
 from qtpy.QtWidgets import QDialog, QVBoxLayout
 
-
-
-from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import (
-    LimbsGraphModel)
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_settings_widget import LimbSettingsWidget
 
@@ -17,29 +13,13 @@ class LimbSettingsDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self._controller = None
-        self._model = None
-
         self.setWindowTitle('Limb settings dialog')
 
         self.setLayout(QVBoxLayout())
 
-        self.limb_settings_widget = LimbSettingsWidget()
+        self.limb_settings_widget = LimbSettingsWidget(parent=self)
         self.layout().addWidget(self.limb_settings_widget)
-        self.layout().addWidget(self.validate_button)
 
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self) -> LimbsGraphModel:
-        return self._model
-
-    # def set_model(self, model):
-    #     self._model = model
-    #
-    def set_controller(self, controller):
-        self._controller = controller
-
-        self.limb_settings_widget.set_controller(controller)
+    def set_default_values_from_limb_model(self, limb_model):
+        self.limb_settings_widget.set_default_values_from_limb_model(
+                limb_model)

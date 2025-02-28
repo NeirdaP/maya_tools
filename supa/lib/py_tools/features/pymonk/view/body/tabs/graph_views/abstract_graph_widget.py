@@ -1,6 +1,6 @@
 from typing import Tuple
 
-from qtpy.QtCore import Qt
+from qtpy.QtCore import Qt, Signal, QPoint
 from qtpy.QtGui import QColor, QPixmap
 
 from smks_core.src.logging import LOGGER
@@ -35,7 +35,43 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     * `selection_changed()`: This event is emitted when the selection of graph
     nodes changes.
     """
+    # region Signals
+    custom_context_menu_requested = Signal(QPoint)
+    graph_selection_changed = Signal(list)
+    # endregion
 
+    def __init__(self, asset_name=None, parent=None):
+        super().__init__(parent=parent)
+        # self._controller = None
+        # self._model = None
+        self._read_only = False
+
+        self.asset_name = asset_name
+
+        # Scene
+        self.scene().selectionChanged.connect(
+                self.graph_selection_changed.emit)
+
+        # Enable mouse tracking to receive mouse move events
+        self.setMouseTracking(True)
+        self.customContextMenuRequested.connect(
+                self.custom_context_menu_requested.emit)
+
+    # region Properties
+    # @property
+    # def controller(self):
+    #     return self._controller
+    #
+    # @property
+    # def model(self):
+    #     return self._model
+
+    @property
+    def read_only(self):
+        return self._read_only
+    # endregion
+
+    # region Class Methods
     @classmethod
     def get_q_color(cls, color):
         q_color = None
@@ -54,33 +90,9 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         if q_color is None:
             q_color = cls.COLORS.get(color, cls.DEFAULT_COLOR)
         return q_color
+    # endregion
 
-    def __init__(self, asset_name=None, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._controller = None
-        self._model = None
-        self._read_only = False
-
-        self.asset_name = asset_name
-
-        # Scene
-        self.scene().selectionChanged.connect(self._selection_changed)
-
-        # Enable mouse tracking to receive mouse move events
-        self.setMouseTracking(True)
-
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self):
-        return self._model
-
-    @property
-    def read_only(self):
-        return self._read_only
-
+    # region Public Methods
     def set_read_only(self, state):
         self._read_only = state
 
@@ -96,11 +108,11 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
             self.customContextMenuRequested.disconnect()
         except RuntimeError as e:
             LOGGER.debug(str(e))
-        self.customContextMenuRequested.connect(
-                self.controller.get_and_open_context_menu)
+        # self.customContextMenuRequested.connect(
+        #         self.controller.get_and_open_context_menu)
 
-    def set_controller(self, controller):
-        self._controller = controller
+    # def set_controller(self, controller):
+    #     self._controller = controller
 
     def disconnect_context_menu_signal(self):
         try:
@@ -110,16 +122,8 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         except Exception as e:
             LOGGER.warning(str(e))
 
-    def set_model(self, model):
-        self._model = model
-
-    def _selection_changed(self):
-        LOGGER.info(f'selection_changed: {self.sorted_selected_items}')
-        self.model.set_selected_graph_nodes(self.sorted_selected_items)
-        self.controller.select_limb_models_from_graph_nodes()
-
-    def _draw_icon(self):
-        self.scene().addItem(PymonkIcon())
+    # def set_model(self, model):
+    #     self._model = model
 
     def draw_background(self, path: str, pos: Tuple[int, int]=(0, 0),
                         scale: float=1.0) -> BackgroundGraphicsPixmapItem:
@@ -156,7 +160,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         Initialize the graph by clearing every displayed node
         """
         self.scene().clear()
-        self.model.clear_nodes()
+        # self.model.clear_nodes()  # TODO - Remove when Signal are implemented
         # self._draw_icon()
         if asset:
             root = asset.root
@@ -176,3 +180,9 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
                 self.model.register_pixmap(pixmap_item, model)
 
         self.draw_landmarks()
+    # endregion
+
+    # region Private Methods
+    def _draw_icon(self):
+        self.scene().addItem(PymonkIcon())
+    # endregion

@@ -1,28 +1,37 @@
-from smks_core.src.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.limb_graph_nodes import PycoeurLimbNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.square_selection_graph_widget import SquareSelectionGraphWidget
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
+from typing import Dict
+
+from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    badge_graph_nodes import BadgeGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    limb_graph_nodes import PycoeurLimbNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.\
+    square_selection_graph_widget import SquareSelectionGraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
                                                                                                        BendExtremeAnim, )
 
-
 class PickerGraphWidget(SquareSelectionGraphWidget):
-    # tab_label = 'Picker'
-
-    def __init__(self, asset_name=None, *args, **kwargs):
-        super().__init__(asset_name, *args, **kwargs)
+    def __init__(self, asset_name=None, parent=None):
+        super().__init__(asset_name, parent=parent)
         self.setMinimumSize(400, 400)
-        self.limb_node_class = PycoeurLimbNode
 
-    def add_badges(self, node, limb):
+    def create_limb_node(self, limb, parent=None) -> PycoeurLimbNode:
+        return PycoeurLimbNode(self, limb, parent=parent)
+
+    def add_badges(self, node: GraphNode,
+                   limb: MayaLimb) -> Dict[str, BadgeGraphNode]:
         """
         Add badges on every slot of given node.
-        :param node:
-        :type node: Node
-        :param limb:
-        :type limb: Limb
-        :return: new badges
-        :rtype: list
+        Args:
+            node:
+            limb:
+
+        Returns:
+            new badges
         """
         assert self.controller, (f'Expected a controller, got: '
                                 f'{self.controller}.')
@@ -32,11 +41,11 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
 
         settings = limb.sub_parts
 
-        badge_classes = {Ae.FK: FkAnim,
-                         Ae.IK: IkAnim,
-                         Ae.BEND_EXTREME: BendExtremeAnim,
-                         Ae.BEND: BendAnim,
-                         Ae.MICRO: MicroAnim}
+        badge_classes = {LimbAttribute.FK: FkAnim,
+                         LimbAttribute.IK: IkAnim,
+                         LimbAttribute.BEND_EXTREME: BendExtremeAnim,
+                         LimbAttribute.BEND: BendAnim,
+                         LimbAttribute.MICRO: MicroAnim}
         badges = {}
         for sub_type, slots in node.slots.items():
             anims = settings.get(sub_type)
@@ -72,6 +81,7 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
                 model.register_node(badge, anim)
                 badges[sub_type] = badge
                 i += 1
+        return badges
 
     def draw_limb(self, limb, parent_node=None):
         node = super().draw_limb(limb, parent_node)

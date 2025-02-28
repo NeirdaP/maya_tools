@@ -35,7 +35,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.create import create_skin_
 
 
 from smks_core.src.maya.naming_conventions.constants import GLM_SUFFIX
-from smks_core.src.python.maths.tools import is_close
+from smks_core.src.python.maths.scalars.utils import is_close
 
 GRP_SUFFIX = 'grp'
 COLOR_ATTR_NAME = 'color'

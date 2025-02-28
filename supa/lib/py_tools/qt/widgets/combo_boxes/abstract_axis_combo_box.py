@@ -1,20 +1,27 @@
-from PySide2.QtGui import QPixmap, QColor, QIcon
+from qtpy.QtCore import Signal
+from qtpy.QtGui import QPixmap, QColor, QIcon
 
-from smks_core.src.python.maths.tools import get_axis_from_vector
-from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import \
-    AbstractComboBox
+from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
+from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
+    AbstractComboBox)
 
 
 class AbstractAxisComboBox(AbstractComboBox):
-    def __init__(self, *args, **kwargs):
+    axis_vec_changed = Signal(Vector3D)
 
-        super().__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+
+        super().__init__(parent=parent)
         self.axes = []
         self.axes_vec = []
         self.colors = []
 
-    def _axis_combo_box_current_index_changed(self, axis):
-        pass
+        self.currentIndexChanged.connect(self.emit_axis_vec_changed)
+
+    def emit_axis_vec_changed(self, index):
+        self.axis_vec_changed.emit(self.axes_vec[index])
+
 
     def set_items(self):
         self.items = list(self.axes)
@@ -28,8 +35,6 @@ class AbstractAxisComboBox(AbstractComboBox):
 
             self.addItem(icon, item.upper())
 
-        self.currentIndexChanged[str].connect(
-            self._axis_combo_box_current_index_changed)
 
     def get_axis_str(self):
         return self.currentText()

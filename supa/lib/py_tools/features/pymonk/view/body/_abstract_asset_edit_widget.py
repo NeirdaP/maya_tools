@@ -1,15 +1,12 @@
-from abc import abstractmethod
-
 from qtpy.QtWidgets import QWidget, QGridLayout
 
-from supa.lib.py_tools.features.pymonk.view.body.tabs.picker.anim_picker_tab_widget import \
-    AnimPickerTabWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.picker.\
+    anim_picker_tab_widget import AnimPickerTabWidget
 
 
 class _AbstractAssetEditWidget(QWidget):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._controller = None
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         self._current_tab_index = 0
 
@@ -24,14 +21,6 @@ class _AbstractAssetEditWidget(QWidget):
         self.picker_tab = AnimPickerTabWidget()
 
     @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self):
-        return self.controller.model
-
-    @property
     def refresh(self) -> bool:
         """
         Set to True to force the self.current_graph to re draw itself.
@@ -43,13 +32,6 @@ class _AbstractAssetEditWidget(QWidget):
     @property
     def current_graph(self):
         return self.tabs[self._current_tab_index].graph
-
-    @abstractmethod
-    def set_controller(self, controller):
-        self._controller = controller
-        for tab in self.tabs:
-            tab.set_controller(controller)
-
 
     def set_mode(self, index: int):
         self.controller.set_mode(index)

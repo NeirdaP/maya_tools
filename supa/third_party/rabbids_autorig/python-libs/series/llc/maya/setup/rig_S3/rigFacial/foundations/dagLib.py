@@ -24,6 +24,8 @@ __status__ = "Alpha 0.1"
 __refactor_date__ = 20180616
 __refactor_author__ = "Juline"
 
+import smks_core.src.python.maths.scalars.utils
+
 
 def rotateOrderInt(rotateOrderString):
     """
@@ -1015,7 +1017,7 @@ def determineNodeAxis(node, axisType='up', verbose=False):
         if axisType == 'front':
             rightAxis = determineNodeAxis(node, axisType='right', verbose=False)
             upAxis = determineNodeAxis(node, axisType='up', verbose=False)
-            frontAxis = (rightAxis ^ upAxis).normalize()
+            frontAxis = smks_core.src.python.maths.scalars.utils.normalize()
             return frontAxis
 
         sceneUp = cmds.upAxis(query=True, ax=True)
@@ -1050,9 +1052,9 @@ def determineNodeAxis(node, axisType='up', verbose=False):
         yAxis = om.MVector.kYaxisVector
         zAxis = om.MVector.kZaxisVector
 
-        xAxis = (xAxis * jointRotateMatrix).normalize()
-        yAxis = (yAxis * jointRotateMatrix).normalize()
-        zAxis = (zAxis * jointRotateMatrix).normalize()
+        xAxis = smks_core.src.python.maths.scalars.utils.normalize()
+        yAxis = smks_core.src.python.maths.scalars.utils.normalize()
+        zAxis = smks_core.src.python.maths.scalars.utils.normalize()
 
         allAxis = [om.MVector.kXaxisVector, om.MVector.kYaxisVector, om.MVector.kZaxisVector]
         allNegAxis = [om.MVector.kXnegAxisVector, om.MVector.kYnegAxisVector, om.MVector.kZnegAxisVector]
@@ -1082,7 +1084,7 @@ def writeNodeAxis(node, verbose=False):
 
         rightAxis = determineNodeAxis(node, axisType='right', verbose=verbose)
         upAxis = determineNodeAxis(node, axisType='up', verbose=verbose)
-        frontAxis = (rightAxis ^ upAxis).normalize()
+        frontAxis = smks_core.src.python.maths.scalars.utils.normalize()
 
         try:
             if not cmds.attributeQuery('upAxis', node=node, exists=True):

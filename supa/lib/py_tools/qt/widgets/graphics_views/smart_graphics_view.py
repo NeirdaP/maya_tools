@@ -37,8 +37,8 @@ class SmartGraphicsView(QGraphicsView):
     - wheelEvent(event): Handles the mouse wheel event for smooth zooming.
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
         self.setRenderHint(QPainter.Antialiasing)
         self.setScene(QGraphicsScene())
 

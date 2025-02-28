@@ -1,6 +1,7 @@
 from qtpy.QtWidgets import QMenu
 
-from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_nice_name_from_function
 
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -32,7 +33,7 @@ class ContextMenu(QMenu):
                 self.addSection(icon, label)
             else:
                 callback = setting_element
-                nice_name = get_nice_name(callback)
+                nice_name = get_nice_name_from_function(callback)
                 self.addAction(icon, nice_name, callback)
                 action = self.actions()[-1]
                 tooltip = get_tool_tip(callback)
@@ -57,7 +58,7 @@ class ContextMenu(QMenu):
             if isinstance(callback, str):
                 self.addSection(icon, callback)
             else:
-                self.addAction(icon, get_nice_name(callback), callback)
+                self.addAction(icon, get_nice_name_from_function(callback), callback)
                 action = self.actions()[-1]
                 tooltip = get_tool_tip(callback)
                 if tooltip:
@@ -81,7 +82,7 @@ class SubContextMenu(ContextMenu):
             self.addSection(icon, callback)
         else:
             if not label:
-                label = get_nice_name(callback)
+                label = get_nice_name_from_function(callback)
             self.addAction(icon, label, callback)
             action = self.actions()[-1]
             if tooltip:

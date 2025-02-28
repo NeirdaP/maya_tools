@@ -1,17 +1,19 @@
+from typing import List
+
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget
 from qtpy.QtWidgets import QGridLayout
 from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtWidgets import QComboBox
 
-from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.features.pymonk.view.body.buttons import (GreenButton,
                                                                  YellowButton,
                                                                  RedButton)
 
 
 class AssetComboBox(QComboBox):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         # re-enable to enter the text, but looses the ability to open from text.
         # self.setEditable(True)
@@ -29,7 +31,7 @@ class AssetComboBox(QComboBox):
         super().showPopup()
 
 
-class _AbstractHeader(QWidget):
+class _BaseHeader(QWidget):
     """
     Abstract base class for asset layouts.
 
@@ -50,34 +52,19 @@ class _AbstractHeader(QWidget):
     * `asset_name_combo_box` ([`QComboBox`]): The combo box that displays the
     list of available assets.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._controller = None
-        self._model = None
+    selected_asset_name_changed = Signal(str)
 
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
         self.asset_name_combo_box = AssetComboBox()
+        self.asset_name_combo_box.currentTextChanged.connect(
+                self.selected_asset_name_changed.emit)
 
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self):
-        return self._model
-
-    asset_name = ctrl_property('asset_name')
-
-    def set_controller(self, controller):
-        self._controller = controller
-        self._model = self.controller.model
-
-        self.asset_name_combo_box.addItems(self.controller.asset_namespaces)
-        self.asset_name_combo_box.currentIndexChanged.connect(
-            self.controller.set_root_limb_model_index)
-        self.controller.set_view_title_from_root_limb_model_index(0)
+    def set_asset_namespaces(self, asset_namespaces: List[str]):
+        self.asset_name_combo_box.addItems(asset_namespaces)
 
 
-class PymonkHeader(_AbstractHeader):
+class PymonkHeader(_BaseHeader):
     """
     Pymonk asset layout.
 
@@ -94,37 +81,36 @@ class PymonkHeader(_AbstractHeader):
     * `set_controller`(controller: `Controller`): Sets the controller for this
     layout.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    create_asset_clicked = Signal()
+    delete_asset_clicked = Signal()
+    rename_asset_clicked = Signal()
+    selected_asset_name_changed = Signal(str)
 
-        self.create_asset_btn = GreenButton(icon='plus')
-        self.delete_asset_btn = RedButton(icon='minus')
-        self.rename_char_btn = YellowButton(icon='set_value')
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+
+        create_asset_btn = GreenButton(icon='plus')
+        create_asset_btn.clicked.connect(self.create_asset_clicked.emit)
+
+        delete_asset_btn = RedButton(icon='minus')
+        delete_asset_btn.clicked.connect(self.delete_asset_clicked.emit)
+
+        rename_asset_btn = YellowButton(icon='set_value')
+        rename_asset_btn.clicked.connect(self.rename_asset_clicked.emit)
 
         self.setLayout(QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 
         for column, (widget, stretch) in enumerate((
-                (self.create_asset_btn, 0),
-                (self.delete_asset_btn, 0),
-                (self.asset_name_combo_box, 100),
-                (self.rename_char_btn, 0)
-        )):
+                (create_asset_btn, 0),
+                (delete_asset_btn, 0),
+                (self.asset_name_combo_box, 1),
+                (rename_asset_btn, 0))):
             self.layout().addWidget(widget, 0, column)
             self.layout().setColumnStretch(column, stretch)
 
-    def set_controller(self, ctrl):
-        super().set_controller(ctrl)
-        settings = {
-            self.create_asset_btn: ctrl.create_asset_guides_and_msh_grp,
-            self.delete_asset_btn: ctrl.delete_asset,
-            self.rename_char_btn: ctrl.rename_asset,
-        }
-        for smart_button, callback in settings.items():
-            smart_button.subscribe(callback)
 
-
-class PycoeurHeader(_AbstractHeader):
+class PycoeurHeader(_BaseHeader):
     """
     Pycoeur asset layout.
 
@@ -141,8 +127,8 @@ class PycoeurHeader(_AbstractHeader):
     * `set_controller`(controller: `Controller`): Sets the controller for this
     layout.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)

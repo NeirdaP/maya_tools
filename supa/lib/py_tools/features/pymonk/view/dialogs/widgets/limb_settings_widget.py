@@ -1,6 +1,7 @@
 from typing import Type
 
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QSpinBox
+from qtpy.QtCore import Signal
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
@@ -10,12 +11,15 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import (
-    LimbsGraphModel)
+from smks_core.src.python.maths.vectors.data_formats import Vector3D, Vector2D
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
 from supa.lib.py_tools.qt.utils import (set_widget_value, get_widget_value)
+from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
+    Axis2DComboBox)
+from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import (
+    AxisComboBox)
 
 from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
     SidesComboBox)
@@ -29,6 +33,27 @@ class LimbSettingsWidget(QWidget):
     list of items in a QListWidget, with a QPushButton connectable to a
     controller.
     """
+    auto_follow_changed = Signal(bool)
+    auto_mirror_changed = Signal(bool)
+    left_handed_changed = Signal(bool)
+    add_fk_changed = Signal(bool)
+    is_fk_chain_changed = Signal(bool)
+    add_ik_changed = Signal(bool)
+    fk_orient_switch_changed = Signal(bool)
+    fk_parent_switch_changed = Signal(bool)
+    ik_parent_switch_changed = Signal(bool)
+    add_ribbon_changed = Signal(bool)
+    add_mid_anims_changed = Signal(bool)
+    geometries_visibility_switch_changed = Signal(bool)
+    segments_changed = Signal(int)
+    rig_mode_changed = Signal(int)
+    sections_changed = Signal(int)
+    aim_vector_changed = Signal(Vector3D)
+    up_vector_changed = Signal(Vector3D)
+    graph_direction_changed = Signal(Vector2D)
+    secondary_graph_direction_changed = Signal(Vector2D)
+    side_changed = Signal(str)
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self._controller = None
@@ -43,6 +68,32 @@ class LimbSettingsWidget(QWidget):
         self.attributes = LimbAttribute.USER_SETTINGS
         all_attributes = (LimbAttribute.USER_SETTINGS +
                           EyeLimbAttribute.EYE_USER_SETTINGS)
+
+        # widgets
+        self.side_widget = SidesComboBox(parent=self)
+        self.build_type_widget = LimbTypeComboBox(parent=self)
+
+        segments_widget = QSpinBox(parent=self)
+        segments_widget.valueChanged.connect(self.segments_changed.emit)
+
+        rig_mode_widget = QSpinBox(parent=self)
+        rig_mode_widget.valueChanged.connect(self.rig_mode_changed.emit)
+
+        aim_vector_widget = AxisComboBox(parent=self)
+        aim_vector_widget.axis_vec_changed.connect(
+                self.aim_vector_changed.emit)
+
+        up_vector_widget = AxisComboBox(parent=self)
+        up_vector_widget.axis_vec_changed.connect(
+                self.up_vector_changed.emit)
+
+        graph_direction_widget = Axis2DComboBox(parent=self)
+        graph_direction_widget.axis_vec_changed.connect(
+                self.graph_direction_changed.emit)
+
+        secondary_graph_direction_widget = Axis2DComboBox(parent=self)
+        secondary_graph_direction_widget.axis_vec_changed.connect(
+                self.secondary_graph_direction_changed.emit)
 
         first_col = (
             # LimbAttribute.TYPE,
@@ -71,13 +122,14 @@ class LimbSettingsWidget(QWidget):
         self.widgets = {}
         self.labels = {}
         _row = -1
+
         for i, attribute in enumerate(all_attributes):
             LOGGER.info(f'attribute: {attribute}')
             widget_type = self.get_widget_type(attribute)
             label = QLabel(attribute)
             LOGGER.info(f'Casting a widget of type: {widget_type} for '
                         f'attribute: {attribute}..')
-            widget = widget_type()
+            widget = widget_type(parent=self)
 
             if attribute in first_col:
                 col = 0
@@ -89,6 +141,7 @@ class LimbSettingsWidget(QWidget):
                 col = 4
                 _row += 1
                 row = _row
+            LOGGER.info(f'Adding label: {label}, to row: {row}, col: {col}')
             grid_layout.addWidget(label, row, col)
             grid_layout.addWidget(widget, row, col + 1)
             for each in (widget, label):
@@ -97,43 +150,11 @@ class LimbSettingsWidget(QWidget):
             self.labels[attribute] = label
             self.widgets[attribute] = widget
 
-        self.validate_button = SmartButton(self._validate_params,
-                                           icon=SmartIcon('check'))
+
+        self.apply_settings_button = SmartButton(self._apply_settings,
+                                                 icon=SmartIcon('check'))
         self.layout().addLayout(grid_layout)
-        self.layout().addWidget(self.validate_button)
-
-    # region Properties
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self) -> LimbsGraphModel:
-        return self._model
-
-    @property
-    def target_limb_model(self) -> MayaLimbModel:
-        """
-        Get target_limb_model from models
-        Returns:
-            target LimbModel.
-        """
-        target_limb_models = list(self.model.target_limb_models)
-
-        LOGGER.info(f'target_limb_models ({len(target_limb_models)})')
-        for limb_model in target_limb_models:
-            LOGGER.info(f'    - {limb_model}')
-
-        if not target_limb_models:
-            raise ValueError(f'Expected a list with 1 target_limb_model, got: '
-                             f'{target_limb_models}.')
-
-        amount = len(target_limb_models)
-        if not amount == 1:
-            raise ValueError(f'Expected a single target_limb_model, got: '
-                             f'{amount}.')
-        return target_limb_models[0]
-    # endregion
+        self.layout().addWidget(self.apply_settings_button)
 
     # region Static Methods
     @staticmethod
@@ -181,12 +202,35 @@ class LimbSettingsWidget(QWidget):
     def set_model(self, model):
         self._model = model
 
-    def set_controller(self, controller):
-        self._controller = controller
+    def get_signals(self):
+        return {
+            'side_changed': self.side_changed,
+            'segments_changed': self.segments_changed,
+            'rig_mode_changed': self.rig_mode_changed,
+            'aim_vector_changed': self.aim_vector_changed,
+            'up_vector_changed': self.up_vector_changed,
+            'graph_direction_changed': self.graph_direction_changed,
+            'secondary_graph_direction_changed':
+                self.secondary_graph_direction_changed,
+            'auto_follow_changed': self.auto_follow_changed,
+            'auto_mirror_changed': self.auto_mirror_changed,
+            'left_handed_changed': self.left_handed_changed,
+            'add_fk_changed': self.add_fk_changed,
+            'is_fk_chain_changed': self.is_fk_chain_changed,
+            'add_ik_changed': self.add_ik_changed,
+            'fk_orient_switch_changed': self.fk_orient_switch_changed,
+            'fk_parent_switch_changed': self.fk_parent_switch_changed,
+            'ik_parent_switch_changed': self.ik_parent_switch_changed,
+            'add_ribbon_changed': self.add_ribbon_changed,
+            'sections_changed': self.sections_changed,
+            'add_mid_anims_changed': self.add_mid_anims_changed,
+            'geometries_visibility_switch_changed':
+                self.geometries_visibility_switch_changed,
+        }
     # endregion
 
     # region Private Methods
-    def _validate_params(self):
+    def _apply_settings(self):
         """
         Update the models.user_attributes_dict from the widget's value for
         each attribute in attributes to allow the later setting of the

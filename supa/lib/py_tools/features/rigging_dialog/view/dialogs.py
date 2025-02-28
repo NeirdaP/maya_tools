@@ -8,7 +8,8 @@ from smks_core.src.maya.rigging.smart_create import Mode
 
 from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
     NameInputDialog)
-from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_nice_name_from_function
 from supa.lib.py_tools.qt.widgets.resize_controller_ui import (
     ResizeControllerLayout)
 
@@ -59,7 +60,7 @@ class SelectionDialog(QDialog):
                      (self.cancel, 'tomato'))
         h_layout = QHBoxLayout()
         for callback, color in callbacks:
-            button = QPushButton(get_nice_name(callback))
+            button = QPushButton(get_nice_name_from_function(callback))
             button.clicked.connect(callback)
             button.setToolTip(get_tool_tip(callback))
             button.setStyleSheet('QPushButton {color: %s}' % color)

@@ -9,9 +9,6 @@ from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_view import \
 class SortedGraphicsView(SmartGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     @property
     def sorted_selected_items(self):
         selected_items = self.scene().selectedItems()

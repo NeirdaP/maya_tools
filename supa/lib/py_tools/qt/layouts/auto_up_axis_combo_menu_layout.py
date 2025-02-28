@@ -7,9 +7,3 @@ class AutoUpAxisComboMenuLayout(_AxisComboMenuLayout):
     _menu_name = 'Auto Up Axis'
     _tooltip = ('Choose Auto Up Axis that allows to align chosen up axis with '
                 'any current local axis')
-
-    def set_controller(self, controller):
-        self._controller = controller
-        self._setter = controller.set_auto_up_axis
-
-        self.set_axis_vec(controller.auto_up_axis)

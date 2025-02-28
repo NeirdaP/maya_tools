@@ -19,6 +19,8 @@ __status__ = "Alpha 0.1"
 __refactor_date__ = 20180616
 __refactor_author__ = "Juline"
 
+import smks_core.src.python.maths.scalars.utils
+
 
 def doCreateJointAxisAttributes():
     '''
@@ -365,7 +367,7 @@ def getJointMainChildLoop(joint, parentAim, mixed):
                 if mathLib.equivalentTol(childDirection.length(), 0.0, axisTolerance):
                     cmds.warning('[getJointMainChildLoop] Unable to get valid direction for joint {0}, skipped'.format(child))
                 else:
-                    curDot = parentAim.normalize() * childDirection.normalize()
+                    curDot = smks_core.src.python.maths.scalars.utils.normalize() * smks_core.src.python.maths.scalars.utils.normalize()
                     curDot = math.fabs(curDot)
                     if curDot > maxDot:
                         maxDot = curDot
@@ -451,7 +453,7 @@ def getJointMainDirectionLoop(joint, mixed, space):
         else:
             mainDir = om.MVector(childDirection[0], childDirection[1], childDirection[2])
 
-        mainDir.normalize()
+        smks_core.src.python.maths.scalars.utils.normalize()
 
         if space == 1:
             jointWorldInverseMatrix = om.MMatrix(cmds.getAttr(joint + '.worldInverseMatrix'))
@@ -572,16 +574,16 @@ def getJointParentAim(joint, space, mixed):
             cmds.warning('[getJointParentAim] {0} is superposed on {1}, using next parent'.format(jointParent, joint))
             parentAimVector = getJointParentAim(jointParent, space, mixed)
         else:
-            parentAimVector.normalize()
+            smks_core.src.python.maths.scalars.utils.normalize()
 
         if space == 1:
             jointWorldInverseMatrix = om.MMatrix(cmds.getAttr(joint + '.worldInverseMatrix'))
             parentAimVector *= jointWorldInverseMatrix
-            parentAimVector.normalize()
+            smks_core.src.python.maths.scalars.utils.normalize()
         elif space == 2:
             parentWorldInverseMatrix = om.MMatrix(cmds.getAttr(jointParent + '.worldInverseMatrix'))
             parentAimVector *= parentWorldInverseMatrix
-            parentAimVector.normalize()
+            smks_core.src.python.maths.scalars.utils.normalize()
 
     else:
         raise ValueError('[getJointParentAim] joint {0} does not exist'.format(joint))
@@ -650,7 +652,7 @@ def getJointAim(joint, refChild, space, mixed):
                 childDirection[2] = childPos[2] - jointPos[2]
                 jointAim = om.MVector(childDirection[0], childDirection[1], childDirection[2])
 
-        jointAim = jointAim.normalize()
+        jointAim = smks_core.src.python.maths.scalars.utils.normalize()
 
         if space == 1:  # local space
             jointWorldInverseMatrix = om.MMatrix(cmds.getAttr(joint + '.worldInverseMatrix'))
@@ -726,11 +728,11 @@ def getJointUp(joint, jointLocalAim, space, mixed):
         jointWorldMatrix = om.MMatrix(cmds.getAttr(joint + '.worldMatrix'))
         jointWorldInverseMatrix = om.MMatrix(cmds.getAttr(joint + '.worldInverseMatrix'))
 
-        jointWorldAim = (jointLocalAim * jointWorldMatrix).normalize()
+        jointWorldAim = smks_core.src.python.maths.scalars.utils.normalize()
         # print 'jointWorldAim:', jointWorldAim
-        parentWorldAim = getJointParentAim(joint, 0, mixed).normalize()  # Get the joint parent in world space
+        parentWorldAim = smks_core.src.python.maths.scalars.utils.normalize()  # Get the joint parent in world space
         # print 'parentWorldAim:', parentWorldAim
-        jointWorldUp = (jointWorldAim ^ parentWorldAim).normalize()
+        jointWorldUp = smks_core.src.python.maths.scalars.utils.normalize()
         # print 'jointWorldUp:', jointWorldUp, 'length:', jointWorldUp.length()
 
         if mathLib.equivalentTol(jointWorldUp.length(), 0.0, axisTolerance):
@@ -740,7 +742,7 @@ def getJointUp(joint, jointLocalAim, space, mixed):
         if space == 0:
             jointUp = jointWorldUp
         elif space == 1:
-            jointUp = (jointWorldUp * jointWorldInverseMatrix).normalize()
+            jointUp = smks_core.src.python.maths.scalars.utils.normalize()
         else:
             raise ValueError('[getJointUp] Invalid space parameter')
     else:
@@ -799,16 +801,16 @@ def getJointAxis(joint, refChild, space, mixed):
         jointLocalUp = getJointUp(joint, jointLocalAim, 1, mixed)
 
         if space == 0:
-            jointAim = (jointLocalAim * jointWorldMatrix).normalize()
-            jointUp = (jointLocalUp * jointWorldMatrix).normalize()
+            jointAim = smks_core.src.python.maths.scalars.utils.normalize()
+            jointUp = smks_core.src.python.maths.scalars.utils.normalize()
         elif space == 1:
-            jointAim = jointLocalAim.normalize()
-            jointUp = jointLocalUp.normalize()
+            jointAim = smks_core.src.python.maths.scalars.utils.normalize()
+            jointUp = smks_core.src.python.maths.scalars.utils.normalize()
         else:
             raise ValueError('[getJointAxis] Invalid space parameter')
 
         jointAxis.append(jointAim)
-        jointAxis.append(((jointAim ^ jointUp) ^ jointAim).normalize())
+        jointAxis.append(smks_core.src.python.maths.scalars.utils.normalize())
     else:
         raise ValueError('[getJointAxis] joint {0} does not exist'.format(joint))
 
@@ -910,8 +912,8 @@ def storeJointAxis(joint, refChild, mixed, aimAndUp=None):
         aimAndUp[1] = getJointUp(joint, aim, space, mixed)
         up = aimAndUp[1]
 
-    aimAndUp[0] = aim.normalize()
-    aimAndUp[1] = up.normalize()
+    aimAndUp[0] = smks_core.src.python.maths.scalars.utils.normalize()
+    aimAndUp[1] = smks_core.src.python.maths.scalars.utils.normalize()
 
     success = writeJointAxis(joint, aim, up)
 
@@ -1036,11 +1038,11 @@ def getNodeBaseAimUpMatrix(dagNode):
 
     if cmds.objExists(dagNode) and dagLib.isDagNode(dagNode):
         aimUp = readAimUpAxis(dagNode)
-        u = aimUp[0].normalize()
-        v = aimUp[1].normalize()
-        n = (u ^ v).normalize()
-        v = (n ^ u).normalize()
-        u = (v ^ n).normalize()
+        u = smks_core.src.python.maths.scalars.utils.normalize()
+        v = smks_core.src.python.maths.scalars.utils.normalize()
+        n = smks_core.src.python.maths.scalars.utils.normalize()
+        v = smks_core.src.python.maths.scalars.utils.normalize()
+        u = smks_core.src.python.maths.scalars.utils.normalize()
         origin = om.MVector.kZeroVector
         matrix = matrixLib.changeBasisMatrix44(origin, u, v, n)
 
@@ -1063,9 +1065,9 @@ def extractJointMorphoValues(joint, parent):
             parentAim = parentAimUp[0]
             parentUp = parentAimUp[1]
 
-            parentAim = parentAim.normalize()
-            parentT = (parentAim ^ parentUp).normalize()
-            parentUp = (parentT ^ parentAim).normalize()
+            parentAim = smks_core.src.python.maths.scalars.utils.normalize()
+            parentT = smks_core.src.python.maths.scalars.utils.normalize()
+            parentUp = smks_core.src.python.maths.scalars.utils.normalize()
 
             parentInverseMatrix = om.MMatrix(cmds.getAttr(parent + '.worldInverseMatrix'))
             jointWorldTranslate = om.MPoint(cmds.xform(joint, q=True, ws=True, t=True))
@@ -1107,9 +1109,9 @@ def extractJointRotation(joint, parent):
             parentAim = parentAimUp[0]
             parentUp = parentAimUp[1]
 
-            parentAim = parentAim.normalize()
-            parentT = (parentAim ^ parentUp).normalize()
-            parentUp = (parentT ^ parentAim).normalize()
+            parentAim = smks_core.src.python.maths.scalars.utils.normalize()
+            parentT = smks_core.src.python.maths.scalars.utils.normalize()
+            parentUp = smks_core.src.python.maths.scalars.utils.normalize()
 
             orig = om.MVector.kZeroVector
             baseMatrix = matrixLib.changeBasisMatrix44(orig, parentAim, parentUp, parentT)
@@ -1151,7 +1153,7 @@ def mirrorJoint(node, symetric, axis=om.MVector.kXaxisVector, origin=om.MVector.
     # Determine si le joint est le sommet d'une branche latérale
     #
 
-    axis = axis.normalize()
+    axis = smks_core.src.python.maths.scalars.utils.normalize()
 
     isTopOfBranch = False
     nodeParent = ''
@@ -1211,7 +1213,7 @@ def mirrorJoint(node, symetric, axis=om.MVector.kXaxisVector, origin=om.MVector.
         # On récupère la matrice de rotation uniquement rotate sans symétrie
         #
         mSymRotWorld = om.MTransformationMatrix(nodeWorld).asRotateMatrix()
-        normAxis = axis.normalize()
+        normAxis = smks_core.src.python.maths.scalars.utils.normalize()
 
         Q = om.MQuaternion(math.radians(180.0), normAxis)
         mRotateMat = Q.asMatrix()

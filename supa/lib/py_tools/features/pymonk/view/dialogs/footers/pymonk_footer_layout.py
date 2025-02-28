@@ -1,15 +1,15 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton
 
-from supa.lib.py_tools.features.pymonk.view.body.limb_editor.buttons_widget import(
-    ButtonsWidget)
+from supa.lib.py_tools.features.pymonk.view.body.limb_editor.buttons_widget\
+    import ButtonsWidget
 from supa.lib.py_tools.features.pymonk.view.dialogs.footers.\
     abstract_footer_layout import AbstractFooterWidget
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class PymonkFooterWidget(AbstractFooterWidget):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         footer_layout = QHBoxLayout()
         footer_layout.setContentsMargins(0, 0, 0, 0)

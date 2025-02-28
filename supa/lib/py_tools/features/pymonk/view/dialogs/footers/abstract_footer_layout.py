@@ -8,8 +8,8 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class AbstractFooterWidget(QWidget):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
         self._controller = None
 
         refresh_icon = SmartIcon('refresh')

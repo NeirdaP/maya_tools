@@ -1,13 +1,19 @@
+from typing import List
+
 from qtpy.QtWidgets import QTabWidget
+from qtpy.QtCore import Signal
 
 from supa.lib.py_tools.features.pymonk.view.body._abstract_asset_edit_widget \
     import _AbstractAssetEditWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.view.body.tabs.picker.\
     anim_picker_tab_widget import AnimPickerTabWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.guides.guides_tab_widget\
     import GuidesTabWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.limbs.limbs_tab_widget\
     import LimbsTabWidget
+from supa.lib.py_tools.qt.connectable_nodes import GraphWidget
 
 
 class AssetEditWidget(_AbstractAssetEditWidget):
@@ -18,19 +24,23 @@ class AssetEditWidget(_AbstractAssetEditWidget):
     - A GuidesGraphWidget
     - An AnimPickerGraph (inherited)
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    tab_changed = Signal(GraphWidget)
 
-        self.limbs_tab = LimbsTabWidget()
-        self.guides_tab = GuidesTabWidget()
-        self.picker_tab = AnimPickerTabWidget()
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+
+        self.limbs_tab = LimbsTabWidget(parent=self)
+        self.guides_tab = GuidesTabWidget(parent=self)
+        self.picker_tab = AnimPickerTabWidget(parent=self)
 
         self.tabs = (self.limbs_tab, self.guides_tab, self.picker_tab)
 
         # Tabs ----------------------------------------------------------------
-        self.tab_widget = QTabWidget()
+        self.tab_widget = QTabWidget(parent=self)
         for tab in self.tabs:
             self.tab_widget.addTab(tab, tab.tab_label)
+
+        self.tab_widget.currentChanged.connect(self.emit_graph_changed)
 
         # Set to False in order to disable Auto Refresh when changing tab
         # (need to implement the self._refresh state update manually if so).
@@ -39,11 +49,16 @@ class AssetEditWidget(_AbstractAssetEditWidget):
         self.layout().addWidget(self.tab_widget, 0, 1)
 
     @property
-    def controller(self):
-        return self._controller
+    def limb_settings(self):
+        return self.limbs_tab.limb_settings_widget
 
-    def set_controller(self, controller):
-        super().set_controller(controller)
+    @property
+    def custom_context_menu_requested(self):
+        return self.limbs_tab.graph.custom_context_menu_requested
 
-        self.tab_changed(0)
-        self.tab_widget.currentChanged.connect(self.tab_changed)
+    @property
+    def hovered_graph_nodes(self) -> List[GraphNode]:
+        return self.asset_edit_widget.hovered_graph_nodes
+
+    def emit_graph_changed(self, index):
+        self.tab_changed.emit(self.tabs[index].graph)

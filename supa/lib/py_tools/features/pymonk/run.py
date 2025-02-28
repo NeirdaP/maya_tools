@@ -8,5 +8,4 @@ def run_pymonk():
         PymonkController)
 
     controller = PymonkController(model=PymonkModel(), view=PymonkView())
-    controller.set_controller()
-    controller.show_view()
+    controller.initialize()

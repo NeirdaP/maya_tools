@@ -27,8 +27,8 @@ class SelectionSquare(QGraphicsRectItem):
 class SquareSelectionGraphWidget(GraphWidget):
     tab_label = 'Picker'
 
-    def __init__(self, asset_name=None, *args, **kwargs):
-        super().__init__(asset_name, *args, **kwargs)
+    def __init__(self, asset_name=None, parent=None):
+        super().__init__(asset_name, parent=parent)
         self.selection_square = None
 
         self.alt_pressed = False

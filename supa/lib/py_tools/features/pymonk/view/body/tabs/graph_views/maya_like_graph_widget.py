@@ -7,8 +7,8 @@ from supa.lib.py_tools.qt.widgets.graphics_views.grid_graphics_view import \
 
 
 class MayaLikeGraphWidget(GridGraphicsView):
-    def __init__(self, asset_name=None, *args, **kwargs):
-        super().__init__(asset_name, *args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         self.setDragMode(QGraphicsView.NoDrag)
         self.alt_middle_pressed = False

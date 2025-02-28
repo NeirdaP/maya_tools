@@ -6,10 +6,11 @@ from supa.lib.py_tools.features.pymonk.controller.pymonk_maya_view_controller\
     import PymonkMayaViewController
 from supa.lib.py_tools.features.pymonk.controller.pymonk_model_controller\
     import PymonkModelController
-from supa.lib.py_tools.features.pymonk.controller._view_controller import (
-    ViewController)
+from supa.lib.py_tools.features.pymonk.controller._dialog_factory import (
+    DialogFactory)
 from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import (
     DialogLogHandler)
+
 from supa.lib.py_tools.features.pymonk.view.dialogs.progress_overview_dialog\
     import ProgressOverviewDialog
 
@@ -17,7 +18,7 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.progress_overview_dialog\
 class _PymonkViewPropertiesControllers(PymonkModelController):
     def __init__(self, model, view):
         super().__init__(model)
-        self._view_controller = ViewController(view)
+        self._view_controller = DialogFactory(view)
         self._maya_controller = PymonkMayaViewController(model, view)
         self._progress_dialog = ProgressOverviewDialog('Pymonk Log', view)
 
@@ -31,6 +32,7 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
         self._log.setLevel(logging.DEBUG)
         self._log.addHandler(self._handler)
 
+    # region Properties
     @property
     def view_controller(self):
         return self._view_controller
@@ -70,8 +72,6 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
             self.log.info(f'\n{title}')
         self.progress_dialog.show()
 
-    def set_controller(self):
-        self.view.set_controller(self)
-
-    def show_view(self, *args, **kwargs):
-        self.view_controller.show_view(*args, **kwargs)
+    def show_view(self):
+        self.view_controller.show_view()
+    # endregion

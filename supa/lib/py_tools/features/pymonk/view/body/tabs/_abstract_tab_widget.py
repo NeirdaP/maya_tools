@@ -22,7 +22,7 @@ class AbstractTabWidget(QWidget):
 
     def set_controller(self, controller):
         self._controller = controller
-        for widget in (self.graph, self.buttons_widget):
-            widget.set_controller(controller)
+        # for widget in (self.graph, self.buttons_widget):
+        #     widget.set_controller(controller)
 
         self.graph.connect_context_menu_signal()

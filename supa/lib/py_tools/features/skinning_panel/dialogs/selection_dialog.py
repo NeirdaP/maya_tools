@@ -1,7 +1,8 @@
 from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                                QPushButton)
 
-from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_nice_name_from_function
 
 
 class SelectionDialog(QDialog):
@@ -44,7 +45,7 @@ class SelectionDialog(QDialog):
         )
         h_layout = QHBoxLayout()
         for callback, color in callbacks:
-            button = QPushButton(get_nice_name(callback))
+            button = QPushButton(get_nice_name_from_function(callback))
             button.clicked.connect(callback)
             button.setToolTip(get_tool_tip(callback))
             button.setStyleSheet('QPushButton {color: %s}' % (color))

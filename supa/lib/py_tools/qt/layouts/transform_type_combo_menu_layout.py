@@ -1,55 +1,20 @@
-from typing import Optional
+from qtpy.QtCore import Signal
 
-from qtpy.QtWidgets import QAction
-
-from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.layouts._combo_menu_layout import ComboMenuLayout
 
 
 class TransformTypeComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
-    _data_type = MayaXform
+    value_changed = Signal(MayaXform)
+
     _menu_name = 'Transform'
     _tooltip = 'Choose transform type'
 
     def __init__(self):
         super().__init__()
-        self._items = list(TRANSFORM_TYPES)
-        self._items.insert(0, 'none')
+        self._typed_items = [MayaXform.TRANSFORM, MayaXform.JOINT]
+        self._items = [_.value for _ in self._typed_items]
+        self._add_none_choice()
         self.set_items()
-        self.initialize(0)
-
-    transform_type = ctrl_property('transform_type', None)
-
-    def set_controller(self, controller):
-        """
-        Define private self._controller attribute with given controller
-        parameter
-        Args:
-            controller:
-        """
-        self._controller = controller
-        self._setter = controller.set_transform_type
-
-        self.menu.triggered.connect(self._set_action)
-        self.set_value(self.transform_type)
-
-    def set_value(self, value: Optional[MayaXform]):
-        super().set_value(value)
-
-    def _set_action(self, q_action: QAction):
-        """
-        First run mother class's _set_action, then sets the particular
-         controller property holding the setting and then run external
-         callbacks
-        Args:
-            q_action: q_action passed as a connected signal
-        """
-        super()._set_action(q_action)
-        if q_action.text() == 'none':
-            self.setter(None)
-        else:
-            self.setter(self.data_type(q_action.text()))
-        self._run_external_callbacks()
+        # self.initialize(0)  # non suported anymore?

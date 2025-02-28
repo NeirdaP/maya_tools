@@ -21,6 +21,7 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
 from smks_core.src.linguistics.english.morphology.plural import plural
 
 from smks_core.src.python.time import measure_elapsed_time
+from supa.lib.py_tools.features.actorize.actorize_dialog import ActorizeDialog
 
 from supa.lib.py_tools.features.pymonk.controller._pymonk_view_anim_controller\
     import _PymonkViewAnimController
@@ -41,6 +42,7 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog\
     import MirrorLimbsDialog
+from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
 from supa.lib.py_tools.features.pymonk.view.tools import get_user_confirm
 from supa.lib.py_tools.projects.config import get_asset_patch_function
 from supa.lib.py_tools.qt.decorators import show_error_dialog
@@ -54,7 +56,7 @@ class PymonkViewController(_PymonkViewAnimController):
         GUIDES = 'Guides'
         ANIMS = 'Anims'
 
-    def __init__(self, model, view):
+    def __init__(self, model, view: ActorizeDialog):
         super().__init__(model, view)
         self._skin_controller = SkinViewController(model, view)
 
@@ -67,6 +69,13 @@ class PymonkViewController(_PymonkViewAnimController):
 
         self._patch_file = None
 
+        self._signal_to_slot_dict = {
+            # view.selected_asset_name_changed: None,
+            view.create_asset_clicked: self.create_asset_guides_and_msh_grp,
+            view.delete_asset_clicked: self.delete_asset,
+            view.rename_asset_clicked: self.rename_asset,
+        }
+
     @property
     def skin_controller(self):
         return self._skin_controller
@@ -74,6 +83,7 @@ class PymonkViewController(_PymonkViewAnimController):
     @property
     def mirror_vector(self) -> Tuple[int, int, int]:
         return -1, 1, 1
+
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -451,14 +461,22 @@ class PymonkViewController(_PymonkViewAnimController):
         self.delete_asset_limbs()
 
     def set_view_title_from_root_limb_model_index(self, index):
-        if not self.asset_namespaces:
-            return
-        asset_namespace = self.asset_namespaces[index]
-        self.view.setWindowTitle(asset_namespace)
+        """TODO - Remove"""
+        raise DeprecationWarning('Deprecated method')
+    #     # if not self.asset_namespaces:
+    #     #     return
+    #     # asset_namespace = self.asset_namespaces[index]
+    #     # # self.view.setWindowTitle(asset_namespace)
+    #     # self.set_view_title(asset_namespace)
+    #     pass
+
+    def set_view_title(self, text: str):
+        self.view.setWindowTitle(text)
 
     def set_root_limb_model_index(self, index):
-        self.model.set_root_limb_model_index(index)
-        self.set_view_title_from_root_limb_model_index(index)
+        # self.model.set_root_limb_model_index(index)
+        # self.set_view_title_from_root_limb_model_index(index)
+        pass
 
     @undoable
     @show_error_dialog

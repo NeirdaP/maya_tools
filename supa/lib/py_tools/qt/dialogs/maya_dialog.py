@@ -1,4 +1,4 @@
-from qtpy.QtWidgets import QDialog
+from supa.lib.py_tools.qt.widgets.smart_dialog import SmartDialog
 
 try:
     from shiboken import wrapInstance
@@ -10,7 +10,7 @@ from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class MayaDialog(MayaQWidgetDockableMixin, QDialog):
+class MayaDialog(MayaQWidgetDockableMixin, SmartDialog):
     """
     Dockable UI class designed for Autodesk Maya.
 

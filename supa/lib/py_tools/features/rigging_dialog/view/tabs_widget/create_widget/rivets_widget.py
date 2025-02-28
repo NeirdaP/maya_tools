@@ -9,7 +9,8 @@ from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa import resources
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
+from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_nice_name_from_function
 
 
 class RivetsWidget(QWidget):
@@ -117,7 +118,7 @@ class RivetsWidget(QWidget):
             widget.subscribe(callback)
 
         callback = self._add_cancel_null
-        name = get_nice_name(callback)
+        name = get_nice_name_from_function(callback)
         self.cancel_null_check_box.setText(name)
         self.cancel_null_check_box.setToolTip(get_tool_tip(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)

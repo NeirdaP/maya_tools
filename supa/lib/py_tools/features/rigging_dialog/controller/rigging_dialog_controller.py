@@ -41,6 +41,7 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.pipe.config import DataType
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import get_default_file_path
+from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
 from supa.lib.py_tools.features.rigging_dialog.controller._model_controller\
     import _ModelController
@@ -68,7 +69,7 @@ class RiggingDialogController(_ModelController):
         else:
             return user_choice
 
-    def __init__(self, model, view):
+    def __init__(self, model, view: RiggingDialog):
         super().__init__(model, view)
 
         self._naming_convention_controller = NamingConventionController(model)
@@ -77,7 +78,18 @@ class RiggingDialogController(_ModelController):
         self.confirm_dialog = None
         self._view = view
 
-        self.view.set_controller(self)
+        self._signal_to_slot_dict = {
+            view.transform_type_changed: self.set_transform_type,
+            view.shape_type_changed: self.set_shape_type,
+            view.shape_preset_changed: self.set_shape_preset,
+            view.aim_axis_changed: self.set_aim_axis,
+            view.up_axis_changed: self.set_up_axis,
+            view.rig_mode_changed: self.set_rig_mode,
+            view.naming_convention_changed: self.set_ui_naming_convention_name,
+        }
+
+        # self.view.set_controller(self)
+        connect_signals_to_slots(self._signal_to_slot_dict)
         self.view.show()
 
     @property

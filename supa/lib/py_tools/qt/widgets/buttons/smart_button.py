@@ -1,7 +1,10 @@
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QPushButton
 
-from supa.lib.py_tools.qt.utils import get_nice_name, get_tool_tip
+from smks_core.src.logging import LOGGER
+from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import (get_nice_name_from_function,
+                                            get_icon_name_from_function)
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
@@ -23,6 +26,7 @@ class SmartButton(QPushButton):
         self._label = label
 
         super().__init__(*args, **kwargs)
+        self.enable_icon()
 
         if callback:
             self.subscribe(callback)
@@ -35,7 +39,7 @@ class SmartButton(QPushButton):
 
     @property
     def nice_name(self):
-        return get_nice_name(self.callback)
+        return get_nice_name_from_function(self.callback)
 
     @property
     def valid_text(self):
@@ -54,18 +58,21 @@ class SmartButton(QPushButton):
     def valid_icon(self):
         if isinstance(self._icon, QIcon):
             return self._icon
+        elif isinstance(self._icon, str):
+            return SmartIcon(self._icon)
         elif self._icon == -1:
-            callback_name = self.callback.__name__
-            if callback_name[0] == '_':
-                callback_name = callback_name[1:]
-            return SmartIcon(callback_name)
+            if self._callback:
+                icon_name = get_icon_name_from_function(self.callback)
+                return SmartIcon(icon_name)
+            else:
+                return None
         else:
             raise ValueError(f'Expected an icon, got {self._icon}')
 
     def enable_icon(self):
-        if self._icon:
-            self.setIcon(self.valid_icon)
-
+        icon = self.valid_icon
+        if icon:
+            self.setIcon(icon)
 
     def enable_label(self):
         if self._label:
@@ -76,6 +83,7 @@ class SmartButton(QPushButton):
             self.setToolTip(self.valid_tooltip)
 
     def subscribe(self, callback):
+        LOGGER.warning('Deprecated behavior, please use Qt Signals instead.')
         if self._callback:
             raise RuntimeError(f'A callback has already subscribed: '
                                f'{self.callback}')

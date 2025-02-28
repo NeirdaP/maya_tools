@@ -6,9 +6,6 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.gr
 
 
 class LimbNode(GraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def mouseDoubleClickEvent(self, event):
         self.controller.set_limb_model_attributes(self)
         

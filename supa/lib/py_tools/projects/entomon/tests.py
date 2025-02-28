@@ -1,10 +1,10 @@
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER
 import maya.cmds
 
 from smks_core.src.maya.display import get_viewport_visiblity
 from smks_core.src.maya.nodes.attributes.constants import CHANNELS
 from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
-from smks_core.src.python.maths import tools as s_math
+from smks_core.src.python.maths.tools import similar_float_lists
 
 
 class Test(object):
@@ -44,7 +44,6 @@ class Test(object):
         self.logger.debug('checking issue...{}'.format(self.issue))
         if self.issue:
             self.status = 'Not Done'
-            self.logger.debug('changed status to...{}'.format(self.status))
             self.report = ' '.join(
                 (
                     self.report,
@@ -78,7 +77,7 @@ class NamespaceTest(Test):
     Check if some namespaces exists in the scene
     '''
     def __init__(self):
-        super(NamespaceTest, self).__init__('No namespaces left')
+        super().__init__('No namespaces left')
 
     def run_test(self):
         maya.cmds.namespace(setNamespace=':')
@@ -127,20 +126,15 @@ class ColoredShaderTest(Test):
         colored_shaders = []
         for shading_engine in shading_engines:
             shaders = maya.cmds.listConnections(
-                '.'.join((shading_engine, 'surfaceShader')))
+                    f'{shading_engine}.surfaceShader')
             if shaders:
                 for shader in shaders:
-                    self.logger.debug('Checking {} shader...'.format(shader))
                     for channel in CHANNELS:
-                        value = maya.cmds.getAttr(
-                            '{}.c{}'.format(shader, channel))
+                        value = maya.cmds.getAttr(f'{shader}.c{channel}')
                         delta = 0.001
                         if (value > 0 + delta) and \
                                 (value < 0.5 - delta or value > 0.5 + delta):
                             if shader not in colored_shaders:
-                                self.logger.debug(
-                                    'Adding {} to colored_shaders...'
-                                    .format(shader))
                                 colored_shaders.append(shader)
 
         if not colored_shaders:
@@ -155,7 +149,7 @@ class HideBonesTest(Test):
     character body mesh
     '''
     def __init__(self):
-        super(HideBonesTest, self).__init__('Bones are easily hideable')
+        super().__init__('Bones are easily hideable')
 
     def run_test(self):
         bones = maya.cmds.ls(type='joint')
@@ -168,17 +162,13 @@ class HideBonesTest(Test):
             return self.compute_report()
         maya.cmds.setAttr(vis_attr, 0)
         for bone in bones:
-            self.logger.debug('bone: {}'.format(bone))
-            self.logger.debug(
-                'Looking for connections to {}.visibility ...'.format(bone))
             connections = maya.cmds.listConnections('.'.join((bone, 'v')))
             if connections:
                 for connection in connections:
-                    self.logger.debug('    - {}'.format(connection))
                     if connection not in visibility_connections:
                         visibility_connections.append(connection)
             else:
-                if '.'.join((bone, 'drawStyle')) != 2:
+                if f'{bone}.drawStyle' != 2:
                     unhideable_bones.append(bone)
 
         always_visible_bones = get_viewport_visiblity(unhideable_bones)
@@ -198,8 +188,7 @@ class StretchyAttrTest(Test):
     Check if every 'Stretchy' attribute in the scene is set to SWITCH_MAX
     '''
     def __init__(self):
-        super(StretchyAttrTest, self).__init__(
-            'Stretchy attributes all set to {}'.format(SWITCH_MAX))
+        super().__init__(f'Stretchy attributes all set to {SWITCH_MAX}')
 
     def run_test(self):
         stretchy_attrs = maya.cmds.ls('*.stretchy', sn=True)
@@ -209,10 +198,8 @@ class StretchyAttrTest(Test):
                 wrongly_set_stretchy_attrs.append(attr)
 
         if wrongly_set_stretchy_attrs:
-            self.add_issue(
-                'Some Stretchy attributes are not set to {}'
-                .format(SWITCH_MAX),
-                wrongly_set_stretchy_attrs)
+            self.add_issue(f'Some Stretchy attributes are not set to '
+                           f'{SWITCH_MAX}', wrongly_set_stretchy_attrs)
 
         return self.compute_report()
 
@@ -222,8 +209,7 @@ class VolumeAttrTest(Test):
     Check if every 'Volume' attribute in the scene is set to 1
     '''
     def __init__(self):
-        super(VolumeAttrTest, self).__init__(
-            'Volume attributes all set to {}'.format(SWITCH_MAX))
+        super().__init__(f'Volume attributes all set to {SWITCH_MAX}')
 
     def run_test(self):
         volume_attrs = maya.cmds.ls('*.volume', sn=True)
@@ -234,10 +220,8 @@ class VolumeAttrTest(Test):
                     wrongly_set_volume_attrs.append(attr)
 
             if wrongly_set_volume_attrs:
-                self.add_issue(
-                    'Some Volume attributes are not set to {}'
-                    .format(SWITCH_MAX),
-                    wrongly_set_volume_attrs)
+                self.add_issue(f'Some Volume attributes are not set to '
+                               f'{SWITCH_MAX}', wrongly_set_volume_attrs)
 
         return self.compute_report()
 
@@ -247,19 +231,19 @@ class NoHomonymsTest(Test):
     Check if any item shares his short name with an other item
     '''
     def __init__(self):
-        super(NoHomonymsTest, self).__init__(
-            'No item has the same name as any other item in the scene')
+        super().__init__('No item has the same name as any other item in the '
+                         'scene')
 
     def run_test(self):
         homonyms_dict = get_scene_homonyms()
         if homonyms_dict:
             homonyms = []
             for item, amount in homonyms_dict.items():
-                homonyms.append('{} ({})'.format(item, amount))
+                homonyms.append(f'{item} ({amount})')
 
             if homonyms:
-                self.add_issue(
-                    'Some items share the same short name', homonyms)
+                self.add_issue('Some items share the same short name',
+                               homonyms)
 
         return self.compute_report()
 
@@ -270,8 +254,8 @@ class ControlSetTest(Test):
     and if every item named 'xxxxxx_anim' is a member of the set
     '''
     def __init__(self):
-        super(ControlSetTest, self).__init__(
-            "Every item in the control_set has '_anim' at the end of its name")
+        super().__init__("Every item in the control_set has '_anim' at the "
+                         "end of its name")
 
     def run_test(self):
         control_sets = maya.cmds.ls('control_set', sn=True)
@@ -288,9 +272,8 @@ class ControlSetTest(Test):
                     wrongly_nammed_controller.append(member)
 
             if wrongly_nammed_controller:
-                self.add_issue(
-                    'Some controllers are wrongly nammed',
-                    wrongly_nammed_controller)
+                self.add_issue('Some controllers are wrongly named',
+                               wrongly_nammed_controller)
 
         return self.compute_report()
 
@@ -301,8 +284,7 @@ class AnimSuffixTest(Test):
     and if every item named 'xxxxxx_anim' is a member of the set
     '''
     def __init__(self):
-        super(AnimSuffixTest, self).__init__(
-            "Every 'xxx_anim' item is a member of control_set.")
+        super().__init__("Every 'xxx_anim' item is a member of control_set.")
 
     def run_test(self):
         control_sets = maya.cmds.ls('control_set', sn=True)
@@ -322,9 +304,8 @@ class AnimSuffixTest(Test):
                     not_member_anims.append(anim)
 
             if not_member_anims:
-                self.add_issue(
-                    'Some controllers are not member of the control set',
-                    not_member_anims)
+                self.add_issue('Some controllers are not member of the '
+                               'control set', not_member_anims)
 
         return self.compute_report()
 
@@ -335,21 +316,18 @@ class MainAnimTest(Test):
     curve shape and a yellow color
     '''
     def __init__(self):
-        super(MainAnimTest, self).__init__(
-            'Main controller has a second level controller to help '
-            'constraining the character')
+        super().__init__('Main controller has a second level controller to '
+                         'help constraining the character')
 
     def run_test(self):
         main_controllers = maya.cmds.ls('Main_anim', sn=True)
         if not main_controllers:
-            self.add_issue(
-                'No Main_anim controller could be found')
+            self.add_issue('No Main_anim controller could be found')
         main_controller = main_controllers[0]
 
         main_parents = maya.cmds.listRelatives('Main_anim')
         if not main_parents:
-            self.add_issue(
-                '{} controller has no parent.'.format(main_controller))
+            self.add_issue(f'{main_controller} controller has no parent.')
 
         return self.compute_report()
 
@@ -361,9 +339,8 @@ class PoleVectorTest(Test):
     Arm pole vectors can follow Root, not only world or IK hand controller
     '''
     def __init__(self, limb, tip, parts=None):
-        super(PoleVectorTest, self).__init__(
-            '{} pole vectors can follow Root, not only world or IK {} '
-            'controller'.format(limb, tip))
+        super().__init__(f'{limb} pole vectors can follow Root, not only world '
+                         f'or IK {tip} controller')
         self.limb = limb
         self.tip = tip
         self.parts = ('')
@@ -377,32 +354,22 @@ class PoleVectorTest(Test):
         root_name = 'RootX_M_anim'
         for part in self.parts:
             for side in ('L', 'R'):
-                pole_vector_name = 'Pole{}{}_{}_anim'.format(
-                    part, self.limb, side)
-                ik_hand_name = 'IK{}{}_{}_anim'.format(part, self.limb, side)
+                pole_vector_name = f'Pole{part}{self.limb}_{side}_anim'
+                ik_hand_name = f'IK{part}{self.limb}_{side}_anim'
 
                 items = []
                 default_translates = []
                 default_rotates = []
-                for item_name in (
-                        fly_name, root_name, pole_vector_name, ik_hand_name):
-                    logger.debug('item_name: {}'.format(item_name))
+                for item_name in (fly_name, root_name, pole_vector_name,
+                                  ik_hand_name):
                     found_items = maya.cmds.ls(item_name, sn=True)
                     if not found_items:
-                        self.add_issue(
-                            'No item nammed "{}" could be found.'
-                            .format(item_name))
+                        self.add_issue(f'No item nammed "{item_name}" could '
+                                       f'be found.')
                         return self.compute_report()
                     found_item = found_items[0]
-                    if not maya.cmds.objExists(found_item):
-                        logger.debug(
-                            'No object matches pattern {}'.format(found_item))
                     items.append(found_item)
                 fly, root, pole_vector, ik_hand = items
-                logger.debug('fly: {}'.format(fly))
-                logger.debug('root: {}'.format(root))
-                logger.debug('pole_vector: {}'.format(pole_vector))
-                logger.debug('ik_hand: {}'.format(ik_hand))
 
                 default_translates = maya.cmds.xform(
                     pole_vector, q=True, ws=True, t=True)
@@ -410,16 +377,12 @@ class PoleVectorTest(Test):
                     pole_vector, q=True, ws=True, ro=True)
 
                 if not pole_vector:
-                    self.add_issue(
-                        'No pole_vector controller could be found for {}'
-                        .format(pole_vector_name))
+                    self.add_issue(f'No pole_vector controller could be '
+                                   f'found for {pole_vector_name}')
                 attr = "{}.parent".format(pole_vector)
-                enum_name = maya.cmds.addAttr(
-                    attr, q=True, enumName=True)
-                logger.debug('enum_name: {}'.format(enum_name))
+                enum_name = maya.cmds.addAttr(attr, q=True, enumName=True)
 
                 modes = enum_name.split(':')
-                logger.debug('modes: {}'.format(modes))
 
                 maya.cmds.setAttr('{}.follow'.format(ik_hand), 0)
                 for i, mode in enumerate(modes):
@@ -435,129 +398,44 @@ class PoleVectorTest(Test):
                         dont_follow = [ik_hand]
                         follow = [root, fly]
 
-                    logger.debug("Testing mode '{}'...".format(mode))
                     maya.cmds.setAttr(attr, i)
 
-                    logger.debug('{}dont_follow controllers...'.format(SPACE))
                     for controller in dont_follow:
-                        logger.debug(
-                            '{}{}...'
-                            .format(SPACE * 2, controller))
-                        maya.cmds.setAttr('{}.tx'.format(controller), 10)
-                        n_tr = maya.cmds.xform(
-                            pole_vector, q=True, ws=True, t=True)
-                        n_ro = maya.cmds.xform(
-                            pole_vector, q=True, ws=True, ro=True)
+                        maya.cmds.setAttr(f'{controller}.tx', 10)
+                        n_tr = maya.cmds.xform(pole_vector, q=True, ws=True,
+                                               t=True)
+                        n_ro = maya.cmds.xform(pole_vector, q=True, ws=True,
+                                               ro=True)
 
-                        logger.debug(
-                            '{}default / new translates:'
-                            .format(SPACE * 3))
-                        similar_trans = False
-                        similar_rot = False
-                        for dt, nt in zip(default_translates, n_tr):
-                            logger.debug(
-                                '{}{} (default)'
-                                .format(SPACE * 4, dt))
-                            logger.debug(
-                                '{}{} (new)'
-                                .format(SPACE * 4, nt))
-                        similar_trans = s_math.similar_float_lists(
-                            n_tr, default_translates)
-                        logger.debug(
-                            '{}> similar_trans: {}'
-                            .format(SPACE * 4, similar_trans))
-
-                        logger.debug(
-                            '{}default / new rotates:'
-                            .format(SPACE * 3))
-                        for dr, nr in zip(default_rotates, n_ro):
-                            logger.debug(
-                                '{}{} (default)'
-                                .format(SPACE * 4, dr))
-                            logger.debug(
-                                '{}{} (new)'
-                                .format(SPACE * 4, nr))
-                        similar_rot = s_math.similar_float_lists(
-                            n_ro, default_rotates)
-                        logger.debug(
-                            '{}> similar_rot: {}'.format(
-                                SPACE * 4, similar_rot))
+                        similar_trans = similar_float_lists(n_tr,
+                                                            default_translates)
+                        similar_rot = similar_float_lists(n_ro,
+                                                          default_rotates)
 
                         if similar_trans and similar_rot:
-                            logger.debug(
-                                '{}both trans and rots are similar'
-                                .format(SPACE * 3))
-                            logger.debug(
-                                "{}> translates and rotates didn't change as "
-                                "expected.".format(SPACE * 3))
+                            pass
                         else:
-                            logger.debug(
-                                '{}trans or rots have changed'
-                                .format(SPACE * 3))
-                            self.add_issue(
-                                "'{}' Pole vector should not follow {}"
-                                "in '{}' mode"
-                                .format(pole_vector, controller, mode))
-                        maya.cmds.setAttr('{}.tx'.format(controller), 0)
+                            self.add_issue(f"'{pole_vector}' Pole vector "
+                                           f"should not follow {controller} "
+                                           f"in '{mode}' mode")
+                        maya.cmds.setAttr(f'{controller}.tx', 0)
 
-                    logger.debug('{}follow controllers...'.format(SPACE))
                     for controller in follow:
-                        logger.debug(
-                            '{}Testing follow controller {}...'
-                            .format(SPACE * 2, controller))
-                        maya.cmds.setAttr('{}.tx'.format(controller), 10)
-                        n_tr = maya.cmds.xform(
-                            pole_vector, q=True, ws=True, t=True)
-                        n_ro = maya.cmds.xform(
-                            pole_vector, q=True, ws=True, ro=True)
+                        maya.cmds.setAttr(f'{controller}.tx', 10)
+                        n_tr = maya.cmds.xform(pole_vector, q=True, ws=True,
+                                               t=True)
+                        n_ro = maya.cmds.xform(pole_vector, q=True, ws=True,
+                                               ro=True)
 
-                        logger.debug(
-                            '{}default / new translates:'
-                            .format(SPACE * 3))
-                        similar_trans = False
-                        similar_rot = False
-                        for dt, nt in zip(default_translates, n_tr):
-                            logger.debug(
-                                '{}{} (default)'
-                                .format(SPACE * 4, dt))
-                            logger.debug(
-                                '{}{} (new)'
-                                .format(SPACE * 4, nt))
-                        similar_trans = s_math.similar_float_lists(
-                            n_tr, default_translates)
-                        logger.debug(
-                            '{}> similar_trans: {}'
-                            .format(SPACE * 4, similar_trans))
-
-                        logger.debug(
-                            '{}default / new rotates:'
-                            .format(SPACE * 3))
-                        for dr, nr in zip(default_rotates, n_ro):
-                            logger.debug(
-                                '{}{} (default)'
-                                .format(SPACE * 4, dr))
-                            logger.debug(
-                                '{}{} (new)'
-                                .format(SPACE * 4, nr))
-                        similar_rot = s_math.similar_float_lists(
-                            n_ro, default_rotates)
-                        logger.debug(
-                            '{}similar_rot: {}'.format(SPACE * 4, similar_rot))
-
+                        similar_trans = similar_float_lists(n_tr,
+                                                            default_translates)
+                        similar_rot = similar_float_lists(n_ro,
+                                                          default_rotates)
                         if similar_trans and similar_rot:
-                            logger.debug(
-                                '{}both trans and rots are similar'
-                                .format(SPACE * 4))
-                            self.add_issue(
-                                "'{}' Pole vector should follow {} "
-                                "in '{}' mode"
-                                .format(pole_vector, controller, mode))
-                        else:
-                            logger.debug(
-                                "{}translates and/or rotates changed as "
-                                "expected.".format(SPACE * 3))
-                        maya.cmds.setAttr('{}.tx'.format(controller), 0)
-
+                            self.add_issue(f"'{pole_vector}' Pole vector "
+                                           f"should follow {controller} in "
+                                           f"'{mode}' mode")
+                        maya.cmds.setAttr(f'{controller}.tx', 0)
         return self.compute_report()
 
 
@@ -574,19 +452,18 @@ class ArmPoleVectorTest(PoleVectorTest):
 
 class LegPoleVectorTest(PoleVectorTest):
     '''
-    Check if 'pole vector' has a parent nammed 'MainOut_anim' that has a nurbs
+    Check if 'pole vector' has a parent named 'MainOut_anim' that has a nurbs
     curve shape and a yellow color
     Arm pole vectors can follow Root, not only world or IK hand controller
     '''
     def __init__(self):
-        super(LegPoleVectorTest, self).__init__('Leg', 'Foot')
+        super().__init__('Leg', 'Foot')
 
 
 def run_tests():
-    tests = (
-        NamespaceTest, DeltaMushTest, ColoredShaderTest, HideBonesTest,
-        StretchyAttrTest, VolumeAttrTest, NoHomonymsTest, ControlSetTest,
-        AnimSuffixTest, MainAnimTest, ArmPoleVectorTest, LegPoleVectorTest
+    tests = (NamespaceTest, DeltaMushTest, ColoredShaderTest, HideBonesTest,
+             StretchyAttrTest, VolumeAttrTest, NoHomonymsTest, ControlSetTest,
+             AnimSuffixTest, MainAnimTest, ArmPoleVectorTest, LegPoleVectorTest
     )
     # print('\n\nEntomon Character Check...')
 
@@ -594,7 +471,7 @@ def run_tests():
     if not current_character:
         current_character = "Unknown"
 
-    print(('Character: {}'.format(current_character)))
+    print(f'Character: {current_character}')
 
     for test in tests:
         test_instance = test()

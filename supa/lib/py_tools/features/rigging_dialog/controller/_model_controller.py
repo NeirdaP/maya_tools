@@ -5,7 +5,7 @@ from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.python.maths.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3D
 from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller \
     import MayaMVCController

@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QInputDialog, QLabel,
 
 import supa.lib.py_tools.qt.widgets.combo_boxes.optional_axis_combo_box
 from smks_core.src.python.properties import model_property
-from supa.lib.py_tools.qt.utils import get_nice_name
+from smks_core.src.python.functions import get_nice_name_from_function
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
@@ -106,6 +106,6 @@ class CreateSkinProxyWidget(QWidget):
              self._set_post_inter))
         for label, q_double_spin_box, model_var, callback in settings:
             q_double_spin_box.setValue(model_var)
-            label.setText(get_nice_name(callback))
+            label.setText(get_nice_name_from_function(callback))
             q_double_spin_box.valueChanged.connect(callback)
         self.create_skin_proxy_button.subscribe(controller.create_skin_proxy)

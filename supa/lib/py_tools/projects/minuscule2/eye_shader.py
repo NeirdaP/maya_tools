@@ -10,7 +10,6 @@ from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.rigging.attributes import (connect_similar_attributes,
                                                    update_similar_attributes, )
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.python.maths.tools import get_higher_val
 
 
 def create_locators_from_attributes(source_item):
@@ -187,7 +186,7 @@ def create_shader_anim(eye_anim):
     LOGGER.info(f"shader_anim_name: '{shader_anim_name}'")
 
     dimensions = get_dimensions(eye_anim)
-    radius = get_higher_val(dimensions) * 0.5
+    radius = max(dimensions) * 0.5
 
     shader_anim = maya.cmds.circle(radius=radius, normal=(1, 0, 0),
                                    n=shader_anim_name)[0]

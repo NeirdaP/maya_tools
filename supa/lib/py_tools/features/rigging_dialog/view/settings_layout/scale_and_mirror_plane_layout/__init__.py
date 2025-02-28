@@ -54,6 +54,8 @@ class ScaleAndMirrorPlaneLayout(QHBoxLayout):
         self.color_dialog.exec_()
 
     def set_controller(self, controller):
+        raise DeprecationWarning('Please stop using set_controller method '
+                                 'and use signals instead.')
         self._controller = controller
 
         self.shape_scale_layout.set_controller(self.controller)

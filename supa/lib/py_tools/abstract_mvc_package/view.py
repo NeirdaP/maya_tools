@@ -17,12 +17,14 @@ class AbstractMVCDialog(MayaDialog):
         self.widget = None
 
     def set_controller(self, controller):
+        raise DeprecationWarning('Please stop using set_controller method '
+                                 'and use signals instead.')
         self.widget.set_controller(controller)
 
 
 class AbstractMVCWidget(QWidget):
-    def __init__(self, *args, **kwargs):
-        super(AbstractMVCWidget, self).__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
         self._controller = None
 
     @property

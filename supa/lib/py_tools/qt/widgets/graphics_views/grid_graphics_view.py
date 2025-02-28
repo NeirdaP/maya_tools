@@ -27,8 +27,8 @@ class GridGraphicsView(SortedGraphicsView):
               ColorNames.YELLOW: Qt.darkYellow}
     DEFAULT_COLOR = COLORS.get(ColorNames.YELLOW)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
         self.grid_width = self.GRID_SIZE * self.GRID_STEP
         self.grid_height = self.GRID_SIZE * self.GRID_STEP
         self.setMinimumSize(self.grid_width, self.grid_height)

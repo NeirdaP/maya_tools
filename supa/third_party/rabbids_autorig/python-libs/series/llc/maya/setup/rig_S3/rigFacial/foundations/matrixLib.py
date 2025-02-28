@@ -16,6 +16,8 @@ __maintainer__ = "Olivier Georges"
 __email__ = "olivier.georges@ubisoft.com"
 __status__ = "Alpha 0.1"
 
+import smks_core.src.python.maths.scalars.utils
+
 
 def changeBasisMatrix44(origin, u, v, n):
     """Cette procédure construit la matrice de changement de base.
@@ -36,13 +38,13 @@ def changeBasisMatrix44(origin, u, v, n):
 
     # to be sure that the frame is orthogonal
     #
-    u.normalize()
-    v.normalize()
+    smks_core.src.python.maths.scalars.utils.normalize()
+    smks_core.src.python.maths.scalars.utils.normalize()
 
     n = u ^ v
-    n.normalize()
+    smks_core.src.python.maths.scalars.utils.normalize()
     v = n ^ u
-    v.normalize()
+    smks_core.src.python.maths.scalars.utils.normalize()
 
     bMatrix.setElement(0, 0, u.x)
     bMatrix.setElement(0, 1, u.y)
