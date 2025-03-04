@@ -1,42 +1,43 @@
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QWidget, QLabel, QVBoxLayout, QGroupBox,
+                               QGridLayout)
+
 from smks_core.src.logging import LOGGER
-from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.features.pymonk.view.body import buttons
+from supa.lib.py_tools.qt.buttons.round_buttons import RoundButton
 from . import buttons_widget
 
 
-class LimbEditor(QtWidgets.QWidget):
+class LimbEditor(QWidget):
     """LimbEditor Class."""
 
-    def __init__(self, *args, **kwargs):
-        super(LimbEditor, self).__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         self._controller = None
         self.attribute_dict = {}
 
         # Controls ------------------------------------------------------------
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 
         # Selected node's parent ----------------------------------------------
-        parent_group = QtWidgets.QGroupBox('Parent')
-        parent_layout = QtWidgets.QVBoxLayout()
+        parent_group = QGroupBox('Parent')
+        parent_layout = QVBoxLayout()
 
-        self.selected_node_parent_btn = buttons.RoundButton(
-            self._select_parent)
+        self.selected_node_parent_btn = RoundButton(self._select_parent)
         self.selected_node_parent_btn.setFlat(True)
         parent_layout.addWidget(self.selected_node_parent_btn)
         parent_group.setLayout(parent_layout)
 
         # Selected Node -------------------------------------------------------
-        self.last_selected_node_btn = buttons.RoundButton(
-            self._fit_last_selected)
+        self.last_selected_node_btn = RoundButton(self._fit_last_selected)
         self.last_selected_node_btn.setFlat(True)
 
-        last_limb_group = QtWidgets.QGroupBox('Last selected limb')
-        last_limb_group.setLayout(QtWidgets.QVBoxLayout())
+        last_limb_group = QGroupBox('Last selected limb')
+        last_limb_group.setLayout(QVBoxLayout())
         last_limb_group.layout().addWidget(self.last_selected_node_btn)
 
-        self.limb_info_layout = QtWidgets.QGridLayout()
+        self.limb_info_layout = QGridLayout()
         self.limb_info_layout.setColumnStretch(1, 1)
         last_limb_group.layout().addLayout(self.limb_info_layout)
 
@@ -55,9 +56,9 @@ class LimbEditor(QtWidgets.QWidget):
 
         for row, label in enumerate(
                 self.controller.limb_graph_info_attributes):
-            label = QtWidgets.QLabel('')
-            label.setAlignment(QtCore.Qt.AlignCenter)
-            self.limb_info_layout.addWidget(QtWidgets.QLabel(label), row, 0)
+            label = QLabel('')
+            label.setAlignment(Qt.AlignCenter)
+            self.limb_info_layout.addWidget(QLabel(label), row, 0)
             self.limb_info_layout.addWidget(label, row, 1)
             self.attribute_dict[label] = label
 
@@ -71,7 +72,7 @@ class LimbEditor(QtWidgets.QWidget):
         LOGGER.info('name: {}'.format(name))
 
         self.last_selected_node_btn.bg_color = color
-        self.last_selected_node_btn.tx_color = QtCore.Qt.black
+        self.last_selected_node_btn.tx_color = Qt.black
         self.last_selected_node_btn.setText(name)
 
     def _update_selected_node_parent_btn(self):
@@ -91,7 +92,7 @@ class LimbEditor(QtWidgets.QWidget):
             # name = self.controller.get_limb_name(parent)
             name = parent.nodeName().capitalize()
         self.selected_node_parent_btn.bg_color = color
-        self.selected_node_parent_btn.tx_color = QtCore.Qt.black
+        self.selected_node_parent_btn.tx_color = Qt.black
         self.selected_node_parent_btn.setText(name)
 
     def _update_limb_attributes(self):

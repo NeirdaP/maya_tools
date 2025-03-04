@@ -1,43 +1,52 @@
 """Rivets Ui."""
+from qtpy.QtCore import Signal
 from qtpy.QtGui import QPixmap, QIcon
-from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
+from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
 from smks_core.src.logging import LOGGER
+from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa import resources
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.utils import get_tool_tip
-from smks_core.src.python.functions import get_nice_name_from_function
+from smks_core.src.python.functions import (get_nice_name_from_function,
+                                            get_tool_tip_from_function)
+from supa.lib.py_tools.qt.widgets.smart_widget import SmartWidget
 
 
-class RivetsWidget(QWidget):
+class RivetsWidget(SmartWidget):
     """Rivets Ui."""
+    set_ref_item_clicked = Signal()
+    create_rivet_clicked = Signal()
+    create_riveted_anim_clicked = Signal()
+    parent_to_rivet_on_plane_clicked = Signal()
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, parent=None):
         """Constructor."""
-        super().__init__(*args, **kwargs)
+        super().__init__(parent=parent)
 
-        self._controller = None
+        self.ref_item_holder = ItemInputWidget(label=False,
+                                               icon='ref_position',
+                                               item_type='Ref Position Item')
 
-        # Qt ------------------------------------------------------------------
+        load_ref_item_button = SmartButton('ref_position',
+                                           signal=self.set_ref_item_clicked)
+        create_rivets_btn = SmartButton('rivet',
+                                        signal=self.create_rivet_clicked)
+        create_riveted_anim_btn = SmartButton(
+                'riveted_controller', signal=self.create_riveted_anim_clicked)
+        parent_to_rivet_on_plane_btn = SmartButton(
+                'rivet_on_plane', signal=self.parent_to_rivet_on_plane_clicked)
+
+        # Layouts
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
 
         h_layout = QHBoxLayout()
 
         check_box_layout = QHBoxLayout()
-
-        self.ref_item_holder = ItemInputWidget(label=False,
-                                               icon='ref_position',
-                                               item_type='Ref Position Item')
-
-        ref_pos_icon = SmartIcon('ref_position')
-        self.load_ref_item_button = SmartButton(icon=ref_pos_icon, label=False)
-
-        check_box_layout.addWidget(self.load_ref_item_button)
+        check_box_layout.addWidget(load_ref_item_button)
 
         buttons_layout = QGridLayout()
 
@@ -48,15 +57,9 @@ class RivetsWidget(QWidget):
         h_layout.addWidget(self.cancel_null_check_box)
         # ---------------------------------------------------------------------
 
-        rivet_icon = SmartIcon('rivet')
-        riveted_anim_icon = SmartIcon('riveted_controller')
-        on_plane_icon = SmartIcon('rivet_on_plane')
-        self.create_rivets_btn = SmartButton(icon=rivet_icon)
-        self.create_riveted_anim_btn = SmartButton(icon=riveted_anim_icon)
-        self.parent_to_rivet_on_plane_btn = SmartButton(icon=on_plane_icon)
-        buttons_layout.addWidget(self.create_rivets_btn, 1, 0)
-        buttons_layout.addWidget(self.create_riveted_anim_btn, 1, 1)
-        buttons_layout.addWidget(self.parent_to_rivet_on_plane_btn, 1, 2)
+        buttons_layout.addWidget(create_rivets_btn, 1, 0)
+        buttons_layout.addWidget(create_riveted_anim_btn, 1, 1)
+        buttons_layout.addWidget(parent_to_rivet_on_plane_btn, 1, 2)
 
         layout.addLayout(h_layout)
         layout.addLayout(buttons_layout)
@@ -64,9 +67,6 @@ class RivetsWidget(QWidget):
         self.setLayout(layout)
         # ---------------------------------------------------------------------
 
-    @property
-    def controller(self):
-        return self._controller
 
     @property
     def item_ref_position(self):
@@ -120,7 +120,7 @@ class RivetsWidget(QWidget):
         callback = self._add_cancel_null
         name = get_nice_name_from_function(callback)
         self.cancel_null_check_box.setText(name)
-        self.cancel_null_check_box.setToolTip(get_tool_tip(callback))
+        self.cancel_null_check_box.setToolTip(get_tool_tip_from_function(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)
 
         # set default values once signals are connected

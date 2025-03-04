@@ -2,15 +2,17 @@ from qtpy.QtGui import QColor
 
 from smks_core.src.logging import LOGGER
 
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    graph_node import GraphNode
 
 
 class LimbNode(GraphNode):
-    def mouseDoubleClickEvent(self, event):
-        self.controller.set_limb_model_attributes(self)
+    # def mouseDoubleClickEvent(self, event):
+    #     self.controller.set_limb_model_attributes(self)
         
-    def paint(self, painter, option, widget):
-        super().paint(painter, option, widget)
+    # def paint(self, painter, option, widget):
+    #     super().paint(painter, option, widget)
+    pass
 
 
 class PycoeurLimbNode(LimbNode):

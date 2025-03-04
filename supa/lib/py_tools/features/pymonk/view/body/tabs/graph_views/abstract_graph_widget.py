@@ -4,6 +4,8 @@ from qtpy.QtCore import Qt, Signal, QPoint
 from qtpy.QtGui import QColor, QPixmap
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import \
+    MayaLimbModel
 from .graph_items.background_pixmap import BackgroundGraphicsPixmapItem
 
 from .maya_like_graph_widget import MayaLikeGraphWidget
@@ -37,20 +39,14 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     """
     # region Signals
     custom_context_menu_requested = Signal(QPoint)
-    graph_selection_changed = Signal(list)
+    add_pixmap = Signal(QPixmap, MayaLimbModel)
     # endregion
 
     def __init__(self, asset_name=None, parent=None):
         super().__init__(parent=parent)
-        # self._controller = None
-        # self._model = None
         self._read_only = False
 
         self.asset_name = asset_name
-
-        # Scene
-        self.scene().selectionChanged.connect(
-                self.graph_selection_changed.emit)
 
         # Enable mouse tracking to receive mouse move events
         self.setMouseTracking(True)
@@ -58,14 +54,6 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
                 self.custom_context_menu_requested.emit)
 
     # region Properties
-    # @property
-    # def controller(self):
-    #     return self._controller
-    #
-    # @property
-    # def model(self):
-    #     return self._model
-
     @property
     def read_only(self):
         return self._read_only
@@ -101,29 +89,11 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         Make sure the customContextMenuRequested is connected only once by
         trying to disconnect it first.
         """
-        assert self.controller, (f'Expected a controller, got: '
-                                 f'{self.controller}')
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         try:
             self.customContextMenuRequested.disconnect()
         except RuntimeError as e:
             LOGGER.debug(str(e))
-        # self.customContextMenuRequested.connect(
-        #         self.controller.get_and_open_context_menu)
-
-    # def set_controller(self, controller):
-    #     self._controller = controller
-
-    def disconnect_context_menu_signal(self):
-        try:
-            self.customContextMenuRequested.disconnect()
-            self.setContextMenuPolicy(Qt.NoContextMenu)
-
-        except Exception as e:
-            LOGGER.warning(str(e))
-
-    # def set_model(self, model):
-    #     self._model = model
 
     def draw_background(self, path: str, pos: Tuple[int, int]=(0, 0),
                         scale: float=1.0) -> BackgroundGraphicsPixmapItem:
@@ -146,9 +116,10 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         pixmap_item.setScale(scale)
 
         if not self.read_only:
-            pixmap_item.set_controller(self.controller)
-            pixmap_item.set_position_callback(
-                self.controller.store_graph_position)
+            LOGGER.warning('Please Implement pixmap position setting.')
+            # pixmap_item.set_controller(self.controller)
+            # pixmap_item.set_position_callback(
+            #     self.controller.store_graph_position)
         # pixmap_item.setZValue(-1)  # Move to the back
 
         scene.addItem(pixmap_item)
@@ -160,7 +131,6 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         Initialize the graph by clearing every displayed node
         """
         self.scene().clear()
-        # self.model.clear_nodes()  # TODO - Remove when Signal are implemented
         # self._draw_icon()
         if asset:
             root = asset.root
@@ -177,7 +147,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
                 pixmap_item = self.draw_background(background_path,
                                                    pos=background_pos,
                                                    scale=background_scale)
-                self.model.register_pixmap(pixmap_item, model)
+                self.add_pixmap.emit(pixmap_item, model)
 
         self.draw_landmarks()
     # endregion

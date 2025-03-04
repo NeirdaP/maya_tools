@@ -9,6 +9,7 @@ from qtpy.QtGui import QTextCursor, QTextCharFormat
 from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.progress_bar\
     import ProgressBar
+from supa.lib.py_tools.qt.buttons.round_buttons import GreenButton
 from supa.lib.py_tools.qt.colors.enums import LogQColor
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -33,9 +34,10 @@ class ProgressOverviewDialog(QDialog):
         # Header
         self.header_layout = QVBoxLayout()
 
-        self.clear_button = SmartButton(label='Clear')
-        self.clear_button.subscribe(self.clear_log)
-        self.header_layout.addWidget(self.clear_button)
+        self._clear_button = SmartButton(text='Clear')
+        self._clear_button.clicked.connect(self.clear_log)
+
+        self.header_layout.addWidget(self._clear_button)
 
         # Body
         self.text_edit = QTextEdit(self)
@@ -45,12 +47,13 @@ class ProgressOverviewDialog(QDialog):
         self.footer_layout = QVBoxLayout()
 
         self._progress_bar = ProgressBar()
-        self.ok_button = SmartButton(label='Ok')
-        self.ok_button.subscribe(self.ok_button_clicked)
-        self.ok_button.setStyleSheet('QPushButton{background-color: lime; '
-                                     'color: black; font: bold}')
+        self._ok_button = GreenButton(text='Ok')
+        self._ok_button.clicked.connect(self.handle_ok_button_clicked)
+        # self._ok_button.setStyleSheet('QPushButton{background-color: lime; '
+        #                              'color: black; font: bold}')
+
         self.footer_layout.addWidget(self.progress_bar)
-        self.footer_layout.addWidget(self.ok_button)
+        self.footer_layout.addWidget(self._ok_button)
 
         column = 0
         Setting = namedtuple("Setting", ["q_object", "row", "stretch"])
@@ -88,7 +91,7 @@ class ProgressOverviewDialog(QDialog):
         """Clear all logged messages."""
         self.text_edit.clear()
 
-    def ok_button_clicked(self):
+    def handle_ok_button_clicked(self):
         """
         Appends an empty line to the log and calls QDialog.accept to close the
         dialog.

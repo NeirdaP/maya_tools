@@ -40,12 +40,12 @@ class PymonkModel(Model):
         return self._guides_graph_model
 
     @property
-    def controllers(self):
+    def picker(self):
         return self._animation_picker_graph_model
 
     @property
     def sub_models(self):
-        return [self.limbs, self.guides, self.controllers]
+        return [self.limbs, self.guides, self.picker]
 
     @property
     def positions_to_update(self):

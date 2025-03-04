@@ -15,4 +15,4 @@ class AssetPickerWidget(_AbstractAssetEditWidget):
     def set_controller(self, controller):
         super().set_controller(controller)
 
-        self.picker_tab.graph.set_model(self.model.controllers)
+        self.picker_tab.graph.set_model(self.model.picker)

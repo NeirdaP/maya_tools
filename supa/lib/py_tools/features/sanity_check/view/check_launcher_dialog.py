@@ -1,7 +1,7 @@
 from qtpy import QtWidgets, QtCore
 
 from supa.lib.py_tools.qt import DockableDialog
-from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_tool_tip_from_function
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from .buttons import Button
 
@@ -98,7 +98,7 @@ class CheckLauncherDialog(DockableDialog):
 
         button.clicked.connect(check.run)
 
-        button.setToolTip(get_tool_tip(callback))
+        button.setToolTip(get_tool_tip_from_function(callback))
         self.checks_layout.addWidget(button)
 
     def _create_cubes(self):

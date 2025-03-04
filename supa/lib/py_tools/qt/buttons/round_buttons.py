@@ -1,11 +1,13 @@
-from qtpy.QtCore import Qt
-from qtpy.QtGui import QColor
+from typing import Union
+
+from qtpy.QtWidgets import QWidget
+from qtpy.QtCore import Qt, Signal
+from qtpy.QtGui import QColor, QIcon
 
 from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.qt.colors.enums import NiceQColor
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 LIGHT_SHIFT = 150
 
@@ -32,12 +34,16 @@ class RoundButton(SmartButton):
     def get_disabled_tx_color(color):
         return QColor(Qt.darkGray)
 
-    def __init__(self, callback, bg_color=None, tx_color=None, icon_color=None,
-                 *args, **kwargs):
-        if 'icon' in kwargs:
-            icon_name = kwargs.get('icon')
-            kwargs['icon'] = SmartIcon(icon_name=icon_name, color=icon_color)
-        super().__init__(callback=callback, *args, **kwargs)
+    def __init__(self,
+                 bg_color=None,
+                 tx_color=None,
+                 icon: Union[QIcon, str] = None,
+                 text: str = None,
+                 icon_color=None,
+                 signal: Signal=None,
+                 parent: QWidget=None):
+        super().__init__(icon=icon, text=text, icon_color=icon_color,
+                         signal=signal, parent=parent)
         self._bg_color = self.DEFAULT_BG_COLOR
         self._tx_color = self.DEFAULT_TX_COLOR
         self.bg_color = bg_color
@@ -50,6 +56,7 @@ class RoundButton(SmartButton):
     @bg_color.setter
     def bg_color(self, color):
         if color:
+            LOGGER.info(f'color: {color}')
             self._bg_color = QColor(color)
         else:
             self._bg_color = self.DEFAULT_BG_COLOR
@@ -107,30 +114,51 @@ class RoundButton(SmartButton):
 
 
 class GreenButton(RoundButton):
-    def __init__(self, callback, bg_color=NiceQColor.GREEN,
+    def __init__(self,
+                 bg_color=NiceQColor.GREEN,
+                 tx_color=QColor(Qt.green).lighter(LIGHT_SHIFT),
+                 icon: Union[QIcon, str] = None,
+                 text: str = None,
                  icon_color=QColor(Qt.green).lighter(LIGHT_SHIFT),
-                 tx_color=QColor(Qt.green).lighter(LIGHT_SHIFT), label=False,
-                 *args, **kwargs):
-        super().__init__(callback=callback, bg_color=bg_color,
-                         icon_color=icon_color, tx_color=tx_color, label=label,
-                         *args, **kwargs)
+                 signal: Signal = None,
+                 parent: QWidget = None):
+        super().__init__(bg_color, tx_color=tx_color,
+                         icon=icon,
+                         icon_color=icon_color,
+                         text=text,
+                         signal=signal,
+                         parent=parent)
 
 
 class YellowButton(RoundButton):
-    def __init__(self, callback, bg_color=NiceQColor.YELLOW,
-            icon_color=QColor(Qt.yellow).lighter(LIGHT_SHIFT),
-            tx_color=QColor(Qt.yellow).lighter(LIGHT_SHIFT), label=False,
-            *args, **kwargs):
-        super().__init__(callback=callback, bg_color=bg_color,
-                         icon_color=icon_color, tx_color=tx_color,
-                         label=label, *args, **kwargs)
+    def __init__(self,
+                 bg_color=NiceQColor.YELLOW,
+                 tx_color=QColor(Qt.yellow).lighter(LIGHT_SHIFT),
+                 icon: Union[QIcon, str] = None,
+                 text: str = None,
+                 icon_color=QColor(Qt.yellow).lighter(LIGHT_SHIFT),
+                 signal: Signal = None,
+                 parent: QWidget = None):
+        super().__init__(bg_color, tx_color=tx_color,
+                         icon=icon,
+                         icon_color=icon_color,
+                         text=text,
+                         signal=signal,
+                         parent=parent)
 
 
 class RedButton(RoundButton):
-    def __init__(self, callback, bg_color=NiceQColor.RED,
+    def __init__(self,
+                 bg_color=NiceQColor.RED,
+                 tx_color=QColor(Qt.red).lighter(LIGHT_SHIFT),
+                 icon: Union[QIcon, str] = None,
+                 text: str = None,
                  icon_color=QColor(Qt.red).lighter(LIGHT_SHIFT),
-                 tx_color=QColor(Qt.red).lighter(LIGHT_SHIFT), label=False,
-                 *args, **kwargs):
-        super().__init__(callback=callback, bg_color=bg_color,
-                         icon_color=icon_color, tx_color=tx_color, label=label,
-                         *args, **kwargs)
+                 signal: Signal = None,
+                 parent: QWidget = None):
+        super().__init__(bg_color, tx_color=tx_color,
+                         icon=icon,
+                         icon_color=icon_color,
+                         text=text,
+                         signal=signal,
+                         parent=parent)

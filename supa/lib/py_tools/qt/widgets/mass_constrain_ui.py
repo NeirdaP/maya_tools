@@ -7,7 +7,7 @@ from smks_core.src.maya.nodes.constraints.tools.cmds import mass_constraint
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_tool_tip_from_function
 
 
 class MassConstrainUiModel(object):
@@ -85,12 +85,12 @@ class MassConstrainUi(QWidget):
             constraint_type_layout = QHBoxLayout()
             label = QLabel(callback.__name__.split('_')[-1].capitalize())
 
-            label.setToolTip(get_tool_tip(callback))
+            label.setToolTip(get_tool_tip_from_function(callback))
 
             check_box = QCheckBox()
             check_box.setChecked(model_variable)
             check_box.stateChanged.connect(callback)
-            check_box.setToolTip(get_tool_tip(callback))
+            check_box.setToolTip(get_tool_tip_from_function(callback))
 
             constraint_type_layout.addWidget(check_box)
             constraint_type_layout.addWidget(label)

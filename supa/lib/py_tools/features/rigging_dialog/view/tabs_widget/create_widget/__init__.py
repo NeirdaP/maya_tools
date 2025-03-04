@@ -1,8 +1,6 @@
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QGridLayout, QWidget, QVBoxLayout
 
-from smks_core.src.logging import LOGGER
-
-from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .display_widget import DisplayWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
@@ -10,66 +8,40 @@ from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .snap_items_widget import SnapItemsWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class ButtonsLayout(QGridLayout):
+    create_dag_node_clicked = Signal()
+    create_multiple_dag_nodes_clicked = Signal()
+
     def __init__(self):
         super().__init__()
-        self._controller = None
 
-        settings = (
-            (self._create, 5, -1),
-            (self._create_multiple, 5, -1),
-            # (self._set_color, 0, False),
-            # (self.controller.resize, 0, False),
-        )
-        for column, (callback, stretch_value, label) in enumerate(settings):
-            LOGGER.debug('callback: {}'.format(callback))
-            LOGGER.debug('label: {}'.format(label))
-            button = SmartButton(callback, label=label)
+        create_dag_node_button = SmartButton(icon=SmartIcon('create'))
+        create_dag_node_button.clicked.connect(
+                self.create_dag_node_clicked.emit)
+
+        create_multiple_dag_nodes_button = SmartButton(icon=SmartIcon(
+                'create_multiple'))
+        create_multiple_dag_nodes_button.clicked.connect(
+                self.create_multiple_dag_nodes_clicked.emit)
+
+        settings = ((create_dag_node_button, 5),
+                    (create_multiple_dag_nodes_button, 5))
+        for column, (button, stretch_value) in enumerate(settings):
             self.addWidget(button, 0, column)
             self.setColumnStretch(column, stretch_value)
-
-    @property
-    def controller(self):
-        return self._controller
-
-    # @decorators.notify_user
-    # def _set_color(self):
-    #     self.controller.set_color()
-
-    @decorators.show_error_dialog
-    def _create(self):
-        """Create items."""
-        self.controller.create_items()
-
-    @decorators.show_error_dialog
-    def _create_multiple(self):
-        """Create items."""
-        self.controller.create_multiple_items()
-
-    def set_controller(self, controller):
-        self._controller = controller
 
 
 class CreateWidget(QWidget):
     """Create Items."""
-    def __init__(self, *args, **kwargs):
-        """Initialize Constructor."""
-        super().__init__(*args, **kwargs)
-        self._controller = None
 
-        # self.controller.extend_model(SnapItemsUiModel())
-        # self.controller.extend_model(RivetsUiModel())
+    def __init__(self, parent=None):
+        """Initialize Constructor."""
+        super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
-        # self.layout().setContentsMargins(0, 0, 0, 0)
-
-        # grid_layout = QtWidgets.QGridLayout()
-        # group_names = ('Create', 'Snap', 'Display', 'Rivet')
-        # for row, group_name in enumerate(group_names):
-        #     grid_layout.addWidget(QtWidgets.QGroupBox(group_name), row, 0)
-        # self.layout().addLayout(grid_layout)
 
         self.buttons_layout = ButtonsLayout()
         self.snap_items_widget = SnapItemsWidget()
@@ -81,11 +53,3 @@ class CreateWidget(QWidget):
         self.layout().addWidget(self.display_widget)
         self.layout().addWidget(self.rivets_widget)
         self.layout().addStretch()
-
-    def set_controller(self, controller):
-        self._controller = controller
-
-        self.buttons_layout.set_controller(controller)
-        self.snap_items_widget.set_controller(controller)
-        self.display_widget.set_controller(controller)
-        self.rivets_widget.set_controller(controller)

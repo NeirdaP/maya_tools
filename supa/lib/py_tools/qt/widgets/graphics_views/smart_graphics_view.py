@@ -2,6 +2,9 @@ from qtpy.QtCore import Qt
 from qtpy.QtGui import QPainter
 from qtpy.QtWidgets import QGraphicsView, QGraphicsScene
 
+from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import \
+    SmartGraphicsScene
+
 
 class SmartGraphicsView(QGraphicsView):
     """
@@ -40,7 +43,9 @@ class SmartGraphicsView(QGraphicsView):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.setRenderHint(QPainter.Antialiasing)
-        self.setScene(QGraphicsScene())
+        scene = SmartGraphicsScene()
+        # self.selection_changed = scene.selection_changed
+        self.setScene(scene)
 
     def fit_view(self):
         self.fitInView(self.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)

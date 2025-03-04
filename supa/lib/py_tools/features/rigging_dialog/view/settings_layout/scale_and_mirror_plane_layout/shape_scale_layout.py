@@ -1,41 +1,29 @@
-from qtpy import QtWidgets
-from smks_core.src.python.properties import ctrl_property
+from qtpy.QtCore import Signal
+from qtpy.QtWidgets import (QHBoxLayout, QLabel, QCheckBox, QDoubleSpinBox,
+                            QAbstractSpinBox)
 
 
-class ShapeScaleLayout(QtWidgets.QHBoxLayout):
-
-    scale = ctrl_property('scale')
-    auto_scale = ctrl_property('auto_scale')
+class ShapeScaleLayout(QHBoxLayout):
+    manual_scale_changed = Signal(float)
+    auto_scale_changed = Signal(bool)
 
     def __init__(self, label='Scale:', *args, **kwargs):
-        super(ShapeScaleLayout, self).__init__(*args, **kwargs)
-        self._controller = None
-        self.addWidget(QtWidgets.QLabel(label))
+        super().__init__(*args, **kwargs)
+        self.addWidget(QLabel(label))
 
-        self._auto_button = QtWidgets.QCheckBox('Auto')
-        self.addWidget(self._auto_button)
-        self._auto_button.stateChanged.connect(self._set_auto_scale)
+        auto_button = QCheckBox('Auto')
+        auto_button.stateChanged.connect(self._handle_state_changed)
 
-        self._scale_spin_box = QtWidgets.QDoubleSpinBox()
-        self._scale_spin_box.setButtonSymbols(
-            QtWidgets.QAbstractSpinBox.NoButtons)
-        self._scale_spin_box.setDecimals(5)
-        self.addWidget(self._scale_spin_box)
+        scale_spin_box = QDoubleSpinBox()
+        scale_spin_box.setButtonSymbols(QAbstractSpinBox.NoButtons)
+        scale_spin_box.setDecimals(5)
+        scale_spin_box.valueChanged.connect(self.manual_scale_changed.emit)
+
+        self.addWidget(auto_button)
+        self.addWidget(scale_spin_box)
 
         self.addStretch()
 
-    @property
-    def controller(self):
-        return self._controller
-
-    def set_controller(self, controller):
-        self._controller = controller
-
-        self._scale_spin_box.valueChanged.connect(controller.set_scale)
-        self._auto_button.stateChanged.connect(self._set_auto_scale)
-        self._scale_spin_box.setValue(controller.scale)
-        self._auto_button.setChecked(controller.auto_scale)
-
-    def _set_auto_scale(self, state: bool):
-        self.controller.set_auto_scale(state)
+    def _handle_state_changed(self, state: bool):
         self._scale_spin_box.setDisabled(state)
+        self.auto_scale_changed.emit(state)

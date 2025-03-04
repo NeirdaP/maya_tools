@@ -1,13 +1,8 @@
-from qtpy.QtCore import Qt
+from qtpy.QtCore import Qt, Signal
 from qtpy.QtGui import QIntValidator, QDoubleValidator
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QLineEdit
 
 from smks_core.src.logging import LOGGER
-
-from smks_core.src.maya.rigging.curve_tools import create_curve_from_transforms
-from smks_core.src.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
-
-from smks_core.src.maya.selection.pymel import get_selected_curves
 
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -20,18 +15,13 @@ class GenerateFromCurveWidget(QWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'rig_ik_chain_ui'
 
-    # Read Only properties
-    # selected_nurbs_curve = ctrl_property('selected_nurbs_curve')
-    # # Read Write properties
-    # default_joints_amount = ctrl_property('default_joints_amount')
-    # default_joints_radius = ctrl_property('default_joints_radius')
-    # default_up_object = ctrl_property('default_up_object', '')
+    create_chain_from_curve_clicked = Signal()
+    create_curve_from_chain_clicked = Signal()
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, parent=None):
         """Constructor."""
-        self._controller = None
 
-        super().__init__(*args, **kwargs)
+        super().__init__(parent=parent)
 
         # Setup window's properties
         LOGGER.debug('Setting Window Flags...')
@@ -47,21 +37,25 @@ class GenerateFromCurveWidget(QWidget):
         grid_layout = QGridLayout()
 
         joints_amount_label = QLabel('Joints Amount')
-        self.joints_amount_line = QLineEdit()
-        self.joints_amount_line.setValidator(QIntValidator())
+        self.joints_amount_line = QLineEdit('', parent=self)
+        self.joints_amount_line.setValidator(QIntValidator(parent=self))
 
         joints_radius_label = QLabel('Joints Radius')
-        self.joints_radius_line = QLineEdit()
-        self.joints_radius_line.setValidator(QDoubleValidator())
+        self.joints_radius_line = QLineEdit('', parent=self)
+        self.joints_radius_line.setValidator(QDoubleValidator(parent=self))
 
         self.up_object_holder = ItemInputWidget(label='(Optional)',
                                                 item_type='Up Object')
 
         # Button
-        create_chain_button = SmartButton(self._create_ik_chain_from_curve,
-                                          icon=SmartIcon('chain_from_curve'))
+        create_chain_button = SmartButton(icon=SmartIcon('chain_from_curve'))
+        create_chain_button.clicked.connect(
+                self.create_chain_from_curve_clicked.emit)
+
         create_curve_from_chain_button = SmartButton(
-            self._create_curve_from_chain, icon=SmartIcon('curve_from_chain'))
+                icon=SmartIcon('curve_from_chain'))
+        create_curve_from_chain_button.clicked.connect(
+                self.create_curve_from_chain_clicked.emit)
 
         grid_layout.addWidget(joints_amount_label, 0, 0)
         grid_layout.addWidget(self.joints_amount_line, 1, 0)
@@ -75,48 +69,6 @@ class GenerateFromCurveWidget(QWidget):
         layout.addWidget(create_curve_from_chain_button)
 
         self.setLayout(layout)
-
-    @property
-    def controller(self):
-        return self._controller
-
-
-    @property
-    def joints_radius(self):
-        return self.controller.joints_radius
-
-    @property
-    def joints_amount(self) -> int:
-        return self.controller.joints_amount
-
-    @property
-    def up_object(self):
-        return self.controller.up_object
-
-    def _create_ik_chain_from_curve(self):
-        """
-        Create Ik Chain From Curve.
-
-        Creates a complete ik spline rig from a single curve,
-        using any given amount of joints.
-        """
-        if self.joints_amount < 1:
-            raise RuntimeError("Please provide a positive amount.")
-
-        curves = get_selected_curves()
-        LOGGER.debug(f'curves: {curves}')
-        if not curves:
-            raise RuntimeError("Please selected a Nurbs curve.")
-
-        LOGGER.debug(f'creating a {self.joints_amount} joints chain')
-        create_ik_chain_from_curve(int(self.joints_amount),
-                                   curve=curves[0], up_object=self.up_object,
-                                   radius=self.joints_radius)
-
-    def _create_curve_from_chain(self):
-        """Create Linear Curve From selected Joint Chain."""
-        LOGGER.debug(f'creating a {len(self.selected_transforms)} points curve')
-        create_curve_from_transforms(self.selected_transforms)
 
     def set_controller(self, ctrl):
         self._controller = ctrl

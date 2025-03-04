@@ -53,6 +53,7 @@ class LimbSettingsWidget(QWidget):
     graph_direction_changed = Signal(Vector2D)
     secondary_graph_direction_changed = Signal(Vector2D)
     side_changed = Signal(str)
+    apply_settings_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -151,8 +152,8 @@ class LimbSettingsWidget(QWidget):
             self.widgets[attribute] = widget
 
 
-        self.apply_settings_button = SmartButton(self._apply_settings,
-                                                 icon=SmartIcon('check'))
+        self.apply_settings_button = SmartButton(
+                icon=SmartIcon('check'), signal=self.apply_settings_clicked)
         self.layout().addLayout(grid_layout)
         self.layout().addWidget(self.apply_settings_button)
 
@@ -198,40 +199,12 @@ class LimbSettingsWidget(QWidget):
             set_widget_value(self.widgets.get(attribute), value)
             label = self.labels.get(attribute)
             label.setVisible(True)
-
-    def set_model(self, model):
-        self._model = model
-
-    def get_signals(self):
-        return {
-            'side_changed': self.side_changed,
-            'segments_changed': self.segments_changed,
-            'rig_mode_changed': self.rig_mode_changed,
-            'aim_vector_changed': self.aim_vector_changed,
-            'up_vector_changed': self.up_vector_changed,
-            'graph_direction_changed': self.graph_direction_changed,
-            'secondary_graph_direction_changed':
-                self.secondary_graph_direction_changed,
-            'auto_follow_changed': self.auto_follow_changed,
-            'auto_mirror_changed': self.auto_mirror_changed,
-            'left_handed_changed': self.left_handed_changed,
-            'add_fk_changed': self.add_fk_changed,
-            'is_fk_chain_changed': self.is_fk_chain_changed,
-            'add_ik_changed': self.add_ik_changed,
-            'fk_orient_switch_changed': self.fk_orient_switch_changed,
-            'fk_parent_switch_changed': self.fk_parent_switch_changed,
-            'ik_parent_switch_changed': self.ik_parent_switch_changed,
-            'add_ribbon_changed': self.add_ribbon_changed,
-            'sections_changed': self.sections_changed,
-            'add_mid_anims_changed': self.add_mid_anims_changed,
-            'geometries_visibility_switch_changed':
-                self.geometries_visibility_switch_changed,
-        }
     # endregion
 
     # region Private Methods
     def _apply_settings(self):
         """
+        DEPRECATED
         Update the models.user_attributes_dict from the widget's value for
         each attribute in attributes to allow the later setting of the
         MayaLimbModel attributes using this dict.

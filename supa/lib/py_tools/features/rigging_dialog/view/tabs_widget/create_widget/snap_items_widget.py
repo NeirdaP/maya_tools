@@ -1,9 +1,9 @@
 """Snape Items Ui."""
-from smks_core.src.logging import LOGGER, SPACE
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
+from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.selection.pymel import get_selected_items
-from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -12,14 +12,12 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 class SnapItemsWidget(QWidget):
     """Snap Items."""
+    snap_items_clicked = Signal()
+    set_snap_targets_clicked = Signal()
 
-    snap_targets = ctrl_property('snap_targets')
-
-    def __init__(self, *args, **kwargs):
+    def __init__(self, parent=None):
         """Constructor."""
-        super().__init__(*args, **kwargs)
-
-        self._controller = None
+        super().__init__(parent=parent)
 
         # Qt ------------------------------------------------------------------
         layout = QVBoxLayout()
@@ -27,21 +25,16 @@ class SnapItemsWidget(QWidget):
 
         h_layout = QHBoxLayout()
 
-        # target_button = sw.SmartButton(
-        #     self._load_snap_targets, icon=sw.SmartIcon('target'), label=False)
-        self.targets_holder = ItemInputWidget(icon='target', label='', multi=True,
+        self.targets_holder = ItemInputWidget(icon='target', label='',
+                                              multi=True,
                                               item_type='Snap target')
+        self.targets_holder.button_clicked.connect(
+                self.set_snap_targets_clicked.emit)
 
-        # self.target_line = QtWidgets.QLineEdit()
-        # self.target_line.setSizePolicy(
-        #     QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
-        # self.target_line.setEnabled(False)
-
-        self.snap_items_button = SmartButton(self._snap_items, SmartIcon(
-            'magnet'))
+        self.snap_items_button = SmartButton(icon=SmartIcon('magnet'))
+        self.snap_items_button.clicked.connect(self.snap_items_clicked.emit)
 
         h_layout.addWidget(self.targets_holder)
-        # h_layout.addWidget(self.target_line)
         h_layout.addWidget(self.snap_items_button)
         # ---------------------------------------------------------------------
 
@@ -52,18 +45,10 @@ class SnapItemsWidget(QWidget):
 
     # Properties
     @property
-    def controller(self):
-        return self._controller
-
-    @property
     def selected_items(self):
         selected_items = get_selected_items()
         LOGGER.debug('selected_items: {}'.format(selected_items))
         return selected_items
-
-    # @property
-    # def snap_targets(self):
-    #     return self.controller.snap_targets
 
     # Private methods
     def _set_snap_targets(self):
@@ -98,8 +83,3 @@ class SnapItemsWidget(QWidget):
     @show_error_dialog
     def _snap_items(self):
         self.controller.snap_items()
-
-    def set_controller(self, controller):
-        self._controller = controller
-        self.targets_holder.subscribe(self._set_snap_targets)
-        self._update_snap_items_button()

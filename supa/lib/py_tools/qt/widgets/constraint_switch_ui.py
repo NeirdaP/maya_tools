@@ -7,7 +7,7 @@ from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import \
     ExpandingButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_tool_tip_from_function
 
 
 class ConstraintSwitchUi(QtWidgets.QGroupBox):
@@ -84,12 +84,12 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             label = QtWidgets.QLabel(
                 callback.__name__.split('_')[-1].capitalize())
 
-            label.setToolTip(get_tool_tip(callback))
+            label.setToolTip(get_tool_tip_from_function(callback))
 
             check_box = QtWidgets.QCheckBox()
             check_box.setChecked(model_variable)
             check_box.stateChanged.connect(callback)
-            check_box.setToolTip(get_tool_tip(callback))
+            check_box.setToolTip(get_tool_tip_from_function(callback))
 
             constraint_type_layout.addWidget(check_box)
             constraint_type_layout.addWidget(label)
@@ -111,14 +111,14 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             nice_name = ' '.join(
                 self.get_nice_name_parts(callback.__name__)[2:])
             label = QtWidgets.QLabel(nice_name)
-            label.setToolTip(get_tool_tip(callback))
+            label.setToolTip(get_tool_tip_from_function(callback))
 
             line = QtWidgets.QLineEdit(self._get_line_text(model_variable))
-            line.setToolTip(get_tool_tip(callback))
+            line.setToolTip(get_tool_tip_from_function(callback))
 
             button = QtWidgets.QPushButton('<<')
             button.clicked.connect(callback)
-            button.setToolTip(get_tool_tip(callback))
+            button.setToolTip(get_tool_tip_from_function(callback))
 
             grid_layout.addWidget(label, row, 0)
             grid_layout.addWidget(line, row, 1)

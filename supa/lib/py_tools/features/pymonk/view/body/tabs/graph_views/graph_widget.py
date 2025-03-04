@@ -1,10 +1,12 @@
 from typing import Type, List
 
-from qtpy.QtCore import Signal, QPointF
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QGraphicsItem
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
     get_edge_color)
@@ -21,8 +23,19 @@ from .graph_items.graph_node import GraphNode
 from .graph_items.limb_graph_nodes import LimbNode
 
 
+class MyGraphicsItem(QGraphicsItem):
+    """
+    Subclassed QGraphicsItem with additional time stamp to help sorting a
+    collection of them by creation time, more conveniently.
+    """
+    # Type = QGraphicsItem.UserType + 1
+
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+
+
 class GraphWidget(AbstractGraphWidget):
-    node_position_changed = Signal(QGraphicsItem, QPointF)
+    # node_added = Signal(QGraphicsItem, MayaLimbModel)
 
     def __init__(self, asset_name=None, parent=None):
         super().__init__(asset_name, parent=parent)
@@ -101,45 +114,48 @@ class GraphWidget(AbstractGraphWidget):
                 badges.append(badge)
         return badges
 
-    def create_limb_node(self, limb, parent=None) -> LimbNode:
-        return LimbNode(self, limb, parent=parent)
+    def create_limb_node(self, limb_node_settings, parent=None) -> LimbNode:
+        # return MyGraphicsItem(parent=parent)
+        return LimbNode(limb_node_settings, parent=parent)
 
-    def _emit_node_position_changed(self, node, pos):
-        LOGGER.info(f'Emitting node_position_changed signal from node: '
-                    f'{node} and pos: {pos}')
-        self.node_position_changed.emit(node, pos)
-
-    def draw_limb(self, limb: MayaLimb,
-                  parent_node: GraphNode=None) -> GraphNode:
+    def draw_limb(self, limb_node_settings: dict, parent_node: GraphNode=None):
         """
         Args:
-            limb:
+            limb_node_settings:
             parent_node:
 
         Returns:
 
         """
-        if not limb:
-            raise ValueError(f'Expected a limb, got {limb}')
-        if not limb.color:
-            raise ValueError(f'Expected a color, got {limb.color}')
+        if not limb_node_settings:
+            raise ValueError(f'Expected a limb_node_settings, got '
+                             f'{limb_node_settings}')
+
+        limb_color = limb_node_settings['color']
+        if not limb_color:
+            raise ValueError(f'Expected a color, got {limb_color}')
 
         # Create node
-        edge_color = get_edge_color(limb)
+        # edge_color = get_edge_color(limb)
+        edge_color = limb_node_settings['edge_color']
 
-        node = self.create_limb_node(limb, parent=parent_node)
+        node = self.create_limb_node(limb_node_settings, parent=parent_node)
+        # node = MyGraphicsItem()
         if not self.read_only:
-            node.position_changed.connect(self._emit_node_position_changed)
+            LOGGER.info('To Fix later')
+            # TODO - FIX
+            # node.position_changed.connect(
+            #         self.handle_node_position_changed)
+            # node.position_changed.connect(self.node_position_changed.emit)
             # node.set_position_callback(self.controller.store_graph_position)
+        # self.model.register_node(node, limb.model)
 
-        self.model.register_node(node, limb.model)
-
-        node.set_controller(self.controller)
+        # self.node_added.emit(node, limb.model)  # TODO - FIX
 
         self.scene().addItem(node)
-        node.set_position(limb.graph_offset)
+        node.set_position(limb_node_settings['graph_offset'])
 
-        q_color = self.get_q_color(limb.color)
+        q_color = self.get_q_color(limb_node_settings['color'])
         node.set_node_color(q_color)
         if parent_node:
             edge = Edge(parent_node, node, edge_color, parent=parent_node)
@@ -152,4 +168,3 @@ class GraphWidget(AbstractGraphWidget):
         edges = self.edges
         for edge in edges:
             edge.setVisible(state)
-

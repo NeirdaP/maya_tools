@@ -1,14 +1,13 @@
-from qtpy import QtWidgets
-from smks_core.src.python.properties import model_property
-
-"""
-from .local_axes_layout import LocalAxesLayout
-self.local_axes_layout = LocalAxesLayout()
-self.addLayout(self.local_axes_layout)
-"""
+from qtpy.QtCore import Signal
+from qtpy.QtWidgets import QHBoxLayout, QCheckBox, QLabel
 
 
-class ParentAndOrientLayout(QtWidgets.QHBoxLayout):
+class ParentAndOrientLayout(QHBoxLayout):
+    show_local_axes_changed = Signal(bool)
+    auto_parent_changed = Signal(bool)
+    auto_orient_changed = Signal(bool)
+    auto_rig_changed = Signal(bool)
+    auto_color_changed = Signal(bool)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -16,36 +15,37 @@ class ParentAndOrientLayout(QtWidgets.QHBoxLayout):
 
         check_boxes = []
         for feature in ('Show Local Axes', 'Parent', 'Orient', 'Rig', 'Color'):
-            label = 'Auto {}'.format(feature)
-            tooltip = '{} newly created items.'.format(label)
-            check_box = QtWidgets.QCheckBox()
+            label = f'Auto {feature}'
+            tooltip = f'{label} newly created items.'
+            check_box = QCheckBox()
             check_box.setToolTip(tooltip)
             self.addWidget(check_box)
-            label = QtWidgets.QLabel(label)
+            label = QLabel(label)
             label.setToolTip(tooltip)
             self.addWidget(label)
             check_boxes.append(check_box)
         self.show_local_axes_cb = check_boxes[0]
+        self.show_local_axes_cb.stateChanged.connect(
+                self.show_local_axes_changed.emit)
+
         self.auto_parent_cb = check_boxes[1]
+        self.auto_parent_cb.stateChanged.connect(
+                self.auto_parent_changed.emit)
+
         self.auto_orient_cb = check_boxes[2]
+        self.auto_orient_cb.stateChanged.connect(
+                self.auto_orient_changed.emit)
+
         self.auto_rig_cb = check_boxes[3]
+        self.auto_rig_cb.stateChanged.connect(
+                self.auto_rig_changed.emit)
+
         self.auto_color_cb = check_boxes[4]
+        self.auto_color_cb.stateChanged.connect(
+                self.auto_color_changed.emit)
+
 
         self.addStretch()
-
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self):
-        return self.controller.model
-
-    show_local_axes = model_property('show_local_axes', True)
-    auto_parent = model_property('auto_parent', True)
-    auto_orient = model_property('auto_orient', True)
-    auto_rig = model_property('auto_rig', True)
-    auto_color = model_property('auto_color', True)
 
     def _set_show_local_axes(self, state):
         self.show_local_axes = bool(state)

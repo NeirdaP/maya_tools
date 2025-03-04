@@ -334,7 +334,7 @@ class AutoMonk(object):
                     parent_items = limb.parent.joints
 
                 elif item_type == 'controller':
-                    parent_items = limb.parent.controllers
+                    parent_items = limb.parent.picker
 
                 ################ Parent Item to Parent Item ################
                 if parent_items and parent_items != '':

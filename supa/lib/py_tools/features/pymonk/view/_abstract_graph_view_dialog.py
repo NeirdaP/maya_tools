@@ -1,3 +1,5 @@
+from concurrent.futures._base import LOGGER
+
 from supa.lib.py_tools.features.pymonk.view._abstract_view_dialog import \
     _AbstractViewDialog
 
@@ -28,27 +30,13 @@ class _AbstractGraphViewDialog(_AbstractViewDialog):
     ui_name = '_abstract_graph_view_dialog'
     icon_name = 'pymonk_yellow'
 
-    def __init__(self):
-        super().__init__()
-
-    @property
-    def limbs_graph(self):
-        return self.asset_edit_widget.limbs_graph
-
-    @property
-    def guides_graph(self):
-        return self.asset_edit_widget.guides_graph
-
-    @property
-    def anim_picker_graph(self):
-        return self.asset_edit_widget.anim_picker_graph
-
     @property
     def graphs(self):
         return self.asset_edit_widget.graphs
 
     @property
     def current_graph(self):
+        LOGGER.info('TEST')
         return self.asset_edit_widget.current_graph
 
     def initialize(self):

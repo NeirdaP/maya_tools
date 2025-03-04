@@ -29,9 +29,3 @@ class LimbsTabWidget(AbstractTabWidget):
 
         self.layout().addLayout(layout)
         self.layout().addWidget(LimbsButtonsWidget(parent=self))
-
-
-
-    def set_controller(self, controller):
-        super().set_controller(controller)
-        self.graph.set_model(self.model.limbs)

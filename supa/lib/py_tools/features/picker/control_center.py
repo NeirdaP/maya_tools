@@ -371,7 +371,7 @@ class ControlCenter(object):
 
             # empty corresponding cell
             # index = int(controller)
-            index = grid_instance.controllers.index(controller)
+            index = grid_instance.picker.index(controller)
             LOGGER.debug(
                 'Setting grid_instance.cells[{}] value to -1'.format(index))
             grid_instance.cells[index] = -1

@@ -4,7 +4,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import reset_skin_cluster
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_tool_tip_from_function
 from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
     CopySkinWeightsWidget)
 from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
@@ -45,7 +45,7 @@ class SkinningDialog(MayaDialog):
                                     self.save_skin_weights_widget)):
             icon = SmartIcon(widget.icon_name)
             tab_widget.addTab(widget, icon, '')
-            tab_widget.setTabToolTip(i, get_tool_tip(widget))
+            tab_widget.setTabToolTip(i, get_tool_tip_from_function(widget))
 
         create_layout.addWidget(tab_widget)
         # create_layout.addStretch(1)

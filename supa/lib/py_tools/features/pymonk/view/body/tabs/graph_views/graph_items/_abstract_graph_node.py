@@ -1,16 +1,16 @@
 import weakref
 from typing import Tuple
 
-from qtpy.QtCore import QRect, Signal
-from qtpy.QtWidgets import QGraphicsItem
+from qtpy.QtWidgets import QGraphicsRectItem
+from qtpy.QtCore import QRect
 from qtpy.QtWidgets import QStyle
 from qtpy.QtCore import QPointF
 from qtpy.QtCore import Qt
 from qtpy.QtCore import QRectF
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.settings.graph_settings import GraphSettings
+from smks_core.src.python.maths.vectors.data_formats import Vector2D
 from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import(
     SortableGraphicsItem)
 
@@ -42,23 +42,12 @@ class _AbstractGraphNode(SortableGraphicsItem):
     """
     Type = SortableGraphicsItem.Type + 1
 
-    graph_node_is_hovered = Signal('_AbstractGraphNode')
-    graph_node_no_longer_hovered = Signal('_AbstractGraphNode')
-    position_changed = Signal('_AbstractGraphNode', QPointF)
+    # graph_node_is_hovered = Signal('_AbstractGraphNode')
+    # graph_node_no_longer_hovered = Signal('_AbstractGraphNode')
 
-    def __init__(self,
-                 graph_widget,
-                 limb: MayaLimb,
-                 color=Qt.yellow,
-                 parent=None):
+    def __init__(self, limb_node_settings, color=Qt.yellow, parent=None):
         super().__init__(parent=parent)
-        # self._controller = None  # Deprecated
-        # self._model = None  # Deprecated
-
-        self._graph = graph_widget
-        self._label = limb.unique_label.capitalize()
-
-        # Color
+        self._label = limb_node_settings['label']
         self._color = color
 
         self.corner_radii = (GraphSettings.CORNER_RADIUS,
@@ -71,9 +60,9 @@ class _AbstractGraphNode(SortableGraphicsItem):
         self.setToolTip(self.label)
 
         self.newPos = QPointF()
-        self.setFlag(QGraphicsItem.ItemIsMovable)
-        self.setFlag(QGraphicsItem.ItemIsSelectable)
-        self.setFlag(QGraphicsItem.ItemSendsGeometryChanges)
+        self.setFlag(QGraphicsRectItem.ItemIsMovable)
+        self.setFlag(QGraphicsRectItem.ItemIsSelectable)
+        self.setFlag(QGraphicsRectItem.ItemSendsGeometryChanges)
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
@@ -128,15 +117,6 @@ class _AbstractGraphNode(SortableGraphicsItem):
     @property
     def label_rect(self):
         return QRectF(*self._get_label_center(), *self._get_label_dimensions())
-
-    # @property
-    # def controller(self):
-    #     return self._controller
-
-    # @property
-    # def model(self):
-    #     """Deprecated"""
-    #     return self._model
 
     def get_width(self) -> int:
         """
@@ -209,12 +189,6 @@ class _AbstractGraphNode(SortableGraphicsItem):
         """
         return [_ * -.5 for _ in self._get_bounding_dimensions()]
 
-    def set_controller(self, controller):
-        self._controller = controller
-
-    def set_model(self, model):
-        self._model = model
-
     def set_node_color(self, color):
         assert isinstance(color, (QColor, Qt.GlobalColor)), (
             f'Expected a QColor, got: {color} of type: {type(color)}.')
@@ -231,17 +205,17 @@ class _AbstractGraphNode(SortableGraphicsItem):
         for edge in self._edges:
             edge().adjust()
 
-    def set_position(self, position):
+    def set_position(self, position: Vector2D):
         """
         Place the given node at given position and update its edges
-        :param position: x, y position
-        :type position:  (int, int), [int, int]
+        Args:
+            position: x, y position
         """
         if not position:
             raise ValueError(f'Expected a position, got {position}')
         q_pos = QPointF(*position)
         self.setPos(q_pos)
-        self.update_edges()
+        self.update_edges()  # TODO - Restore Later
 
     def boundingRect(self):
         x, y = self._get_bounding_center()
@@ -250,28 +224,33 @@ class _AbstractGraphNode(SortableGraphicsItem):
 
     def mousePressEvent(self, event):
         self.update()
-        QGraphicsItem.mousePressEvent(self, event)
+        QGraphicsRectItem.mousePressEvent(self, event)
 
     def mouseReleaseEvent(self, event):
         self.update()
-        QGraphicsItem.mouseReleaseEvent(self, event)
+        QGraphicsRectItem.mouseReleaseEvent(self, event)
 
     def hoverEnterEvent(self, event):
+        """TODO - FIX CRASH ISSUES"""
         if self.isUnderMouse():
             # self.model.add_hovered_graph_node(self)  # model is deprecated
-            self.graph_node_is_hovered.emit(self)
+            # self.graph_node_is_hovered.emit(self)
+            print(f'{self} is under mouse')
 
         # Call the base class implementation to enable default behavior
-        QGraphicsItem.hoverEnterEvent(self, event)
+        QGraphicsRectItem.hoverEnterEvent(self, event)
 
     def hoverLeaveEvent(self, event):
-        try:
-            # self.model.remove_hovered_graph_node(self)  # model is deprecated
-            self.graph_node_no_longer_hovered.emit(self)
-        except KeyError as e:
-            pass
+        """TODO - FIX CRASH ISSUES"""
+        print(f'{self} is no longer under mouse')
+        # try:
+        #     # self.model.remove_hovered_graph_node(self)  # model is deprecated
+        #     # self.graph_node_no_longer_hovered.emit(self)
+        #     print(f'{self} is no longer under mouse')
+        # except KeyError as e:
+        #     pass
         # Call the base class implementation to enable default behavior
-        QGraphicsItem.hoverLeaveEvent(self, event)
+        QGraphicsRectItem.hoverLeaveEvent(self, event)
 
     def paint(self, painter, option, widget):
         painter.setRenderHint(QPainter.Antialiasing)
@@ -284,3 +263,5 @@ class _AbstractGraphNode(SortableGraphicsItem):
         # Text ----------------------------------------------------------------
         painter.setPen(self.pen)
         painter.setFont(self.font)
+
+        # paint method incomplete. Please use with subclassed behavior.

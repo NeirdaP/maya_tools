@@ -7,6 +7,10 @@ from supa.lib.py_tools.features.pymonk.view.body._abstract_asset_edit_widget \
     import _AbstractAssetEditWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.new_graph.new_graphics_scene import \
+    NewGraphicsScene
+from supa.lib.py_tools.features.pymonk.view.body.tabs.new_graph.new_graphics_view import \
+    NewGraphicsView
 from supa.lib.py_tools.features.pymonk.view.body.tabs.picker.\
     anim_picker_tab_widget import AnimPickerTabWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.guides.guides_tab_widget\
@@ -24,7 +28,7 @@ class AssetEditWidget(_AbstractAssetEditWidget):
     - A GuidesGraphWidget
     - An AnimPickerGraph (inherited)
     """
-    tab_changed = Signal(GraphWidget)
+    tab_changed = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -33,7 +37,15 @@ class AssetEditWidget(_AbstractAssetEditWidget):
         self.guides_tab = GuidesTabWidget(parent=self)
         self.picker_tab = AnimPickerTabWidget(parent=self)
 
-        self.tabs = (self.limbs_tab, self.guides_tab, self.picker_tab)
+        self.tabs = (self.limbs_tab,
+                     self.guides_tab,
+                     self.picker_tab
+                     )
+
+        # scene = NewGraphicsScene(parent=self)
+        # scene.addText('New Scene')
+        # view = NewGraphicsView(scene)
+        # self.tabs = [view]
 
         # Tabs ----------------------------------------------------------------
         self.tab_widget = QTabWidget(parent=self)
@@ -48,9 +60,22 @@ class AssetEditWidget(_AbstractAssetEditWidget):
 
         self.layout().addWidget(self.tab_widget, 0, 1)
 
+        # initialize
+        self._current_tab = self.tabs[0]
+        self._current_graph = self.current_tab.graph
+
+    @property
+    def current_tab(self):
+        return self._current_tab
+
+    @property
+    def current_graph(self):
+        return self._current_graph
+
     @property
     def limb_settings(self):
-        return self.limbs_tab.limb_settings_widget
+        return None
+        # return self.limbs_tab.limb_settings_widget
 
     @property
     def custom_context_menu_requested(self):
@@ -61,4 +86,6 @@ class AssetEditWidget(_AbstractAssetEditWidget):
         return self.asset_edit_widget.hovered_graph_nodes
 
     def emit_graph_changed(self, index):
-        self.tab_changed.emit(self.tabs[index].graph)
+        self._current_tab = self.tabs[index]
+        self._current_graph = self.current_tab.graph
+        self.tab_changed.emit()

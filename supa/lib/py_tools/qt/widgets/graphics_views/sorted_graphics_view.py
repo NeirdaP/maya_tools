@@ -1,9 +1,9 @@
-from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_pixmap_item import \
-    SortableGraphicsPixmapItem
-from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import \
-    SortableGraphicsItem
-from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_view import \
-    SmartGraphicsView
+from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_pixmap_item\
+    import SortableGraphicsPixmapItem
+from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import(
+    SortableGraphicsItem)
+from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_view import (
+    SmartGraphicsView)
 
 
 class SortedGraphicsView(SmartGraphicsView):

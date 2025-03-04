@@ -8,8 +8,8 @@ from smks_core.src.maya.rigging.smart_create import Mode
 
 from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
     NameInputDialog)
-from supa.lib.py_tools.qt.utils import get_tool_tip
-from smks_core.src.python.functions import get_nice_name_from_function
+from smks_core.src.python.functions import (get_nice_name_from_function,
+                                            get_tool_tip_from_function)
 from supa.lib.py_tools.qt.widgets.resize_controller_ui import (
     ResizeControllerLayout)
 
@@ -62,7 +62,7 @@ class SelectionDialog(QDialog):
         for callback, color in callbacks:
             button = QPushButton(get_nice_name_from_function(callback))
             button.clicked.connect(callback)
-            button.setToolTip(get_tool_tip(callback))
+            button.setToolTip(get_tool_tip_from_function(callback))
             button.setStyleSheet('QPushButton {color: %s}' % color)
             h_layout.addWidget(button)
 
@@ -93,12 +93,12 @@ class SelectionDialog(QDialog):
 class ResizeDialog(QDialog):
     """Controller Resize."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, parent=None):
         """."""
         # super(ResizeDialog, self).__init__(
         #     parent=parent,
         #     f=QtCore.Qt.WindowStaysOnTopHint | QtCore.Qt.WindowCloseButtonHint)
-        super().__init__(*args, **kwargs)
+        super().__init__(parent=parent)
         self.setWindowTitle("Resize shapes")
         self.setModal(False)
         self.setLayout(ResizeControllerLayout())

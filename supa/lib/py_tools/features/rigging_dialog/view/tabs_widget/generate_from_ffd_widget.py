@@ -1,67 +1,66 @@
 """GenerateItemsFromFfdWidget"""
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 
-from smks_core.src.python.properties import ctrl_property
-from supa.lib.py_tools.qt.layouts.right_to_left_axis_combo_menu_layout import \
-    RightToLeftAxisComboMenuLayout
+from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from supa.lib.py_tools.qt.layouts.right_to_left_axis_combo_menu_layout import (
+    RightToLeftAxisComboMenuLayout)
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class GenerateItemsFromFfdWidget(QWidget):
     """Rig Ffd."""
-    #  ____                _                   _
-    # |  _ \ ___  __ _  __| |       ___  _ __ | |_   _
-    # | |_) / _ \/ _` |/ _` |_____ / _ \| '_ \| | | | |
-    # |  _ <  __/ (_| | (_| |_____| (_) | | | | | |_| |
-    # |_| \_\___|\__,_|\__,_|      \___/|_| |_|_|\__, |
-    #                                            |___/
-    add_nulls = ctrl_property('add_nulls')
-    auto_rig = ctrl_property('auto_rig')
-    rig_mode = ctrl_property('rig_mode')
-    shape_preset = ctrl_property('shape_preset')
-    auto_color = ctrl_property('auto_color')
+    auto_skin_ffd_changed = Signal(bool)
+    ffd_right_to_left_axis_changed = Signal(Vector3D)
+    mirror_ffd_clicked = Signal()
+    generate_items_from_ffd_clicked = Signal()
 
-    auto_skin = ctrl_property('auto_skin', True)
-
-    def __init__(self,  *args, **kwargs):
+    def __init__(self,  parent=None):
         """Generate From Ffd Main Class."""
-        super().__init__(*args, **kwargs)
-        self._controller = None
+        super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
 
         label_layout = QHBoxLayout()
 
-        self.auto_skin_check_box = QCheckBox('Auto skin')
-        self.right_to_left_axis_layout = RightToLeftAxisComboMenuLayout()
+        self._auto_skin_check_box = QCheckBox('Auto skin')
+        self._auto_skin_check_box.stateChanged.connect(
+                self.auto_skin_ffd_changed.emit)
 
-        label_layout.addWidget(self.auto_skin_check_box)
+        self.right_to_left_axis_layout = RightToLeftAxisComboMenuLayout()
+        self.right_to_left_axis_layout.value_changed.connect(
+                self.ffd_right_to_left_axis_changed.emit)
+
+        label_layout.addWidget(self._auto_skin_check_box)
         label_layout.addLayout(self.right_to_left_axis_layout)
 
-        self.generate_items_from_ffd_btn = SmartButton(icon=SmartIcon('ffd'))
-        self.mirror_ffd_btn = SmartButton(icon=SmartIcon('ffd'))
+        generate_items_from_ffd_btn = SmartButton(
+                icon=SmartIcon('ffd'), text='Generate items from ffd')
+        generate_items_from_ffd_btn.clicked.connect(
+                self.generate_items_from_ffd_clicked.emit)
+
+        mirror_ffd_btn = SmartButton(icon=SmartIcon('ffd'), text='Mirror Ffd')
+        mirror_ffd_btn.clicked.connect(self.mirror_ffd_clicked.emit)
+
 
         self.layout().addLayout(label_layout)
-        self.layout().addWidget(self.generate_items_from_ffd_btn)
-        self.layout().addWidget(self.mirror_ffd_btn)
+        self.layout().addWidget(generate_items_from_ffd_btn)
+        self.layout().addWidget(mirror_ffd_btn)
 
         self.layout().addStretch()
 
-    @property
-    def controller(self):
-        return self._controller
-
-    def _set_auto_skin(self, state):
-        self.auto_skin_check_box.setChecked(state)
+    def set_auto_skin(self, state):
+        self._auto_skin_check_box.setChecked(state)
 
     def set_controller(self, controller):
+        raise DeprecationWarning('Please stop using set_controller')
         self._controller = controller
 
         self.right_to_left_axis_layout.set_controller(controller)
-        self.auto_skin_check_box.setChecked(self.auto_skin)
-        self.auto_skin_check_box.stateChanged.connect(self._set_auto_skin)
+        self._auto_skin_check_box.setChecked(self.auto_skin)
+        self._auto_skin_check_box.stateChanged.connect(self.set_auto_skin)
 
-        self.generate_items_from_ffd_btn.subscribe(
+        generate_items_from_ffd_btn.subscribe(
                 controller.generate_items_from_ffd)
         self.mirror_ffd_btn.subscribe(controller.mirror_ffd)

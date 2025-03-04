@@ -10,7 +10,7 @@ class AbstractButtonsWidget(QWidget):
 
     @staticmethod
     def _get_button(icon):
-        kwargs = {'label': False}
+        kwargs = {'text': None}
         return SmartButton(icon=icon, **kwargs)
 
     @staticmethod

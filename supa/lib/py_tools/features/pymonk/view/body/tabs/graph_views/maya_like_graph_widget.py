@@ -1,9 +1,10 @@
 from qtpy.QtWidgets import QGraphicsView
 from qtpy.QtWidgets import QGraphicsScene
-from qtpy.QtCore import Qt, QPointF
+from qtpy.QtCore import Qt
 
-from supa.lib.py_tools.qt.widgets.graphics_views.grid_graphics_view import \
-    GridGraphicsView
+from smks_core.src.logging import LOGGER
+from supa.lib.py_tools.qt.widgets.graphics_views.grid_graphics_view import (
+    GridGraphicsView)
 
 
 class MayaLikeGraphWidget(GridGraphicsView):
@@ -15,8 +16,9 @@ class MayaLikeGraphWidget(GridGraphicsView):
         self.last_mouse_pos = None  # Store the last mouse position
 
         # Scene
-        self.scene().setItemIndexMethod(QGraphicsScene.NoIndex)
-        # self.scene().selectionChanged.connect(self._selection_changed)
+        # TODO - Restore Later
+        LOGGER.warning('Restore later setItemIndexMethod')
+        # self.scene().setItemIndexMethod(QGraphicsScene.NoIndex)
 
         self.setCacheMode(QGraphicsView.CacheBackground)
 
@@ -30,8 +32,8 @@ class MayaLikeGraphWidget(GridGraphicsView):
         self.landmark_items = self.draw_landmarks()
 
     def mousePressEvent(self, event):
-        if event.button() == Qt.MiddleButton \
-                and event.modifiers() & Qt.AltModifier:
+        if (event.button() == Qt.MiddleButton
+                and event.modifiers() & Qt.AltModifier):
             self.alt_middle_pressed = True
             # self.last_mouse_pos = self.mapToScene(event.pos())
             self.last_mouse_pos = event.pos()
@@ -39,8 +41,8 @@ class MayaLikeGraphWidget(GridGraphicsView):
             super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event):
-        if event.button() == Qt.MiddleButton \
-                and event.modifiers() & Qt.AltModifier:
+        if (event.button() == Qt.MiddleButton
+                and event.modifiers() & Qt.AltModifier):
             self.alt_middle_pressed = False
             self.last_mouse_pos = None
         else:

@@ -1,3 +1,4 @@
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QCheckBox
 
 from supa.lib.py_tools.features.pymonk.view.\
@@ -8,9 +9,14 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class AbstractFooterWidget(QWidget):
+    refresh_clicked = Signal()
+    fit_view_clicked = Signal()
+    set_background_clicked = Signal()
+    select_additional_anims_clicked = Signal()
+    show_log_clicked = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self._controller = None
 
         refresh_icon = SmartIcon('refresh')
         fit_icon = SmartIcon('fit_view', color='yellow')
@@ -20,25 +26,28 @@ class AbstractFooterWidget(QWidget):
 
         patch_icon = SmartIcon('patch', color='yellow')
 
-        self.constraint_msh_grp_check_box = QCheckBox()
+        self.constraint_msh_grp_check_box = QCheckBox(parent=self)
         self.constraint_msh_grp_check_box.setToolTip('Constrain msh_grp')
 
-        self.refresh_btn = SmartButton(icon=refresh_icon, label=None)
-        self.fit_view_btn = SmartButton(icon=fit_icon, label=None)
-        self.set_background_btn = SmartButton(icon=image_icon, label=None)
-        self.select_additional_anims_btn = SmartButton(icon=select_icon,
-                                                       label=None)
-        self.show_log_btn = SmartButton(icon=show_log_icon, label=None)
+        self.refresh_btn = SmartButton(icon=refresh_icon, parent=self,
+                                       signal=self.refresh_clicked)
+        self.fit_view_btn = SmartButton(icon=fit_icon, parent=self,
+                                        signal=self.fit_view_clicked)
+        self.set_background_btn = SmartButton(
+                icon=image_icon, parent=self,
+                signal=self.set_background_clicked)
+        self.select_additional_anims_btn = SmartButton(
+                icon=select_icon, signal=self.select_additional_anims_clicked,
+                parent=self)
+        self.show_log_btn = SmartButton(
+                icon=show_log_icon, signal=self.show_log_clicked, parent=self)
 
         self.mirror_direction_radio_button_layout = (
             _MirrorDirectionRadioButtonLayout())
 
-    @property
-    def controller(self):
-        return self._controller
-
     def set_controller(self, ctrl):
-        self._controller = ctrl
+        raise DeprecationWarning('Please stop using set_controller method '
+                                 'and use signals instead.')
         subscribes = {
             self.refresh_btn: ctrl.update_current_asset_display,
             self.fit_view_btn: ctrl.fit_view,

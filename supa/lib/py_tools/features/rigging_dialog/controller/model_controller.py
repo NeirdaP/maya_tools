@@ -7,17 +7,13 @@ from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.maths.vectors.data_formats import Vector3D
 from smks_core.src.python.object_types import check_type
-from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller \
-    import MayaMVCController
 from supa.lib.py_tools.features.rigging_dialog.model import Model
-from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import (
-    RiggingDialog)
 
 
-class _ModelController(MayaMVCController):
+class ModelController(object):
 
-    def __init__(self, model: Model, view: RiggingDialog):
-        super().__init__(model, view)
+    def __init__(self, model: Model):
+        super().__init__()
         self._model = model
 
     @property
@@ -216,8 +212,6 @@ class _ModelController(MayaMVCController):
         Unused (To Remove or use later?)
         Args:
             axis:
-
-        Returns:
         """
         if axis == 'X':
             self.model.shape_scale = (-1, 1, 1)
@@ -228,11 +222,33 @@ class _ModelController(MayaMVCController):
         else:
             self.model.shape_scale = (1, 1, 1)
 
+    def set_auto_up_axis(self, auto_up_axis: Vector3D):
+        self.model.auto_up_axis = auto_up_axis
+
     def set_replace_shape(self, state):
         self.model.replace_shape = state
 
     def set_snap_targets(self, snap_targets: List):
         self.model.snap_targets = snap_targets
 
-    def set_auto_up_axis(self, auto_up_axis: Vector3D):
-        self.model.auto_up_axis = auto_up_axis
+    def set_show_local_axes(self, state):
+        self.model.show_local_axes = state
+
+    def set_auto_parent(self, state):
+        self.model.auto_parent = state
+
+    def set_auto_orient(self, state):
+        self.model.auto_orient = state
+
+    def set_auto_rig(self, state):
+        self.model.auto_rig = state
+
+    def set_auto_color(self, state):
+        self.model.auto_color = state
+
+    def set_auto_skin_ffd(self, value):
+        self.model.auto_skin_ffd = value
+
+    def set_ffd_right_to_left_axis(self, value):
+        self.model.ffd_right_to_left_axis = value
+

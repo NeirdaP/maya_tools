@@ -7,7 +7,7 @@ from .copy_skin_weights_buttons_widget import CopySkinWeightsButtonsWidget
 from .copy_skin_weights_options_widget import CopySkinWeightsOptionsWidget
 from .skin_proxy_copy_widget import SkinProxyCopyWidget
 from .icons import SmartIcon
-from ..utils import get_tool_tip
+from smks_core.src.python.functions import get_tool_tip_from_function
 
 
 class CopySkinWeightsWidget(QWidget):
@@ -42,7 +42,7 @@ class CopySkinWeightsWidget(QWidget):
                                     self.mass_buttons_widget,
                                     self.skin_proxy_widget)):
             tab_widget.addTab(widget, SmartIcon(widget.icon_name), '')
-            tab_widget.setTabToolTip(i, get_tool_tip(widget))
+            tab_widget.setTabToolTip(i, get_tool_tip_from_function(widget))
 
         self.layout().addWidget(options_group_box, stretch=0)
         self.layout().addWidget(tab_widget, stretch=1)

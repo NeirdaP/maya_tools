@@ -1,6 +1,7 @@
 import traceback
-from typing import Optional, List, Tuple
+from typing import Optional, List, Tuple, Dict, Any
 
+from qtpy.QtWidgets import QGraphicsView
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
@@ -30,6 +31,8 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_attributes\
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import \
+    get_edge_color
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
@@ -89,41 +92,41 @@ class _PymonkGraphViewController(PymonkViewController):
         self.read_only = False
 
         self._signal_to_slot_dict.update({
-            view.limbs_context_menu_requested: self.get_and_open_context_menu,
-            view.guides_context_menu_requested: self.get_and_open_context_menu,
-            view.graph_context_menu_requested: self.get_and_open_context_menu,
+            # view.limbs_context_menu_requested: self.get_and_open_context_menu,
+            # view.guides_context_menu_requested: self.get_and_open_context_menu,
+            # view.picker_context_menu_requested: self.get_and_open_context_menu,
 
-            view.limbs_selection_changed:
-                self.select_limb_models_from_graph_nodes,
+            # view.limbs_selection_changed:
+            #     self.select_limb_models_from_graph_nodes,
+            # view.guides_selection_changed: self.select_guides_from_graph_nodes,
+            # view.picker_selection_changed: self.select_anims_from_graph_nodes,
+            # view.limb_node_added: self.register_limb_node,
+            # view.guide_node_added: self.register_guide_node,
+            # view.picker_node_added: self.register_picker_node,
 
-            view.tab_changed: self.handle_tab_changed,
-
-            view.limb_settings.side_changed: self.set_limbs_attribute,
-            view.limb_settings.segments_changed: self.set_limbs_attribute,
-            view.limb_settings.rig_mode_changed: self.set_limbs_attribute,
-            view.limb_settings.aim_vector_changed: self.set_limbs_attribute,
-            view.limb_settings.up_vector_changed: self.set_limbs_attribute,
-            view.limb_settings.graph_direction_changed:
-                self.set_limbs_attribute,
-            view.limb_settings.secondary_graph_direction_changed:
-                self.set_limbs_attribute,
-            view.limb_settings.auto_follow_changed: self.set_limbs_attribute,
-            view.limb_settings.auto_mirror_changed: self.set_limbs_attribute,
-            view.limb_settings.left_handed_changed: self.set_limbs_attribute,
-            view.limb_settings.add_fk_changed: self.set_limbs_attribute,
-            view.limb_settings.is_fk_chain_changed: self.set_limbs_attribute,
-            view.limb_settings.add_ik_changed: self.set_limbs_attribute,
-            view.limb_settings.fk_orient_switch_changed:
-                self.set_limbs_attribute,
-            view.limb_settings.fk_parent_switch_changed:
-                self.set_limbs_attribute,
-            view.limb_settings.ik_parent_switch_changed:
-                self.set_limbs_attribute,
-            view.limb_settings.add_ribbon_changed: self.set_limbs_attribute,
-            view.limb_settings.sections_changed: self.set_limbs_attribute,
-            view.limb_settings.add_mid_anims_changed: self.set_limbs_attribute,
-            view.limb_settings.geometries_visibility_switch_changed:
-                self.set_limbs_attribute,
+            # Signals
+            # view.tab_changed: self.handle_tab_changed,
+            # view.side_changed: self.set_limbs_attribute,
+            # view.segments_changed: self.set_limbs_attribute,
+            # view.rig_mode_changed: self.set_limbs_attribute,
+            # view.aim_vector_changed: self.set_limbs_attribute,
+            # view.up_vector_changed: self.set_limbs_attribute,
+            # view.graph_direction_changed: self.set_limbs_attribute,
+            # view.secondary_graph_direction_changed: self.set_limbs_attribute,
+            # view.auto_follow_changed: self.set_limbs_attribute,
+            # view.auto_mirror_changed: self.set_limbs_attribute,
+            # view.left_handed_changed: self.set_limbs_attribute,
+            # view.add_fk_changed: self.set_limbs_attribute,
+            # view.is_fk_chain_changed: self.set_limbs_attribute,
+            # view.add_ik_changed: self.set_limbs_attribute,
+            # view.fk_orient_switch_changed: self.set_limbs_attribute,
+            # view.fk_parent_switch_changed: self.set_limbs_attribute,
+            # view.ik_parent_switch_changed: self.set_limbs_attribute,
+            # view.add_ribbon_changed: self.set_limbs_attribute,
+            # view.sections_changed: self.set_limbs_attribute,
+            # view.add_mid_anims_changed: self.set_limbs_attribute,
+            # view.geometries_visibility_switch_changed:
+            #     self.set_limbs_attribute,
         })
 
     # region Properties
@@ -561,26 +564,50 @@ class _PymonkGraphViewController(PymonkViewController):
             return self.get_node_from_limb_model(parent_limb_model)
         return None
 
-    def _recursive_draw_limb(self, graph: GraphWidget, limb: MayaLimb):
+    @staticmethod
+    def get_limb_node_settings(limb: MayaLimb) -> Dict[str, Any]:
+        limb_node_settings = {
+            'label': limb.unique_label.capitalize(),
+            'color': limb.color,
+            'edge_color': get_edge_color(limb),
+            'direction_x': limb.graph_direction.x,
+            'direction_y': limb.graph_direction.y,
+            'secondary_direction_x': limb.secondary_graph_direction.x,
+            'secondary_direction_y': limb.secondary_graph_direction.y,
+            'graph_offset': limb.graph_offset,
+            'segments': limb.segments,
+            'sub_parts': limb.sub_parts,
+            'guide_sub_parts': limb.guide_sub_parts,
+            'x_units': limb.graph_representation.get_x_units(),
+            'y_units': limb.graph_representation.get_y_units(),
+            'x_guide_units': limb.graph_representation.get_x_guide_units(),
+            'y_guide_units': limb.graph_representation.get_y_guide_units(),
+        }
+
+        return limb_node_settings
+
+    def _recursive_draw_limb(self, limb: MayaLimb):
         """
         Recursive function that goes through all children limbs in given
         limb's hierarchy.
         Args:
-            graph:
             limb: MayaLimb instance
 
         Raises:
             ValueError: if limb_model is False (Empty or None)
         """
-        check_type(graph, GraphWidget)
         check_type(limb.model, MayaLimbModel)
 
         # Set new node's position
-        graph.draw_limb(limb, parent_node=self._get_parent_node(limb))
+        parent_node = self._get_parent_node(limb)
+        LOGGER.info(f'parent_node: {parent_node}')
+        limb_node_settings = self.get_limb_node_settings(limb)
+        self.view.draw_limb(limb_node_settings, parent_node=None)
+        # view.draw_limb({'rect': (0, 0, 50, 50),'name': 'bob'})
 
         for child in get_children_limbs(limb):  # Recursively draw
             # children (if any)
-            self._recursive_draw_limb(graph, child)
+            self._recursive_draw_limb(child)
 
     def set_limbs_attribute(self, attribute_name: LimbAttribute, value):
         for limb in self.selected_limbs:
@@ -605,13 +632,13 @@ class _PymonkGraphViewController(PymonkViewController):
         Initiates the drawing of given asset limbs starting from its
         root_limb_model.
         """
-        graph = self.view.current_graph
-        graph.set_read_only(self.read_only)
-        LOGGER.info(f'Initializing using: {graph.initialize}')
-        graph.initialize(asset=asset)
+        # graph.set_read_only(self.read_only)
+        # LOGGER.info(f'Initializing using: {graph.initialize}')
+        LOGGER.warning(f'Restore later: graph.initialize(asset)')
+        # graph.initialize(asset=asset)
 
         if asset and asset.root:
-            self._recursive_draw_limb(graph, asset.root)
+            self._recursive_draw_limb(asset.root)
 
     def store_graph_position(self):
         """
@@ -685,7 +712,7 @@ class _PymonkGraphViewController(PymonkViewController):
         self.view.initialize()
         self.model.limbs.clear_nodes()
         self.model.guides.clear_nodes()
-        self.model.controllers.clear_nodes()
+        self.model.picker.clear_nodes()
         try:
             asset = self.current_asset
             # self.view.set_asset_name(asset.name)
@@ -702,28 +729,40 @@ class _PymonkGraphViewController(PymonkViewController):
         self.view.current_graph.fit_view()
         # self.set_mode(self.model.current_root_limb_model_index)
 
-    def select_limb_models_from_graph_nodes(self):
+    def select_limb_models_from_graph_nodes(self, nodes: List[GraphNode]):
         """
         Select limb_models based on graph_nodes currently selected in the view.
         """
-        selected_limb_models = self.get_selected_limb_models()
-        select_items(selected_limb_models)
+        LOGGER.info(f'nodes: {nodes}')
+        # selected_limb_models = self.get_selected_limb_models()
+        # select_items(selected_limb_models)
 
-    def select_anims_from_graph_nodes(self):
+    def select_guides_from_graph_nodes(self, nodes: List[GraphNode]):
         """
         Select animation controllers based on graph_nodes currently selected in
         the view.
         """
-        selected_anims = self.get_selected_anims()
-        select_items(selected_anims)
+        LOGGER.info(f'nodes: {nodes}')
+        # selected_guides = self.get_selected_guides()
+        # select_items(selected_guides)
 
-    def select_guides_from_graph_nodes(self):
+    def select_anims_from_graph_nodes(self, nodes: List[GraphNode]):
         """
         Select animation controllers based on graph_nodes currently selected in
         the view.
         """
-        selected_guides = self.get_selected_guides()
-        select_items(selected_guides)
+        LOGGER.info(f'nodes: {nodes}')
+        # selected_anims = self.get_selected_anims()
+        # select_items(selected_anims)
+
+    def register_limb_node(self, node: GraphNode, limb_model: MayaLimbModel):
+        self.model.limbs.register_node(node, limb_model)
+
+    def register_guide_node(self, node: GraphNode, limb_model: MayaLimbModel):
+        self.model.guides.register_node(node, limb_model)
+
+    def register_picker_node(self, node: GraphNode, limb_model: MayaLimbModel):
+        self.model.picker.register_node(node, limb_model)
 
     @update_asset_display
     def select_and_apply_preset(self):

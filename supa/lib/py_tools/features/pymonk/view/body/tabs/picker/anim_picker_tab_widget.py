@@ -20,4 +20,4 @@ class AnimPickerTabWidget(AbstractTabWidget):
 
     def set_controller(self, controller):
         super().set_controller(controller)
-        self.graph.set_model(self.model.controllers)
+        self.graph.set_model(self.model.picker)

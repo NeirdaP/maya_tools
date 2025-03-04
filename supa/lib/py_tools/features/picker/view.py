@@ -6,7 +6,7 @@ from qtpy.QtCore import Qt
 from ...qt.colors.enums import StyleColor
 from ...qt.dialogs.maya_dialog import MayaDialog
 from ...qt.styles.tools import get_style
-from ...qt.utils import get_tool_tip
+from smks_core.src.python.functions import get_tool_tip_from_function
 from . import picker_graph
 from ...qt.widgets.buttons.smart_button import SmartButton
 
@@ -149,7 +149,7 @@ class View(MayaDialog):
             button = QPushButton(nice_name)
             button.clicked.connect(callback)
             if callback.__doc__:
-                button.setToolTip(get_tool_tip(callback))
+                button.setToolTip(get_tool_tip_from_function(callback))
             buttons_menu_layout.addWidget(button)
         # ----------------------------------------------------------------------
 

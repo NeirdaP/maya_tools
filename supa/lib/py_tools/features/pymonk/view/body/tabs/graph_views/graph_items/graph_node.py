@@ -5,8 +5,6 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt, QRectF
 from qtpy.QtGui import QPen, QTextOption
 
-from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.settings.graph_settings import GraphSettings
 from smks_core.src.python.maths.constants import AXES_2D
 
@@ -20,53 +18,34 @@ class GraphNode(_AbstractGraphNode):
     """
     Class that represents a common QGraphicsItem node that should be uses in
     Pymonk QGraphicsScenes.
+    Extended AbstractGraphNode that has a direction and variable width a height
+        based on its attributes' value.
+        for each attribute in add_fk, add_ik, add_ribbon, add_ik_spline
     Methods:
         - set_direction: to specify node's new graph direction (either x or y).
         - set_segments: specify the amount of segments the nod should display,
         affecting its width and height, based its direction.
     """
-    """
-        Extended AbstractGraphNode that has a direction and variable width a height
-        based on its attributes' value.
-        for each attribute in add_fk, add_ik, add_ribbon, add_ik_spline
-        """
     Type = _AbstractGraphNode.Type + 1
 
-    def type(self):
-        return GraphNode.Type
-
-    @staticmethod
-    def _get_badge_dimensions() -> Tuple[int, int]:
-        """
-        Returns:
-            Tuple of pixel dimensions (width, height)
-        """
-        width = GraphSettings.GRID_UNIT
-        height = GraphSettings.GRID_UNIT
-        return width, height
-
-    def __init__(
-            self, graph_widget, limb: MayaLimb, *args, **kwargs):
-        super().__init__(graph_widget, limb, *args, **kwargs)
-        # limb settings
-        self._direction_x = limb.graph_direction[0]
-        self._direction_y = limb.graph_direction[1]
-        self._secondary_direction_x = limb.secondary_graph_direction[0]
-        self._secondary_direction_y = limb.secondary_graph_direction[1]
-        self._segments = limb.segments
-        self._sub_parts = limb.sub_parts
-        self._guide_sub_parts = limb.guide_sub_parts
-        self._x_units = limb.graph_representation.get_x_units()
-        self._y_units = limb.graph_representation.get_y_units()
-        self._x_guide_units = limb.graph_representation.get_x_guide_units()
-        self._y_guide_units = limb.graph_representation.get_y_guide_units()
+    def __init__(self, limb_node_settings, color=Qt.yellow, parent=None):
+        super().__init__(limb_node_settings, color, parent=parent)
+        self._direction_x = limb_node_settings['direction_x']
+        self._direction_y = limb_node_settings['direction_y']
+        self._secondary_direction_x = limb_node_settings['secondary_direction_x']
+        self._secondary_direction_y = limb_node_settings['secondary_direction_y']
+        self._segments = limb_node_settings['segments']
+        self._sub_parts = limb_node_settings['sub_parts']
+        self._guide_sub_parts = limb_node_settings['guide_sub_parts']
+        self._x_units = limb_node_settings['x_units']
+        self._y_units = limb_node_settings['y_units']
+        self._x_guide_units = limb_node_settings['x_guide_units']
+        self._y_guide_units = limb_node_settings['y_guide_units']
 
         # dimensions property's private attribute
         self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
 
-        # optional callback for position update
-        self._position_callback = None
-
+    # region Properties
     @property
     def direction_x(self):
         return self._direction_x
@@ -120,14 +99,6 @@ class GraphNode(_AbstractGraphNode):
         self._dimensions = dimensions
 
     @property
-    def position_callback(self):
-        """
-        :return: stored position_callback.
-        :rtype: function, None.
-        """
-        return self._position_callback
-
-    @property
     def text_option(self):
         text_option = QTextOption()
         text_option.setAlignment(Qt.AlignTop | Qt.AlignLeft)
@@ -155,32 +126,6 @@ class GraphNode(_AbstractGraphNode):
         max_y = self.get_height() * .5
         return max_y
 
-    def _get_slots_from_centers_and_sub_parts(
-            self, x_centers, y_centers, sub_parts):
-        direction_x = self.direction_x
-        direction_y = self.direction_y
-        secondary_direction_x = self.secondary_direction_x
-        secondary_direction_y = self.secondary_direction_y
-        slots = OrderedDict()
-        if direction_x and not direction_y:
-            if direction_x < 0:
-                x_centers.reverse()
-            if secondary_direction_y < 0:
-                y_centers.reverse()
-            for y, sub_type in zip(y_centers, sub_parts):
-                slots[sub_type] = [(x, y) for x in x_centers]
-        elif direction_y and not direction_x:
-            if direction_y < 0:
-                y_centers.reverse()
-            if secondary_direction_x < 0:
-                x_centers.reverse()
-            for x, sub_type in zip(x_centers, sub_parts):
-                slots[sub_type] = [(x, y) for y in y_centers]
-        else:
-            NodeDirectionError(f'Expected one direction x or y, got: '
-                               f'{direction_x}, {direction_y}.')
-        return slots
-
     @property
     def slots(self) -> OrderedDict:
         """
@@ -200,12 +145,28 @@ class GraphNode(_AbstractGraphNode):
         return self._get_slots_from_centers_and_sub_parts(
                 self.get_guide_x_centers(), self.get_guide_y_centers(),
                 self.guide_sub_parts)
+    # endregion
 
-    def get_width(self):
+    # region Static Methods
+    @staticmethod
+    def _get_badge_dimensions() -> Tuple[int, int]:
         """
-        Return node width in pixel based on GRID_UNIT and the amount of x_units.
-        :return: GraphSettings.GRID_UNIT * self.x_units
-        :rtype: int
+        Returns:
+            Tuple of pixel dimensions (width, height)
+        """
+        width = GraphSettings.GRID_UNIT
+        height = GraphSettings.GRID_UNIT
+        return width, height
+    # endregion
+
+    # region Public Methods
+    def type(self):
+        return GraphNode.Type
+
+    def get_width(self) -> int:
+        """
+        Returns:
+            GraphSettings.GRID_UNIT * self.x_units
         """
         unit = self.unit
         x_units = self.x_units
@@ -213,7 +174,7 @@ class GraphNode(_AbstractGraphNode):
         assert (int(x_units) == x_units), f'Expected int, got {type(x_units)}.'
         return unit * x_units
 
-    def get_height(self):
+    def get_height(self) -> int:
         """
         Return node height in pixel base on GRID_UNIT and the amount of y_units.
         :return: GraphSettings.GRID_UNIT * self.x_units
@@ -224,16 +185,6 @@ class GraphNode(_AbstractGraphNode):
         assert isinstance(unit, int), f'Expected int, got {type(unit)}.'
         assert (int(y_units) == y_units), f'Expected int, got {type(y_units)}.'
         return unit * y_units
-
-    def _get_dimensions(self):
-        """
-        Return a couple of pixel values for both width and height.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
-        """
-        width = self.get_width()
-        height = self.get_height()
-        return width, height
 
     def get_splits(self):
         """
@@ -333,12 +284,12 @@ class GraphNode(_AbstractGraphNode):
         Subclassing of built function that watches any change on Graph items.
         If an item position change occurs, update the edges linking the nodes
         together.
-        :param change: type of change
-        :type change:
-        :param value:
-        :type value:
-        :return: inherited return value from mother class.itemChange method
-        :rtype: Unknown
+        Args:
+            change: type of change
+            value:
+
+        Returns:
+            inherited return value from mother class.itemChange method
         """
         if change == QGraphicsItem.ItemPositionChange:
             self.update_edges()
@@ -348,13 +299,6 @@ class GraphNode(_AbstractGraphNode):
             node_size = (
             self.boundingRect().width(), self.boundingRect().height())
 
-            if self.position_callback:
-                self.controller.add_position_to_update(self, position)
-                try:
-                    self.position_callback()  # self.model.add_size_to_update(self, node_size)  # self.controller.set_pymel_graph_size()
-
-                except RuntimeError as e:
-                    LOGGER.error(str(e))
         return super().itemChange(change, value)
 
     def paint(self, painter, option, widget):
@@ -378,3 +322,42 @@ class GraphNode(_AbstractGraphNode):
         for p1, p2 in splits:
             painter.setPen(QPen(splits_line_color, 0))
             painter.drawLine(QPointF(*p1), QPointF(*p2))
+    # endregion
+
+    # region Private Methods
+    def _get_slots_from_centers_and_sub_parts(
+            self, x_centers, y_centers, sub_parts):
+        direction_x = self.direction_x
+        direction_y = self.direction_y
+        secondary_direction_x = self.secondary_direction_x
+        secondary_direction_y = self.secondary_direction_y
+        slots = OrderedDict()
+        if direction_x and not direction_y:
+            if direction_x < 0:
+                x_centers.reverse()
+            if secondary_direction_y < 0:
+                y_centers.reverse()
+            for y, sub_type in zip(y_centers, sub_parts):
+                slots[sub_type] = [(x, y) for x in x_centers]
+        elif direction_y and not direction_x:
+            if direction_y < 0:
+                y_centers.reverse()
+            if secondary_direction_x < 0:
+                x_centers.reverse()
+            for x, sub_type in zip(x_centers, sub_parts):
+                slots[sub_type] = [(x, y) for y in y_centers]
+        else:
+            NodeDirectionError(f'Expected one direction x or y, got: '
+                               f'{direction_x}, {direction_y}.')
+        return slots
+
+    def _get_dimensions(self):
+        """
+        Return a couple of pixel values for both width and height.
+        :return: return a tuple with (width, height)
+        :rtype: (int, int)
+        """
+        width = self.get_width()
+        height = self.get_height()
+        return width, height
+    # endregion

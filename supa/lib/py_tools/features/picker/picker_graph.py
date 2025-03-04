@@ -244,7 +244,7 @@ class PickerGraph(QtWidgets.QGraphicsView):
                 if cell_index > -1:
 
                     # Get controller name
-                    controller = grid_instance.controllers[cell_index]
+                    controller = grid_instance.picker[cell_index]
 
                     # Get controller color
                     color = grid_instance.color_dict.get(controller,

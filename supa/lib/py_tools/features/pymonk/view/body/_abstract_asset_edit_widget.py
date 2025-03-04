@@ -1,5 +1,6 @@
 from qtpy.QtWidgets import QWidget, QGridLayout
 
+from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.view.body.tabs.picker.\
     anim_picker_tab_widget import AnimPickerTabWidget
 
@@ -18,7 +19,7 @@ class _AbstractAssetEditWidget(QWidget):
 
         # Graph Layout --------------------------------------------------------
         # self.anim_picker_graph = PickerGraphWidget()
-        self.picker_tab = AnimPickerTabWidget()
+        # self.picker_tab = AnimPickerTabWidget()
 
     @property
     def refresh(self) -> bool:
@@ -44,7 +45,8 @@ class _AbstractAssetEditWidget(QWidget):
     def initialize(self):
         self.setEnabled(True)
         for tab in self.tabs:
-            tab.graph.initialize()
+            LOGGER.warning('To restore later')
+            # tab.graph.initialize()
 
     def set_current_limbs(self, selected_limbs, limbs_dict):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)

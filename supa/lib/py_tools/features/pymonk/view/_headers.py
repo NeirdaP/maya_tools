@@ -6,9 +6,8 @@ from qtpy.QtWidgets import QGridLayout
 from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtWidgets import QComboBox
 
-from supa.lib.py_tools.features.pymonk.view.body.buttons import (GreenButton,
-                                                                 YellowButton,
-                                                                 RedButton)
+from supa.lib.py_tools.qt.buttons.round_buttons import (GreenButton, RedButton,
+                                                        YellowButton)
 
 
 class AssetComboBox(QComboBox):
@@ -89,15 +88,15 @@ class PymonkHeader(_BaseHeader):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
-        create_asset_btn = GreenButton(icon='plus')
-        create_asset_btn.clicked.connect(self.create_asset_clicked.emit)
-
-        delete_asset_btn = RedButton(icon='minus')
-        delete_asset_btn.clicked.connect(self.delete_asset_clicked.emit)
-
-        rename_asset_btn = YellowButton(icon='set_value')
-        rename_asset_btn.clicked.connect(self.rename_asset_clicked.emit)
-
+        create_asset_btn = GreenButton(icon='plus',
+                                       signal=self.create_asset_clicked,
+                                       parent=self)
+        delete_asset_btn = RedButton(icon='minus',
+                                     signal=self.delete_asset_clicked,
+                                     parent=self)
+        rename_asset_btn = YellowButton(icon='set_value',
+                                        signal=self.rename_asset_clicked,
+                                        parent=self)
         self.setLayout(QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 

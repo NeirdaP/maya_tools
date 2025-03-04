@@ -1,6 +1,6 @@
+from PySide2.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QCheckBox,
                             QLabel)
-from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
@@ -12,11 +12,18 @@ class UpdateShapeWidget(QWidget):
 
     Update (add/replace) selected item's shape.
     """
+    update_shape_from_preset_clicked = Signal()
+    update_shape_with_locator_clicked = Signal()
+    update_shape_from_last_selected_clicked = Signal()
+    update_shape_from_vertices_clicked = Signal()
+    select_cvs_clicked = Signal()
+    export_shape_data_clicked = Signal()
+    import_shape_data_clicked = Signal()
+    replace_shape_changed = Signal(bool)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self,parent=None):
         """Constructor."""
-        super(UpdateShapeWidget, self).__init__(*args, **kwargs)
-        self._controller = None
+        super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
 
@@ -28,7 +35,9 @@ class UpdateShapeWidget(QWidget):
         # Replace check Box ---------------------------------------------------
         replace_shape_layout = QHBoxLayout()
 
-        self.replace_shape_check_box = QCheckBox()
+        self.replace_shape_check_box = QCheckBox(parent=self)
+        self.replace_shape_check_box.stateChanged.connect(
+                self.replace_shape_changed.emit)
         self.replace_shape_check_box.setToolTip(
             'Check if you want any previous shape to be removed during the '
             'update\nUncheck if you want to keep previous shape during the '
@@ -97,29 +106,6 @@ class UpdateShapeWidget(QWidget):
         h_layout.addWidget(self.import_shape_data_btn)
 
         self.layout().addStretch()
-
-    # Read-only controller properties
-    transform_type = ctrl_property('transform_type')
-    shape_preset = ctrl_property('shape_preset')
-    shape_direction = ctrl_property('shape_direction')
-    selected_items = ctrl_property('selected_items')
-    selected_curves = ctrl_property('selected_curves')
-    # Read-wright controller properties
-    replace_shape = ctrl_property('replace_shape', True)
-
-    @property
-    def controller(self):
-        return self._controller
-
-    # @property
-    # def replace_shape(self):
-    #     return self.replace_shape_check_box.isChecked()
-
-    # @property
-    # def shape_scale(self):
-    #     LOGGER.debug('self.controller.shape_scale: {}'.format(
-    #         self.controller.shape_scale))
-    #     return self.controller.shape_scale
 
     def set_controller(self, controller):
         self._controller = controller

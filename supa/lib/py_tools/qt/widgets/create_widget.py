@@ -1,9 +1,8 @@
-from smks_core.src.logging import LOGGER
-from qtpy import QtWidgets
+from qtpy.QtCore import Signal
+from qtpy.QtWidgets import QGridLayout, QWidget, QVBoxLayout, QGroupBox
 
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     import SnapItemsWidget
-from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .display_widget import DisplayWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
@@ -13,67 +12,40 @@ from supa.lib.py_tools.qt.widgets._create_from_loops_widget import (
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
-# class CreateWidgetModel(extendable_model.ExtendableModel):
-#     """Attributes holder models."""
-#     def __init__(self):
-#         """Initialize constructor."""
-#         super(CreateWidgetModel, self).__init__()
+class ButtonsLayout(QWidget):
+    create_dag_nodes_clicked = Signal()
+    create_multiple_dag_nodes_clicked = Signal()
 
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+        self.setLayout(QGridLayout())
 
-class ButtonsLayout(QtWidgets.QWidget):
-    def __init__(self, *args, **kwargs):
-        super(ButtonsLayout, self).__init__(*args, **kwargs)
-        self._controller = None
-        self.setLayout(QtWidgets.QGridLayout())
+        create_button = SmartButton()
+        create_button.clicked.connect(self.create_dag_nodes_clicked.emit)
+
+        create_multiple_button = SmartButton()
+        create_multiple_button.clicked.connect(
+                self.create_multiple_dag_nodes_clicked.emit)
 
         settings = (
-            (self._create, 5, -1),
+            (create_button, 5, -1),
             (self._create_multiple, 5, -1),
-            # (self._set_color, 0, False),
-            # (self.controller.resize, 0, False),
         )
         for column, (callback, stretch_value, label) in enumerate(settings):
-            LOGGER.debug('callback: {}'.format(callback))
-            LOGGER.debug('label: {}'.format(label))
             button = SmartButton(callback, label=label)
             self.layout().addWidget(button, 0, column)
             self.layout().setColumnStretch(column, stretch_value)
 
-    @property
-    def controller(self):
-        return self._controller
 
-    # @decorators.notify_user
-    # def _set_color(self):
-    #     self.controller.set_color()
-
-    @decorators.show_error_dialog
-    def _create(self):
-        """Create items."""
-        self.controller.create_items()
-
-    @decorators.show_error_dialog
-    def _create_multiple(self):
-        """Create items."""
-        self.controller.create_multiple_items()
-
-    def set_controller(self, controller):
-        self._controller = controller
-
-
-class CreateWidget(QtWidgets.QWidget):
+class CreateWidget(QWidget):
     """Create Items."""
-    def __init__(self, *args, **kwargs):
+    def __init__(self, parent=None):
         """Initialize Constructor."""
-        super(CreateWidget, self).__init__(*args, **kwargs)
-        self._controller = None
+        super().__init__(parent=parent)
 
-        # self.controller.extend_model(SnapItemsUiModel())
-        # self.controller.extend_model(RivetsUiModel())
+        self.setLayout(QVBoxLayout())
 
-        self.setLayout(QtWidgets.QVBoxLayout())
-
-        grid_layout = QtWidgets.QGridLayout()
+        grid_layout = QGridLayout()
         settings = (
             ('Create', ButtonsLayout),
             ('Snap', SnapItemsWidget),
@@ -82,16 +54,7 @@ class CreateWidget(QtWidgets.QWidget):
             ('Loops', CreateFromLoopsWidget),
         )
         for i, (group_name, widget) in enumerate(settings):
-            LOGGER.debug('group_name: {}'.format(group_name))
-            label = QtWidgets.QGroupBox(group_name)
+            label = QGroupBox(group_name)
             grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(widget(), i, 1)
         self.layout().addLayout(grid_layout)
-
-    @property
-    def controller(self):
-        return self._controller
-
-    def set_controller(self, controller):
-        self._controller = controller
-

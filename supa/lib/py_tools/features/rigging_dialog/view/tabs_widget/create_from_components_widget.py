@@ -1,4 +1,5 @@
 """Create From Loops Ui Module."""
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QLineEdit, QVBoxLayout, QGridLayout,
                             QLabel, QHBoxLayout)
 
@@ -7,96 +8,73 @@ from smks_core.src.maya.decorators import warn_symmetry
 
 from smks_core.src.maya.selection.pymel import get_selected_items
 from smks_core.src.maya.selection.pymel import select_items
-from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from supa.lib.py_tools.qt.widgets.smart_widget import SmartWidget
 
 
-class CreateFromComponentsWidget(QWidget):
+class CreateFromComponentsWidget(SmartWidget):
     """Create From Loops."""
-    @staticmethod
-    def get_button(callback):
-        return SmartButton(callback,
-                           SmartIcon(callback.__name__.split('_')[1]),
-                           label=False)
 
-    # Read/wright properties
-    # default value is defined in this class.
-    center_selection_seq = ctrl_property('center_selection_seq', [])
-    reselect_loop_idx = ctrl_property('reselect_loop_idx', 0)
-    ups_selection_seq = ctrl_property('ups_selection_seq', [])
-    reselect_up_idx = ctrl_property('reselect_up_idx', 0)
-    auto_parent = ctrl_property('auto_parent', True)
-    auto_orient = ctrl_property('auto_orient', True)
-    show_local_axis = ctrl_property('show_local_axis', True)
+    add_loop_clicked = Signal()
+    remove_loop_clicked = Signal()
+    reset_loops_clicked = Signal()
+    reselect_loop_clicked = Signal()
+    add_up_clicked = Signal()
+    remove_up_clicked = Signal()
+    reset_ups_clicked = Signal()
+    reselect_up_clicked = Signal()
+    generate_items_from_loops_clicked = Signal()
 
-    # Read Only properties
-    mirror_plane_index = ctrl_property('mirror_plane_index')
-    mirror_plane = ctrl_property('mirror_plane')
-    selected_items = ctrl_property('selected_items')
-    base_name = ctrl_property('base_name')
-    transform_type = ctrl_property('transform_type')
-    shape_type = ctrl_property('shape_type')
-    shape_preset = ctrl_property('shape_preset')
-    auto_rig = ctrl_property('auto_rig')
-    naming_convention = ctrl_property('naming_convention')
-    item_type = ctrl_property('item_type')
-    # orient = ctrl_property('orient')
-    suffix = ctrl_property('suffix')
-
-    def __init__(self, *args, **kwargs):
+    def __init__(self, parent=None):
         """Initialize Constructor."""
-        super().__init__(*args, **kwargs)
-        self._controller = None
-
+        super().__init__(parent=parent)
         self.setLayout(QVBoxLayout())
         # self.layout().setContentsMargins(0, 0, 0, 0)
 
-        self.loops_selection_line = QLineEdit()
-        self.ups_selection_line = QLineEdit()
-        self.reselect_loop_line = QLineEdit()
-        self.reselect_up_line = QLineEdit()
-
         grid_layout = QGridLayout()
 
-        grid_layout.addWidget(QLabel('Loop'), 0, 0)
-        grid_layout.addWidget(self.get_button(self._add_loop_selection),
-                              0, 1)
-        grid_layout.addWidget(self.loops_selection_line, 0, 2)
-        grid_layout.addWidget(self.get_button(self._remove_last_loop_selection),
-                              0, 3)
-        grid_layout.addWidget(self.get_button(self._reset_loop_selection),
-                              0, 4)
-        grid_layout.addWidget(self.reselect_loop_line, 0, 5)
-        grid_layout.addWidget(self.get_button(self._reselect_loop_selection),
-                              0, 6)
+        self.loops_selection_line = QLineEdit(parent=self)
+        self.ups_selection_line = QLineEdit(parent=self)
+        self.reselect_loop_line = QLineEdit(parent=self)
+        self.reselect_up_line = QLineEdit(parent=self)
 
-        grid_layout.addWidget(self.get_button(self._add_up_selection),
-                              1, 1)
-        grid_layout.addWidget(self.ups_selection_line, 1, 2)
-        grid_layout.addWidget(self.get_button(self._remove_last_up_selection),
-                              1, 3)
-        grid_layout.addWidget(self.get_button(self._reset_up_selection),
-                              1, 4)
-        grid_layout.addWidget(self.reselect_up_line, 1, 5)
-        grid_layout.addWidget(self.get_button(self._reselect_up_selection),
-                              1, 6)
-        grid_layout.addWidget(QLabel('Up'), 1, 0)
+        add = 'add'
+        remove = 'remove'
+        reset = 'reset'
+        reselect = 'reselect'
 
-        for line_edit in (self.loops_selection_line, self.ups_selection_line,
-                          self.reselect_loop_line, self.reselect_up_line):
-            line_edit.setEnabled(False)
+        row_0 = [QLabel('Loop'),
+                 self.get_button(add, self.add_loop_clicked),
+                 self.loops_selection_line,
+                 self.get_button(remove, self.remove_loop_clicked),
+                 self.get_button(reset, self.reset_loops_clicked),
+                 self.reselect_loop_line,
+                 self.get_button(reselect, self.reselect_loop_clicked)]
+        row_1 = [QLabel('Up'),
+                 self.get_button(add, self.add_up_clicked),
+                 self.ups_selection_line,
+                 self.get_button(remove, self.remove_up_clicked),
+                 self.get_button(reset, self.reset_ups_clicked),
+                 self.reselect_up_line,
+                 self.get_button(reselect, self.reselect_up_clicked)]
+        for row, widgets in enumerate([row_0, row_1]):
+            for col, widget in enumerate(widgets):
+                grid_layout.addWidget(widget, row, col)
+                if isinstance(widget, QLineEdit):
+                    widget.setEnabled(False)  # Disable QLineEdit instances
 
         # Option check boxes
         options_layout = QHBoxLayout()
 
         # Create Placed Items button ------------------------------------------
-        self.generate_items_from_loops_button = SmartButton(
-                self._create_from_loops, icon=SmartIcon('loops'))
+        loops = 'loops'
+        generate_items_from_loops_button = self.get_button(
+                loops, self.generate_items_from_loops_clicked)
 
         self.layout().addLayout(grid_layout)
         self.layout().addLayout(options_layout)
-        self.layout().addWidget(self.generate_items_from_loops_button)
+        self.layout().addWidget(generate_items_from_loops_button)
         self.layout().addStretch()
 
     @property

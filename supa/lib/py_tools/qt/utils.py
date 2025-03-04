@@ -1,4 +1,4 @@
-from typing import Callable, Any
+from typing import Any
 
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
@@ -48,13 +48,6 @@ def create_separator(shape=QFrame.HLine, shadow=QFrame.Sunken):
     sep.setFrameShape(shape)
     sep.setFrameShadow(shadow)
     return sep
-
-
-def get_tool_tip(callback: Callable):
-    tool_tip = callback.__doc__
-    if tool_tip:
-        tool_tip = tool_tip.strip()
-    return str(tool_tip)
 
 
 def get_widget_attr(widget, attr, recursive=True):

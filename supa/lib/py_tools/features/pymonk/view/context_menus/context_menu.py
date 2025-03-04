@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QMenu
 
-from supa.lib.py_tools.qt.utils import get_tool_tip
-from smks_core.src.python.functions import get_nice_name_from_function
+from smks_core.src.python.functions import (get_nice_name_from_function,
+                                            get_tool_tip_from_function)
 
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -36,7 +36,7 @@ class ContextMenu(QMenu):
                 nice_name = get_nice_name_from_function(callback)
                 self.addAction(icon, nice_name, callback)
                 action = self.actions()[-1]
-                tooltip = get_tool_tip(callback)
+                tooltip = get_tool_tip_from_function(callback)
                 action.setToolTip(tooltip)
 
     def _add_constraint_switch_actions(self, constraint_switch_action_settings):
@@ -60,7 +60,7 @@ class ContextMenu(QMenu):
             else:
                 self.addAction(icon, get_nice_name_from_function(callback), callback)
                 action = self.actions()[-1]
-                tooltip = get_tool_tip(callback)
+                tooltip = get_tool_tip_from_function(callback)
                 if tooltip:
                     action.setToolTip(tooltip)
                 sub_menu = SubContextMenu()
