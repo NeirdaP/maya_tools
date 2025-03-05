@@ -12,7 +12,7 @@ class AnimPickerTabWidget(AbstractTabWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
-        self.graph = PickerGraphWidget()
+        self.graph: PickerGraphWidget = PickerGraphWidget()
         self.buttons_widget = AnimPickerButtonsWidget()
 
         self.layout().addWidget(self.graph)

@@ -2,6 +2,8 @@ from concurrent.futures._base import LOGGER
 
 from supa.lib.py_tools.features.pymonk.view._abstract_view_dialog import \
     _AbstractViewDialog
+from supa.lib.py_tools.features.pymonk.view.body.asset_edit_widget import \
+    AssetEditWidget
 
 
 class _AbstractGraphViewDialog(_AbstractViewDialog):
@@ -29,19 +31,6 @@ class _AbstractGraphViewDialog(_AbstractViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = '_abstract_graph_view_dialog'
     icon_name = 'pymonk_yellow'
-
-    @property
-    def graphs(self):
-        return self.asset_edit_widget.graphs
-
-    @property
-    def current_graph(self):
-        LOGGER.info('TEST')
-        return self.asset_edit_widget.current_graph
-
-    def initialize(self):
-        """Update character instances combo box."""
-        self.asset_edit_widget.initialize()
 
     def get_limb_loc_from_node(self, *args, **kwargs):
         return self.asset_edit_widget.get_limb_loc_from_node(*args, **kwargs)

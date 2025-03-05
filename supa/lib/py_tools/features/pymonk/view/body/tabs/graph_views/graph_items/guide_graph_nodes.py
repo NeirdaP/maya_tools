@@ -6,11 +6,12 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
 
 
 class GuideGraphNode(_AbstractGraphNodeSubPart):
-    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super().__init__(graph_widget, limb, color, *args, **kwargs)
-        self._color = Qt.magenta
+    _default_color = Qt.magenta
+    _pen_style = Qt.DotLine
 
-        self.pen.setStyle(Qt.DotLine)
+    def __init__(self, limb_node_settings, parent=None):
+        super().__init__(limb_node_settings, parent=parent)
+        self.pen.setStyle(self._pen_style)
 
     # @property
     # def brush(self):

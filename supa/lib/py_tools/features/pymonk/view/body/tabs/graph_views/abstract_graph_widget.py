@@ -81,7 +81,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     # endregion
 
     # region Public Methods
-    def set_read_only(self, state):
+    def set_read_only(self, state: bool):
         self._read_only = state
 
     def connect_context_menu_signal(self):

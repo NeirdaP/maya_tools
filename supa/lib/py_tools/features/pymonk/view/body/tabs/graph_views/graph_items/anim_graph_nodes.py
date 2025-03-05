@@ -7,19 +7,13 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._a
 
 
 class AnimGraphNode(_AbstractGraphNodeSubPart):
-
-    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super().__init__(graph_widget, limb, color, *args,
-                                            **kwargs)
-        self.pen.setStyle(Qt.SolidLine)
-        self._color = Qt.darkGray
+    _default_color = Qt.darkGray
+    _pen_style = Qt.SolidLine
 
 
 class FkAnim(AnimGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.blue
-        self.unit = GraphSettings.GRID_UNIT
+    _default_color = Qt.blue
+    _unit = GraphSettings.GRID_UNIT
 
     def paint(self, painter, option, widget):
         """
@@ -34,10 +28,8 @@ class FkAnim(AnimGraphNode):
 
 
 class IkAnim(AnimGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.cyan
-        self.unit = GraphSettings.GRID_UNIT
+    _default_color = Qt.cyan
+    _unit = GraphSettings.GRID_UNIT
 
     def paint(self, painter, option, widget):
         """
@@ -54,9 +46,7 @@ class IkAnim(AnimGraphNode):
 
 
 class IkPvAnim(IkAnim):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.cyan
+    _default_color = Qt.cyan
 
     def paint(self, painter, option, widget):
         """
@@ -77,11 +67,8 @@ class IkPvAnim(IkAnim):
 
 
 class BendAnim(AnimGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.magenta
-        self.unit = GraphSettings.GRID_UNIT
-        self.unit = GraphSettings.GRID_UNIT * .75
+    _default_color = Qt.magenta
+    _unit = GraphSettings.GRID_UNIT * .75
 
     def paint(self, painter, option, widget):
         """
@@ -97,11 +84,8 @@ class BendAnim(AnimGraphNode):
 
 
 class BendExtremeAnim(AnimGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.magenta
-        self.unit = GraphSettings.GRID_UNIT
-        self.unit = GraphSettings.GRID_UNIT * .75
+    _default_color = Qt.magenta
+    _unit = GraphSettings.GRID_UNIT * .75
 
     def paint(self, painter, option, widget):
         """
@@ -117,10 +101,8 @@ class BendExtremeAnim(AnimGraphNode):
 
 
 class MicroAnim(AnimGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.darkCyan
-        self.unit = GraphSettings.GRID_UNIT // 2
+    _default_color = Qt.darkCyan
+    _unit = GraphSettings.GRID_UNIT // 2
 
     def paint(self, painter, option, widget):
         """

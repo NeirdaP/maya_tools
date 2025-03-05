@@ -3,7 +3,7 @@ from typing import Tuple, List
 
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt, QRectF
-from qtpy.QtGui import QPen, QTextOption
+from qtpy.QtGui import QColor, QPen, QTextOption
 
 from smks_core.src.pymonk.settings.graph_settings import GraphSettings
 from smks_core.src.python.maths.constants import AXES_2D
@@ -28,8 +28,8 @@ class GraphNode(_AbstractGraphNode):
     """
     Type = _AbstractGraphNode.Type + 1
 
-    def __init__(self, limb_node_settings, color=Qt.yellow, parent=None):
-        super().__init__(limb_node_settings, color, parent=parent)
+    def __init__(self, limb_node_settings: dict, parent: QGraphicsItem=None):
+        super().__init__(limb_node_settings, parent=parent)
         self._direction_x = limb_node_settings['direction_x']
         self._direction_y = limb_node_settings['direction_y']
         self._secondary_direction_x = limb_node_settings['secondary_direction_x']

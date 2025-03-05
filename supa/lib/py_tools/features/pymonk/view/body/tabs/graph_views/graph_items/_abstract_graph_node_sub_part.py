@@ -10,9 +10,10 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
 
 
 class _AbstractGraphNodeSubPart(_AbstractGraphNode):
+    _default_color = Qt.green
 
-    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super().__init__(graph_widget, limb, color, *args, **kwargs)
+    def __init__(self, limb_node_settings, parent=None):
+        super().__init__(limb_node_settings, parent=parent)
         self.margin = 1
         self.setFlag(QGraphicsItem.ItemIsMovable, False)
         self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, False)

@@ -61,7 +61,6 @@ class _AbstractViewDialog(MayaDialog):
 
     def __init__(self):
         super().__init__()
-        self._controller = None
 
         self.mirror_direction_radio_button_layout = (
             _MirrorDirectionRadioButtonLayout())
@@ -78,10 +77,6 @@ class _AbstractViewDialog(MayaDialog):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #
-    @property
-    def controller(self):
-        return self._controller
-
 
     def closeEvent(self, event):
         """

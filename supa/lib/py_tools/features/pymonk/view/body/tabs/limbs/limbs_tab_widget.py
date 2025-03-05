@@ -16,7 +16,7 @@ class LimbsTabWidget(AbstractTabWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
-        self.graph = LimbsGraphWidget(parent=self)
+        self.graph: LimbsGraphWidget = LimbsGraphWidget(parent=self)
         self.limb_settings_widget = LimbSettingsWidget(parent=self)
 
         self.setLayout(QVBoxLayout())

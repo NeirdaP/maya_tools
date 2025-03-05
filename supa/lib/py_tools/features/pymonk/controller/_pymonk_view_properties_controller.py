@@ -13,6 +13,7 @@ from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import (
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.progress_overview_dialog\
     import ProgressOverviewDialog
+from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
 
 
 class _PymonkViewPropertiesControllers(PymonkModelController):
@@ -38,7 +39,7 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
         return self._view_controller
 
     @property
-    def view(self):
+    def view(self) -> PymonkView:
         return self.view_controller.view
 
     @property

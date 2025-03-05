@@ -1,19 +1,16 @@
 from typing import Tuple, List, Type
 
-from PySide2.QtWidgets import QGraphicsView
-
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER, get_
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.dicts import print_dict
 
-# from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget import GraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget import GraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.guide_graph_nodes import \
     (BaseGuideGraphNode, TipGuideGraphNode, UpGuideGraphNode, SplitGuideGraphNode, )
 
 
-# class GuidesGraphWidget(GraphWidget):
-class GuidesGraphWidget(QGraphicsView):
+class GuidesGraphWidget(GraphWidget):
     # tab_label = 'Guides'
 
     # def draw_limb(self, limb: MayaLimb, parent_node=None):

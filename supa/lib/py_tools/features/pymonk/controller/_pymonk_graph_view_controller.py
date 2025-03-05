@@ -105,7 +105,7 @@ class _PymonkGraphViewController(PymonkViewController):
             # view.picker_node_added: self.register_picker_node,
 
             # Signals
-            # view.tab_changed: self.handle_tab_changed,
+            view.tab_changed: self.handle_tab_changed,
             # view.side_changed: self.set_limbs_attribute,
             # view.segments_changed: self.set_limbs_attribute,
             # view.rig_mode_changed: self.set_limbs_attribute,
@@ -293,6 +293,13 @@ class _PymonkGraphViewController(PymonkViewController):
         if asset:
             return asset
         return None
+
+    @property
+    def auto_refresh(self) -> bool:
+        """
+        Set to True to automatically refresh the Graph view when tab changes.
+        """
+        return True
     # endregion
 
     # region Public Methods
@@ -632,10 +639,9 @@ class _PymonkGraphViewController(PymonkViewController):
         Initiates the drawing of given asset limbs starting from its
         root_limb_model.
         """
-        # graph.set_read_only(self.read_only)
-        # LOGGER.info(f'Initializing using: {graph.initialize}')
-        LOGGER.warning(f'Restore later: graph.initialize(asset)')
-        # graph.initialize(asset=asset)
+        LOGGER.info(f'Initializing using: {self.view.initialize}')
+        self.view.initialize()
+        self.view.set_read_only(self.read_only)
 
         if asset and asset.root:
             self._recursive_draw_limb(asset.root)
@@ -701,7 +707,7 @@ class _PymonkGraphViewController(PymonkViewController):
         self.model.clear_positions_to_update()
 
     def handle_tab_changed(self):
-        if self.refresh:
+        if self.auto_refresh:
             self.update_current_asset_display()
 
     def update_current_asset_display(self):

@@ -16,9 +16,7 @@ class LimbNode(GraphNode):
 
 
 class PycoeurLimbNode(LimbNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._alpha = 0
+    _alpha = 0
 
     @property
     def alpha(self):

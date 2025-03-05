@@ -1,16 +1,15 @@
 from typing import Type, List
 
+from PySide2.QtWidgets import QGraphicsItem
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import QGraphicsItem
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
+
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
-    get_edge_color)
+
 from smks_core.src.python.maths.vectors.data_formats import Vector2D
+from smks_core.src.python.object_types import check_type
 
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
                                             RibbonBadge, IkSplineBadge,
@@ -22,16 +21,6 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
 from .graph_items.graph_node import GraphNode
 from .graph_items.limb_graph_nodes import LimbNode
 
-
-class MyGraphicsItem(QGraphicsItem):
-    """
-    Subclassed QGraphicsItem with additional time stamp to help sorting a
-    collection of them by creation time, more conveniently.
-    """
-    # Type = QGraphicsItem.UserType + 1
-
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
 
 
 class GraphWidget(AbstractGraphWidget):
@@ -45,7 +34,8 @@ class GraphWidget(AbstractGraphWidget):
     def edges(self):
         return self._edges
 
-    def add_badge(self, badge_class: Type[BadgeGraphNode], limb: MayaLimb,
+    def add_badge(self, badge_class: Type[BadgeGraphNode],
+                  limb_node_settings: dict,
                   position: Vector2D, parent: GraphNode=None,
                   override_label: str=None) -> BadgeGraphNode:
         """
@@ -53,7 +43,7 @@ class GraphWidget(AbstractGraphWidget):
         point coordinates, with optional parent
         Args:
             badge_class: class type for new badge instance.
-            limb: Limb instance.
+            limb_node_settings: Limb settings dict.
             position: badge's position.
             parent: optional parent node.
             override_label:
@@ -61,13 +51,16 @@ class GraphWidget(AbstractGraphWidget):
         Returns:
             New badge instance of specified type
         """
-        assert badge_class, f'Expected a badge_class, got: {badge_class}'
-        badge = badge_class(self, limb, parent=parent)
+        if not badge_class in (FkBadge, IkBadge, BendBadge, RibbonBadge,
+                               BendExtremeBadge, MicroBadge, IkSplineBadge):
+            raise TypeError(f'Expected a badge type, got: {badge_class}')
+        badge = badge_class(limb_node_settings, parent=parent)
+        check_type(badge, BadgeGraphNode, 'badge_class')
 
         if override_label:
             badge.label = override_label
 
-        q_color = self.get_q_color(limb.color)
+        q_color = self.get_q_color(limb_node_settings['color'] )
         badge.set_node_color(q_color)
 
         self.scene().addItem(badge)
@@ -114,8 +107,8 @@ class GraphWidget(AbstractGraphWidget):
                 badges.append(badge)
         return badges
 
-    def create_limb_node(self, limb_node_settings, parent=None) -> LimbNode:
-        # return MyGraphicsItem(parent=parent)
+    def create_limb_node(self, limb_node_settings: dict,
+                         parent: QGraphicsItem=None) -> LimbNode:
         return LimbNode(limb_node_settings, parent=parent)
 
     def draw_limb(self, limb_node_settings: dict, parent_node: GraphNode=None):
@@ -140,9 +133,8 @@ class GraphWidget(AbstractGraphWidget):
         edge_color = limb_node_settings['edge_color']
 
         node = self.create_limb_node(limb_node_settings, parent=parent_node)
-        # node = MyGraphicsItem()
         if not self.read_only:
-            LOGGER.info('To Fix later')
+            LOGGER.warning('To Fix later: node position changed signal')
             # TODO - FIX
             # node.position_changed.connect(
             #         self.handle_node_position_changed)

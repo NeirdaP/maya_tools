@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Dict
 
 from qtpy.QtCore import Signal
 
@@ -25,7 +25,7 @@ class PymonkView(_AbstractGraphViewDialog):
     def __init__(self):
         super().__init__()
         self.pymonk_header = PymonkHeader(parent=self)
-        self.asset_edit_widget = AssetEditWidget(parent=self)
+        self.asset_edit_widget: AssetEditWidget = AssetEditWidget(parent=self)
         self.pymonk_footer_widget = PymonkFooterWidget(parent=self)
         widget_type_stretch = [(self.pymonk_header, 0),
                                (self.asset_edit_widget, 1),
@@ -56,6 +56,21 @@ class PymonkView(_AbstractGraphViewDialog):
     #
     #     self.header.set_controller(controller)
     #     self.footer_widget.set_controller(controller)
+
+    @property
+    def graphs(self):
+        return self.asset_edit_widget.graphs
+
+    @property
+    def current_graph(self):
+        return self.asset_edit_widget.current_graph
+
+    def initialize(self):
+        """Update character instances combo box."""
+        self.asset_edit_widget.initialize()
+
+    def set_read_only(self, state: bool):
+        self.asset_edit_widget.set_read_only(state)
 
     def set_asset_namespaces(self, asset_namespace: List[str]):
         self.pymonk_header.set_asset_namespaces(asset_namespace)

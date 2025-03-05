@@ -15,7 +15,7 @@ class GuidesTabWidget(AbstractTabWidget):
         super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
-        self.graph = GuidesGraphWidget()
+        self.graph: GuidesGraphWidget = GuidesGraphWidget()
         self.buttons_widget = GuidesButtonsWidget()
         
         self.layout().addWidget(self.graph)

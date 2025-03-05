@@ -1,5 +1,5 @@
 import weakref
-from typing import Tuple
+from typing import Tuple, Dict, Any
 
 from qtpy.QtWidgets import QGraphicsRectItem
 from qtpy.QtCore import QRect
@@ -11,6 +11,7 @@ from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 
 from smks_core.src.pymonk.settings.graph_settings import GraphSettings
 from smks_core.src.python.maths.vectors.data_formats import Vector2D
+from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import(
     SortableGraphicsItem)
 
@@ -41,14 +42,15 @@ class _AbstractGraphNode(SortableGraphicsItem):
         - mouseDoubleClickEvent
     """
     Type = SortableGraphicsItem.Type + 1
+    _default_color = Qt.yellow
 
     # graph_node_is_hovered = Signal('_AbstractGraphNode')
     # graph_node_no_longer_hovered = Signal('_AbstractGraphNode')
 
-    def __init__(self, limb_node_settings, color=Qt.yellow, parent=None):
+    def __init__(self, limb_node_settings: Dict[str, Any], parent=None):
         super().__init__(parent=parent)
         self._label = limb_node_settings['label']
-        self._color = color
+        self._color = limb_node_settings.get('color', self._default_color)
 
         self.corner_radii = (GraphSettings.CORNER_RADIUS,
                              GraphSettings.CORNER_RADIUS)
@@ -190,8 +192,7 @@ class _AbstractGraphNode(SortableGraphicsItem):
         return [_ * -.5 for _ in self._get_bounding_dimensions()]
 
     def set_node_color(self, color):
-        assert isinstance(color, (QColor, Qt.GlobalColor)), (
-            f'Expected a QColor, got: {color} of type: {type(color)}.')
+        check_type(color, (QColor, Qt.GlobalColor), 'color')
         self._color = color
 
     def add_edge(self, edge):

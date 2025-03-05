@@ -6,11 +6,12 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._a
 
 
 class BadgeGraphNode(_AbstractGraphNodeSubPart):
+    _default_color = Qt.green
+    _pen_style = Qt.DotLine
 
-    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super().__init__(graph_widget, limb, color, *args,
-                                             **kwargs)
-        self.pen.setStyle(Qt.DotLine)
+    def __init__(self, limb_node_settings: dict, parent=None):
+        super().__init__(limb_node_settings, parent=parent)
+        self.pen.setStyle(self._pen_style)
 
         # self.setFocusPolicy(Qt.NoFocus)
         self.setAcceptedMouseButtons(Qt.NoButton)
@@ -36,42 +37,28 @@ class BadgeGraphNode(_AbstractGraphNodeSubPart):
 
 
 class FkBadge(BadgeGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.blue
+    _color = Qt.blue
 
 
 class IkBadge(BadgeGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.cyan
+    _color = Qt.cyan
 
 
 class BendBadge(BadgeGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.cyan
+    _color = Qt.cyan
 
 
 class BendExtremeBadge(BadgeGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.cyan
+    _color = Qt.cyan
 
 
 class MicroBadge(BadgeGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.darkCyan
+    _color = Qt.darkCyan
 
 
 class RibbonBadge(BadgeGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.darkCyan
+    _color = Qt.darkCyan
 
 
 class IkSplineBadge(BadgeGraphNode):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._color = Qt.darkCyan
+    _color = Qt.darkCyan

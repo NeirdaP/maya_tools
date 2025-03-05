@@ -16,9 +16,7 @@ class MayaLikeGraphWidget(GridGraphicsView):
         self.last_mouse_pos = None  # Store the last mouse position
 
         # Scene
-        # TODO - Restore Later
-        LOGGER.warning('Restore later setItemIndexMethod')
-        # self.scene().setItemIndexMethod(QGraphicsScene.NoIndex)
+        self.scene().setItemIndexMethod(QGraphicsScene.NoIndex)
 
         self.setCacheMode(QGraphicsView.CacheBackground)
 
