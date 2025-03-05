@@ -4,8 +4,8 @@ from qtpy.QtCore import Qt, Signal, QPoint
 from qtpy.QtGui import QColor, QPixmap
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from .graph_items.background_pixmap import BackgroundGraphicsPixmapItem
 
 from .maya_like_graph_widget import MayaLikeGraphWidget

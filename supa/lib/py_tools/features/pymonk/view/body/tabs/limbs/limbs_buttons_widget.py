@@ -1,11 +1,19 @@
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QHBoxLayout
 
-from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import AbstractButtonsWidget
+from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import (
+    AbstractButtonsWidget)
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class LimbsButtonsWidget(AbstractButtonsWidget):
+
+    export_preset_clicked = Signal()
+    print_asset_structure_clicked = Signal()
+    update_limb_models_clicked = Signal()
+    select_and_apply_preset_clicked = Signal()
+    change_limb_type_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -13,35 +21,38 @@ class LimbsButtonsWidget(AbstractButtonsWidget):
         update_pymel_limbs_icon = SmartIcon('update2', color='yellow')
         change_limb_type_icon = SmartIcon('change_type')
 
-        self.export_preset_btn = self._get_button(self.export_icn)
-        self.print_asset_structure_btn = self._get_button(self.print_icn)
-        self.update_pymel_limbs_btn = self._get_button(update_pymel_limbs_icon)
-        self.change_limb_type_btn = SmartButton(icon=change_limb_type_icon)
-        self.select_and_apply_preset_btn = self._get_button(self.preset_icon)
-
+        # Preset Layout ------------------------------------------------------
         preset_layout = QHBoxLayout()
-        preset_layout.addWidget(self.select_and_apply_preset_btn)
-        preset_layout.addWidget(self.export_preset_btn)
+        select_and_apply_preset_btn = SmartButton(
+                icon=self.preset_icon,
+                signal=self.select_and_apply_preset_clicked, parent=self)
 
+        export_preset_btn = SmartButton(icon=self.export_icn,
+                                        signal=self.export_preset_clicked,
+                                        parent=self)
+        preset_layout.addWidget(select_and_apply_preset_btn)
+        preset_layout.addWidget(export_preset_btn)
+        # ------------------------------------------------------------
+
+        # Structure Layout ------------------------------------------
         structure_layout = QHBoxLayout()
-        structure_layout.addWidget(self.print_asset_structure_btn)
-        structure_layout.addWidget(self.update_pymel_limbs_btn)
-        structure_layout.addWidget(self.change_limb_type_btn)
+        print_asset_structure_btn = SmartButton(
+                icon=self.print_icn,
+                signal=self.print_asset_structure_clicked, parent=self)
 
-        grid_layout = self._add_grid_layout([
-            ('Preset', preset_layout), ('Structure', structure_layout)])
+        update_pymel_limbs_btn = SmartButton(
+                icon=update_pymel_limbs_icon,
+                signal=self.update_limb_models_clicked, parent=self)
 
+        change_limb_type_btn = SmartButton(
+                icon=change_limb_type_icon,
+                signal=self.change_limb_type_clicked, parent=self)
+
+        structure_layout.addWidget(print_asset_structure_btn)
+        structure_layout.addWidget(update_pymel_limbs_btn)
+        structure_layout.addWidget(change_limb_type_btn)
+        # ------------------------------------------------------------
+
+        grid_layout = self._add_grid_layout([('Preset', preset_layout),
+                                             ('Structure', structure_layout)])
         self.layout().addLayout(grid_layout)
-
-    def set_controller(self, ctrl):
-        super().set_controller(ctrl)
-
-        settings = {
-            self.export_preset_btn: ctrl.export_preset_from_asset_structure,
-            self.print_asset_structure_btn: ctrl.print_asset_structure,
-            self.update_pymel_limbs_btn: ctrl.update_pymel_limbs,
-            self.change_limb_type_btn: ctrl.change_limb_type,
-            self.select_and_apply_preset_btn: ctrl.select_and_apply_preset,
-        }
-        for widget, callback in settings.items():
-            widget.subscribe(callback)

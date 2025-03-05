@@ -127,6 +127,12 @@ class _PymonkGraphViewController(PymonkViewController):
             # view.add_mid_anims_changed: self.set_limbs_attribute,
             # view.geometries_visibility_switch_changed:
             #     self.set_limbs_attribute,
+            view.export_preset_clicked:
+                self.export_preset_from_asset_structure,
+            view.print_asset_structure_clicked: self.print_asset_structure,
+            view.update_limb_models_clicked: self.update_limb_models,
+            view.select_and_apply_preset_clicked: self.change_limb_type,
+            view.change_limb_type_clicked: self.select_and_apply_preset,
         })
 
     # region Properties
@@ -434,6 +440,8 @@ class _PymonkGraphViewController(PymonkViewController):
             graph node instance associated with given limb_model in
             self._nodes dict.
         """
+        LOGGER.warning('Delete later')
+        raise DeprecationWarning('Please stop using this')
         return get_dict_key_from_value(self.current_model.nodes, limb_model)
 
     def set_hovered_as_target(self):
@@ -566,6 +574,8 @@ class _PymonkGraphViewController(PymonkViewController):
                 if isinstance(node, GuideGraphNode)]
 
     def _get_parent_node(self, limb) -> Optional[GraphNode]:
+        LOGGER.warning('Delete later')
+        raise DeprecationWarning('Please stop using this')
         parent_limb_model = get_parent_limb_model(limb.model)
         if parent_limb_model:
             return self.get_node_from_limb_model(parent_limb_model)
@@ -593,7 +603,7 @@ class _PymonkGraphViewController(PymonkViewController):
 
         return limb_node_settings
 
-    def _recursive_draw_limb(self, limb: MayaLimb):
+    def _recursive_draw_limb(self, limb: MayaLimb, parent_node=None):
         """
         Recursive function that goes through all children limbs in given
         limb's hierarchy.
@@ -606,15 +616,15 @@ class _PymonkGraphViewController(PymonkViewController):
         check_type(limb.model, MayaLimbModel)
 
         # Set new node's position
-        parent_node = self._get_parent_node(limb)
+        # parent_node = self._get_parent_node(limb)  # deprecated
+
         LOGGER.info(f'parent_node: {parent_node}')
         limb_node_settings = self.get_limb_node_settings(limb)
-        self.view.draw_limb(limb_node_settings, parent_node=None)
-        # view.draw_limb({'rect': (0, 0, 50, 50),'name': 'bob'})
+        limb_node = self.view.draw_limb(limb_node_settings,
+                                        parent_node=parent_node)
 
-        for child in get_children_limbs(limb):  # Recursively draw
-            # children (if any)
-            self._recursive_draw_limb(child)
+        for child in get_children_limbs(limb):
+            self._recursive_draw_limb(child, parent_node=limb_node)
 
     def set_limbs_attribute(self, attribute_name: LimbAttribute, value):
         for limb in self.selected_limbs:

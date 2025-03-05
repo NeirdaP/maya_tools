@@ -18,6 +18,7 @@ class LimbsTabWidget(AbstractTabWidget):
 
         self.graph: LimbsGraphWidget = LimbsGraphWidget(parent=self)
         self.limb_settings_widget = LimbSettingsWidget(parent=self)
+        self.limbs_button_widget: LimbsButtonsWidget = LimbsButtonsWidget(parent=self)
 
         self.setLayout(QVBoxLayout())
 
@@ -28,4 +29,4 @@ class LimbsTabWidget(AbstractTabWidget):
         layout.addWidget(self.limb_settings_widget, 0, 1)
 
         self.layout().addLayout(layout)
-        self.layout().addWidget(LimbsButtonsWidget(parent=self))
+        self.layout().addWidget(self.limbs_button_widget)

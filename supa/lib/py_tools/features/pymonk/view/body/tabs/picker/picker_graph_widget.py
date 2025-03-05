@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, Any
 
 from qtpy.QtWidgets import QGraphicsItem
 
@@ -26,8 +26,9 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
                          parent: QGraphicsItem=None) -> PycoeurLimbNode:
         return PycoeurLimbNode(limb_node_settings, parent=parent)
 
-    def add_badges(self, node: GraphNode,
-                   limb_node_settings: dict) -> Dict[str, BadgeGraphNode]:
+    def add_badges(
+            self, node: GraphNode,
+            limb_node_settings: Dict[str, Any]) -> Dict[str, BadgeGraphNode]:
         """
         Add badges on every slot of given node.
         Args:

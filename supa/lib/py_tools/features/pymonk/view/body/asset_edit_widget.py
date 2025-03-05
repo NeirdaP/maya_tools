@@ -31,8 +31,10 @@ class AssetEditWidget(_AbstractAssetEditWidget):
         # (need to implement the self._refresh state update manually if so).
         self._refresh = True
 
+        self.limb_tab_widget = LimbsTabWidget(parent=self)
+
         # Tabs ----------------------------------------------------------------
-        self._tabs = (LimbsTabWidget(parent=self),
+        self._tabs = (self.limb_tab_widget,
                       GuidesTabWidget(parent=self),
                       self._anim_picker_tab_widget)
 

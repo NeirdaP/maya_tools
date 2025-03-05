@@ -1,4 +1,4 @@
-from typing import Type, List
+from typing import Type, List, Any, Dict
 
 from PySide2.QtWidgets import QGraphicsItem
 from qtpy.QtCore import Signal
@@ -69,12 +69,12 @@ class GraphWidget(AbstractGraphWidget):
 
     def add_badges(self,
                    node: GraphNode,
-                   limb: MayaLimb) -> List[BadgeGraphNode]:
+                   limb_node_settings: Dict[str, Any]) -> List[BadgeGraphNode]:
         """
         Add badges on every slot of given node.
         Args:
             node:
-            limb:
+            limb_node_settings:
 
         Returns:
             new badges
@@ -100,10 +100,9 @@ class GraphWidget(AbstractGraphWidget):
                 assert badge_class, (f'Expected a badge_class from '
                                      f'sub_type: {sub_type}, got: '
                                      f'{badge_class}.')
-                badge = self.add_badge(badge_class, limb, position=slot,
-                                       parent=node, override_label=sub_type)
-                # badge.set_controller(controller)  # deprecated
-                # badge.set_model(model)  # deprecated
+                badge = self.add_badge(badge_class, limb_node_settings,
+                                       position=slot, parent=node,
+                                       override_label=sub_type)
                 badges.append(badge)
         return badges
 

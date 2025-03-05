@@ -10,6 +10,7 @@ from supa.lib.py_tools.features.pymonk.view.body.asset_edit_widget import (
     AssetEditWidget)
 from .body.tabs.graph_views.graph_items.graph_node import GraphNode
 from .body.tabs.guides.guides_graph_widget import GuidesGraphWidget
+from .body.tabs.limbs.limbs_buttons_widget import LimbsButtonsWidget
 from .body.tabs.limbs.limbs_graph_widget import LimbsGraphWidget
 from .body.tabs.picker.picker_graph_widget import PickerGraphWidget
 from .dialogs.footers.pymonk_footer_layout import PymonkFooterWidget
@@ -90,6 +91,8 @@ class PymonkView(_AbstractGraphViewDialog):
         # self._extract_signals_from_guides_graph(widget.guides_tab.graph)
         # self._extract_signals_from_picker_graph(widget.picker_tab.graph)
         # self._extract_signals_from_limb_settings_widget(widget.limb_settings)
+        self._extract_signals_from_limbs_button_widget(
+                widget.limb_tab_widget.limbs_button_widget)
 
     def _extract_signals_from_limbs_graph(self, widget: LimbsGraphWidget):
         # self.limbs_context_menu_requested: Signal = (
@@ -137,6 +140,17 @@ class PymonkView(_AbstractGraphViewDialog):
             widget.secondary_graph_direction_changed)
         self.side_changed: Signal = widget.side_changed
         self.apply_settings_clicked: Signal = widget.apply_settings_clicked
+
+    def _extract_signals_from_limbs_button_widget(self,
+                                                  widget: LimbsButtonsWidget):
+        self.export_preset_clicked: Signal = widget.export_preset_clicked
+        self.print_asset_structure_clicked: Signal = (
+            widget.print_asset_structure_clicked)
+        self.update_limb_models_clicked: Signal = (
+            widget.update_limb_models_clicked)
+        self.select_and_apply_preset_clicked: Signal = (
+            widget.select_and_apply_preset_clicked)
+        self.change_limb_type_clicked: Signal = widget.change_limb_type_clicked
 
     def _extract_signals_from_footer(self, widget: PymonkFooterWidget):
         pass
