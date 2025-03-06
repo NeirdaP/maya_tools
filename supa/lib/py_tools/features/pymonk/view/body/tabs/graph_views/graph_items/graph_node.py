@@ -1,17 +1,17 @@
 from collections import OrderedDict
-from typing import Tuple, List
+from typing import Tuple
 
 from qtpy.QtWidgets import QGraphicsItem
-from qtpy.QtCore import QPointF, Qt, QRectF
-from qtpy.QtGui import QColor, QPen, QTextOption
+from qtpy.QtCore import QPointF, Qt
+from qtpy.QtGui import QPen, QTextOption
 
 from smks_core.src.pymonk.settings.graph_settings import GraphSettings
-from smks_core.src.python.maths.constants import AXES_2D
+
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node import _AbstractGraphNode
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
-    exceptions import NodeDirectionError
+    utils import (get_slots_from_centers_and_sub_parts, get_splits)
 
 
 class GraphNode(_AbstractGraphNode):
@@ -28,76 +28,7 @@ class GraphNode(_AbstractGraphNode):
     """
     Type = _AbstractGraphNode.Type + 1
 
-    def __init__(self, limb_node_settings: dict, parent: QGraphicsItem=None):
-        super().__init__(limb_node_settings, parent=parent)
-        self._direction_x = limb_node_settings['direction_x']
-        self._direction_y = limb_node_settings['direction_y']
-        self._secondary_direction_x = limb_node_settings['secondary_direction_x']
-        self._secondary_direction_y = limb_node_settings['secondary_direction_y']
-        self._segments = limb_node_settings['segments']
-        self._sub_parts = limb_node_settings['sub_parts']
-        self._guide_sub_parts = limb_node_settings['guide_sub_parts']
-        self._x_units = limb_node_settings['x_units']
-        self._y_units = limb_node_settings['y_units']
-        self._x_guide_units = limb_node_settings['x_guide_units']
-        self._y_guide_units = limb_node_settings['y_guide_units']
-
-        # dimensions property's private attribute
-        self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
-
     # region Properties
-    @property
-    def direction_x(self):
-        return self._direction_x
-
-    @property
-    def direction_y(self):
-        return self._direction_y
-
-    @property
-    def secondary_direction_x(self):
-        return self._secondary_direction_x
-
-    @property
-    def secondary_direction_y(self):
-        return self._secondary_direction_y
-
-    @property
-    def segments(self):
-        return self._segments
-
-    @property
-    def x_units(self):
-        return self._x_units
-
-    @property
-    def y_units(self):
-        return self._y_units
-
-    @property
-    def x_guide_units(self):
-        return self._x_guide_units
-
-    @property
-    def y_guide_units(self):
-        return self._y_guide_units
-
-    @property
-    def sub_parts(self):
-        return self._sub_parts
-
-    @property
-    def guide_sub_parts(self):
-        return self._guide_sub_parts
-
-    @property
-    def dimensions(self):
-        return self._dimensions
-
-    @dimensions.setter
-    def dimensions(self, dimensions):
-        self._dimensions = dimensions
-
     @property
     def text_option(self):
         text_option = QTextOption()
@@ -107,43 +38,13 @@ class GraphNode(_AbstractGraphNode):
         return text_option
 
     @property
-    def min_x(self):
-        min_x = self.get_width() * -.5
-        return min_x
-
-    @property
-    def max_x(self):
-        max_x = self.get_width() * .5
-        return max_x
-
-    @property
-    def min_y(self):
-        min_y = self.get_height() * -.5
-        return min_y
-
-    @property
-    def max_y(self):
-        max_y = self.get_height() * .5
-        return max_y
-
-    @property
-    def slots(self) -> OrderedDict:
-        """
-        Returns:
-            list of slots centers in node's direction order
-        """
-        return self._get_slots_from_centers_and_sub_parts(self.get_x_centers(),
-                                                          self.get_y_centers(),
-                                                          self.sub_parts.keys())
-
-    @property
     def guide_slots(self) -> OrderedDict:
         """
         Returns:
             list of slots centers in node's direction order
         """
         return self._get_slots_from_centers_and_sub_parts(
-                self.get_guide_x_centers(), self.get_guide_y_centers(),
+                self.x_guide_centers, self.y_guide_centers,
                 self.guide_sub_parts)
     # endregion
 
@@ -163,121 +64,11 @@ class GraphNode(_AbstractGraphNode):
     def type(self):
         return GraphNode.Type
 
-    def get_width(self) -> int:
-        """
-        Returns:
-            GraphSettings.GRID_UNIT * self.x_units
-        """
-        unit = self.unit
-        x_units = self.x_units
-        assert isinstance(unit, int), f'Expected int, got {type(unit)}.'
-        assert (int(x_units) == x_units), f'Expected int, got {type(x_units)}.'
-        return unit * x_units
-
-    def get_height(self) -> int:
-        """
-        Return node height in pixel base on GRID_UNIT and the amount of y_units.
-        :return: GraphSettings.GRID_UNIT * self.x_units
-        :rtype: int
-        """
-        unit = GraphSettings.GRID_UNIT
-        y_units = self.y_units
-        assert isinstance(unit, int), f'Expected int, got {type(unit)}.'
-        assert (int(y_units) == y_units), f'Expected int, got {type(y_units)}.'
-        return unit * y_units
-
     def get_splits(self):
-        """
-        :return: list of tuples, each representing 2 point coordinates (x1, y1),
-        (x2, y2)
-        :rtype: [(tuple, tuple), (tuple, tuple), ...]
-        """
-        splits = []
-        x_units = self.x_units
-        y_units = self.y_units
-        if all([x_units == 1, y_units == 1]):
-            return splits
-
-        unit = self.unit
-        min_x = self.min_x
-        max_x = self.max_x
-        min_y = self.min_y
-        max_y = self.max_y
-
-        width = self.get_width()
-        height = self.get_height()
-
-        if x_units > 1:
-            first_split = min_x + unit
-            for i in range(x_units - 1):
-                x_split_points = []
-                for y in (min_y, max_y):
-                    x = first_split + (GraphSettings.GRID_UNIT * i)
-                    if x > width:
-                        raise ValueError('x cannot be superior to width.')
-                    x_split_points.append((x, y))
-                splits.append(x_split_points)
-
-        if self.y_units > 1:
-            first_split = min_y + self.unit
-            for i in range(self.y_units - 1):
-                y_split_points = []
-                for x in (min_x, max_x):
-                    y = first_split + (GraphSettings.GRID_UNIT * i)
-                    if y > height:
-                        raise ValueError('y cannot be superior to height.')
-                    y_split_points.append((x, y))
-                splits.append(y_split_points)
-        return splits
-
-    def get_axis_centers(self, axis: int) -> List[int]:
-        """
-        Args:
-            axis: axis index (0 for x, 1 for y)
-
-        Returns:
-            List of center on specified axis based on the same axis units.
-        """
-        axis_name = AXES_2D[axis]
-        axis_min = (self.min_x, self.min_y)[axis]
-        axis_units = (self.x_units, self.y_units)[axis]
-        grid_unit = self.unit
-        step = grid_unit
-        first_center = axis_min + (step // 2)
-        centers = [first_center + (step * i) for i in range(axis_units)]
-        return centers
-
-    def get_guide_axis_centers(self, axis: int) -> List[int]:
-        """
-        Args:
-            axis: axis index (0 for x, 1 for y)
-
-        Returns:
-            List of center on specified axis based on the same axis units.
-        """
-        axis_name = AXES_2D[axis]
-        axis_min = (self.min_x, self.min_y)[axis]
-        axis_units = (self.x_guide_units, self.y_guide_units)[axis]
-        grid_unit = self.unit
-        step = grid_unit
-        first_center = axis_min + (step // 2)
-        centers = [first_center + (step * i) for i in range(axis_units)]
-        return centers
-
-    def get_x_centers(self):
-        return self.get_axis_centers(0)
-
-    def get_y_centers(self):
-        return self.get_axis_centers(1)
-
-    def get_guide_x_centers(self):
-        return self.get_guide_axis_centers(0)
-
-    def get_guide_y_centers(self):
-        return self.get_guide_axis_centers(1)
-
-    def boundingRect(self):
-        return QRectF(*self._get_center(), *self._get_dimensions())
+        """Unused"""
+        if self.units.x == 1 and self.units.y == 1:
+            return []
+        return get_splits(self.unit, self.units, self.dimensions)
 
     def itemChange(self, change, value):
         """
@@ -305,14 +96,14 @@ class GraphNode(_AbstractGraphNode):
         super().paint(painter, option, widget)
 
         # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+        painter.drawRoundedRect(*self.center, *self.dimensions,
                                 *self.corner_radii)
 
         # Paint Text Label ----------------------------------------------------
         painter.drawText(self.label_rect, self.label, self.text_option)
 
         # Paint Split Lines ---------------------------------------------------
-        splits = self.get_splits()
+        splits = self.splits
         if not splits:
             return
         # Draw split lines across the node to represent the limb's segments.
@@ -325,39 +116,20 @@ class GraphNode(_AbstractGraphNode):
     # endregion
 
     # region Private Methods
-    def _get_slots_from_centers_and_sub_parts(
-            self, x_centers, y_centers, sub_parts):
-        direction_x = self.direction_x
-        direction_y = self.direction_y
-        secondary_direction_x = self.secondary_direction_x
-        secondary_direction_y = self.secondary_direction_y
-        slots = OrderedDict()
-        if direction_x and not direction_y:
-            if direction_x < 0:
-                x_centers.reverse()
-            if secondary_direction_y < 0:
-                y_centers.reverse()
-            for y, sub_type in zip(y_centers, sub_parts):
-                slots[sub_type] = [(x, y) for x in x_centers]
-        elif direction_y and not direction_x:
-            if direction_y < 0:
-                y_centers.reverse()
-            if secondary_direction_x < 0:
-                x_centers.reverse()
-            for x, sub_type in zip(x_centers, sub_parts):
-                slots[sub_type] = [(x, y) for y in y_centers]
-        else:
-            NodeDirectionError(f'Expected one direction x or y, got: '
-                               f'{direction_x}, {direction_y}.')
-        return slots
+    def _get_slots_from_centers_and_sub_parts(self, x_centers, y_centers,
+                                              sub_parts):
+        return get_slots_from_centers_and_sub_parts(x_centers,
+                                                    y_centers,
+                                                    self.direction,
+                                                    self.secondary_direction,
+                                                    sub_parts)
 
-    def _get_dimensions(self):
+    def _get_dimensions(self) -> Tuple[int, int]:
         """
-        Return a couple of pixel values for both width and height.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
+        Returns:
+            Return a tuple of pixel values for (width, height).
         """
-        width = self.get_width()
-        height = self.get_height()
+        width = self.dimensions.width
+        height = self.dimensions.height
         return width, height
     # endregion

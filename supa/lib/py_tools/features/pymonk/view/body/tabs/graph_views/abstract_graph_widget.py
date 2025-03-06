@@ -6,6 +6,7 @@ from qtpy.QtGui import QColor, QPixmap
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.src.python.object_types import check_type
 from .graph_items.background_pixmap import BackgroundGraphicsPixmapItem
 
 from .maya_like_graph_widget import MayaLikeGraphWidget
@@ -107,8 +108,7 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
         Returns:
 
         """
-        assert isinstance(path, str), f'Expected a path of type str, got: ' \
-                                      f'{path} of type: {type(path)}.'
+        check_type(path, str, 'path')
         scene = self.scene()  # Assuming self is a QGraphicsView instance
         image = QPixmap(path)
         pixmap_item = BackgroundGraphicsPixmapItem(image)

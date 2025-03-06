@@ -1,14 +1,14 @@
 from qtpy.QtCore import Signal
 from qtpy.QtGui import QPixmap, QColor, QIcon
 
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)
 
 
 class AbstractAxisComboBox(AbstractComboBox):
-    axis_vec_changed = Signal(Vector3D)
+    axis_vec_changed = Signal(Vector3)
 
     def __init__(self, parent=None):
 

@@ -25,11 +25,11 @@ class PycoeurLimbNode(LimbNode):
     @property
     def outline_color(self):
         # return QColor(Qt.black)
-        return QColor(self._color)
+        return QColor(self.color)
 
     @property
     def fill_color(self):
-        color = QColor(self._color)
+        color = QColor(self.color)
         color.setAlpha(self.alpha)
         return color
 

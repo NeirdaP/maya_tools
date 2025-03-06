@@ -6,7 +6,7 @@ from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
 from qtpy.QtGui import QColor, QPalette
 
 from smks_core.src.logging import LOGGER, get_, Indent
-from smks_core.src.python.maths.vectors.data_formats import Vector2D
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
@@ -155,9 +155,9 @@ def set_widget_value(widget: QWidget, value: Any):
     raise ValueError(f'Unable to set value {value} for widget {widget}.')
 
 
-def get_abs_position(relative_position: Vector2D,
-                     offset: Vector2D=(0, 0),
-                     parent_node: QGraphicsItem=None) -> Vector2D:
+def get_abs_position(relative_position: Vector2,
+                     offset: Vector2=(0, 0),
+                     parent_node: QGraphicsItem=None) -> Vector2:
     """
     Get absolute position from relative position the given node at given
     position and update its edges.
@@ -182,8 +182,8 @@ def get_abs_position(relative_position: Vector2D,
     return abs_position
 
 
-def get_relative_position(absolute_position: Vector2D,
-                          offset: Vector2D=(0, 0),
+def get_relative_position(absolute_position: Vector2,
+                          offset: Vector2=(0, 0),
                           parent_node: QGraphicsItem=None):
     """
     Get relative position from given absolute position.

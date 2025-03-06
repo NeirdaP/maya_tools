@@ -23,7 +23,7 @@ class GuideGraphNode(_AbstractGraphNodeSubPart):
         super().paint(painter, option, widget)
 
         # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+        painter.drawRoundedRect(*self.center, *self.dimensions,
                                 *self.corner_radii)
 
         # Paint Text Label ----------------------------------------------------

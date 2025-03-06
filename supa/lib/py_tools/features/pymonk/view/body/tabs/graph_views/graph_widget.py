@@ -1,14 +1,10 @@
-from typing import Type, List, Any, Dict
-
 from PySide2.QtWidgets import QGraphicsItem
 from qtpy.QtCore import Signal
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-
-from smks_core.src.python.maths.vectors.data_formats import Vector2D
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.object_types import check_type
 
 from .graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
@@ -34,15 +30,52 @@ class GraphWidget(AbstractGraphWidget):
     def edges(self):
         return self._edges
 
-    def add_badge(self, badge_class: Type[BadgeGraphNode],
+    def create_limb_node(self, limb_node_settings: dict,
+                         parent: QGraphicsItem=None) -> LimbNode:
+        # Create
+        node = LimbNode(limb_node_settings, parent=parent)
+        self.scene().addItem(node)
+
+        if not self.read_only:
+            LOGGER.warning(
+                'To Fix later: node position changed signal')  # TODO - FIX
+            # node.position_changed.connect(
+            #         self.handle_node_position_changed)
+            # node.position_changed.connect(self.node_position_changed.emit)
+            # node.set_position_callback(self.controller.store_graph_position)
+            # self.node_added.emit(node, limb.model)  # TODO - FIX
+
+        # Position
+        node.set_position(limb_node_settings['graph_offset'])
+
+        # Color
+        q_color = self.get_q_color(limb_node_settings['color'])
+        node.set_node_color(q_color)
+
+        # Parent
+        if parent:
+            edge_color = limb_node_settings['edge_color']
+            edge = Edge(parent, node, edge_color, parent=parent)
+            parent_z_value = node.zValue()
+            edge.setZValue(-1)
+            self.edges.add(edge)
+
+        return node
+
+    def set_edges_display(self, state):
+        edges = self.edges
+        for edge in edges:
+            edge.setVisible(state)
+
+    def add_badge(self, sub_type: LimbAttribute,
                   limb_node_settings: dict,
-                  position: Vector2D, parent: GraphNode=None,
+                  position: Vector2, parent: GraphNode=None,
                   override_label: str=None) -> BadgeGraphNode:
         """
         Cast a badge instance of given badge_class type, with given label, and
         point coordinates, with optional parent
         Args:
-            badge_class: class type for new badge instance.
+            sub_type: LimbAttribute instance.
             limb_node_settings: Limb settings dict.
             position: badge's position.
             parent: optional parent node.
@@ -51,6 +84,14 @@ class GraphWidget(AbstractGraphWidget):
         Returns:
             New badge instance of specified type
         """
+        badge_classes = {LimbAttribute.FK: FkBadge,
+                         LimbAttribute.IK: IkBadge,
+                         LimbAttribute.BEND: BendBadge,
+                         LimbAttribute.BEND_EXTREME: BendExtremeBadge,
+                         LimbAttribute.MICRO: MicroBadge,
+                         LimbAttribute.RIBBON: RibbonBadge,
+                         LimbAttribute.IK_SPLINE: IkSplineBadge}
+        badge_class = badge_classes.get(sub_type)
         if not badge_class in (FkBadge, IkBadge, BendBadge, RibbonBadge,
                                BendExtremeBadge, MicroBadge, IkSplineBadge):
             raise TypeError(f'Expected a badge type, got: {badge_class}')
@@ -66,96 +107,3 @@ class GraphWidget(AbstractGraphWidget):
         self.scene().addItem(badge)
         badge.set_position(position)
         return badge
-
-    def add_badges(self,
-                   node: GraphNode,
-                   limb_node_settings: Dict[str, Any]) -> List[BadgeGraphNode]:
-        """
-        Add badges on every slot of given node.
-        Args:
-            node:
-            limb_node_settings:
-
-        Returns:
-            new badges
-
-        """
-        # assert self.controller, f'Expected a controller, got: ' \
-        #                         f'{self.controller}.'
-        # assert self.model, f'Expected a model, got: {self.model}.'
-        # controller = self.controller
-        # model = self.model
-
-        badge_classes = {LimbAttribute.FK: FkBadge,
-                         LimbAttribute.IK: IkBadge,
-                         LimbAttribute.BEND: BendBadge,
-                         LimbAttribute.BEND_EXTREME: BendExtremeBadge,
-                         LimbAttribute.MICRO: MicroBadge,
-                         LimbAttribute.RIBBON: RibbonBadge,
-                         LimbAttribute.IK_SPLINE: IkSplineBadge}
-        badges = []
-        for sub_type, slots in node.slots.items():
-            for i, slot in enumerate(slots):
-                badge_class = badge_classes.get(sub_type)
-                assert badge_class, (f'Expected a badge_class from '
-                                     f'sub_type: {sub_type}, got: '
-                                     f'{badge_class}.')
-                badge = self.add_badge(badge_class, limb_node_settings,
-                                       position=slot, parent=node,
-                                       override_label=sub_type)
-                badges.append(badge)
-        return badges
-
-    def create_limb_node(self, limb_node_settings: dict,
-                         parent: QGraphicsItem=None) -> LimbNode:
-        return LimbNode(limb_node_settings, parent=parent)
-
-    def draw_limb(self, limb_node_settings: dict, parent_node: GraphNode=None):
-        """
-        Args:
-            limb_node_settings:
-            parent_node:
-
-        Returns:
-
-        """
-        if not limb_node_settings:
-            raise ValueError(f'Expected a limb_node_settings, got '
-                             f'{limb_node_settings}')
-
-        limb_color = limb_node_settings['color']
-        if not limb_color:
-            raise ValueError(f'Expected a color, got {limb_color}')
-
-        # Create node
-        # edge_color = get_edge_color(limb)
-        edge_color = limb_node_settings['edge_color']
-
-        node = self.create_limb_node(limb_node_settings, parent=parent_node)
-        if not self.read_only:
-            LOGGER.warning('To Fix later: node position changed signal')
-            # TODO - FIX
-            # node.position_changed.connect(
-            #         self.handle_node_position_changed)
-            # node.position_changed.connect(self.node_position_changed.emit)
-            # node.set_position_callback(self.controller.store_graph_position)
-        # self.model.register_node(node, limb.model)
-
-        # self.node_added.emit(node, limb.model)  # TODO - FIX
-
-        self.scene().addItem(node)
-        node.set_position(limb_node_settings['graph_offset'])
-
-        q_color = self.get_q_color(limb_node_settings['color'])
-        node.set_node_color(q_color)
-        if parent_node:
-            edge = Edge(parent_node, node, edge_color, parent=parent_node)
-            parent_z_value = node.zValue()
-            edge.setZValue(-1)
-            self.edges.add(edge)
-        return node
-
-    def set_edges_display(self, state):
-        edges = self.edges
-        for edge in edges:
-            edge.setVisible(state)

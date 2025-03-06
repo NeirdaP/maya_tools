@@ -1,14 +1,14 @@
 from qtpy.QtCore import Signal
 
 from smks_core.src.python.maths.constants import ALL_AXES, ALL_AXES_VEC
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from supa.lib.py_tools.qt.layouts._combo_menu_layout import ComboMenuLayout
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class _AxisComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
-    value_changed = Signal(Vector3D)
+    value_changed = Signal(Vector3)
 
     _menu_name = 'Axis'
     _tooltip = 'Choose axis'

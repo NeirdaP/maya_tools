@@ -6,7 +6,7 @@ from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 
@@ -34,12 +34,12 @@ class Model(object):
         self.scale: float = 1.0
         self.joints_radius: float = 1.0
 
-        self.aim_axis: Vector3D = Vector3D(0, 1, 0)
-        self.up_axis: Vector3D = Vector3D(0, 0, 1)
-        self.mirror_plane: Vector3D = Vector3D(0, 0, 0)
-        self.auto_up_axis: Vector3D = Vector3D(0, 0, 1)
-        self.right_to_left_axis: Vector3D = Vector3D(1, 0, 0)
-        self.shape_scale: Vector3D = Vector3D(1, 1, 1)
+        self.aim_axis: Vector3 = Vector3(0, 1, 0)
+        self.up_axis: Vector3 = Vector3(0, 0, 1)
+        self.mirror_plane: Vector3 = Vector3(0, 0, 0)
+        self.auto_up_axis: Vector3 = Vector3(0, 0, 1)
+        self.right_to_left_axis: Vector3 = Vector3(1, 0, 0)
+        self.shape_scale: Vector3 = Vector3(1, 1, 1)
 
         self.transform_type: MayaXform = MayaXform.TRANSFORM
         self.shape_type: MayaShapeType = None
@@ -71,5 +71,5 @@ class Model(object):
         self._rig_mode = rig_mode
 
     @property
-    def scale_vec(self) -> Vector3D:
-        return Vector3D(*(self.scale, ) * 3)
+    def scale_vec(self) -> Vector3:
+        return Vector3(*(self.scale,) * 3)

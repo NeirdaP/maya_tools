@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 
 from smks_core.src.python.maths.constants import ALL_AXES_2D, ALL_AXES_VEC_2D
-from smks_core.src.python.maths.vectors.data_formats import Vector2D
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector_2d
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_axis_combo_box import (
     AbstractAxisComboBox)
@@ -9,7 +9,7 @@ from supa.lib.py_tools.qt.widgets.combo_boxes.constants import RG_COLORS
 
 
 class Axis2DComboBox(AbstractAxisComboBox):
-    axis_2d_changed = Signal(Vector2D)
+    axis_2d_changed = Signal(Vector2)
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.axes = ALL_AXES_2D
@@ -22,7 +22,7 @@ class Axis2DComboBox(AbstractAxisComboBox):
     def emit_axis_vec_changed(self, index):
         self.axis_2d_changed.emit(self.axes_vec[index])
 
-    def set_current_axis(self, axis_vector: Vector2D):
+    def set_current_axis(self, axis_vector: Vector2):
         """
         Set self.currentText from given vector axis ([1, 0] -> 'x')
         Args:

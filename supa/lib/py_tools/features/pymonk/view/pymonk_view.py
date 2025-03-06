@@ -47,9 +47,14 @@ class PymonkView(_AbstractGraphViewDialog):
         return self.asset_edit_widget.hovered_graph_nodes
 
     @property
-    def draw_limb(self):
+    def create_limb_node(self):
         LOGGER.info(f'self.current_graph: {self.current_graph}')
-        return self.current_graph.draw_limb
+        return self.current_graph.create_limb_node
+
+    @property
+    def add_badge(self):
+        LOGGER.info(f'self.add_badge: {self.add_badge}')
+        return self.current_graph.add_badge
 
     # region Public Methods
     # def set_controller(self, controller):

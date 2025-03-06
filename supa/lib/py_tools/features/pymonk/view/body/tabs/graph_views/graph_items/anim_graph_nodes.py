@@ -19,11 +19,7 @@ class FkAnim(AnimGraphNode):
         """
         """
         super().paint(painter, option, widget)
-
-        # Paint Main Shape ----------------------------------------------------
-        painter.drawEllipse(*self._get_center(), *self._get_dimensions())
-
-        # Paint Text Label ----------------------------------------------------
+        painter.drawEllipse(*self.center, *self.dimensions)
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
@@ -36,12 +32,8 @@ class IkAnim(AnimGraphNode):
         """
         super().paint(painter, option, widget)
         painter.setRenderHint(QPainter.Antialiasing)
-
-        # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+        painter.drawRoundedRect(*self.center, *self.dimensions,
                                 *self.corner_radii)
-
-        # Paint Text Label ----------------------------------------------------
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
@@ -54,7 +46,7 @@ class IkPvAnim(IkAnim):
         super().paint(painter, option, widget)
 
         # Draw horizontal line of the cross
-        width, height = self._get_dimensions()
+        width, height = self.dimensions
         half_width = width // 2
         half_height = height // 2
 
@@ -74,12 +66,8 @@ class BendAnim(AnimGraphNode):
         """
         """
         super().paint(painter, option, widget)
-
-        # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+        painter.drawRoundedRect(*self.center, *self.dimensions,
                                 *self.corner_radii)
-
-        # Paint Text Label ----------------------------------------------------
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
@@ -91,12 +79,8 @@ class BendExtremeAnim(AnimGraphNode):
         """
         """
         super().paint(painter, option, widget)
-
-        # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+        painter.drawRoundedRect(*self.center, *self.dimensions,
                                 *self.corner_radii)
-
-        # Paint Text Label ----------------------------------------------------
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
@@ -108,10 +92,6 @@ class MicroAnim(AnimGraphNode):
         """
         """
         super().paint(painter, option, widget)
-
-        # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
+        painter.drawRoundedRect(*self.center, *self.dimensions,
                                 *self.corner_radii)
-
-        # Paint Text Label ----------------------------------------------------
         painter.drawText(self.label_rect, self.label, self.text_option)

@@ -3,7 +3,6 @@ from typing import Dict, Any
 from qtpy.QtWidgets import QGraphicsItem
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     badge_graph_nodes import BadgeGraphNode
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
@@ -25,68 +24,6 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
     def create_limb_node(self, limb_node_settings: dict,
                          parent: QGraphicsItem=None) -> PycoeurLimbNode:
         return PycoeurLimbNode(limb_node_settings, parent=parent)
-
-    def add_badges(
-            self, node: GraphNode,
-            limb_node_settings: Dict[str, Any]) -> Dict[str, BadgeGraphNode]:
-        """
-        Add badges on every slot of given node.
-        Args:
-            node:
-            limb_node_settings:
-
-        Returns:
-            new badges
-        """
-        sub_parts = limb_node_settings['sub_parts']
-
-        badge_classes = {LimbAttribute.FK: FkAnim,
-                         LimbAttribute.IK: IkAnim,
-                         LimbAttribute.BEND_EXTREME: BendExtremeAnim,
-                         LimbAttribute.BEND: BendAnim,
-                         LimbAttribute.MICRO: MicroAnim}
-        badges = {}
-        for sub_type, slots in node.slots.items():
-            anims = sub_parts.get(sub_type)
-            if not anims:
-                continue
-            i = 0
-            step = len(slots) // len(anims)
-
-            sub_name = sub_type.upper()
-            if sub_type in ('leader', ):
-                sub_name = 'SUB'
-            elif sub_type in ('follower', ):
-                sub_name = 'SUB'
-
-            for anim in anims:
-                label = f'{sub_name}{i + 1}'
-                slot = slots[step * i]
-                # label = str(i + 1)
-                badge_class = badge_classes.get(sub_type)
-
-                badge = self.add_badge(badge_class, limb_node_settings,
-                                       position=slot, parent=node,
-                                       override_label=label)
-                # badge.set_controller(controller)
-                # badge.set_model(model)
-                badge.setToolTip(anim.nodeName())
-
-                # color_name = self.controller.get_item_color(anim)
-                # LOGGER.info(f'color {color_name} detected from anim {anim}')
-
-                # q_color = self.get_q_color(color_name)
-                # badge.set_node_color(q_color)
-
-                # model.register_node(badge, anim)
-                badges[sub_type] = badge
-                i += 1
-        return badges
-
-    def draw_limb(self, limb_node_settings, parent_node=None):
-        node = super().draw_limb(limb_node_settings, parent_node)
-        self.add_badges(node, limb_node_settings)
-        return node
 
     # def draw_controllers(self, label, color, parent_node=None):
     #     if not label:

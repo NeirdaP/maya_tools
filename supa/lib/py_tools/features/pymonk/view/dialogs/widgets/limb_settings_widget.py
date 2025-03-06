@@ -11,7 +11,7 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.src.python.maths.vectors.data_formats import Vector3D, Vector2D
+from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
@@ -48,10 +48,10 @@ class LimbSettingsWidget(QWidget):
     segments_changed = Signal(int)
     rig_mode_changed = Signal(int)
     sections_changed = Signal(int)
-    aim_vector_changed = Signal(Vector3D)
-    up_vector_changed = Signal(Vector3D)
-    graph_direction_changed = Signal(Vector2D)
-    secondary_graph_direction_changed = Signal(Vector2D)
+    aim_vector_changed = Signal(Vector3)
+    up_vector_changed = Signal(Vector3)
+    graph_direction_changed = Signal(Vector2)
+    secondary_graph_direction_changed = Signal(Vector2)
     side_changed = Signal(str)
     apply_settings_clicked = Signal()
 

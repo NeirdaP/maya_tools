@@ -2,7 +2,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from supa.lib.py_tools.qt.layouts.right_to_left_axis_combo_menu_layout import (
     RightToLeftAxisComboMenuLayout)
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
@@ -12,7 +12,7 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 class GenerateItemsFromFfdWidget(QWidget):
     """Rig Ffd."""
     auto_skin_ffd_changed = Signal(bool)
-    ffd_right_to_left_axis_changed = Signal(Vector3D)
+    ffd_right_to_left_axis_changed = Signal(Vector3)
     mirror_ffd_clicked = Signal()
     generate_items_from_ffd_clicked = Signal()
 

@@ -31,19 +31,20 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_attributes\
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import \
-    get_edge_color
-from smks_core.src.python.object_types import check_type
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
+    get_limb_node_settings)
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.python.dicts import get_dict_key_from_value
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.badge_graph_nodes import \
+    BadgeGraphNode
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.utils import \
+    get_slots_from_centers_and_sub_parts
 
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget\
-    import GraphWidget
 from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog\
     import ChangeLimbTypeDialog
 from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
@@ -573,36 +574,6 @@ class _PymonkGraphViewController(PymonkViewController):
         return [self.get_guide_from_node(node) for node in nodes
                 if isinstance(node, GuideGraphNode)]
 
-    def _get_parent_node(self, limb) -> Optional[GraphNode]:
-        LOGGER.warning('Delete later')
-        raise DeprecationWarning('Please stop using this')
-        parent_limb_model = get_parent_limb_model(limb.model)
-        if parent_limb_model:
-            return self.get_node_from_limb_model(parent_limb_model)
-        return None
-
-    @staticmethod
-    def get_limb_node_settings(limb: MayaLimb) -> Dict[str, Any]:
-        limb_node_settings = {
-            'label': limb.unique_label.capitalize(),
-            'color': limb.color,
-            'edge_color': get_edge_color(limb),
-            'direction_x': limb.graph_direction.x,
-            'direction_y': limb.graph_direction.y,
-            'secondary_direction_x': limb.secondary_graph_direction.x,
-            'secondary_direction_y': limb.secondary_graph_direction.y,
-            'graph_offset': limb.graph_offset,
-            'segments': limb.segments,
-            'sub_parts': limb.sub_parts,
-            'guide_sub_parts': limb.guide_sub_parts,
-            'x_units': limb.graph_representation.get_x_units(),
-            'y_units': limb.graph_representation.get_y_units(),
-            'x_guide_units': limb.graph_representation.get_x_guide_units(),
-            'y_guide_units': limb.graph_representation.get_y_guide_units(),
-        }
-
-        return limb_node_settings
-
     def _recursive_draw_limb(self, limb: MayaLimb, parent_node=None):
         """
         Recursive function that goes through all children limbs in given
@@ -613,18 +584,110 @@ class _PymonkGraphViewController(PymonkViewController):
         Raises:
             ValueError: if limb_model is False (Empty or None)
         """
-        check_type(limb.model, MayaLimbModel)
-
-        # Set new node's position
-        # parent_node = self._get_parent_node(limb)  # deprecated
-
-        LOGGER.info(f'parent_node: {parent_node}')
-        limb_node_settings = self.get_limb_node_settings(limb)
-        limb_node = self.view.draw_limb(limb_node_settings,
-                                        parent_node=parent_node)
-
+        limb_node = self._draw_limb(limb, parent_node=parent_node)
         for child in get_children_limbs(limb):
             self._recursive_draw_limb(child, parent_node=limb_node)
+
+    def _draw_limb(self, limb: MayaLimb, parent_node: GraphNode=None):
+        """
+        Args:
+            limb:
+            parent_node:
+
+        Returns:
+
+        """
+        limb_node_settings = get_limb_node_settings(limb)
+        node = self.view.create_limb_node(limb_node_settings,
+                                          parent=parent_node)
+        self.model.limbs.register_node(node, limb.model)
+        badges = self.add_badges(node, limb_node_settings)
+        # register badges?
+        return node
+
+    def add_badges(self,
+                   node: GraphNode,
+                   limb_node_settings: Dict[str, Any]) -> List[BadgeGraphNode]:
+        """
+        Add badges on every slot of given node.
+        Args:
+            node:
+            limb_node_settings:
+
+        Returns:
+            new badges
+
+        """
+        badges = []
+        slots = get_slots_from_centers_and_sub_parts(x_centers,
+                                                    y_centers,
+                                                    self.direction,
+                                                    self.secondary_direction,
+                                                    sub_parts)
+        for sub_type, slots in node.slots.items():
+            for i, slot in enumerate(slots):
+                badge = self.view.add_badge(sub_type, limb_node_settings,
+                                            position=slot, parent=node,
+                                            override_label=sub_type)
+                badges.append(badge)
+        return badges
+
+    def add_pycoeur_badges(
+            self, node: GraphNode,
+            limb_node_settings: Dict[str, Any]) -> Dict[str, BadgeGraphNode]:
+        """
+        Add badges on every slot of given node.
+        Args:
+            node:
+            limb_node_settings:
+
+        Returns:
+            new badges
+        """
+        sub_parts = limb_node_settings['sub_parts']
+
+        badge_classes = {LimbAttribute.FK: FkAnim,
+                         LimbAttribute.IK: IkAnim,
+                         LimbAttribute.BEND_EXTREME: BendExtremeAnim,
+                         LimbAttribute.BEND: BendAnim,
+                         LimbAttribute.MICRO: MicroAnim}
+        badges = {}
+        for sub_type, slots in node.slots.items():
+            anims = sub_parts.get(sub_type)
+            if not anims:
+                continue
+            i = 0
+            step = len(slots) // len(anims)
+
+            sub_name = sub_type.upper()
+            if sub_type in ('leader', ):
+                sub_name = 'SUB'
+            elif sub_type in ('follower', ):
+                sub_name = 'SUB'
+
+            for anim in anims:
+                label = f'{sub_name}{i + 1}'
+                slot = slots[step * i]
+                # label = str(i + 1)
+                badge_class = badge_classes.get(sub_type)
+
+                badge = self.add_badge(badge_class, limb_node_settings,
+                                       position=slot, parent=node,
+                                       override_label=label)
+                # badge.set_controller(controller)
+                # badge.set_model(model)
+                badge.setToolTip(anim.nodeName())
+
+                # color_name = self.controller.get_item_color(anim)
+                # LOGGER.info(f'color {color_name} detected from anim {anim}')
+
+                # q_color = self.get_q_color(color_name)
+                # badge.set_node_color(q_color)
+
+                # model.register_node(badge, anim)
+                badges[sub_type] = badge
+                i += 1
+        return badges
 
     def set_limbs_attribute(self, attribute_name: LimbAttribute, value):
         for limb in self.selected_limbs:

@@ -5,7 +5,7 @@ from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.features.rigging_dialog.model import Model
 
@@ -169,10 +169,10 @@ class ModelController(object):
     def set_shape_preset(self, shape_preset: ShapePreset):
         self.model.shape_preset = shape_preset
 
-    def set_aim_axis(self, aim_axis: Vector3D):
+    def set_aim_axis(self, aim_axis: Vector3):
         self.model.aim_axis = aim_axis
 
-    def set_up_axis(self, up_axis: Vector3D):
+    def set_up_axis(self, up_axis: Vector3):
         self.model.up_axis = up_axis
 
     def set_rig_mode(self, rig_mode: str):
@@ -204,7 +204,7 @@ class ModelController(object):
     def set_auto_scale(self, state: bool):
         self.model.auto_scale = state
 
-    def set_right_to_left_axis(self, right_to_left_axis: Vector3D):
+    def set_right_to_left_axis(self, right_to_left_axis: Vector3):
         self.model.right_to_left_axis = right_to_left_axis
 
     def set_reverse_axis_combo_box(self, axis: str):
@@ -222,7 +222,7 @@ class ModelController(object):
         else:
             self.model.shape_scale = (1, 1, 1)
 
-    def set_auto_up_axis(self, auto_up_axis: Vector3D):
+    def set_auto_up_axis(self, auto_up_axis: Vector3):
         self.model.auto_up_axis = auto_up_axis
 
     def set_replace_shape(self, state):
