@@ -81,7 +81,7 @@ class GuidesGraphWidget(GraphWidget):
                     guide_node.setToolTip(guide.nodeName())
                     color_name = controller.get_item_color(guide)
                     q_color = self.get_q_color(color_name)
-                    guide_node.set_node_color(q_color)
+                    guide_node.set_color(q_color)
 
                     self.scene().addItem(guide_node)
                     guide_node.set_position(slot)

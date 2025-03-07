@@ -5,7 +5,7 @@ from qtpy.QtCore import Qt, QPointF, QLineF, QRectF, QSizeF
 from qtpy.QtGui import QPen, QPolygonF
 from qtpy.QtWidgets import QGraphicsItem
 
-from smks_core.src.maya.enums import MayaColorNames
+from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.python.maths.constants import PI
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     graph_node import GraphNode
@@ -14,43 +14,43 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
 class Edge(QGraphicsItem):
     Type = QGraphicsItem.UserType + 2
 
-    def __init__(self, source_node: GraphNode, destination_node: GraphNode,
-                 color: str, *args, **kwargs):
+    def __init__(self, source: GraphNode, destination: GraphNode, color: str):
         """
 
         Args:
-            source_node:
-            destination_node:
+            source:
+            destination:
             color:
-            *args:
-            **kwargs:
         """
-        super().__init__(*args, **kwargs)
+        super().__init__(parent=destination)
+
+        self.source = weakref.ref(source)
+        self.destination = weakref.ref(destination)
+        self._color_name = color
 
         self.arrowSize = 8.0
+
         self.sourcePoint = QPointF()
         self.destination_point = QPointF()
         self.setAcceptedMouseButtons(Qt.NoButton)
-        self.source = weakref.ref(source_node)
-        self.destination = weakref.ref(destination_node)
-        self._color_name = color
+
         self.source().add_edge(self)
         self.destination().add_edge(self)
         self.adjust()
 
     @property
     def pen_color(self):
-        if self._color_name == MayaColorNames.YELLOW:
+        if self._color_name == MayaColorName.YELLOW:
             return Qt.yellow
         return Qt.lightGray
 
     @property
     def brush_color(self):
-        if self._color_name == MayaColorNames.YELLOW:
+        if self._color_name == MayaColorName.YELLOW:
             return Qt.darkYellow
         return Qt.darkGray
 
-    def sourceNode(self):
+    def source_node(self):
         return self.source()
 
     def set_source_node(self, node):

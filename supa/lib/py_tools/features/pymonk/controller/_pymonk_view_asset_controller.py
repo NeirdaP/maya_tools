@@ -1,7 +1,7 @@
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.enums import MayaColorNames
+from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pymonk.asset_structures.asset_structure import AssetStructure
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
@@ -152,7 +152,7 @@ class _PymonkViewAssetController(_PymonkViewPropertiesControllers):
             Selected asset_structure
         """
         menu = SelectContextMenu(get_asset_structure_names(),
-                                 color=MayaColorNames.YELLOW)
+                                 color=MayaColorName.YELLOW)
         menu.set_controller(self)
         name = self.view.place_and_open_context_menu(menu)
         return get_asset_structure_from_name(name)

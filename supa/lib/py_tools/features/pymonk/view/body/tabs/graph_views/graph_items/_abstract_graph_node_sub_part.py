@@ -4,20 +4,14 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtGui import QTextOption
 from qtpy.QtCore import Qt
 
-from smks_core.src.pymonk.settings.graph_settings import GraphSettings
+from smks_core.src.pymonk.settings.enums import GraphSettings
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node import _AbstractGraphNode
 
 
 class _AbstractGraphNodeSubPart(_AbstractGraphNode):
-    _default_color = Qt.green
-    _unit = GraphSettings.GRID_UNIT // 2
-    _margin = 1
-    _corner_radii = (GraphSettings.CORNER_RADIUS // 2,
-                     GraphSettings.CORNER_RADIUS // 2)
-
-    def __init__(self, limb_node_settings, parent=None):
-        super().__init__(limb_node_settings, parent=parent)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
         self.setFlag(QGraphicsItem.ItemIsMovable, False)
         self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, False)
 
@@ -27,6 +21,22 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         text_option.setAlignment(Qt.AlignCenter)
         text_option.setWrapMode(QTextOption.WrapAnywhere)
         return text_option
+
+    @property
+    def unit(self):
+        return GraphSettings.BADGE_UNIT
+
+    @property
+    def default_color(self):
+        return Qt.green
+
+    @property
+    def margin(self):
+        return 1
+
+    @property
+    def corner_radii(self):
+        return (GraphSettings.BADGE_CORNER_RADIUS, ) * 2
 
     def itemChange(self, change, value) -> Any:
         """

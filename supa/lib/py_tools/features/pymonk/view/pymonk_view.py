@@ -1,14 +1,17 @@
-from typing import List, Dict
+from typing import List, Dict, Optional, Type
 
 from qtpy.QtCore import Signal
 
+from smks_core.src.colors.enums import RGBColor
 from smks_core.src.logging import LOGGER
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
 from supa.lib.py_tools.features.pymonk.view.body.asset_edit_widget import (
     AssetEditWidget)
+from .body.tabs.graph_views.graph_items.badge_graph_nodes import BadgeGraphNode
 from .body.tabs.graph_views.graph_items.graph_node import GraphNode
+from .body.tabs.graph_views.graph_items.limb_graph_nodes import LimbNode
 from .body.tabs.guides.guides_graph_widget import GuidesGraphWidget
 from .body.tabs.limbs.limbs_buttons_widget import LimbsButtonsWidget
 from .body.tabs.limbs.limbs_graph_widget import LimbsGraphWidget
@@ -46,15 +49,16 @@ class PymonkView(_AbstractGraphViewDialog):
     def hovered_graph_nodes(self) -> List[GraphNode]:
         return self.asset_edit_widget.hovered_graph_nodes
 
-    @property
-    def create_limb_node(self):
-        LOGGER.info(f'self.current_graph: {self.current_graph}')
-        return self.current_graph.create_limb_node
+    def create_limb_node(self, parent: Optional[GraphNode]=None) -> LimbNode:
+        return self.current_graph.create_limb_node(parent=parent)
 
-    @property
-    def add_badge(self):
-        LOGGER.info(f'self.add_badge: {self.add_badge}')
-        return self.current_graph.add_badge
+    def draw_relationship(self, parent: GraphNode, child: GraphNode,
+                          color: RGBColor):
+        self.current_graph.draw_edge(parent, child, color)
+
+    def add_badge(self, badge_type: Type[BadgeGraphNode],
+                  parent: GraphNode) -> BadgeGraphNode:
+        return self.current_graph.add_badge(badge_type, parent)
 
     # region Public Methods
     # def set_controller(self, controller):

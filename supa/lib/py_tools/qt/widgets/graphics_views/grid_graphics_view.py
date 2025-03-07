@@ -13,19 +13,19 @@ class GridGraphicsView(SortedGraphicsView):
     GRID_SIZE = 10
     GRID_STEP = 10
 
-    class ColorNames:
+    class ColorName:
         GREEN = 'green'
         BLUE = 'blue'
         RED = 'red'
         YELLOW = 'yellow'
         GREY = 'grey'
 
-    COLORS = {ColorNames.GREEN: Qt.darkGreen,
-              ColorNames.BLUE: Qt.darkCyan,
-              ColorNames.RED: '#a14107',
-              ColorNames.GREY: 'dimgrey',
-              ColorNames.YELLOW: Qt.darkYellow}
-    DEFAULT_COLOR = COLORS.get(ColorNames.YELLOW)
+    COLORS = {ColorName.GREEN : Qt.darkGreen,
+              ColorName.BLUE  : Qt.darkCyan,
+              ColorName.RED   : '#a14107',
+              ColorName.GREY  : 'dimgrey',
+              ColorName.YELLOW: Qt.darkYellow}
+    DEFAULT_COLOR = COLORS.get(ColorName.YELLOW)
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -48,7 +48,7 @@ class GridGraphicsView(SortedGraphicsView):
                     y_coordinate = value * y_factor
 
                     limit = grid_size
-                    color = self.COLORS.get(self.ColorNames.GREY)
+                    color = self.COLORS.get(self.ColorName.GREY)
                     line_p1 = QPoint(x_coordinate - limit * y_factor,
                                      y_coordinate - limit * x_factor)
                     line_p2 = QPoint(x_coordinate + limit * y_factor,

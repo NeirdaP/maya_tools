@@ -1,21 +1,23 @@
 import weakref
-from typing import Tuple, Dict, Any
+from typing import Tuple, Dict, Any, List
 
 from qtpy.QtWidgets import QGraphicsRectItem
 from qtpy.QtCore import QRect
 from qtpy.QtWidgets import QStyle
 from qtpy.QtCore import QPointF
 from qtpy.QtCore import Qt
-from qtpy.QtCore import QRectF
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 
+from smks_core.src.colors.enums import RGBColor
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.settings.graph_settings import GraphSettings
+from smks_core.src.pymonk.settings.utils import (
+    get_dimensions_from_units,
+    get_center_from_dimensions,
+    get_label_dimensions,
+    get_axis_centers)
+from smks_core.src.pymonk.settings.enums import GraphSettings
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.object_types import check_type, validate_typed_value
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.utils import (
-    get_dimensions_from_units, get_splits, get_axis_centers,
-    get_label_dimensions, get_center_from_dimensions)
 from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import(
     SortableGraphicsItem)
 
@@ -50,39 +52,22 @@ class _AbstractGraphNode(SortableGraphicsItem):
     # graph_node_is_hovered = Signal('_AbstractGraphNode')
     # graph_node_no_longer_hovered = Signal('_AbstractGraphNode')
 
-    def __init__(self, limb_node_settings: Dict[str, Any], parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self.label = limb_node_settings['label']
-        self._color = limb_node_settings.get('color', self.default_color)
+        self._label = 'Abstract Node'
+        self._color = self.default_color
+        self._outline_color = RGBColor.BLACK
+        self._pen_style = 'solid'
+        self._outline_width = 1
+        self._corner_radius = 0
+        self._margin = 1
 
-        self.graph_offset = limb_node_settings['graph_offset']
-
-        self.direction: Vector2 = validate_typed_value(
-                limb_node_settings['direction'], Vector2)
-
-        self.secondary_direction: Vector2 = validate_typed_value(
-            limb_node_settings['secondary_direction'], Vector2)
-
-        self.segments: int = validate_typed_value(
-                limb_node_settings['segments'], int)
-
-        self.sub_parts: Dict = validate_typed_value(
-                limb_node_settings['sub_parts'], dict)
-
-        self.guide_sub_parts: Tuple[str, str] = validate_typed_value(
-            limb_node_settings['guide_sub_parts'], tuple)
-
-        self.units: Vector2 = validate_typed_value(
-                limb_node_settings['units'], Vector2)
-
-        self.guide_units: Vector2 = validate_typed_value(
-                limb_node_settings['guide_units'], Vector2)
+        self._splits = None
+        self._shape_rect = QRect()
+        self._label_rect = QRect()
 
         self._edges = []  # should it be stored in the models instead?
 
-        self.setToolTip(self.label)
-
-        self.newPos = QPointF()
         self.setFlag(QGraphicsRectItem.ItemIsMovable)
         self.setFlag(QGraphicsRectItem.ItemIsSelectable)
         self.setFlag(QGraphicsRectItem.ItemSendsGeometryChanges)
@@ -101,7 +86,7 @@ class _AbstractGraphNode(SortableGraphicsItem):
 
     @property
     def corner_radii(self):
-        return (GraphSettings.CORNER_RADIUS, ) *2
+        return (self._corner_radius, ) *2
 
     @property
     def font(self):
@@ -112,22 +97,33 @@ class _AbstractGraphNode(SortableGraphicsItem):
         return font
 
     @property
-    def pen(self):
-        pen = QPen(self.outline_color)
-        pen.setWidth(1)
-        return pen
-
-    @property
     def fill_color(self):
-        return QColor(self.color)
+        return self.color
 
     @property
     def outline_color(self):
-        return QColor(Qt.black)
+        return self._outline_color
 
     @property
-    def brush(self):
-        return QBrush(self.fill_color)
+    def text_color(self):
+        return self.outline_color
+
+    @property
+    def outline_width(self):
+        return self._outline_width
+
+    @property
+    def text_width(self):
+        return self.outline_width
+
+    @property
+    def pen_style(self) -> Qt.PenStyle:
+        if self._pen_style == 'solid':
+            return Qt.SolidLine
+        elif self._pen_style == 'dot':
+            return Qt.DotLine
+        raise ValueError(f'Unable to define a pen style from: '
+                         f'{self._pen_style})')
 
     @property
     def highlighted_fill_color(self):
@@ -135,17 +131,8 @@ class _AbstractGraphNode(SortableGraphicsItem):
         return QColor(Qt.white)
 
     @property
-    def highlighted_brush(self):
-        return QBrush(self.highlighted_fill_color)
-
-    @property
     def label(self) -> str:
         return self._label
-
-    @label.setter
-    def label(self, new_label: str):
-        check_type(new_label, str, 'new_label')
-        self._label = new_label
 
     @property
     def unit(self):
@@ -153,64 +140,75 @@ class _AbstractGraphNode(SortableGraphicsItem):
 
     @property
     def margin(self):
-        return GraphSettings.MARGIN
+        return self._margin
+
+    @property
+    def splits(self):
+        return self._splits
 
     @property
     def dimensions(self):
+        raise DeprecationWarning('Stop using this')
         return get_dimensions_from_units(self.unit, self.units)
 
     @property
     def center(self):
+        raise DeprecationWarning('Stop using this')
         return get_center_from_dimensions(self.dimensions)
 
     @property
-    def splits(self):
-        return get_splits(self.unit, self.units, self.dimensions)
-
-    @property
     def x_centers(self):
+        raise DeprecationWarning('Stop using this')
         return get_axis_centers(self.unit, self.units, 0)
 
     @property
     def y_centers(self):
+        raise DeprecationWarning('Stop using this')
         return get_axis_centers(self.unit, self.units, 1)
 
     @property
     def x_guide_centers(self):
+        raise DeprecationWarning('Stop using this')
         return get_axis_centers(self.unit, self.guide_units, 0)
 
     @property
     def y_guide_centers(self):
+        raise DeprecationWarning('Stop using this')
         return get_axis_centers(self.unit, self.guide_units, 1)
 
     @property
     def label_dimensions(self):
+        raise DeprecationWarning('Stop using this')
         return get_label_dimensions(self.dimensions, self.margin)
 
     @property
     def label_center(self):
+        raise DeprecationWarning('Stop using this')
         return get_center_from_dimensions(self.label_dimensions)
 
     @property
+    def shape_rect(self):
+        return self._shape_rect
+
+    @property
     def label_rect(self):
-        return QRectF(*self.label_center, *self.label_dimensions)
+        return self._label_rect
     # endregion
 
     # region Public Methods
-    def set_node_color(self, color):
-        check_type(color, (QColor, Qt.GlobalColor), 'color')
-        self._color = color
+    def set_label(self, label: str):
+        check_type(label, str, 'new_label')
+        self._label = label
+        self.setToolTip(label)
 
-    def add_edge(self, edge):
-        self._edges.append(weakref.ref(edge))
-        edge.adjust()
+    def set_color(self, color):
+        check_type(color, RGBColor, 'color')
+        # self.get_q_color(limb_node_settings['color'])
+        self._color = color.value
 
-    def edges(self):
-        return self._edges
-
-    def update_edges(self):
-        for edge in self._edges:
-            edge().adjust()
+    def set_outline_color(self, color: RGBColor):
+        check_type(color, RGBColor, 'color')
+        self._outline_color = color
 
     def set_position(self, position: Vector2):
         """
@@ -224,8 +222,37 @@ class _AbstractGraphNode(SortableGraphicsItem):
         self.setPos(q_pos)
         self.update_edges()  # TODO - Restore Later
 
+    def set_splits(self, splits: List[Tuple[Vector2, Vector2]]):
+        self._splits = splits
+
+    def set_corner_radius(self, radius: float):
+        self._corner_radius = radius
+
+    def set_margin(self, margin: int):
+        self._margin = margin
+
+    def set_shape_rect(self, top_x: int, top_y: int, width: int, height: int):
+        self._shape_rect = QRect(top_x, top_y, width, height)
+
+    def set_label_rect(self, top_x: int, top_y: int, width: int, height: int):
+        self._label_rect = QRect(top_x, top_y, width, height)
+
+    def set_pen_style(self, pen_style):
+        self._pen_style = pen_style
+
+    def add_edge(self, edge):
+        self._edges.append(weakref.ref(edge))
+        edge.adjust()
+
+    def edges(self):
+        return self._edges
+
+    def update_edges(self):
+        for edge in self._edges:
+            edge().adjust()
+
     def boundingRect(self):
-        return QRect(*self.center, *self.dimensions)
+        return self.shape_rect
 
     def mousePressEvent(self, event):
         self.update()
@@ -261,46 +288,18 @@ class _AbstractGraphNode(SortableGraphicsItem):
         painter.setRenderHint(QPainter.Antialiasing)
         # Alternative Color when selected -------------------------------------
         if option.state & QStyle.State_Selected:
-            painter.setBrush(self.highlighted_brush)
+            color = self.highlighted_fill_color
         else:
-            painter.setBrush(self.brush)
+            color = self.fill_color
+        brush = QBrush(QColor(*color))
+        painter.setBrush(brush)
 
         # Text ----------------------------------------------------------------
-        painter.setPen(self.pen)
+        pen = QPen(QColor(*self.text_color.value))
+        pen.setWidth(self.text_width)
+        pen.setStyle(self.pen_style)
+        painter.setPen(pen)
         painter.setFont(self.font)
 
         # paint method incomplete. Please use with subclassed behavior.
     # endregion
-
-    # # region Private Methods
-    # def _initialize(self, unit, units, guide_units, margin):
-    #     LOGGER.info('')
-    #     LOGGER.info(f'initializing node {self} from')
-    #     LOGGER.info(f'unit: {unit}')
-    #     LOGGER.info(f'units: {units}')
-    #     LOGGER.info(f'guide_units: {guide_units}')
-    #     LOGGER.info(f'margin: {margin}')
-    #
-    #     dimensions = get_dimensions_from_units(unit, units)
-    #     self.dimensions = dimensions
-    #     self.center = get_center_from_dimensions(dimensions)
-    #     # self.bounding_box = get_bounding_box_from_dimensions(dimensions)
-    #     self.splits = get_splits(unit, units, dimensions)
-    #     self.x_centers = get_axis_centers(unit, units, 0)
-    #     self.y_centers = get_axis_centers(unit, units, 1)
-    #     self.x_guide_centers = get_axis_centers(unit, guide_units, 0)
-    #     self.y_guide_centers = get_axis_centers(unit, guide_units, 1)
-    #     self.label_dimensions = get_label_dimensions(dimensions, margin)
-    #     self.label_center = get_center_from_dimensions(dimensions)
-    #
-    #     LOGGER.info(f'self.dimensions: {self.dimensions}')
-    #     LOGGER.info(f'self.center: {self.center}')
-    #     LOGGER.info(f'self.splits: {self.splits}')
-    #     LOGGER.info(f'self.x_centers: {self.x_centers}')
-    #     LOGGER.info(f'self.y_centers: {self.y_centers}')
-    #     LOGGER.info(f'self.x_guide_centers: {self.x_guide_centers}')
-    #     LOGGER.info(f'self.y_guide_centers: {self.y_guide_centers}')
-    #     LOGGER.info(f'self.label_dimensions: {self.label_dimensions}')
-    #     LOGGER.info(f'self.label_center: {self.label_center}')
-    #
-    # # endregion

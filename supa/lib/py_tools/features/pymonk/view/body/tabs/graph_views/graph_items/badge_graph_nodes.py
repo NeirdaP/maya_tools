@@ -2,16 +2,16 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtGui import QBrush
 from qtpy.QtCore import Qt
 
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    _abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
 
 
 class BadgeGraphNode(_AbstractGraphNodeSubPart):
     _default_color = Qt.green
     _pen_style = Qt.DotLine
 
-    def __init__(self, limb_node_settings: dict, parent=None):
-        super().__init__(limb_node_settings, parent=parent)
-        self.pen.setStyle(self._pen_style)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         # self.setFocusPolicy(Qt.NoFocus)
         self.setAcceptedMouseButtons(Qt.NoButton)
@@ -29,7 +29,7 @@ class BadgeGraphNode(_AbstractGraphNodeSubPart):
         super().paint(painter, option, widget)
 
         # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self.center, *self.dimensions,
+        painter.drawRoundedRect(self.boundingRect(),
                                 *self.corner_radii)
 
         # Paint Text Label ----------------------------------------------------

@@ -21,9 +21,8 @@ class PickerGraphWidget(SquareSelectionGraphWidget):
         super().__init__(asset_name, parent=parent)
         self.setMinimumSize(400, 400)
 
-    def create_limb_node(self, limb_node_settings: dict,
-                         parent: QGraphicsItem=None) -> PycoeurLimbNode:
-        return PycoeurLimbNode(limb_node_settings, parent=parent)
+    def create_limb_node(self, parent: QGraphicsItem=None) -> PycoeurLimbNode:
+        return PycoeurLimbNode(parent=parent)
 
     # def draw_controllers(self, label, color, parent_node=None):
     #     if not label:

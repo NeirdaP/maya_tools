@@ -1,19 +1,29 @@
-
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPainter
 
-from smks_core.src.pymonk.settings.graph_settings import GraphSettings
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items._abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
+from smks_core.src.pymonk.settings.enums import GraphSettings
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    _abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
 
 
 class AnimGraphNode(_AbstractGraphNodeSubPart):
-    _default_color = Qt.darkGray
-    _pen_style = Qt.SolidLine
+    @property
+    def default_color(self):
+        return Qt.darkGray
+
+    @property
+    def pen_style(self):
+        return Qt.SolidLine
 
 
 class FkAnim(AnimGraphNode):
-    _default_color = Qt.blue
-    _unit = GraphSettings.GRID_UNIT
+    @property
+    def unit(self):
+        return GraphSettings.GRID_UNIT
+
+    @property
+    def default_color(self):
+        return Qt.blue
 
     def paint(self, painter, option, widget):
         """
@@ -24,21 +34,27 @@ class FkAnim(AnimGraphNode):
 
 
 class IkAnim(AnimGraphNode):
-    _default_color = Qt.cyan
-    _unit = GraphSettings.GRID_UNIT
+    @property
+    def default_color(self):
+        return Qt.cyan
+
+    @property
+    def unit(self):
+        return GraphSettings.GRID_UNIT
 
     def paint(self, painter, option, widget):
         """
         """
         super().paint(painter, option, widget)
         painter.setRenderHint(QPainter.Antialiasing)
-        painter.drawRoundedRect(*self.center, *self.dimensions,
-                                *self.corner_radii)
+        painter.drawRoundedRect(self.boundingRect(), *self.corner_radii)
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
 class IkPvAnim(IkAnim):
-    _default_color = Qt.cyan
+    @property
+    def default_color(self):
+        return Qt.cyan
 
     def paint(self, painter, option, widget):
         """
@@ -59,39 +75,51 @@ class IkPvAnim(IkAnim):
 
 
 class BendAnim(AnimGraphNode):
-    _default_color = Qt.magenta
-    _unit = GraphSettings.GRID_UNIT * .75
+    @property
+    def default_color(self):
+        return Qt.magenta
+
+    @property
+    def unit(self):
+        return GraphSettings.GRID_UNIT * .75
 
     def paint(self, painter, option, widget):
         """
         """
         super().paint(painter, option, widget)
-        painter.drawRoundedRect(*self.center, *self.dimensions,
-                                *self.corner_radii)
+        painter.drawRoundedRect(self.boundingRect(), *self.corner_radii)
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
 class BendExtremeAnim(AnimGraphNode):
-    _default_color = Qt.magenta
-    _unit = GraphSettings.GRID_UNIT * .75
+    @property
+    def default_color(self):
+        return Qt.magenta
+
+    @property
+    def unit(self):
+        return GraphSettings.BEND_EXTREME_UNIT
 
     def paint(self, painter, option, widget):
         """
         """
         super().paint(painter, option, widget)
-        painter.drawRoundedRect(*self.center, *self.dimensions,
-                                *self.corner_radii)
+        painter.drawRoundedRect(self.boundingRect(), *self.corner_radii)
         painter.drawText(self.label_rect, self.label, self.text_option)
 
 
 class MicroAnim(AnimGraphNode):
-    _default_color = Qt.darkCyan
-    _unit = GraphSettings.GRID_UNIT // 2
+    @property
+    def default_color(self):
+        return Qt.darkCyan
+
+    @property
+    def unit(self):
+        return GraphSettings.BADGE_UNIT
 
     def paint(self, painter, option, widget):
         """
         """
         super().paint(painter, option, widget)
-        painter.drawRoundedRect(*self.center, *self.dimensions,
-                                *self.corner_radii)
+        painter.drawRoundedRect(self.boundingRect(), *self.corner_radii)
         painter.drawText(self.label_rect, self.label, self.text_option)

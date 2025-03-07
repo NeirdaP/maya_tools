@@ -1,12 +1,11 @@
 import traceback
 from typing import Optional, List, Tuple, Dict, Any
 
-from qtpy.QtWidgets import QGraphicsView
 from pymel.core.nodetypes import Transform
 
+from smks_core.src.colors.enums import RGBColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.selection.pymel import select_items
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
@@ -32,18 +31,28 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
-    get_limb_node_settings)
+    get_limb_node_settings, get_edge_color)
+from smks_core.src.pymonk.settings.utils import (get_axis_centers,
+                                                 get_slots_from_centers_and_sub_parts,
+                                                 get_splits,
+                                                 get_dimensions_from_units,
+                                                 get_label_dimensions,
+                                                 get_position_from_dimensions)
+from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.python.maths.vectors.data_formats import Vector2
+from smks_core.src.python.object_types import check_type
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.python.dicts import get_dict_key_from_value
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.badge_graph_nodes import \
-    BadgeGraphNode
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.badge_graph_nodes import (
+    BadgeGraphNode, FkBadge, RibbonBadge, IkSplineBadge, IkBadge, BendBadge,
+    BendExtremeBadge, MicroBadge)
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.utils import \
-    get_slots_from_centers_and_sub_parts
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.utils import (
+    get_badge_type_from_sub_type, get_pycoeur_badge_from_sub_type)
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog\
     import ChangeLimbTypeDialog
@@ -467,23 +476,25 @@ class _PymonkGraphViewController(PymonkViewController):
 
         return self.get_anim_from_nodes(hovered_graph_nodes)
 
-    def get_anim_from_node(self, node):
+    def get_anim_from_node(self, node) -> Optional[Transform]:
         """
         Return the Maya Anim Controller associated with given graph node
         instance in self._nodes dict.
-        :param node: graph node.
-        :type node: Node
-        :return: LimbModel instance.
-        :rtype: LimbModel
+        Args:
+            node: GraphNode
+
+        Returns:
+            animation controller transform node.
         """
         if node is None:
             return None
-        assert self.current_model, f'Expected a current_model, got: ' \
-                                   f'{self.current_model}'
+
         model = self.current_model
-        assert isinstance(node, AnimGraphNode), \
-            f'Expected a node of type {AnimGraphNode}, got: {node} (type: ' \
-            f'{type(node)}.'
+        if not model:
+            raise ValueError(f'Expected a model, got: {model}.')
+
+        check_type(node, AnimGraphNode, 'node')
+
         try:
             # anim = get_dict_key_from_value(models.nodes, node)
             anim = model.nodes.get(node)
@@ -499,23 +510,25 @@ class _PymonkGraphViewController(PymonkViewController):
                                f'from node {node}, got {anim}.')
         return anim
 
-    def get_guide_from_node(self,  node):
+    def get_guide_from_node(self,  node: GraphNode) -> Optional[Transform]:
         """
         Return the Maya Anim Controller associated with given graph node
         instance in self._nodes dict.
-        :param node: graph node.
-        :type node: Node
-        :return: LimbModel instance.
-        :rtype: LimbModel
+        Args:
+            node: graph node.
+
+        Returns:
+            Guide transform node from graph node
         """
         if node is None:
             return None
-        assert self.current_model, f'Expected a current_model, got: ' \
-                                   f'{self.current_model}'
+
         model = self.current_model
-        assert isinstance(node, GuideGraphNode), \
-            f'Expected a node of type {GuideGraphNode}, got: {node} (type: ' \
-            f'{type(node)}.'
+        if not model:
+            raise ValueError(f'Expected a model, got: {model}.')
+
+        check_type(node, GuideGraphNode, 'node')
+
         try:
             # anim = get_dict_key_from_value(models.nodes, node)
             guide = model.nodes.get(node)
@@ -531,7 +544,7 @@ class _PymonkGraphViewController(PymonkViewController):
                                f'{guide}.')
         return guide
 
-    def get_anim_from_nodes(self, nodes):
+    def get_anim_from_nodes(self, nodes: List) -> List[Transform]:
         """
         Retrieves the Maya Animation Controllers associated with a list of
         nodes.
@@ -540,15 +553,13 @@ class _PymonkGraphViewController(PymonkViewController):
         Controllers
         associated with each valid node. Nodes must be instances of
         AnimGraphNode.
-
-        :param nodes: A list of nodes for which to retrieve Animation
-        Controllers.
+        Args:
+            nodes: A list of nodes for which to retrieve Animation Controllers.
                       Nodes should be instances of AnimGraphNode.
-        :type nodes: list[AnimGraphNode] or iterable
 
-        :return: A list of Maya Animation Controllers associated with the
-        provided nodes.
-        :rtype: list[MayaAnimController]
+        Returns:
+            A list of Maya Animation Controllers associated with the
+            provided nodes.
         """
         return [self.get_anim_from_node(node) for node in nodes
                 if isinstance(node, AnimGraphNode)]
@@ -597,62 +608,86 @@ class _PymonkGraphViewController(PymonkViewController):
         Returns:
 
         """
-        limb_node_settings = get_limb_node_settings(limb)
-        node = self.view.create_limb_node(limb_node_settings,
-                                          parent=parent_node)
+        limb_node = self._create_limb_node(limb, parent_node=parent_node)
+        self._add_badges(limb, limb_node)
+        return limb_node
+
+    def _create_limb_node(self, limb: MayaLimb, parent_node=None) -> LimbNode:
+        node = self.view.create_limb_node(parent=parent_node)
+
+        unit = GraphSettings.GRID_UNIT
+        units = limb.units
+        dimensions = get_dimensions_from_units(unit, units)
+        margin = GraphSettings.MARGIN
+        label_dimensions = get_label_dimensions(dimensions, margin)
+        shape_position = get_position_from_dimensions(dimensions)
+        label_position = get_position_from_dimensions(label_dimensions)
+
+        # node settings
+        node.set_label(limb.unique_label.capitalize())  # Capitalize label
+        node.set_color(RGBColor[limb.color.upper()])
+        node.set_position(limb.graph_offset)
+        node.set_splits(get_splits(unit, units, dimensions))
+        node.set_corner_radius(GraphSettings.CORNER_RADIUS)
+        node.set_shape_rect(*shape_position, *dimensions)
+        node.set_margin(margin)
+        node.set_label_rect(*label_position, *label_dimensions)
+        if parent_node:
+            color = get_edge_color(limb)
+            self.view.draw_relationship(parent_node, node, color)
+
         self.model.limbs.register_node(node, limb.model)
-        badges = self.add_badges(node, limb_node_settings)
-        # register badges?
         return node
 
-    def add_badges(self,
-                   node: GraphNode,
-                   limb_node_settings: Dict[str, Any]) -> List[BadgeGraphNode]:
+    def _add_badges(self, limb: MayaLimb,
+                    limb_node: LimbNode) -> List[BadgeGraphNode]:
         """
         Add badges on every slot of given node.
         Args:
-            node:
-            limb_node_settings:
+            limb:
+            limb_node:
 
         Returns:
             new badges
 
         """
+        badge_unit = GraphSettings.GRID_UNIT // 2
+
+        direction = limb.graph_direction
+        units = limb.units
+        color = RGBColor[limb.color.upper()]
+        secondary_direction = limb.secondary_graph_direction
+
+        x_centers = get_axis_centers(badge_unit, units, 0)
+        y_centers = get_axis_centers(badge_unit, units, 1)
+        slots = get_slots_from_centers_and_sub_parts(
+                x_centers, y_centers, direction, secondary_direction,
+                tuple(limb.sub_parts.keys()))
         badges = []
-        slots = get_slots_from_centers_and_sub_parts(x_centers,
-                                                    y_centers,
-                                                    self.direction,
-                                                    self.secondary_direction,
-                                                    sub_parts)
-        for sub_type, slots in node.slots.items():
+        for sub_type, slots in slots.items():
             for i, slot in enumerate(slots):
-                badge = self.view.add_badge(sub_type, limb_node_settings,
-                                            position=slot, parent=node,
-                                            override_label=sub_type)
-                badges.append(badge)
+                badges.append(self._create_badge_node(sub_type,
+                                                      limb_node,
+                                                      position=slot,
+                                                      color=color))
         return badges
 
-    def add_pycoeur_badges(
-            self, node: GraphNode,
-            limb_node_settings: Dict[str, Any]) -> Dict[str, BadgeGraphNode]:
+    def add_pycoeur_badges(self, limb: MayaLimb,
+                           limb_node: LimbNode) -> Dict[str, BadgeGraphNode]:
         """
         Add badges on every slot of given node.
         Args:
-            node:
-            limb_node_settings:
+            limb:
+            limb_node:
 
         Returns:
             new badges
         """
-        sub_parts = limb_node_settings['sub_parts']
+        sub_parts = limb.sub_parts
 
-        badge_classes = {LimbAttribute.FK: FkAnim,
-                         LimbAttribute.IK: IkAnim,
-                         LimbAttribute.BEND_EXTREME: BendExtremeAnim,
-                         LimbAttribute.BEND: BendAnim,
-                         LimbAttribute.MICRO: MicroAnim}
         badges = {}
-        for sub_type, slots in node.slots.items():
+        slots = get_slots_from_centers_and_sub_parts()
+        for sub_type, slots in slots.items():
             anims = sub_parts.get(sub_type)
             if not anims:
                 continue
@@ -668,14 +703,14 @@ class _PymonkGraphViewController(PymonkViewController):
             for anim in anims:
                 label = f'{sub_name}{i + 1}'
                 slot = slots[step * i]
-                # label = str(i + 1)
-                badge_class = badge_classes.get(sub_type)
-
-                badge = self.add_badge(badge_class, limb_node_settings,
-                                       position=slot, parent=node,
-                                       override_label=label)
-                # badge.set_controller(controller)
-                # badge.set_model(model)
+                badge_type = get_pycoeur_badge_from_sub_type(sub_type)
+                color = self.get_item_color(anim)
+                badge = self.view.add_badge(badge_type, parent=limb_node)
+                self._create_badge_node(sub_type,
+                                        limb_node,
+                                        color,
+                                        position=slot,
+                                        label=label)
                 badge.setToolTip(anim.nodeName())
 
                 # color_name = self.controller.get_item_color(anim)
@@ -684,10 +719,26 @@ class _PymonkGraphViewController(PymonkViewController):
                 # q_color = self.get_q_color(color_name)
                 # badge.set_node_color(q_color)
 
-                # model.register_node(badge, anim)
+                self.model.picker.register_node(badge, anim)
                 badges[sub_type] = badge
                 i += 1
         return badges
+
+    def _create_badge_node(self,
+                           sub_type: LimbAttribute,
+                           limb_node: LimbNode,
+                           color: RGBColor,
+                           position: Vector2,
+                           label=None):
+        badge_type = get_badge_type_from_sub_type(sub_type)
+        badge = self.view.add_badge(badge_type, parent=limb_node)
+        if label is None:
+            badge.set_label(sub_type)
+        else:
+            badge.set_label(label)
+        badge.set_color(color)
+        badge.set_position(position)
+        return badge
 
     def set_limbs_attribute(self, attribute_name: LimbAttribute, value):
         for limb in self.selected_limbs:

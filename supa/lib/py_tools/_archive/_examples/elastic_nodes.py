@@ -184,10 +184,10 @@ class Node(QtWidgets.QGraphicsItem):
         # Now subtract all forces pulling items together.
         weight = (len(self.edgeList) + 1) * 10.0
         for edge in self.edgeList:
-            if edge().sourceNode() is self:
+            if edge().source_node() is self:
                 pos = self.mapFromItem(edge().dest_node(), 0, 0)
             else:
-                pos = self.mapFromItem(edge().sourceNode(), 0, 0)
+                pos = self.mapFromItem(edge().source_node(), 0, 0)
             xvel += pos.x() / weight
             yvel += pos.y() / weight
 

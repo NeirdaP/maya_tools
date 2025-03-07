@@ -3,15 +3,14 @@ from typing import Tuple
 
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt
-from qtpy.QtGui import QPen, QTextOption
+from qtpy.QtGui import QPen, QTextOption, QColor
 
-from smks_core.src.pymonk.settings.graph_settings import GraphSettings
-
+from smks_core.src.pymonk.settings.utils import (get_splits,
+                                                 get_slots_from_centers_and_sub_parts)
+from smks_core.src.pymonk.settings.enums import GraphSettings
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node import _AbstractGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
-    utils import (get_slots_from_centers_and_sub_parts, get_splits)
 
 
 class GraphNode(_AbstractGraphNode):
@@ -46,18 +45,6 @@ class GraphNode(_AbstractGraphNode):
         return self._get_slots_from_centers_and_sub_parts(
                 self.x_guide_centers, self.y_guide_centers,
                 self.guide_sub_parts)
-    # endregion
-
-    # region Static Methods
-    @staticmethod
-    def _get_badge_dimensions() -> Tuple[int, int]:
-        """
-        Returns:
-            Tuple of pixel dimensions (width, height)
-        """
-        width = GraphSettings.GRID_UNIT
-        height = GraphSettings.GRID_UNIT
-        return width, height
     # endregion
 
     # region Public Methods
@@ -96,8 +83,7 @@ class GraphNode(_AbstractGraphNode):
         super().paint(painter, option, widget)
 
         # Paint Main Shape ----------------------------------------------------
-        painter.drawRoundedRect(*self.center, *self.dimensions,
-                                *self.corner_radii)
+        painter.drawRoundedRect(self.shape_rect, *self.corner_radii)
 
         # Paint Text Label ----------------------------------------------------
         painter.drawText(self.label_rect, self.label, self.text_option)
@@ -107,7 +93,7 @@ class GraphNode(_AbstractGraphNode):
         if not splits:
             return
         # Draw split lines across the node to represent the limb's segments.
-        splits_line_color = self.outline_color
+        splits_line_color = QColor(*self.outline_color.value)
         splits_line_color.setAlpha(128)
 
         for p1, p2 in splits:
