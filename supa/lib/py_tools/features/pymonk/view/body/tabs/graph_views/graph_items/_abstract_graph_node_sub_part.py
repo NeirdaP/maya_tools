@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtGui import QTextOption
 from qtpy.QtCore import Qt
 
-from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.enums import LimbNodeSetting
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node import _AbstractGraphNode
 
@@ -23,20 +23,12 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         return text_option
 
     @property
-    def unit(self):
-        return GraphSettings.BADGE_UNIT
-
-    @property
     def default_color(self):
         return Qt.green
 
     @property
     def margin(self):
         return 1
-
-    @property
-    def corner_radii(self):
-        return (GraphSettings.BADGE_CORNER_RADIUS, ) * 2
 
     def itemChange(self, change, value) -> Any:
         """

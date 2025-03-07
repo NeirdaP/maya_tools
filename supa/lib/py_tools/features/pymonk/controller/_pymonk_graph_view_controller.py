@@ -1,5 +1,5 @@
 import traceback
-from typing import Optional, List, Tuple, Dict, Any
+from typing import Optional, List, Tuple, Dict
 
 from pymel.core.nodetypes import Transform
 
@@ -31,14 +31,15 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
-    get_limb_node_settings, get_edge_color)
+    get_edge_color)
 from smks_core.src.pymonk.settings.utils import (get_axis_centers,
                                                  get_slots_from_centers_and_sub_parts,
                                                  get_splits,
                                                  get_dimensions_from_units,
                                                  get_label_dimensions,
                                                  get_position_from_dimensions)
-from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.enums import (LimbNodeSetting, OutlineStyle,
+                                                 BadgeNodeSetting)
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
@@ -46,8 +47,7 @@ from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.python.dicts import get_dict_key_from_value
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.badge_graph_nodes import (
-    BadgeGraphNode, FkBadge, RibbonBadge, IkSplineBadge, IkBadge, BendBadge,
-    BendExtremeBadge, MicroBadge)
+    BadgeGraphNode)
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode
@@ -598,6 +598,8 @@ class _PymonkGraphViewController(PymonkViewController):
         limb_node = self._draw_limb(limb, parent_node=parent_node)
         for child in get_children_limbs(limb):
             self._recursive_draw_limb(child, parent_node=limb_node)
+            
+        self._add_badges(limb, limb_node) # add badges afterwards for z value
 
     def _draw_limb(self, limb: MayaLimb, parent_node: GraphNode=None):
         """
@@ -609,35 +611,41 @@ class _PymonkGraphViewController(PymonkViewController):
 
         """
         limb_node = self._create_limb_node(limb, parent_node=parent_node)
-        self._add_badges(limb, limb_node)
         return limb_node
 
     def _create_limb_node(self, limb: MayaLimb, parent_node=None) -> LimbNode:
         node = self.view.create_limb_node(parent=parent_node)
-
-        unit = GraphSettings.GRID_UNIT
-        units = limb.units
-        dimensions = get_dimensions_from_units(unit, units)
-        margin = GraphSettings.MARGIN
-        label_dimensions = get_label_dimensions(dimensions, margin)
-        shape_position = get_position_from_dimensions(dimensions)
-        label_position = get_position_from_dimensions(label_dimensions)
-
         # node settings
         node.set_label(limb.unique_label.capitalize())  # Capitalize label
         node.set_color(RGBColor[limb.color.upper()])
         node.set_position(limb.graph_offset)
-        node.set_splits(get_splits(unit, units, dimensions))
-        node.set_corner_radius(GraphSettings.CORNER_RADIUS)
-        node.set_shape_rect(*shape_position, *dimensions)
-        node.set_margin(margin)
-        node.set_label_rect(*label_position, *label_dimensions)
+        self._set_node_shape(node,
+                             unit=LimbNodeSetting.UNIT,
+                             units=limb.units,
+                             margin=LimbNodeSetting.MARGIN,
+                             corner_radius=LimbNodeSetting.CORNER_RADIUS,
+                             outline_style=LimbNodeSetting.OUTLINE_STYLE)
+
         if parent_node:
             color = get_edge_color(limb)
             self.view.draw_relationship(parent_node, node, color)
 
         self.model.limbs.register_node(node, limb.model)
         return node
+
+    @staticmethod
+    def _set_node_shape(node: GraphNode, unit, units, margin, corner_radius,
+                        outline_style):
+        node.set_pen_style(outline_style)
+        dimensions = get_dimensions_from_units(unit, units)
+        label_dimensions = get_label_dimensions(dimensions, margin)
+        shape_position = get_position_from_dimensions(dimensions)
+        label_position = get_position_from_dimensions(label_dimensions)
+        node.set_corner_radius(corner_radius)
+        node.set_shape_rect(*shape_position, *dimensions)
+        node.set_margin(margin)
+        node.set_label_rect(*label_position, *label_dimensions)
+        node.set_splits(get_splits(unit, units, dimensions))
 
     def _add_badges(self, limb: MayaLimb,
                     limb_node: LimbNode) -> List[BadgeGraphNode]:
@@ -651,7 +659,7 @@ class _PymonkGraphViewController(PymonkViewController):
             new badges
 
         """
-        badge_unit = GraphSettings.GRID_UNIT // 2
+        badge_unit = LimbNodeSetting.UNIT
 
         direction = limb.graph_direction
         units = limb.units
@@ -704,7 +712,7 @@ class _PymonkGraphViewController(PymonkViewController):
                 label = f'{sub_name}{i + 1}'
                 slot = slots[step * i]
                 badge_type = get_pycoeur_badge_from_sub_type(sub_type)
-                color = self.get_item_color(anim)
+                color = RGBColor[self.get_item_color(anim).upper()]
                 badge = self.view.add_badge(badge_type, parent=limb_node)
                 self._create_badge_node(sub_type,
                                         limb_node,
@@ -730,6 +738,10 @@ class _PymonkGraphViewController(PymonkViewController):
                            color: RGBColor,
                            position: Vector2,
                            label=None):
+        LOGGER.info('Creating badge')
+        LOGGER.info(f'sub_type: {sub_type}')
+        LOGGER.info(f'color: {color}')
+        LOGGER.info(f'position: {position}')
         badge_type = get_badge_type_from_sub_type(sub_type)
         badge = self.view.add_badge(badge_type, parent=limb_node)
         if label is None:
@@ -738,6 +750,13 @@ class _PymonkGraphViewController(PymonkViewController):
             badge.set_label(label)
         badge.set_color(color)
         badge.set_position(position)
+
+        self._set_node_shape(badge,
+                             unit=BadgeNodeSetting.UNIT,
+                             units=BadgeNodeSetting.UNITS,
+                             margin=BadgeNodeSetting.MARGIN,
+                             corner_radius=BadgeNodeSetting.CORNER_RADIUS,
+                             outline_style=BadgeNodeSetting.OUTLINE_STYLE)
         return badge
 
     def set_limbs_attribute(self, attribute_name: LimbAttribute, value):

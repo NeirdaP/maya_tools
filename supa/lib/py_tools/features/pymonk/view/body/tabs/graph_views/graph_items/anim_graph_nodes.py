@@ -1,7 +1,7 @@
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPainter
 
-from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.enums import LimbNodeSetting
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
 
@@ -18,10 +18,6 @@ class AnimGraphNode(_AbstractGraphNodeSubPart):
 
 class FkAnim(AnimGraphNode):
     @property
-    def unit(self):
-        return GraphSettings.GRID_UNIT
-
-    @property
     def default_color(self):
         return Qt.blue
 
@@ -37,10 +33,6 @@ class IkAnim(AnimGraphNode):
     @property
     def default_color(self):
         return Qt.cyan
-
-    @property
-    def unit(self):
-        return GraphSettings.GRID_UNIT
 
     def paint(self, painter, option, widget):
         """
@@ -79,10 +71,6 @@ class BendAnim(AnimGraphNode):
     def default_color(self):
         return Qt.magenta
 
-    @property
-    def unit(self):
-        return GraphSettings.GRID_UNIT * .75
-
     def paint(self, painter, option, widget):
         """
         """
@@ -96,10 +84,6 @@ class BendExtremeAnim(AnimGraphNode):
     def default_color(self):
         return Qt.magenta
 
-    @property
-    def unit(self):
-        return GraphSettings.BEND_EXTREME_UNIT
-
     def paint(self, painter, option, widget):
         """
         """
@@ -112,10 +96,6 @@ class MicroAnim(AnimGraphNode):
     @property
     def default_color(self):
         return Qt.darkCyan
-
-    @property
-    def unit(self):
-        return GraphSettings.BADGE_UNIT
 
     def paint(self, painter, option, widget):
         """

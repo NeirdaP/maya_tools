@@ -10,14 +10,13 @@ from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 
 from smks_core.src.colors.enums import RGBColor
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.settings.utils import (
-    get_dimensions_from_units,
-    get_center_from_dimensions,
-    get_label_dimensions,
-    get_axis_centers)
-from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.utils import (get_dimensions_from_units,
+                                                 get_center_from_dimensions,
+                                                 get_label_dimensions,
+                                                 get_axis_centers)
+from smks_core.src.pymonk.settings.enums import LimbNodeSetting, OutlineStyle
 from smks_core.src.python.maths.vectors.data_formats import Vector2
-from smks_core.src.python.object_types import check_type, validate_typed_value
+from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import(
     SortableGraphicsItem)
 
@@ -118,9 +117,9 @@ class _AbstractGraphNode(SortableGraphicsItem):
 
     @property
     def pen_style(self) -> Qt.PenStyle:
-        if self._pen_style == 'solid':
+        if self._pen_style is OutlineStyle.SOLID_LINE:
             return Qt.SolidLine
-        elif self._pen_style == 'dot':
+        elif self._pen_style is OutlineStyle.DOT_LINE:
             return Qt.DotLine
         raise ValueError(f'Unable to define a pen style from: '
                          f'{self._pen_style})')
@@ -135,56 +134,12 @@ class _AbstractGraphNode(SortableGraphicsItem):
         return self._label
 
     @property
-    def unit(self):
-        return GraphSettings.GRID_UNIT
-
-    @property
     def margin(self):
         return self._margin
 
     @property
     def splits(self):
         return self._splits
-
-    @property
-    def dimensions(self):
-        raise DeprecationWarning('Stop using this')
-        return get_dimensions_from_units(self.unit, self.units)
-
-    @property
-    def center(self):
-        raise DeprecationWarning('Stop using this')
-        return get_center_from_dimensions(self.dimensions)
-
-    @property
-    def x_centers(self):
-        raise DeprecationWarning('Stop using this')
-        return get_axis_centers(self.unit, self.units, 0)
-
-    @property
-    def y_centers(self):
-        raise DeprecationWarning('Stop using this')
-        return get_axis_centers(self.unit, self.units, 1)
-
-    @property
-    def x_guide_centers(self):
-        raise DeprecationWarning('Stop using this')
-        return get_axis_centers(self.unit, self.guide_units, 0)
-
-    @property
-    def y_guide_centers(self):
-        raise DeprecationWarning('Stop using this')
-        return get_axis_centers(self.unit, self.guide_units, 1)
-
-    @property
-    def label_dimensions(self):
-        raise DeprecationWarning('Stop using this')
-        return get_label_dimensions(self.dimensions, self.margin)
-
-    @property
-    def label_center(self):
-        raise DeprecationWarning('Stop using this')
-        return get_center_from_dimensions(self.label_dimensions)
 
     @property
     def shape_rect(self):
@@ -218,8 +173,7 @@ class _AbstractGraphNode(SortableGraphicsItem):
         """
         if not position:
             raise ValueError(f'Expected a position, got {position}')
-        q_pos = QPointF(*position)
-        self.setPos(q_pos)
+        self.setPos(*position)
         self.update_edges()  # TODO - Restore Later
 
     def set_splits(self, splits: List[Tuple[Vector2, Vector2]]):

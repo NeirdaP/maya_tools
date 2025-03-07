@@ -7,7 +7,7 @@ from qtpy.QtGui import QPen, QTextOption, QColor
 
 from smks_core.src.pymonk.settings.utils import (get_splits,
                                                  get_slots_from_centers_and_sub_parts)
-from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.enums import LimbNodeSetting
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node import _AbstractGraphNode
@@ -31,7 +31,8 @@ class GraphNode(_AbstractGraphNode):
     @property
     def text_option(self):
         text_option = QTextOption()
-        text_option.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        # text_option.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        text_option.setAlignment(Qt.AlignBottom | Qt.AlignLeft)
 
         text_option.setWrapMode(QTextOption.WrapAnywhere)
         return text_option

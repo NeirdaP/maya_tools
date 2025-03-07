@@ -46,11 +46,6 @@ class GuidesGraphWidget(GraphWidget):
 
         LOGGER.info(f'limb: {limb}')
 
-        assert self.controller, (f'Expected a controller, got: '
-                                 f'{self.controller}.')
-        assert self.model, f'Expected a model, got: {self.model}.'
-        controller = self.controller
-        model = self.model
 
         guide_nodes_list = []
 
