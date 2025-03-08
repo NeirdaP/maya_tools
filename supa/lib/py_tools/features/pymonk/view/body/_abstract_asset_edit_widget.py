@@ -5,7 +5,7 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.picker.anim_picker_tab_wid
 
 
 class _AbstractAssetEditWidget(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, scene, parent=None):
         super().__init__(parent=parent)
 
         self.setEnabled(False)
@@ -15,7 +15,7 @@ class _AbstractAssetEditWidget(QWidget):
         self.layout().setContentsMargins(0, 0, 0, 0)
 
         # Graph Layout --------------------------------------------------------
-        self._anim_picker_tab_widget = AnimPickerTabWidget(parent=self)
+        self._anim_picker_tab_widget = AnimPickerTabWidget(scene, parent=self)
 
     @property
     def current_tab(self):

@@ -13,12 +13,13 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
 class LimbsTabWidget(AbstractTabWidget):
     tab_label = 'Limbs'
 
-    def __init__(self, parent=None):
+    def __init__(self, scene, parent=None):
         super().__init__(parent=parent)
 
-        self.graph: LimbsGraphWidget = LimbsGraphWidget(parent=self)
+        self.graph: LimbsGraphWidget = LimbsGraphWidget(scene, parent=self)
         self.limb_settings_widget = LimbSettingsWidget(parent=self)
-        self.limbs_button_widget: LimbsButtonsWidget = LimbsButtonsWidget(parent=self)
+        self.limbs_button_widget: LimbsButtonsWidget = LimbsButtonsWidget(
+                parent=self)
 
         self.setLayout(QVBoxLayout())
 

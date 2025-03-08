@@ -25,8 +25,8 @@ from .graph_items.limb_graph_nodes import LimbNode
 class GraphWidget(AbstractGraphWidget):
     # node_added = Signal(QGraphicsItem, MayaLimbModel)
 
-    def __init__(self, asset_name=None, parent=None):
-        super().__init__(asset_name, parent=parent)
+    def __init__(self, scene, asset_name=None, parent=None):
+        super().__init__(scene, asset_name, parent=parent)
         self._edges = set()
 
     @property

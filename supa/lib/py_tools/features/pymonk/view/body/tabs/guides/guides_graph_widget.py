@@ -4,6 +4,8 @@ from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER, get_
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.dicts import print_dict
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.utils import \
+    get_graph_nodes_from_guides
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget import GraphWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.guide_graph_nodes import \
@@ -17,25 +19,7 @@ class GuidesGraphWidget(GraphWidget):
     #     node = super().draw_limb(limb, parent_node)
     #     # self.draw_guides(limb, parent_node=node)
 
-    @staticmethod
-    def _get_graph_nodes_from_guides(
-            limb: MayaLimb) -> List[Tuple[str, Type[BaseGuideGraphNode]]]:
-        base_guide = limb.base_guide
-        split_guides_list = limb.split_guides
-        tip_guide = limb.tip_guide
-        up_guide = limb.up_guide
 
-        guide_joints_list = limb.guide_joints
-        graph_nodes = [(base_guide, BaseGuideGraphNode), ]
-        for guide in split_guides_list:
-            graph_nodes.append((guide, SplitGuideGraphNode))
-        if tip_guide:
-            graph_nodes.append((tip_guide, TipGuideGraphNode))
-        if up_guide:
-            graph_nodes.append((up_guide, UpGuideGraphNode))
-
-        print_list(graph_nodes, 'settings')
-        return graph_nodes
 
     def draw_guides(self, limb: MayaLimb, parent_node=None) -> list:
         if not limb:
@@ -61,7 +45,7 @@ class GuidesGraphWidget(GraphWidget):
             LOGGER.info(f'slots: {slots}')
             if sub_type == 'guides':
 
-                graph_nodes = self._get_graph_nodes_from_guides(limb)
+                graph_nodes = get_graph_nodes_from_guides(limb)
 
                 for i, (guide, guide_graph_node_class) in enumerate(graph_nodes):
                     LOGGER.info(f'{get_(1)}i: {i}')

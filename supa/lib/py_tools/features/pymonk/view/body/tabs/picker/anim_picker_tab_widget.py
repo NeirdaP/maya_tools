@@ -9,10 +9,10 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.picker.\
 class AnimPickerTabWidget(AbstractTabWidget):
     tab_label = 'Picker'
 
-    def __init__(self, parent=None):
+    def __init__(self, scene, parent=None):
         super().__init__(parent=parent)
 
-        self.graph: PickerGraphWidget = PickerGraphWidget()
+        self.graph: PickerGraphWidget = PickerGraphWidget(scene, parent=self)
         self.buttons_widget = AnimPickerButtonsWidget()
 
         self.layout().addWidget(self.graph)

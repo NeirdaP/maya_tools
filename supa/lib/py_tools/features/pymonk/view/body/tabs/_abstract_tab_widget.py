@@ -21,6 +21,7 @@ class AbstractTabWidget(QWidget):
         return self.controller.model
 
     def set_controller(self, controller):
+        raise DeprecationWarning('Please stop using this')
         self._controller = controller
         # for widget in (self.graph, self.buttons_widget):
         #     widget.set_controller(controller)

@@ -4,6 +4,8 @@ from qtpy.QtCore import Signal
 
 from smks_core.src.colors.enums import RGBColor
 from smks_core.src.logging import LOGGER
+from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import \
+    SmartGraphicsScene
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
@@ -29,7 +31,9 @@ class PymonkView(_AbstractGraphViewDialog):
     def __init__(self):
         super().__init__()
         self.pymonk_header = PymonkHeader(parent=self)
-        self.asset_edit_widget: AssetEditWidget = AssetEditWidget(parent=self)
+        scene = SmartGraphicsScene(parent=self)
+        self.asset_edit_widget: AssetEditWidget = AssetEditWidget(scene,
+                                                                  parent=self)
         self.pymonk_footer_widget = PymonkFooterWidget(parent=self)
         widget_type_stretch = [(self.pymonk_header, 0),
                                (self.asset_edit_widget, 1),

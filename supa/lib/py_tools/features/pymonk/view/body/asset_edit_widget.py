@@ -11,6 +11,8 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.guides.guides_tab_widget\
     import GuidesTabWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.limbs.limbs_tab_widget\
     import LimbsTabWidget
+from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import \
+    SmartGraphicsScene
 
 
 class AssetEditWidget(_AbstractAssetEditWidget):
@@ -23,19 +25,19 @@ class AssetEditWidget(_AbstractAssetEditWidget):
     """
     tab_changed = Signal()
 
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
+    def __init__(self, scene, parent=None):
+        super().__init__(scene, parent=parent)
 
         self._current_tab_index = 0
         # Set to False in order to disable Auto Refresh when changing tab
         # (need to implement the self._refresh state update manually if so).
         self._refresh = True
 
-        self.limb_tab_widget = LimbsTabWidget(parent=self)
+        self.limb_tab_widget = LimbsTabWidget(scene, parent=self)
 
         # Tabs ----------------------------------------------------------------
         self._tabs = (self.limb_tab_widget,
-                      GuidesTabWidget(parent=self),
+                      GuidesTabWidget(scene, parent=self),
                       self._anim_picker_tab_widget)
 
         tab_widget = QTabWidget(parent=self)

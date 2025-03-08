@@ -11,11 +11,11 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.guides.\
 class GuidesTabWidget(AbstractTabWidget):
     tab_label = 'Guides'
 
-    def __init__(self, parent=None):
+    def __init__(self, scene, parent=None):
         super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
-        self.graph: GuidesGraphWidget = GuidesGraphWidget()
+        self.graph: GuidesGraphWidget = GuidesGraphWidget(scene, parent=self)
         self.buttons_widget = GuidesButtonsWidget()
         
         self.layout().addWidget(self.graph)

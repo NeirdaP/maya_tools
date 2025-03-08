@@ -20,7 +20,8 @@ class PycoeurView(_AbstractGraphViewDialog):
         # self.setWindowIcon(SmartIcon('pycoeur'))
 
         self.header = PycoeurHeader()
-        self.asset_edit_widget = AssetPickerWidget()
+        scene = SmartGrahicsView()
+        self.asset_edit_widget = AssetPickerWidget(scene)
 
         self.footer_widget = PycoeurFooterWidget()
 

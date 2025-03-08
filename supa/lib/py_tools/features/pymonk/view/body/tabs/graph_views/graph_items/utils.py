@@ -1,9 +1,16 @@
+from typing import Tuple, List, Type
+
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.anim_graph_nodes import (
     FkAnim, IkAnim, BendExtremeAnim, BendAnim, MicroAnim)
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     badge_graph_nodes import (FkBadge, IkBadge, BendBadge, BendExtremeBadge,
                               MicroBadge, RibbonBadge, IkSplineBadge)
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.guide_graph_nodes import (
+    BaseGuideGraphNode, SplitGuideGraphNode, TipGuideGraphNode,
+    UpGuideGraphNode)
 
 
 def get_badge_type_from_sub_type(sub_type: LimbAttribute):
@@ -26,3 +33,23 @@ def get_pycoeur_badge_from_sub_type(sub_type: LimbAttribute):
         LimbAttribute.BEND: BendAnim,
         LimbAttribute.MICRO: MicroAnim
     }[sub_type]
+
+
+def get_graph_nodes_from_guides(
+        limb: MayaLimb) -> List[Tuple[str, Type[BaseGuideGraphNode]]]:
+    base_guide = limb.base_guide
+    split_guides_list = limb.split_guides
+    tip_guide = limb.tip_guide
+    up_guide = limb.up_guide
+
+    guide_joints_list = limb.guide_joints
+    graph_nodes = [(base_guide, BaseGuideGraphNode), ]
+    for guide in split_guides_list:
+        graph_nodes.append((guide, SplitGuideGraphNode))
+    if tip_guide:
+        graph_nodes.append((tip_guide, TipGuideGraphNode))
+    if up_guide:
+        graph_nodes.append((up_guide, UpGuideGraphNode))
+
+    print_list(graph_nodes, 'settings')
+    return graph_nodes

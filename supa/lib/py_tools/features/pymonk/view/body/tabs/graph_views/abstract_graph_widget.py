@@ -43,8 +43,8 @@ class AbstractGraphWidget(MayaLikeGraphWidget):
     add_pixmap = Signal(QPixmap, MayaLimbModel)
     # endregion
 
-    def __init__(self, asset_name=None, parent=None):
-        super().__init__(parent=parent)
+    def __init__(self, scene, asset_name=None, parent=None):
+        super().__init__(scene, parent=parent)
         self._read_only = False
 
         self.asset_name = asset_name

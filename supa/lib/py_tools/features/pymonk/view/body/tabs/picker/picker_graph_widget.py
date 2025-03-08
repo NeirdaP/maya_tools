@@ -17,8 +17,8 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
 
 
 class PickerGraphWidget(SquareSelectionGraphWidget):
-    def __init__(self, asset_name=None, parent=None):
-        super().__init__(asset_name, parent=parent)
+    def __init__(self, scene, asset_name=None, parent=None):
+        super().__init__(scene, asset_name, parent=parent)
         self.setMinimumSize(400, 400)
 
     def create_limb_node(self, parent: QGraphicsItem=None) -> PycoeurLimbNode:

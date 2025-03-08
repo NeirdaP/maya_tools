@@ -157,9 +157,10 @@ class _AbstractGraphNode(SortableGraphicsItem):
         self.setToolTip(label)
 
     def set_color(self, color):
-        check_type(color, RGBColor, 'color')
-        # self.get_q_color(limb_node_settings['color'])
-        self._color = color.value
+        if isinstance(color, RGBColor):
+            self._color = color.value
+        else:
+            self._color = color
 
     def set_outline_color(self, color: RGBColor):
         check_type(color, RGBColor, 'color')

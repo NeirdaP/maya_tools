@@ -1,5 +1,5 @@
 import traceback
-from typing import Optional, List, Tuple, Dict
+from typing import Optional, List, Tuple, Dict, Type
 
 from pymel.core.nodetypes import Transform
 
@@ -52,7 +52,8 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.ba
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.utils import (
-    get_badge_type_from_sub_type, get_pycoeur_badge_from_sub_type)
+    get_badge_type_from_sub_type, get_pycoeur_badge_from_sub_type,
+    get_graph_nodes_from_guides)
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog\
     import ChangeLimbTypeDialog
@@ -598,8 +599,9 @@ class _PymonkGraphViewController(PymonkViewController):
         limb_node = self._draw_limb(limb, parent_node=parent_node)
         for child in get_children_limbs(limb):
             self._recursive_draw_limb(child, parent_node=limb_node)
-            
-        self._add_badges(limb, limb_node) # add badges afterwards for z value
+
+        self._add_badges(limb, limb_node) # add badges after edge for z value
+        self._add_guide_badges(limb, limb_node)
 
     def _draw_limb(self, limb: MayaLimb, parent_node: GraphNode=None):
         """
@@ -671,14 +673,51 @@ class _PymonkGraphViewController(PymonkViewController):
         slots = get_slots_from_centers_and_sub_parts(
                 x_centers, y_centers, direction, secondary_direction,
                 tuple(limb.sub_parts.keys()))
+
         badges = []
         for sub_type, slots in slots.items():
+            badge_type = get_badge_type_from_sub_type(sub_type)
+            label = sub_type
             for i, slot in enumerate(slots):
-                badges.append(self._create_badge_node(sub_type,
+                badges.append(self._create_badge_node(badge_type,
                                                       limb_node,
                                                       position=slot,
-                                                      color=color))
+                                                      color=color,
+                                                      label=label))
         return badges
+
+    def _add_guide_badges(self, limb: MayaLimb, limb_node: LimbNode) -> List:
+        if not limb.guides:
+            return []
+
+        badge_unit = LimbNodeSetting.UNIT
+
+        direction = limb.graph_direction
+        guide_units = limb.guide_units
+        secondary_direction = limb.secondary_graph_direction
+
+        x_centers = get_axis_centers(badge_unit, guide_units, 0)
+        y_centers = get_axis_centers(badge_unit, guide_units, 1)
+        slots = get_slots_from_centers_and_sub_parts(x_centers, y_centers,
+                direction, secondary_direction, limb.guide_sub_parts)
+        guide_nodes_list = []
+        for sub_type, slots in slots.items():
+            if sub_type == 'guides':
+
+                graph_nodes = get_graph_nodes_from_guides(limb)
+                for i, (guide, guide_node_type) in enumerate(graph_nodes):
+                    label = f'{sub_type}{i}'
+                    color = self.get_item_color(guide)
+                    LOGGER.info(f'color: {color}')
+                    guide_node = self._create_badge_node(guide_node_type,
+                                                         limb_node,
+                                                         color=color,
+                                                         position=slots[i],
+                                                         label=label)
+                    self.model.guides.register_node(guide_node, guide)
+                    guide_nodes_list.append(guide_node)
+        return guide_nodes_list
+
 
     def add_pycoeur_badges(self, limb: MayaLimb,
                            limb_node: LimbNode) -> Dict[str, BadgeGraphNode]:
@@ -712,9 +751,9 @@ class _PymonkGraphViewController(PymonkViewController):
                 label = f'{sub_name}{i + 1}'
                 slot = slots[step * i]
                 badge_type = get_pycoeur_badge_from_sub_type(sub_type)
-                color = RGBColor[self.get_item_color(anim).upper()]
-                badge = self.view.add_badge(badge_type, parent=limb_node)
-                self._create_badge_node(sub_type,
+                color = self.get_item_color(anim)
+                # badge = self.view.add_badge(badge_type, parent=limb_node)
+                badge = self._create_badge_node(badge_type,
                                         limb_node,
                                         color,
                                         position=slot,
@@ -733,21 +772,15 @@ class _PymonkGraphViewController(PymonkViewController):
         return badges
 
     def _create_badge_node(self,
-                           sub_type: LimbAttribute,
+                           badge_type: Type[BadgeGraphNode],
                            limb_node: LimbNode,
                            color: RGBColor,
                            position: Vector2,
-                           label=None):
-        LOGGER.info('Creating badge')
-        LOGGER.info(f'sub_type: {sub_type}')
-        LOGGER.info(f'color: {color}')
-        LOGGER.info(f'position: {position}')
-        badge_type = get_badge_type_from_sub_type(sub_type)
+                           label: str):
+
         badge = self.view.add_badge(badge_type, parent=limb_node)
-        if label is None:
-            badge.set_label(sub_type)
-        else:
-            badge.set_label(label)
+
+        badge.set_label(label)
         badge.set_color(color)
         badge.set_position(position)
 

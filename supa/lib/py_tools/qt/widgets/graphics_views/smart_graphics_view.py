@@ -1,9 +1,9 @@
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPainter
-from qtpy.QtWidgets import QGraphicsView, QGraphicsScene
+from qtpy.QtWidgets import QGraphicsView, QGraphicsScene, QWidget
 
-from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import \
-    SmartGraphicsScene
+from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import (
+    SmartGraphicsScene)
 
 
 class SmartGraphicsView(QGraphicsView):
@@ -40,12 +40,9 @@ class SmartGraphicsView(QGraphicsView):
     - wheelEvent(event): Handles the mouse wheel event for smooth zooming.
     """
 
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
+    def __init__(self, scene: QGraphicsScene=None, parent: QWidget=None):
+        super().__init__(scene, parent=parent)
         self.setRenderHint(QPainter.Antialiasing)
-        scene = SmartGraphicsScene()
-        # self.selection_changed = scene.selection_changed
-        self.setScene(scene)
 
     def fit_view(self):
         self.fitInView(self.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)

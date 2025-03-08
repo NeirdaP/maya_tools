@@ -7,7 +7,6 @@ from qtpy.QtGui import QPen, QTextOption, QColor
 
 from smks_core.src.pymonk.settings.utils import (get_splits,
                                                  get_slots_from_centers_and_sub_parts)
-from smks_core.src.pymonk.settings.enums import LimbNodeSetting
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node import _AbstractGraphNode

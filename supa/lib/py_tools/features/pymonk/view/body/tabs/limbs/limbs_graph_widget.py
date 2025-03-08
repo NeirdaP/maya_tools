@@ -7,6 +7,6 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget\
 class LimbsGraphWidget(GraphWidget):
     # tab_label = 'Limbs'
 
-    def __init__(self, asset_name=None, parent=None):
-        super().__init__(asset_name, parent=parent)
+    def __init__(self, scene, asset_name=None, parent=None):
+        super().__init__(scene, asset_name, parent=parent)
         self.setDragMode(QGraphicsView.ScrollHandDrag)
