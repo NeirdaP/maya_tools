@@ -71,54 +71,54 @@ class LimbSettingsWidget(QWidget):
                           EyeLimbAttribute.EYE_USER_SETTINGS)
 
         # widgets
-        self.side_widget = SidesComboBox(parent=self)
-        self.build_type_widget = LimbTypeComboBox(parent=self)
+        # self.side_widget = SidesComboBox(parent=self)
+        # self.build_type_widget = LimbTypeComboBox(parent=self)
 
-        segments_widget = QSpinBox(parent=self)
-        segments_widget.valueChanged.connect(self.segments_changed.emit)
+        # segments_widget = QSpinBox(parent=self)
+        # segments_widget.valueChanged.connect(self.segments_changed.emit)
+        #
+        # rig_mode_widget = QSpinBox(parent=self)
+        # rig_mode_widget.valueChanged.connect(self.rig_mode_changed.emit)
+        #
+        # aim_vector_widget = AxisComboBox(parent=self)
+        # aim_vector_widget.axis_vec_changed.connect(
+        #         self.aim_vector_changed.emit)
+        #
+        # up_vector_widget = AxisComboBox(parent=self)
+        # up_vector_widget.axis_vec_changed.connect(
+        #         self.up_vector_changed.emit)
+        #
+        # graph_direction_widget = Axis2DComboBox(parent=self)
+        # graph_direction_widget.axis_vec_changed.connect(
+        #         self.graph_direction_changed.emit)
+        #
+        # secondary_graph_direction_widget = Axis2DComboBox(parent=self)
+        # secondary_graph_direction_widget.axis_vec_changed.connect(
+        #         self.secondary_graph_direction_changed.emit)
 
-        rig_mode_widget = QSpinBox(parent=self)
-        rig_mode_widget.valueChanged.connect(self.rig_mode_changed.emit)
-
-        aim_vector_widget = AxisComboBox(parent=self)
-        aim_vector_widget.axis_vec_changed.connect(
-                self.aim_vector_changed.emit)
-
-        up_vector_widget = AxisComboBox(parent=self)
-        up_vector_widget.axis_vec_changed.connect(
-                self.up_vector_changed.emit)
-
-        graph_direction_widget = Axis2DComboBox(parent=self)
-        graph_direction_widget.axis_vec_changed.connect(
-                self.graph_direction_changed.emit)
-
-        secondary_graph_direction_widget = Axis2DComboBox(parent=self)
-        secondary_graph_direction_widget.axis_vec_changed.connect(
-                self.secondary_graph_direction_changed.emit)
-
-        first_col = (
-            # LimbAttribute.TYPE,
-            LimbAttribute.SIDE,
-            LimbAttribute.SEGMENTS,
-            LimbAttribute.RIG_MODE,
-            LimbAttribute.AIM_VECTOR,
-            LimbAttribute.UP_VECTOR,
-            LimbAttribute.GRAPH_DIRECTION,
-            LimbAttribute.SECONDARY_GRAPH_DIRECTION,
-            LimbAttribute.AUTO_FOLLOW,
-            LimbAttribute.AUTO_MIRROR,
-            LimbAttribute.LEFT_HANDED,
-        )
-        second_col = (LimbAttribute.ADD_FK,
-                      LimbAttribute.IS_FK_CHAIN,
-                      LimbAttribute.ADD_IK,
-                      LimbAttribute.FK_ORIENT_SWITCH,
-                      LimbAttribute.FK_PARENT_SWITCH,
-                      LimbAttribute.IK_PARENT_SWITCH,
-                      LimbAttribute.ADD_RIBBON,
-                      LimbAttribute.SECTIONS,
-                      LimbAttribute.ADD_MID_ANIMS,
-                      LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH)
+        # first_col = (
+        #     # LimbAttribute.TYPE,
+        #     LimbAttribute.SIDE,
+        #     LimbAttribute.SEGMENTS,
+        #     LimbAttribute.RIG_MODE,
+        #     LimbAttribute.AIM_VECTOR,
+        #     LimbAttribute.UP_VECTOR,
+        #     LimbAttribute.GRAPH_DIRECTION,
+        #     LimbAttribute.SECONDARY_GRAPH_DIRECTION,
+        #     LimbAttribute.AUTO_FOLLOW,
+        #     LimbAttribute.AUTO_MIRROR,
+        #     LimbAttribute.LEFT_HANDED,
+        # )
+        # second_col = (LimbAttribute.ADD_FK,
+        #               LimbAttribute.IS_FK_CHAIN,
+        #               LimbAttribute.ADD_IK,
+        #               LimbAttribute.FK_ORIENT_SWITCH,
+        #               LimbAttribute.FK_PARENT_SWITCH,
+        #               LimbAttribute.IK_PARENT_SWITCH,
+        #               LimbAttribute.ADD_RIBBON,
+        #               LimbAttribute.SECTIONS,
+        #               LimbAttribute.ADD_MID_ANIMS,
+        #               LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH)
 
         self.widgets = {}
         self.labels = {}
@@ -132,22 +132,25 @@ class LimbSettingsWidget(QWidget):
                         f'attribute: {attribute}..')
             widget = widget_type(parent=self)
 
-            if attribute in first_col:
-                col = 0
-                row = first_col.index(attribute)
-            elif attribute in second_col:
-                col = 2
-                row = second_col.index(attribute)
-            else:
-                col = 4
-                _row += 1
-                row = _row
-            LOGGER.info(f'Adding label: {label}, to row: {row}, col: {col}')
+            col = 0
+            row = all_attributes.index(attribute)
+
+            # if attribute in first_col:
+            #     col = 0
+            #     row = first_col.index(attribute)
+            # elif attribute in second_col:
+            #     col = 2
+            #     row = second_col.index(attribute)
+            # else:
+            #     col = 4
+            #     _row += 1
+            #     row = _row
             grid_layout.addWidget(label, row, col)
             grid_layout.addWidget(widget, row, col + 1)
             for each in (widget, label):
                 each.setToolTip(attribute.tooltip)
-                each.setVisible(False)
+                # each.setVisible(False)
+                each.setEnabled(False)
             self.labels[attribute] = label
             self.widgets[attribute] = widget
 

@@ -5,7 +5,7 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs._abstract_tab_widget\
 from supa.lib.py_tools.features.pymonk.view.body.tabs.limbs.\
     limbs_buttons_widget import LimbsButtonsWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.limbs.\
-    limbs_graph_widget import LimbsGraphWidget
+    limbs_graphics_view import LimbsGraphicsView
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_settings_widget import LimbSettingsWidget
 
@@ -16,7 +16,7 @@ class LimbsTabWidget(AbstractTabWidget):
     def __init__(self, scene, parent=None):
         super().__init__(parent=parent)
 
-        self.graph: LimbsGraphWidget = LimbsGraphWidget(scene, parent=self)
+        self.graph: LimbsGraphicsView = LimbsGraphicsView(scene, parent=self)
         self.limb_settings_widget = LimbSettingsWidget(parent=self)
         self.limbs_button_widget: LimbsButtonsWidget = LimbsButtonsWidget(
                 parent=self)

@@ -14,10 +14,10 @@ from supa.lib.py_tools.features.pymonk.view.body.asset_edit_widget import (
 from .body.tabs.graph_views.graph_items.badge_graph_nodes import BadgeGraphNode
 from .body.tabs.graph_views.graph_items.graph_node import GraphNode
 from .body.tabs.graph_views.graph_items.limb_graph_nodes import LimbNode
-from .body.tabs.guides.guides_graph_widget import GuidesGraphWidget
+from .body.tabs.guides.guides_graphics_view import GuidesGraphicsView
 from .body.tabs.limbs.limbs_buttons_widget import LimbsButtonsWidget
-from .body.tabs.limbs.limbs_graph_widget import LimbsGraphWidget
-from .body.tabs.picker.picker_graph_widget import PickerGraphWidget
+from .body.tabs.limbs.limbs_graphics_view import LimbsGraphicsView
+from .body.tabs.picker.picker_graphics_view import PickerGraphicsView
 from .dialogs.footers.pymonk_footer_layout import PymonkFooterWidget
 from .dialogs.widgets.limb_settings_widget import LimbSettingsWidget
 
@@ -107,21 +107,21 @@ class PymonkView(_AbstractGraphViewDialog):
         self._extract_signals_from_limbs_button_widget(
                 widget.limb_tab_widget.limbs_button_widget)
 
-    def _extract_signals_from_limbs_graph(self, widget: LimbsGraphWidget):
+    def _extract_signals_from_limbs_graph(self, widget: LimbsGraphicsView):
         # self.limbs_context_menu_requested: Signal = (
         #     widget.custom_context_menu_requested)
         # self.limbs_selection_changed: Signal = widget.selection_changed
         # self.limb_node_added: Signal = widget.node_added
         pass
 
-    def _extract_signals_from_guides_graph(self, widget: GuidesGraphWidget):
+    def _extract_signals_from_guides_graph(self, widget: GuidesGraphicsView):
         # self.guides_context_menu_requested: Signal = (
         #     widget.custom_context_menu_requested)
         # self.guides_selection_changed: Signal = widget.selection_changed
         # self.guide_node_added: Signal = widget.node_added
         pass
 
-    def _extract_signals_from_picker_graph(self, widget: PickerGraphWidget):
+    def _extract_signals_from_picker_graph(self, widget: PickerGraphicsView):
         # self.picker_context_menu_requested: Signal = (
         #     widget.custom_context_menu_requested)
         # self.picker_selection_changed: Signal = widget.selection_changed

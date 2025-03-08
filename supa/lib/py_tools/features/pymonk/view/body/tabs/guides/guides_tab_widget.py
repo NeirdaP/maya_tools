@@ -5,7 +5,7 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs._abstract_tab_widget\
 from supa.lib.py_tools.features.pymonk.view.body.tabs.guides.\
     guides_buttons_widget import GuidesButtonsWidget
 from supa.lib.py_tools.features.pymonk.view.body.tabs.guides.\
-    guides_graph_widget import GuidesGraphWidget
+    guides_graphics_view import GuidesGraphicsView
 
 
 class GuidesTabWidget(AbstractTabWidget):
@@ -15,7 +15,7 @@ class GuidesTabWidget(AbstractTabWidget):
         super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
-        self.graph: GuidesGraphWidget = GuidesGraphWidget(scene, parent=self)
+        self.graph: GuidesGraphicsView = GuidesGraphicsView(scene, parent=self)
         self.buttons_widget = GuidesButtonsWidget()
         
         self.layout().addWidget(self.graph)

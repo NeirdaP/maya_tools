@@ -1,5 +1,5 @@
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.abstract_graph_widget import \
-    AbstractGraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.abstract_graphics_view import \
+    AbstractGraphicsView
 
 from qtpy.QtWidgets import QGraphicsView, QGraphicsScene, QGraphicsRectItem
 from qtpy.QtGui import QBrush

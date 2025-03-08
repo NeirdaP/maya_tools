@@ -1,5 +1,3 @@
-from qtpy.QtGui import QColor
-
 from smks_core.src.logging import LOGGER
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
@@ -21,17 +19,6 @@ class PycoeurLimbNode(LimbNode):
     @property
     def alpha(self):
         return self._alpha
-
-    @property
-    def outline_color(self):
-        # return QColor(Qt.black)
-        return QColor(self.color)
-
-    @property
-    def fill_color(self):
-        color = QColor(self.color)
-        color.setAlpha(self.alpha)
-        return color
 
     def mouseDoubleClickEvent(self, event):
         # QGraphicsItem.mouseDoubleClickEvent(event)

@@ -4,7 +4,7 @@ from qtpy.QtCore import QRectF, Qt, QPointF
 
 from .graph_items.anim_graph_nodes import AnimGraphNode
 
-from .graph_widget import GraphWidget
+from .graphics_view import GraphicsView
 
 
 class SelectionSquare(QGraphicsRectItem):
@@ -24,7 +24,7 @@ class SelectionSquare(QGraphicsRectItem):
         self.setBrush(brush)
 
 
-class SquareSelectionGraphWidget(GraphWidget):
+class SquareSelectionGraphicsView(GraphicsView):
     tab_label = 'Picker'
 
     def __init__(self, scene, asset_name=None, parent=None):

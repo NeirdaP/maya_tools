@@ -9,12 +9,12 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
 from smks_core.src.python.object_types import check_type
 from .graph_items.background_pixmap import BackgroundGraphicsPixmapItem
 
-from .maya_like_graph_widget import MayaLikeGraphWidget
+from .maya_like_graphics_view import MayaLikeGraphicsView
 
 from .pymonk_icon import PymonkIcon
 
 
-class AbstractGraphWidget(MayaLikeGraphWidget):
+class AbstractGraphicsView(MayaLikeGraphicsView):
     """
     AbstractGraphWidget is an abstract class that provides a basic
     implementation of a graph widget.

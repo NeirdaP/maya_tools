@@ -37,8 +37,9 @@ class AssetEditWidget(_AbstractAssetEditWidget):
 
         # Tabs ----------------------------------------------------------------
         self._tabs = (self.limb_tab_widget,
-                      GuidesTabWidget(scene, parent=self),
-                      self._anim_picker_tab_widget)
+                      # GuidesTabWidget(scene, parent=self),
+                      # self._anim_picker_tab_widget
+                      )
 
         tab_widget = QTabWidget(parent=self)
         [tab_widget.addTab(_, _.tab_label) for _ in self._tabs]

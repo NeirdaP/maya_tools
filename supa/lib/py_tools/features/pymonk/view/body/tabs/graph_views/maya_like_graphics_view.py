@@ -7,7 +7,7 @@ from supa.lib.py_tools.qt.widgets.graphics_views.grid_graphics_view import (
     GridGraphicsView)
 
 
-class MayaLikeGraphWidget(GridGraphicsView):
+class MayaLikeGraphicsView(GridGraphicsView):
     def __init__(self, scene, parent=None):
         super().__init__(scene, parent=parent)
 

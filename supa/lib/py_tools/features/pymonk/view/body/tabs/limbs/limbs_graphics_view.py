@@ -1,10 +1,10 @@
 from qtpy.QtWidgets import QGraphicsView
 
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_widget\
-    import GraphWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graphics_view\
+    import GraphicsView
 
 
-class LimbsGraphWidget(GraphWidget):
+class LimbsGraphicsView(GraphicsView):
     # tab_label = 'Limbs'
 
     def __init__(self, scene, asset_name=None, parent=None):
