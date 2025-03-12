@@ -9,8 +9,8 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.view.body.tabs.guides.guides_tab_widget\
     import GuidesTabWidget
-from supa.lib.py_tools.features.pymonk.view.body.tabs.limbs.limbs_tab_widget\
-    import LimbsTabWidget
+from supa.lib.py_tools.features.pymonk.view.body.tabs.limbs.pymonk_body_widget\
+    import PymonkBodyWidget
 from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import \
     SmartGraphicsScene
 
@@ -31,9 +31,9 @@ class AssetEditWidget(_AbstractAssetEditWidget):
         self._current_tab_index = 0
         # Set to False in order to disable Auto Refresh when changing tab
         # (need to implement the self._refresh state update manually if so).
-        self._refresh = True
 
-        self.limb_tab_widget = LimbsTabWidget(scene, parent=self)
+
+        self.limb_tab_widget = PymonkBodyWidget(scene, parent=self)
 
         # Tabs ----------------------------------------------------------------
         self._tabs = (self.limb_tab_widget,
@@ -52,30 +52,12 @@ class AssetEditWidget(_AbstractAssetEditWidget):
         return self._tabs[self._current_tab_index]
 
     @property
-    def current_graph(self):
-        return self.current_tab.graph
-
-    @property
-    def limb_settings(self):
-        return None
-        # return self.limbs_tab.limb_settings_widget
-
-    @property
     def custom_context_menu_requested(self):
-        return self.current_graph.custom_context_menu_requested
+        return self.current_graph.context_menu_requested
 
     @property
     def hovered_graph_nodes(self) -> List[GraphNode]:
         return self.current_graph.hovered_graph_nodes
-
-    def initialize(self):
-        self.setEnabled(True)
-        for tab in self._tabs:
-            tab.graph.initialize()
-
-    def set_read_only(self, state):
-        for tab in self._tabs:
-            tab.graph.set_read_only(state)
 
     def emit_graph_changed(self, index: int):
         self._current_tab_index = index

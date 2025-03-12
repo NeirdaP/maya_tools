@@ -1,29 +1,18 @@
-from typing import Type
+from typing import Optional, Dict, Any
 
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QSpinBox
 from qtpy.QtCore import Signal
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.pymonk.exceptions import PymonkException
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
-
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
-from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
-    limb_type_combo_box import LimbTypeComboBox
-from supa.lib.py_tools.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
-from supa.lib.py_tools.qt.utils import (set_widget_value, get_widget_value)
-from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
-    Axis2DComboBox)
-from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import (
-    AxisComboBox)
-
-from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
-    SidesComboBox)
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.utils import (
+    get_widget_type, no_column_stretch, set_last_column_stretch)
+from supa.lib.py_tools.qt.utils import set_widget_value
+from supa.lib.py_tools.qt.widgets.buttons.check_button import CheckButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
@@ -53,170 +42,169 @@ class LimbSettingsWidget(QWidget):
     graph_direction_changed = Signal(Vector2)
     secondary_graph_direction_changed = Signal(Vector2)
     side_changed = Signal(str)
-    apply_settings_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self._controller = None
-        self._model = None
+
+        self._widgets: Dict[LimbAttribute, QWidget] = {}
+        self._labels: Dict[LimbAttribute, QWidget] = {}
 
         self.setWindowTitle('Limb settings dialog')
 
-        self.setLayout(QVBoxLayout())
-
-        grid_layout = QGridLayout()
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        self.setLayout(main_layout)
 
         self.attributes = LimbAttribute.USER_SETTINGS
-        all_attributes = (LimbAttribute.USER_SETTINGS +
-                          EyeLimbAttribute.EYE_USER_SETTINGS)
 
-        # widgets
-        # self.side_widget = SidesComboBox(parent=self)
-        # self.build_type_widget = LimbTypeComboBox(parent=self)
+        graph_attributes = (LimbAttribute.GRAPH_DIRECTION,
+                            LimbAttribute.SECONDARY_GRAPH_DIRECTION)
 
-        # segments_widget = QSpinBox(parent=self)
-        # segments_widget.valueChanged.connect(self.segments_changed.emit)
-        #
-        # rig_mode_widget = QSpinBox(parent=self)
-        # rig_mode_widget.valueChanged.connect(self.rig_mode_changed.emit)
-        #
-        # aim_vector_widget = AxisComboBox(parent=self)
-        # aim_vector_widget.axis_vec_changed.connect(
-        #         self.aim_vector_changed.emit)
-        #
-        # up_vector_widget = AxisComboBox(parent=self)
-        # up_vector_widget.axis_vec_changed.connect(
-        #         self.up_vector_changed.emit)
-        #
-        # graph_direction_widget = Axis2DComboBox(parent=self)
-        # graph_direction_widget.axis_vec_changed.connect(
-        #         self.graph_direction_changed.emit)
-        #
-        # secondary_graph_direction_widget = Axis2DComboBox(parent=self)
-        # secondary_graph_direction_widget.axis_vec_changed.connect(
-        #         self.secondary_graph_direction_changed.emit)
+        limb_attributes = (LimbAttribute.SIDE,
+                           LimbAttribute.AIM_VECTOR,
+                           LimbAttribute.UP_VECTOR,
+                           LimbAttribute.SEGMENTS,
+                           LimbAttribute.RIG_MODE)
 
-        # first_col = (
-        #     # LimbAttribute.TYPE,
-        #     LimbAttribute.SIDE,
-        #     LimbAttribute.SEGMENTS,
-        #     LimbAttribute.RIG_MODE,
-        #     LimbAttribute.AIM_VECTOR,
-        #     LimbAttribute.UP_VECTOR,
-        #     LimbAttribute.GRAPH_DIRECTION,
-        #     LimbAttribute.SECONDARY_GRAPH_DIRECTION,
-        #     LimbAttribute.AUTO_FOLLOW,
-        #     LimbAttribute.AUTO_MIRROR,
-        #     LimbAttribute.LEFT_HANDED,
-        # )
-        # second_col = (LimbAttribute.ADD_FK,
-        #               LimbAttribute.IS_FK_CHAIN,
-        #               LimbAttribute.ADD_IK,
-        #               LimbAttribute.FK_ORIENT_SWITCH,
-        #               LimbAttribute.FK_PARENT_SWITCH,
-        #               LimbAttribute.IK_PARENT_SWITCH,
-        #               LimbAttribute.ADD_RIBBON,
-        #               LimbAttribute.SECTIONS,
-        #               LimbAttribute.ADD_MID_ANIMS,
-        #               LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH)
+        option_attributes = (LimbAttribute.AUTO_MIRROR,
+                             LimbAttribute.AUTO_FOLLOW,
+                             LimbAttribute.LEFT_HANDED,
+                             LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH)
 
-        self.widgets = {}
-        self.labels = {}
-        _row = -1
+        fk_attributes = (LimbAttribute.ADD_FK,
+                         LimbAttribute.FK_PARENT_SWITCH,
+                         LimbAttribute.FK_ORIENT_SWITCH,
+                         LimbAttribute.IS_FK_CHAIN)
 
-        for i, attribute in enumerate(all_attributes):
-            LOGGER.info(f'attribute: {attribute}')
-            widget_type = self.get_widget_type(attribute)
-            label = QLabel(attribute)
-            LOGGER.info(f'Casting a widget of type: {widget_type} for '
-                        f'attribute: {attribute}..')
-            widget = widget_type(parent=self)
+        ik_attributes = (LimbAttribute.ADD_IK,
+                         LimbAttribute.IK_PARENT_SWITCH)
 
-            col = 0
-            row = all_attributes.index(attribute)
+        ribbon_attributes = (LimbAttribute.ADD_RIBBON,
+                             LimbAttribute.ADD_MID_ANIMS,
+                             LimbAttribute.SECTIONS)
 
-            # if attribute in first_col:
-            #     col = 0
-            #     row = first_col.index(attribute)
-            # elif attribute in second_col:
-            #     col = 2
-            #     row = second_col.index(attribute)
-            # else:
-            #     col = 4
-            #     _row += 1
-            #     row = _row
-            grid_layout.addWidget(label, row, col)
-            grid_layout.addWidget(widget, row, col + 1)
-            for each in (widget, label):
-                each.setToolTip(attribute.tooltip)
-                # each.setVisible(False)
-                each.setEnabled(False)
-            self.labels[attribute] = label
-            self.widgets[attribute] = widget
+        eye_attributes = (EyeLimbAttribute.CARTOON_STYLE,
+                          EyeLimbAttribute.HERGE_STYLE)
 
+        graph_layout = self._get_label_grid_layout(graph_attributes)
+        limb_layout = self._get_label_grid_layout(limb_attributes)
+        option_layout = self._get_option_grid_layout(option_attributes)
+        fk_layout = self._get_option_grid_layout(fk_attributes)
+        ik_layout = self._get_option_grid_layout(ik_attributes)
+        ribbon_layout = self._get_ribbon_layout(ribbon_attributes)
+        eye_attributes = self._get_option_grid_layout(eye_attributes)
 
-        self.apply_settings_button = SmartButton(
-                icon=SmartIcon('check'), signal=self.apply_settings_clicked)
-        self.layout().addLayout(grid_layout)
-        self.layout().addWidget(self.apply_settings_button)
-
-    # region Static Methods
-    @staticmethod
-    def get_widget_type(attribute) -> Type[QWidget]:
-        if attribute == LimbAttribute.SIDE:
-            return SidesComboBox
-        elif attribute == LimbAttribute.BUILD_TYPE:
-            return LimbTypeComboBox
-        return MAYA_ATTR_TYPE_TO_WIDGET[attribute.attribute_type]
-    # endregion
+        self.layout().addLayout(graph_layout)
+        self.layout().addLayout(limb_layout)
+        self.layout().addLayout(option_layout)
+        self.layout().addLayout(fk_layout)
+        self.layout().addLayout(ik_layout)
+        self.layout().addLayout(ribbon_layout)
+        self.layout().addLayout(eye_attributes)
 
     # region Public Methods
-    def set_default_values_from_limb_model(self, limb_model: MayaLimbModel):
+    def set_default_values_from_limb_model(
+            self, settings_dict: Dict[LimbAttribute, Any]):
         """
         Set widget's starting values based on target_limb_model
         Args:
-            limb_model:
+            settings_dict:
         """
-        self.setWindowTitle(limb_model.name())
-
-        # limb = ExtendedMayaLimb(model=limb_model)  # deprecated
-        # limb = MayaLimb(limb_model)  # not accurate
-        limb = get_maya_limb_from_model(limb_model)
-
-        # Add extra attributes for Eye Limbs
-        # TODO - Refactor later with:
-        #  - an editable Builders list as a string on LimbModel instead.
-        #  - Optionally use LimbSettings to define setting check_boxes
-        #  attributes per limb type (Eye, Tongue).
-        if limb.type == PymonkEnum.EYE:
-            self.attributes += EyeLimbAttribute.EYE_USER_SETTINGS
-        # --------------------------------------------------------------------
-
-        user_settings_dict = limb.get_user_settings_attributes_dict(
-                self.attributes)
-
         # side_attribute = user_settings_dict.pop(AttributeRegistry.SIDE)
-        for attribute, value in user_settings_dict.items():
+        for attribute, value in settings_dict.items():
             LOGGER.info(f'attribute: {attribute}')
             LOGGER.info(f'value: {value}')
-            set_widget_value(self.widgets.get(attribute), value)
-            label = self.labels.get(attribute)
+            # widget
+            set_widget_value(self._widgets.get(attribute), value)
+            # label
+            label = self._labels.get(attribute)
             label.setVisible(True)
+
+    def set_widgets_value_from_dict(
+            self, common_settings_dict: Dict[LimbAttribute, Any]):
+        print_dict(common_settings_dict, 'common_settings_dict')
+        for limb_attribute, label_button in self._labels.items():
+            label_button.setEnabled(False)
+
+        for limb_attribute, widget in self._widgets.items():
+            if widget:
+                widget.setEnabled(False)
+
+        for limb_attribute, value_set in common_settings_dict.items():
+            if len(value_set) == 1:
+                value = next(iter(value_set))  # get single element in the set
+            else:
+                LOGGER.warning(f'More than one value has been found for '
+                               f'{limb_attribute}')
+                value = None
+            widget = self._widgets.get(limb_attribute)
+            if widget is None:
+                widget = self._labels[limb_attribute]
+            set_widget_value(widget, value)
     # endregion
 
     # region Private Methods
-    def _apply_settings(self):
-        """
-        DEPRECATED
-        Update the models.user_attributes_dict from the widget's value for
-        each attribute in attributes to allow the later setting of the
-        MayaLimbModel attributes using this dict.
-        """
-        attributes_dict = {}
-        for attribute in self.attributes:
-            widget = self.widgets.get(attribute)
-            attributes_dict[attribute] = get_widget_value(widget)
+    def _get_label_grid_layout(self, attributes):
+        layout = QGridLayout()
+        first_column = 0
+        last_column = 1
+        for row, attribute in enumerate(attributes):
+            label_button = self._get_button_from_attribute(attribute)
+            widget = self._get_widget_from_attribute(attribute)
+            layout.addWidget(label_button, row, first_column)
+            layout.addWidget(widget, row, last_column)
+        set_last_column_stretch(layout, last_column)
+        return layout
 
-        self.model.user_attributes_dict.update(attributes_dict)
-        self.done(1)
+    @no_column_stretch
+    def _get_option_grid_layout(self, attributes):
+        layout = QGridLayout()
+        for i, attribute in enumerate(attributes):
+            label_button = self._get_button_from_attribute(attribute)
+            layout.addWidget(label_button, 0, i)
+        return layout
+
+    def _get_ribbon_layout(self, attributes):
+        layout = QGridLayout()
+        last_column = None
+        for i, attribute in enumerate(attributes):
+            label_button = self._get_button_from_attribute(attribute)
+            layout.addWidget(label_button, 0, i)
+            if attribute == LimbAttribute.SECTIONS:
+                widget = self._get_widget_from_attribute(attribute)
+                last_column = i + 1
+                layout.addWidget(widget, 0, i + 1)
+        set_last_column_stretch(layout, last_column)
+        return layout
+
+    def _get_button_from_attribute(self, attribute: LimbAttribute):
+        icon = SmartIcon(str(attribute))
+        button = CheckButton(icon=icon, parent=self)
+        self._register_attribute_button(attribute, button)
+        return button
+
+    def _get_widget_from_attribute(
+            self, attribute: LimbAttribute) -> Optional[QWidget]:
+        widget_type = get_widget_type(attribute)
+        if not widget_type:
+            return None
+
+        widget = widget_type(parent=self)
+        self._register_attribute_widget(attribute, widget)
+        return widget
+
+
+    def _register_attribute_button(self, attribute: LimbAttribute,
+                                   button: CheckButton):
+        if attribute in self._labels.keys():
+            raise PymonkException(f'Attribute: {attribute} has already been '
+                                  f'added to self.labels.')
+        self._labels[attribute] = button
+
+    def _register_attribute_widget(self, attribute: LimbAttribute,
+                                   widget: QWidget):
+        if attribute in self._widgets.keys():
+            raise PymonkException(f'Attribute: {attribute} has already been '
+                                  f'added to self.widgets.')
+        self._widgets[attribute] = widget
     # endregion

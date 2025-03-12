@@ -30,9 +30,6 @@ class _AbstractAssetEditWidget(QWidget):
         """
         return self._refresh
 
-    def set_read_only(self, state):
-        self.current_tab.graph.set_read_only(state)
-
     def set_current_limbs(self, selected_limbs, limbs_dict):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)
         self.selected_limbs_label.set_selected_limbs(selected_limbs)

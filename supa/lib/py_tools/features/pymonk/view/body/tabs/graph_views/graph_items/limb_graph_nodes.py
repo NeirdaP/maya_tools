@@ -5,12 +5,14 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
 
 
 class LimbNode(GraphNode):
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+
     # def mouseDoubleClickEvent(self, event):
     #     self.controller.set_limb_model_attributes(self)
         
     # def paint(self, painter, option, widget):
     #     super().paint(painter, option, widget)
-    pass
 
 
 class PycoeurLimbNode(LimbNode):

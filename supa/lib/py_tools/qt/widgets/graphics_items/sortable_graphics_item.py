@@ -1,14 +1,14 @@
 from datetime import datetime
 
-from qtpy.QtWidgets import QGraphicsRectItem
+from qtpy.QtWidgets import QGraphicsItem
 
 
-class SortableGraphicsItem(QGraphicsRectItem):
+class SortableGraphicsItem(QGraphicsItem):
     """
     Subclassed QGraphicsItem with additional time stamp to help sorting a
     collection of them by creation time, more conveniently.
     """
-    Type = QGraphicsRectItem.UserType + 1
+    Type = QGraphicsItem.UserType + 1
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -24,7 +24,7 @@ class SortableGraphicsItem(QGraphicsRectItem):
         a timestamp integer composed by current:
         year-month-day-hour-minute-second-millisecond
         """
-        if change == QGraphicsRectItem.ItemSelectedHasChanged:
+        if change == QGraphicsItem.ItemSelectedHasChanged:
             if value:
                 now = datetime.now()
                 current_time = int(now.strftime("%Y%m%H%M%S%f"))
@@ -33,4 +33,4 @@ class SortableGraphicsItem(QGraphicsRectItem):
             else:
                 self._timestamp = 0
 
-        return QGraphicsRectItem.itemChange(self, change, value)
+        return QGraphicsItem.itemChange(self, change, value)

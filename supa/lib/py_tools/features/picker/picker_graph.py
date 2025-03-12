@@ -1,24 +1,25 @@
 import math
 
+from qtpy.QtWidgets import QGraphicsView, QGraphicsScene
+
 from smks_core.src.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
 from smks_core.src.maya.selection.cmds import select_controllers
-from smks_core.src.python.maths.constants import SIGNS
 from . import model, graph_items
 
 
 SETTINGS = model.Model.SETTINGS
 
 
-class PickerGraph(QtWidgets.QGraphicsView):
+class PickerGraph(QGraphicsView):
     @staticmethod
     def _get_controller_color(controllers_dict, controller):
         default_color = SETTINGS.get('default_color')
         return controllers_dict.get(controller, default_color)
 
-    def __init__(self, control_center, parent=None):
-        super(PickerGraph, self).__init__(parent=parent)
+    def __init__(self, scene, control_center, parent=None):
+        super().__init__(parent=parent)
         self.control_center = control_center
         self.rect_items = {}
         self.grid_items = {}
@@ -31,7 +32,7 @@ class PickerGraph(QtWidgets.QGraphicsView):
         self.grid_step = SETTINGS.get('grid_step')
         self.landmark_items = []
 
-        scene = QtWidgets.QGraphicsScene()
+        self.scene = scene
         scene.changed.connect(self._fit_scene_size)
         scene.selectionChanged.connect(self._scene_selection_changed)
         self.setScene(scene)
@@ -110,49 +111,6 @@ class PickerGraph(QtWidgets.QGraphicsView):
             self.scene().addItem(new_label)
 
         return new_node
-
-    def draw_landmarks(self):
-        grid_size = SETTINGS.get('grid_size') * self.grid_step
-
-        self.landmark_items = []
-
-        # Draw Grid
-        grid_range = list(range(
-            self.grid_step, grid_size + self.grid_step, self.grid_step))
-        for i in grid_range:
-            for axis in [(1, 0), (0, 1)]:
-                for direction in SIGNS:
-                    value = i * direction
-                    x_factor, y_factor = axis
-                    x_coordinate = value * x_factor
-                    y_coordinate = value * y_factor
-
-                    for limit, color in \
-                            [
-                                (grid_size, 'dimgrey'),
-                            ]:
-                        line_p1 = QtCore.QPoint(
-                            x_coordinate - limit * y_factor,
-                            y_coordinate - limit * x_factor)
-                        line_p2 = QtCore.QPoint(
-                            x_coordinate + limit * y_factor,
-                            y_coordinate + limit * x_factor)
-                        line = QtWidgets.QGraphicsLineItem(
-                            line_p1.x(), line_p1.y(), line_p2.x(), line_p2.y())
-                        line.setPen(QtGui.QColor(color))
-                        self.scene().addItem(line)
-                        self.landmark_items.append(line)
-
-        # Draw Landmark
-        # pen = QtGui.QPen(QtGui.QColor('black'))
-        line_x = QtWidgets.QGraphicsLineItem(-1 * grid_size, 0, grid_size, 0)
-        line_y = QtWidgets.QGraphicsLineItem(0, -1 * grid_size, 0, grid_size)
-
-        self.scene().addItem(line_x)
-        self.scene().addItem(line_y)
-
-        self.landmark_items.append(line_x)
-        self.landmark_items.append(line_y)
 
     def fit_view(self):
         '''

@@ -1,7 +1,6 @@
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPainter
 
-from smks_core.src.pymonk.settings.enums import LimbNodeSetting
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
     _abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
 
@@ -10,10 +9,6 @@ class AnimGraphNode(_AbstractGraphNodeSubPart):
     @property
     def default_color(self):
         return Qt.darkGray
-
-    @property
-    def pen_style(self):
-        return Qt.SolidLine
 
 
 class FkAnim(AnimGraphNode):

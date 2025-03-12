@@ -1,27 +1,19 @@
 import weakref
-from typing import Tuple, Dict, Any, List
+from typing import Tuple, List
 
-from qtpy.QtWidgets import QGraphicsRectItem
-from qtpy.QtCore import QRect
-from qtpy.QtWidgets import QStyle
-from qtpy.QtCore import QPointF
-from qtpy.QtCore import Qt
+from qtpy.QtCore import QRect, Signal, Qt
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
+from qtpy.QtWidgets import QGraphicsRectItem, QStyle
 
-from smks_core.src.colors.enums import RGBColor
-from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.settings.utils import (get_dimensions_from_units,
-                                                 get_center_from_dimensions,
-                                                 get_label_dimensions,
-                                                 get_axis_centers)
-from smks_core.src.pymonk.settings.enums import LimbNodeSetting, OutlineStyle
-from smks_core.src.python.maths.vectors.data_formats import Vector2
+from smks_core.src.pymonk.settings.enums import OutlineStyle
+from smks_core.src.python.maths.vectors.data_formats import (Vector2,
+                                                             IntegerColor)
 from smks_core.src.python.object_types import check_type
-from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import(
+from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import (
     SortableGraphicsItem)
 
 
-class _AbstractGraphNode(SortableGraphicsItem):
+class SmartGraphicsItem(SortableGraphicsItem):
     """
     Abstract Graph Node used in Pymonk Graph view. Can have Edges linking
     toward children nodes and updates some models attributes when selected by
@@ -48,41 +40,36 @@ class _AbstractGraphNode(SortableGraphicsItem):
     """
     Type = SortableGraphicsItem.Type + 1
 
+    position_changed : Signal()
+
     # graph_node_is_hovered = Signal('_AbstractGraphNode')
     # graph_node_no_longer_hovered = Signal('_AbstractGraphNode')
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self._label = 'Abstract Node'
-        self._color = self.default_color
-        self._outline_color = RGBColor.BLACK
-        self._pen_style = 'solid'
-        self._outline_width = 1
-        self._corner_radius = 0
-        self._margin = 1
+        self._label: str = 'Abstract Node'
+        self._text_color: IntegerColor = None
+        self._fill_color: IntegerColor = None
+        self._outline_color: IntegerColor = None
+        self._pen_style: OutlineStyle = None
+        self._outline_width: int = 1
+        self._corner_radius: int = 0
+        self._margin: int = 1
 
+        self._shape_rect: QRect = QRect()
+        self._label_rect: QRect = QRect()
         self._splits = None
-        self._shape_rect = QRect()
-        self._label_rect = QRect()
 
-        self._edges = []  # should it be stored in the models instead?
+        self._edges: list = []  # should it be stored in the models instead?
 
-        self.setFlag(QGraphicsRectItem.ItemIsMovable)
-        self.setFlag(QGraphicsRectItem.ItemIsSelectable)
-        self.setFlag(QGraphicsRectItem.ItemSendsGeometryChanges)
+        self.setFlags(QGraphicsRectItem.ItemIsMovable |
+                      QGraphicsRectItem.ItemIsSelectable |
+                      QGraphicsRectItem.ItemSendsGeometryChanges)
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
 
     # region Properties
-    @property
-    def default_color(self):
-        return Qt.yellow
-
-    @property
-    def color(self):
-        return self._color
-
     @property
     def corner_radii(self):
         return (self._corner_radius, ) *2
@@ -96,16 +83,22 @@ class _AbstractGraphNode(SortableGraphicsItem):
         return font
 
     @property
-    def fill_color(self):
-        return self.color
+    def fill_q_color(self) -> QColor:
+        if self._fill_color is None:
+            return QColor(Qt.gray)
+        return QColor(*self._fill_color)
 
     @property
-    def outline_color(self):
-        return self._outline_color
+    def outline_q_color(self) -> QColor:
+        if self._outline_color is None:
+            return QColor(Qt.black)
+        return QColor(*self._outline_color)
 
     @property
-    def text_color(self):
-        return self.outline_color
+    def text_q_color(self) -> QColor:
+        if self._text_color is None:
+            return QColor(Qt.black)
+        return QColor(*self._text_color)
 
     @property
     def outline_width(self):
@@ -116,17 +109,19 @@ class _AbstractGraphNode(SortableGraphicsItem):
         return self.outline_width
 
     @property
-    def pen_style(self) -> Qt.PenStyle:
-        if self._pen_style is OutlineStyle.SOLID_LINE:
-            return Qt.SolidLine
-        elif self._pen_style is OutlineStyle.DOT_LINE:
-            return Qt.DotLine
-        raise ValueError(f'Unable to define a pen style from: '
-                         f'{self._pen_style})')
+    def text_option(self):
+        raise NotImplementedError(f'Please implement text_option property for '
+                                  f'{self}')
 
     @property
-    def highlighted_fill_color(self):
-        # return self.fill_color.lighter(150)
+    def pen_style(self) -> Qt.PenStyle:
+        return {OutlineStyle.SOLID_LINE: Qt.SolidLine,
+                OutlineStyle.DOT_LINE: Qt.DotLine}[self._pen_style]
+
+    @property
+    def highlighted_fill_q_color(self):
+        # return QColor(*self.highlighted_fill_color.value)
+        # return self.fill_q_color.lighter(150)
         return QColor(Qt.white)
 
     @property
@@ -156,15 +151,14 @@ class _AbstractGraphNode(SortableGraphicsItem):
         self._label = label
         self.setToolTip(label)
 
-    def set_color(self, color):
-        if isinstance(color, RGBColor):
-            self._color = color.value
-        else:
-            self._color = color
+    def set_fill_color(self, color: IntegerColor):
+        check_type(color, IntegerColor, 'color')
+        self._fill_color = color
 
-    def set_outline_color(self, color: RGBColor):
-        check_type(color, RGBColor, 'color')
-        self._outline_color = color
+    def set_outline_color(self, outline_color: IntegerColor):
+        check_type(outline_color, IntegerColor, 'outline_color')
+        self._outline_color = outline_color
+        self._text_color = outline_color
 
     def set_position(self, position: Vector2):
         """
@@ -175,7 +169,7 @@ class _AbstractGraphNode(SortableGraphicsItem):
         if not position:
             raise ValueError(f'Expected a position, got {position}')
         self.setPos(*position)
-        self.update_edges()  # TODO - Restore Later
+        self.update_edges()
 
     def set_splits(self, splits: List[Tuple[Vector2, Vector2]]):
         self._splits = splits
@@ -219,6 +213,7 @@ class _AbstractGraphNode(SortableGraphicsItem):
 
     def hoverEnterEvent(self, event):
         """TODO - FIX CRASH ISSUES"""
+        print(f'{self} event: {event}')
         if self.isUnderMouse():
             # self.model.add_hovered_graph_node(self)  # model is deprecated
             # self.graph_node_is_hovered.emit(self)
@@ -243,18 +238,23 @@ class _AbstractGraphNode(SortableGraphicsItem):
         painter.setRenderHint(QPainter.Antialiasing)
         # Alternative Color when selected -------------------------------------
         if option.state & QStyle.State_Selected:
-            color = self.highlighted_fill_color
+            q_color = self.highlighted_fill_q_color
         else:
-            color = self.fill_color
-        brush = QBrush(QColor(*color))
+            q_color = self.fill_q_color
+        brush = QBrush(q_color)
         painter.setBrush(brush)
 
         # Text ----------------------------------------------------------------
-        pen = QPen(QColor(*self.text_color.value))
+        pen = QPen(self.text_q_color)
         pen.setWidth(self.text_width)
         pen.setStyle(self.pen_style)
         painter.setPen(pen)
         painter.setFont(self.font)
 
         # paint method incomplete. Please use with subclassed behavior.
+    # endregion
+
+    # region Dunders
+    def __repr__(self):
+        return self.label
     # endregion

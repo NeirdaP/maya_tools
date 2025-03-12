@@ -1,16 +1,7 @@
-from typing import Tuple
-
 from qtpy.QtCore import Qt, Signal, QPoint
-from qtpy.QtGui import QColor, QPixmap
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
-from smks_core.src.python.object_types import check_type
-from .graph_items.background_pixmap import BackgroundGraphicsPixmapItem
-
 from .maya_like_graphics_view import MayaLikeGraphicsView
-
 from .pymonk_icon import PymonkIcon
 
 
@@ -19,7 +10,7 @@ class AbstractGraphicsView(MayaLikeGraphicsView):
     AbstractGraphWidget is an abstract class that provides a basic
     implementation of a graph widget.
 
-    It inherits from `sw.GridGraphicsView` and provides methods for .
+    It inherits from `MayaLikeGraphicsView` and provides methods for .
 
     **Attributes:**
 
@@ -39,8 +30,7 @@ class AbstractGraphicsView(MayaLikeGraphicsView):
     nodes changes.
     """
     # region Signals
-    custom_context_menu_requested = Signal(QPoint)
-    add_pixmap = Signal(QPixmap, MayaLimbModel)
+    context_menu_requested = Signal(QPoint)
     # endregion
 
     def __init__(self, scene, asset_name=None, parent=None):
@@ -52,39 +42,9 @@ class AbstractGraphicsView(MayaLikeGraphicsView):
         # Enable mouse tracking to receive mouse move events
         self.setMouseTracking(True)
         self.customContextMenuRequested.connect(
-                self.custom_context_menu_requested.emit)
-
-    # region Properties
-    @property
-    def read_only(self):
-        return self._read_only
-    # endregion
-
-    # region Class Methods
-    @classmethod
-    def get_q_color(cls, color):
-        q_color = None
-        try:
-            q_color = QColor(color)
-        except Exception:
-            pass
-
-        if q_color is None:
-            try:
-                q_color = QColor(*color)
-                q_color.setRgbF(*color)
-            except Exception:
-                pass
-
-        if q_color is None:
-            q_color = cls.COLORS.get(color, cls.DEFAULT_COLOR)
-        return q_color
-    # endregion
+                self.context_menu_requested.emit)
 
     # region Public Methods
-    def set_read_only(self, state: bool):
-        self._read_only = state
-
     def connect_context_menu_signal(self):
         """
         Make sure the customContextMenuRequested is connected only once by
@@ -95,61 +55,6 @@ class AbstractGraphicsView(MayaLikeGraphicsView):
             self.customContextMenuRequested.disconnect()
         except RuntimeError as e:
             LOGGER.debug(str(e))
-
-    def draw_background(self, path: str, pos: Tuple[int, int]=(0, 0),
-                        scale: float=1.0) -> BackgroundGraphicsPixmapItem:
-        """
-        Draw a background image in the QGraphicsScene of the QGraphicsView.
-        Args:
-            path: Path to the background image.
-            pos:
-            scale:
-
-        Returns:
-
-        """
-        check_type(path, str, 'path')
-        scene = self.scene()  # Assuming self is a QGraphicsView instance
-        image = QPixmap(path)
-        pixmap_item = BackgroundGraphicsPixmapItem(image)
-        pixmap_item.setPos(*pos)
-        pixmap_item.setScale(scale)
-
-        if not self.read_only:
-            LOGGER.warning('Please Implement pixmap position setting.')
-            # pixmap_item.set_controller(self.controller)
-            # pixmap_item.set_position_callback(
-            #     self.controller.store_graph_position)
-        # pixmap_item.setZValue(-1)  # Move to the back
-
-        scene.addItem(pixmap_item)
-        # scene.setSceneRect(image.rect())
-        return pixmap_item
-
-    def initialize(self, asset=None):
-        """
-        Initialize the graph by clearing every displayed node
-        """
-        self.scene().clear()
-        # self._draw_icon()
-        if asset:
-            root = asset.root
-            model = root.model
-            background_path = root.background_path
-            if background_path:
-                background_pos = root.background_pos
-                if background_pos is None:
-                    background_pos = (0, 0)
-                background_scale = root.background_scale
-                if background_scale is None:
-                    background_scale = 1
-
-                pixmap_item = self.draw_background(background_path,
-                                                   pos=background_pos,
-                                                   scale=background_scale)
-                self.add_pixmap.emit(pixmap_item, model)
-
-        self.draw_landmarks()
     # endregion
 
     # region Private Methods

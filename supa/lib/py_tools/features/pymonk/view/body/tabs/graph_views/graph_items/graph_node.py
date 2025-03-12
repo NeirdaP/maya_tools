@@ -1,18 +1,12 @@
-from collections import OrderedDict
-from typing import Tuple
-
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt
 from qtpy.QtGui import QPen, QTextOption, QColor
 
-from smks_core.src.pymonk.settings.utils import (get_splits,
-                                                 get_slots_from_centers_and_sub_parts)
-
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
-    _abstract_graph_node import _AbstractGraphNode
+    _abstract_graph_node import SmartGraphicsItem
 
 
-class GraphNode(_AbstractGraphNode):
+class GraphNode(SmartGraphicsItem):
     """
     Class that represents a common QGraphicsItem node that should be uses in
     Pymonk QGraphicsScenes.
@@ -24,7 +18,10 @@ class GraphNode(_AbstractGraphNode):
         - set_segments: specify the amount of segments the nod should display,
         affecting its width and height, based its direction.
     """
-    Type = _AbstractGraphNode.Type + 1
+    Type = SmartGraphicsItem.Type + 1
+
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
     # region Properties
     @property
@@ -35,27 +32,11 @@ class GraphNode(_AbstractGraphNode):
 
         text_option.setWrapMode(QTextOption.WrapAnywhere)
         return text_option
-
-    @property
-    def guide_slots(self) -> OrderedDict:
-        """
-        Returns:
-            list of slots centers in node's direction order
-        """
-        return self._get_slots_from_centers_and_sub_parts(
-                self.x_guide_centers, self.y_guide_centers,
-                self.guide_sub_parts)
     # endregion
 
     # region Public Methods
     def type(self):
         return GraphNode.Type
-
-    def get_splits(self):
-        """Unused"""
-        if self.units.x == 1 and self.units.y == 1:
-            return []
-        return get_splits(self.unit, self.units, self.dimensions)
 
     def itemChange(self, change, value):
         """
@@ -74,8 +55,8 @@ class GraphNode(_AbstractGraphNode):
 
             # store position change
             position = (value.x(), value.y())
-            node_size = (
-            self.boundingRect().width(), self.boundingRect().height())
+            node_size = (self.boundingRect().width(),
+                         self.boundingRect().height())
 
         return super().itemChange(change, value)
 
@@ -93,29 +74,10 @@ class GraphNode(_AbstractGraphNode):
         if not splits:
             return
         # Draw split lines across the node to represent the limb's segments.
-        splits_line_color = QColor(*self.outline_color.value)
+        splits_line_color = self.outline_q_color
         splits_line_color.setAlpha(128)
 
         for p1, p2 in splits:
             painter.setPen(QPen(splits_line_color, 0))
             painter.drawLine(QPointF(*p1), QPointF(*p2))
-    # endregion
-
-    # region Private Methods
-    def _get_slots_from_centers_and_sub_parts(self, x_centers, y_centers,
-                                              sub_parts):
-        return get_slots_from_centers_and_sub_parts(x_centers,
-                                                    y_centers,
-                                                    self.direction,
-                                                    self.secondary_direction,
-                                                    sub_parts)
-
-    def _get_dimensions(self) -> Tuple[int, int]:
-        """
-        Returns:
-            Return a tuple of pixel values for (width, height).
-        """
-        width = self.dimensions.width
-        height = self.dimensions.height
-        return width, height
     # endregion

@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import (QInputDialog, QHBoxLayout, QLabel, QCheckBox,
                             QPushButton, QVBoxLayout, QComboBox, QLineEdit,
-                            QSizePolicy)
+                            QSizePolicy, QGraphicsScene)
 from qtpy.QtCore import Qt
 
 from ...qt.colors.enums import StyleColor
@@ -99,7 +99,8 @@ class View(MayaDialog):
         # ----------------------------------------------------------------------
 
         # Middle Graph --------------------------------------------------------
-        self.graph = picker_graph.PickerGraph(control_center)
+        scene = QGraphicsScene()
+        self.graph = picker_graph.PickerGraph(scene, control_center)
         # ----------------------------------------------------------------------
 
         # Bottom Menu ---------------------------------------------------------

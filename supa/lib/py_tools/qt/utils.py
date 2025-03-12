@@ -9,6 +9,7 @@ from smks_core.src.logging import LOGGER, get_, Indent
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
     limb_type_combo_box import LimbTypeComboBox
+from supa.lib.py_tools.qt.widgets.buttons.check_button import CheckButton
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
     Axis2DComboBox)
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import (
@@ -140,6 +141,8 @@ def set_widget_value(widget: QWidget, value: Any):
         ValueError: if widget is of an unexpected type.
     """
     widget.setVisible(True)
+    widget.setEnabled(True)
+
     if isinstance(widget, (AxisComboBox, Axis2DComboBox)):
         return widget.set_current_axis(value)
     elif isinstance(widget, SidesComboBox):
@@ -151,6 +154,8 @@ def set_widget_value(widget: QWidget, value: Any):
     elif isinstance(widget, QSpinBox):
         return widget.setValue(value)
     elif isinstance(widget, QCheckBox):
+        return widget.setChecked(value)
+    elif isinstance(widget, CheckButton):
         return widget.setChecked(value)
     raise ValueError(f'Unable to set value {value} for widget {widget}.')
 

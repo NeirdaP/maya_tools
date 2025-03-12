@@ -1,6 +1,8 @@
-from qtpy.QtCore import QSize
-from qtpy.QtGui import QPainter
-from qtpy.QtWidgets import QSizePolicy, QStyleOptionButton, QStyle
+from typing import Union
+
+from qtpy.QtCore import QSize, Signal
+from qtpy.QtGui import QPainter, QIcon
+from qtpy.QtWidgets import QSizePolicy, QStyleOptionButton, QStyle, QWidget
 
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
@@ -8,10 +10,15 @@ from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 class ExpandingButton(SmartButton):
     """Same as Smart Button but with Expanding Icon feature."""
 
-    def __init__(self, callback=None, icon=None, label=-1, parent=None):
+    def __init__(self,
+                 icon: Union[QIcon, str]=None,
+                 icon_color=None,
+                 text: str=None,
+                 signal: Signal=None,
+                 parent: QWidget=None):
         """Constructor."""
-        super().__init__(callback=callback, icon=icon,
-                                              label=label, parent=parent)
+        super().__init__(icon=icon, icon_color=icon_color, text=text,
+                         signal=signal, parent=parent)
 
         self.pad = 4     # padding between the icon and the button frame
         self.minSize = 8  # minimum size of the icon

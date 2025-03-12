@@ -1,13 +1,12 @@
-from qtpy.QtWidgets import QGraphicsView
-from qtpy.QtWidgets import QGraphicsScene
 from qtpy.QtCore import Qt
+from qtpy.QtWidgets import QGraphicsView, QGraphicsScene
 
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.qt.widgets.graphics_views.grid_graphics_view import (
-    GridGraphicsView)
+from supa.lib.py_tools.qt.widgets.graphics_views.sorted_graphics_view import \
+    SortedGraphicsView
 
 
-class MayaLikeGraphicsView(GridGraphicsView):
+class MayaLikeGraphicsView(SortedGraphicsView):
     def __init__(self, scene, parent=None):
         super().__init__(scene, parent=parent)
 
@@ -26,8 +25,6 @@ class MayaLikeGraphicsView(GridGraphicsView):
         self.scale(0.8, 0.8)
 
         # self._draw_icon()
-
-        self.landmark_items = self.draw_landmarks()
 
     def mousePressEvent(self, event):
         if (event.button() == Qt.MiddleButton

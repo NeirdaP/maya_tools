@@ -4,12 +4,11 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtGui import QTextOption
 from qtpy.QtCore import Qt
 
-from smks_core.src.pymonk.settings.enums import LimbNodeSetting
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
-    _abstract_graph_node import _AbstractGraphNode
+    _abstract_graph_node import SmartGraphicsItem
 
 
-class _AbstractGraphNodeSubPart(_AbstractGraphNode):
+class _AbstractGraphNodeSubPart(SmartGraphicsItem):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.setFlag(QGraphicsItem.ItemIsMovable, False)
@@ -25,10 +24,6 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
     @property
     def default_color(self):
         return Qt.green
-
-    @property
-    def margin(self):
-        return 1
 
     def itemChange(self, change, value) -> Any:
         """
