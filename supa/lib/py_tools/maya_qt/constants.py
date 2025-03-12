@@ -9,6 +9,7 @@ from supa.lib.py_tools.qt.widgets.smart_spin_box import SmartSpinBox
 
 MAYA_ATTR_TYPE_TO_WIDGET = {
     # MayaAttributeType.BOOL  : CheckButton,
+    # MayaAttributeType.BOOL  : QcheckBox,
     MayaAttributeType.SHORT : SmartSpinBox,
     MayaAttributeType.SHORT2: Axis2DComboBox,
     MayaAttributeType.SHORT3: AxisComboBox,

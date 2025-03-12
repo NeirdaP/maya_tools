@@ -3,6 +3,7 @@ from typing import Optional, Dict, Any
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
 
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.exceptions import PymonkException
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
@@ -103,23 +104,6 @@ class LimbSettingsWidget(QWidget):
         self.layout().addLayout(eye_attributes)
 
     # region Public Methods
-    def set_default_values_from_limb_model(
-            self, settings_dict: Dict[LimbAttribute, Any]):
-        """
-        Set widget's starting values based on target_limb_model
-        Args:
-            settings_dict:
-        """
-        # side_attribute = user_settings_dict.pop(AttributeRegistry.SIDE)
-        for attribute, value in settings_dict.items():
-            LOGGER.info(f'attribute: {attribute}')
-            LOGGER.info(f'value: {value}')
-            # widget
-            set_widget_value(self._widgets.get(attribute), value)
-            # label
-            label = self._labels.get(attribute)
-            label.setVisible(True)
-
     def set_widgets_value_from_dict(
             self, common_settings_dict: Dict[LimbAttribute, Any]):
         print_dict(common_settings_dict, 'common_settings_dict')
@@ -151,8 +135,13 @@ class LimbSettingsWidget(QWidget):
         for row, attribute in enumerate(attributes):
             label_button = self._get_button_from_attribute(attribute)
             widget = self._get_widget_from_attribute(attribute)
+            if widget:
+                label_button.set_clickable(False)
             layout.addWidget(label_button, row, first_column)
             layout.addWidget(widget, row, last_column)
+
+        LOGGER.info('Settings last column stretch...')
+        print_list(attributes, 'attributes')
         set_last_column_stretch(layout, last_column)
         return layout
 
@@ -180,6 +169,7 @@ class LimbSettingsWidget(QWidget):
     def _get_button_from_attribute(self, attribute: LimbAttribute):
         icon = SmartIcon(str(attribute))
         button = CheckButton(icon=icon, parent=self)
+        button.setToolTip(attribute.tooltip)
         self._register_attribute_button(attribute, button)
         return button
 
@@ -190,6 +180,7 @@ class LimbSettingsWidget(QWidget):
             return None
 
         widget = widget_type(parent=self)
+        widget.setToolTip(attribute.tooltip)
         self._register_attribute_widget(attribute, widget)
         return widget
 

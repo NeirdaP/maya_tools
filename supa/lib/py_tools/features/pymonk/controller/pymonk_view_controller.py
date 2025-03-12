@@ -473,11 +473,6 @@ class PymonkViewController(_PymonkViewAnimController):
     def set_view_title(self, text: str):
         self.view.setWindowTitle(text)
 
-    def set_root_limb_model_index(self, index):
-        # self.model.set_root_limb_model_index(index)
-        # self.set_view_title_from_root_limb_model_index(index)
-        pass
-
     @undoable
     @show_error_dialog
     @log_exception

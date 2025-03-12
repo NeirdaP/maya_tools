@@ -7,10 +7,8 @@ from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.pymonk.asset import Asset
-from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.exceptions.limbs.guides import ExistingGuidesError
 from smks_core.src.pymonk.limbs.settings.tools import is_custom_build_type
-from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.src.pymonk.maya.limb_part_tools.limb_build_tools import (
@@ -23,13 +21,8 @@ from smks_core.src.pymonk.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
-    get_build_type_from_limb_model, get_limb_label_from_limb_model,
-    get_side_from_limb_model)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
     get_parent_limb_model, parent_limb_models)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    rename_existing_limb_models_of_same_label_and_type)
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
     get_edge_color)
@@ -78,11 +71,8 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog impo
     ChangeLimbTypeDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
-from supa.lib.py_tools.features.pymonk.view.dialogs.limb_settings_dialog import \
-    LimbSettingsDialog
 from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
 from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 
 class _PymonkGraphViewController(PymonkViewController):
@@ -1248,38 +1238,6 @@ class _PymonkGraphViewController(PymonkViewController):
         if result:
             LOGGER.info('Changing limb_type...')
             limb.build_type = dialog.build_type.lower()
-
-    @undoable
-    @show_error_dialog
-    @update_asset_display
-    def set_limb_model_attributes(self, node):
-        """
-        Display a window to modify settable PymelLimb attributes and update
-        graph view asset display.
-        """
-        asset = self.current_asset
-        limb_model = self.get_limb_model_from_node(node)
-        model = self.current_model
-        limb = MayaLimb(limb_model)
-        limb_settings_dialog = LimbSettingsDialog()
-        # limb_settings_dialog.set_model(model)
-        limb_settings_dialog.set_default_values_from_limb_model(limb_model)
-        if not limb_settings_dialog.exec_():
-            raise UserCancelledWarning()
-
-        limb.apply_settings_dict(model.user_attributes_dict)
-
-        rename_existing_limb_models_of_same_label_and_type(
-                limb_label=get_limb_label_from_limb_model(limb_model),
-                build_type=get_build_type_from_limb_model(limb_model),
-                side=get_side_from_limb_model(limb_model))
-
-    @update_asset_display
-    def set_root_limb_model_index(self, index):
-        """TODO - Remove"""
-        raise DeprecationWarning('Deprecated method')
-        super().set_root_limb_model_index(index)
-        # self.set_view_title_from_root_limb_model_index(index)
 
     def get_selected_limb_models(self) -> List[MayaLimbModel]:
         selected_graph_nodes = self.current_model.selected_graph_nodes

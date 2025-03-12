@@ -3,6 +3,7 @@ from typing import Optional, Type
 
 from qtpy.QtWidgets import QWidget, QLabel, QGridLayout
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.limb_type_combo_box import \
     LimbTypeComboBox
@@ -20,8 +21,10 @@ def get_widget_type(attribute) -> Optional[Type[QWidget]]:
 
 
 def set_last_column_stretch(layout: QGridLayout, last_column_index: int):
-    for col in range(last_column_index):
-        layout.setColumnStretch(col, col == last_column_index - 1)
+    for col in range(last_column_index + 1):
+        stretch = col == last_column_index
+        LOGGER.info(f'Setting col: {col} stretch to: {stretch}')
+        layout.setColumnStretch(col, stretch)
 
 
 def no_column_stretch(func):
