@@ -18,20 +18,43 @@ class CheckButton(ExpandingButton):
                          signal=signal, parent=parent)
         self.setCheckable(True)
         self._clickable = True  # Custom flag to track clickability
+        self.update_style()  # Apply default styles
 
     def set_clickable(self, clickable: bool):
         """Enable or disable the button without changing its appearance."""
         self._clickable = clickable
+        self.update_style()
 
-        if clickable:
-            self.setStyleSheet("")  # Reset to default style
+    def update_style(self):
+        """Update the stylesheet based on clickability and checked state."""
+        if self._clickable:
+            self.setStyleSheet("""
+                QPushButton {
+                    background-color: transparent;
+                    border: 1px solid #555;
+                    color: white;
+                    border-radius: 6px;
+                    padding: 5px;
+                }
+                QPushButton:hover {
+                    background-color: rgba(255, 255, 255, 0.1); /* Subtle hover */
+                }
+                QPushButton:checked {
+                    background-color: #abaa44;  /* Nice blue for checked state */
+                    border: 2px solid #225577;
+                    color: white;
+                    border-radius: 6px;
+                }
+            """)
         else:
             self.setStyleSheet("""
                 QPushButton {
                     background-color: transparent;
+                    border: none;
+                    color: grey;
                 }
                 QPushButton:hover {
-                    background-color: transparent; /* No hover effect */
+                    background-color: transparent;
                 }
             """)
 
@@ -41,5 +64,3 @@ class CheckButton(ExpandingButton):
             super().mousePressEvent(event)
         else:
             event.ignore()
-
-

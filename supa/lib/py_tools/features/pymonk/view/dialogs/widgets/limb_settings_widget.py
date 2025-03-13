@@ -122,8 +122,11 @@ class LimbSettingsWidget(QWidget):
                                f'{limb_attribute}')
                 value = None
             widget = self._widgets.get(limb_attribute)
+            label = self._labels[limb_attribute]
             if widget is None:
-                widget = self._labels[limb_attribute]
+                widget = label
+            else:
+                label.setEnabled(True)
             set_widget_value(widget, value)
     # endregion
 
