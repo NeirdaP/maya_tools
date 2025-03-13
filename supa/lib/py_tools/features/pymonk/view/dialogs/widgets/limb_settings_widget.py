@@ -102,6 +102,7 @@ class LimbSettingsWidget(QWidget):
         self.layout().addLayout(ik_layout)
         self.layout().addLayout(ribbon_layout)
         self.layout().addLayout(eye_attributes)
+        self.layout().addStretch(1)
 
     # region Public Methods
     def set_widgets_value_from_dict(

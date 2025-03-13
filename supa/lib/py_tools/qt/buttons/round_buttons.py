@@ -103,13 +103,12 @@ class RoundButton(SmartButton):
                     modifier = modifiers_dict.get(param).get(state, '')
                     if modifier:
                         value = modifier(value)
-                content += '{}: rgb{};'.format(param, value.getRgb())
+                content += f'{param}: rgb{value.getRgb()};'
                 if state is None:
                     # Add round corner parameters
                     content += 'border-radius: 10px; padding: 4px;'
             style_sheet += '%s {%s}' % (widget, content)
 
-        LOGGER.debug('style_sheet: {}'.format(style_sheet))
         self.setStyleSheet(style_sheet)
 
 
