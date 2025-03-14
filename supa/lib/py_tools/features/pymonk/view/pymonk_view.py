@@ -9,6 +9,8 @@ from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import (
     SmartGraphicsScene)
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 from .body.tabs.graph_views.graph_items.graph_node import GraphNode
+from .body.tabs.limbs.asset_structure_buttons_widget import \
+    AssetStructureButtonsWidget
 from .body.tabs.limbs.limbs_buttons_widget import LimbsButtonsWidget
 from .body.tabs.limbs.pymonk_body_widget import PymonkBodyWidget
 from .dialogs.footers.pymonk_footer_layout import PymonkFooterWidget
@@ -63,8 +65,14 @@ class PymonkView(_AbstractGraphViewDialog):
     export_preset_clicked: Signal
     print_asset_structure_clicked: Signal
     update_limb_models_clicked: Signal
-    select_and_apply_preset_clicked: Signal
+    # select_and_apply_preset_clicked: Signal
     change_limb_type_clicked: Signal
+
+    # AssetStructureButtonsWidget
+    select_and_apply_preset_clicked: Signal
+    add_child_limb_on_selected_clicked: Signal
+    mirror_asset_limbs_clicked: Signal
+    delete_asset_limbs_clicked: Signal
     # endregion
 
     def __init__(self):
@@ -95,6 +103,10 @@ class PymonkView(_AbstractGraphViewDialog):
     @property
     def hovered_graph_nodes(self) -> List[GraphNode]:
         return self.asset_edit_widget.hovered_graph_nodes
+
+    @property
+    def selected_graph_nodes(self) -> List[GraphNode]:
+        return self.scene.selectedItems()
 
     @property
     def graphs(self):
@@ -136,10 +148,21 @@ class PymonkView(_AbstractGraphViewDialog):
     def _extract_signals_from_body(self, widget: PymonkBodyWidget):
         self.context_menu_requested = (
             widget.graph.context_menu_requested)
+        self._extract_signals_from_asset_structure_buttons_widget(
+                widget.structure_buttons)
         self._extract_signals_from_limb_settings_widget(
                 widget.limb_settings_widget)
         self._extract_signals_from_limbs_button_widget(
                 widget.limbs_button_widget)
+
+    def _extract_signals_from_asset_structure_buttons_widget(
+            self, widget: AssetStructureButtonsWidget):
+        self.select_and_apply_preset_clicked = (
+            widget.select_and_apply_preset_clicked)
+        self.add_child_limb_on_selected_clicked = (
+            widget.add_child_limb_on_selected_clicked)
+        self.mirror_asset_limbs_clicked = widget.mirror_asset_limbs_clicked
+        self.delete_asset_limbs_clicked = widget.delete_asset_limbs_clicked
 
     def _extract_signals_from_limb_settings_widget(self,
                                                    widget: LimbSettingsWidget):
@@ -173,8 +196,8 @@ class PymonkView(_AbstractGraphViewDialog):
             widget.print_asset_structure_clicked)
         self.update_limb_models_clicked: Signal = (
             widget.update_limb_models_clicked)
-        self.select_and_apply_preset_clicked: Signal = (
-            widget.select_and_apply_preset_clicked)
+        # self.select_and_apply_preset_clicked: Signal = (
+        #     widget.select_and_apply_preset_clicked)
         self.change_limb_type_clicked: Signal = widget.change_limb_type_clicked
 
     def _extract_signals_from_footer(self, widget: PymonkFooterWidget):

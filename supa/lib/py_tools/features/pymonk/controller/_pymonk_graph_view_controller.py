@@ -94,6 +94,11 @@ class _PymonkGraphViewController(PymonkViewController):
             view.graph_selection_changed: self._handle_graph_selection_changed,
 
             # Signals
+            view.select_and_apply_preset_clicked: self.select_and_apply_preset,
+            view.add_child_limb_on_selected_clicked:
+                self.add_child_limb_on_selected,
+            view.mirror_asset_limbs_clicked: self.mirror_asset_limbs,
+            view.delete_asset_limbs_clicked: self.delete_asset_limbs,
             view.side_changed: self.set_limbs_attribute,
             view.segments_changed: self.set_limbs_attribute,
             view.rig_mode_changed: self.set_limbs_attribute,
@@ -119,8 +124,8 @@ class _PymonkGraphViewController(PymonkViewController):
                 self.export_preset_from_asset_structure,
             view.print_asset_structure_clicked: self.print_asset_structure,
             view.update_limb_models_clicked: self.update_limb_models,
-            view.select_and_apply_preset_clicked: self.change_limb_type,
-            view.change_limb_type_clicked: self.select_and_apply_preset,
+            # view.select_and_apply_preset_clicked: self.change_limb_type,
+            view.change_limb_type_clicked: self.change_limb_type,
         })
 
     # region Properties
@@ -1123,28 +1128,35 @@ class _PymonkGraphViewController(PymonkViewController):
     def set_edges_display(self, state):
         self.view.current_graph.set_edges_display(state)
 
+    def add_child_limb_on_hovered(self):
+        self._add_child_limb_to_limbs(self.current_asset, self.target_limbs)
+
+    def add_child_limb_on_selected(self):
+        """
+        Returns:
+        """
+        self._add_child_limb_to_limbs(self.current_asset, self.selected_limbs)
+
     @undoable
     @show_error_dialog
     @update_asset_display
-    def add_child_limb_on_hovered(self):
+    def _add_child_limb_to_limbs(self, asset: Asset, limbs: List[MayaLimb]):
         """
         Create a new limb and add it as a child of hovered limb, then update
         graph view asset display.
         Ask user for a limb type, create a new limb of this type and add it as
         a child of hovered limb.
         """
-        asset = self.current_asset
-
         child_limb_settings = self._get_user_limb_settings()
         LOGGER.info(f'child_limb_settings: {child_limb_settings}')
-        self.progress_dialog.start(asset, len(self.target_limbs))
-        for limb in self.target_limbs:
+        self.progress_dialog.start(asset, len(limbs))
+        for limb in limbs:
             # child_limb = asset.structure.add_child_limb(limb,
             #                                           child_limb_settings)
             root = asset.root
             child_limb = add_child_limb(root_model_name=root.model.name(),
-                                  parent=root,
-                                  limb_settings=child_limb_settings)
+                                        parent=root,
+                                        limb_settings=child_limb_settings)
             LOGGER.info(f'Added new Child limb {child_limb} to {limb}.')
             LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
             LOGGER.info(f'child_limb.type: {child_limb.type}.')

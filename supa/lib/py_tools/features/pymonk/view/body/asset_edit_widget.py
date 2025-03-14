@@ -33,10 +33,10 @@ class AssetEditWidget(_AbstractAssetEditWidget):
         # (need to implement the self._refresh state update manually if so).
 
 
-        self.limb_tab_widget = PymonkBodyWidget(scene, parent=self)
+        self.pymonk_body_widget = PymonkBodyWidget(scene, parent=self)
 
         # Tabs ----------------------------------------------------------------
-        self._tabs = (self.limb_tab_widget,
+        self._tabs = (self.pymonk_body_widget,
                       # GuidesTabWidget(scene, parent=self),
                       # self._anim_picker_tab_widget
                       )

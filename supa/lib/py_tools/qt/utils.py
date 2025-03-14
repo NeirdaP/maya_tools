@@ -129,6 +129,7 @@ def get_widget_signal(widget: QWidget) -> Signal:
     else:
         raise ValueError(f'Unable to get value from widget {widget}.')
 
+
 def set_widget_value(widget: QWidget, value: Any):
     """
     Uses the appropriate method from given widget, based on its type, to
@@ -158,6 +159,14 @@ def set_widget_value(widget: QWidget, value: Any):
     elif isinstance(widget, CheckButton):
         return widget.setChecked(value)
     raise ValueError(f'Unable to set value {value} for widget {widget}.')
+
+
+def mark_widget(widget: QWidget):
+    """
+    Mark widget as disturbed. Used when trying to display contradictory values.
+    """
+    widget.setEnabled(True)
+    widget.set_marked(True)
 
 
 def get_abs_position(relative_position: Vector2,

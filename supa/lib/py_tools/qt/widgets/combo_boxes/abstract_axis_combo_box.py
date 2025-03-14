@@ -11,13 +11,18 @@ class AbstractAxisComboBox(AbstractComboBox):
     axis_vec_changed = Signal(Vector3)
 
     def __init__(self, parent=None):
-
         super().__init__(parent=parent)
+        self._marked = False
+
         self.axes = []
         self.axes_vec = []
         self.colors = []
 
         self.currentIndexChanged.connect(self.emit_axis_vec_changed)
+
+    def set_marked(self, marked: bool):
+        self._marked = marked
+        self.setCurrentIndex(-1)
 
     def emit_axis_vec_changed(self, index):
         self.axis_vec_changed.emit(self.axes_vec[index])

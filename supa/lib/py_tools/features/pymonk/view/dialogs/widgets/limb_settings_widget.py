@@ -12,7 +12,7 @@ from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.utils import (
     get_widget_type, no_column_stretch, set_last_column_stretch)
-from supa.lib.py_tools.qt.utils import set_widget_value
+from supa.lib.py_tools.qt.utils import set_widget_value, mark_widget
 from supa.lib.py_tools.qt.widgets.buttons.check_button import CheckButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
@@ -122,13 +122,18 @@ class LimbSettingsWidget(QWidget):
                 LOGGER.warning(f'More than one value has been found for '
                                f'{limb_attribute}')
                 value = None
+
             widget = self._widgets.get(limb_attribute)
             label = self._labels[limb_attribute]
             if widget is None:
                 widget = label
             else:
                 label.setEnabled(True)
-            set_widget_value(widget, value)
+
+            if value is None:
+                mark_widget(widget)
+            else:
+                set_widget_value(widget, value)
     # endregion
 
     # region Private Methods
