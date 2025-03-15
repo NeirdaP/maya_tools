@@ -10,6 +10,7 @@ from supa.lib.py_tools.qt.widgets.combo_boxes.constants import RG_COLORS
 
 class Axis2DComboBox(AbstractAxisComboBox):
     axis_2d_changed = Signal(Vector2)
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.axes = ALL_AXES_2D
@@ -18,6 +19,11 @@ class Axis2DComboBox(AbstractAxisComboBox):
         self.set_items()
 
         self.currentIndexChanged.connect(self.emit_axis_vec_changed)
+
+    @property
+    def main_signal(self) -> Signal:
+        """Get the main signal for this widget"""
+        return self.axis_2d_changed
 
     def emit_axis_vec_changed(self, index):
         self.axis_2d_changed.emit(self.axes_vec[index])

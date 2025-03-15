@@ -4,7 +4,10 @@ from supa.lib.py_tools.qt.styles.enums import CssColor, CssWidth, CssCorner
 
 class StyleMixin:
     _widget_type = ''
-    _background_color = CssColor.BACKGROUND
+    _padding = 5
+
+    # _background_color = CssColor.BACKGROUND
+    _background_color = None
     _outline_width = CssWidth.OUTLINE
     _outline_color = CssColor.OUTLINE
     _hovered_background_color = CssColor.BACKGROUND_HOVERED
@@ -26,9 +29,13 @@ class StyleMixin:
 
     @property
     def default_style(self):
+        background_option = ''
+        if self._background_color is not None:
+            background_option = (f'background - color: '
+                                 f'{self._background_color};')
         return f"""
                 {self._widget_type} {{
-                    background-color: {self._background_color};
+                    {background_option}
                     border: none;
                     color: grey;
                 }}
@@ -39,14 +46,17 @@ class StyleMixin:
 
     @property
     def marked_style(self):
+        padding_option = ''
+        if self._padding is not None:
+            padding_option = f'padding: {self._padding}px;'
         return f"""
                 {self._widget_type} {{
-                    background-color: {self._marked_background_color};
+                    background-color: {self._background_color};
                     border: {self._marked_outline_width}px 
                      solid {self._marked_outline_color};
                     color: {self._text_color};
                     border-radius: {self._radius}px;
-                    padding: 5px;
+                    {padding_option}
                 }}
                 {self._widget_type}:hover {{
                     background-color: {self._hovered_background_color};
@@ -86,16 +96,10 @@ class StyleMixin:
     @property
     def style_sheet(self):
         if self._marked:
-            LOGGER.info('Returning marked_style')
-            LOGGER.info(self.marked_style)
             return self.marked_style
         elif self._clickable:
-            LOGGER.info('Returning clickable_style')
-            LOGGER.info(self.clickable_style)
             return self.clickable_style
         else:
-            LOGGER.info('Returning default_style')
-            LOGGER.info(self.default_style)
             return self.default_style
 
     def set_clickable(self, clickable: bool):

@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Union
 
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
@@ -16,6 +16,7 @@ from supa.lib.py_tools.qt.widgets.combo_boxes.axis_combo_box import (
     AxisComboBox)
 from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
     SidesComboBox)
+from supa.lib.py_tools.qt.widgets.smart_spin_box import SmartSpinBox
 
 
 #  __             ___ ___ ___  ___
@@ -161,12 +162,18 @@ def set_widget_value(widget: QWidget, value: Any):
     raise ValueError(f'Unable to set value {value} for widget {widget}.')
 
 
-def mark_widget(widget: QWidget):
+def mark_widget(
+        widget: Union[CheckButton, Axis2DComboBox, AxisComboBox,
+        SmartSpinBox]):
     """
     Mark widget as disturbed. Used when trying to display contradictory values.
     """
+    LOGGER.info(f'marking widget: {widget}')
     widget.setEnabled(True)
     widget.set_marked(True)
+
+def unmark_widget(widget: QWidget):
+    widget.set_marked(False)
 
 
 def get_abs_position(relative_position: Vector2,

@@ -1,4 +1,4 @@
-from typing import Union
+from typing import Union, Callable
 
 from qtpy.QtCore import QSize, Signal
 from qtpy.QtGui import QPainter, QIcon
@@ -15,10 +15,11 @@ class ExpandingButton(SmartButton):
                  icon_color=None,
                  text: str=None,
                  signal: Signal=None,
+                 callback: Callable=None,
                  parent: QWidget=None):
         """Constructor."""
         super().__init__(icon=icon, icon_color=icon_color, text=text,
-                         signal=signal, parent=parent)
+                         signal=signal, callback=callback, parent=parent)
 
         self.pad = 4     # padding between the icon and the button frame
         self.minSize = 8  # minimum size of the icon

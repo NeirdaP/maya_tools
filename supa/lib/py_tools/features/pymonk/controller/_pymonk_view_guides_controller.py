@@ -12,7 +12,7 @@ from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_view_asset_controller import _PymonkViewAssetController
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
-from supa.lib.py_tools.features.pymonk.view.tools import get_user_confirm
+from supa.lib.py_tools.features.pymonk.view.utils import get_user_confirm
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 

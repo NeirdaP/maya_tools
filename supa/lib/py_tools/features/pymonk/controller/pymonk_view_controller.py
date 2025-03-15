@@ -43,7 +43,7 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog\
     import MirrorLimbsDialog
 from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
-from supa.lib.py_tools.features.pymonk.view.tools import get_user_confirm
+from supa.lib.py_tools.features.pymonk.view.utils import get_user_confirm
 from supa.lib.py_tools.projects.config import get_asset_patch_function
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
@@ -74,6 +74,13 @@ class PymonkViewController(_PymonkViewAnimController):
             view.create_asset_clicked: self.create_asset_guides_and_msh_grp,
             view.delete_asset_clicked: self.delete_asset,
             view.rename_asset_clicked: self.rename_asset,
+
+            # ActorizeDialog
+            view.actorize_clicked: self.actorize,
+            view.create_asset_and_guides_clicked:
+                self.create_asset_guides_and_msh_grp,
+            view.build_rig_clicked: self.build_asset_rig,
+            view.unactorize_clicked: self.unactorize,
         }
 
     @property
@@ -285,7 +292,7 @@ class PymonkViewController(_PymonkViewAnimController):
         if not self.create_fly:
             asset.root.segments = 2
 
-        if self.create_cog:
+        if self.view.create_cog:
             asset.structure.add_child_limb(asset.root,
                                            get_limb_settings('cog'))
         return asset

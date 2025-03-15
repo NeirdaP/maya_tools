@@ -17,7 +17,7 @@ from supa.lib.py_tools.features.pymonk.controller.decorators import (
     log_time_and_status)
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.features.pymonk.view.tools import get_user_confirm
+from supa.lib.py_tools.features.pymonk.view.utils import get_user_confirm
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning

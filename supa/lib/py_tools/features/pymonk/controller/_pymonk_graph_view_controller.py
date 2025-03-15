@@ -6,6 +6,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.selection.pymel import select_items
 from smks_core.src.pymonk.asset import Asset
 from smks_core.src.pymonk.exceptions.limbs.guides import ExistingGuidesError
 from smks_core.src.pymonk.limbs.settings.tools import is_custom_build_type
@@ -71,6 +72,8 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog impo
     ChangeLimbTypeDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
+from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.limb_settings_widget import \
+    LimbAttributeChange
 from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 
@@ -99,27 +102,31 @@ class _PymonkGraphViewController(PymonkViewController):
                 self.add_child_limb_on_selected,
             view.mirror_asset_limbs_clicked: self.mirror_asset_limbs,
             view.delete_asset_limbs_clicked: self.delete_asset_limbs,
-            view.side_changed: self.set_limbs_attribute,
-            view.segments_changed: self.set_limbs_attribute,
-            view.rig_mode_changed: self.set_limbs_attribute,
-            view.aim_vector_changed: self.set_limbs_attribute,
-            view.up_vector_changed: self.set_limbs_attribute,
-            view.graph_direction_changed: self.set_limbs_attribute,
-            view.secondary_graph_direction_changed: self.set_limbs_attribute,
-            view.auto_follow_changed: self.set_limbs_attribute,
-            view.auto_mirror_changed: self.set_limbs_attribute,
-            view.left_handed_changed: self.set_limbs_attribute,
-            view.add_fk_changed: self.set_limbs_attribute,
-            view.is_fk_chain_changed: self.set_limbs_attribute,
-            view.add_ik_changed: self.set_limbs_attribute,
-            view.fk_orient_switch_changed: self.set_limbs_attribute,
-            view.fk_parent_switch_changed: self.set_limbs_attribute,
-            view.ik_parent_switch_changed: self.set_limbs_attribute,
-            view.add_ribbon_changed: self.set_limbs_attribute,
-            view.sections_changed: self.set_limbs_attribute,
-            view.add_mid_anims_changed: self.set_limbs_attribute,
-            view.geometries_visibility_switch_changed:
-                self.set_limbs_attribute,
+
+            # LimbSettingsWidget
+            view.limbs_attribute_changed: self._set_limbs_attribute,
+            # view.side_changed: self._set_limbs_attribute,
+            # view.segments_changed: self._set_limbs_attribute,
+            # view.rig_mode_changed: self._set_limbs_attribute,
+            # view.aim_vector_changed: self._set_limbs_attribute,
+            # view.up_vector_changed: self._set_limbs_attribute,
+            # view.graph_direction_changed: self.set_graph_direction,
+            # view.secondary_graph_direction_changed: self._set_limbs_attribute,
+            # view.auto_follow_changed: self.set_auto_follow,
+            # view.left_handed_changed: self._set_limbs_attribute,
+            # view.add_fk_changed: self._set_limbs_attribute,
+            # view.is_fk_chain_changed: self._set_limbs_attribute,
+            # view.add_ik_changed: self._set_limbs_attribute,
+            # view.fk_orient_switch_changed: self._set_limbs_attribute,
+            # view.fk_parent_switch_changed: self._set_limbs_attribute,
+            # view.ik_parent_switch_changed: self._set_limbs_attribute,
+            # view.add_ribbon_changed: self._set_limbs_attribute,
+            # view.sections_changed: self._set_limbs_attribute,
+            # view.add_mid_anims_changed: self._set_limbs_attribute,
+            # view.geometries_visibility_switch_changed:
+            #     self._set_limbs_attribute,
+
+            # LimbsButtonsWidget
             view.export_preset_clicked:
                 self.export_preset_from_asset_structure,
             view.print_asset_structure_clicked: self.print_asset_structure,
@@ -803,9 +810,17 @@ class _PymonkGraphViewController(PymonkViewController):
         print_dict(common_settings_dict, 'common_settings_dict')
         return common_settings_dict
 
-    def set_limbs_attribute(self, attribute_name: LimbAttribute, value):
+    def set_auto_follow(self, value: bool):
+        LOGGER.info(f'Setting auto follow to: {value}')
+        self._set_limbs_attribute(LimbAttribute.AUTO_FOLLOW, value)
+
+    def set_graph_direction(self, value: Vector2):
+        self._set_limbs_attribute(LimbAttribute.GRAPH_DIRECTION, value)
+
+    def _set_limbs_attribute(self, attribute_change: LimbAttributeChange):
         for limb in self.selected_limbs:
-            limb.attribute.set(attribute_name, value)
+            limb.attribute.set(attribute_change.attribute,
+                               attribute_change.value)
 
     def get_and_open_context_menu(self):
         """
@@ -1000,8 +1015,9 @@ class _PymonkGraphViewController(PymonkViewController):
         Select limb_models based on graph_nodes currently selected in the view.
         """
         LOGGER.info(f'nodes: {nodes}')
+        limb_models = [self.get_limb_model_from_node(node) for node in nodes]
         # selected_limb_models = self.get_selected_limb_models()
-        # select_items(selected_limb_models)
+        select_items(limb_models)
 
     def select_guides_from_graph_nodes(self, nodes: List[GraphNode]):
         """

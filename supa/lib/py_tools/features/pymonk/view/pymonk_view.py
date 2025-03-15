@@ -9,8 +9,8 @@ from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import (
     SmartGraphicsScene)
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 from .body.tabs.graph_views.graph_items.graph_node import GraphNode
-from .body.tabs.limbs.asset_structure_buttons_widget import \
-    AssetStructureButtonsWidget
+from .body.tabs.limbs.asset_structure_buttons_widget import (
+    AssetStructureButtonsWidget)
 from .body.tabs.limbs.limbs_buttons_widget import LimbsButtonsWidget
 from .body.tabs.limbs.pymonk_body_widget import PymonkBodyWidget
 from .dialogs.footers.pymonk_footer_layout import PymonkFooterWidget
@@ -30,6 +30,12 @@ class PymonkView(_AbstractGraphViewDialog):
     rename_asset_clicked: Signal
     selected_asset_name_changed: Signal
 
+    # ActorizeDialog PlaceHolders
+    actorize_clicked = Signal()
+    create_asset_and_guides_clicked = Signal()
+    build_rig_clicked = Signal()
+    unactorize_clicked = Signal()
+
     # SmartGraphicsScene
     graph_selection_changed: Signal
 
@@ -40,7 +46,7 @@ class PymonkView(_AbstractGraphViewDialog):
     context_menu_requested: Signal
 
     # LimbSettingsWidget
-    auto_follow_changed: Signal
+    auto_follow_changed = Signal(bool)
     auto_mirror_changed: Signal
     left_handed_changed: Signal
     add_fk_changed: Signal
@@ -115,6 +121,11 @@ class PymonkView(_AbstractGraphViewDialog):
     @property
     def current_graph(self):
         return self.body.graph
+
+    @property
+    def create_cog(self):
+        raise NotImplementedError('Please implement')
+
     # endregion
 
     # region Public Methods
@@ -166,28 +177,34 @@ class PymonkView(_AbstractGraphViewDialog):
 
     def _extract_signals_from_limb_settings_widget(self,
                                                    widget: LimbSettingsWidget):
-        self.auto_follow_changed = widget.auto_follow_changed
-        self.auto_mirror_changed = widget.auto_mirror_changed
-        self.left_handed_changed = widget.left_handed_changed
-        self.add_fk_changed = widget.add_fk_changed
-        self.is_fk_chain_changed = widget.is_fk_chain_changed
-        self.add_ik_changed = widget.add_ik_changed
-        self.fk_orient_switch_changed = widget.fk_orient_switch_changed
-        self.fk_parent_switch_changed = widget.fk_parent_switch_changed
-        self.ik_parent_switch_changed = widget.ik_parent_switch_changed
-        self.add_ribbon_changed = widget.add_ribbon_changed
-        self.add_mid_anims_changed = widget.add_mid_anims_changed
-        self.geometries_visibility_switch_changed = (
-            widget.geometries_visibility_switch_changed)
-        self.segments_changed = widget.segments_changed
-        self.rig_mode_changed = widget.rig_mode_changed
-        self.sections_changed = widget.sections_changed
-        self.aim_vector_changed = widget.aim_vector_changed
-        self.up_vector_changed = widget.up_vector_changed
-        self.graph_direction_changed = widget.graph_direction_changed
-        self.secondary_graph_direction_changed = (
-            widget.secondary_graph_direction_changed)
-        self.side_changed = widget.side_changed
+        self.limbs_attribute_changed = widget.limbs_attribute_changed
+        # self.auto_follow_changed = widget.auto_follow_changed
+        # # widget.auto_mirror_changed.connect(self.handle_auto_follow)
+        # self.auto_mirror_changed = widget.auto_mirror_changed
+        # self.left_handed_changed = widget.left_handed_changed
+        # self.add_fk_changed = widget.add_fk_changed
+        # self.is_fk_chain_changed = widget.is_fk_chain_changed
+        # self.add_ik_changed = widget.add_ik_changed
+        # self.fk_orient_switch_changed = widget.fk_orient_switch_changed
+        # self.fk_parent_switch_changed = widget.fk_parent_switch_changed
+        # self.ik_parent_switch_changed = widget.ik_parent_switch_changed
+        # self.add_ribbon_changed = widget.add_ribbon_changed
+        # self.add_mid_anims_changed = widget.add_mid_anims_changed
+        # self.geometries_visibility_switch_changed = (
+        #     widget.geometries_visibility_switch_changed)
+        # self.segments_changed = widget.segments_changed
+        # self.rig_mode_changed = widget.rig_mode_changed
+        # self.sections_changed = widget.sections_changed
+        # self.aim_vector_changed = widget.aim_vector_changed
+        # self.up_vector_changed = widget.up_vector_changed
+        # self.graph_direction_changed = widget.graph_direction_changed
+        # self.secondary_graph_direction_changed = (
+        #     widget.secondary_graph_direction_changed)
+        # self.side_changed = widget.side_changed
+
+    def handle_auto_follow(self, value):
+        LOGGER.info(f'handle_auto_follow: value: {value}')
+        self.auto_follow_changed.emit(value)
 
     def _extract_signals_from_limbs_button_widget(self,
                                                   widget: LimbsButtonsWidget):

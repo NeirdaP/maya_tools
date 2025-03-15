@@ -150,15 +150,6 @@ class PymonkModelController(PymonkBaseController):
         """
         self.model.create_fly = state
 
-    def set_create_cog_state(self, state):
-        """
-        Set the private attribute self._constraint_msh_grp. Can be used as an
-        update callback by a user interface.
-        :param state: set to True if you want the msh_grp to be constrained
-        by the fly anim controller (bool).
-        """
-        self.model.create_cog = state
-
     @show_error_dialog
     def delete_target_limbs_guides(self):
         """

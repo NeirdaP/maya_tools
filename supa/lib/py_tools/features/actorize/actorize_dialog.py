@@ -1,7 +1,7 @@
 """Actorize tool user interface."""
-from qtpy.QtWidgets import QWidget, QLayout
-from qtpy.QtWidgets import (QVBoxLayout, QGridLayout,
-                            QHBoxLayout, QLabel, QCheckBox)
+from qtpy.QtCore import Signal
+from qtpy.QtWidgets import (QWidget, QLayout, QVBoxLayout, QGridLayout, QLabel,
+                            QCheckBox)
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
@@ -15,37 +15,40 @@ class ActorizeDialog(MayaDialog):
     ui_name = 'Pymonk Actorize'
     icon_name = 'pymonk_yellow'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    actorize_clicked = Signal()
+    create_asset_and_guides_clicked = Signal()
+    build_rig_clicked = Signal()
+    unactorize_clicked = Signal()
+
+    def __init__(self):
+        super().__init__()
         self.setLayout(QGridLayout())
-        self._controller = None
 
-        # Buttons Layout ------------------------------------------------------
-        buttons_layout = QHBoxLayout()
+        actorize_button = ExpandingButton(icon='actor',
+                                          signal=self.actorize_clicked)
+        create_asset_and_guides_btn = SmartButton(
+                icon='add_alpha2', signal=self.create_asset_and_guides_clicked)
+        build_rig_button = SmartButton(icon='build_alpha2',
+                                       signal=self.build_rig_clicked)
+        unactorize_button = SmartButton(icon=SmartIcon('delete_alpha2'),
+                                        signal=self.unactorize_clicked)
 
-        self.actorize_button = ExpandingButton(icon=SmartIcon('actor'),
-                                               label=None)
-        self.create_asset_and_guides_btn = SmartButton(icon=SmartIcon(
-            'add_alpha2'),
-                                                       label=None)
-        self.build_rig_button = SmartButton(icon=SmartIcon('build_alpha2'),
-                                            label=None)
-        self.unactorize_button = SmartButton(icon=SmartIcon('delete_alpha2'),
-                                             label=None)
-        self.constraint_msh_grp_check_box = QCheckBox()
-        self.create_fly_check_box = QCheckBox()
-        self.create_cog_check_box = QCheckBox()
+        self._constraint_msh_grp_check_box = QCheckBox(parent=self)
+        self._create_fly_check_box = QCheckBox(parent=self)
+        self._create_cog_check_box = QCheckBox(parent=self)
+
         sequential_buttons_layout = QVBoxLayout()
-        for button in (self.create_asset_and_guides_btn, self.build_rig_button,
-                       self.unactorize_button):
+        for button in (create_asset_and_guides_btn,
+                       build_rig_button,
+                       unactorize_button):
             sequential_buttons_layout.addWidget(button)
         # ---------------------------------------------------------------------
 
         settings = [
-            (QLabel('Constraint msh_grp'), self.constraint_msh_grp_check_box),
-            (QLabel('Create Fly'), self.create_fly_check_box),
-            (QLabel('Create Cog'), self.create_cog_check_box),
-            (self.actorize_button, sequential_buttons_layout),
+            (QLabel('Constraint msh_grp'), self._constraint_msh_grp_check_box),
+            (QLabel('Create Fly'), self._create_fly_check_box),
+            (QLabel('Create Cog'), self._create_cog_check_box),
+            (actorize_button, sequential_buttons_layout),
         ]
         for row, q_objects in enumerate(settings):
             for col, q_object in enumerate(q_objects):
@@ -60,26 +63,22 @@ class ActorizeDialog(MayaDialog):
         self.setLayout(self.layout())
 
     @property
-    def controller(self):
-        return self._controller
+    def create_cog(self):
+        return self._create_cog_check_box.state()
 
-    def set_controller(self, controller):
-        self._controller = controller
+    @property
+    def create_fly(self):
+        return self._create_fly_check_box.state()
 
-        self.actorize_button.subscribe(controller.actorize)
-        self.create_asset_and_guides_btn.subscribe(
-            controller.create_asset_guides_and_msh_grp)
-        self.build_rig_button.subscribe(controller.build_asset_rig)
-        self.unactorize_button.subscribe(controller.unactorize)
+    @property
+    def constraint_msh_grp(self):
+        return self._constraint_msh_grp_check_box.state()
 
-        self.constraint_msh_grp_check_box.stateChanged.connect(
-            controller.set_constraint_msh_grp_state)
-        self.constraint_msh_grp_check_box.setChecked(True)
+    def set_create_fly(self, state: bool):
+        self._create_fly_check_box.setChecked(state)
 
-        self.create_fly_check_box.stateChanged.connect(
-            controller.set_create_fly_state)
-        self.create_fly_check_box.setChecked(True)
+    def set_create_cog(self, state: bool):
+        self._create_cog_check_box.setChecked(state)
 
-        self.create_cog_check_box.stateChanged.connect(
-                controller.set_create_cog_state)
-        self.create_cog_check_box.setChecked(True)
+    def set_constraint_msh_grp(self, state: bool):
+        self._constraint_msh_grp_check_box.setChecked(state)

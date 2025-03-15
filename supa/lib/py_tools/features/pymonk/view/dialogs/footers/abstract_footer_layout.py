@@ -58,8 +58,8 @@ class AbstractFooterWidget(QWidget):
         for smart_button, callback in subscribes.items():
             smart_button.subscribe(callback)
 
-        self.constraint_msh_grp_check_box.stateChanged.connect(
+        self._constraint_msh_grp_check_box.stateChanged.connect(
                 ctrl.set_constraint_msh_grp_state)
-        self.constraint_msh_grp_check_box.setChecked(False)
+        self._constraint_msh_grp_check_box.setChecked(False)
 
         self.mirror_direction_radio_button_layout.set_controller(ctrl)

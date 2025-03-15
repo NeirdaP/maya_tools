@@ -9,7 +9,7 @@ class ActorizeToolDialog(AMTool):
     <h3>Actorize</h3>
     <br>
     <b><i>
-    Actorize Selected items by grouping them under a common group nammed
+    Actorize Selected items by grouping them under a common group named
     "msh_grp" which will be parented to a set of 2 controllers.
     </i></b>
     </p>
@@ -35,8 +35,8 @@ class ActorizeToolDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.pymonk.model.pymonk_model import \
-            PymonkModel
+        from supa.lib.py_tools.features.pymonk.model.pymonk_model import (
+            PymonkModel)
         from supa.lib.py_tools.features.actorize.actorize_dialog import (
             ActorizeDialog)
         from supa.lib.py_tools.features.pymonk.controller.\
@@ -44,7 +44,6 @@ class ActorizeToolDialog(AMTool):
         model = PymonkModel()
         view = ActorizeDialog()
         self._controller = PymonkViewController(model, view)
-        view.set_controller(self._controller)
         view.show()
 
 

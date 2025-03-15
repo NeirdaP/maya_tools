@@ -1,3 +1,5 @@
+from qtpy.QtCore import Signal
+
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.limbs.settings.tools import get_limb_settings_names
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
@@ -6,14 +8,23 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class LimbTypeComboBox(AbstractComboBox):
+    type_changed = Signal()
+
     @staticmethod
     def get_icon(limb):
         return SmartIcon(limb)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
         self.items = get_limb_settings_names()
         self.set_items()
+
+        self.currentIndexChanged.connect(self._emit_type_changed)
+
+    @property
+    def main_signal(self) -> Signal:
+        """Get the main signal for this widget"""
+        return self.type_changed
 
     def set_items(self):
         for item in self.items:
@@ -24,3 +35,6 @@ class LimbTypeComboBox(AbstractComboBox):
         LOGGER.info(f'self.currentText().lower(): '
                     f'{self.currentText().lower()}')
         return self.currentText().lower()
+
+    def _emit_type_changed(self, index):
+        self.type_changed.emit(self.items[index])

@@ -1,6 +1,6 @@
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Union, Callable, List
 
-from qtpy.QtCore import Signal
+from qtpy.QtCore import Signal, QObject
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
 
 from smks_core.src.linguistics.english.tools import print_list
@@ -8,13 +8,23 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.exceptions import PymonkException
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.python.dicts import print_dict
-from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.utils import (
-    get_widget_type, no_column_stretch, set_last_column_stretch)
+    get_widget_type)
+from supa.lib.py_tools.features.pymonk.view.utils import reset_widgets
+from supa.lib.py_tools.qt.layouts.utils import (set_last_column_stretch,
+                                                no_column_stretch)
 from supa.lib.py_tools.qt.utils import set_widget_value, mark_widget
 from supa.lib.py_tools.qt.widgets.buttons.check_button import CheckButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+
+
+class LimbAttributeChange(QObject):
+    def __init__(self, attribute: LimbAttribute, value):
+        super().__init__()
+        self.attribute = attribute
+        self.value = value  # Any type
+        LOGGER.info(f'attribute: {self.attribute}')
+        LOGGER.info(f'value: {self.value}')
 
 
 class LimbSettingsWidget(QWidget):
@@ -23,26 +33,7 @@ class LimbSettingsWidget(QWidget):
     list of items in a QListWidget, with a QPushButton connectable to a
     controller.
     """
-    auto_follow_changed = Signal(bool)
-    auto_mirror_changed = Signal(bool)
-    left_handed_changed = Signal(bool)
-    add_fk_changed = Signal(bool)
-    is_fk_chain_changed = Signal(bool)
-    add_ik_changed = Signal(bool)
-    fk_orient_switch_changed = Signal(bool)
-    fk_parent_switch_changed = Signal(bool)
-    ik_parent_switch_changed = Signal(bool)
-    add_ribbon_changed = Signal(bool)
-    add_mid_anims_changed = Signal(bool)
-    geometries_visibility_switch_changed = Signal(bool)
-    segments_changed = Signal(int)
-    rig_mode_changed = Signal(int)
-    sections_changed = Signal(int)
-    aim_vector_changed = Signal(Vector3)
-    up_vector_changed = Signal(Vector3)
-    graph_direction_changed = Signal(Vector2)
-    secondary_graph_direction_changed = Signal(Vector2)
-    side_changed = Signal(str)
+    limbs_attribute_changed = Signal(LimbAttributeChange)
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -55,8 +46,6 @@ class LimbSettingsWidget(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
         self.setLayout(main_layout)
-
-        self.attributes = LimbAttribute.USER_SETTINGS
 
         graph_attributes = (LimbAttribute.GRAPH_DIRECTION,
                             LimbAttribute.SECONDARY_GRAPH_DIRECTION)
@@ -107,9 +96,10 @@ class LimbSettingsWidget(QWidget):
     # region Public Methods
     def set_widgets_value_from_dict(
             self, common_settings_dict: Dict[LimbAttribute, Any]):
-        print_dict(common_settings_dict, 'common_settings_dict')
-        for limb_attribute, label_button in self._labels.items():
-            label_button.setEnabled(False)
+        # print_dict(common_settings_dict, 'common_settings_dict')
+
+        reset_widgets(self._labels)
+        reset_widgets(self._widgets)
 
         for limb_attribute, widget in self._widgets.items():
             if widget:
@@ -137,6 +127,45 @@ class LimbSettingsWidget(QWidget):
     # endregion
 
     # region Private Methods
+    @property
+    def _callbacks(self) -> Dict[LimbAttribute, Callable]:
+        """LimbAttribute to Signal mapping"""
+        return {
+            LimbAttribute.AUTO_FOLLOW: self._handle_auto_follow_changed,
+            LimbAttribute.AUTO_MIRROR: self._handle_auto_mirror_changed,
+            LimbAttribute.LEFT_HANDED: self._handle_left_handed_changed,
+            LimbAttribute.ADD_FK: self._handle_add_fk_changed,
+            LimbAttribute.IS_FK_CHAIN: self._handle_is_fk_chain_changed,
+            LimbAttribute.ADD_IK: self._handle_add_ik_changed,
+            LimbAttribute.FK_ORIENT_SWITCH: self._handle_fk_orient_switch_changed,
+            LimbAttribute.FK_PARENT_SWITCH: self._handle_fk_parent_switch_changed,
+            LimbAttribute.IK_PARENT_SWITCH: self._handle_ik_parent_switch_changed,
+            LimbAttribute.ADD_RIBBON: self._handle_add_ribbon_changed,
+            LimbAttribute.ADD_MID_ANIMS: self._handle_add_mid_anims_changed,
+            LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH:
+                             self._handle_geometries_visibility_switch_changed,
+            LimbAttribute.SEGMENTS: self._handle_segments_changed,
+            LimbAttribute.RIG_MODE: self._handle_rig_mode_changed,
+            LimbAttribute.SECTIONS: self._handle_sections_changed,
+            LimbAttribute.AIM_VECTOR: self._handle_aim_vector_changed,
+            LimbAttribute.UP_VECTOR: self._handle_up_vector_changed,
+            LimbAttribute.GRAPH_DIRECTION: self._handle_graph_direction_changed,
+            LimbAttribute.SECONDARY_GRAPH_DIRECTION:
+                             self._handle_secondary_graph_direction_changed,
+            LimbAttribute.SIDE: self._handle_side_changed,
+            EyeLimbAttribute.CARTOON_STYLE: self._handle_cartoon_style_changed,
+            EyeLimbAttribute.HERGE_STYLE: self._handle_herge_style_changed,
+        }
+
+    def _get_button_from_attribute(self, attribute: LimbAttribute):
+        icon = SmartIcon(str(attribute))
+        button = CheckButton(icon=icon,
+                             callback=self._callbacks[attribute],
+                             parent=self)
+        button.setToolTip(attribute.tooltip)
+        self._register_attribute_button(attribute, button)
+        return button
+
     def _get_label_grid_layout(self, attributes):
         layout = QGridLayout()
         first_column = 0
@@ -162,6 +191,17 @@ class LimbSettingsWidget(QWidget):
             layout.addWidget(label_button, 0, i)
         return layout
 
+    def _get_widget_from_attribute(
+            self, attribute: LimbAttribute) -> Optional[QWidget]:
+        widget_type = get_widget_type(attribute)
+        if not widget_type:
+            return None
+
+        widget = widget_type(parent=self)
+
+        self._register_attribute_widget(attribute, widget)
+        return widget
+
     def _get_ribbon_layout(self, attributes):
         layout = QGridLayout()
         last_column = None
@@ -175,25 +215,6 @@ class LimbSettingsWidget(QWidget):
         set_last_column_stretch(layout, last_column)
         return layout
 
-    def _get_button_from_attribute(self, attribute: LimbAttribute):
-        icon = SmartIcon(str(attribute))
-        button = CheckButton(icon=icon, parent=self)
-        button.setToolTip(attribute.tooltip)
-        self._register_attribute_button(attribute, button)
-        return button
-
-    def _get_widget_from_attribute(
-            self, attribute: LimbAttribute) -> Optional[QWidget]:
-        widget_type = get_widget_type(attribute)
-        if not widget_type:
-            return None
-
-        widget = widget_type(parent=self)
-        widget.setToolTip(attribute.tooltip)
-        self._register_attribute_widget(attribute, widget)
-        return widget
-
-
     def _register_attribute_button(self, attribute: LimbAttribute,
                                    button: CheckButton):
         if attribute in self._labels.keys():
@@ -206,5 +227,103 @@ class LimbSettingsWidget(QWidget):
         if attribute in self._widgets.keys():
             raise PymonkException(f'Attribute: {attribute} has already been '
                                   f'added to self.widgets.')
+        # ToolTip
+        widget.setToolTip(attribute.tooltip)
+
+        # Callback/Signal
+        callback: Callable = self._callbacks[attribute]
+        LOGGER.info(f'callback: {callback}')
+        widget.main_signal.connect(callback)
         self._widgets[attribute] = widget
+
+    def _handle_auto_follow_changed(self, value):
+        LOGGER.info('Handling auto_follow_changed:')
+        LOGGER.info(f'value: {value}')
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.AUTO_FOLLOW, value))
+
+    def _handle_auto_mirror_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.AUTO_MIRROR, value))
+
+    def _handle_left_handed_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.LEFT_HANDED, value))
+
+    def _handle_add_fk_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.ADD_FK, value))
+
+    def _handle_is_fk_chain_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.IS_FK_CHAIN, value))
+
+    def _handle_add_ik_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.ADD_IK, value))
+
+    def _handle_fk_orient_switch_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.FK_ORIENT_SWITCH, value))
+
+    def _handle_fk_parent_switch_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.FK_PARENT_SWITCH, value))
+
+    def _handle_ik_parent_switch_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.IK_PARENT_SWITCH, value))
+
+    def _handle_add_ribbon_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.ADD_RIBBON, value))
+
+    def _handle_add_mid_anims_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.ADD_MID_ANIMS, value))
+
+    def _handle_geometries_visibility_switch_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH,
+                                    value))
+
+    def _handle_segments_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.SEGMENTS, value))
+
+    def _handle_rig_mode_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.RIG_MODE, value))
+
+    def _handle_sections_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.SECTIONS, value))
+
+    def _handle_aim_vector_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.AIM_VECTOR, value))
+
+    def _handle_up_vector_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.UP_VECTOR, value))
+
+    def _handle_graph_direction_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.GRAPH_DIRECTION, value))
+
+    def _handle_secondary_graph_direction_changed(self, value):
+        self.limbs_attribute_changed.emit(LimbAttributeChange(
+                LimbAttribute.SECONDARY_GRAPH_DIRECTION, value))
+
+    def _handle_side_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(LimbAttribute.SIDE, value))
+
+    def _handle_cartoon_style_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(EyeLimbAttribute.CARTOON_STYLE, value))
+
+    def _handle_herge_style_changed(self, value):
+        self.limbs_attribute_changed.emit(
+                LimbAttributeChange(EyeLimbAttribute.HERGE_STYLE, value))
     # endregion
