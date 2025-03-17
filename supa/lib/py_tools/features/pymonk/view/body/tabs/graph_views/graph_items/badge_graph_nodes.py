@@ -1,5 +1,4 @@
 from qtpy.QtWidgets import QGraphicsItem
-from qtpy.QtGui import QBrush
 from qtpy.QtCore import Qt
 
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
@@ -12,12 +11,9 @@ class BadgeGraphNode(_AbstractGraphNodeSubPart):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-
-        # self.setFocusPolicy(Qt.NoFocus)
         self.setAcceptedMouseButtons(Qt.NoButton)
         self.setFlag(QGraphicsItem.ItemIsSelectable, False)
         self.setFlag(QGraphicsItem.ItemIsFocusable, False)
-        # item->setFlag(QGraphicsItem::ItemFlag::NoMousePropagation);
 
     def paint(self, painter, option, widget):
         """

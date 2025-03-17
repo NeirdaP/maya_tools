@@ -3,6 +3,7 @@ from qtpy.QtCore import Signal
 from smks_core.src.python.maths.constants import ALL_AXES_2D, ALL_AXES_VEC_2D
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector_2d
+from supa.lib.py_tools.qt.styles.style_mixin import StyleMixin
 from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_axis_combo_box import (
     AbstractAxisComboBox)
 from supa.lib.py_tools.qt.widgets.combo_boxes.constants import RG_COLORS

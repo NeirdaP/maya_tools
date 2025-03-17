@@ -7,6 +7,14 @@ class AlignType(Enum):
     RIGHT = 'AlignRight'
 
 
+class CssLabel(Enum):
+    COLOR = 'color'
+    BACKGROUND_COLOR = 'background-color'
+    PADDING = 'padding'
+    BORDER = 'border'
+    BORDER_RADIUS = 'border-radius'
+
+
 class CssColor:
     BACKGROUND = 'transparent'
     OUTLINE = '#555'
@@ -18,6 +26,7 @@ class CssColor:
 
     BACKGROUND_MARKED = '#35939c'
     OUTLINE_MARKED = '#40f5e3'
+    TEXT_MARKED = '#40f5e3'
 
 
 class CssWidth:

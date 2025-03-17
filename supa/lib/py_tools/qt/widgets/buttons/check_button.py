@@ -5,6 +5,7 @@ from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.logging import LOGGER
+from supa.lib.py_tools.qt.styles.enums import CssColor
 from supa.lib.py_tools.qt.styles.style_mixin import StyleMixin
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
@@ -12,6 +13,8 @@ from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
 
 class CheckButton(StyleMixin, ExpandingButton):
     _widget_type = 'QPushButton'
+    _padding = 5
+    _background_color = CssColor.BACKGROUND
 
     def __init__(self, icon: Union[QIcon, str] = None,
                  icon_color=None,

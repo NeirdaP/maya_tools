@@ -6,6 +6,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.selection.pymel import select_items
 from smks_core.src.pymonk.asset import Asset
 from smks_core.src.pymonk.exceptions.limbs.guides import ExistingGuidesError
@@ -30,12 +31,10 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
 from smks_core.src.pymonk.settings.enums import (LimbNodeSetting,
                                                  BadgeNodeSetting,
                                                  GridSettings)
-from smks_core.src.pymonk.settings.utils import (get_axis_centers,
-                                                 get_slots_from_centers_and_sub_parts,
-                                                 get_splits,
-                                                 get_dimensions_from_units,
-                                                 get_label_dimensions,
-                                                 get_position_from_dimensions)
+from smks_core.src.pymonk.settings.utils import (
+    get_axis_centers, get_slots_from_centers_and_sub_parts, get_splits,
+    get_dimensions_from_units, get_label_dimensions,
+    get_position_from_dimensions)
 from smks_core.src.python.dicts import get_dict_key_from_value, print_dict
 from smks_core.src.python.maths.constants import SIGNS, AXES_VEC_2D
 from smks_core.src.python.maths.vectors.data_formats import (Vector2,
@@ -45,14 +44,15 @@ from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
 from supa.lib.py_tools.features.pymonk.controller._decorators import (
     update_asset_display)
-from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller import \
-    PymonkViewController
+from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller\
+    import PymonkViewController
 from supa.lib.py_tools.features.pymonk.exceptions import (MoreThaOneLimbError,
                                                           MoreThaOneAnimError)
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.anim_graph_nodes import (
-    FkAnim, IkAnim, BendAnim, MicroAnim, AnimGraphNode)
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.background_pixmap import \
-    BackgroundGraphicsPixmapItem
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
+                             AnimGraphNode)
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.\
+    background_pixmap import BackgroundGraphicsPixmapItem
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.badge_graph_nodes import (
     BadgeGraphNode)
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.exceptions import \
@@ -72,8 +72,7 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.change_limb_type_dialog impo
     ChangeLimbTypeDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
-from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.limb_settings_widget import \
-    LimbAttributeChange
+from supa.lib.py_tools.features.pymonk.view.utils import LimbAttributeChange
 from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 
@@ -105,26 +104,6 @@ class _PymonkGraphViewController(PymonkViewController):
 
             # LimbSettingsWidget
             view.limbs_attribute_changed: self._set_limbs_attribute,
-            # view.side_changed: self._set_limbs_attribute,
-            # view.segments_changed: self._set_limbs_attribute,
-            # view.rig_mode_changed: self._set_limbs_attribute,
-            # view.aim_vector_changed: self._set_limbs_attribute,
-            # view.up_vector_changed: self._set_limbs_attribute,
-            # view.graph_direction_changed: self.set_graph_direction,
-            # view.secondary_graph_direction_changed: self._set_limbs_attribute,
-            # view.auto_follow_changed: self.set_auto_follow,
-            # view.left_handed_changed: self._set_limbs_attribute,
-            # view.add_fk_changed: self._set_limbs_attribute,
-            # view.is_fk_chain_changed: self._set_limbs_attribute,
-            # view.add_ik_changed: self._set_limbs_attribute,
-            # view.fk_orient_switch_changed: self._set_limbs_attribute,
-            # view.fk_parent_switch_changed: self._set_limbs_attribute,
-            # view.ik_parent_switch_changed: self._set_limbs_attribute,
-            # view.add_ribbon_changed: self._set_limbs_attribute,
-            # view.sections_changed: self._set_limbs_attribute,
-            # view.add_mid_anims_changed: self._set_limbs_attribute,
-            # view.geometries_visibility_switch_changed:
-            #     self._set_limbs_attribute,
 
             # LimbsButtonsWidget
             view.export_preset_clicked:
@@ -133,6 +112,13 @@ class _PymonkGraphViewController(PymonkViewController):
             view.update_limb_models_clicked: self.update_limb_models,
             # view.select_and_apply_preset_clicked: self.change_limb_type,
             view.change_limb_type_clicked: self.change_limb_type,
+
+            # PymonkFooterWidget
+            view.refresh_clicked: self.update_current_asset_display,
+            view.fit_view_clicked: self.fit_view,
+            view.set_background_clicked: self.set_background_path,
+            view.select_additional_anims_clicked: self.select_additional_anims,
+            view.show_log_clicked: self.show_progress_dialog,
         })
 
     # region Properties
@@ -716,7 +702,6 @@ class _PymonkGraphViewController(PymonkViewController):
                     guide_nodes_list.append(guide_node)
         return guide_nodes_list
 
-
     def add_pycoeur_badges(self, limb: MayaLimb,
                            limb_node: LimbNode) -> Dict[str, BadgeGraphNode]:
         """
@@ -793,22 +778,8 @@ class _PymonkGraphViewController(PymonkViewController):
     def update_limb_settings(self, limbs):
         """Update the view with settings based on target_limb_model"""
         common_settings_dict = self._get_common_limb_settings(limbs)
+        self.view.update_limb_label([str(_.model) for _ in limbs])
         self.view.update_limb_settings_widgets(common_settings_dict)
-
-    def _get_common_limb_settings(self, limbs):
-        limbs_dicts = [_.get_user_settings_attributes_dict() for _ in limbs]
-
-        common_settings_dict = {}
-        for i, limb_dict in enumerate(limbs_dicts):
-            for key, value in limb_dict.items():
-                common_settings_dict[key] = set()  # add keys to dict
-
-        for i, limb_dict in enumerate(limbs_dicts):
-            for key, value in limb_dict.items():
-                common_settings_dict[key].add(value)  # add value
-
-        print_dict(common_settings_dict, 'common_settings_dict')
-        return common_settings_dict
 
     def set_auto_follow(self, value: bool):
         LOGGER.info(f'Setting auto follow to: {value}')
@@ -817,6 +788,7 @@ class _PymonkGraphViewController(PymonkViewController):
     def set_graph_direction(self, value: Vector2):
         self._set_limbs_attribute(LimbAttribute.GRAPH_DIRECTION, value)
 
+    # @update_asset_display  # crashes Maya
     def _set_limbs_attribute(self, attribute_change: LimbAttributeChange):
         for limb in self.selected_limbs:
             limb.attribute.set(attribute_change.attribute,
@@ -846,6 +818,22 @@ class _PymonkGraphViewController(PymonkViewController):
         if asset and asset.root:
             self.view.enable_graph()
             self._recursive_draw_limb(asset.root)
+
+    @staticmethod
+    def _get_common_limb_settings(limbs):
+        limbs_dicts = [_.get_user_settings_attributes_dict() for _ in limbs]
+
+        common_settings_dict = {}
+        for i, limb_dict in enumerate(limbs_dicts):
+            for key, value in limb_dict.items():
+                common_settings_dict[key] = set()  # add keys to dict
+
+        for i, limb_dict in enumerate(limbs_dicts):
+            for key, value in limb_dict.items():
+                common_settings_dict[key].add(value)  # add value
+
+        print_dict(common_settings_dict, 'common_settings_dict')
+        return common_settings_dict
 
     def _initialize_graphics_scene(self, asset=None):
         """
@@ -1073,7 +1061,8 @@ class _PymonkGraphViewController(PymonkViewController):
     @update_asset_display
     def mirror_hovered_limbs(self):
         for limb in self.target_limbs:
-            self.asset.mirror(limb, mirror_vector=(-1, 1, 1), recursive=False)
+            self.asset.mirror(limb, mirror_vector=MIRROR_VECTOR,
+                              recursive=False)
 
     @update_asset_display
     def mirror_asset_limbs(self):

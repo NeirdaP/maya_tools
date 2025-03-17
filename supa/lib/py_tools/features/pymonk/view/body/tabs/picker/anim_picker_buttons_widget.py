@@ -3,6 +3,7 @@ from smks_core.src.pymonk.maya.limb_part_tools.anims.display import (
 from supa.lib.py_tools.features.pymonk.view.body.lod_slider import LodSlider
 from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import (
     AbstractButtonsWidget)
+from supa.lib.py_tools.qt.layouts.utils import add_grid_layout
 
 
 class AnimPickerButtonsWidget(AbstractButtonsWidget):
@@ -13,7 +14,7 @@ class AnimPickerButtonsWidget(AbstractButtonsWidget):
         self.lod_slider = LodSlider()
         self.lod_slider.setValue(3)
 
-        grid_layout = self._add_grid_layout([('Lod', self.lod_slider),])
+        grid_layout = add_grid_layout([('Lod', self.lod_slider),])
         self.layout().addLayout(grid_layout)
 
     def set_controller(self, ctrl):

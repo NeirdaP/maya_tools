@@ -1,4 +1,4 @@
-from PySide2.QtWidgets import QPushButton
+from qtpy.QtWidgets import QPushButton
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.display import set_color

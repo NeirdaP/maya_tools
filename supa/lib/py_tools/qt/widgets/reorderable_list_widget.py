@@ -1,5 +1,5 @@
-from PySide2.QtCore import Qt
-from PySide2.QtWidgets import QListWidget, QSizePolicy
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import QListWidget, QSizePolicy
 
 from smks_core.src.logging import LOGGER
 

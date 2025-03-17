@@ -8,6 +8,8 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
 class PymonkFooterWidget(AbstractFooterWidget):
+
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 

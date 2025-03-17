@@ -1,4 +1,4 @@
-from PySide2.QtWidgets import QScrollArea, QWidget, QVBoxLayout, QSizePolicy
+from qtpy.QtWidgets import QScrollArea, QWidget, QVBoxLayout, QSizePolicy
 
 from supa.lib.py_tools.qt.widgets.draggable_label import DraggableLabel
 

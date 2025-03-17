@@ -211,30 +211,10 @@ class SmartGraphicsItem(SortableGraphicsItem):
         self.update()
         QGraphicsRectItem.mouseReleaseEvent(self, event)
 
-    def hoverEnterEvent(self, event):
-        """TODO - FIX CRASH ISSUES"""
-        print(f'{self} event: {event}')
-        if self.isUnderMouse():
-            # self.model.add_hovered_graph_node(self)  # model is deprecated
-            # self.graph_node_is_hovered.emit(self)
-            print(f'{self} is under mouse')
-
-        # Call the base class implementation to enable default behavior
-        QGraphicsRectItem.hoverEnterEvent(self, event)
-
-    def hoverLeaveEvent(self, event):
-        """TODO - FIX CRASH ISSUES"""
-        print(f'{self} is no longer under mouse')
-        # try:
-        #     # self.model.remove_hovered_graph_node(self)  # model is deprecated
-        #     # self.graph_node_no_longer_hovered.emit(self)
-        #     print(f'{self} is no longer under mouse')
-        # except KeyError as e:
-        #     pass
-        # Call the base class implementation to enable default behavior
-        QGraphicsRectItem.hoverLeaveEvent(self, event)
-
     def paint(self, painter, option, widget):
+        """
+        Paint method incomplete. Please use with subclassed behavior.
+        """
         painter.setRenderHint(QPainter.Antialiasing)
         # Alternative Color when selected -------------------------------------
         if option.state & QStyle.State_Selected:
@@ -250,8 +230,6 @@ class SmartGraphicsItem(SortableGraphicsItem):
         pen.setStyle(self.pen_style)
         painter.setPen(pen)
         painter.setFont(self.font)
-
-        # paint method incomplete. Please use with subclassed behavior.
     # endregion
 
     # region Dunders

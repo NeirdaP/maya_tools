@@ -1,30 +1,25 @@
-from typing import Optional, Dict, Any, Union, Callable, List
+from typing import Optional, Dict, Any, Callable, List
 
-from qtpy.QtCore import Signal, QObject
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
+from qtpy.QtCore import Signal, Qt
+from qtpy.QtWidgets import QWidget, QLabel, QVBoxLayout, QGridLayout
 
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
 from smks_core.src.pymonk.exceptions import PymonkException
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.utils import (
     get_widget_type)
-from supa.lib.py_tools.features.pymonk.view.utils import reset_widgets
+from supa.lib.py_tools.features.pymonk.view.utils import (reset_widgets,
+                                                          LimbAttributeChange)
 from supa.lib.py_tools.qt.layouts.utils import (set_last_column_stretch,
                                                 no_column_stretch)
 from supa.lib.py_tools.qt.utils import set_widget_value, mark_widget
 from supa.lib.py_tools.qt.widgets.buttons.check_button import CheckButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-
-
-class LimbAttributeChange(QObject):
-    def __init__(self, attribute: LimbAttribute, value):
-        super().__init__()
-        self.attribute = attribute
-        self.value = value  # Any type
-        LOGGER.info(f'attribute: {self.attribute}')
-        LOGGER.info(f'value: {self.value}')
+from supa.lib.py_tools.qt.widgets.labels.smart_label import SmartLabel
 
 
 class LimbSettingsWidget(QWidget):
@@ -38,14 +33,16 @@ class LimbSettingsWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
-        self._widgets: Dict[LimbAttribute, QWidget] = {}
-        self._labels: Dict[LimbAttribute, QWidget] = {}
+        self._widgets: Dict[CustomAttribute, QWidget] = {}
+        self._labels: Dict[CustomAttribute, QWidget] = {}
 
         self.setWindowTitle('Limb settings dialog')
 
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
-        self.setLayout(main_layout)
+
+        self._limb_label = SmartLabel(parent=self)
+        self._limb_label.setAlignment(Qt.AlignCenter)
 
         graph_attributes = (LimbAttribute.GRAPH_DIRECTION,
                             LimbAttribute.SECONDARY_GRAPH_DIRECTION)
@@ -84,18 +81,29 @@ class LimbSettingsWidget(QWidget):
         ribbon_layout = self._get_ribbon_layout(ribbon_attributes)
         eye_attributes = self._get_option_grid_layout(eye_attributes)
 
-        self.layout().addLayout(graph_layout)
-        self.layout().addLayout(limb_layout)
-        self.layout().addLayout(option_layout)
-        self.layout().addLayout(fk_layout)
-        self.layout().addLayout(ik_layout)
-        self.layout().addLayout(ribbon_layout)
-        self.layout().addLayout(eye_attributes)
-        self.layout().addStretch(1)
+        main_layout.addWidget(self._limb_label)
+        main_layout.addLayout(graph_layout)
+        main_layout.addLayout(limb_layout)
+        main_layout.addLayout(option_layout)
+        main_layout.addLayout(fk_layout)
+        main_layout.addLayout(ik_layout)
+        main_layout.addLayout(ribbon_layout)
+        main_layout.addLayout(eye_attributes)
+        main_layout.addStretch(1)
+
+        self.setLayout(main_layout)
 
     # region Public Methods
+    def update_limb_label(self, limb_models: List[str]):
+        if len(limb_models) == 1:
+            self._limb_label.setText(limb_models[0])
+            self._limb_label.set_marked(False)
+        else:
+            self._limb_label.setText(f'{len(limb_models)} limbs selected...')
+            self._limb_label.set_marked(True)
+
     def set_widgets_value_from_dict(
-            self, common_settings_dict: Dict[LimbAttribute, Any]):
+            self, common_settings_dict: Dict[CustomAttribute, Any]):
         # print_dict(common_settings_dict, 'common_settings_dict')
 
         reset_widgets(self._labels)
@@ -128,7 +136,7 @@ class LimbSettingsWidget(QWidget):
 
     # region Private Methods
     @property
-    def _callbacks(self) -> Dict[LimbAttribute, Callable]:
+    def _callbacks(self) -> Dict[CustomAttribute, Callable]:
         """LimbAttribute to Signal mapping"""
         return {
             LimbAttribute.AUTO_FOLLOW: self._handle_auto_follow_changed,
@@ -137,9 +145,12 @@ class LimbSettingsWidget(QWidget):
             LimbAttribute.ADD_FK: self._handle_add_fk_changed,
             LimbAttribute.IS_FK_CHAIN: self._handle_is_fk_chain_changed,
             LimbAttribute.ADD_IK: self._handle_add_ik_changed,
-            LimbAttribute.FK_ORIENT_SWITCH: self._handle_fk_orient_switch_changed,
-            LimbAttribute.FK_PARENT_SWITCH: self._handle_fk_parent_switch_changed,
-            LimbAttribute.IK_PARENT_SWITCH: self._handle_ik_parent_switch_changed,
+            LimbAttribute.FK_ORIENT_SWITCH:
+                self._handle_fk_orient_switch_changed,
+            LimbAttribute.FK_PARENT_SWITCH:
+                self._handle_fk_parent_switch_changed,
+            LimbAttribute.IK_PARENT_SWITCH:
+                self._handle_ik_parent_switch_changed,
             LimbAttribute.ADD_RIBBON: self._handle_add_ribbon_changed,
             LimbAttribute.ADD_MID_ANIMS: self._handle_add_mid_anims_changed,
             LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH:
@@ -149,7 +160,8 @@ class LimbSettingsWidget(QWidget):
             LimbAttribute.SECTIONS: self._handle_sections_changed,
             LimbAttribute.AIM_VECTOR: self._handle_aim_vector_changed,
             LimbAttribute.UP_VECTOR: self._handle_up_vector_changed,
-            LimbAttribute.GRAPH_DIRECTION: self._handle_graph_direction_changed,
+            LimbAttribute.GRAPH_DIRECTION:
+                self._handle_graph_direction_changed,
             LimbAttribute.SECONDARY_GRAPH_DIRECTION:
                              self._handle_secondary_graph_direction_changed,
             LimbAttribute.SIDE: self._handle_side_changed,
@@ -157,7 +169,7 @@ class LimbSettingsWidget(QWidget):
             EyeLimbAttribute.HERGE_STYLE: self._handle_herge_style_changed,
         }
 
-    def _get_button_from_attribute(self, attribute: LimbAttribute):
+    def _get_button_from_attribute(self, attribute: CustomAttribute):
         icon = SmartIcon(str(attribute))
         button = CheckButton(icon=icon,
                              callback=self._callbacks[attribute],
@@ -192,12 +204,16 @@ class LimbSettingsWidget(QWidget):
         return layout
 
     def _get_widget_from_attribute(
-            self, attribute: LimbAttribute) -> Optional[QWidget]:
+            self, attribute: CustomAttribute) -> Optional[QWidget]:
         widget_type = get_widget_type(attribute)
         if not widget_type:
             return None
 
         widget = widget_type(parent=self)
+        if attribute == LimbAttribute.RIG_MODE:
+            _min, _max = attribute.min_value, attribute.max_value
+            LOGGER.info(f'Setting range: {_min}, {_max}')
+            widget.setRange(_min, _max)
 
         self._register_attribute_widget(attribute, widget)
         return widget
@@ -215,14 +231,14 @@ class LimbSettingsWidget(QWidget):
         set_last_column_stretch(layout, last_column)
         return layout
 
-    def _register_attribute_button(self, attribute: LimbAttribute,
+    def _register_attribute_button(self, attribute: CustomAttribute,
                                    button: CheckButton):
         if attribute in self._labels.keys():
             raise PymonkException(f'Attribute: {attribute} has already been '
                                   f'added to self.labels.')
         self._labels[attribute] = button
 
-    def _register_attribute_widget(self, attribute: LimbAttribute,
+    def _register_attribute_widget(self, attribute: CustomAttribute,
                                    widget: QWidget):
         if attribute in self._widgets.keys():
             raise PymonkException(f'Attribute: {attribute} has already been '

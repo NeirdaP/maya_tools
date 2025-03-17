@@ -2,7 +2,7 @@ from supa.lib.py_tools.features.pymonk.view.body._abstract_asset_edit_widget \
     import _AbstractAssetEditWidget
 
 
-class AssetPickerWidget(_AbstractAssetEditWidget):
+class PycoeurBodyWidget(_AbstractAssetEditWidget):
     def __init__(self, scene, parent=None):
         super().__init__(scene, parent=parent)
 

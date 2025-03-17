@@ -4,8 +4,8 @@ from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.features.pymonk.view._headers import PycoeurHeader
 from ._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
-from supa.lib.py_tools.features.pymonk.view.body.asset_picker_widget import (
-    AssetPickerWidget)
+from supa.lib.py_tools.features.pymonk.view.body.picker_body_widget import (
+    PycoeurBodyWidget)
 from .dialogs.footers.pycoeur_footer_layout import PycoeurFooterWidget
 
 
@@ -21,7 +21,7 @@ class PycoeurView(_AbstractGraphViewDialog):
 
         self.header = PycoeurHeader()
         scene = SmartGrahicsView()
-        self.asset_edit_widget = AssetPickerWidget(scene)
+        self.asset_edit_widget = PycoeurBodyWidget(scene)
 
         self.footer_widget = PycoeurFooterWidget()
 

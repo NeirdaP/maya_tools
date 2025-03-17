@@ -1,7 +1,6 @@
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QGraphicsView, QGraphicsScene
 
-from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.qt.widgets.graphics_views.sorted_graphics_view import \
     SortedGraphicsView
 

@@ -1,5 +1,6 @@
 import functools
 
+from qtpy.QtWidgets import QGroupBox, QLayout, QWidget, QHBoxLayout
 from qtpy.QtWidgets import QGridLayout, QLabel
 
 from smks_core.src.logging import LOGGER
@@ -32,3 +33,30 @@ def no_column_stretch(func):
 
         return layout
     return wrapper
+
+def add_grid_layout(widgets_list):
+    grid_layout = QGridLayout()
+
+    row = 0
+    for col, (text, item) in enumerate(widgets_list):
+        assert isinstance(text, str)
+        assert isinstance(item, (QLayout, QWidget))
+        stretch = 0
+        widget = QGroupBox(text)
+        layout = QHBoxLayout()
+        layout.setContentsMargins(2, 2, 2, 2)
+        widget.setLayout(layout)
+        if isinstance(item, QWidget):
+            layout.addWidget(item)
+        elif isinstance(item, QLayout):
+            layout.addLayout(item)
+        grid_layout.addWidget(widget, 0, col)
+        grid_layout.setColumnStretch(col, stretch)
+    # grid_layout.addWidget(QLabel(''), 0, col)
+
+    # add a last column with a stretch
+    last_column = col + 1
+    grid_layout.addWidget(QWidget(), row, last_column)
+    grid_layout.setColumnStretch(last_column, 1)
+
+    return grid_layout

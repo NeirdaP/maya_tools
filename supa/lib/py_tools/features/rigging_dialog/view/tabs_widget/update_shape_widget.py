@@ -1,4 +1,4 @@
-from PySide2.QtCore import Signal
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QCheckBox,
                             QLabel)
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget

@@ -1,5 +1,5 @@
-from PySide2.QtCore import Qt
-from PySide2.QtWidgets import QDialog, QVBoxLayout
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import QDialog, QVBoxLayout
 
 from supa.lib.py_tools.qt.widgets import resize_controller_ui
 

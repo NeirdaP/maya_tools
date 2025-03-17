@@ -1,6 +1,6 @@
-from PySide2.QtCore import Qt
-from PySide2.QtGui import QDrag
-from PySide2.QtWidgets import QLabel, QFrame
+from qtpy.QtCore import Qt
+from qtpy.QtGui import QDrag
+from qtpy.QtWidgets import QLabel, QFrame
 
 
 class DraggableLabel(QLabel):

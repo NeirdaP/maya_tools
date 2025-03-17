@@ -11,6 +11,8 @@ from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
 class AbstractAxisComboBox(StyleMixin, AbstractComboBox):
     axis_vec_changed = Signal(Vector3)
 
+    _widget_type = 'QComboBox'
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self._marked = False

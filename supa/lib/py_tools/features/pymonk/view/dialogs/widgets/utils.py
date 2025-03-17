@@ -2,6 +2,7 @@ from typing import Optional, Type
 
 from qtpy.QtWidgets import QWidget
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.limb_type_combo_box import \
     LimbTypeComboBox
@@ -15,4 +16,5 @@ def get_widget_type(attribute) -> Optional[Type[QWidget]]:
         return SidesComboBox
     elif attribute == LimbAttribute.BUILD_TYPE:
         return LimbTypeComboBox
-    return MAYA_ATTR_TYPE_TO_WIDGET.get(attribute.attribute_type)
+    widget = MAYA_ATTR_TYPE_TO_WIDGET.get(attribute.attribute_type)
+    return widget

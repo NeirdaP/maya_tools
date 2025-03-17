@@ -15,14 +15,13 @@ class PymonkBodyWidget(QWidget):
     def __init__(self, scene, parent=None):
         super().__init__(parent=parent)
 
-        self.graph: GraphicsView = GraphicsView(scene, parent=self)
-
         self.structure_buttons = AssetStructureButtonsWidget(parent=self)
+
+        self.graph: GraphicsView = GraphicsView(scene, parent=self)
         self.graph.setDragMode(QGraphicsView.ScrollHandDrag)
 
         self.limb_settings_widget = LimbSettingsWidget(parent=self)
-        self.limbs_button_widget: LimbsButtonsWidget = LimbsButtonsWidget(
-                parent=self)
+        self.limbs_button_widget = LimbsButtonsWidget(parent=self)
 
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)

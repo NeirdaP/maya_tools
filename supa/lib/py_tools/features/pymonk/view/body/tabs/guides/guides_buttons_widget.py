@@ -1,6 +1,7 @@
 from qtpy.QtWidgets import QHBoxLayout
 
 from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import AbstractButtonsWidget
+from supa.lib.py_tools.qt.layouts.utils import add_grid_layout
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
@@ -25,8 +26,8 @@ class GuidesButtonsWidget(AbstractButtonsWidget):
         print_layout = QHBoxLayout()
         print_layout.addWidget(self.print_guides_matrix_btn)
 
-        grid_layout = self._add_grid_layout([('Lock', lock_layout),
-                                             ('Print', print_layout)])
+        grid_layout = add_grid_layout([('Lock', lock_layout),
+                                       ('Print', print_layout)])
         self.layout().addLayout(grid_layout)
 
     def set_controller(self, ctrl):
