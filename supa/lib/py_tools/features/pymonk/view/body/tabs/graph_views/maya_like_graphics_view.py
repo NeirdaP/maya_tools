@@ -1,8 +1,8 @@
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QGraphicsView, QGraphicsScene
 
-from supa.lib.py_tools.qt.widgets.graphics_views.sorted_graphics_view import \
-    SortedGraphicsView
+from supa.lib.py_tools.qt.widgets.graphics_views.sorted_graphics_view import (
+    SortedGraphicsView)
 
 
 class MayaLikeGraphicsView(SortedGraphicsView):
@@ -11,7 +11,7 @@ class MayaLikeGraphicsView(SortedGraphicsView):
 
         self.setDragMode(QGraphicsView.NoDrag)
         self.alt_middle_pressed = False
-        self.last_mouse_pos = None  # Store the last mouse position
+        self._last_mouse_pos = None  # Store the last mouse position
 
         # Scene
         self.scene().setItemIndexMethod(QGraphicsScene.NoIndex)
@@ -30,7 +30,7 @@ class MayaLikeGraphicsView(SortedGraphicsView):
                 and event.modifiers() & Qt.AltModifier):
             self.alt_middle_pressed = True
             # self.last_mouse_pos = self.mapToScene(event.pos())
-            self.last_mouse_pos = event.pos()
+            self._last_mouse_pos = event.pos()
         else:
             super().mousePressEvent(event)
 
@@ -38,45 +38,46 @@ class MayaLikeGraphicsView(SortedGraphicsView):
         if (event.button() == Qt.MiddleButton
                 and event.modifiers() & Qt.AltModifier):
             self.alt_middle_pressed = False
-            self.last_mouse_pos = None
+            self._last_mouse_pos = None
         else:
             super().mouseReleaseEvent(event)
 
     def mouseMoveEvent(self, event):
-        """Reimplemented mouse move event handler with custom panning behavior.
+        """
+        Reimplemented mouse move event handler with custom panning behavior.
 
-            If the Alt key and middle mouse button are pressed, the view will
-            pan smoothly based on the mouse movement.
+        If the Alt key and middle mouse button are pressed, the view will
+        pan smoothly based on the mouse movement.
 
-            Parameters:
-            - event (QMouseEvent): The mouse move event object.
+        Parameters:
+        - event (QMouseEvent): The mouse move event object.
 
-            Note:
-            - Press and hold the Alt key while dragging the middle mouse button
-            to enable panning.
-            - If the Alt key and middle mouse button are not pressed, the
-            default behavior of the parent class (QGraphicsView) will be
-            executed.
+        Note:
+        - Press and hold the Alt key while dragging the middle mouse button
+        to enable panning.
+        - If the Alt key and middle mouse button are not pressed, the
+        default behavior of the parent class (QGraphicsView) will be
+        executed.
 
-            Example:
-            ```
-            def mouseMoveEvent(self, event):
-                # Your additional custom behavior here, if needed.
+        Example:
+        ```
+        def mouseMoveEvent(self, event):
+            # Your additional custom behavior here, if needed.
 
-                # Call the base class implementation to handle other mouse move
-                events.
-                super().mouseMoveEvent(event)
-            ```
-            """
+            # Call the base class implementation to handle other mouse move
+            events.
+            super().mouseMoveEvent(event)
+        ```
+        """
         if self.alt_middle_pressed:
             current_scene_pos = self.mapToScene(event.pos())
-            last_scene_pos = self.mapToScene(self.last_mouse_pos)
+            last_scene_pos = self.mapToScene(self._last_mouse_pos)
             delta_scene = current_scene_pos - last_scene_pos
             self.horizontalScrollBar().setValue(
                 self.horizontalScrollBar().value() - delta_scene.x())
             self.verticalScrollBar().setValue(
                 self.verticalScrollBar().value() - delta_scene.y())
-            self.last_mouse_pos = event.pos()
+            self._last_mouse_pos = event.pos()
         else:
             super().mouseMoveEvent(event)
 

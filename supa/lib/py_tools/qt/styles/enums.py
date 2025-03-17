@@ -28,6 +28,9 @@ class CssColor:
     OUTLINE_MARKED = '#40f5e3'
     TEXT_MARKED = '#40f5e3'
 
+class CssBorderStyle:
+    SOLID = 'solid'
+
 
 class CssWidth:
     OUTLINE = 1

@@ -12,7 +12,6 @@ from .dialogs.footers.pycoeur_footer_layout import PycoeurFooterWidget
 class PycoeurView(_AbstractGraphViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'pycoeur_view'
-    keep_unique = True
     icon_name = 'pycoeur'
 
     def __init__(self):

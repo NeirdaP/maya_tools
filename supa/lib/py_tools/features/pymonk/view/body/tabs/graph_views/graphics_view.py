@@ -1,27 +1,37 @@
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_edge import \
-    Edge
-from .abstract_graphics_view import AbstractGraphicsView
+from qtpy.QtCore import Signal, QPoint, Qt
+
+from smks_core.src.logging import LOGGER
+from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.maya_like_graphics_view import \
+    MayaLikeGraphicsView
 
 
-class GraphicsView(AbstractGraphicsView):
+class GraphicsView(MayaLikeGraphicsView):
+    # region Signals
+    context_menu_requested = Signal(QPoint)
+
+    # endregion
 
     def __init__(self, scene, asset_name=None, parent=None):
-        super().__init__(scene, asset_name, parent=parent)
+        super().__init__(scene, parent=parent)
+        self._read_only = False
+
+        self.asset_name = asset_name
+
         self.setInteractive(True)
+        # Enable mouse tracking to receive mouse move events
+        self.setMouseTracking(True)
+        self.customContextMenuRequested.connect(
+                self.context_menu_requested.emit)
 
-        self._edges = set()
-
-    @property
-    def edges(self):
-        return self._edges
-
-    def draw_edge(self, parent, child, color):
-        edge = Edge(parent, child, color)
-        parent_z_value = child.zValue()
-        edge.setZValue(-1)
-        self.edges.add(edge)
-
-    def set_edges_display(self, state):
-        edges = self.edges
-        for edge in edges:
-            edge.setVisible(state)
+    # region Public Methods
+    def connect_context_menu_signal(self):
+        """
+        Make sure the customContextMenuRequested is connected only once by
+        trying to disconnect it first.
+        """
+        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        try:
+            self.customContextMenuRequested.disconnect()
+        except RuntimeError as e:
+            LOGGER.debug(str(e))
+    # endregion

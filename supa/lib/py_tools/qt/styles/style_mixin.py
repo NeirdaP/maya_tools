@@ -1,34 +1,36 @@
 from typing import Tuple
 
-from smks_core.src.logging import LOGGER
 from smks_core.src.python.object_types import check_type
-from supa.lib.py_tools.qt.styles.enums import (CssColor, CssWidth, CssCorner,
-                                               CssLabel)
+from supa.lib.py_tools.qt.styles.enums import CssLabel
 
 
 class StyleMixin:
     _widget_type = ''
 
+    # General
     _background_color = None
-    _text_color = CssColor.TEXT
-    _outline_width = CssWidth.OUTLINE
-    _outline_style = 'solid'
-    _outline_color = CssColor.OUTLINE
-    _radius: int = CssCorner.RADIUS
+    _text_color = None
+    _outline_width = None
+    _outline_style = None
+    _outline_color = None
+    _radius: int = None
     _padding: int = None
 
-    _hover_background_color = CssColor.BACKGROUND_HOVERED
+    # Hover
+    _hover_background_color = None
 
-    _checked_background_color = CssColor.BACKGROUND_CHECKED
-    _checked_outline_width = CssWidth.OUTLINE_CHECKED
-    _checked_outline_style = 'solid'
-    _checked_outline_color = CssColor.OUTLINE_CHECKED
+    # Checked
+    _checked_background_color = None
+    _checked_outline_width = None
+    _checked_outline_style = None
+    _checked_outline_color = None
 
-    _marked_background_color = CssColor.BACKGROUND_MARKED
-    _marked_outline_width: int = CssWidth.OUTLINE_MARKED
-    _marked_outline_style: str = 'solid'
-    _marked_outline_color = CssColor.OUTLINE_MARKED
-    _marked_text_color = CssColor.TEXT_MARKED
+    # Marked
+    _marked_background_color = None
+    _marked_outline_width: int = None
+    _marked_outline_style: str = None
+    _marked_outline_color = None
+    _marked_text_color = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -175,8 +177,6 @@ class StyleMixin:
     @property
     def style_sheet(self):
         if self._marked:
-            LOGGER.info('self.marked_style:')
-            LOGGER.info(f'{self.marked_style}')
             return self.marked_style
         elif self._clickable:
             return self.clickable_style
@@ -211,5 +211,4 @@ class StyleMixin:
 
     def update_style(self):
         """Update the stylesheet based on clickability and checked state."""
-        # LOGGER.info(f'style_sheet: {self.style_sheet}')
         self.setStyleSheet(self.style_sheet)

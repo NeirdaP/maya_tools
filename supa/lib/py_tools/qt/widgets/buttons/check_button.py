@@ -5,7 +5,8 @@ from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.qt.styles.enums import CssColor
+from supa.lib.py_tools.qt.styles.enums import (CssColor, CssWidth,
+                                               CssBorderStyle, CssCorner)
 from supa.lib.py_tools.qt.styles.style_mixin import StyleMixin
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
@@ -13,8 +14,30 @@ from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
 
 class CheckButton(StyleMixin, ExpandingButton):
     _widget_type = 'QPushButton'
+
+    # General
     _padding = 5
     _background_color = CssColor.BACKGROUND
+    _outline_width = CssWidth.OUTLINE
+    _outline_style = CssBorderStyle.SOLID
+    _outline_color = CssColor.OUTLINE
+    _radius: int = CssCorner.RADIUS
+
+    # Hover
+    _hover_background_color = CssColor.BACKGROUND_HOVERED
+
+    # Checked
+    _checked_background_color = CssColor.BACKGROUND_CHECKED
+    _checked_outline_width = CssWidth.OUTLINE_CHECKED
+    _checked_outline_style = CssBorderStyle.SOLID
+    _checked_outline_color = CssColor.OUTLINE_CHECKED
+
+    # Marked
+    _marked_background_color = CssColor.BACKGROUND_MARKED
+    _marked_outline_width: int = CssWidth.OUTLINE_MARKED
+    _marked_outline_style: str = CssBorderStyle.SOLID
+    _marked_outline_color = CssColor.OUTLINE_MARKED
+    _marked_text_color = CssColor.TEXT_MARKED
 
     def __init__(self, icon: Union[QIcon, str] = None,
                  icon_color=None,

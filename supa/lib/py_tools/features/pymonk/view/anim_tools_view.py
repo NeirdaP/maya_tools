@@ -10,7 +10,6 @@ from .dialogs.footers.anim_tools_footer_layout import AnimToolsFooterWidget
 class AnimToolsView(_AbstractViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'anim_tools_view'
-    keep_unique = True
     icon_name = 'anim'
 
     def __init__(self):

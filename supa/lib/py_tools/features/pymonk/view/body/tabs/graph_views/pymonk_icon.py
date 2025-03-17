@@ -1,12 +1,13 @@
-from qtpy import QtSvg
+from qtpy.QtSvg import QGraphicsSvgItem
 
-from supa import resources
+from supa.resources import get_icon_path_from_name
 
 
-class PymonkIcon(QtSvg.QGraphicsSvgItem):
-    def __init__(self):
-        self.file_path = resources.get_icon_path_from_name('pymonk_yellow')
-        super().__init__(self.file_path)
+class PymonkIcon(QGraphicsSvgItem):
+    _file_path = get_icon_path_from_name('pymonk_yellow')
+
+    def __init__(self, parent=None):
+        super().__init__(fileName=self._file_path, parent=parent)
         self.icon_width = 128
         self.icon_height = 128
 

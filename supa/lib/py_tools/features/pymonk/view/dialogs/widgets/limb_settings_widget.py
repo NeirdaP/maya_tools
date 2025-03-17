@@ -3,6 +3,7 @@ from typing import Optional, Dict, Any, Callable, List
 from qtpy.QtCore import Signal, Qt
 from qtpy.QtWidgets import QWidget, QLabel, QVBoxLayout, QGridLayout
 
+from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
@@ -94,13 +95,17 @@ class LimbSettingsWidget(QWidget):
         self.setLayout(main_layout)
 
     # region Public Methods
-    def update_limb_label(self, limb_models: List[str]):
-        if len(limb_models) == 1:
-            self._limb_label.setText(limb_models[0])
-            self._limb_label.set_marked(False)
-        else:
-            self._limb_label.setText(f'{len(limb_models)} limbs selected...')
-            self._limb_label.set_marked(True)
+    def set_limb_label_from_limb_models(self, limb_models: List[str]):
+        amount = len(limb_models)
+
+        message = f'{amount} limb{plural(limb_models)} selected'
+        if amount == 1:
+            message = limb_models[0]  # exactly one limb selected
+        elif amount > 1:
+            message = f'{message}...'  # more than 1 limb selected
+
+        self._limb_label.set_marked(amount > 1)  # mark when superior to 1
+        self._limb_label.setText(message)
 
     def set_widgets_value_from_dict(
             self, common_settings_dict: Dict[CustomAttribute, Any]):
