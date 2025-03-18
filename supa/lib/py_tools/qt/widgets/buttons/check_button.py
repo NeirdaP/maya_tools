@@ -7,13 +7,11 @@ from qtpy.QtWidgets import QWidget
 from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.qt.styles.enums import (CssColor, CssWidth,
                                                CssBorderStyle, CssCorner)
-from supa.lib.py_tools.qt.styles.style_mixin import StyleMixin
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 
 
-class CheckButton(StyleMixin, ExpandingButton):
-    _widget_type = 'QPushButton'
+class CheckButton(ExpandingButton):
 
     # General
     _padding = 5

@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QVBoxLayout, QLabel, QWidget
 
 from smks_core.src.logging import LOGGER
 from supa.lib.py_tools.qt.dialogs.abstract_dialog import AbstractDialog
-from supa.lib.py_tools.qt.styles.tools import get_style
+from supa.lib.py_tools.qt.styles.utils import get_style
 
 
 class ReportDialog(AbstractDialog):

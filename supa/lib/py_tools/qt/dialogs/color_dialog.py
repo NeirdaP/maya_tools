@@ -1,5 +1,8 @@
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QPushButton, QDialog, QGridLayout
+
+import smks_core.src.maya.colors.utils
+import smks_core.src.maya.nodes.shapes.colors.utils
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.constants import MAYA_COLORS
 from smks_core.src.python.properties import ctrl_property
@@ -25,7 +28,7 @@ class ColorButton(QPushButton):
 
     def _set_item_color(self):
         """Set Item Color."""
-        self.controller.set_color(self.color_name)
+        smks_core.src.maya.nodes.shapes.colors.utils.set_color(self.color_name)
         self.dialog.accept()
 
 

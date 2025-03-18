@@ -2,8 +2,8 @@ from typing import Type
 
 from qtpy.QtCore import QPoint
 
-from smks_core.src.python.maths.vectors.data_formats import (Vector2,
-                                                             IntegerColor)
+from smks_core.src.python.maths.vectors.data_formats import (Vector2)
+from smks_core.src.colors.data_formats import IntegerColor
 from supa.lib.py_tools.features.pymonk.view._abstract_view_dialog import (
     _AbstractViewDialog)
 from supa.lib.py_tools.features.pymonk.view.body.pymonk_body_widget import (

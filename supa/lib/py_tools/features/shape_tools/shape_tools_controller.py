@@ -2,7 +2,7 @@ import pprint
 from typing import List, Dict, Any
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.controllers.scene_controller import MayaSceneController
+from smks_core.src.maya.models.scene_model import MayaSceneModel
 from smks_core.src.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
 from smks_core.src.maya.nodes.shapes.presets.exceptions import (
@@ -17,7 +17,7 @@ from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
     NameInputDialog)
 
 
-class ShapeToolsController(MayaSceneController):
+class ShapeToolsController(MayaSceneModel):
     @staticmethod
     def init_model_attribute(model: object, attribute_name: str):
         if not hasattr(model, attribute_name):

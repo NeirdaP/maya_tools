@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QLabel
 
 from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.qt.dialogs.rounded_dialog import RoundedDialog
-from supa.lib.py_tools.qt.styles.tools import get_style
+from supa.lib.py_tools.qt.styles.utils import get_style
 
 
 class AbstractConfirmDialog(RoundedDialog):
@@ -17,7 +17,7 @@ class AbstractConfirmDialog(RoundedDialog):
 
         self.layout().addWidget(self.title_label)
         self.layout().addWidget(label)
-        self.layout().addLayout(self.buttons_layout)
+        self.layout().addLayout(self._buttons_layout)
         self._set_object_name_and_style(self.__class__.__name__)
 
     @property

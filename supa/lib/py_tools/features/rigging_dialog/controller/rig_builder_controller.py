@@ -3,7 +3,8 @@ import traceback
 
 from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.display import set_items_display_type, set_color
+from smks_core.src.maya.display import set_items_display_type
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 from smks_core.src.maya.maya_scene_mixin import MayaSceneMixin
 from smks_core.src.maya.nodes.naming.utils import filter_name
 from smks_core.src.maya.naming_conventions.naming_convention_controller import(
@@ -35,8 +36,8 @@ from smks_core.src.maya.rigging.smart_create import smart_create_items, Mode
 from smks_core.src.maya.rigging.update_item_shape import (update_items_shape,
                                                           add_shape_to_items)
 from smks_core.src.maya.rigging.xforms import snap_items
-from smks_core.src.maya.controllers.rigging_controller import (
-    MayaRiggingController)
+from smks_core.src.maya.models.rigging_model import (
+    MayaRiggingModel)
 from smks_core.src.maya.selection.pymel import (get_selected_items_of_type,
                                                 select_items)
 from smks_core.src.maya.nodes.shapes.get.pymel import (get_atomic_components,
@@ -64,7 +65,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         super().__init__(model)
 
         self._naming_convention_controller = NamingConventionController(model)
-        self._rigging_controller = MayaRiggingController()
+        self._rigging_controller = MayaRiggingModel()
 
         self.confirm_dialog = None
         self._view = None
@@ -81,7 +82,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         return self.naming_convention_controller.ui_naming_convention
 
     @property
-    def rigging_controller(self) -> MayaRiggingController:
+    def rigging_controller(self) -> MayaRiggingModel:
         return self._rigging_controller
 
     @property

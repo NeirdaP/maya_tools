@@ -1,9 +1,9 @@
 from smks_core.src.maya.animation.helpers import (add_world_space_leader,
                                                   remove_world_space_leader, )
-from smks_core.src.maya.controllers.scene_controller import MayaSceneController
+from smks_core.src.maya.models.scene_model import MayaSceneModel
 
 
-class Controller(MayaSceneController):
+class Controller(MayaSceneModel):
     def __init__(self, view):
         super().__init__()
         self._view = view

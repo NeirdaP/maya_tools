@@ -6,7 +6,7 @@ from smks_core.src.pymonk.exceptions.builders import EditUvAlreadyActiveError
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
 from smks_core.src.python.properties import ctrl_property
-from supa.lib.py_tools.qt.styles.tools import get_style
+from supa.lib.py_tools.qt.styles.utils import get_style
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 from ..buttons import EditUVsButton

@@ -20,14 +20,12 @@ class RoundedDialog(QDialog):
         # Setup UI
         self.setLayout(QVBoxLayout())
 
-        # Buttons Layout ------------------------------------------------------
-        self.buttons_layout = QHBoxLayout()
+        self._buttons_layout = QHBoxLayout()
 
-        self.accept_button = OkButton(self.accept)
-        self.reject_button = CancelButton(self.reject)
+        self._accept_button = OkButton(callback=self.accept)
+        self._reject_button = CancelButton(callback=self.reject)
 
-        self.buttons_layout.addWidget(self.accept_button)
-        # ---------------------------------------------------------------------
+        self._buttons_layout.addWidget(self._accept_button)
 
     @property
     def background_color(self) -> QColor:

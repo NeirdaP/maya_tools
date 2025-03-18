@@ -1,7 +1,7 @@
 from supa.lib.py_tools.qt.colors.enums import NiceQColor
 from supa.lib.py_tools.qt.dialogs.abstract_confirm_dialog import (
     AbstractConfirmDialog)
-from supa.lib.py_tools.qt.styles.tools import get_style
+from supa.lib.py_tools.qt.styles.utils import get_style
 
 
 class ErrorDialog(AbstractConfirmDialog):

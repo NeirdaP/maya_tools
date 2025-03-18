@@ -51,9 +51,9 @@ class CopySkin(AMTool):
         # source_geo = self.source_geo
         # for destination_geo in self.destination_geometries:
         #     copy_skin(source_geo=source_geo, destination_geo=destination_geo)
-        from smks_core.src.maya.controllers.rigging_controller import (
-            MayaRiggingController)
-        controller = MayaRiggingController()
+        from smks_core.src.maya.models.rigging_model import (
+            MayaRiggingModel)
+        controller = MayaRiggingModel()
         controller.copy_skin()
 
 

@@ -6,8 +6,8 @@ from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 from qtpy.QtWidgets import QGraphicsRectItem, QStyle
 
 from smks_core.src.pymonk.settings.enums import OutlineStyle
-from smks_core.src.python.maths.vectors.data_formats import (Vector2,
-                                                             IntegerColor)
+from smks_core.src.python.maths.vectors.data_formats import (Vector2)
+from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.qt.widgets.graphics_items.sortable_graphics_item import (
     SortableGraphicsItem)

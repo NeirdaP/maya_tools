@@ -7,7 +7,7 @@ class AlignType(Enum):
     RIGHT = 'AlignRight'
 
 
-class CssLabel(Enum):
+class CssProperties(Enum):
     COLOR = 'color'
     BACKGROUND_COLOR = 'background-color'
     PADDING = 'padding'

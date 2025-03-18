@@ -1,7 +1,5 @@
-from typing import Tuple
-
-from smks_core.src.python.object_types import check_type
-from supa.lib.py_tools.qt.styles.enums import CssLabel
+from supa.lib.py_tools.qt.styles.enums import CssProperties
+from supa.lib.py_tools.qt.styles.utils import get_option
 
 
 class StyleMixin:
@@ -18,6 +16,7 @@ class StyleMixin:
 
     # Hover
     _hover_background_color = None
+    _hover_text_color = None
 
     # Checked
     _checked_background_color = None
@@ -32,6 +31,10 @@ class StyleMixin:
     _marked_outline_color = None
     _marked_text_color = None
 
+    # Disabled
+    _disabled_text_color = None
+    _disabled_bg_color = None
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._original_style_sheet = self.styleSheet()  # store original sheet
@@ -41,64 +44,69 @@ class StyleMixin:
 
     @property
     def padding_option(self):
-        return self._get_option(CssLabel.PADDING, values=(self._padding,))
+        return get_option(CssProperties.PADDING, values=(self._padding,))
 
     @property
     def background_color_option(self):
-        return self._get_option(CssLabel.BACKGROUND_COLOR,
+        return get_option(CssProperties.BACKGROUND_COLOR,
                                 values=(self._background_color,))
 
     @property
     def text_color_option(self):
-        return self._get_option(CssLabel.COLOR, values=(self._text_color,))
+        return get_option(CssProperties.COLOR, values=(self._text_color,))
 
     @property
     def outline_option(self):
-        return self._get_option(CssLabel.BORDER,
+        return get_option(CssProperties.BORDER,
                                 values=(self._outline_width,
                                         self._outline_style,
                                         self._outline_color))
 
     @property
     def outline_radius_option(self):
-        return self._get_option(CssLabel.BORDER_RADIUS, values=(self._radius,))
+        return get_option(CssProperties.BORDER_RADIUS, values=(self._radius,))
 
     @property
     def marked_text_color_option(self):
-        return self._get_option(CssLabel.COLOR,
+        return get_option(CssProperties.COLOR,
                                 values=(self._marked_text_color,))
 
     @property
     def marked_outline_option(self):
-        return self._get_option(CssLabel.BORDER,
+        return get_option(CssProperties.BORDER,
                                 values=(self._marked_outline_width,
                                         self._marked_outline_style,
                                         self._marked_outline_color))
 
     @property
     def marked_outline_radius_option(self):
-        return self._get_option(CssLabel.BORDER_RADIUS, values=(self._radius,))
+        return get_option(CssProperties.BORDER_RADIUS, values=(self._radius,))
 
     @property
     def hover_background_color_option(self):
-        return self._get_option(CssLabel.BACKGROUND_COLOR,
+        return get_option(CssProperties.BACKGROUND_COLOR,
                                 values=(self._hover_background_color,))
 
     @property
+    def hover_text_color_option(self):
+        return get_option(CssProperties.COLOR,
+                                values=(self._hover_text_color,))
+
+    @property
     def checked_background_color_option(self):
-        return self._get_option(CssLabel.BACKGROUND_COLOR,
+        return get_option(CssProperties.BACKGROUND_COLOR,
                                 values=(self._checked_background_color,))
 
     @property
     def checked_outline_option(self):
-        return self._get_option(CssLabel.BORDER,
+        return get_option(CssProperties.BORDER,
                                 values=(self._checked_outline_width,
                                         self._checked_outline_style,
                                         self._checked_outline_color))
 
     @property
     def marked_background_color_option(self):
-        return self._get_option(CssLabel.BACKGROUND_COLOR,
+        return get_option(CssProperties.BACKGROUND_COLOR,
                                 values=(self._marked_background_color,))
 
     @property
@@ -125,6 +133,7 @@ class StyleMixin:
     def hover_option(self):
         return f"""{self._widget_type}:hover {{
                     {self.hover_background_color_option}
+                    {self.hover_text_color_option}
                 }}"""
 
     @property
@@ -154,7 +163,8 @@ class StyleMixin:
                     color: grey;
                 }}
                 {self._widget_type}:hover {{
-                    {self.hover_background_color_option};
+                    {self.hover_background_color_option}
+                    {self.hover_text_color_option}
                 }}
                 """
 
@@ -182,23 +192,6 @@ class StyleMixin:
             return self.clickable_style
         else:
             return self.default_style
-
-    @staticmethod
-    def _get_css_value(value) -> str:
-        if value is None:
-            return ''
-        if isinstance(value, int):
-            value = f'{value}px'
-        return value
-
-    @classmethod
-    def _get_option(cls, css_label: CssLabel, values: Tuple):
-        check_type(values, tuple, 'values')
-        valid_values = [cls._get_css_value(_) for _ in values if _]
-        if valid_values:
-            values_str = ' '.join(valid_values)
-            return f'{css_label.value}: {values_str};'
-        return ''
 
     def set_clickable(self, clickable: bool):
         """Enable or disable the button without changing its appearance."""

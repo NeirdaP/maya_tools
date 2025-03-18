@@ -1,7 +1,7 @@
 import os
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.controllers.scene_controller import MayaSceneController
+from smks_core.src.maya.models.scene_model import MayaSceneModel
 from smks_core.src.pymonk.controllers.pymonk_pipe_controller import \
     PymonkPipeController
 from smks_core.src.pymonk.data_types import get_data_type_from_name
@@ -18,7 +18,7 @@ class PathController(object):
         self._view = view
 
         self._pipe_controller = None
-        self.maya_controller = MayaSceneController()
+        self.maya_controller = MayaSceneModel()
 
         self.palette_controller = PaletteController()
 

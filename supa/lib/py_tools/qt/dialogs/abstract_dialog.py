@@ -2,7 +2,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout
 
 from supa.lib.py_tools.qt.buttons.default_buttons import OkButton, CancelButton
-from supa.lib.py_tools.qt.styles.tools import get_style
+from supa.lib.py_tools.qt.styles.utils import get_style
 
 
 class  AbstractDialog(QDialog):

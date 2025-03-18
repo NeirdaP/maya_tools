@@ -195,8 +195,6 @@ class LimbSettingsWidget(QWidget):
             layout.addWidget(label_button, row, first_column)
             layout.addWidget(widget, row, last_column)
 
-        LOGGER.info('Settings last column stretch...')
-        print_list(attributes, 'attributes')
         set_last_column_stretch(layout, last_column)
         return layout
 
@@ -253,13 +251,10 @@ class LimbSettingsWidget(QWidget):
 
         # Callback/Signal
         callback: Callable = self._callbacks[attribute]
-        LOGGER.info(f'callback: {callback}')
         widget.main_signal.connect(callback)
         self._widgets[attribute] = widget
 
     def _handle_auto_follow_changed(self, value):
-        LOGGER.info('Handling auto_follow_changed:')
-        LOGGER.info(f'value: {value}')
         self.limbs_attribute_changed.emit(
                 LimbAttributeChange(LimbAttribute.AUTO_FOLLOW, value))
 

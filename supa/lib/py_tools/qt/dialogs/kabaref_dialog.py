@@ -23,7 +23,7 @@ from smks_core.src.pipe.path_tools import get_asset_file_path
 from smks_core.src.python.file_paths import check_file
 from smks_core.src.linguistics.english.morphology.plural import plural
 from supa.lib.py_tools.qt.colors.enums import StyleColor
-from supa.lib.py_tools.qt.styles.tools import get_style
+from supa.lib.py_tools.qt.styles.utils import get_style
 
 from supa.resources import get_icon_path, get_icon_path_from_name
 

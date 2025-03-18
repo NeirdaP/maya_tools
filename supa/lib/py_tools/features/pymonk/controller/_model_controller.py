@@ -1,9 +1,3 @@
-from smks_core.src.maya.naming_conventions.constants import \
-    DEFAULT_NAMING_CONVENTION_NAME
-
-from smks_core.src.python.properties import model_property
-
-
 class ModelController(object):
     """
     Hold every method to deal with the Pymonk view models:

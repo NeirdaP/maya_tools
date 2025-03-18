@@ -17,9 +17,9 @@ from supa.lib.py_tools.qt.maya_panels import close_node_editors_windows
 
 
 class PymonkModelController(PymonkBaseController):
-    def __init__(self, model):
+    def __init__(self):
         super().__init__()
-        self._naming_convention_controller = NamingConventionController(model)
+        self._naming_convention_controller = NamingConventionController()
 
     @staticmethod
     def close_node_editor():

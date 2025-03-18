@@ -8,7 +8,7 @@ from smks_core.src.logging import LOGGER
 
 from smks_core.src.exceptions import (MissingInfluencesError, NoSkinClusterError,
                                       SelectionError, TooManyDeformablesError)
-from smks_core.src.maya.controllers.rigging_controller import MayaRiggingController
+from smks_core.src.maya.models.rigging_model import MayaRiggingModel
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
@@ -40,10 +40,10 @@ from supa.lib.py_tools.shared_controllers.skin_data_type import (
     SkinClusterTuple)
 
 
-class SkinViewController(MayaRiggingController):
+class SkinViewController(MayaRiggingModel):
     def __init__(self, model: Model, view: SkinningDialog):
         super().__init__()
-        self._model = model
+        self._model: Model = model
         self._view = view
 
         self.model.init_attr('influence_association1',

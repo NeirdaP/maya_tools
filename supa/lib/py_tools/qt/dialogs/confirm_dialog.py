@@ -7,7 +7,7 @@ class ConfirmDialog(AbstractConfirmDialog):
     """Confirm Dialog."""
     def __init__(self, message=None, center=False, parent=None):
         super().__init__(message, center=center, parent=parent)
-        self.buttons_layout.addWidget(self.reject_button)
+        self._buttons_layout.addWidget(self._reject_button)
 
     @property
     def outline_color(self):

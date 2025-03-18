@@ -6,8 +6,8 @@ from qtpy.QtCore import Signal, QPoint
 from qtpy.QtWidgets import QGraphicsScene, QGraphicsLineItem
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.python.maths.vectors.data_formats import (Vector2,
-                                                             IntegerColor)
+from smks_core.src.python.maths.vectors.data_formats import (Vector2)
+from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.background_pixmap import \
     BackgroundGraphicsPixmapItem

@@ -19,7 +19,7 @@ from supa.lib.py_tools.features.supa_anim_bank import data_manager
 from supa.lib.py_tools.features.supa_anim_bank import model
 from supa.lib.py_tools.features.supa_anim_bank import import_widget
 from supa.lib.py_tools.features.supa_anim_bank import export_widget
-from supa.lib.py_tools.qt.styles.tools import get_colored_style, get_style
+from supa.lib.py_tools.qt.styles.utils import get_colored_style, get_style
 from supa.lib.py_tools.qt.styles.enums import AlignType
 
 

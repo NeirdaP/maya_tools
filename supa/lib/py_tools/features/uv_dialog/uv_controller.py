@@ -1,5 +1,5 @@
 from smks_core.src.exceptions import TooManyShapesError
-from smks_core.src.maya.controllers.scene_controller import MayaSceneController
+from smks_core.src.maya.models.scene_model import MayaSceneModel
 from smks_core.src.maya.nodes.shapes.get.pymel import get_ghost_shapes
 
 from smks_core.src.python.properties import model_property
@@ -13,7 +13,7 @@ from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.choice_dialog import ChoiceDialog
 
 
-class UvController(MayaSceneController):
+class UvController(MayaSceneModel):
     def __init__(self, model, view):
         super().__init__()
         self._view = view

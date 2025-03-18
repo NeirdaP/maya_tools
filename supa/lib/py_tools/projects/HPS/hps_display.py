@@ -2,7 +2,7 @@ from smks_core.src.logging import LOGGER, SPACE
 import maya.cmds as mc
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 from smks_core.src.maya.rigging.display import DEFAULT_COLOR, COLORS
 from . import hps_tools
 

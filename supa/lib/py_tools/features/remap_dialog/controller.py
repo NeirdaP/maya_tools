@@ -1,13 +1,13 @@
 from smks_core.src.logging import LOGGER, SPACE
 
-from smks_core.src.maya.controllers.rigging_controller import MayaRiggingController
+from smks_core.src.maya.models.rigging_model import MayaRiggingModel
 from smks_core.src.python.dicts import print_dict
 
 from supa.lib.py_tools.features.remap_dialog.dialog import (
     RemapInfluencesDialog)
 
 
-class RemapDialogController(MayaRiggingController):
+class RemapDialogController(MayaRiggingModel):
     def __init__(self, missing_influences: list):
         super().__init__()
         self._missing_influences = missing_influences

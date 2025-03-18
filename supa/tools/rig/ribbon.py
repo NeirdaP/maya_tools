@@ -30,10 +30,10 @@ class Ribbon(AMTool):
 
         from smks_core.src.pymonk.maya.builders.rig_builders.ribbon_rig_builder import RibbonRigBuilder
         from smks_core.src.exceptions import SelectionError
-        from smks_core.src.pymonk.controllers.pymonk_maya_controller import \
-            PymonkMayaController
+        from smks_core.src.pymonk.maya.pymonk_maya_model import \
+            PymonkMayaModel
 
-        pymonk_controller = PymonkMayaController()
+        pymonk_controller = PymonkMayaModel()
         selected_limb_models = pymonk_controller.selected_limb_models
         if len(selected_limb_models) > 1:
             raise SelectionError(f'Expected only 1 PymelLimb, got '

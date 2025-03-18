@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QGraphicsView,
                             QGraphicsScene, QPushButton, QApplication)
 
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.qt.styles.tools import get_style
+from supa.lib.py_tools.qt.styles.utils import get_style
 
 
 class ThumbnailDialog(QDialog):
