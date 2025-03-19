@@ -1,15 +1,16 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCDialog
-from .eye_mod_widget import EyeModWidget
+
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView
+from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_widget import \
+    EyeModWidget
 
 
-class EyeModDialog(AbstractMVCDialog):
+class EyeModDialog(BaseMVCView):
     ui_name = 'Eye Mod Dialog'
     icon_name = 'eye_dialog'
 
     def __init__(self, *args, **kwargs):
-        super(EyeModDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.setLayout(QtWidgets.QVBoxLayout())
         self.widget = EyeModWidget()
         self.layout().addWidget(self.widget)

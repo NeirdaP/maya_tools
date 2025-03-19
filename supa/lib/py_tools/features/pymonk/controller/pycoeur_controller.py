@@ -10,6 +10,8 @@ from smks_core.src.python.time import measure_elapsed_time
 
 from supa.lib.py_tools.features.pymonk.controller.\
     _pymonk_graph_view_controller import _PymonkGraphViewController
+from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller import \
+    PymonkViewController
 from supa.lib.py_tools.features.pymonk.exceptions import GraphFocusError
 from supa.lib.py_tools.features.pymonk.view.context_menus.anim_context_menu \
     import AnimAnimateMenu
@@ -19,27 +21,22 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
     import LimbAnimateMenu
 
 
-class PycoeurGraphController(_PymonkGraphViewController):
+class PycoeurController(PymonkViewController):
     """
     PycoeurController class.
-
     This class is a controller for the Pycoeur view. It provides methods for
     handling user input and interacting with the models.
-
-    Attributes:
-        models: The models for the view.
-        view: The view for the controller.
-        read_only: Whether the controller is read-only.
-
-    Methods:
-        __init__(models, view):
-            Initializes the controller.
-        _get_context_menu():
-            Gets the context menu for the view.
     """
     def __init__(self, model, view):
+        """
+
+        Args:
+            model: The models for the view.
+            view: The view for the controller.
+        """
         super().__init__(model, view)
         self.read_only = True
+        self.graph_controller = _PymonkGraphViewController(model, view)
 
     @measure_elapsed_time
     def _get_context_menu(self):

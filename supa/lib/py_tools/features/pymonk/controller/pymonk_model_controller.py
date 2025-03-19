@@ -19,27 +19,22 @@ from supa.lib.py_tools.qt.maya_panels import close_node_editors_windows
 class PymonkModelController(PymonkBaseController):
     def __init__(self):
         super().__init__()
-        self._naming_convention_controller = NamingConventionController()
 
     @staticmethod
     def close_node_editor():
         close_node_editors_windows()
 
     @property
-    def naming_convention_controller(self):
-        return self._naming_convention_controller
+    def model(self) -> PymonkModel:
+        return self._model
 
     @property
     def ui_side(self):
-        return self.naming_convention_controller.ui_side
+        return self.model.ui_side
 
     @property
     def ui_naming_convention_name(self):
-        return self.naming_convention_controller.ui_naming_convention_name
-
-    @property
-    def model(self) -> PymonkModel:
-        return self.naming_convention_controller.model
+        return self.model.ui_naming_convention_name
 
     @property
     def constraint_msh_grp(self):

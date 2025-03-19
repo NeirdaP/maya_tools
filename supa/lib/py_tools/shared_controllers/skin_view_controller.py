@@ -30,7 +30,7 @@ from supa.lib.py_tools.features.skinning_panel.dialogs.\
     skin_cluster_selection_dialog import SkinClusterSelectionDialog
 from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import \
     SkinningDialog
-from supa.lib.py_tools.features.skinning_panel.skin_model import Model
+from supa.lib.py_tools.features.skinning_panel.skin_model import SkinViewModel
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
@@ -41,25 +41,14 @@ from supa.lib.py_tools.shared_controllers.skin_data_type import (
 
 
 class SkinViewController(MayaRiggingModel):
-    def __init__(self, model: Model, view: SkinningDialog):
+    def __init__(self, model: SkinViewModel, view: SkinningDialog):
         super().__init__()
-        self._model: Model = model
+        self._model: SkinViewModel = model
         self._view = view
-
-        self.model.init_attr('influence_association1',
-                             self._influence_association1)
-        self.model.init_attr('influence_association2',
-                             self._influence_association2)
-        self.model.init_attr('influence_association3',
-                             self._influence_association3)
-        self.model.init_attr('surface_association',
-                             self._surface_association)
-        self.model.init_attr('yes_for_all', self._yes_for_all)
-        self.model.init_attr('destination_components')
 
     # region Properties
     @property
-    def model(self) -> Model:
+    def model(self) -> SkinViewModel:
         return self._model
 
     @property

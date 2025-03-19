@@ -1,5 +1,5 @@
 from smks_core.src.python.properties import model_property
-from supa.lib.py_tools.abstract_mvc_package.controllers.base_mvc_controller import BaseMVCController
+from supa.lib.py_tools.abstract_mvc_package.base_mvc_controller import BaseMVCController
 
 
 class LocalAxeSettingsController(BaseMVCController):

@@ -3,6 +3,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLineEdit,
                                QGroupBox, QGridLayout)
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.selection.pymel import get_selected_items
 
 from supa.lib.py_tools.exceptions import NoControllerError
 
@@ -74,7 +75,7 @@ class CurveScriptUi(QGroupBox):
 
     @property
     def selected_items(self):
-        return self.controller.selected_items
+        return get_selected_items()
 
     def _script_selected_curve(self):
         self.controller.script_selected_curve()

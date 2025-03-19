@@ -1,19 +1,16 @@
 from qtpy import QtWidgets
 
 from smks_core.src.maya.enums import MayaSide
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCWidget
-from .limb_layouts import DefaultLimbLayout
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
+from supa.lib.py_tools.features.pyker.limb_layouts import DefaultLimbLayout
 
 
-class PykerDialog(AbstractMVCDialog):
+class PykerDialog(BaseMVCView):
     ui_name = 'Pyker Dialog'
     icon_name = 'pick'
 
     def __init__(self, *args, **kwargs):
-        super(PykerDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.setLayout(QtWidgets.QVBoxLayout())
         self.widget = PykerWidget()
         self.layout().addWidget(self.widget)
@@ -22,7 +19,7 @@ class PykerDialog(AbstractMVCDialog):
         self.widget.fill()
 
 
-class PykerWidget(AbstractMVCWidget):
+class PykerWidget(BaseMVCWidget):
     def __init__(self, *args, **kwargs):
         super(PykerWidget, self).__init__(*args, **kwargs)
         self.setLayout(QtWidgets.QGridLayout())

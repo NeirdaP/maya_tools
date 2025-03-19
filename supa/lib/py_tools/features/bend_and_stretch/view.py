@@ -1,14 +1,13 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSpinBox, QLabel
 
 from smks_core.src.python.properties import ctrl_property
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget, BaseMVCView
 
-from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class BendAndStretchDialog(AbstractMVCDialog):
+class BendAndStretchDialog(BaseMVCView):
     ui_name = 'Bend And Stretch Dialog'
     icon_name = 'bend_dialog'
 
@@ -19,7 +18,7 @@ class BendAndStretchDialog(AbstractMVCDialog):
         self.layout().addWidget(self.widget)
 
 
-class BendAndStretchWidget(AbstractMVCWidget):
+class BendAndStretchWidget(BaseMVCWidget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 

@@ -6,16 +6,15 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.selection.pymel import get_selected_items_of_type
 from smks_core.src.python.properties import ctrl_property
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 
-from supa.lib.py_tools.abstract_mvc_package.view import (AbstractMVCDialog,
-                                                         AbstractMVCWidget)
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 class ConfirmDialog(QDialog):
 
     def __init__(self, cams=None, parent=None):
-        super(ConfirmDialog, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         self.setWindowFlags(Qt.FramelessWindowHint)
 
         layout = QVBoxLayout()
@@ -83,21 +82,21 @@ class ConfirmDialog(QDialog):
         return self.add_aim_check_box.isChecked()
 
 
-class RigCamDialog(AbstractMVCDialog):
+class RigCamDialog(BaseMVCView):
     ui_name = 'Rig Cam Dialog'
     icon_name = 'rig_cam_dialog'
 
     def __init__(self, *args, **kwargs):
-        super(RigCamDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.setLayout(QVBoxLayout())
         self.widget = RigCamWidget()
         self.layout().addWidget(self.widget)
 
 
-class RigCamWidget(AbstractMVCWidget):
+class RigCamWidget(BaseMVCWidget):
 
     def __init__(self, cams=None, parent=None):
-        super(RigCamWidget, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
         # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)

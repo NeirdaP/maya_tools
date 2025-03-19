@@ -4,15 +4,14 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
 from smks_core.src.logging import LOGGER
 from smks_core.src.python.properties import ctrl_property
 
-from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
 from smks_core.src.python.functions import get_tool_tip_from_function
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class ConstraintSwitchDialog(AbstractMVCDialog):
+class ConstraintSwitchDialog(BaseMVCView):
     ui_name = 'Constraint Switch Dialog'
     icon_name = 'constraint_switch_dialog'
 
@@ -23,7 +22,7 @@ class ConstraintSwitchDialog(AbstractMVCDialog):
         self.layout().addWidget(self.widget)
 
 
-class ConstraintSwitchWidget(AbstractMVCWidget):
+class ConstraintSwitchWidget(BaseMVCWidget):
     """Add Constraint Switch."""
 
     parent_constraint_state = ctrl_property('parent_constraint_state')

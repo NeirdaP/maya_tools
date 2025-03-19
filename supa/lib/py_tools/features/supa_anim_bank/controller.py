@@ -10,7 +10,7 @@ class Controller(object):
 
     def __init__(self, ui=None):
         super(Controller, self).__init__()
-        self.model = model.Model()
+        self.model = model.SkinViewModel()
         self.ui = ui
         self._initialize()
 

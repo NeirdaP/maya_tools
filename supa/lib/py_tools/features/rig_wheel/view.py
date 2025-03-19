@@ -3,9 +3,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
                                QHBoxLayout, QLabel, QLineEdit)
 
 from smks_core.src.python.properties import ctrl_property
-
-from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 
 from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
 from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
@@ -13,7 +11,7 @@ from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class RigWheelDialog(AbstractMVCDialog):
+class RigWheelDialog(BaseMVCView):
     ui_name = 'Rig Wheel Dialog'
     icon_name = 'rig_wheel_dialog'
 
@@ -24,7 +22,7 @@ class RigWheelDialog(AbstractMVCDialog):
         self.layout().addWidget(self.widget)
 
 
-class RigWheelWidget(AbstractMVCWidget):
+class RigWheelWidget(BaseMVCWidget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 

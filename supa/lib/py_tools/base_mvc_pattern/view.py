@@ -4,7 +4,7 @@ from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class AbstractMVCDialog(MayaDialog):
+class BaseMVCView(MayaDialog):
     ui_name = 'abstract_mvc_dialog'
     icon_name = 'tool'
 
@@ -15,6 +15,6 @@ class AbstractMVCDialog(MayaDialog):
         self.widget = None
 
 
-class AbstractMVCWidget(QWidget):
+class BaseMVCWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)

@@ -38,7 +38,7 @@ def get_registered_info(project):
     registered_assets = []
     registered_users = []
     registered_user_inputs = []
-    separator = model.Model.SETTINGS.get('filename_sep')
+    separator = model.SkinViewModel.SETTINGS.get('filename_sep')
 
     for saved_data_file in saved_data_files:
         root, ext = os.path.splitext(saved_data_file)
@@ -532,7 +532,7 @@ def compute_destination_file_path(project, asset, user, user_input, extention):
                 "project_anim_data_path '{}' doesn't exist."
                 .format(project_anim_data_path))
     LOGGER.debug('project_anim_data_path: {}'.format(project_anim_data_path))
-    separator = model.Model.SETTINGS.get('filename_sep')
+    separator = model.SkinViewModel.SETTINGS.get('filename_sep')
     file_name = separator.join([asset, user, user_input])
     file_name += extention
     LOGGER.debug('file_name: {}'.format(file_name))

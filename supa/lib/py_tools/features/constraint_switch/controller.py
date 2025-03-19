@@ -1,11 +1,10 @@
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
 from smks_core.src.python.properties import model_property
-from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
-    import MayaMVCController
+from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 
 
-class ConstraintSwitchController(MayaMVCController):
+class ConstraintSwitchController(BaseMVCController):
     def __init__(self, model, view):
         super().__init__(model, view)
         self.view.set_controller(self)

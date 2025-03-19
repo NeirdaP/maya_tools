@@ -9,14 +9,15 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.xforms.utils import (
     get_height_and_size_from_items)
 from smks_core.src.pymonk.limbs.settings.tools import (get_limb_settings_names,
-                                                 get_limb_settings)
+                                                       get_limb_settings,
+                                                       is_custom_build_type)
 
 from smks_core.src.pymonk.asset import Asset
 from smks_core.src.pymonk.exceptions.builders import (ExistingModError,
                                                   ExistingRigError)
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+from smks_core.src.pymonk.maya.maya_limb_models.utils import (
     delete_root_limb_models, get_root_limb_models)
 from smks_core.src.linguistics.english.morphology.plural import plural
 
@@ -29,20 +30,12 @@ from supa.lib.py_tools.features.pymonk.controller.decorators import (
     log_exception, log_time_and_status)
 from supa.lib.py_tools.features.pymonk.exceptions import NoAssetError
 
-from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
-    import AssetEditMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import (
-    ContextMenu)
-from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
-    import LimbEditMenu
-
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
     ConfirmDialog)
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog\
     import MirrorLimbsDialog
-from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
 from supa.lib.py_tools.features.pymonk.view.utils import get_user_confirm
 from supa.lib.py_tools.projects.config import get_asset_patch_function
 from supa.lib.py_tools.qt.decorators import show_error_dialog
@@ -87,11 +80,6 @@ class PymonkViewController(_PymonkViewAnimController):
     def skin_controller(self):
         return self._skin_controller
 
-    @property
-    def mirror_vector(self) -> Tuple[int, int, int]:
-        return -1, 1, 1
-
-
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
@@ -112,24 +100,20 @@ class PymonkViewController(_PymonkViewAnimController):
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
 
-    def _get_context_menu(self) -> ContextMenu:
+    def _get_limb_label_from_build_type(self, build_type) -> str:
         """
-        Returns (LimbContextMenu, CharacterContextMenu, ContextMenu):
-            Either a LimbContextMenu instance, or a AssetContextMenu
-            depending on the fact that some graph nodes are hovered or not.
-        """
-        graph = self.view.current_graph
-        model = graph.model
-        hovered_graph_nodes = model.hovered_graph_nodes
-        LOGGER.info(f'hovered_graph_nodes: {hovered_graph_nodes}')
-        if hovered_graph_nodes:
-            context_menu = LimbEditMenu()
-            context_menu.set_model(model)
-        else:
-            context_menu = AssetEditMenu()
+        Args:
+            build_type:
 
-        context_menu.set_controller(self)
-        return context_menu
+        Returns:
+            - given build_type if build_type is not a custom_limb_type
+            - user defined limb_label is build_type is a custom_limb_type
+
+        """
+        if is_custom_build_type(build_type):
+            return self._get_user_limb_label_input()  # if custom
+        else:
+            return build_type  # default
 
     @staticmethod
     def _get_user_custom_shapes():
@@ -213,7 +197,8 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         Import skin weights from all the selected deformable items into a
         corresponding Json file.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
+        Note: Shapeless transforms such as groups will be Automatically
+        ignored.
         """
         # self.skin_controller.import_skin_weight_on_selected()
         self.maya_controller.import_skin_weight_on_selected()
@@ -222,7 +207,8 @@ class PymonkViewController(_PymonkViewAnimController):
         """
         Export skin weights from all the selected deformable items to a
         corresponding Json file.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
+        Note: Shapeless transforms such as groups will be Automatically
+        ignored.
         """
         # self.skin_controller.export_skin_weights_from_selected()
         self.maya_controller.export_skin_weights_from_selected()
@@ -544,15 +530,7 @@ class PymonkViewController(_PymonkViewAnimController):
         self.asset.set_animation_mode()
         # self.maya_controller.set_maya_to_animation_mode()
 
-    @undoable
-    @show_error_dialog
-    def mirror_limb_guides(self):
-        for target_limb in self.model.limbs.target_limbs:
-            target_limb.mirror_guides(from_side=self.from_side,
-                                      mirror_vector=self.mirror_vector,
-                                      custom_shapes=False)
-            # self.asset_controller.mirror_limb_guides(target_limb,
-            #                                          custom_shapes=False)
+
 
     @undoable
     @show_error_dialog

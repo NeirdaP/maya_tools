@@ -1,8 +1,7 @@
-from supa.lib.py_tools.abstract_mvc_package.model import \
-    AbstractMVCModel
+from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
 
 
-class BendAndStretchModel(AbstractMVCModel):
+class BendAndStretchModel(BaseMVCModel):
 
     def __init__(self):
-        super(BendAndStretchModel, self).__init__()
+        super().__init__()

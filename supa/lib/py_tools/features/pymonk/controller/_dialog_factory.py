@@ -7,16 +7,15 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.shapes.uvs import get_valid_source_shape
 from smks_core.src.maya.nodes.shapes.uvs import get_valid_dest_shape
 from smks_core.src.exceptions import TooManyShapesError, NoShapeError
+from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.name_input_dialog import (
     NameInputDialog)
 
-from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
-    import MayaMVCController
 from supa.lib.py_tools.qt.dialogs.choice_dialog import ChoiceDialog
 
 
-class DialogFactory(MayaMVCController):
+class DialogFactory(BaseMVCController):
     """
     Holds every attribute, method and property relative to the Pymonk view
     """
@@ -25,8 +24,8 @@ class DialogFactory(MayaMVCController):
                   'green': (0, 230, 100),
                   'blue': (0, 100, 230)}
 
-    def __init__(self, view):
-        super().__init__(view=view)
+    def __init__(self, model, view):
+        super().__init__(model, view)
         self._choice_dialog = None
 
     def show_view(self):

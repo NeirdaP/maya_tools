@@ -1,12 +1,9 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import \
-    AbstractMVCWidget
 from smks_core.src.python.properties import ctrl_property
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 
 
-class LocalAxeSettingsDialog(AbstractMVCDialog):
+class LocalAxeSettingsDialog(BaseMVCView):
     ui_name = 'local_axes_settings_dialog'
 
     def __init__(self, *args, **kwargs):
@@ -16,7 +13,7 @@ class LocalAxeSettingsDialog(AbstractMVCDialog):
         self.layout().addWidget(self.widget)
 
 
-class LocalAxeSettingsWidget(AbstractMVCWidget):
+class LocalAxeSettingsWidget(BaseMVCWidget):
 
     show_local_axes = ctrl_property('show_local_axes')
 

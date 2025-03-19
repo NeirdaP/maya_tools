@@ -19,7 +19,7 @@ from supa.lib.py_tools.features.pymonk.view.pymonk_view import PymonkView
 class _PymonkViewPropertiesControllers(PymonkModelController):
     def __init__(self, model, view):
         super().__init__()
-        self._view_controller = DialogFactory(view)
+        self._view_controller = DialogFactory(model, view)
         self._maya_controller = PymonkMayaViewController(model, view)
         self._progress_dialog = ProgressOverviewDialog('Pymonk Log', view)
 

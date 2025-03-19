@@ -1,8 +1,7 @@
-from supa.lib.py_tools.abstract_mvc_package.model import \
-    AbstractMVCModel
+from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
 
 
-class LocalAxesSettingsModel(AbstractMVCModel):
+class LocalAxesSettingsModel(BaseMVCModel):
 
     def __init__(self):
-        super(LocalAxesSettingsModel, self).__init__()
+        super().__init__()

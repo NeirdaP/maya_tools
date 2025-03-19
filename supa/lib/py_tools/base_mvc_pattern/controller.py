@@ -1,9 +1,10 @@
 from qtpy.QtWidgets import QDialog
 from smks_core.src.logging import LOGGER, get_
+from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
 
 
 class BaseMVCController(object):
-    def __init__(self, model: object, view: QDialog):
+    def __init__(self, model: BaseMVCModel, view: QDialog):
         object.__init__(self)
         self._model = model
         self._view = view
@@ -17,6 +18,6 @@ class BaseMVCController(object):
         return self._view
 
     def print_model(self):
-        LOGGER.info('self.models: {}'.format(self.model))
+        LOGGER.info(f'self.model: {self.model}')
         for key, value in self.model.__dict__.items():
             LOGGER.info(f'{get_(1)}- {key}: {value}')

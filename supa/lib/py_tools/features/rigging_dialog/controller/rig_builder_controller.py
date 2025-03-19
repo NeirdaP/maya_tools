@@ -5,7 +5,6 @@ from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.display import set_items_display_type
 from smks_core.src.maya.nodes.shapes.colors.utils import set_color
-from smks_core.src.maya.maya_scene_mixin import MayaSceneMixin
 from smks_core.src.maya.nodes.naming.utils import filter_name
 from smks_core.src.maya.naming_conventions.naming_convention_controller import(
     NamingConventionController)
@@ -39,7 +38,13 @@ from smks_core.src.maya.rigging.xforms import snap_items
 from smks_core.src.maya.models.rigging_model import (
     MayaRiggingModel)
 from smks_core.src.maya.selection.pymel import (get_selected_items_of_type,
-                                                select_items)
+                                                select_items,
+                                                get_selected_items,
+                                                get_selected_transforms,
+                                                get_selected_joints,
+                                                get_selected_curves,
+                                                get_last_selected_ffd,
+                                                get_selected_edges)
 from smks_core.src.maya.nodes.shapes.get.pymel import (get_atomic_components,
                                                        get_ring_centers)
 from smks_core.src.linguistics.english.morphology.plural import plural
@@ -60,7 +65,7 @@ from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
     NameInputDialog)
 
 
-class RigBuilderController(MayaSceneMixin, ModelController):
+class RigBuilderController(ModelController):
     def __init__(self, model):
         super().__init__(model)
 
@@ -132,7 +137,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         if self.joints_amount < 1:
             raise RuntimeError("Please provide a positive amount.")
 
-        curves = self.selected_curves
+        curves = get_selected_curves()
         LOGGER.debug(f'curves: {curves}')
         if not curves:
             raise RuntimeError("Please selected a Nurbs curve.")
@@ -142,15 +147,17 @@ class RigBuilderController(MayaSceneMixin, ModelController):
                                    curve=curves[0], up_object=self.up_object,
                                    radius=self.joints_radius)
 
-    def _create_curve_from_chain(self):
+    @staticmethod
+    def _create_curve_from_chain():
         """Create Linear Curve From selected Joint Chain."""
-        LOGGER.debug(f'creating a {len(self.selected_transforms)} points curve')
-        create_curve_from_transforms(self.selected_transforms)
+        selected_transforms = get_selected_transforms()
+        LOGGER.debug(f'creating a {len(selected_transforms)} points curve')
+        create_curve_from_transforms(selected_transforms)
 
     @undoable
     def _rig_curve(self):
         LOGGER.info(f'self.rig_mode: {self.rig_mode}')
-        selected_curves = self.selected_curves
+        selected_curves = get_selected_curves()
         if selected_curves:
             for curve in selected_curves:
                 rig_curve(curve,
@@ -176,12 +183,12 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         base_name = f'new_{self.transform_type}'
         # selected_transforms = self.selected_transforms
 
-        selected_items = self.selected_items
+        selected_items = get_selected_items()
         if selected_items:
             try:
-                base_name = self.selected_transforms[0]
+                base_name = get_selected_transforms()[0]
             except Exception:
-                first_selected_item = self.selected_items[0]
+                first_selected_item = selected_items[0]
                 # Assuming that first_selected_item is a component
                 shape = first_selected_item.node()
                 # Get transform from shape
@@ -229,14 +236,14 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         selected_transforms = []
         mode = 0
         try:
-            selected_items = self.selected_items
+            selected_items = get_selected_items()
             if selected_items:
                 mode = self._get_creation_mode(selected_items)
         except Exception as e:
             LOGGER.warning(str(e))
 
         try:
-            selected_transforms = self.selected_transforms
+            selected_transforms = get_selected_transforms()
         except Exception as e:
             LOGGER.warning(str(e))
 
@@ -255,8 +262,8 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         and current selection
         """
         mode = 0
-        selected_items = self.selected_items
-        ref_transforms = self.selected_transforms
+        selected_items = get_selected_items()
+        ref_transforms = get_selected_transforms()
         if selected_items:
             mode = self._get_creation_mode(selected_items)
             if mode == Mode.CREATE_FOR_EACH_MATRICES:
@@ -274,7 +281,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
 
     def create_rivet(self):
         """Create an item that will stick between two given edges."""
-        self.set_edges(self.selected_edges)
+        self.set_edges(get_selected_edges())
         LOGGER.debug(f'{get_(1)}self.edges: {self.edges}')
         LOGGER.debug(f'{get_(1)}self.item_ref_position: '
                      f'{self.item_ref_position}')
@@ -300,7 +307,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         Create a simple hierarchy (with an optional cancel null) that will
         stick between two given edges.
         """
-        self.set_edges(self.selected_edges)
+        self.set_edges(get_selected_edges())
         LOGGER.debug('Creating riveted controller...')
         name_dialog = NameInputDialog(parent=self)
 
@@ -321,7 +328,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         Returns:
 
         """
-        xforms = [str(_) for _ in self.selected_transforms]
+        xforms = [str(_) for _ in get_selected_transforms()]
         return parent_to_rivet_on_plane(self.aim_axis, xforms)
 
 
@@ -399,63 +406,69 @@ class RigBuilderController(MayaSceneMixin, ModelController):
                     return True
 
     def snap_items(self):
-        selected = self.selected_items
+        selected = get_selected_items()
         targets = self.snap_targets
         assert selected, (f'Expected at least one selected item got: '
                           f'{selected}.')
         assert targets, f'Expected at least one snap_target, got: {targets}.'
         snap_items(items_to_snap=selected, target_items=targets)
 
-    def set_draw_style(self, index):
+    @staticmethod
+    def set_draw_style(index):
         """Set Selected Joints' Draw Style."""
         LOGGER.debug('index: {}'.format(index))
-        set_draw_style(self.selected_joints, index)
+        set_draw_style(get_selected_joints(), index)
 
-    def set_normal_display(self):
+    @staticmethod
+    def set_normal_display():
         """Set normal display."""
-        set_items_display_type(
-            self.selected_transforms, force=True,
-            ignore_disabled=False, value=0)
+        set_items_display_type(get_selected_transforms(), force=True,
+                               ignore_disabled=False, value=0)
 
-    def set_template_display(self):
+    @staticmethod
+    def set_template_display():
         """Set template display."""
-        set_items_display_type(
-            self.selected_transforms, force=True,
-            ignore_disabled=False, value=1)
+        set_items_display_type(get_selected_transforms(), force=True,
+                               ignore_disabled=False, value=1)
 
-    def set_reference_display(self):
+    @staticmethod
+    def set_reference_display():
         """Set reference display."""
-        set_items_display_type(
-            self.selected_transforms, force=True,
-            ignore_disabled=False, value=2)
+        set_items_display_type(get_selected_transforms(), force=True,
+                               ignore_disabled=False, value=2)
 
-    def show_jo(self):
+    @staticmethod
+    def show_jo():
         """Display Joint Orient Attributes."""
-        show_items_joint_orient(self.selected_joints, True)
+        show_items_joint_orient(get_selected_joints(), True)
 
-    def hide_jo(self):
+    @staticmethod
+    def hide_jo():
         """Hide Joint Orient Attributes."""
-        show_items_joint_orient(self.selected_joints, False)
+        show_items_joint_orient(get_selected_joints(), False)
 
-    def show_laxis(self):
+    @staticmethod
+    def show_laxis():
         """Display Selected Items' Local Rotation Axes."""
-        show_items_local_axes(self.selected_transforms)
+        show_items_local_axes(get_selected_transforms())
 
-    def hide_laxis(self):
+    @staticmethod
+    def hide_laxis():
         """Hide Selected Items' Local Rotation Axes."""
-        hide_items_local_axes(self.selected_transforms)
+        hide_items_local_axes(get_selected_transforms())
 
-    def show_ro(self):
+    @staticmethod
+    def show_ro():
         """
         Set Selected Items' Rotation Order attribute to Visible in the
         ChannelBox and Non-Keyable.
         """
-        set_items_rotate_order_for_anim(self.selected_transforms)
+        set_items_rotate_order_for_anim(get_selected_transforms())
 
     @show_error_dialog
     def select_cvs(self):
         """Select CVs."""
-        selected_items = self.selected_items
+        selected_items = get_selected_items()
         atomic_components = get_atomic_components(selected_items)
         select_items(atomic_components)
 
@@ -463,7 +476,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
     @undoable
     def update_shape_from_shape_preset(self):
         """Use selected shape preset to update selected transforms' shape."""
-        selected_items = self.selected_items
+        selected_items = get_selected_items()
         results = update_with_nurbs(
             selected_items,
             replace=self.replace_shape,
@@ -479,7 +492,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
     def update_shape_from_last_selected(self):
         """Update Selected items' shapes from the last item's shape."""
         LOGGER.debug('Updating shapes...')
-        selected_items = self.selected_items
+        selected_items = get_selected_items()
         if not selected_items:
             LOGGER.error('Select at least one item first.')
             return False
@@ -502,12 +515,12 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         """
         raise RuntimeError('Temporarily disabled for stability issue.')
         curve_from_vertices(transform_ref=self.controller_holder.get(),
-                            components_selection=self.ordered_selected_items,
+                            components_selection=get_ordered_selected_items(),
                             delete_original_shapes=self.replace_shape)
 
     @show_error_dialog
     def update_shape_with_locator_shape(self):
-        selected_items = self.selected_items
+        selected_items = get_selected_items()
 
         raise NotImplementedError(
             'Please use a different function than deprecated '
@@ -532,7 +545,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
     @show_error_dialog
     def export_shape_data(self):
         """Export Shape data from selected items."""
-        items_amount = len(self.selected_curves)
+        items_amount = len(get_selected_curves())
 
         self.confirm_dialog = ConfirmDialog(f'{items_amount} items selected.'
                                             f'\n\nDo you want to export these '
@@ -587,7 +600,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
                             progress_dialog.setLabelText(label_text)
 
                 if export_curve_scripts(
-                        items=self.selected_curves,
+                        items=get_selected_curves(),
                         destination_file_path=destination_file_path,
                         progress_callback=progress_callback):
                     return True
@@ -596,13 +609,14 @@ class RigBuilderController(MayaSceneMixin, ModelController):
     def import_shape_data(self):
         """Import shape Data."""
         # Get Selected Curves
-        if not self.selected_curves:
+        selected_curves = get_selected_curves()
+        if not selected_curves:
             LOGGER.error('Please select at least one nurbs item first')
             return False
 
         # Ask User for Action Confirmation
-        items_amount = len(self.selected_curves)
-        plr = plural(self.selected_curves)
+        items_amount = len(selected_curves)
+        plr = plural(selected_curves)
         self.confirm_dialog = ConfirmDialog(f"Do you want to import shape "
                                             f"data on {items_amount} selected "
                                             f"item {plr}?")
@@ -633,7 +647,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
                 if label_text:
                     progress_dialog.setLabelText(label_text)
 
-        import_curve_scripts(items=self.selected_curves,
+        import_curve_scripts(items=get_selected_curves(),
                              source_file_path=source_file_path,
                              progress_callback=progress_callback)
 
@@ -647,7 +661,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
     def rig_selected_transforms(self):
         """Rig Select transforms."""
         base_name = self.get_base_name()
-        rig_items(self.selected_transforms,
+        rig_items(get_selected_transforms(),
                   shape_preset=self.shape_preset,
                   add_nulls=True,
                   # base_name=base_name,
@@ -662,7 +676,7 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         aim first selected item toward second selected item with an optional
         third item as an up object
         """
-        reorient_items(items=self.selected_transforms,
+        reorient_items(items=get_selected_transforms(),
                        aim_axis=self.aim_axis,
                        up_axis=self.up_axis,
                        auto_up_axis=self.auto_up_axis)
@@ -670,9 +684,10 @@ class RigBuilderController(MayaSceneMixin, ModelController):
     @show_error_dialog
     def generate_items_from_ffd(self, indent=0):
         """Generate Items From Ffd."""
-        pre_filled_base_name = self.selected_ffd.shortName(stripNamespace=True)
+        pre_filled_base_name = get_last_selected_ffd().shortName(
+                stripNamespace=True)
         base_name = self.get_base_name(pre_filled_base_name)
-        created_items = rig_ffd(self.selected_ffd,
+        created_items = rig_ffd(get_last_selected_ffd(),
                                 axis=self.right_to_left_axis,
                                 shape_aspect=self.shape_preset,
                                 add_nulls=self.add_nulls,
@@ -684,9 +699,10 @@ class RigBuilderController(MayaSceneMixin, ModelController):
         if not created_items:
             raise RuntimeError('No items created during rig_ffd!')
 
-    def set_color(self, color_name):
+    @staticmethod
+    def set_color(color_name):
         LOGGER.info(f'color_name: {color_name}')
-        for item in self.selected_transforms:
+        for item in get_selected_transforms():
             set_color(str(item), color_name)
 
     def mirror_ffd(self):

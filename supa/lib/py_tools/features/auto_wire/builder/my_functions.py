@@ -125,8 +125,3 @@ def wire_arrangement(full_wire_name, wire_bs):  # cleaning the scene
 
 def wire_deformer(full_wire_name, wire_bs):  # creates the wire deformer
     cmds.wire(wire_bs, w=full_wire_name)
-
-
-@property  # return selected edges
-def selected_edges():
-    return self.selected_edges()

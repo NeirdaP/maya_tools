@@ -4,14 +4,13 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.shapes.get.pymel import get_ghost_shapes
 
 from smks_core.src.maya.nodes.shapes.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 
-from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCDialog
-from supa.lib.py_tools.abstract_mvc_package.view import AbstractMVCWidget
 from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class UvDialog(AbstractMVCDialog):
+class UvDialog(BaseMVCView):
     ui_name = 'uv_dialog'
     icon_name = 'uv'
 
@@ -22,7 +21,7 @@ class UvDialog(AbstractMVCDialog):
         self.layout().addWidget(self.widget)
 
 
-class UvWidget(AbstractMVCWidget):
+class UvWidget(BaseMVCWidget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 

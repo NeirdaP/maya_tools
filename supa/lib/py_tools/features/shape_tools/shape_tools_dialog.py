@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.selection.pymel import select_items, get_selected_items
 from smks_core.src.maya.nodes.shapes.get.pymel import get_items_ghost_shapes
 
 from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
@@ -44,7 +44,7 @@ class ShapeToolsDialog(MayaDialog):
 
     @property
     def selected_items(self):
-        return self.controller.selected_items
+        return get_selected_items()
 
     def _select_ghost_shapes(self):
         if not self.selected_items:

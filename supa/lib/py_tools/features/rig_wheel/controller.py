@@ -1,18 +1,16 @@
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.maya.naming_conventions.constants import \
-    DEFAULT_WHEEL_BLEND_ATTR_NAME
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_WHEEL_BLEND_ATTR_NAME)
 
 from smks_core.src.maya.rigging.rig_wheel import rig_wheel
 
 from smks_core.src.python.maths.constants import SIGNS
 from smks_core.src.python.properties import model_property
-
-from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller\
-    import MayaMVCController
+from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 
 
-class RigWheelController(MayaMVCController):
+class RigWheelController(BaseMVCController):
 
     wheel_radius = model_property('wheel_radius')
     wheel_translate_attr = model_property('wheel_translate_attr')

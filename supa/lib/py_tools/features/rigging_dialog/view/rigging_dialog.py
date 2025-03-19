@@ -1,7 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout
 
-from supa.lib.py_tools.abstract_mvc_package.view import (AbstractMVCDialog,
-                                                         AbstractMVCWidget)
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout import (
     SettingsLayout, MenusLayout, ScaleAndMirrorPlaneLayout,
     ParentAndOrientLayout)
@@ -18,7 +17,7 @@ from supa.lib.py_tools.qt.widgets.generate_from_curve_widget import \
 from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 
-class RiggingDialog(AbstractMVCDialog):
+class RiggingDialog(BaseMVCView):
     """
     Rigging Dialog
     """
@@ -183,7 +182,7 @@ class RiggingDialog(AbstractMVCDialog):
             widget.generate_items_from_ffd_clicked)
 
 
-class RiggingWidget(AbstractMVCWidget):
+class RiggingWidget(BaseMVCWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
