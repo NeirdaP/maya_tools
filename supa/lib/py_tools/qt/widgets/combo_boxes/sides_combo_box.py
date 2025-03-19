@@ -11,7 +11,7 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 class SidesComboBox(StyleMixin, AbstractComboBox):
     side_changed = Signal(str)
 
-    _widget_type = 'QComboBox'
+    _WIDGET_TYPE = 'QComboBox'
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)

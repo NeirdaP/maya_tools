@@ -5,8 +5,8 @@ from supa.lib.py_tools.qt.styles.style_mixin import StyleMixin
 
 
 class SmartSpinBox(StyleMixin, QSpinBox):
-    _widget_type = 'QSpinBox'
-    _padding = None
+    _WIDGET_TYPE = 'QSpinBox'
+    _PADDING = None
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)

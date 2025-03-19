@@ -7,12 +7,20 @@ class AlignType(Enum):
     RIGHT = 'AlignRight'
 
 
-class CssProperties(Enum):
+class CssProperty(Enum):
     COLOR = 'color'
     BACKGROUND_COLOR = 'background-color'
     PADDING = 'padding'
     BORDER = 'border'
     BORDER_RADIUS = 'border-radius'
+
+
+class CssPseudoClass:
+    HOVER = ':hover'
+    PRESSED = ':pressed'
+    CHECKED= ':checked'
+    DISABLED = ':disabled'
+    FOCUS = ':focus'
 
 
 class CssColor:

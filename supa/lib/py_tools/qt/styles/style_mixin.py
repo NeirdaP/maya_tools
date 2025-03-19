@@ -1,197 +1,64 @@
-from supa.lib.py_tools.qt.styles.enums import CssProperties
-from supa.lib.py_tools.qt.styles.utils import get_option
+from qtpy.QtWidgets import QWidget
+
+from supa.lib.py_tools.qt.styles.utils import (
+    get_background_color_declaration_block, get_outline_declaration_block,
+    get_text_color_declaration_block, get_corner_declaration_block,
+    get_padding_declaration_block, get_hover_selector, get_pressed_selector,
+    get_focus_selector, get_disabled_selector, get_checked_selector,
+    get_selector, get_style_sheet_from_rule_sets, get_rule_set,
+    get_disabled_bg_color, get_grey_shade_from_color)
 
 
 class StyleMixin:
-    _widget_type = ''
+    """
+    Mixin that should be added to QWidget subclasses to handle their stylesheet
+    """
+    _WIDGET_TYPE = None
 
     # General
-    _background_color = None
-    _text_color = None
-    _outline_width = None
-    _outline_style = None
-    _outline_color = None
-    _radius: int = None
-    _padding: int = None
+    _BACKGROUND_COLOR = None
+    _TEXT_COLOR = None
+    _OUTLINE_WIDTH = None
+    _OUTLINE_STYLE = None
+    _OUTLINE_COLOR = None
+    _RADIUS: int = None
+    _PADDING: int = None
 
     # Hover
-    _hover_background_color = None
-    _hover_text_color = None
+    _HOVER_BACKGROUND_COLOR = None
+    _HOVER_TEXT_COLOR = None
 
     # Checked
-    _checked_background_color = None
-    _checked_outline_width = None
-    _checked_outline_style = None
-    _checked_outline_color = None
+    _CHECKED_BACKGROUND_COLOR = None
+    _CHECKED_OUTLINE_WIDTH = None
+    _CHECKED_OUTLINE_STYLE = None
+    _CHECKED_OUTLINE_COLOR = None
 
     # Marked
-    _marked_background_color = None
-    _marked_outline_width: int = None
-    _marked_outline_style: str = None
-    _marked_outline_color = None
-    _marked_text_color = None
+    _MARKED_BACKGROUND_COLOR = None
+    _MARKED_OUTLINE_WIDTH: int = None
+    _MARKED_OUTLINE_STYLE: str = None
+    _MARKED_OUTLINE_COLOR = None
+    _MARKED_TEXT_COLOR = None
 
     # Disabled
-    _disabled_text_color = None
-    _disabled_bg_color = None
+    _DISABLED_TEXT_COLOR = None
+    _DISABLED_BACKGROUND_COLOR = None
+    _DISABLED_OUTLINE_WIDTH = None
+    _DISABLED_OUTLINE_STYLE = None
+    _DISABLED_OUTLINE_COLOR = None
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self: QWidget, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._original_style_sheet = self.styleSheet()  # store original sheet
         self._clickable = False  # Custom flag to track clickability
         self._marked = False
         self.update_style()
 
-    @property
-    def padding_option(self):
-        return get_option(CssProperties.PADDING, values=(self._padding,))
-
-    @property
-    def background_color_option(self):
-        return get_option(CssProperties.BACKGROUND_COLOR,
-                                values=(self._background_color,))
-
-    @property
-    def text_color_option(self):
-        return get_option(CssProperties.COLOR, values=(self._text_color,))
-
-    @property
-    def outline_option(self):
-        return get_option(CssProperties.BORDER,
-                                values=(self._outline_width,
-                                        self._outline_style,
-                                        self._outline_color))
-
-    @property
-    def outline_radius_option(self):
-        return get_option(CssProperties.BORDER_RADIUS, values=(self._radius,))
-
-    @property
-    def marked_text_color_option(self):
-        return get_option(CssProperties.COLOR,
-                                values=(self._marked_text_color,))
-
-    @property
-    def marked_outline_option(self):
-        return get_option(CssProperties.BORDER,
-                                values=(self._marked_outline_width,
-                                        self._marked_outline_style,
-                                        self._marked_outline_color))
-
-    @property
-    def marked_outline_radius_option(self):
-        return get_option(CssProperties.BORDER_RADIUS, values=(self._radius,))
-
-    @property
-    def hover_background_color_option(self):
-        return get_option(CssProperties.BACKGROUND_COLOR,
-                                values=(self._hover_background_color,))
-
-    @property
-    def hover_text_color_option(self):
-        return get_option(CssProperties.COLOR,
-                                values=(self._hover_text_color,))
-
-    @property
-    def checked_background_color_option(self):
-        return get_option(CssProperties.BACKGROUND_COLOR,
-                                values=(self._checked_background_color,))
-
-    @property
-    def checked_outline_option(self):
-        return get_option(CssProperties.BORDER,
-                                values=(self._checked_outline_width,
-                                        self._checked_outline_style,
-                                        self._checked_outline_color))
-
-    @property
-    def marked_background_color_option(self):
-        return get_option(CssProperties.BACKGROUND_COLOR,
-                                values=(self._marked_background_color,))
-
-    @property
-    def default_option(self):
-        return f"""{self._widget_type} {{
-                    {self.background_color_option}
-                    {self.outline_option}
-                    {self.text_color_option}
-                    {self.outline_radius_option}
-                    {self.padding_option}
-                }}"""
-
-    @property
-    def marked_default_option(self):
-        return f"""{self._widget_type} {{
-                    {self.background_color_option}
-                    {self.marked_outline_option}
-                    {self.marked_outline_radius_option}
-                    {self.marked_text_color_option}
-                    {self.padding_option}
-                }}"""
-
-    @property
-    def hover_option(self):
-        return f"""{self._widget_type}:hover {{
-                    {self.hover_background_color_option}
-                    {self.hover_text_color_option}
-                }}"""
-
-    @property
-    def checked_option(self):
-        return f"""{self._widget_type}:checked {{
-                        {self.checked_background_color_option}
-                        {self.checked_outline_option}
-                        {self.outline_radius_option}
-                        {self.text_color_option}
-                    }}"""
-
-    @property
-    def marked_checked_option(self):
-        return f"""{self._widget_type}:checked {{
-                        {self.marked_background_color_option}
-                        {self.marked_outline_option}
-                        {self.marked_outline_radius_option}
-                        {self.text_color_option}
-                    }}"""
-
-    @property
-    def default_style(self):
-        return f"""
-                {self._widget_type} {{
-                    {self.background_color_option}
-                    border: none;
-                    color: grey;
-                }}
-                {self._widget_type}:hover {{
-                    {self.hover_background_color_option}
-                    {self.hover_text_color_option}
-                }}
-                """
-
-    @property
-    def marked_style(self):
-        return f"""
-                {self.marked_default_option}
-                {self.hover_option}
-                {self.marked_checked_option}
-                """
-
-    @property
-    def clickable_style(self):
-        return f"""
-                {self.default_option}
-                {self.hover_option} 
-                {self.checked_option}
-                """
-
-    @property
-    def style_sheet(self):
-        if self._marked:
-            return self.marked_style
-        elif self._clickable:
-            return self.clickable_style
-        else:
-            return self.default_style
+    # region Public Methods
+    def update_style(self: QWidget):
+        """Update the stylesheet based on clickability and checked state."""
+        self.setStyleSheet(self._get_style_sheet())
 
     def set_clickable(self, clickable: bool):
         """Enable or disable the button without changing its appearance."""
@@ -201,7 +68,165 @@ class StyleMixin:
     def set_marked(self, marked: bool):
         self._marked = marked
         self.update_style()
+    # endregion
 
-    def update_style(self):
-        """Update the stylesheet based on clickability and checked state."""
-        self.setStyleSheet(self.style_sheet)
+    # region Selectors
+    def _get_selector(self):
+        return get_selector(self._WIDGET_TYPE)
+
+    def _get_hover_selector(self):
+        return get_hover_selector(self._WIDGET_TYPE)
+
+    def _get_pressed_selector(self):
+        return get_pressed_selector(self._WIDGET_TYPE)
+
+    def _get_checked_selector(self):
+        return get_checked_selector(self._WIDGET_TYPE)
+
+    def _get_disabled_selector(self):
+        return get_disabled_selector(self._WIDGET_TYPE)
+
+    def _get_focus_selector(self):
+        return get_focus_selector(self._WIDGET_TYPE)
+    # endregion
+
+    # region Declaration Blocks
+    def _get_background_color_declaration_block(self):
+        return get_background_color_declaration_block(self._BACKGROUND_COLOR)
+
+    def _get_hover_background_declaration_block(self):
+        return get_background_color_declaration_block(
+                self._HOVER_BACKGROUND_COLOR)
+
+    def _get_marked_background_declaration_block(self):
+        return get_background_color_declaration_block(
+                self._MARKED_BACKGROUND_COLOR)
+
+    def _get_checked_background_declaration_block(self):
+        return get_background_color_declaration_block(
+                self._CHECKED_BACKGROUND_COLOR)
+
+    def _get_outline_declaration_block(self):
+        return get_outline_declaration_block([self._OUTLINE_WIDTH,
+                                              self._OUTLINE_STYLE,
+                                              self._OUTLINE_COLOR])
+
+    def _get_checked_outline_declaration_block(self):
+        return get_outline_declaration_block([self._CHECKED_OUTLINE_WIDTH,
+                                              self._CHECKED_OUTLINE_STYLE,
+                                              self._CHECKED_OUTLINE_COLOR])
+
+    def _get_marked_outline_declaration_block(self):
+        return get_outline_declaration_block([self._MARKED_OUTLINE_WIDTH,
+                                              self._MARKED_OUTLINE_STYLE,
+                                              self._MARKED_OUTLINE_COLOR])
+
+    def _get_disabled_outline_declaration_block(self):
+        return get_outline_declaration_block([self._DISABLED_OUTLINE_WIDTH,
+                                             self._DISABLED_OUTLINE_STYLE,
+                                             self._DISABLED_OUTLINE_COLOR])
+
+    def _get_text_color_declaration_block(self):  # Color
+        return get_text_color_declaration_block(self._TEXT_COLOR)
+
+    def _get_hover_text_color_declaration_block(self):  # Hover Color
+        return get_text_color_declaration_block(self._HOVER_TEXT_COLOR)
+
+    def _get_marked_text_color_declaration_block(self):  # Marked Color
+        return get_text_color_declaration_block(self._MARKED_TEXT_COLOR)
+
+    def _get_disabled_text_color_declaration_block(self):  # Disabled Color
+        return get_text_color_declaration_block(self._DISABLED_TEXT_COLOR)
+
+    def _get_corner_declaration_block(self):  # Corner Radius (Round Corner)
+        return get_corner_declaration_block(self._RADIUS)
+
+    def _get_marked_corner_declaration_block(self):  # Marked Corner Radius
+        return get_corner_declaration_block(self._RADIUS)
+
+    def _get_disabled_corner_declaration_block(self):  # Disabled Corner Radius
+        return get_corner_declaration_block(self._RADIUS)
+
+    def _get_padding_declaration_block(self):
+        return get_padding_declaration_block(self._PADDING)
+
+    def _get_disabled_background_color_declaration_block(self):
+        return get_background_color_declaration_block(
+                self._DISABLED_BACKGROUND_COLOR)
+    #endregion
+
+    # region Rule Sets
+    def _get_default_rule_set(self):
+        return get_rule_set(
+                self._get_selector(),[
+                    self._get_background_color_declaration_block(),
+                    self._get_outline_declaration_block(),
+                    self._get_text_color_declaration_block(),
+                    self._get_corner_declaration_block(),
+                    self._get_padding_declaration_block()])
+
+    def _get_marked_default_rule_set(self):
+        return get_rule_set(
+                self._get_selector(),[
+                    self._get_background_color_declaration_block(),
+                    self._get_marked_outline_declaration_block(),
+                    self._get_marked_corner_declaration_block(),
+                    self._get_marked_text_color_declaration_block(),
+                    self._get_padding_declaration_block()])
+
+    def _get_hover_rule_set(self):
+        return get_rule_set(self._get_hover_selector(), [
+            self._get_hover_background_declaration_block(),
+            self._get_hover_text_color_declaration_block()])
+
+    def _get_checked_rule_set(self):
+        return get_rule_set(
+                self._get_checked_selector(), [
+                    self._get_checked_background_declaration_block(),
+                    self._get_checked_outline_declaration_block(),
+                    self._get_corner_declaration_block(),
+                    self._get_text_color_declaration_block()])
+
+    def _get_marked_checked_rule_set(self):
+        return get_rule_set(
+                self._get_checked_selector(), [
+                    self._get_marked_background_declaration_block(),
+                    self._get_marked_outline_declaration_block(),
+                    self._get_marked_corner_declaration_block(),
+                    self._get_text_color_declaration_block()])
+
+    def _get_disabled_rule_set(self):
+        return get_rule_set(
+                self._get_disabled_selector(), [
+                    self._get_disabled_background_color_declaration_block(),
+                    self._get_disabled_outline_declaration_block(),
+                    self._get_disabled_corner_declaration_block(),
+                    self._get_disabled_text_color_declaration_block()])
+    # endregion
+
+    # region StyleSheets
+    def _get_default_style_sheet(self):
+        return get_style_sheet_from_rule_sets([
+            self._get_default_rule_set(),
+            self._get_hover_rule_set()])
+
+    def _get_marked_style_sheet(self):
+        return get_style_sheet_from_rule_sets([
+            self._get_marked_default_rule_set(),
+            self._get_hover_rule_set(),
+            self._get_marked_checked_rule_set()])
+
+    def _get_clickable_style_sheet(self):
+        return get_style_sheet_from_rule_sets([
+            self._get_default_rule_set(),
+            self._get_hover_rule_set(),
+            self._get_checked_rule_set()])
+
+    def _get_style_sheet(self):
+        if self._marked:
+            return self._get_marked_style_sheet()
+        elif self._clickable:
+            return self._get_clickable_style_sheet()
+        else:
+            return self._get_default_style_sheet()
+    # endregion

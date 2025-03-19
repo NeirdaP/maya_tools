@@ -13,34 +13,34 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 class SmartButton(StyleMixin, QPushButton):
     """Smart Button."""
-    _widget_type = 'QPushButton'
+    _WIDGET_TYPE = 'QPushButton'
 
     _icon_color = None
 
     # General
-    _padding = 5
-    _background_color = f'rgb({PrefColor.MAYA_BUTTON.value})'
-    _outline_width = None
-    _outline_style = None
-    _outline_color = None
-    _radius: int = None
-    _text_color = CssColor.TEXT
+    _PADDING = 5
+    _BACKGROUND_COLOR = f'rgb({PrefColor.MAYA_BUTTON.value})'
+    _OUTLINE_WIDTH = None
+    _OUTLINE_STYLE = None
+    _OUTLINE_COLOR = None
+    _RADIUS: int = None
+    _TEXT_COLOR = CssColor.TEXT
 
     # Hover
-    _hover_background_color = None
+    _HOVER_BACKGROUND_COLOR = None
 
     # Checked
-    _checked_background_color = None
-    _checked_outline_width = None
-    _checked_outline_style = None
-    _checked_outline_color = None
+    _CHECKED_BACKGROUND_COLOR = None
+    _CHECKED_OUTLINE_WIDTH = None
+    _CHECKED_OUTLINE_STYLE = None
+    _CHECKED_OUTLINE_COLOR = None
 
     # Marked
-    _marked_background_color = None
-    _marked_outline_width: int = None
-    _marked_outline_style: str = None
-    _marked_outline_color = None
-    _marked_text_color = None
+    _MARKED_BACKGROUND_COLOR = None
+    _MARKED_OUTLINE_WIDTH: int = None
+    _MARKED_OUTLINE_STYLE: str = None
+    _MARKED_OUTLINE_COLOR = None
+    _MARKED_TEXT_COLOR = None
 
     def __init__(self,
                  icon: Union[QIcon, str]=None,

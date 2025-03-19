@@ -6,10 +6,10 @@ from supa.lib.py_tools.qt.styles.style_mixin import StyleMixin
 
 
 class SmartLabel(StyleMixin, QLabel):
-    _widget_type = 'QLabel'
+    _WIDGET_TYPE = 'QLabel'
 
-    _text_color = CssColor.TEXT
-    _marked_text_color = CssColor.TEXT_MARKED
+    _TEXT_COLOR = CssColor.TEXT
+    _MARKED_TEXT_COLOR = CssColor.TEXT_MARKED
 
     # def __init__(self, parent=None):
     #     super().__init__(parent=parent)

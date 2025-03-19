@@ -16,8 +16,8 @@ from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
 
 
 class RoundButton(SmartButton):
-    _padding = 5
-    _radius: int = CssCorner.RADIUS
+    _PADDING = 5
+    _RADIUS: int = CssCorner.RADIUS
 
     def __init__(self,
                  icon: Union[QIcon, str] = None,
@@ -28,52 +28,17 @@ class RoundButton(SmartButton):
                  parent: QWidget=None):
         super().__init__(icon=icon, text=text, icon_color=icon_color,
                          signal=signal, callback=callback, parent=parent)
-        self._hover_text_color = get_hover_color(self._text_color)
-        self._hover_background_color = get_hover_color(self._background_color)
-        self._disabled_text_color = get_disabled_tx_color(self._text_color)
-        self._disabled_bg_color = get_disabled_bg_color(self._background_color)
-
-    # def set_style(self):
-    #     states = [None, 'hover', 'pressed', 'disabled']
-    #
-    #     modifiers_dict = {
-    #         'color'
-    #         : {
-    #             'hover'   : self.get_hover_color,
-    #             'pressed' : self.get_pressed_color,
-    #             'disabled': self.get_disabled_tx_color, },
-    #         'background-color'
-    #         : {
-    #             'hover'  : self.get_hover_color,
-    #             'pressed': self.get_pressed_color,
-    #             'disabled': self.get_disabled_bg_color, }}
-    #
-    #     params = (['color', self._tx_color],
-    #               ['background-color', self._bg_color])
-    #
-    #     style_sheet = ''
-    #     for state in states:
-    #         widget = 'QPushButton'
-    #         if state:
-    #             widget = ':'.join([widget, state])
-    #         content = ''
-    #         for param, value in params:
-    #             if state:
-    #                 modifier = modifiers_dict.get(param).get(state, '')
-    #                 if modifier:
-    #                     value = modifier(value)
-    #             content += f'{param}: rgb{value.getRgb()};'
-    #             if state is None:
-    #                 # Add round corner parameters
-    #                 content += 'border-radius: 10px; padding: 4px;'
-    #         style_sheet += '%s {%s}' % (widget, content)
-    #
-    #     self.setStyleSheet(style_sheet)
+        self._HOVER_TEXT_COLOR = get_hover_color(self._TEXT_COLOR)
+        self._HOVER_BACKGROUND_COLOR = get_hover_color(self._BACKGROUND_COLOR)
+        self._DISABLED_TEXT_COLOR = get_disabled_tx_color(self._TEXT_COLOR)
+        self._DISABLED_BACKGROUND_COLOR = get_disabled_bg_color(
+                self._BACKGROUND_COLOR)
+        self.update_style()
 
 
 class GreenButton(RoundButton):
-    _background_color = f'{NiceQColor.GREEN.name()}'
-    _text_color = f'{get_lighter_color(Qt.green)}'
+    _BACKGROUND_COLOR = f'{NiceQColor.GREEN.name()}'
+    _TEXT_COLOR = f'{get_lighter_color(Qt.green)}'
     _icon_color = f'{get_lighter_color(Qt.green)}'
     def __init__(self,
                  icon: Union[QIcon, str] = None,
@@ -88,8 +53,8 @@ class GreenButton(RoundButton):
 
 
 class YellowButton(RoundButton):
-    _background_color = f'{NiceQColor.YELLOW.name()}'
-    _text_color = f'{get_lighter_color(Qt.yellow)}'
+    _BACKGROUND_COLOR = f'{NiceQColor.YELLOW.name()}'
+    _TEXT_COLOR = f'{get_lighter_color(Qt.yellow)}'
     _icon_color = f'{get_lighter_color(Qt.yellow)}'
     def __init__(self,
                  icon: Union[QIcon, str] = None,
@@ -100,14 +65,12 @@ class YellowButton(RoundButton):
                  parent: QWidget=None):
         super().__init__(icon=icon, text=text, icon_color=icon_color,
                          signal=signal, callback=callback, parent=parent)
-        # self.update_style()
-        LOGGER.info('self.styleSheet:')
-        LOGGER.info(self.styleSheet())
+        self.update_style()
 
 
 class RedButton(RoundButton):
-    _background_color = f'{NiceQColor.RED.name()}'
-    _text_color = f'{get_lighter_color(Qt.red)}'
+    _BACKGROUND_COLOR = f'{NiceQColor.RED.name()}'
+    _TEXT_COLOR = f'{get_lighter_color(Qt.red)}'
     _icon_color = f'{get_lighter_color(Qt.red)}'
     def __init__(self,
                  icon: Union[QIcon, str] = None,
@@ -118,6 +81,4 @@ class RedButton(RoundButton):
                  parent: QWidget=None):
         super().__init__(icon=icon, text=text, icon_color=icon_color,
                          signal=signal, callback=callback, parent=parent)
-        # self.update_style()
-        LOGGER.info('self.styleSheet:')
-        LOGGER.info(self.styleSheet())
+        self.update_style()

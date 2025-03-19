@@ -14,28 +14,28 @@ from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
 class CheckButton(ExpandingButton):
 
     # General
-    _padding = 5
-    _background_color = CssColor.BACKGROUND
-    _outline_width = CssWidth.OUTLINE
-    _outline_style = CssBorderStyle.SOLID
-    _outline_color = CssColor.OUTLINE
-    _radius: int = CssCorner.RADIUS
+    _PADDING = 5
+    _BACKGROUND_COLOR = CssColor.BACKGROUND
+    _OUTLINE_WIDTH = CssWidth.OUTLINE
+    _OUTLINE_STYLE = CssBorderStyle.SOLID
+    _OUTLINE_COLOR = CssColor.OUTLINE
+    _RADIUS: int = CssCorner.RADIUS
 
     # Hover
-    _hover_background_color = CssColor.BACKGROUND_HOVERED
+    _HOVER_BACKGROUND_COLOR = CssColor.BACKGROUND_HOVERED
 
     # Checked
-    _checked_background_color = CssColor.BACKGROUND_CHECKED
-    _checked_outline_width = CssWidth.OUTLINE_CHECKED
-    _checked_outline_style = CssBorderStyle.SOLID
-    _checked_outline_color = CssColor.OUTLINE_CHECKED
+    _CHECKED_BACKGROUND_COLOR = CssColor.BACKGROUND_CHECKED
+    _CHECKED_OUTLINE_WIDTH = CssWidth.OUTLINE_CHECKED
+    _CHECKED_OUTLINE_STYLE = CssBorderStyle.SOLID
+    _CHECKED_OUTLINE_COLOR = CssColor.OUTLINE_CHECKED
 
     # Marked
-    _marked_background_color = CssColor.BACKGROUND_MARKED
-    _marked_outline_width: int = CssWidth.OUTLINE_MARKED
-    _marked_outline_style: str = CssBorderStyle.SOLID
-    _marked_outline_color = CssColor.OUTLINE_MARKED
-    _marked_text_color = CssColor.TEXT_MARKED
+    _MARKED_BACKGROUND_COLOR = CssColor.BACKGROUND_MARKED
+    _MARKED_OUTLINE_WIDTH: int = CssWidth.OUTLINE_MARKED
+    _MARKED_OUTLINE_STYLE: str = CssBorderStyle.SOLID
+    _MARKED_OUTLINE_COLOR = CssColor.OUTLINE_MARKED
+    _MARKED_TEXT_COLOR = CssColor.TEXT_MARKED
 
     def __init__(self, icon: Union[QIcon, str] = None,
                  icon_color=None,
