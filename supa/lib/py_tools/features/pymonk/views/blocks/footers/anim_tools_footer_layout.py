@@ -1,0 +1,24 @@
+from qtpy.QtWidgets import QLabel
+
+from supa.lib.py_tools.features.pymonk.views.blocks.footers.abstract_footer_layout import \
+    AbstractFooterWidget
+from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+
+
+class AnimToolsFooterWidget(AbstractFooterWidget):
+    def __init__(self):
+        super().__init__()
+
+        visibility_icon = SmartIcon('display')
+
+        label = QLabel()
+        pixmap = visibility_icon.pixmap(24, 24)
+        label.setPixmap(pixmap)
+
+        self.addWidget(label)
+        self.addWidget(self.lod_slider)
+        self.addStretch(1)
+        self.addWidget(self.hierarchy_check_box)
+        self.addStretch(1)
+        for widget in (self.fit_view_btn, self.refresh_btn):
+            self.addWidget(widget)

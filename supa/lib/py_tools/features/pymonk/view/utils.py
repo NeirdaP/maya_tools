@@ -3,10 +3,9 @@ from typing import Dict, Any
 from qtpy.QtCore import QObject
 from qtpy.QtWidgets import QWidget
 
-from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import (
+from supa.lib.py_tools.features.pymonk.views.dialogs.confirm_dialog import (
     ConfirmDialog)
 
 

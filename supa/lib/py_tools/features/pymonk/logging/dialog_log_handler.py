@@ -1,8 +1,7 @@
 import logging
 
 from supa.lib.py_tools.features.pymonk.exceptions import MissingDialogError
-from supa.lib.py_tools.features.pymonk.view.dialogs.progress_overview_dialog\
-    import ProgressOverviewDialog
+from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog import ProgressOverviewDialog
 
 
 class DialogLogHandler(logging.Handler):

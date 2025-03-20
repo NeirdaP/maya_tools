@@ -7,8 +7,7 @@ from qtpy.QtGui import QColor, QPalette
 
 from smks_core.src.logging import LOGGER, get_, Indent
 from smks_core.src.python.maths.vectors.data_formats import Vector2
-from supa.lib.py_tools.features.pymonk.view.dialogs.widgets.\
-    limb_type_combo_box import LimbTypeComboBox
+from supa.lib.py_tools.features.pymonk.views.widgets.limb_type_combo_box import LimbTypeComboBox
 from supa.lib.py_tools.qt.widgets.buttons.check_button import CheckButton
 from supa.lib.py_tools.qt.widgets.combo_boxes.axis_2d_combo_box import (
     Axis2DComboBox)

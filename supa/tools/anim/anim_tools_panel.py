@@ -1,5 +1,5 @@
 """fix_skin Module."""
-from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller import \
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_controller import \
     PymonkViewController
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
@@ -38,15 +38,15 @@ class AnimToolsPanel(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         import warnings
-        from supa.lib.py_tools.features.pymonk.model.pymonk_model import \
+        from supa.lib.py_tools.features.pymonk.models.pymonk_model import \
             PymonkModel
-        from supa.lib.py_tools.features.pymonk.view.anim_tools_view import (
-            AnimToolsView)
+        from supa.lib.py_tools.features.pymonk.views.main_anim_tools_window import (
+            MainAnimToolsWindow)
         from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
         warnings.filterwarnings("ignore", category=UserCancelledWarning)
         self._model = PymonkModel()
-        self._view = AnimToolsView()
+        self._view = MainAnimToolsWindow()
         controller = PymonkViewController(model=self._model, view=self._view)
         controller.set_controller()
         controller.show_view(dockable=True)

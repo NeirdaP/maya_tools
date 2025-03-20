@@ -8,8 +8,7 @@ from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.exceptions.builders import EyeLocSelectionError
 from smks_core.src.pymonk.maya.limb_tools import add_child_limb
 
-from supa.lib.py_tools.features.pymonk.controller.pymonk_view_controller\
-    import PymonkViewController
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController
 
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 

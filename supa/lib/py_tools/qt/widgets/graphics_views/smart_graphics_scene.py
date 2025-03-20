@@ -9,17 +9,17 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
 from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.python.object_types import check_type
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.background_pixmap import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     BackgroundGraphicsPixmapItem
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.badge_graph_nodes import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     BadgeGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_edge import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     Edge
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     GraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.limb_graph_nodes import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     LimbNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.pymonk_icon import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     PymonkIcon
 
 

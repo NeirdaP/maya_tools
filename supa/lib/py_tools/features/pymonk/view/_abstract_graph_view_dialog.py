@@ -8,11 +8,11 @@ from supa.lib.py_tools.features.pymonk.view._abstract_view_dialog import (
     _AbstractViewDialog)
 from supa.lib.py_tools.features.pymonk.view.body.pymonk_body_widget import (
     PymonkBodyWidget)
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.badge_graph_nodes import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     BadgeGraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.graph_node import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     GraphNode
-from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.limb_graph_nodes import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
     LimbNode
 
 
