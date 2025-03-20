@@ -76,6 +76,7 @@ class MassSkinExportWidget(QWidget):
             return self.file_path
 
     def set_controller(self, controller):
+        """TODO - Implement Properly using signals"""
         self._controller = controller
         self.mass_import_skin_button.subscribe(
                 controller.import_skin_weight_on_selected)

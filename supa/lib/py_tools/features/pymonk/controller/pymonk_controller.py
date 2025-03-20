@@ -4,6 +4,10 @@ from typing import List
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.pymonk.asset import Asset
+from smks_core.src.pymonk.controllers._pymonk_asset_controller import \
+    _PymonkAssetController
+from smks_core.src.pymonk.controllers._pymonk_guides_controller import \
+    _PymonkGuidesController
 from smks_core.src.pymonk.exceptions.limbs.guides import ExistingGuidesError
 from smks_core.src.pymonk.maya.limb_part_tools.limb_build_tools import \
     delete_limb_and_children
@@ -37,11 +41,16 @@ from supa.lib.py_tools.qt.decorators import show_error_dialog
 
 
 class PymonkController(PymonkViewController):
+    """
+    Concern: Managing the View and Graph Related Sub-Controllers
+    """
     def __init__(self, model, view):
         super().__init__(model, view)
         self.read_only = False
         self._graph_controller = _PymonkGraphViewController(model, view)
         self._context_menu_controller = ContextMenuController(view)
+        self._asset_controller = _PymonkAssetController()
+        self._guides_controller = _PymonkGuidesController()
 
         self._signal_to_slot_dict.update({
             view.context_menu_requested:
@@ -74,6 +83,9 @@ class PymonkController(PymonkViewController):
             view.set_background_clicked: self.set_background_path,
             view.select_additional_anims_clicked: self.select_additional_anims,
             view.show_log_clicked: self.show_progress_dialog,
+
+            view.print_guides_matrix_clicked:
+                self._guides_controller.print_guides_matrix_dict
         })
 
     # region Properties

@@ -44,6 +44,9 @@ from supa.lib.py_tools.shared_controllers.skin_view_controller import (
 
 
 class PymonkViewController(_PymonkViewAnimController):
+    """
+    Concern: Handling user action from a simple view (Anim Tools)
+    """
     class ModesEnum:
         LIMBS = 'Limbs'
         GUIDES = 'Guides'

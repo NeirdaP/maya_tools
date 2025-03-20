@@ -74,11 +74,11 @@ class _PymonkGraphViewController(BaseMVCController):
         self._pixmaps = {}
         self._landmarks = []
 
+    # region Properties
     @property
     def graph_to_maya_node(self):
         return self._graph_to_maya_node
 
-    # region Properties
     @property
     def selected_graph_nodes(self):
         return self.view.selected_graph_nodes

@@ -38,7 +38,7 @@ class _PymonkViewGuidesControllers(_PymonkViewAssetController):
         """
         Create asset guides for every limb of the asset.
         """
-        self.close_node_editor()
+        self.maya_controller.close_node_editor()
         self.progress_dialog.start(asset, asset.size)
         asset.build_all_guides()
         self.import_latest_guides_placement()

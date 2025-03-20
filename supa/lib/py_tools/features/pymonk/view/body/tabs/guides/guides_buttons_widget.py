@@ -7,6 +7,7 @@ from supa.lib.py_tools.qt.widgets.icons import SmartIcon
 
 class GuidesButtonsWidget(AbstractButtonsWidget):
 
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
@@ -31,6 +32,7 @@ class GuidesButtonsWidget(AbstractButtonsWidget):
         self.layout().addLayout(grid_layout)
 
     def set_controller(self, ctrl):
+        """TODO - Restore properly with Signal"""
         super().set_controller(ctrl)
 
         settings = {

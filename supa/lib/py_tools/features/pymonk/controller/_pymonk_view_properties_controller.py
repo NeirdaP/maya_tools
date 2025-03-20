@@ -35,8 +35,12 @@ class _PymonkViewPropertiesControllers(PymonkModelController):
 
     # region Properties
     @property
-    def view_controller(self):
+    def view_controller(self) -> DialogFactory:
         return self._view_controller
+
+    @property
+    def maya_controller(self) -> PymonkMayaViewController:
+        return self._maya_controller
 
     @property
     def view(self) -> PymonkView:
