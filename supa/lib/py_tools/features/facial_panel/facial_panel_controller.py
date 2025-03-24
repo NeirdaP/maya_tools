@@ -9,11 +9,11 @@ from smks_core.src.pipe.config import (RESULTS_SET_NAME, HIDE_SET_NAME,
 
 from smks_core.src.maya.rigging.facial.create import shape_network, base_rig
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.src.pymonk.limbs import PymonkMayaController
+from smks_core.src.pymonk.core.limbs import PymonkMayaController
 from smks_core.src.maya.rigging.selection_sets import create_set
 
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 from supa.third_party.max_scripts.modrig_duplicate import for_rig_naming
 from supa.third_party.max_scripts.rivet_tool import Facial_Tool
 

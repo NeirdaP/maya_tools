@@ -1,6 +1,6 @@
 from smks_core.src.logging import LOGGER
-
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import GraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.graph_node import \
+    GraphNode
 
 
 class LimbNode(GraphNode):

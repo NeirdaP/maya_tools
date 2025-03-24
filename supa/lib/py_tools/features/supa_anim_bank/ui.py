@@ -10,7 +10,7 @@ from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.python import get_current_user
 from supa.lib.py_tools.features.supa_anim_bank.enums import UiColor
 
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 
 from supa.lib.py_tools.features.supa_anim_bank import controller
 from supa.lib.py_tools.features.supa_anim_bank import path
@@ -19,8 +19,8 @@ from supa.lib.py_tools.features.supa_anim_bank import data_manager
 from supa.lib.py_tools.features.supa_anim_bank import model
 from supa.lib.py_tools.features.supa_anim_bank import import_widget
 from supa.lib.py_tools.features.supa_anim_bank import export_widget
-from supa.lib.py_tools.qt.styles.utils import get_colored_style, get_style
-from supa.lib.py_tools.qt.styles.enums import AlignType
+from smks_core.src.qt.styles.utils import get_colored_style, get_style
+from smks_core.src.qt.styles.enums import AlignType
 
 
 class Ui(MayaDialog):

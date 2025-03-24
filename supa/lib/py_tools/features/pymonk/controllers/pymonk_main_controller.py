@@ -1,56 +1,108 @@
+import logging
 import traceback
-from typing import List
+from typing import List, Optional
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.pymonk.asset import Asset
-from smks_core.src.pymonk.controllers._pymonk_asset_controller import \
-    _PymonkAssetController
-from smks_core.src.pymonk.controllers._pymonk_guides_controller import \
-    _PymonkGuidesController
-from smks_core.src.pymonk.exceptions.limbs.guides import ExistingGuidesError
-from smks_core.src.pymonk.maya.limb_part_tools.limb_build_tools import \
-    delete_limb_and_children
-from smks_core.src.pymonk.maya.limb_part_tools.limb_geometries import (
+from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
+from smks_core.src.maya.selection.pymel import get_selected_deformables
+from smks_core.src.pymonk.api.facades.pymonk_facade import PymonkFacade
+from smks_core.src.pymonk.api.facades.pymonk_guides_facade import (
+    PymonkGuidesFacade)
+from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
+from smks_core.src.pymonk.core.assets.asset import Asset
+from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
+    _PymonkAssetController)
+
+from smks_core.src.pymonk.core.exceptions.limbs.guides import (
+    ExistingGuidesError)
+from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
+    delete_limb_and_children)
+from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (
     add_limb_geometries, remove_limb_geometries)
-from smks_core.src.pymonk.maya.limb_tools import add_child_limb
-from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
-from smks_core.src.pymonk.maya.maya_assets.maya_asset_tools import \
-    get_maya_asset_from_root_limb_model
-from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import \
-    parent_limb_models
-from smks_core.src.pymonk.maya.maya_limb_models.utils import \
-    get_selected_limb_models
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.core.maya.limb_tools import (add_child_limb,
+                                                       set_follower_limbs_from_selection)
+from smks_core.src.pymonk.core.maya.limb_type_tools import (
+    get_maya_limb_from_model)
+from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
+    get_maya_asset_from_root_limb_model)
+
+from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
+    parent_limb_models)
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import \
+    MayaLimbModel
+from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
+    update_limb_models, get_selected_limb_models)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
-from supa.lib.py_tools.features.pymonk.controllers._decorators import \
-    update_asset_display
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers._pymonk_graph_view_controller import _PymonkGraphViewController
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.context_menu_controller import \
-    ContextMenuController
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_controller import \
-    PymonkViewController
-from supa.lib.py_tools.features.pymonk.views.dialogs.change_limb_type_dialog import \
-    ChangeLimbTypeDialog
+from supa.lib.py_tools.features.pymonk.controllers._decorators import (
+    update_asset_display)
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
+    _pymonk_graph_view_controller import _PymonkGraphViewController
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers._pymonk_view_anim_facade import \
+    _PymonkViewAnimFacade
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_asset_controller import \
+    PymonkViewAssetController
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
+    context_menu_controller import ContextMenuController
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.factories.dialog_factory import \
+    DialogFactory
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
+    pymonk_view_controller import PymonkViewController
+from supa.lib.py_tools.features.pymonk.facades.pymonk_view_guides_facade import \
+    PymonkViewGuidesFacade
+
+from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import (
+    DialogLogHandler)
+from supa.lib.py_tools.features.pymonk.views.dialogs.change_limb_type_dialog\
+    import ChangeLimbTypeDialog
 from supa.lib.py_tools.features.pymonk.views.dialogs.confirm_dialog import (
     ConfirmDialog)
-from supa.lib.py_tools.features.pymonk.view.utils import LimbAttributeChange
-from supa.lib.py_tools.qt.decorators import show_error_dialog
+from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog import \
+    ProgressOverviewDialog
+from supa.lib.py_tools.features.pymonk.views.utils import LimbAttributeChange
+from smks_core.src.qt.decorators import show_error_dialog
 
 
-class PymonkMainController(PymonkViewController):
+class PymonkMainController:
     """
-    Concern: Managing the View and Graph Related Sub-Controllers
+    Concern: Handle the glue between the View and the Models
     """
     def __init__(self, model, view):
-        super().__init__(model, view)
-        self.read_only = False
+        self._model = model
+        self._view = view
+
+        self._assets_facade = AssetsFacade()
+        self._pymonk_facade = PymonkFacade()
+        self._maya_view = MayaViewFacade()
+        self._guides_facade = PymonkGuidesFacade()
+        self._anim_facade = _PymonkViewAnimFacade()
+
+        self._asset_controller = _PymonkAssetController()
+        self._view_asset_controller = PymonkViewAssetController()
+        self._view_guides_facade = PymonkViewGuidesFacade()
+
+        self._dialog_factory = DialogFactory(model, view)
+
+        self._progress_dialog = ProgressOverviewDialog('Pymonk Log', view)
+        # Create the custom logging handler
+        self._handler = DialogLogHandler()
+        self._handler.setLevel(logging.DEBUG)
+        self._handler.set_dialog(self._progress_dialog)
+
+        # Create a logger and attach the handler
+        self._log = logging.getLogger(__name__)
+        self._log.setLevel(logging.DEBUG)
+        self._log.addHandler(self._handler)
+
+        self._view_controller = PymonkViewController(model, view)
         self._graph_controller = _PymonkGraphViewController(model, view)
         self._context_menu_controller = ContextMenuController(view)
-        self._asset_controller = _PymonkAssetController()
-        self._guides_controller = _PymonkGuidesController()
 
+        # Signals management
+        self._signal_to_slot_dict = self._view_controller.signal_to_slot_dict
         self._signal_to_slot_dict.update({
             view.context_menu_requested:
                 self._context_menu_controller.get_and_open_context_menu,
@@ -70,9 +122,10 @@ class PymonkMainController(PymonkViewController):
 
             # LimbsButtonsWidget
             view.export_preset_clicked:
-                self.export_preset_from_asset_structure,
-            view.print_asset_structure_clicked: self.print_asset_structure,
-            view.update_limb_models_clicked: self.update_limb_models,
+                self._asset_controller.export_preset_from_asset_structure,
+            view.print_asset_structure_clicked:
+                self._asset_controller.print_asset_structure,
+            view.update_limb_models_clicked: update_limb_models,
             # view.select_and_apply_preset_clicked: self.change_limb_type,
             view.change_limb_type_clicked: self.change_limb_type,
 
@@ -80,25 +133,49 @@ class PymonkMainController(PymonkViewController):
             view.refresh_clicked: self.update_current_asset_display,
             view.fit_view_clicked: self._graph_controller.fit_view,
             view.set_background_clicked: self.set_background_path,
-            view.select_additional_anims_clicked: self.select_additional_anims,
+            view.select_additional_anims_clicked:
+                self._anim_facade.select_additional_anims,
             view.show_log_clicked: self.show_progress_dialog,
 
             view.print_guides_matrix_clicked:
-                self._guides_controller.print_guides_matrix_dict
+                self._guides_facade.print_guides_matrix_dict
         })
 
     # region Properties
     @property
-    def current_root_limb_model(self):
+    def model(self):
+        return self._model
+
+    @property
+    def view(self):
+        return self._view
+
+    @property
+    def asset_controller(self) -> _PymonkAssetController:
+        return self._asset_controller
+
+    @property
+    def root_limb_models(self):
+        return self._assets_facade.root_limb_models
+
+    @property
+    def assets(self):
+        return self._assets_facade.assets
+
+    @property
+    def selected_root_limb_model(self) -> Optional[MayaLimbModel]:
+        """
+        Returns:
+            MayaLimbModel root, based on model's current_root_limb_model_index.
+        """
         models = self.root_limb_models
         if not models:
             return None
-        result = models[self.model.current_root_limb_model_index]
-        return result
+        return models[self.model.current_root_limb_model_index]
 
     @property
-    def current_asset(self):
-        model = self.current_root_limb_model
+    def selected_asset(self):
+        model = self.selected_root_limb_model
         if not model:
             return None
         # current_asset = MayaAsset(model) if model else None
@@ -117,7 +194,7 @@ class PymonkMainController(PymonkViewController):
 
     @property
     def last_selected_limb(self):
-        limb_model = self.asset_controller.get_last_selected_limb_model()
+        limb_model = self._graph_controller.get_last_selected_limb_model()
         if not limb_model:
             return None
         limb = self.model.limbs.get(limb_model)
@@ -164,20 +241,20 @@ class PymonkMainController(PymonkViewController):
         if self.assets:
             self.update_current_asset_display()
 
-        self.view.set_asset_namespaces(self.asset_namespaces)
-        self.show_view()
+        self.view.set_asset_namespaces(self._assets_facade.asset_namespaces)
+        self._view_controller.show_view()
 
     @update_asset_display
     def create_asset(self):
-        return super().create_asset()
+        return self._view_asset_controller.create_asset()
 
     @update_asset_display
     def create_asset_guides_and_msh_grp(self):
-        super().create_asset_guides_and_msh_grp()
+        self._view_controller.create_asset_guides_and_msh_grp()
 
     @update_asset_display
     def delete_asset(self):
-        super().delete_asset()
+        self._view_controller.delete_asset()
 
     @update_asset_display
     def rename_asset(self):
@@ -185,24 +262,25 @@ class PymonkMainController(PymonkViewController):
         Rename existing asset by setting a new name in the
         'asset_name' attribute of the 'root' LimbLoc instance in the scene.
         """
-        super().rename_asset()
+        self._view_asset_controller.rename_asset()
+
     @update_asset_display
     def select_and_apply_preset(self):
         """
         Apply an asset preset like biped, quadruped insect or arachnid to the
         current asset.
         """
-        super().select_and_apply_preset()
+        self._view_asset_controller.select_and_apply_preset()
 
     @update_asset_display
     def set_follower_limbs(self):
-        self._set_follower_limbs(self.selected_limbs)
+        set_follower_limbs_from_selection(self.selected_limbs)
 
     @update_asset_display
     def set_background_path(self):
         """Set a background image file path"""
         path = self.maya_controller.get_file_path()
-        self.current_asset.background_path = path
+        self.selected_asset.background_path = path
 
     @undoable
     @show_error_dialog
@@ -244,14 +322,14 @@ class PymonkMainController(PymonkViewController):
             *args:
             **kwargs:
         """
-        super().reparent_limb(*args, **kwargs)
+        self._asset_controller.reparent_limb(*args, **kwargs)
 
     def add_child_limb_on_hovered(self):
-        self._add_child_limb_to_limbs(self.current_asset, self.target_limbs)
+        self._add_child_limb_to_limbs(self.selected_asset, self.target_limbs)
 
     def add_child_limb_on_selected(self):
         """ """
-        self._add_child_limb_to_limbs(self.current_asset, self.selected_limbs)
+        self._add_child_limb_to_limbs(self.selected_asset, self.selected_limbs)
 
     def update_current_asset_display(self):
         """
@@ -259,7 +337,7 @@ class PymonkMainController(PymonkViewController):
         state of the asset.
         """
         try:
-            self._graph_controller.update_asset_display(self.current_asset)
+            self._graph_controller.update_asset_display(self.selected_asset)
         except Exception as e:
             traceback.print_exc()
             self.log.error(f'{e} occurred when trying to update the current '
@@ -282,7 +360,7 @@ class PymonkMainController(PymonkViewController):
         """
         Mirror all sided limbs that should be mirrored
         """
-        super().mirror_asset_limbs()
+        self._view_asset_controller.mirror_asset_limbs()
 
     @update_asset_display
     def import_asset_structure(self):
@@ -290,13 +368,14 @@ class PymonkMainController(PymonkViewController):
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
-        self._import_asset_structure(asset=self.current_asset)
+        self._view_asset_controller._import_asset_structure(
+                asset=self.selected_asset)
 
     @undoable
     @show_error_dialog
     def mirror_limb_guides(self):
         for target_limb in self.target_limbs:
-            target_limb.mirror_guides(from_side=self.from_side,
+            target_limb.mirror_guides(from_side=self.model.from_side,
                                       mirror_vector=self.mirror_vector,
                                       custom_shapes=False)
             # self.asset_controller.mirror_limb_guides(target_limb,
@@ -309,27 +388,30 @@ class PymonkMainController(PymonkViewController):
         """
         dialog = ConfirmDialog('Do you really want to delete all the guides?')
         if dialog.exec_():
-            self._delete_asset_guides(asset=self.current_asset)
+            self._view_guides_facade._delete_asset_guides(
+                    asset=self.selected_asset)
 
     @update_asset_display
     def delete_asset_limbs(self):
-        self._delete_asset_limbs(asset=self.current_asset)
+        self._view_asset_controller._delete_asset_limbs(
+                asset=self.selected_asset)
 
     @undoable
     @show_error_dialog
     def add_limb_geometries_on_hovered(self):
-        geometries = self.maya_controller.selected_deformables
+        geometries = get_selected_deformables()
         amount = len(geometries)
         for limb in self.target_limbs:
             add_limb_geometries(limb, geometries)
-            self.message(f'Added {amount} geometries to {limb}.')
+            self._maya_view.message(f'Added {amount} geometries to'
+                                        f' {limb}.')
 
     @undoable
     @show_error_dialog
     def remove_limb_geometries_from_hovered(self):
         for limb in self.target_limbs:
             remove_limb_geometries(limb)
-            self.message(f'Removed all geometries from {limb}.')
+            self._maya_view.message(f'Removed all geometries from {limb}.')
 
     @undoable
     @show_error_dialog
@@ -359,7 +441,8 @@ class PymonkMainController(PymonkViewController):
     (you need to create an asset and build its guides first).
         """
         self.show_progress_dialog('build_asset_rig')
-        self._build_asset_rig(asset=self.current_asset, rebuild=rebuild)
+        self._view_controller._build_asset_rig(asset=self.selected_asset,
+                                               rebuild=rebuild)
 
     @measure_elapsed_time
     @undoable
@@ -368,7 +451,8 @@ class PymonkMainController(PymonkViewController):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
-        self._build_or_rebuild_asset_rig(asset=self.current_asset)
+        self._view_controller._build_or_rebuild_asset_rig(
+                asset=self.selected_asset)
 
     @undoable
     @show_error_dialog
@@ -380,6 +464,11 @@ class PymonkMainController(PymonkViewController):
         target_limbs = self.target_limbs
         for limb in target_limbs:
             limb.delete_rig()
+
+    def show_progress_dialog(self, title: str=None):
+        if title:
+            self._log.info(f'\n{title}')
+        self._progress_dialog.show()
 
     def get_limb_edit_action_settings(self):
         """
@@ -454,7 +543,7 @@ class PymonkMainController(PymonkViewController):
         """
         child_limb_settings = self._get_user_limb_settings()
         LOGGER.info(f'child_limb_settings: {child_limb_settings}')
-        self.progress_dialog.start(asset, len(limbs))
+        self._progress_dialog.start(asset, len(limbs))
         for limb in limbs:
             # child_limb = asset.structure.add_child_limb(limb,
             #                                           child_limb_settings)
@@ -465,7 +554,7 @@ class PymonkMainController(PymonkViewController):
             LOGGER.info(f'Added new Child limb {child_limb} to {limb}.')
             LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
             LOGGER.info(f'child_limb.type: {child_limb.type}.')
-            self.log.info(f'Added new Child limb {child_limb} to {limb}.')
+            self._log.info(f'Added new Child limb {child_limb} to {limb}.')
 
     @undoable
     @show_error_dialog

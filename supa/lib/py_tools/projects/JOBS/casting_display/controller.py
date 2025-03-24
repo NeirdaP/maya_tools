@@ -4,8 +4,8 @@ from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
     import JobsKitsuController
 from supa.lib.py_tools.projects.JOBS.casting_display.config import (
     RIG_COMPOUND_GRP_NAME)
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.widgets.message_widget import MessageWidget
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.blocks.message_widget import MessageWidget
 
 
 class CastingDisplay(object):

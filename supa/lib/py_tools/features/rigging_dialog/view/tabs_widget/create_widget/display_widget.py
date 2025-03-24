@@ -3,8 +3,8 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QComboBox,
                             QSizePolicy)
 
 from smks_core.src.python.functions import get_tool_tip_from_function
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class DisplayWidget(QWidget):

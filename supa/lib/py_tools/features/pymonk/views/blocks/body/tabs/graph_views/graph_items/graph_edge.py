@@ -7,7 +7,8 @@ from qtpy.QtWidgets import QGraphicsItem
 
 from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.python.maths.constants import PI
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import GraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.graph_node import \
+    GraphNode
 
 
 class Edge(QGraphicsItem):

@@ -6,11 +6,11 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.rigging.smart_create import Mode
 
-from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
+from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
 from smks_core.src.python.functions import (get_nice_name_from_function,
                                             get_tool_tip_from_function)
-from supa.lib.py_tools.qt.widgets.resize_controller_ui import (
+from smks_core.src.qt.blocks.resize_controller_layout import (
     ResizeControllerLayout)
 
 

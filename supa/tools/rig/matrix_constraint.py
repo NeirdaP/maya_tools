@@ -29,8 +29,7 @@ class MatrixConstraint(AMTool):
 
     def run(self, session, environment, context_oid):
         super(MatrixConstraint, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.widgets import matrix_constraint_ui
-        ui = matrix_constraint_ui.MatrixConstraintUi()
+        ui = matrix_constraint_ui.MatrixConstraintDialog()
         ui.show()
 
 

@@ -1,6 +1,6 @@
 import traceback
-from supa.lib.py_tools.qt.dialogs.animation_dialog import (AnimationUiModel,
-                                                           AnimationUi)
+from smks_core.src.qt.dialogs import (AnimationUiModel,
+                                      AnimationUi)
 
 try:
     force_init_model = True

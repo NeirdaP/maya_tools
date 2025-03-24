@@ -15,8 +15,8 @@ from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
                                                          store_reset_data)
 from smks_core.src.pipe.kabaret.burrow.exceptions import BakeOutputError
-from smks_core.src.pymonk.controllers.pymonk_sub_controllers_manager import (
-    PymonkSubControllersManager)
+from smks_core.src.pymonk.api.facades.pymonk_facade import (
+    PymonkFacade)
 from supa.lib.py_tools.projects.JOBS.decorators import try_report
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\
     import JobsKitsuController
@@ -35,7 +35,7 @@ class AbstractPatcher(object):
         self.log = logger
         self.report = Report('Patch', item_type='item')
         self.namespace = NAMESPACE
-        self.pymonk_controller = PymonkSubControllersManager()
+        self.pymonk_controller = PymonkFacade()
         self.pymonk_asset = self.pymonk_controller.asset
         self.kitsu = JobsKitsuController()
         self.casting = self.kitsu.get_asset_casting(self.asset_name)

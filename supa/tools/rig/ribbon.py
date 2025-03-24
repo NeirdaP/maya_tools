@@ -1,4 +1,8 @@
+from smks_core.src.exceptions import SelectionError
 from smks_core.src.maya.rigging.switch_kinematics import get_limb
+from smks_core.src.pymonk.core.maya.builders.rig_builders.ribbon_rig_builder\
+    import RibbonRigBuilder
+from smks_core.src.pymonk.core.maya.pymonk_maya_facade import PymonkMayaFacade
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -28,12 +32,7 @@ class Ribbon(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from smks_core.src.pymonk.maya.builders.rig_builders.ribbon_rig_builder import RibbonRigBuilder
-        from smks_core.src.exceptions import SelectionError
-        from smks_core.src.pymonk.maya.pymonk_maya_model import \
-            PymonkMayaModel
-
-        pymonk_controller = PymonkMayaModel()
+        pymonk_controller = PymonkMayaFacade()
         selected_limb_models = pymonk_controller.selected_limb_models
         if len(selected_limb_models) > 1:
             raise SelectionError(f'Expected only 1 PymelLimb, got '

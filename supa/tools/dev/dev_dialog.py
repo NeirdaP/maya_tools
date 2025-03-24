@@ -46,7 +46,7 @@ class DevDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs.dev_dialog import DevDialog
+        from smks_core.src.qt.dialogs import DevDialog
 
         self.ui = DevDialog()
         self.ui.show()

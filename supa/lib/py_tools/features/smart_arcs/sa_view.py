@@ -3,11 +3,12 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGroupBox,
                                QLineEdit)
 
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER
 
-from supa.lib.py_tools.qt.config import Color
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.utils import CustomPalette
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class SmartArcsView(QWidget):
@@ -50,7 +51,8 @@ class SmartArcsView(QWidget):
         select_button = buttons.get('select')
         delete_button = buttons.get('delete')
 
-        delete_button.setPalette(qt_tools.CustomPalette(Color.RED).get())
+        delete_button.setPalette(CustomPalette(
+                PrefColor.ORANGE_RED.value).get())
         model_layout = QVBoxLayout()
         v_layout = QVBoxLayout()
         h_layout = QHBoxLayout()
@@ -72,7 +74,8 @@ class SmartArcsView(QWidget):
             columns[column].addWidget(group)
             if ro_state:
                 line.setReadOnly(ro_state)
-                line.setPalette(qt_tools.CustomPalette(Color.GREY).get())
+                line.setPalette(CustomPalette(
+                        PrefColor.MAYA_BUTTON.value).get())
             self.labels[attribute] = line
         columns[1].addWidget(delete_button)
         for column in columns:

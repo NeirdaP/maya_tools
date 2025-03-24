@@ -15,7 +15,7 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 
 from supa.lib.py_tools.projects.JOBS.patches.config import (LINEUP_SIZE_ATTR,
                                                             WIRE_NAME)
-from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 
 
 def unlock_lineup_size():

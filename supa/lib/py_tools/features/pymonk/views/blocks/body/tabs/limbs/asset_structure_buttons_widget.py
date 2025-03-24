@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
-from supa.lib.py_tools.qt.buttons.round_buttons import RoundButton
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 
 
 class AssetStructureButtonsWidget(QWidget):

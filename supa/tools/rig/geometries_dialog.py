@@ -28,7 +28,7 @@ class GeometriesDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs.geometries_dialog import (
+        from smks_core.src.qt.dialogs.geometries_dialog import (
             GeometriesDialog)
         from smks_core.src.maya.models.rigging_model import MayaRiggingModel
 

@@ -9,7 +9,7 @@ from . import window
 from . import list_widget
 from .. utils import file
 from .. utils import mesh as utils_mesh
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 
 SMKS_ATTR = 'smks_asset_name'
 

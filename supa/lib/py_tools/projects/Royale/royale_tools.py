@@ -26,7 +26,7 @@ from smks_core.src.maya.rigging.attributes.vray import get_item_vray_user_attr_n
 from smks_core.src.maya.rigging.connections import get_out_msh
 from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
 from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
-from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (transfer_skin,
+from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (transfer_skin,
                                                                     remove_unused_influences)
 
 from smks_core.src.maya.nodes.shapes.tools import is_mesh

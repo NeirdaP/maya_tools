@@ -42,7 +42,7 @@ class AnimToolsPanel(AMTool):
             PymonkModel
         from supa.lib.py_tools.features.pymonk.views.main_anim_tools_window import (
             MainAnimToolsWindow)
-        from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+        from smks_core.src.qt.exceptions import UserCancelledWarning
 
         warnings.filterwarnings("ignore", category=UserCancelledWarning)
         self._model = PymonkModel()

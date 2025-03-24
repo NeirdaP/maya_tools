@@ -1,7 +1,8 @@
 from qtpy.QtCore import Qt
 
-from smks_core.src.pymonk.enums.guides_enum import GuideType
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import _AbstractGraphNodeSubPart
+from smks_core.src.pymonk.core.enums.guides_enum import GuideType
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items._abstract_graph_node_sub_part import \
+    _AbstractGraphNodeSubPart
 
 
 class GuideGraphNode(_AbstractGraphNodeSubPart):

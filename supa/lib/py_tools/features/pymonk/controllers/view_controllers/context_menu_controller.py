@@ -1,10 +1,10 @@
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus import \
-    AssetEditMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.context_menu import \
-    ContextMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus import \
-    LimbEditMenu
+from supa.lib.py_tools.features.pymonk.views.context_menus.asset_context_menus\
+    import AssetEditMenu
+from supa.lib.py_tools.features.pymonk.views.context_menus.context_menu import(
+    ContextMenu)
+from supa.lib.py_tools.features.pymonk.views.context_menus.limb_context_menus\
+    import LimbEditMenu
 
 
 class ContextMenuController(object):

@@ -34,7 +34,7 @@ class ListsDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs import lists_dialog
+        from smks_core.src.qt.dialogs import lists_dialog
         self.dialog = lists_dialog.ListsDialog()
         self.dialog.show()
 

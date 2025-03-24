@@ -1,9 +1,9 @@
-from smks_core.src.pymonk.maya.limb_part_tools.anims.display import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.display import (
     set_level_of_detail_recursively)
+from smks_core.src.qt.blocks.layouts.utils import add_grid_layout
 from supa.lib.py_tools.features.pymonk.views.widgets.lod_slider import LodSlider
-from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import (
+from supa.lib.py_tools.features.pymonk.views.blocks._abstract_buttons_widget import (
     AbstractButtonsWidget)
-from supa.lib.py_tools.qt.layouts.utils import add_grid_layout
 
 
 class AnimPickerButtonsWidget(AbstractButtonsWidget):

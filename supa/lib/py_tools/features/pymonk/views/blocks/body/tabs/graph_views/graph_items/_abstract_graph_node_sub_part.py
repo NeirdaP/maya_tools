@@ -4,7 +4,8 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtGui import QTextOption
 from qtpy.QtCore import Qt
 
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import SmartGraphicsItem
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items._abstract_graph_node import \
+    SmartGraphicsItem
 
 
 class _AbstractGraphNodeSubPart(SmartGraphicsItem):

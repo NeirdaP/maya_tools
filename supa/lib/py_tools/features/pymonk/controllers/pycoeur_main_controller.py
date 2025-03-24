@@ -1,22 +1,21 @@
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.controllers.pycoeur_anim_controller import \
-    PycoeurAnimController
-from smks_core.src.pymonk.controllers.pycoeur_asset_controller import \
-    PycoeurAssetController
-from smks_core.src.pymonk.controllers.pycoeur_limb_controller import \
-    PycoeurLimbController
+from smks_core.src.pymonk.api.controllers.pycoeur_anim_controller import (
+    PycoeurAnimController)
+from smks_core.src.pymonk.api.controllers.pycoeur_limb_controller import (
+    PycoeurLimbController)
 
 from smks_core.src.python.time import measure_elapsed_time
 
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers._pymonk_graph_view_controller import _PymonkGraphViewController
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_controller import \
-    PymonkViewController
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
+    _pymonk_graph_view_controller import _PymonkGraphViewController
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
+    pymonk_view_controller import PymonkViewController
 from supa.lib.py_tools.features.pymonk.exceptions import GraphFocusError
-from supa.lib.py_tools.features.pymonk.view.context_menus.anim_context_menu \
+from supa.lib.py_tools.features.pymonk.views.context_menus.anim_context_menu\
     import AnimAnimateMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menus \
+from supa.lib.py_tools.features.pymonk.views.context_menus.asset_context_menus\
     import AssetAnimateMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menus \
+from supa.lib.py_tools.features.pymonk.views.context_menus.limb_context_menus\
     import LimbAnimateMenu
 
 
@@ -62,10 +61,11 @@ class PycoeurMainController(PymonkViewController):
             context_menu.set_controller(controller)
             return context_menu
 
-        asset = self.current_asset
+        asset = self.selected_asset
         if asset:
             context_menu = AssetAnimateMenu()
-            controller = PycoeurAssetController(asset, self.model, self.view)
+            # controller = PycoeurAssetController(asset, self.model, self.view)
+            controller = PymonkViewController(self.model, self.view)
             context_menu.set_controller(controller)
             return context_menu
 

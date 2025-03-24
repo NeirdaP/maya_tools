@@ -1,6 +1,6 @@
 from supa.lib.py_tools.features.path_manager.path_controller import (
     PathController)
-from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
+from smks_core.src.qt.blocks.file_path_widget import FilePathWidget
 
 
 class TaskPathController(PathController):

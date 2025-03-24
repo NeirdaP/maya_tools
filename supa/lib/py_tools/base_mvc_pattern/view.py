@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QVBoxLayout, QWidget
 
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class BaseMVCView(MayaDialog):

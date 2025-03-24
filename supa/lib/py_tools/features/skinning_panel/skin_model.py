@@ -1,10 +1,9 @@
 """Rigging Panel Model."""
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     InfluenceAssociation, SurfaceAssociation)
-from smks_core.src.python.properties import init_model_property
 
 
-class SkinViewModel(object):
+class SkinViewModel:
 
     def __init__(self):
         super().__init__()

@@ -1,9 +1,10 @@
 from qtpy.QtWidgets import QCheckBox, QHBoxLayout
 
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.features.pymonk.view._headers import PycoeurHeader
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from supa.lib.py_tools.features.pymonk.views.blocks.headers.pycoeur_header import \
+    PycoeurHeader
 
-from supa.lib.py_tools.features.pymonk.view._abstract_view_dialog import _AbstractViewDialog
+from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_view_dialog import _AbstractViewDialog
 from supa.lib.py_tools.features.pymonk.views.blocks.footers.anim_tools_footer_layout import AnimToolsFooterWidget
 
 

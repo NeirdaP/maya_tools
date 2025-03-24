@@ -1,5 +1,6 @@
-from supa.lib.py_tools.features.pymonk.view._headers import PycoeurHeader
-from supa.lib.py_tools.features.pymonk.view._abstract_graph_view_dialog import _AbstractGraphViewDialog
+from supa.lib.py_tools.features.pymonk.views.blocks.headers.pycoeur_header import \
+    PycoeurHeader
+from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.view.body.picker_body_widget import (
     PycoeurBodyWidget)

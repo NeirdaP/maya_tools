@@ -4,11 +4,10 @@ from qtpy.QtWidgets import (QGroupBox, QLabel, QVBoxLayout, QGridLayout,
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.python.properties import ctrl_property
-from supa.lib.py_tools.qt.widgets.combo_boxes.naming_convention_combo_box\
-    import NamingConventionComboBox
-from supa.lib.py_tools.qt.widgets.combo_boxes.sides_combo_box import (
+from smks_core.src.qt.widgets.combo_boxes.naming_convention_combo_box import NamingConventionComboBox
+from smks_core.src.qt.widgets.combo_boxes.sides_combo_box import (
     SidesComboBox)
-from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
+from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 
 
 class OptionsGroupBox(QGroupBox):
@@ -62,7 +61,7 @@ class OptionsGroupBox(QGroupBox):
 
     @property
     def maya_controller(self):
-        return self.controller.maya_controller
+        return self.controller.maya_facade
 
     @property
     def naming_convention_controller(self):

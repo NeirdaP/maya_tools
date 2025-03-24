@@ -43,7 +43,7 @@ class ShapeToolsDialog(AMTool):
             ShapeToolsDialog as View)
         from supa.lib.py_tools.features.shape_tools.shape_tools_controller \
             import ShapeToolsController as Controller
-        from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+        from smks_core.src.qt.exceptions import UserCancelledWarning
 
         warnings.filterwarnings("ignore", category=UserCancelledWarning)
         self._model = Model()

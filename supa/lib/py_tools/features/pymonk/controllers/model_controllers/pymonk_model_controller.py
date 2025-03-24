@@ -1,26 +1,21 @@
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 
 from smks_core.src.maya.decorators import undoable
 
 
-from smks_core.src.pymonk.limbs.settings.tools import get_default_limb_settings
+from smks_core.src.pymonk.core.limbs.settings.tools import (
+    get_default_limb_settings)
+from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
-from smks_core.src.pymonk.controllers.pymonk_controller import PymonkBaseController
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from supa.lib.py_tools.features.pymonk.models.pymonk_model import PymonkModel
 
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.maya_panels import close_node_editors_windows
+from smks_core.src.qt.decorators import show_error_dialog
 
 
-class PymonkModelController(PymonkBaseController):
-    def __init__(self):
-        super().__init__()
-
-    @staticmethod
-    def close_node_editor():
-        close_node_editors_windows()
+class PymonkModelController:
+    def __init__(self, model):
+        self._model = model
 
     @property
     def model(self) -> PymonkModel:
@@ -75,11 +70,9 @@ class PymonkModelController(PymonkBaseController):
         self.close_node_editor()
         self.model.limbs.target_limb_model.build_mod()
 
-    @undoable
     @show_error_dialog
     def build_limb_rig(self):
-        self.close_node_editor()
-        self.model.limbs.target_limb_model.build_rig()
+        self._asset_build.build_limb_rig(self.model.limbs.target_limb_model)
 
     def _connect_selected_anims(self, pymonk_type):
         target_limb = MayaLimb(self.model.limbs.target_limb_model)

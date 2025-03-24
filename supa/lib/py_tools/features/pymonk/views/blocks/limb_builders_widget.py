@@ -5,8 +5,8 @@ from qtpy.QtWidgets import (QWidget, QGridLayout, QPushButton, QLabel,
 from qtpy.QtCore import Qt
 
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.qt.colors.enums import NiceQColor
-from supa.lib.py_tools.qt.styles.utils import get_style
+from smks_core.src.qt.colors.enums import NiceQColor
+from smks_core.src.qt.styles.utils import get_style
 
 
 class Sections(Enum):

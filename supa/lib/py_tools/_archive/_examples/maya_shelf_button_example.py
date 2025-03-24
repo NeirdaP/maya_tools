@@ -1,8 +1,8 @@
 import traceback
 import maya.OpenMayaUI
 import shiboken
-from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt.dialogs import name_ui
+from qtpy import QtWidgets
+from smks_core.src.qt.dialogs import name_ui
 
 # reload(name_ui)
 

@@ -1,5 +1,5 @@
 """Ref Manager Panel Model."""
-from supa.lib.py_tools.qt import extendable_model
+from smks_core.src.models import extendable_model
 
 
 class Model(extendable_model.ExtendableModel):

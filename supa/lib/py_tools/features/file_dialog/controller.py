@@ -10,9 +10,9 @@ from supa.lib.py_tools.features.file_dialog.model import FileDialogModel
 from supa.lib.py_tools.features.file_dialog.view import FileDialog
 from supa.lib.py_tools.features.path_manager.task_path_controller import (
     TaskPathController)
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
-from supa.lib.py_tools.qt.dialogs.report_dialog import ReportDialog
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs import ReportDialog
 
 
 class FileDialogController(object):

@@ -1,4 +1,4 @@
-from supa.lib.py_tools.qt.input_dialogs.input_dialog import InputDialog
+from smks_core.src.qt.dialogs.input_dialogs.input_dialog import InputDialog
 
 
 class NameInputDialog(InputDialog):

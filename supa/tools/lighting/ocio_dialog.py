@@ -2,8 +2,8 @@
 import os
 from collections import OrderedDict
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt import utils as qtl
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt import utils as qtl
 
 
 class OCIOConvertUi(MayaDialog):
@@ -178,7 +178,6 @@ class OCIOConfigUI(MayaDialog):
     CONFIG_PATH = r"P:\SYSTEM\OpenColorIO-Configs"
 
     def __init__(self, parent=None):
-        import maya.cmds as cmds
 
         super(OCIOConfigUI, self).__init__(parent=parent)
         self.setWindowTitle("Set OCIO Color Space Configuration")

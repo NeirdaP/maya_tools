@@ -1,10 +1,10 @@
 from qtpy.QtCore import Signal
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.limbs.settings.tools import get_limb_settings_names
-from supa.lib.py_tools.qt.widgets.combo_boxes.abstract_combo_box import (
+from smks_core.src.pymonk.core.limbs.settings.tools import get_limb_settings_names
+from smks_core.src.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class LimbTypeComboBox(AbstractComboBox):

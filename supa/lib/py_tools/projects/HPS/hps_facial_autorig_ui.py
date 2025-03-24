@@ -1,12 +1,12 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout
 
-import supa.lib.py_tools.qt.dialogs.info_dialog
+import smks_core.src.qt.dialogs.info_dialog
 from supa.lib.py_tools.projects.HPS import hps_facial_autorig
-from supa.lib.py_tools.qt.decorators import show_error_dialog
+from smks_core.src.qt.decorators import show_error_dialog
 
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class FacialAutorigUi(MayaDialog):
@@ -46,7 +46,7 @@ class FacialAutorigUi(MayaDialog):
     def _init_facial_autorig(self):
         """Initialize by creating guided eye joints."""
         self.autorig.initialize()
-        info_dialog = supa.lib.py_tools.qt.dialogs.info_dialog.InfoDialog('Facial AutoRig performed '
+        info_dialog = smks_core.src.qt.dialogs.info_dialog.InfoDialog('Facial AutoRig performed '
                                                'successfully.')
         info_dialog.exec_()
 
@@ -64,6 +64,6 @@ class FacialAutorigUi(MayaDialog):
     def _run_facial_autorig(self):
         """Run autorig on initialized eye joints."""
         self.autorig.autorig()
-        info_dialog = supa.lib.py_tools.qt.dialogs.info_dialog.InfoDialog(
+        info_dialog = smks_core.src.qt.dialogs.info_dialog.InfoDialog(
             'Facial AutoRig performed successfully.')
         info_dialog.exec_()

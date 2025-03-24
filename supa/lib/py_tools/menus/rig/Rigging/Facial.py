@@ -2,7 +2,7 @@ import traceback
 
 try:
     print('Facial')
-    from supa.lib.py_tools.qt.dialogs import facial_dialog
+    from smks_core.src.qt.dialogs import facial_dialog
 
     print('Creating FacialDialog() instance...')
     model = facial_dialog.FacialDialogModel()

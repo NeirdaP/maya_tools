@@ -1,4 +1,4 @@
-from supa.lib.py_tools.qt.colors.enums import StyleColor
+from smks_core.src.qt import StyleColor
 
 
 class UiColor:

@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal, QPoint, Qt
 
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import \
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.maya_like_graphics_view import \
     MayaLikeGraphicsView
 
 

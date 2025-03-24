@@ -6,15 +6,17 @@ from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.exceptions import (MissingInfluencesError, NoSkinClusterError,
+from smks_core.src.exceptions import (MissingInfluencesError,
+                                      NoSkinClusterError,
                                       SelectionError, TooManyDeformablesError)
+from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.models.rigging_model import MayaRiggingModel
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters, check_skin_clusters_order)
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters,
     copy_skin, get_shape_orig, create_destination_skin_cluster_from_source)
 from smks_core.src.maya.nodes.shapes.get.cmds import get_deformables_from_items
@@ -28,15 +30,15 @@ from supa.lib.py_tools.features.remap_dialog.controller import (
     RemapDialogController)
 from supa.lib.py_tools.features.skinning_panel.dialogs.\
     skin_cluster_selection_dialog import SkinClusterSelectionDialog
-from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import \
-    SkinningDialog
+from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
+    SkinningDialog)
 from supa.lib.py_tools.features.skinning_panel.skin_model import SkinViewModel
-from supa.lib.py_tools.qt.decorators import show_error_dialog
+from smks_core.src.qt.decorators import show_error_dialog
 
-from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
-from supa.lib.py_tools.qt.widgets.skin_cluster_input_widget import (
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
-from supa.lib.py_tools.shared_controllers.skin_data_type import (
+from smks_core.src.maya.data_formats.skin_data_type import (
     SkinClusterTuple)
 
 
@@ -45,42 +47,42 @@ class SkinViewController(MayaRiggingModel):
         super().__init__()
         self._model: SkinViewModel = model
         self._view = view
+        self._maya_scene = MayaSceneFacade()
 
     # region Properties
     @property
     def model(self) -> SkinViewModel:
         return self._model
 
+    def influence_association(self):
+        return self.model.influence_association
+
     @property
     def influence_association1(self):
         return self.model.influence_association1
 
-    @influence_association1.setter
-    def influence_association1(self, influence_association):
+    def set_influence_association1(self, influence_association):
         self.model.influence_association1 = influence_association
 
     @property
     def influence_association2(self):
         return self.model.influence_association2
 
-    @influence_association2.setter
-    def influence_association2(self, influence_association):
+    def set_influence_association2(self, influence_association):
         self.model.influence_association2 = influence_association
 
     @property
     def influence_association3(self):
         return self.model.influence_association3
 
-    @influence_association3.setter
-    def influence_association3(self, influence_association):
+    def set_influence_association3(self, influence_association):
         self.model.influence_association3 = influence_association
 
     @property
     def surface_association(self):
         return self.model.surface_association
 
-    @influence_association3.setter
-    def influence_association3(self, surface_association):
+    def set_surface_association(self, surface_association):
         self.model.surface_association = surface_association
 
     @property
@@ -91,57 +93,50 @@ class SkinViewController(MayaRiggingModel):
     def source_item(self):
         return self.model.source_item
 
-    @source_item.setter
-    def source_item(self, source_item):
+    def set_source_item(self, source_item):
         self.model.source_item = source_item
 
     @property
     def dest_geometry(self):
         return self.model.dest_geometry
 
-    @dest_geometry.setter
-    def dest_geometry(self, dest_geometry):
+    def set_dest_geometry(self, dest_geometry):
         self.model.dest_geometry = dest_geometry
 
     @property
     def destination_components(self):
         return self.model.destination_components
 
-    @destination_components.setter
-    def destination_components(self, destination_components):
+    def set_destination_components(self, destination_components):
         self.model.destination_components = destination_components
 
     @property
     def source_skin_clusters(self):
         return self.model.source_skin_clusters
 
-    @source_skin_clusters.setter
-    def source_skin_clusters(self, source_skin_clusters):
+    def set_source_skin_clusters(self, source_skin_clusters):
         self.model.source_skin_clusters = source_skin_clusters
 
     @property
     def dest_skin_clusters(self):
         return self.model.dest_skin_clusters
 
-    @dest_skin_clusters.setter
-    def dest_skin_clusters(self, dest_skin_clusters):
+    def set_dest_skin_clusters(self, dest_skin_clusters):
         self.model.dest_skin_clusters = dest_skin_clusters
 
     @property
     def selected_source_skin_cluster(self):
         return self.model.selected_source_skin_cluster
 
-    @selected_source_skin_cluster.setter
-    def selected_source_skin_cluster(self, selected_source_skin_cluster):
+    def set_selected_source_skin_cluster(self, selected_source_skin_cluster):
         self.model.selected_source_skin_cluster = selected_source_skin_cluster
 
     @property
     def selected_destination_skin_cluster(self):
         return self.model.selected_destination_skin_cluster
 
-    @selected_destination_skin_cluster.setter
-    def selected_destination_skin_cluster(self,
-                                          selected_destination_skin_cluster):
+    def set_selected_destination_skin_cluster(
+            self, selected_destination_skin_cluster):
         self.model.selected_destination_skin_cluster = (
             selected_destination_skin_cluster)
 
@@ -309,14 +304,14 @@ class SkinViewController(MayaRiggingModel):
         self.source_item = item
 
     def set_source_geometry_from_selection(self):
-        deformable = self.selected_deformable
+        deformable = self._maya_scene.selected_deformable
         self._set_source_geometry(deformable,
                                   self.view.source_skin_cluster_widget)
         self.set_source_item(deformable)
 
     def set_destination_geometry_from_selection(self):
         # use selected items to get components as well
-        deformable_components = self.selected_deformable_components
+        deformable_components = self._maya_scene.selected_deformable_components
         geometries = get_related_transforms(deformable_components)
         for item in geometries:
             check_maya_geometry_transform(f'{item}')
@@ -392,7 +387,6 @@ class SkinViewController(MayaRiggingModel):
         if source.has_many_skin_clusters:
             self._restore_skin_cluster_after_copy_skin(source)
             check_skin_clusters_order(source_item, source_skin_clusters)
-
 
     def import_skin_weights_on_item(self, skin_data_directory: str, item,
                                     ext: str, remap_dict=None):

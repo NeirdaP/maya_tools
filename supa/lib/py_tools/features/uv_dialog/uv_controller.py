@@ -9,8 +9,8 @@ from smks_core.src.maya.nodes.shapes.uvs import get_valid_source_shape
 from smks_core.src.maya.nodes.shapes.uvs import get_valid_dest_shape
 from smks_core.src.maya.nodes.shapes.uvs import transfer_shape_uvs
 
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.dialogs.choice_dialog import ChoiceDialog
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.choice_dialog import ChoiceDialog
 
 
 class UvController(MayaSceneModel):

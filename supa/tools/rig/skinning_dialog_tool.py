@@ -1,4 +1,5 @@
 """Skinning Dialog tool module."""
+
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -29,10 +30,10 @@ class SkinningDialogTool(AMTool):
 
     @property
     def model(self):
+        from supa.lib.py_tools.features.skinning_panel.skin_model import (
+            SkinViewModel)
         self._model = None
         if not self._model:
-            from supa.lib.py_tools.features.skinning_panel.skin_model import (
-                SkinViewModel)
             self._model = SkinViewModel()
         return self._model
 

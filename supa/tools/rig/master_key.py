@@ -28,8 +28,7 @@ class MasterKey(AMTool):
 
     def run(self, session, environment, context_oid):
         super(MasterKey, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.widgets import master_key_ui
-        ui = master_key_ui.MaterKeyUi()
+        ui = master_key_ui.MaterKeyDialog()
         ui.show()
 
 

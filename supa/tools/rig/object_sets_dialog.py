@@ -23,7 +23,7 @@ class ObjectSetsDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         super(ObjectSetsDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs import object_sets_dialog
+        from smks_core.src.qt.dialogs import object_sets_dialog
         ui = object_sets_dialog.ObjectSetsDialog()
         ui.show()
 

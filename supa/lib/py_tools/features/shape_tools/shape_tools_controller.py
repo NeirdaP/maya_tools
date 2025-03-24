@@ -2,6 +2,7 @@ import pprint
 from typing import List, Dict, Any
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.models.scene_model import MayaSceneModel
 from smks_core.src.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
@@ -12,8 +13,8 @@ from smks_core.src.maya.rigging.curve_tools import build_curve
 from smks_core.src.maya.rigging.script_curve import get_curve_script
 from smks_core.src.python.object_types import check_type
 
-from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
-from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
 
 
@@ -27,6 +28,7 @@ class ShapeToolsController(MayaSceneModel):
         super().__init__()
         self._view = view
         self._model = model
+        self._maya_view = MayaViewFacade()
         self.shape_preset_controller = ShapePresetController()
 
         self.init_model_attribute(self.model, 'curve_script')
@@ -78,7 +80,7 @@ class ShapeToolsController(MayaSceneModel):
             shape_name = name_dialog.textValue()
             try:
                 message = store_curve_script(shape_name, shape_data)
-                self.display_hud_message(message)
+                self._maya_view.display_hud_message(message)
             except ShapeNameAlreadyExistsError as e:
                 override_dialog = ConfirmDialog(f'{e} '
                                                 f'Do you want to override it?')

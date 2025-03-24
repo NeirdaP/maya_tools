@@ -44,14 +44,14 @@ class DisplayDialog(AMTool):
     @property
     def model(self):
         if not self._model:
-            from supa.lib.py_tools.qt.dialogs import display_dialog
+            from smks_core.src.qt.dialogs import display_dialog
             self._model = display_dialog.DisplayDialogModel()
         return self._model
 
     def run(self, session, environment, context_oid):
         """Run tool."""
         super(DisplayDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs import display_dialog
+        from smks_core.src.qt.dialogs import display_dialog
         self.ui = display_dialog.DisplayDialog(self.model)
         self.ui.show()
 

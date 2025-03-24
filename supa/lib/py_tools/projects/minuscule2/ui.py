@@ -12,7 +12,7 @@ from supa.lib.py_tools.projects.minuscule2.eye_shader import (
     connect_shader_anim_to_shader,
     connect_shader_attributes_to_item_attributes,
     update_shader_anim_from_eye_geo_attributes, )
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.projects.minuscule2 import eye_shader
 
 

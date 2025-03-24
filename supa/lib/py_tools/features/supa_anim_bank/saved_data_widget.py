@@ -1,6 +1,5 @@
 from qtpy import QtCore, QtGui, QtWidgets
 
-import supa.lib.py_tools.qt.dialogs.progress_dialog
 from smks_core.src.logging import LOGGER
 
 from supa.lib.py_tools.supa_anim_bank import path
@@ -199,7 +198,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
             return False
 
         if not anim_data or update_saved_data_required:
-            progress_dialog = supa.lib.py_tools.qt.dialogs.progress_dialog.ProgressDialog(
+            progress_dialog = smks_core.src.qt.dialogs.progress_dialog.ProgressDialog(
                 "Reading '{}' project's Data..."
                 .format(selected_project))
 
@@ -221,7 +220,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
             'self.model.anim_data: {}'.format(self.model.anim_data))
 
         if self.model.anim_data:
-            progress_dialog = supa.lib.py_tools.qt.dialogs.progress_dialog.ProgressDialog('Filtering Data...')
+            progress_dialog = smks_core.src.qt.dialogs.progress_dialog.ProgressDialog('Filtering Data...')
 
             def progress_callback(progress=None, maximum=None):
                 if maximum:

@@ -8,7 +8,7 @@ from smks_core.src.maya.selection.pymel import get_selected_items_of_type
 from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
 class ConfirmDialog(QDialog):

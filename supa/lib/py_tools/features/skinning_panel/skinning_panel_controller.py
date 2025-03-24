@@ -14,19 +14,17 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.constants import \
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SurfaceAssociation, InfluenceAssociation)
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     export_skin_weights_to_file, import_skin_weights_from_file,
     MirrorTuple, create_unique_skin_cluster_duplicate,
     add_skin_cluster_to_geometry)
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.pipe.file_paths import increment_file_path
-from smks_core.src.pymonk.controllers.pymonk_pipe_controller import \
-    PymonkPipeController
+from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import \
+    PymonkPipeFacade
 
-from smks_core.src.pymonk.maya.builders.rig_builders.skin_proxy_builder import \
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder import \
     SkinProxyRigBuilder
-
-
 
 from smks_core.src.python.file_paths import check_file_exists
 from smks_core.src.python.object_types import check_type
@@ -36,11 +34,11 @@ from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.xport_path_controller import (
     XportPathController)
 
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
-from supa.lib.py_tools.qt.input_dialogs.file_path_input_dialog import (
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs import (
     FilePathInputDialog)
-from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
+from smks_core.src.qt.blocks.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.skinning_panel.dialogs.selection_dialog import(
     SelectionDialog)
@@ -75,7 +73,7 @@ class SkinningPanelController(SkinViewController):
 
         self.confirm_dialog = None
 
-        self.pipe_controller = PymonkPipeController()
+        self.pipe_controller = PymonkPipeFacade()
 
         file_path_widget = self.view.get_file_path_widget()
         self.xport_path_controller = XportPathController(

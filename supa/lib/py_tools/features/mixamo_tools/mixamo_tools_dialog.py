@@ -14,12 +14,12 @@ from smks_core.src.maya.selection.pymel import (get_selected_joints,
                                                 get_selected_meshes)
 from smks_core.src.maya.ui.dialogs import file_dialog, FileMode
 from .mixamo_tools import set_bind_pose
-from ...qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from . import mixamo_tools
 from supa import resources
-from ...qt.dialogs.error_dialog import ErrorDialog
-from ...qt.dialogs.warning_dialog import WarningDialog
-from ...qt.widgets.icons import SmartIcon
+from smks_core.src.qt import ErrorDialog
+from smks_core.src.qt.dialogs.warning_dialog import WarningDialog
+from smks_core.src.qt.widgets.icons import SmartIcon
 
 
 class MixamoToolsDialogModel():

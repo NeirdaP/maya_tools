@@ -1,12 +1,13 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QLabel, QHBoxLayout
 
+from smks_core.src.qt.widgets.combo_boxes.mirror_plane_combo_box import \
+    MirrorPlaneComboBox
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout.\
     scale_and_mirror_plane_layout.shape_scale_layout import ShapeScaleLayout
-from supa.lib.py_tools.qt.widgets.combo_boxes.mirror_plane_combo_box import (
-    MirrorPlaneComboBox)
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class ScaleAndMirrorPlaneLayout(QHBoxLayout):

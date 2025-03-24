@@ -3,10 +3,11 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from supa.lib.py_tools.qt.layouts.right_to_left_axis_combo_menu_layout import (
-    RightToLeftAxisComboMenuLayout)
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.blocks.layouts.right_to_left_axis_combo_menu_layout import \
+    RightToLeftAxisComboMenuLayout
+
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class GenerateItemsFromFfdWidget(QWidget):
@@ -54,6 +55,14 @@ class GenerateItemsFromFfdWidget(QWidget):
         self._auto_skin_check_box.setChecked(state)
 
     def set_controller(self, controller):
+        """
+        TODO - Use Signals instead
+        Args:
+            controller:
+
+        Returns:
+
+        """
         raise DeprecationWarning('Please stop using set_controller')
         self._controller = controller
 

@@ -3,21 +3,22 @@ from qtpy import QtWidgets
 from smks_core.src.logging import LOGGER, SPACE
 
 from smks_core.src.maya.third_parties.dpk_bcs import bcs_tools
-from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
-from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.info_dialog import InfoDialog
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
 class CleanTab(QtWidgets.QWidget):
     """Check Tab Widget"""
 
     def __init__(self, parent=None):
-        super(CleanTab, self).__init__(parent=parent)
+        super().__init__(parent=parent)
         self.setLayout(QtWidgets.QVBoxLayout())
         self.layout().addWidget(SmartButton(callback=self._clean_bcs_nodes))
         self.layout().addStretch()
 
-    def _get_bcs_nodes(self):
+    @staticmethod
+    def _get_bcs_nodes():
         """
         Return all bcs nodes in the scene
         """

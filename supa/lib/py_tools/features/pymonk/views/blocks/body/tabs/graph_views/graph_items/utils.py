@@ -1,15 +1,19 @@
 from typing import Tuple, List, Type
 
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import (
-    FkAnim, IkAnim, BendExtremeAnim, BendAnim, MicroAnim)
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import (FkBadge, IkBadge, BendBadge, BendExtremeBadge,
-                                                                                  MicroBadge, RibbonBadge, IkSplineBadge)
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import (
-    BaseGuideGraphNode, SplitGuideGraphNode, TipGuideGraphNode,
-    UpGuideGraphNode)
+from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
+                                         BendExtremeAnim)
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.badge_graph_nodes import (FkBadge, IkBadge, BendBadge,
+                                          BendExtremeBadge, MicroBadge,
+                                          RibbonBadge, IkSplineBadge)
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.guide_graph_nodes import (BaseGuideGraphNode,
+                                          SplitGuideGraphNode,
+                                          TipGuideGraphNode, UpGuideGraphNode)
 
 
 def get_badge_type_from_sub_type(sub_type: LimbAttribute):

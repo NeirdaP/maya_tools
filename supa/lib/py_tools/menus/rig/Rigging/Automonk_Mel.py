@@ -1,7 +1,8 @@
 import traceback
 try:
     print('Automonk Mel')
-    from supa.lib.py_tools.qt.widgets import automonk_mel_ui
+    from smks_core.src.qt.dialogs import automonk_mel_ui
+
     # reload(automonk_mel_ui)
 
     force_init_model = False

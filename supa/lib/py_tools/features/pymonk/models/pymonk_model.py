@@ -19,17 +19,23 @@ class PymonkModel(BaseMVCModel):
         super().__init__()
         # Pymonk
         self._ui_naming_convention_name: str = DEFAULT_NAMING_CONVENTION_NAME
-        self._constraint_msh_grp = False
-        self._auto_refresh = True
-        self._create_fly = False
-        self._create_cog = False
-        self._memory_locs = False
-        self._protected_groups = True
+
+        # check boxes
+        self._ignore_referenced_roots = True
+        self._constraint_msh_grp: bool = False
+        self._auto_refresh: bool = True
+        self._create_fly: bool = False
+        self._create_cog: bool = False
+        self._memory_locs: bool = False
+        self._protected_groups: bool = True
         self._delete_protected_groups: bool = False
         self._delete_memory_locs: bool = False
-        self._mirror_vector: Vector3 = MIRROR_VECTOR
         self.read_only = False  # Is the view read only? True for Pycoeur
         self._refresh = True  # Deprecated (used when changing tabs)
+
+        # vectors
+        self._mirror_vector: Vector3 = MIRROR_VECTOR
+
         self._from_side: SideName = SideName.LEFT  # mirror from this side
 
         # self._positions_to_update = []  # Deprecated

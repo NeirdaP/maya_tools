@@ -29,7 +29,7 @@ class AttributesDialog(AMTool):
     @property
     def model(self):
         if not self._model:
-            from supa.lib.py_tools.qt.extendable_model import ExtendableModel
+            from smks_core.src.models.extendable_model import ExtendableModel
             self._model = ExtendableModel()
         return self._model
 
@@ -37,7 +37,7 @@ class AttributesDialog(AMTool):
         """Run tool."""
         super().run(session, environment, context_oid)
 
-        from supa.lib.py_tools.qt.dialogs.attributes_dialog import (
+        from smks_core.src.qt.dialogs.attributes_dialog import (
             AttributesDialog)
         from supa.lib.py_tools.features.attributes.attributes_controller import \
             AttributesController

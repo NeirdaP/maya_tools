@@ -1,11 +1,11 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QHBoxLayout
 
-from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import (
+from smks_core.src.qt.blocks.layouts.utils import add_grid_layout
+from supa.lib.py_tools.features.pymonk.views.blocks._abstract_buttons_widget import (
     AbstractButtonsWidget)
-from supa.lib.py_tools.qt.layouts.utils import add_grid_layout
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class LimbsButtonsWidget(AbstractButtonsWidget):

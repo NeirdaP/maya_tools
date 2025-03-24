@@ -4,10 +4,10 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.selection.pymel import select_items, get_selected_items
 from smks_core.src.maya.nodes.shapes.get.pymel import get_items_ghost_shapes
 
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.widgets.curve_script_ui import CurveScriptUi
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from smks_core.src.qt.blocks import CurveScriptWidget
 
 
 class ShapeToolsDialog(MayaDialog):
@@ -20,7 +20,7 @@ class ShapeToolsDialog(MayaDialog):
 
         layout = QtWidgets.QVBoxLayout()
 
-        self.curve_script_ui = CurveScriptUi()
+        self.curve_script_ui = CurveScriptWidget()
 
         select_ghost_shapes_button = SmartButton(
             callback=self._select_ghost_shapes, icon=SmartIcon('ghost'))

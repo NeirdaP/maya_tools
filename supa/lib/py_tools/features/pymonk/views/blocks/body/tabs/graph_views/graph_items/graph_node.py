@@ -1,8 +1,9 @@
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt
-from qtpy.QtGui import QPen, QTextOption, QColor
+from qtpy.QtGui import QPen, QTextOption
 
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import SmartGraphicsItem
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items._abstract_graph_node import \
+    SmartGraphicsItem
 
 
 class GraphNode(SmartGraphicsItem):

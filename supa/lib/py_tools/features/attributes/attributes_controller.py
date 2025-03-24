@@ -16,10 +16,10 @@ from smks_core.src.maya.selection.pymel import (get_selected_attributes,
                                                 get_selected_transforms)
 from smks_core.src.maya.rigging.attributes.vray import get_vray_attr_value
 
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
-from supa.lib.py_tools.qt.dialogs.info_dialog import InfoDialog
+from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 
 
 class AttributesController(object):

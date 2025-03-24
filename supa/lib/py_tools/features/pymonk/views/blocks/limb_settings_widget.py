@@ -7,19 +7,19 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from smks_core.src.pymonk.exceptions import PymonkException
-from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from supa.lib.py_tools.features.pymonk.views.utils import (
-    get_widget_type)
-from supa.lib.py_tools.features.pymonk.view.utils import (reset_widgets,
-                                                          LimbAttributeChange)
-from supa.lib.py_tools.qt.layouts.utils import (set_last_column_stretch,
-                                                no_column_stretch)
-from supa.lib.py_tools.qt.utils import set_widget_value, mark_widget
-from supa.lib.py_tools.qt.widgets.buttons.check_button import CheckButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.widgets.labels.smart_label import SmartLabel
+from smks_core.src.pymonk.core.exceptions import PymonkException
+from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.qt.blocks.layouts.utils import (set_last_column_stretch,
+                                                   no_column_stretch)
+from supa.lib.py_tools.features.pymonk.views.utils import (get_widget_type,
+                                                           reset_widgets,
+                                                           LimbAttributeChange)
+
+from smks_core.src.qt.utils import set_widget_value, mark_widget
+from smks_core.src.qt.widgets.buttons.check_button import CheckButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from smks_core.src.qt.widgets.labels.smart_label import SmartLabel
 
 
 class LimbSettingsWidget(QWidget):
@@ -214,7 +214,6 @@ class LimbSettingsWidget(QWidget):
         widget = widget_type(parent=self)
         if attribute == LimbAttribute.RIG_MODE:
             _min, _max = attribute.min_value, attribute.max_value
-            LOGGER.info(f'Setting range: {_min}, {_max}')
             widget.setRange(_min, _max)
 
         self._register_attribute_widget(attribute, widget)

@@ -2,7 +2,7 @@ import traceback
 
 try:
     print('BlendShapes')
-    from supa.lib.py_tools.qt.dialogs import blendshapes_dialog
+    from smks_core.src.qt.dialogs import blendshapes_dialog
     # reload(blendshapes_dialog)
 
     force_init_model = False

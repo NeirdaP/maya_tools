@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QWidget
 from qtpy.QtWidgets import QVBoxLayout
 
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
 class BlendshapesWidget(QWidget):

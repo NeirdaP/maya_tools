@@ -3,7 +3,7 @@ import math
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.references import get_references
 
-from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
+from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
 
 from supa.lib.py_tools.features.picker.ctrl_tools import (get_space_info,
                                                           get_controllers,

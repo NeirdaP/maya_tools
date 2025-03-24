@@ -26,7 +26,8 @@ from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.orient import reorient_items
 from smks_core.src.maya.rigging.rig_ffd import rig_ffd
 from smks_core.src.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
-from smks_core.src.maya.rigging.utils import rig_items, rig_curve
+from smks_core.src.maya.rigging.utils import (rig_items, rig_curve,
+                                              add_null_parents_to_selected_transforms)
 from smks_core.src.maya.rigging.rivet import create_rivet
 from smks_core.src.maya.rigging.rivet_on_plane import parent_to_rivet_on_plane
 from smks_core.src.maya.rigging.riveted_controllers import (
@@ -56,13 +57,12 @@ from supa.lib.py_tools.features.rigging_dialog.controller.model_controller\
     import ModelController
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import (
     SelectionDialog, RiggingNameInputDialog, ResizeDialog)
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.dialogs.color_dialog import ColorDialog
-from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
-from supa.lib.py_tools.qt.dialogs.progress_dialog import ProgressDialog
-
-from supa.lib.py_tools.qt.input_dialogs.name_input_dialog import (
-    NameInputDialog)
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.color_dialog import ColorDialog
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import \
+    NameInputDialog
+from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
 
 
 class RigBuilderController(ModelController):
@@ -716,12 +716,6 @@ class RigBuilderController(ModelController):
             for dest_lattice in lattices[1:]:
                 MirrorFfd(source_lattice, dest_lattice,
                           mirror_axis=self.aim_axis)
-
-    def create_nulls(self):
-        return self.rigging_controller.create_nulls()
-
-    def create_cancel_nulls(self):
-        return self.rigging_controller.create_cancel_nulls()
 
     def add_squash(self):
         return self.rigging_controller.add_squash()

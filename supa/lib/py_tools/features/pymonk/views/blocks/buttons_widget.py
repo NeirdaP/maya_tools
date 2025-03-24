@@ -1,9 +1,9 @@
 from qtpy.QtWidgets import QGroupBox, QGridLayout, QWidget, QVBoxLayout
 from qtpy.QtCore import Qt
 
-from supa.lib.py_tools.features.pymonk.view._abstract_buttons_widget import (
+from supa.lib.py_tools.features.pymonk.views.blocks._abstract_buttons_widget import (
     AbstractButtonsWidget)
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class ButtonsWidget(AbstractButtonsWidget):

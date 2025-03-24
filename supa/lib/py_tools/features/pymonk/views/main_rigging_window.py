@@ -5,14 +5,18 @@ from qtpy.QtCore import Signal, QPoint
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from supa.lib.py_tools.features.pymonk.view._headers import PymonkHeader
-from supa.lib.py_tools.features.pymonk.view._abstract_graph_view_dialog import _AbstractGraphViewDialog
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import GraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.pymonk_body_widget\
+    import PymonkBodyWidget
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.headers.pymonk_header\
+    import PymonkHeader
+from supa.lib.py_tools.features.pymonk.views.dialogs.\
+    _abstract_graph_view_dialog import _AbstractGraphViewDialog
 
-from supa.lib.py_tools.features.pymonk.view.body.pymonk_body_widget import (
-    PymonkBodyWidget)
-from supa.lib.py_tools.features.pymonk.views.blocks.footers.pymonk_footer_layout import PymonkFooterWidget
-from supa.lib.py_tools.features.pymonk.view.utils import LimbAttributeChange
+from supa.lib.py_tools.features.pymonk.views.blocks.footers.\
+    pymonk_footer_layout import PymonkFooterWidget
+from supa.lib.py_tools.features.pymonk.views.utils import LimbAttributeChange
 
 
 class MainRiggingWindow(_AbstractGraphViewDialog):
@@ -54,6 +58,8 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
     set_background_clicked = Signal()
     select_additional_anims_clicked = Signal()
     show_log_clicked = Signal()
+
+    print_guides_matrix_clicked = Signal()
     # endregion
 
     def __init__(self):

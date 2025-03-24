@@ -3,8 +3,8 @@ from typing import Optional
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
-from smks_core.src.pymonk.asset import Asset
-from smks_core.src.pymonk.exceptions import PymonkException
+from smks_core.src.pymonk.core.assets.asset import Asset
+from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.python import (get_ordered_dict_from_file,
                                   write_json_file)
 from smks_core.src.python import (decrement_key_index,

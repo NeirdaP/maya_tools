@@ -2,13 +2,13 @@ from smks_core.src.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 
 from smks_core.src.maya.create.eye_guide import create_eye_guide
-from smks_core.src.pymonk.exceptions.builders import EditUvAlreadyActiveError
+from smks_core.src.pymonk.core.exceptions.builders import EditUvAlreadyActiveError
 from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
-from supa.lib.py_tools.qt import decorators
+from smks_core.src.qt import decorators
 from smks_core.src.python.properties import ctrl_property
-from supa.lib.py_tools.qt.styles.utils import get_style
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.styles.utils import get_style
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from ..buttons import EditUVsButton
 from .options_group_box import OptionsGroupBox
 
@@ -82,7 +82,7 @@ class EyeModWidget(BaseMVCWidget):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
     def maya_controller(self):
-        return self.controller.maya_controller
+        return self.controller.maya_facade
 
     @property
     def naming_convention_controller(self):

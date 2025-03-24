@@ -2,9 +2,10 @@ import os
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.models.scene_model import MayaSceneModel
-from smks_core.src.pymonk.controllers.pymonk_pipe_controller import \
-    PymonkPipeController
-from smks_core.src.pymonk.data_types import get_data_type_from_name
+from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import \
+    PymonkPipeFacade
+
+from smks_core.src.pymonk.core.data_types import get_data_type_from_name
 
 from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.features.path_manager.palette_controller import (
@@ -44,7 +45,7 @@ class PathController(object):
     @property
     def pipe_controller(self):
         if self._pipe_controller is None:
-            self._pipe_controller = PymonkPipeController()
+            self._pipe_controller = PymonkPipeFacade()
         return self._pipe_controller
 
     @property
@@ -69,7 +70,7 @@ class PathController(object):
     def get_color_from_path(self, *args, **kwargs) -> tuple:
         return self.palette_controller.get_color_from_path(*args, **kwargs)
 
-    def set_pipe_controller(self, pipe_controller: PymonkPipeController):
+    def set_pipe_controller(self, pipe_controller: PymonkPipeFacade):
         self._pipe_controller = pipe_controller
 
     def _update_file_path_from_default(self):

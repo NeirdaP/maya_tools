@@ -6,9 +6,9 @@ from smks_core.src.python.properties import ctrl_property
 
 from smks_core.src.python.functions import get_tool_tip_from_function
 from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
-from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
+from smks_core.src.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class ConstraintSwitchDialog(BaseMVCView):
@@ -184,7 +184,7 @@ class ConstraintSwitchWidget(BaseMVCWidget):
         # Add Constraint Switch Button
         callback = self._add_constraint_switch
         add_constraint_switch_button = ExpandingButton(
-                callback, SmartIcon('constraint_switch'))
+                icon=SmartIcon('constraint_switch'), callback=callback)
 
         horizontal_layout = QHBoxLayout()
         horizontal_layout.addLayout(grid_layout)

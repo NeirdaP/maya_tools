@@ -2,7 +2,8 @@ import traceback
 
 try:
     print('Selection')
-    from supa.lib.py_tools.qt.dialogs import selection_dialog
+    from smks_core.src.qt.dialogs import selection_dialog
+
     # reload(selection_dialog)
 
     print('Creating SelectionDialog() instance...')

@@ -1,34 +1,34 @@
 from typing import Optional, List, Tuple, Dict, Type
 
-from qtpy.QtGui import QPixmap
-
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.colors.utils import extract_item_color
 from smks_core.src.maya.selection.pymel import select_items
-from smks_core.src.pymonk.asset import Asset
-
-from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
-
-from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
-from smks_core.src.pymonk.maya.maya_assets.maya_asset_tools import (
+from smks_core.src.pymonk.core.assets.asset import Asset
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
+from smks_core.src.pymonk.core.maya.limb_type_tools import (
+    get_maya_limb_from_model)
+from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
-from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import (
+
+from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
     get_parent_limb_model)
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attribute_tools import (
-    get_edge_color, get_common_limb_settings)
-from smks_core.src.pymonk.settings.enums import (LimbNodeSetting,
-                                                 BadgeNodeSetting,
-                                                 GridSettings)
-from smks_core.src.pymonk.settings.utils import (
+
+from smks_core.src.pymonk.core.graph_settings.enums import (LimbNodeSetting,
+                                                            BadgeNodeSetting,
+                                                            GridSettings)
+from smks_core.src.pymonk.core.graph_settings.utils import (
     get_axis_centers, get_slots_from_centers_and_sub_parts, get_splits,
     get_dimensions_from_units, get_label_dimensions,
     get_position_from_dimensions)
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_attribute_tools\
+    import (get_edge_color, get_common_limb_settings)
 from smks_core.src.python.dicts import get_dict_key_from_value
 from smks_core.src.python.maths.constants import SIGNS, AXES_VEC_2D
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
@@ -37,18 +37,31 @@ from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 from supa.lib.py_tools.features.pymonk.exceptions import (MoreThaOneLimbError,
                                                           MoreThaOneAnimError)
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import (FkAnim, IkAnim, BendAnim, MicroAnim,
-                                                                                  AnimGraphNode)
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import BackgroundGraphicsPixmapItem
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import BadgeGraphNode
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import UnregisteredNodeError
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import GraphNode
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import GuideGraphNode
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import LimbNode
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import (get_badge_type_from_sub_type,
-                                                                                  get_pycoeur_badge_from_sub_type, get_graph_nodes_from_guides)
-from supa.lib.py_tools.features.pymonk.views.dialogs.background_scale_dialog import BackgroundScaleDialog
-from supa.lib.py_tools.features.pymonk.views.main_rigging_window import MainRiggingWindow
+from supa.lib.py_tools.features.pymonk.models.graph_model import GraphModel
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.anim_graph_nodes import (FkAnim, IkAnim, BendAnim,
+                                         MicroAnim, AnimGraphNode)
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.background_pixmap import BackgroundGraphicsPixmapItem
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.badge_graph_nodes import BadgeGraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.exceptions import UnregisteredNodeError
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.guide_graph_nodes import GuideGraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.limb_graph_nodes import LimbNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.utils import (get_graph_nodes_from_guides,
+                              get_pycoeur_badge_from_sub_type,
+                              get_badge_type_from_sub_type)
+
+from supa.lib.py_tools.features.pymonk.views.dialogs.background_scale_dialog\
+    import BackgroundScaleDialog
+from supa.lib.py_tools.features.pymonk.views.main_rigging_window import (
+    MainRiggingWindow)
 
 
 class _PymonkGraphViewController(BaseMVCController):
@@ -59,17 +72,14 @@ class _PymonkGraphViewController(BaseMVCController):
     update_asset_display decorator.
     """
 
-    def __init__(self, model, view: MainRiggingWindow):
+    def __init__(self, model: GraphModel, view: MainRiggingWindow):
         super().__init__(model, view)
-        self._graph_to_maya_node = {}
-        self._pixmaps = {}
-        self._landmarks = []
+
+    @property
+    def model(self) -> GraphModel:
+        return self._model
 
     # region Properties
-    @property
-    def graph_to_maya_node(self):
-        return self._graph_to_maya_node
-
     @property
     def selected_graph_nodes(self):
         return self.view.selected_graph_nodes
@@ -185,33 +195,12 @@ class _PymonkGraphViewController(BaseMVCController):
     # endregion
 
     # region Public Methods
-    def register_node(self, node, limb_model):
-        """
-        Register a node with an associated limb_model to allow selection from
-        one to another
-        TODO - Use UID to register limb_model
-        """
-        self._graph_to_maya_node[node] = limb_model
-
-        # Verify that node has been correctly registered
-        self._check_node(node, limb_model)
-
     def register_landmark(self, item):
         """
         Args:
             item: (QGraphicsLineItem instance)
         """
         self._landmarks.append(item)
-
-    def register_pixmap(self, pixmap_item, limb_model: MayaLimbModel):
-        """
-        Register a node with an associated limb_model to allow selection from
-        one to another
-        """
-        self._pixmaps[pixmap_item] = limb_model
-
-        # Verify that pixmap_item has been correctly registered
-        self._check_pixmap(pixmap_item, limb_model)
 
     def get_limb_model_from_node(self, node) -> Optional[MayaLimbModel]:
         """
@@ -515,7 +504,7 @@ class _PymonkGraphViewController(BaseMVCController):
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
-        self._clear_nodes()
+        self.model.clear_nodes()
         self._draw_asset(asset)
 
     def get_selected_limb_models_from_graph(self) -> List[MayaLimbModel]:
@@ -549,50 +538,8 @@ class _PymonkGraphViewController(BaseMVCController):
         node.set_label_rect(*label_position, *label_dimensions)
         node.set_splits(get_splits(unit, units, dimensions))
 
-    def _clear_nodes(self):
-        self._graph_to_maya_node = {}
-
-    def _check_node(self, node: GraphNode, limb_model: MayaLimbModel):
-        """
-        check that given node is well registered in the models nodes with
-        pymel_lim key.
-        Args:
-            node: Node (QGraphicsItem)
-            limb_model: limb_model instance used for node registration
-
-        Returns:
-
-        Raises:
-            RuntimeError: if node is False (Empty or None)
-            ValueError: if registered node is not given node
-        """
-        if not node:
-            raise RuntimeError(f'Expected a node, got {node}')
-        registered_limb_model = self.graph_to_maya_node.get(node)
-        if limb_model != registered_limb_model:
-            raise ValueError(f'Expected limb_model {limb_model}, got '
-                             f'{registered_limb_model}')
-
-    def _check_pixmap(self, pixmap: QPixmap, limb_model: MayaLimbModel):
-        """
-        check that given node is well registered in the models nodes with
-        pymel_lim key.
-        Args:
-            pixmap:
-            limb_model: limb_model instance used for node registration
-
-        Raises:
-            RuntimeError: if node is False (Empty or None)
-            ValueError: if registered node is not given node
-        """
-        if not pixmap:
-            raise RuntimeError(f'Expected a pixmap, got {pixmap}')
-        registered_limb_model = self._pixmaps.get(pixmap)
-        if limb_model != registered_limb_model:
-            raise ValueError(f'Expected limb_model {limb_model}, got '
-                             f'{registered_limb_model}')
-
-    def _draw_limb(self, limb: MayaLimb, parent_node: GraphNode=None):
+    def _draw_limb(self, limb: MayaLimb,
+                   parent_node: GraphNode=None) -> LimbNode:
         """
         Args:
             limb:
@@ -601,12 +548,8 @@ class _PymonkGraphViewController(BaseMVCController):
         Returns:
 
         """
-        limb_node = self._create_limb_node(limb, parent_node=parent_node)
-        return limb_node
-
-    def _create_limb_node(self, limb: MayaLimb, parent_node=None) -> LimbNode:
-        node = self.view.create_limb_node(parent=parent_node,
-                                          read_only=self.model.read_only)
+        node = self.view.draw_limb(parent=parent_node,
+                                   read_only=self.model.read_only)
         # node.setSelected(True)
         # LOGGER.info(f'node.isSelected(): {node.isSelected()}')
         # Should return True
@@ -615,18 +558,17 @@ class _PymonkGraphViewController(BaseMVCController):
         node.set_label(limb.unique_label.capitalize())  # Capitalize label
         node.set_fill_color(PrefColor[limb.color.upper()].value)
         node.set_position(limb.graph_offset)
-        self._set_node_shape(node,
-                             unit=LimbNodeSetting.UNIT,
-                             units=limb.units,
+        self._set_node_shape(node, unit=LimbNodeSetting.UNIT, units=limb.units,
                              margin=LimbNodeSetting.MARGIN,
                              corner_radius=LimbNodeSetting.CORNER_RADIUS,
                              outline_style=LimbNodeSetting.OUTLINE_STYLE)
 
         if parent_node:
             color = get_edge_color(limb)
-            self.view.draw_relationship(parent_node, node, color)
+            edge = self.view.draw_relationship(parent_node, node, color)
+            self.model.edges.add(edge)
 
-        self.register_node(node, limb.model)
+        self.model.register_node(node, limb.model)
         return node
 
     def _add_badges(self, limb: MayaLimb,
@@ -757,7 +699,7 @@ class _PymonkGraphViewController(BaseMVCController):
                            position: Vector2,
                            label: str):
 
-        badge = self.view.add_badge(badge_type, parent=limb_node)
+        badge = self.view.draw_badge(badge_type, parent=limb_node)
 
         badge.set_label(label)
         badge.set_fill_color(color)
@@ -787,7 +729,7 @@ class _PymonkGraphViewController(BaseMVCController):
                                  coordinates.y + limit.x)
                     line = self.view.draw_line(p1, p2,
                                                PrefColor.MAYA_WINDOW.value)
-                    self.register_landmark(line)
+                    self.model.register_landmark(line)
 
     def _draw_landmarks(self, grid_size, grid_step):
         """Draw Landmarks (perpendicular dark grey axis lines)"""
@@ -807,17 +749,6 @@ class _PymonkGraphViewController(BaseMVCController):
         self._draw_grid_lines(grid_size, grid_step)
         self._draw_landmarks(grid_size, grid_step)
         self.view.set_graph_minimum_size(grid_size, grid_size)
-
-    def _initialize_graphics_scene(self, asset=None):
-        """
-        Initialize the graph by clearing every displayed node
-        """
-        self.view.clear_graph()
-        # self._draw_icon()
-        if asset:
-            path, pos, scale = asset.root.background_data
-            pixmap_item = self.view.draw_background(path, pos, scale)
-        self._draw_grid(GridSettings.GRID_SIZE, GridSettings.GRID_STEP)
 
     def _recursive_draw_limb(self, limb: MayaLimb, parent_node=None):
         """
@@ -841,7 +772,16 @@ class _PymonkGraphViewController(BaseMVCController):
         Initiates the drawing of given asset limbs starting from its
         root_limb_model.
         """
-        self._initialize_graphics_scene(asset)
+        self.view.clear_graph()
+        # self._draw_icon()  # Deprecated Icon background
+
+        if asset:
+            root = asset.root
+            path, pos, scale = root.background_data
+            if path:
+                pixmap_item = self.view.draw_background(path, pos, scale)
+                self.model.register_pixmap(pixmap_item, root)
+        self._draw_grid(GridSettings.GRID_SIZE, GridSettings.GRID_STEP)
 
         if asset and asset.root:
             self.view.enable_graph()

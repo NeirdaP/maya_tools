@@ -2,7 +2,8 @@ import traceback
 
 try:
     print('Scene')
-    from supa.lib.py_tools.qt.dialogs import scene_dialog
+    from smks_core.src.qt.dialogs import scene_dialog
+
     # reload(scene_dialog)
 
     print('Creating SceneDialog() instance...')

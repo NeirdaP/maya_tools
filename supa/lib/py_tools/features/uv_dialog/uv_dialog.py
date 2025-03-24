@@ -6,8 +6,8 @@ from smks_core.src.maya.nodes.shapes.get.pymel import get_ghost_shapes
 from smks_core.src.maya.nodes.shapes.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
 from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class UvDialog(BaseMVCView):

@@ -2,7 +2,7 @@ import traceback
 
 try:
     print('Optimize')
-    from supa.lib.py_tools.qt.dialogs import optimize_ui
+    from smks_core.src.qt.dialogs import optimize_ui
     # reload(optimize_ui)
 
     print('Creating SceneDialog() instance...')

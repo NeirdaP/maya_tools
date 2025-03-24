@@ -1,4 +1,4 @@
-from supa.lib.py_tools.qt.dialogs.error_dialog import \
+from smks_core.src.qt.dialogs.error_dialog import \
     ErrorDialog as BaseErrorDialog
 
 

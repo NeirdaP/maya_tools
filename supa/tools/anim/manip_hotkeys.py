@@ -1,4 +1,4 @@
-from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 

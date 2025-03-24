@@ -1,8 +1,8 @@
 from qtpy import QtWidgets, QtCore
 
-from supa.lib.py_tools.qt import DockableDialog
+from smks_core.src.qt import DockableDialog
 from smks_core.src.python.functions import get_tool_tip_from_function
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from .buttons import Button
 
 

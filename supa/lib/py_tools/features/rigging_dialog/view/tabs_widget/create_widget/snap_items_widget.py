@@ -4,10 +4,10 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.selection.pymel import get_selected_items
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class SnapItemsWidget(QWidget):

@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton
 
 from supa.lib.py_tools.features.pymonk.views.blocks.buttons_widget import ButtonsWidget
 from supa.lib.py_tools.features.pymonk.views.blocks.footers.abstract_footer_layout import AbstractFooterWidget
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class PymonkFooterWidget(AbstractFooterWidget):

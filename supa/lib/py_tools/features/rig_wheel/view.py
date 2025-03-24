@@ -5,10 +5,10 @@ from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
 from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 
-from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
-from supa.lib.py_tools.qt.widgets.buttons.expanding_button import (
+from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
+from smks_core.src.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class RigWheelDialog(BaseMVCView):

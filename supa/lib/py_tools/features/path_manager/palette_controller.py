@@ -1,19 +1,16 @@
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.python.file_paths import check_file_exists
 
-from supa.lib.py_tools.qt.config import Color
 
-
-class PaletteController(object):
-    def __init__(self):
-        super().__init__()
+class PaletteController:
 
     @staticmethod
     def get_color_from_path(path, enabled) -> tuple:
         if enabled:
             exists = check_file_exists(path)
             if exists:
-                return Color.GREEN
+                return PrefColor.GREEN.value
             else:
-                return Color.RED
+                return PrefColor.RED.value
         else:
-            return Color.GREY
+            return PrefColor.GRAY.value

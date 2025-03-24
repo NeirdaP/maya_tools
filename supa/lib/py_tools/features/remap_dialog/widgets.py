@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QLineEdit, QCompleter
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.python.dicts import get_dict_key_from_value
-from supa.lib.py_tools.qt.config import HexaColor
+from smks_core.src.qt.colors.enums import HexaColor
 
 
 class CompleterValidator(QValidator):

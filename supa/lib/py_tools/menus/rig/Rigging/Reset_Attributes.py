@@ -3,7 +3,8 @@ import traceback
 
 try:
     print('Attributes')
-    from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
+    from smks_core.src.qt.dialogs import reset_attributes_dialog
+
     force_init_model = False
     if force_init_model or 'MODEL' not in locals():
         MODEL = reset_attributes_dialog.ResetAttributesModel()

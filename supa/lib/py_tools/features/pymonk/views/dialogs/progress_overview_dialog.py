@@ -7,11 +7,12 @@ from qtpy.QtWidgets import (QWidget, QLayout, QDialog, QVBoxLayout,
 from qtpy.QtGui import QTextCursor, QTextCharFormat
 
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.features.pymonk.views.widgets.progress_bar import ProgressBar
-from supa.lib.py_tools.qt.buttons.round_buttons import GreenButton
-from supa.lib.py_tools.qt.colors.enums import LogQColor
+from supa.lib.py_tools.features.pymonk.views.widgets.progress_bar import (
+    ProgressBar)
+from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton
+from smks_core.src.qt.colors.enums import LogQColor
 
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
 class ProgressOverviewDialog(QDialog):

@@ -3,12 +3,15 @@ from qtpy.QtWidgets import (QDialog, QGridLayout, QLabel, QVBoxLayout,
 from qtpy.QtCore import Qt
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.src.pymonk.limbs.settings.tools import get_default_limb_settings
-from smks_core.src.pymonk.maya.builders.enums import Category
-from supa.lib.py_tools.features.pymonk.views.blocks.limb_builders_widget import LimbBuildersWidget
-from supa.lib.py_tools.features.pymonk.views.widgets.limb_type_combo_box import LimbTypeComboBox
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
+from smks_core.src.pymonk.core.limbs.settings.tools import (
+    get_default_limb_settings)
+from smks_core.src.pymonk.core.maya.builders.enums import Category
+from supa.lib.py_tools.features.pymonk.views.blocks.limb_builders_widget\
+    import LimbBuildersWidget
+from supa.lib.py_tools.features.pymonk.views.widgets.limb_type_combo_box\
+    import LimbTypeComboBox
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
 class ChangeLimbTypeDialog(QDialog):

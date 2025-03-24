@@ -1,11 +1,11 @@
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
 
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.maya.files.actions import import_file
-from supa.lib.py_tools.qt.config import Color
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.utils import CustomPalette
-from supa.lib.py_tools.qt.widgets.file_path_widget import FilePathWidget
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.utils import CustomPalette
+from smks_core.src.qt.blocks.file_path_widget import FilePathWidget
 
 
 class FileDialog(MayaDialog):
@@ -52,10 +52,12 @@ class FileDialog(MayaDialog):
         buttons_layout = QHBoxLayout()
 
         self.import_file_button = QPushButton('Import File')
-        self.import_file_button.setPalette(CustomPalette(Color.YELLOW).get())
+        self.import_file_button.setPalette(CustomPalette(
+                PrefColor.LIGHT_YELLOW.value).get())
 
         self.remove_file_button = QPushButton('Remove File')
-        self.remove_file_button.setPalette(CustomPalette(Color.ORANGE).get())
+        self.remove_file_button.setPalette(CustomPalette(
+                PrefColor.LIGHT_ORANGE.value).get())
 
         buttons_layout.addWidget(self.import_file_button)
         buttons_layout.addWidget(self.remove_file_button)
@@ -76,6 +78,14 @@ class FileDialog(MayaDialog):
         return self.controller.model
 
     def set_controller(self, controller):
+        """
+        TODO - Use Signals instead
+        Args:
+            controller:
+
+        Returns:
+
+        """
         self._controller = controller
 
         self.file_path_widget.set_controller(controller)

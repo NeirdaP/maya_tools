@@ -4,13 +4,13 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.maya.selection.pymel import select_items
 
-from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.exceptions.builders import EyeLocSelectionError
-from smks_core.src.pymonk.maya.limb_tools import add_child_limb
+from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.exceptions.builders import EyeLocSelectionError
+from smks_core.src.pymonk.core.maya import add_child_limb
 
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController
 
-from supa.lib.py_tools.qt.decorators import show_error_dialog
+from smks_core.src.qt.decorators import show_error_dialog
 
 
 
@@ -253,7 +253,7 @@ class RigEyeController(PymonkViewController):
         """
         side = self.ui_side
         LOGGER.info(f'Creating {side} eye...')
-        asset = self.current_asset
+        asset = self.selected_asset
         eye_limb_settings = self._get_limb_settings(PymonkEnum.EYE)
         eye_limb_settings.set_side(side)
         naming_conv_name = self.ui_naming_convention_name
@@ -307,8 +307,8 @@ class RigEyeController(PymonkViewController):
         Returns:
 
         """
-        self.maya_controller.view_fit(items)
-        self.maya_controller.uv_editor()
+        self._maya_view.view_fit(items)
+        self._maya_view.uv_editor()
         select_items(items)
 
     @undoable

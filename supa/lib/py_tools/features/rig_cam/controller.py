@@ -8,7 +8,7 @@ from smks_core.src.pipe.kabaret.burrow.assets import get_asset, get_asset_name
 from smks_core.src.python.properties import model_property
 from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 
-from supa.lib.py_tools.qt.decorators import show_error_dialog
+from smks_core.src.qt.decorators import show_error_dialog
 
 from supa.lib.py_tools.features.rig_cam.view import ConfirmDialog
 

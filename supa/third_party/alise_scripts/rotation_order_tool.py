@@ -1,7 +1,7 @@
 from smks_core.src.logging import LOGGER
 import maya.cmds as cmds
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import _dockable_ui
+from smks_core.src.qt import _dockable_ui
 
 
 def change_rotate_orders(ctrl, config, tilt, twist, connectJnt):

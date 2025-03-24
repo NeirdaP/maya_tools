@@ -4,10 +4,10 @@ from qtpy.QtWidgets import (QListWidget, QHBoxLayout, QVBoxLayout, QLabel,
 
 from smks_core.src.maya.references import (get_references, get_ref_namespace,
                                            rename_reference)
-from supa.lib.py_tools.qt.decorators import show_error_dialog
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class CustomList(QListWidget):

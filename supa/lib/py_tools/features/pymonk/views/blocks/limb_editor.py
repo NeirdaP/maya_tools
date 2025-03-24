@@ -3,7 +3,7 @@ from qtpy.QtWidgets import (QWidget, QLabel, QVBoxLayout, QGroupBox,
                                QGridLayout)
 
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.qt.buttons.round_buttons import RoundButton
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 
 
 class LimbEditor(QWidget):

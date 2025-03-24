@@ -2,7 +2,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QPushButton)
 
 from smks_core.src.logging import get_
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class JobWidget(QWidget):

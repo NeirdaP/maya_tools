@@ -1,18 +1,20 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import reset_skin_cluster
-from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt.dialogs.maya_dialog import MayaDialog
-from smks_core.src.python.functions import get_tool_tip_from_function
-from supa.lib.py_tools.qt.widgets.copy_skin_weights_widget import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
+    reset_skin_cluster)
+from smks_core.src.qt import decorators
+from smks_core.src.qt.blocks.copy_skin_weights_widget import (
     CopySkinWeightsWidget)
-from supa.lib.py_tools.qt.widgets.create_skin_proxy_widget import (
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.python.functions import get_tool_tip_from_function
+
+from smks_core.src.qt.blocks.create_skin_proxy_widget import (
     CreateSkinProxyWidget)
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.widgets.save_skin_weights_widget import (
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from smks_core.src.qt.blocks.save_skin_weights_widget import (
     SaveSkinWeightsWidget)
-from supa.lib.py_tools.qt.widgets.skin_cluster_input_widget import (
+from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
 
 

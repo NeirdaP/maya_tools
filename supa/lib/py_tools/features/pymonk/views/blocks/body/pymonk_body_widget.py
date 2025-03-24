@@ -13,9 +13,9 @@ from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.limbs.limbs_button
     LimbsButtonsWidget
 
 from supa.lib.py_tools.features.pymonk.views.blocks.limb_settings_widget import LimbSettingsWidget
-from supa.lib.py_tools.features.pymonk.view.utils import LimbAttributeChange
-from supa.lib.py_tools.qt.widgets.graphics_views.smart_graphics_scene import \
-    SmartGraphicsScene
+from supa.lib.py_tools.features.pymonk.views.utils import LimbAttributeChange
+from supa.lib.py_tools.features.pymonk.views.widgets.asset_graphics_scene import \
+    AssetGraphicsScene
 
 
 class PymonkBodyWidget(QWidget):
@@ -50,7 +50,7 @@ class PymonkBodyWidget(QWidget):
         structure_buttons.delete_asset_limbs_clicked.connect(
                 self.delete_asset_limbs_clicked)
 
-        self._scene = SmartGraphicsScene(parent=self)
+        self._scene = AssetGraphicsScene(parent=self)
         self._scene.selection_changed.connect(self.graph_selection_changed)
 
         self._graph = GraphicsView(self._scene, parent=self)

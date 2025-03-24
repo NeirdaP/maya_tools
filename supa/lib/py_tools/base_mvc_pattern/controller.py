@@ -4,13 +4,13 @@ from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
 
 
 class BaseMVCController(object):
-    def __init__(self, model: BaseMVCModel, view: QDialog):
+    def __init__(self, model, view: QDialog):
         object.__init__(self)
         self._model = model
         self._view = view
 
     @property
-    def model(self):
+    def model(self) -> BaseMVCModel:
         return self._model
 
     @property

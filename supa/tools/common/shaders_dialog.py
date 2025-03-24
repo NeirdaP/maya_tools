@@ -34,7 +34,7 @@ class ShadersDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super(ShadersDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.qt.dialogs import shaders_dialog
+        from smks_core.src.qt.dialogs import shaders_dialog
         self.dialog = shaders_dialog.ShadersDialog()
         self.dialog.show()
 

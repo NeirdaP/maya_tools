@@ -1,7 +1,8 @@
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import Qt
 
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views import _AbstractGraphNodeSubPart
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items._abstract_graph_node_sub_part import \
+    _AbstractGraphNodeSubPart
 
 
 class BadgeGraphNode(_AbstractGraphNodeSubPart):

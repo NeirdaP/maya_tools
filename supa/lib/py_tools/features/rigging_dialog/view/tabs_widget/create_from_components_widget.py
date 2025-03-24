@@ -1,6 +1,6 @@
 """Create From Loops Ui Module."""
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import (QWidget, QLineEdit, QVBoxLayout, QGridLayout,
+from qtpy.QtWidgets import (QLineEdit, QVBoxLayout, QGridLayout,
                             QLabel, QHBoxLayout)
 
 from smks_core.src.logging import LOGGER
@@ -8,9 +8,7 @@ from smks_core.src.maya.decorators import warn_symmetry
 
 from smks_core.src.maya.selection.pymel import get_selected_items
 from smks_core.src.maya.selection.pymel import select_items
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.widgets.smart_widget import SmartWidget
+from smks_core.src.qt.widgets.smart_widget import SmartWidget
 
 
 class CreateFromComponentsWidget(SmartWidget):

@@ -3,8 +3,8 @@ from qtpy.QtGui import QIntValidator
 from qtpy.QtWidgets import (QSlider, QVBoxLayout, QCheckBox, QLabel,
                             QComboBox, QLineEdit, QHBoxLayout, QPushButton,
                             QGridLayout)
-from supa.lib.py_tools.qt import DockableDialog
-from supa.lib.py_tools.qt.decorators import show_error_dialog
+from smks_core.src.qt import DockableDialog
+from smks_core.src.qt.decorators import show_error_dialog
 
 
 class DefinitionSlider(QSlider):

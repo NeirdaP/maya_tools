@@ -5,14 +5,13 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
 from smks_core.src.logging import LOGGER
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
-from supa.lib.py_tools.qt.widgets.item_input_widget import ItemInputWidget
+from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from supa import resources
 from smks_core.src.python.functions import (get_nice_name_from_function,
                                             get_tool_tip_from_function)
-from supa.lib.py_tools.qt.widgets.smart_widget import SmartWidget
+from smks_core.src.qt.widgets.smart_widget import SmartWidget
 
 
 class RivetsWidget(SmartWidget):

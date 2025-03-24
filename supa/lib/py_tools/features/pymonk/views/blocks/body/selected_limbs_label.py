@@ -6,7 +6,7 @@ class SelectedLimbsLabel(QtWidgets.QLabel):
     """SelectedLimbsLabel Class."""
 
     def __init__(self, *args, **kwargs):
-        super(SelectedLimbsLabel, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._controller = None
 

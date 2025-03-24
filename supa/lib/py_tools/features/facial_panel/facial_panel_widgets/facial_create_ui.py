@@ -2,9 +2,9 @@
 from qtpy.QtWidgets import QWidget
 from qtpy.QtWidgets import QVBoxLayout
 
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
-from supa.lib.py_tools.qt.widgets.create_nulls_widget import CreateNullsWidget
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from smks_core.src.qt.blocks.create_nulls_widget import CreateNullsWidget
 
 
 class FacialCreateWidget(QWidget):

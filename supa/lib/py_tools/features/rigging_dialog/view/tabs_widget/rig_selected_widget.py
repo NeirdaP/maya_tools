@@ -1,66 +1,82 @@
 """Rig Selected Ui Module."""
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                                QGroupBox)
 
-import supa.lib.py_tools.qt.layouts.auto_up_axis_combo_menu_layout
-from smks_core.src.logging import LOGGER
+from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.qt.blocks.layouts.auto_up_axis_combo_menu_layout import (
+    AutoUpAxisComboMenuLayout)
+from smks_core.src.qt.blocks.squash_widget import SquashWidget
 
-from supa.lib.py_tools.qt.widgets import squash_ui
-from supa.lib.py_tools.qt.widgets.buttons.smart_button import SmartButton
-from supa.lib.py_tools.qt.widgets.create_nulls_widget import CreateNullsWidget
-from supa.lib.py_tools.qt.widgets.icons import SmartIcon
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.blocks.create_nulls_widget import CreateNullsWidget
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class RigSelectedWidget(QWidget):
     """Rig Selected Items."""
+    rig_selected_transforms_clicked = Signal()
+    orient_selected_items_clicked = Signal()
+    auto_up_axis_vec_changed = Signal(Vector3)
 
-    def __init__(self, *args, **kwargs):
+    create_nulls_clicked = Signal()
+    create_cancel_nulls_clicked = Signal()
+
+    add_squash_clicked = Signal()
+
+    def __init__(self, parent=None):
         """Constructor."""
-        super(RigSelectedWidget, self).__init__(*args, **kwargs)
-        self._controller = None
+        super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
         buttons_layout = QHBoxLayout()
-        self.rig_selected_transforms_btn = SmartButton(icon=SmartIcon('rig'))
-        self.orient_selected_items_btn = SmartButton(icon=SmartIcon('xform'))
-        self.auto_up_axis_layout = supa.lib.py_tools.qt.layouts.auto_up_axis_combo_menu_layout.AutoUpAxisComboMenuLayout()
-        buttons_layout.addWidget(self.rig_selected_transforms_btn)
-        buttons_layout.addWidget(self.orient_selected_items_btn)
-        buttons_layout.addLayout(self.auto_up_axis_layout)
+
+        rig_selected_transforms_btn = SmartButton(icon=SmartIcon('rig'))
+        rig_selected_transforms_btn.clicked.connect(
+                self.rig_selected_transforms_clicked)
+
+        orient_selected_items_btn = SmartButton(icon=SmartIcon('xform'))
+        orient_selected_items_btn.clicked.connect(
+                self.orient_selected_items_clicked.emit)
+
+        auto_up_axis_layout = AutoUpAxisComboMenuLayout()
+        auto_up_axis_layout.value_changed.connect(
+                self.auto_up_axis_vec_changed.emit)
+
+        buttons_layout.addWidget(rig_selected_transforms_btn)
+        buttons_layout.addWidget(orient_selected_items_btn)
+        buttons_layout.addLayout(auto_up_axis_layout)
+
         self.layout().addLayout(buttons_layout)
 
-        self.create_nulls_widget = CreateNullsWidget()
-        self.squash_ui = squash_ui.SquashUi()
+        create_nulls_widget = CreateNullsWidget()
+        create_nulls_widget.create_nulls_clicked.connect(
+                self.create_nulls_clicked.emit)
+        create_nulls_widget.create_cancel_nulls_clicked.connect(
+                self.create_cancel_nulls_clicked.emit)
+
+        squash_ui = SquashWidget()
+        squash_ui.add_squash_clicked.connect(self.add_squash_clicked)
 
         settings = (
-            ('Nulls', self.create_nulls_widget),
+            ('Nulls', create_nulls_widget),
             # ('Snap', snap_items_ui.SnapItemsUi(models=self.models)),
             # ('Display', display_ui.DisplayUi(models=self.models)),
             # ('Rivet', rivets_ui.RivetsUi(
             #     controller=self.controller, models=self.models)),
-            ('Squash', squash_ui.SquashUi()),
+            ('Squash', squash_ui),
         )
         grid_layout = QGridLayout()
         for i, (group_name, widget) in enumerate(settings):
-            LOGGER.debug('group_name: {}'.format(group_name))
             label = QGroupBox(group_name)
             grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(widget, i, 1)
         self.layout().addLayout(grid_layout)
         self.layout().addStretch()
 
-    @property
-    def controller(self):
-        return self._controller
-
     def set_controller(self, controller):
-        self._controller = controller
-
+        """TODO - Use Signals instead"""
         self.rig_selected_transforms_btn.subscribe(
                 controller.rig_selected_transforms)
         self.orient_selected_items_btn.subscribe(
                 controller.orient_selected_items)
-
-        self.auto_up_axis_layout.set_controller(controller)
-        self.create_nulls_widget.set_controller(controller)
-        self.squash_ui.set_controller(controller)
