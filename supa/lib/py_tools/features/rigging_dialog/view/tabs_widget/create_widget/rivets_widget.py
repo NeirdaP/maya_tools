@@ -26,8 +26,8 @@ class RivetsWidget(SmartWidget):
         super().__init__(parent=parent)
 
         self.ref_item_holder = ItemInputWidget(label=False,
-                                               icon='ref_position',
-                                               item_type='Ref Position Item')
+                                                icon='ref_position',
+                                                item_type='Ref Position Item')
 
         load_ref_item_button = SmartButton('ref_position',
                                            signal=self.set_ref_item_clicked)

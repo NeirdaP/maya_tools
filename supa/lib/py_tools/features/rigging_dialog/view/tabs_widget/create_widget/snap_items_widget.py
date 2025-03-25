@@ -26,8 +26,8 @@ class SnapItemsWidget(QWidget):
         h_layout = QHBoxLayout()
 
         self.targets_holder = ItemInputWidget(icon='target', label='',
-                                              multi=True,
-                                              item_type='Snap target')
+                                               multi=True,
+                                               item_type='Snap target')
         self.targets_holder.button_clicked.connect(
                 self.set_snap_targets_clicked.emit)
 

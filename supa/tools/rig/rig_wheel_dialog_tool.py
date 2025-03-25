@@ -1,3 +1,4 @@
+
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -12,28 +13,23 @@ class RigWheelDialogTool(AMTool):
     </i></b>
     </p>
     """
-    def __init__(self, toolbox):
-        super(RigWheelDialogTool, self).__init__(toolbox)
+    facade = None
 
     def title(self):
         return 'Rig Wheel'
 
     def icon(self):
-        from supa.lib.py_tools.features.rig_wheel import Dialog
-        return Dialog.icon_name
+        from supa.lib.py_tools.features.rig_wheel.facade import RigWheelFacade
+        return RigWheelFacade.icon_name
 
     def color(self):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(RigWheelDialogTool, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.rig_wheel import Model
-        from supa.lib.py_tools.features.rig_wheel import Dialog as View
-        from supa.lib.py_tools.features.rig_wheel import Controller
-
-        model = Model()
-        view = View()
-        controller = Controller(model, view)
+        super().run(session, environment, context_oid)
+        from supa.lib.py_tools.features.rig_wheel.facade import RigWheelFacade
+        self.facade = RigWheelFacade()
+        self.facade.run()
 
 
 RigWheelDialogTool(get_toolbox_for(__file__))

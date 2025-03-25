@@ -1,6 +1,6 @@
 from typing import Optional, Type, Dict, Any
 
-from PySide2.QtCore import QObject
+from qtpy.QtCore import QObject
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.maya.nodes.attributes.custom_attribute import \

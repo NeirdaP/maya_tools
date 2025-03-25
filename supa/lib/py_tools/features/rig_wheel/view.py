@@ -1,13 +1,16 @@
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform
+from qtpy.QtCore import Signal
 from qtpy.QtGui import QDoubleValidator
 from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
                                QHBoxLayout, QLabel, QLineEdit)
 
-from smks_core.src.python.properties import ctrl_property
+from smks_core.src.logging import LOGGER
+from smks_core.src.qt.blocks.item_input_widget._signals import ItemChange
 from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
-from smks_core.src.qt.widgets.buttons.expanding_button import (
-    ExpandingButton)
+from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
@@ -15,44 +18,86 @@ class RigWheelDialog(BaseMVCView):
     ui_name = 'Rig Wheel Dialog'
     icon_name = 'rig_wheel_dialog'
 
+    radius_changed = Signal(float)
+    blend_attr_changed = Signal(str)
+    translate_attribute_changed = Signal(Attribute)
+    rotation_attribute_changed = Signal(Attribute)
+    blend_controller_changed = Signal(Transform)
+    rot_sign_index_changed = Signal(int)
+    rig_wheel_clicked = Signal()
+
     def __init__(self):
         super().__init__()
         self.setLayout(QVBoxLayout())
-        self.widget = RigWheelWidget()
-        self.layout().addWidget(self.widget)
+        widget = RigWheelWidget()
+        self._connect_rig_wheel_widget_signals(widget)
+        self.layout().addWidget(widget)
+
+    def _connect_rig_wheel_widget_signals(self, widget: 'RigWheelWidget'):
+        widget.radius_changed.connect(self.radius_changed.emit)
+        widget.blend_attr_changed.connect(self.blend_attr_changed.emit)
+        widget.translate_attribute_changed.connect(
+                self.translate_attribute_changed.emit)
+        widget.rotation_attribute_changed.connect(
+                self.rotation_attribute_changed.emit)
+        widget.blend_controller_changed.connect(
+                self.blend_controller_changed.emit)
+        widget.rot_sign_index_changed.connect(self.rot_sign_index_changed.emit)
+        widget.rig_wheel_clicked.connect(self.rig_wheel_clicked.emit)
 
 
 class RigWheelWidget(BaseMVCWidget):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+
+    radius_changed = Signal(float)
+    blend_attr_changed = Signal(str)
+    translate_attribute_changed = Signal(Attribute)
+    rotation_attribute_changed = Signal(Attribute)
+    blend_controller_changed = Signal(Transform)
+    rot_sign_index_changed = Signal(int)
+    rig_wheel_clicked = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
 
         grid_layout = QGridLayout()
 
-        # Radius input --------------------------------------------------------
-        validator = QDoubleValidator()
+        # Radius Value
+        validator = QDoubleValidator(parent=self)
         validator.setDecimals(6)
 
-        settings = (('attribute', 'translate_attribute'),
-                    ('attribute', 'rotation_attribute'),
-                    ('transform', 'blend_controller'))
-        row = 1
-        holders = []
-        for item_type, label in settings:
-            holder = ItemInputWidget(item_type=item_type, label=label)
-            grid_layout.addWidget(holder, row, 0)
-            holders.append(holder)
-            row += 1
+        # Translate Attribute
+        translate_attribute_line = ItemInputWidget(item_type='attribute',
+                                                    label='translate_attribute',
+                                                    parent=self)
+        translate_attribute_line.item_changed.connect(
+                self._handle_translate_attribute_changed)
+        grid_layout.addWidget(translate_attribute_line, 1, 0)
 
-        self.translate_attribute_line = holders[0]
-        self.rotation_attribute_line = holders[1]
-        self.blend_controller_line = holders[2]
+        # Rotation Attribute
+        rotation_attribute_line = ItemInputWidget(item_type='attribute',
+                                                   label='rotation_attribute',
+                                                   parent=self)
+        rotation_attribute_line.item_changed.connect(
+                self._handle_rotation_attribute_changed)
+        grid_layout.addWidget(rotation_attribute_line, 2, 0)
 
-        # rotation Sign
-        self.sign_combo_box = QComboBox()
-        self.sign_combo_box.addItems(['+', '-'])
-        grid_layout.addWidget(self.sign_combo_box, 2, 3)
+        # Blend Controller
+        blend_controller_line = ItemInputWidget(item_type='transform',
+                                                 label='blend_controller',
+                                                 parent=self)
+        blend_controller_line.item_changed.connect(
+                self._handle_blend_controller_changed)
+        grid_layout.addWidget(blend_controller_line, 3, 0)
+
+        # Rotation Sign
+        sign_combo_box = QComboBox(parent=self)
+        sign_combo_box.addItems(['+', '-'])
+        sign_combo_box.currentIndexChanged.connect(
+                self.rot_sign_index_changed.emit)
+
+        grid_layout.addWidget(sign_combo_box, 2, 3)
         # ---------------------------------------------------------------------
 
         layouts = []
@@ -71,61 +116,32 @@ class RigWheelWidget(BaseMVCWidget):
             lines.append(line)
 
         radius_layout, blend_attr_layout = layouts
-        self.radius_label, self.blend_attr_label = labels
-        self.radius_line, self.blend_attr_line = lines
+        radius_label, blend_attr_label = labels
+        radius_line, blend_attr_line = lines
+
+        radius_line.textChanged.connect(self._handle_radius_text_changed)
+        blend_attr_line.textChanged.connect(self.blend_attr_changed.emit)
 
         # Button
-        self.button = ExpandingButton(icon=SmartIcon('wheel'))
+        button = ExpandingButton(icon=SmartIcon('wheel'))
+        button.clicked.connect(self.rig_wheel_clicked.emit)
         # ---------------------------------------------------------------------
 
         self.layout().addLayout(radius_layout)
         self.layout().addLayout(grid_layout)
         self.layout().addLayout(blend_attr_layout)
-        self.layout().addWidget(self.button)
+        self.layout().addWidget(button)
         self.layout().addStretch()
 
-    wheel_radius = ctrl_property('wheel_radius')
-    wheel_translate_attr = ctrl_property('wheel_translate_attr')
-    wheel_rot_attr = ctrl_property('wheel_rot_attr')
-    wheel_blend_ctrl = ctrl_property('wheel_blend_ctrl')
-    wheel_rot_sign_index = ctrl_property('wheel_rot_sign_index')
-    blend_attr_name = ctrl_property('blend_attr_name')
-    wheel_rot_sign = ctrl_property('wheel_rot_sign')
+    def _handle_translate_attribute_changed(self, signal: ItemChange):
+        self.translate_attribute_changed.emit(signal.value)
 
-    # @property
-    # def rotation_sign(self):
-    #     return self.controller.wheel_rot_sign
+    def _handle_rotation_attribute_changed(self, signal: ItemChange):
+        self.rotation_attribute_changed.emit(signal.value)
 
-    def set_controller(self, controller):
-        self._controller = controller
+    def _handle_blend_controller_changed(self, signal: ItemChange):
+        self.blend_controller_changed.emit(signal.value)
 
-        self.translate_attribute_line.set(self.wheel_translate_attr)
-        self.rotation_attribute_line.set(self.wheel_rot_attr)
-        self.blend_controller_line.set(self.wheel_blend_ctrl)
-        self.radius_line.setText(str(self.wheel_radius))
-        self.blend_attr_line.setText(self.blend_attr_name)
-        self.sign_combo_box.setCurrentIndex(self.wheel_rot_sign_index)
-
-        # QLineEdits ----------------------------------------------------------
-        settings = ((self.radius_line,
-                     self.radius_label,
-                     controller.set_radius),
-                    (self.blend_attr_line,
-                     self.blend_attr_label,
-                     controller.set_blend_attr_name))
-        for line, label, callback in settings:
-            line.textChanged.connect(callback)
-            doc = callback.__doc__
-            line.setToolTip(doc)
-        # SmartHolders --------------------------------------------------------
-        self.translate_attribute_line.subscribe(
-            controller.set_translate_attribute)
-        self.rotation_attribute_line.subscribe(
-            controller.set_rotation_attribute)
-        self.blend_controller_line.subscribe(
-            controller.set_blend_controller)
-        # QComboBox -----------------------------------------------------------
-        self.sign_combo_box.currentIndexChanged.connect(
-            controller.set_rot_sign_index)
-        # SmartButton ---------------------------------------------------------
-        self.button.subscribe(controller.rig_wheel)
+    def _handle_radius_text_changed(self, text: str):
+        LOGGER.info(f'Emitting new radius: {text} ...')
+        self.radius_changed.emit(float(text))

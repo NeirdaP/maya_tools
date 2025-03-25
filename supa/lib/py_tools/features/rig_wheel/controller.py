@@ -1,107 +1,58 @@
 from smks_core.src.logging import LOGGER
-
-from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_WHEEL_BLEND_ATTR_NAME)
-
-from smks_core.src.maya.rigging.rig_wheel import rig_wheel
-
-from smks_core.src.python.maths.constants import SIGNS
-from smks_core.src.python.properties import model_property
+from smks_core.src.python.observer_pattern import connect_signals_to_slots
+from smks_core.src.qt.decorators import show_error_dialog
 from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
+from supa.lib.py_tools.features.rig_wheel.model import RigWheelViewModel
+from supa.lib.py_tools.features.rig_wheel.view import RigWheelDialog
 
 
 class RigWheelController(BaseMVCController):
 
-    wheel_radius = model_property('wheel_radius')
-    wheel_translate_attr = model_property('wheel_translate_attr')
-    wheel_rot_attr = model_property('wheel_rot_attr')
-    wheel_blend_ctrl = model_property('wheel_blend_ctrl')
-    wheel_rot_sign_index = model_property('wheel_rot_sign_index')
-    blend_attr_name = model_property('blend_attr_name')
-    def __init__(self, model, view):
+    def __init__(self, model: RigWheelViewModel, view: RigWheelDialog):
         super().__init__(model, view)
-
-        self.wheel_radius = 1.0
-        self.wheel_translate_attr = None
-        self.wheel_rot_attr = None
-        self.wheel_blend_ctrl = None
-        self.wheel_rot_sign_index = 0
-        self.blend_attr_name = DEFAULT_WHEEL_BLEND_ATTR_NAME
-
-        self.view.set_controller(self)
-
-        self.print_model()
-        self.view.show()
+        signals_to_slots = {
+            view.radius_changed : self.set_radius,
+            view.blend_attr_changed : self.set_blend_attr_name,
+            view.translate_attribute_changed: self.set_translate_attribute,
+            view.rotation_attribute_changed: self.set_rotation_attribute,
+            view.blend_controller_changed: self.set_blend_controller,
+            view.rot_sign_index_changed: self.set_rot_sign_index,
+            view.rig_wheel_clicked: self.rig_wheel,
+        }
+        connect_signals_to_slots(signals_to_slots)
 
     @property
-    def wheel_rot_sign(self):
-        return SIGNS[self.wheel_rot_sign_index]
+    def model(self) -> RigWheelViewModel:
+        LOGGER.info(f'self._model: {self._model}')
+        return self._model
 
+    def show_view(self):
+        self.view.show()
+
+    @show_error_dialog
     def set_radius(self, text):
-        """
-        Update Wheel Radius.
+        self.model.set_radius(text)
 
-        Wheel Radius that is used to calculate the amount of rotation needed to
-        simulate the auto roll.
-        """
-        self.wheel_radius = float(text)
-
+    @show_error_dialog
     def set_blend_attr_name(self, text):
-        """
-        Update blend Attribute Name.
-        """
-        self.blend_attr_name = text
+        self.model.set_blend_attr_name(text)
 
+    @show_error_dialog
     def set_translate_attribute(self, attribute):
-        """
-        Update Translate Attribute.
+        self.model.set_translate_attribute(attribute)
 
-        Translate controller that will input its translation value to the auto
-        roll system.
-        """
-        LOGGER.info(f'attribute: {attribute}')
-        self.wheel_translate_attr = attribute
-
+    @show_error_dialog
     def set_rotation_attribute(self, attribute):
-        """
-        Update Rotation Attribute.
+        self.model.set_rotation_attribute(attribute)
 
-        Rotation attribute that should become driven by the auto roll system.
-        """
-        LOGGER.info(f'attribute: {attribute}')
-        self.wheel_rot_attr = attribute
-
+    @show_error_dialog
     def set_blend_controller(self, transform):
-        """
-        Update Blend Controller.
+        self.model.set_blend_controller(transform)
 
-        controller Item that should hold the blend attribute to allow disabling
-        of the auto roll feature.
-        """
-        LOGGER.info(f'transform: {transform}')
-        self.wheel_blend_ctrl = transform
-
+    @show_error_dialog
     def set_rot_sign_index(self, index):
-        LOGGER.info(f'index: {index}')
-        self.wheel_rot_sign_index = index
-        LOGGER.info(f'self.wheel_rot_sign_index: {self.wheel_rot_sign_index}')
+        self.model.set_rot_sign_index(index)
 
-    # Launch Procedure
+    @show_error_dialog
     def rig_wheel(self):
-        """Rig wheel to add Auto Roll feature to given wheel rig items."""
-        LOGGER.info('Executing _rig_wheel...')
-        LOGGER.info(f'self.wheel_radius: {self.wheel_radius}')
-        LOGGER.info(f'self.wheel_translate_attr: {self.wheel_translate_attr}')
-        LOGGER.info(f'self.wheel_rot_attr: {self.wheel_rot_attr}')
-        LOGGER.info(f'self.wheel_blend_ctrl: {self.wheel_blend_ctrl}')
-        LOGGER.info(f'self.wheel_rot_sign: {self.wheel_rot_sign}')
-        LOGGER.info(f'self.blend_attr_name: {self.blend_attr_name}')
-
-        radius = self.wheel_radius
-
-        rig_wheel(radius_value=radius,
-                  translate_input=self.wheel_translate_attr,
-                  rotation_attr=self.wheel_rot_attr,
-                  blend_controller=self.wheel_blend_ctrl,
-                  rotation_sign=self.wheel_rot_sign,
-                  blend_attr_name=self.blend_attr_name)
+        self.model.rig_wheel()
