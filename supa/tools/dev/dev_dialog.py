@@ -19,7 +19,7 @@ class DevDialog(AMTool):
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(DevDialog, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
         self.ui = None
 
@@ -46,7 +46,7 @@ class DevDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from smks_core.src.qt.dialogs import DevDialog
+        from smks_core.src.qt.dialogs.dev_dialog import DevDialog
 
         self.ui = DevDialog()
         self.ui.show()
