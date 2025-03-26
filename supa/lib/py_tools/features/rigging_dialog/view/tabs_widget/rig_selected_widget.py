@@ -3,6 +3,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                                QGroupBox)
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.qt.blocks.layouts.auto_up_axis_combo_menu_layout import (
     AutoUpAxisComboMenuLayout)

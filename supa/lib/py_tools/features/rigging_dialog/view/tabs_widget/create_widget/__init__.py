@@ -98,7 +98,7 @@ class CreateWidget(QWidget):
 
     def _connect_signals_from_snap_items_widget(self, widget: SnapItemsWidget):
         widget.snap_items_clicked.connect(self.snap_items_clicked.emit)
-        widget.set_snap_targets_clicked.connect(
+        widget.snap_targets_changed.connect(
                 self.set_snap_targets_clicked.emit)
 
     def _connect_signals_from_display_widget(self, widget: DisplayWidget):

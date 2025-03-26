@@ -29,7 +29,7 @@ from smks_core.src.qt.blocks.layouts.up_axis_combo_menu_layout import (
 class MenusLayout(QVBoxLayout):
     transform_type_changed = Signal(MayaXform)
     shape_type_changed = Signal(MayaShapeType)
-    shape_preset_layout = Signal(ShapePreset)
+    shape_preset_changed = Signal(ShapePreset)
     aim_axis_changed = Signal(Vector3)
     up_axis_changed = Signal(Vector3)
     rig_mode_changed = Signal(RigModeName)

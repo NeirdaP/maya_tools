@@ -1,3 +1,6 @@
+from smks_core.src.maya.rigging.utils import (
+    add_cancel_null_parents_to_selected_transforms,
+    add_null_parents_to_selected_transforms)
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
 from supa.lib.py_tools.features.rigging_dialog.controller.\
@@ -44,6 +47,15 @@ class RiggingDialogController(RigBuilderController):
             view.import_shape_data_clicked: self.import_shape_data,
             view.replace_shape_changed: self.set_replace_shape,
 
+            # RigSelectedWidget
+            view.rig_selected_transforms_clicked: self.rig_selected_transforms,
+            view.orient_selected_items_clicked: self.orient_selected_items,
+            view.auto_up_axis_vec_changed: self.set_auto_up_axis,
+            view.create_nulls_clicked: add_null_parents_to_selected_transforms,
+            view.create_cancel_nulls_clicked:
+                add_cancel_null_parents_to_selected_transforms,
+            view.add_squash_clicked: self.add_squash,
+
             # SnapItemsWidget
             view.snap_items_clicked: self.set_snap_targets,
 
@@ -69,8 +81,11 @@ class RiggingDialogController(RigBuilderController):
             view.rig_curve_clicked: self._rig_curve,
 
             # GenerateFromCurveWidget
-            view.create_chain_from_curve_clicked: self._create_ik_chain_from_curve,
-            view.create_curve_from_chain_clicked: self._create_curve_from_chain,
+            view.create_chain_from_curve_clicked:
+                self._create_ik_chain_from_curve,
+            view.create_curve_from_chain_clicked:
+                self._create_curve_from_chain,
+            view.joints_amount_changed: self.set_joints_amount,
 
             # GenerateFromFfdWidget
             view.auto_skin_ffd_changed: self.set_auto_skin_ffd,

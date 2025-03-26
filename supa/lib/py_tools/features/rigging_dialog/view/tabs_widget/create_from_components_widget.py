@@ -75,10 +75,6 @@ class CreateFromComponentsWidget(SmartWidget):
         self.layout().addWidget(generate_items_from_loops_button)
         self.layout().addStretch()
 
-    @property
-    def controller(self):
-        return self._controller
-
     # Private Methods
     def _set_mirror_plane(self, index):
         self.mirror_plane_index = index
@@ -190,7 +186,3 @@ class CreateFromComponentsWidget(SmartWidget):
     def _create_from_loops(self):
         """Create multiple items at the loop of each provided selection."""
         self.controller.create_from_components()
-
-    def set_controller(self, controller):
-        self._controller = controller
-        self._initialize()

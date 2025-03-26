@@ -9,8 +9,8 @@ class ParentAndOrientLayout(QHBoxLayout):
     auto_rig_changed = Signal(bool)
     auto_color_changed = Signal(bool)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
+        super().__init__()
         self._controller = None
 
         check_boxes = []

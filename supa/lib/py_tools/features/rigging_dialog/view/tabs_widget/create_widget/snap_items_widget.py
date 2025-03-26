@@ -12,8 +12,8 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 class SnapItemsWidget(QWidget):
     """Snap Items."""
+    snap_targets_changed = Signal(list)
     snap_items_clicked = Signal()
-    set_snap_targets_clicked = Signal()
 
     def __init__(self, parent=None):
         """Constructor."""
@@ -28,8 +28,8 @@ class SnapItemsWidget(QWidget):
         self.targets_holder = ItemInputWidget(icon='target', label='',
                                                multi=True,
                                                item_type='Snap target')
-        self.targets_holder.button_clicked.connect(
-                self.set_snap_targets_clicked.emit)
+        self.targets_holder.items_changed.connect(
+                self.snap_targets_changed.emit)
 
         self.snap_items_button = SmartButton(icon=SmartIcon('magnet'))
         self.snap_items_button.clicked.connect(self.snap_items_clicked.emit)

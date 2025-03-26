@@ -6,15 +6,16 @@ from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
                                QHBoxLayout, QLabel, QLineEdit)
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.qt.blocks.item_input_widget._signals import ItemChange
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
+from smks_core.src.qt.signals import ItemChange
+from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from supa.lib.py_tools.base_mvc_pattern.view import  BaseMVCWidget
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class RigWheelDialog(BaseMVCView):
+class RigWheelDialog(MayaDialog):
     ui_name = 'Rig Wheel Dialog'
     icon_name = 'rig_wheel_dialog'
 

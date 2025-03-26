@@ -10,6 +10,7 @@ class BaseMVCView(MayaDialog):
 
     def __init__(self):
         super().__init__()
+        raise DeprecationWarning('Something is wrong with this')
         self.setLayout(QVBoxLayout())
         self.setWindowIcon(SmartIcon(self.icon_name))
         self.widget = None
