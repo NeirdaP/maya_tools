@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 
 from supa.tools import UITool, get_toolbox_for
-import os
+import re
 
 DK_SHADER_namespace = "DK_SHADER"
 
@@ -32,12 +32,24 @@ def get_shading_groups(objects):
     return shading_groups
 
 
-def find_scene_object(node):
+def find_scene_object(node, nodes_to_check):
     import maya.cmds as cmds
 
     # if importation UP (setup -> rendu)
     LOGGER.info(f'finding scene object from node: {node}...')
-    related = cmds.ls(node)
+
+    # Find matching scene nodes either from whole scene or selection. Match is checked without namespace
+    # TODO deal with deformed shapes?
+    related = []
+    for n in nodes_to_check:
+        namespace_stripped = n.split(":")[-1]
+        if namespace_stripped == node:
+            related.append(n)
+    if not related:
+        return []
+
+    """
+    related = cmds.ls(node)     # This only returns for an exact name match, partial or namespace doesn't work
     if not related:
         if "." not in node:
             related = cmds.ls("*:{}*".format(node))  # for shapeDeformed
@@ -54,10 +66,11 @@ def find_scene_object(node):
         return shapes
     else:  # found
         return get_shapes(related)
-
+    """
+    return get_shapes(related)
 
 def get_meta_file(scene_path):
-    return scene_path.rsplit(".", 1)[0] + ".shad"
+    return scene_path.rsplit(".", 1)[0] + ".json"
 
 
 def get_assigned(material_name):
@@ -65,9 +78,17 @@ def get_assigned(material_name):
 
     current_selection = cmds.ls(selection=True)
     cmds.hyperShade(objects=material_name)
-    objects = [obj.split(":")[-1] for obj in cmds.ls(selection=True)]
+    objects = []
+    facesets_regex = "\.f\[.*\]"
+    for obj in cmds.ls(selection=True):
+        if re.search(facesets_regex, obj):
+            # Found a faceset assignation, warn before continuing 
+            print("WARNING: Material {} is assigned on a faceset in scene: {}. "
+                  "Material will be reassigned to the full mesh.".format(material_name, obj))
+        objects.append(re.sub(facesets_regex, "", obj).split(":")[-1])
+    
+    #objects = [re.sub("\.f\[.*\]", "", obj).split(":")[-1] for obj in cmds.ls(selection=True)]
     cmds.select(current_selection)
-    LOGGER.info("AAAAAAAAAAAAA")
     LOGGER.info(objects)
     return objects or []
 
@@ -101,16 +122,22 @@ def execute_export(*args):
                            button=['OK'])
         return
 
-    to_export = set()
+    to_export = {}
     for Polygon in current_selection:
         shapes = get_shapes(Polygon)
-        if shapes:
-            to_export = to_export.union(shapes)
+        for shape in shapes:
+            shape_basename = shape.split("|")[-1].split(":")[-1]    # basename without namespace
+            if shape_basename not in to_export:
+                to_export[shape_basename] = shape
+            else:
+                cmds.confirmDialog(title="Error", message="The following shape has a homonym in the export "
+                                   "selection: {}\nFix homonyms and retry export".format(shape_basename), button=["Close"])
+                return
 
     if not to_export:  # if nothing is selected
         raise TypeError("Either groups, meshes or nurbsurfaces must be selected")
-
-    to_export = list(to_export)
+    
+    to_export = list(to_export.values())
     cmds.select(to_export)
 
     # Selection of the nodes in the hypershade
@@ -145,6 +172,14 @@ def import_shaders(files):
     import maya.cmds as cmds
     import json
 
+    current_selection = cmds.ls(selection=True)
+    if current_selection:
+        nodes_to_check = []
+        for selection in current_selection:
+            nodes_to_check.extend(cmds.listRelatives(selection, allDescendents=True))
+    else:
+        nodes_to_check = cmds.ls()
+
     for filename in files:
         cmds.file(filename, i=True, type="mayaAscii", renameAll=True, namespace=DK_SHADER_namespace)
 
@@ -159,9 +194,10 @@ def import_shaders(files):
             shader_name = shader['name']
             for node in shader.get('obj', []):
                 # find the object (sceneObj) in the scene corresponding to the one listed in the metadata (metaObj)
-                shapes = find_scene_object(node)
+                shapes = find_scene_object(node, nodes_to_check)
 
                 if not shapes:
+                    print("Warning: no meshes in selection correspond to assignment for shader {} in the json! Skipping...".format(shader_name))
                     LOGGER.warning("%s not found in the scene !!" % node)
                     continue
 
@@ -196,7 +232,7 @@ class ShaderIO(UITool):
     <h3>Shader Input Output</h3>
     <h5>DESCRIPTION</h5>
     Importe les shaders contenus dans un fichier *.ma
-    Applique ces shaders aux objets/faces de la scene en se basant sur le fichier shaderData.shad,
+    Applique ces shaders aux objets/faces de la scene en se basant sur le fichier shaderData.json,
     contenu dans le meme dossier que le fichier *.ma
     Detruit les shaders precedemment assignes aux objects detectes s'ils ne sont plus utilises
     <p>
