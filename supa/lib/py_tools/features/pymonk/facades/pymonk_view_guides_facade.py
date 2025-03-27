@@ -1,11 +1,10 @@
 from smks_core.src.exceptions import SelectionError
+from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
-from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pipe.config import DataTypesExtension
+from smks_core.src.pymonk.api.facades.pymonk_facade import PymonkFacade
 from smks_core.src.pymonk.api.facades.pymonk_guides_facade import (
     PymonkGuidesFacade)
-from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
-    PymonkPipeFacade)
 
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError)
@@ -16,6 +15,8 @@ from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     pymonk_view_asset_controller import PymonkViewAssetController
 from supa.lib.py_tools.features.pymonk.views.dialogs.confirm_dialog import (
     ConfirmDialog)
+from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog import \
+    ProgressOverviewDialog
 from supa.lib.py_tools.features.pymonk.views.utils import get_user_confirm
 from smks_core.src.qt.decorators import show_error_dialog
 
@@ -26,9 +27,15 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
     """
 
     def __init__(self):
-        self._pipe_facade = PymonkPipeFacade()
+        self._pymonk_facade = PymonkFacade()
+        self._maya_scene = MayaSceneFacade()
         self._maya_view = MayaViewFacade()
         self._guides_facade = PymonkGuidesFacade()
+        self._progress_dialog = ProgressOverviewDialog()
+
+    @property
+    def asset(self):
+        return self._pymonk_facade.asset
 
     @undoable
     @log_time_and_status
@@ -36,7 +43,7 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
         """
         Import guides placement from the latest file
         """
-        file_path = self._pipe_facade.get_guides_matrix_data_file_path()
+        file_path = self._pymonk_facade.get_guides_matrix_data_file_path()
         self.log.info(f'file_path: {file_path}')
         self._guides_facade.import_guides_placement_from_file(file_path)
 
@@ -47,7 +54,7 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
         Create asset guides for every limb of the asset.
         """
         self._maya_view.close_node_editor()
-        self.progress_dialog.start(asset, asset.size)
+        self._progress_dialog.start(asset, asset.size)
         asset.build_all_guides()
         self.import_latest_guides_placement()
 
@@ -56,7 +63,7 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
     def export_asset_structure(self, auto=False,
                                ext=DataTypesExtension.ASSET_STRUCTURE) -> None:
         """Export asset structure"""
-        self.progress_dialog.start(self.asset, self.asset.size)
+        self._progress_dialog.start(self.asset, self.asset.size)
         file_path = super().export_asset_structure(auto, ext=ext)
         self.log.info(f'Exported asset_structure at: {file_path}')
 
@@ -72,23 +79,23 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
             self.export_asset_structure(auto=True)
             self.export_guides_matrix(auto=True)
             self.export_anims_shape(auto=True)
-        self.close_node_editor()
-        self.progress_dialog.start(asset, asset.size)
+        self._maya_view.close_node_editor()
+        self._progress_dialog.start(asset, asset.size)
         asset.delete_all_guides()
 
     @undoable
     def _build_or_rebuild_asset_guides(self, asset):
         try:
-            self.progress_dialog.start(asset, asset.size)
+            self._progress_dialog.start(asset, asset.size)
             self._build_asset_guides(asset=asset)
             self.log.info(f'Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
             self.log.warning(str(e))
-            self.progress_dialog.start(asset, asset.size)
+            self._progress_dialog.start(asset, asset.size)
             self.log.info(f'Asking user for a rebuild.')
             rebuild = get_user_confirm(f'{e}\nWould you like to rebuild them?')
             if rebuild:
-                self.progress_dialog.start(asset, asset.size * 2)
+                self._progress_dialog.start(asset, asset.size * 2)
                 self._delete_asset_guides(asset=asset)
                 self._build_asset_guides(asset=asset)
             else:
@@ -119,16 +126,15 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
         """
         Import Guides Placement
         """
-        directory = self.get_guides_matrix_data_file_path()
-        user_file_path = self.maya_controller.get_user_file_path(
-                FileMode.SINGLE_EXISTING_FILE, directory)
+        directory = self._pymonk_facade.get_guides_matrix_data_file_path()
+        user_file_path = self._pymonk_facade.get_user_file_path(directory)
         self.log.info(f'user_file_path: {user_file_path}')
         try:
-            selection = self.maya_controller.selected_transforms
+            selection = self._maya_scene.selected_transforms
         except SelectionError as e:
             selection = None
-        self._import_guides_placement_from_file(user_file_path,
-                                                selection=selection)
+        self._guides_facade.import_guides_placement_from_file(
+                user_file_path, selection=selection)
         
     @show_error_dialog
     def lock_selected_guides(self):
@@ -150,7 +156,7 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
         """
         Export Guides Placement
         """
-        self.progress_dialog.start(self.asset, self.asset.size)
+        self._progress_dialog.start(self.asset, self.asset.size)
         file_path = super().export_guides_matrix(*args, **kwargs)
         self.log.info(f'Guides matrix exported at: {file_path}')
 
@@ -159,7 +165,7 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
         """
         Export Guide Joints Shape
         """
-        self.progress_dialog.start(self.asset, self.asset.size)
+        self._progress_dialog.start(self.asset, self.asset.size)
         self.log.info('Exporting guide joints shape')
         try:
             file_path = super().export_guide_joints_shape(*args, **kwargs)
@@ -173,7 +179,7 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
         """
         Export anim controllers shapes
         """
-        self.progress_dialog.start(self.asset, self.asset.size)
+        self._progress_dialog.start(self.asset, self.asset.size)
         try:
             file_path = super().export_anims_shape(*args, **kwargs)
             self.log.info(f'Anim shapes exported at: {file_path}')

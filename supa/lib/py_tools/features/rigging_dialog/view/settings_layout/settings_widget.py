@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import connect_signals_to_signals
+from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
     .menus_layout import MenusLayout
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
@@ -47,7 +47,7 @@ class SettingsWidget(QWidget):
                     ParentAndOrientLayout(), ItemTypeLayout()]
         for layout in settings:
             main_layout.addLayout(layout)
-            connect_signals_to_signals(layout, self)
+            connect_child_signals_to_parent_signals(layout, self)
 
         # layout = self.layout()  # Deprecated?
 

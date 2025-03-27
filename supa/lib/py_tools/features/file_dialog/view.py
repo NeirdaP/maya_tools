@@ -14,7 +14,6 @@ class FileDialog(MayaDialog):
 
     def __init__(self):
         super().__init__()
-        self._controller = None
 
         # Qt Layout Content
         self.setLayout(QVBoxLayout())
@@ -70,10 +69,6 @@ class FileDialog(MayaDialog):
         self.layout().addStretch()
 
     @property
-    def controller(self):
-        return self._controller
-
-    @property
     def model(self):
         return self.controller.model
 
@@ -86,8 +81,7 @@ class FileDialog(MayaDialog):
         Returns:
 
         """
-        self._controller = controller
-
+        raise DeprecationWarning('Please use signals instead')
         self.file_path_widget.set_controller(controller)
 
         self.scene_type_cb.activated[str].connect(controller.set_scene_type)

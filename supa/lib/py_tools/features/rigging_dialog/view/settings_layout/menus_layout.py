@@ -38,50 +38,63 @@ class MenusLayout(QVBoxLayout):
     def __init__(self):
         super().__init__()
         self.setContentsMargins(0, 0, 0, 0)
-        transform_type_layout = TransformTypeComboMenuLayout()
-        transform_type_layout.value_changed.connect(
+        self._transform_type_layout = TransformTypeComboMenuLayout()
+        self._transform_type_layout.value_changed.connect(
                 self.transform_type_changed.emit)
 
-        shape_type_layout = ShapeTypeComboMenuLayout()
-        shape_type_layout.value_changed.connect(self.shape_type_changed.emit)
-        shape_type_layout.value_changed.connect(self._update_preset_layout)
+        self._shape_type_layout = ShapeTypeComboMenuLayout()
+        self._shape_type_layout.value_changed.connect(
+                self.shape_type_changed.emit)
+        self._shape_type_layout.value_changed.connect(self._update_preset_layout)
 
-        shape_preset_layout = ShapePresetComboMenuLayout()
-        shape_preset_layout.value_changed.connect(
+        self._shape_preset_layout = ShapePresetComboMenuLayout()
+        self._shape_preset_layout.value_changed.connect(
                 self.shape_preset_changed.emit)
 
-        self._shape_preset_layout = shape_preset_layout
+        self._aim_axis_layout = AimAxisComboMenuLayout()
+        self._aim_axis_layout.value_changed.connect(self.aim_axis_changed.emit)
 
-        aim_axis_layout = AimAxisComboMenuLayout()
-        aim_axis_layout.value_changed.connect(self.aim_axis_changed.emit)
+        self._up_axis_layout = UpAxisComboMenuLayout()
+        self._up_axis_layout.value_changed.connect(self.up_axis_changed.emit)
 
-        up_axis_layout = UpAxisComboMenuLayout()
-        up_axis_layout.value_changed.connect(self.up_axis_changed.emit)
+        self._rig_mode_layout = RigModeComboMenuLayout()
+        self._rig_mode_layout.value_changed.connect(self.rig_mode_changed.emit)
 
-        rig_mode_layout = RigModeComboMenuLayout()
-        rig_mode_layout.value_changed.connect(self.rig_mode_changed.emit)
-
-        naming_convention_layout = NamingConventionComboMenuLayout()
-        naming_convention_layout.value_changed.connect(
+        self._naming_convention_layout = NamingConventionComboMenuLayout()
+        self._naming_convention_layout.value_changed.connect(
                 self.naming_convention_changed.emit)
 
         menu_layout = QGridLayout()
-        menu_layout.addLayout(transform_type_layout, 0, 0)
-        menu_layout.addLayout(shape_type_layout, 0, 1)
-        menu_layout.addLayout(shape_preset_layout, 0, 2)
-        menu_layout.addLayout(aim_axis_layout, 0, 3)
-        menu_layout.addLayout(up_axis_layout, 0, 4)
-        menu_layout.addLayout(rig_mode_layout, 0, 5)
-        menu_layout.addLayout(naming_convention_layout, 0, 6)
+        menu_layout.addLayout(self._transform_type_layout, 0, 0)
+        menu_layout.addLayout(self._shape_type_layout, 0, 1)
+        menu_layout.addLayout(self._shape_preset_layout, 0, 2)
+        menu_layout.addLayout(self._aim_axis_layout, 0, 3)
+        menu_layout.addLayout(self._up_axis_layout, 0, 4)
+        menu_layout.addLayout(self._rig_mode_layout, 0, 5)
+        menu_layout.addLayout(self._naming_convention_layout, 0, 6)
 
         self.addLayout(menu_layout)
 
     def set_naming_convention_index(self, naming_convention_index):
         self.controller.naming_convention_index = naming_convention_index
 
-    def subscribe(self, callback):
-        for layout in (self.transform_type_layout, self.shape_type_layout):
-            layout.subscribe(callback)
+    def set_transform_type(self, transform_type):
+        self._menus_layout.set_transform_type(transform_type)
+
+    def set_shape_type(self, shape_type):
+        self._shape_type_layout.set_index(index)
+
+    def set_shape_preset(self, shape_preset):
+        self._shape_preset_layout.set_index(index)
+
+    def set_aim_axis(self, aim_axis):
+        self._aim_axis_layout.set_index(index)
+
+    def set_up_axis(self, up_axis):
+        self._up_axis_layout.set_index(index)
+
+    def set_rig_mode(self, rig_mode):
+        self._rig_mode_layout.set_index(index)
 
     def initialize_shape_type(self, *args, **kwargs):
         self.shape_type_layout.initialize(*args, **kwargs)

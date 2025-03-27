@@ -26,8 +26,7 @@ from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.orient import reorient_items
 from smks_core.src.maya.rigging.rig_ffd import rig_ffd
 from smks_core.src.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
-from smks_core.src.maya.rigging.utils import (rig_items, rig_curve,
-                                              add_null_parents_to_selected_transforms)
+from smks_core.src.maya.rigging.utils import rig_items, rig_curve
 from smks_core.src.maya.rigging.rivet import create_rivet
 from smks_core.src.maya.rigging.rivet_on_plane import parent_to_rivet_on_plane
 from smks_core.src.maya.rigging.riveted_controllers import (
@@ -60,8 +59,8 @@ from supa.lib.py_tools.features.rigging_dialog.view.dialogs import (
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.color_dialog import ColorDialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
-from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import \
-    NameInputDialog
+from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
+    NameInputDialog)
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
 
 
@@ -96,20 +95,10 @@ class RigBuilderController(ModelController):
 
     @property
     def asset_data_directory(self):
-        return get_asset_data_directory()  # endregion
+        return get_asset_data_directory()
+    # endregion
 
     # region Static Methods
-    @staticmethod
-    def _get_creation_mode(selected_items):
-        new_dialog = SelectionDialog(len(selected_items))
-
-        user_choice = new_dialog.exec_()
-        if not user_choice:
-            LOGGER.warning('Aborted by user')
-            return False
-        else:
-            return user_choice
-
 
     @staticmethod
     def create_curve():

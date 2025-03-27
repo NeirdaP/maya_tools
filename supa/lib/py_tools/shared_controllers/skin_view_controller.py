@@ -1,4 +1,4 @@
-from typing import Callable, List, Optional
+from typing import List, Optional
 
 import pymel.core as pm
 from pymel.core import PyNode
@@ -6,33 +6,31 @@ from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.exceptions import (MissingInfluencesError,
-                                      NoSkinClusterError,
+from smks_core.src.exceptions import (NoSkinClusterError,
                                       SelectionError, TooManyDeformablesError)
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.models.rigging_model import MayaRiggingModel
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
-    get_skin_clusters, check_skin_clusters_order)
+    check_skin_clusters_order)
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-    get_geometries_from_items, make_skin_cluster_unique, restore_skin_clusters,
-    copy_skin, get_shape_orig, create_destination_skin_cluster_from_source)
+    get_geometries_from_items, copy_skin, get_shape_orig,
+    create_destination_skin_cluster_from_source)
 from smks_core.src.maya.nodes.shapes.get.cmds import get_deformables_from_items
 
 from smks_core.src.maya.nodes.dag.checks import check_maya_geometry_transform
 from smks_core.src.maya.selection.pymel import get_related_transforms
-from smks_core.src.python.lists import get_list_as_string
+
 from smks_core.src.python.object_types import check_type
 
-from supa.lib.py_tools.features.remap_dialog.controller import (
-    RemapDialogController)
 from supa.lib.py_tools.features.skinning_panel.dialogs.\
     skin_cluster_selection_dialog import SkinClusterSelectionDialog
 from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
     SkinningDialog)
-from supa.lib.py_tools.features.skinning_panel.skin_model import SkinViewModel
+from supa.lib.py_tools.features.skinning_panel.skin_view_model import (
+    SkinViewModel)
 from smks_core.src.qt.decorators import show_error_dialog
 
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
@@ -40,6 +38,9 @@ from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
 from smks_core.src.maya.data_formats.skin_data_type import (
     SkinClusterTuple)
+from supa.lib.py_tools.shared_controllers.utils import (
+    prepare_skin_cluster_for_copy_skin, set_geometry_from_deformable,
+    restore_skin_cluster_after_copy_skin)
 
 
 class SkinViewController(MayaRiggingModel):
@@ -84,10 +85,6 @@ class SkinViewController(MayaRiggingModel):
 
     def set_surface_association(self, surface_association):
         self.model.surface_association = surface_association
-
-    @property
-    def yes_for_all(self):
-        return self.model.yes_for_all
 
     @property
     def source_item(self):
@@ -164,75 +161,7 @@ class SkinViewController(MayaRiggingModel):
     # endregion
 
     # region Static Methods
-    @staticmethod
-    def _remap_missing_influences(
-            missing_influences_error: MissingInfluencesError) -> dict:
-        """
-        Cast a RemapDialogController to help user define a remap table
-        for missing skinning influences to match missing joints with existing
-        joints from the scene through a QDialog.
-        Args:
-            missing_influences_error: exception instance with a
-            missing_influences attribute and a message.
 
-        Returns:
-            Remap dict
-
-        Raises:
-            MissingInfluencesError: if no remap_dict can be acquired from user.
-
-        """
-        missing_influences = missing_influences_error.missing_influences
-        remap_controller = RemapDialogController(missing_influences)
-        return remap_controller.get_remap_dict_from_user()
-
-    @staticmethod
-    def _set_skin_cluster_combo_box(widget, skin_clusters, callback):
-        """
-        Set the state of the skin_clusters_combo_box depending on the amount
-        of skin_clusters provided and connect the textActivated callback.
-        Args:
-            widget:
-            skin_clusters:
-            callback:
-
-        Returns:
-
-        """
-        amount = len(skin_clusters)
-        if amount < 2:
-            widget.set_combo_box_state(False)
-            if amount == 1:
-                unique_skin_cluster = skin_clusters[0].name()
-                widget.update_selected_skin_cluster(unique_skin_cluster)
-        else:
-            widget.set_combo_box_state(True)
-            skin_cluster_names = [_.name() for _ in skin_clusters]
-            widget.update_skin_clusters(skin_cluster_names)
-            widget.skin_clusters_combo_box.textActivated.connect(callback)
-
-        LOGGER.info(f'Returning skin_clusters: {skin_clusters}')
-        return skin_clusters
-
-    @staticmethod
-    def _prepare_skin_cluster_for_copy_skin(data: SkinClusterTuple) -> int:
-        has_many_skin_clusters = len(data.skin_clusters) > 1
-        LOGGER.info(f'has_many_skin_clusters: {has_many_skin_clusters}')
-
-        index = None
-        if has_many_skin_clusters:
-            LOGGER.info(f'Making skinCluster {data.skin_cluster} unique...')
-            check_type(data.geometry, Transform)
-            check_type(data.skin_cluster, SkinCluster)
-            skin_clusters, index = make_skin_cluster_unique(data.geometry,
-                                                            data.skin_cluster)
-        return index
-
-    @staticmethod
-    def _restore_skin_cluster_after_copy_skin(data):
-        LOGGER.info(f'Restoring skinCluster {data.skin_cluster}...')
-        restore_skin_clusters(data.shape_orig, data.skin_cluster,
-                              data.skin_clusters, data.index, data.geometry)
 
     @staticmethod
     def _get_skin_cluster_from_user(
@@ -254,50 +183,6 @@ class SkinViewController(MayaRiggingModel):
             return selected_skin_cluster
     # endregion
 
-    # region Class Methods
-    @classmethod
-    def _set_geometry_from_deformable(
-            cls, deformable: Transform, widget: SkinClusterInputWidget,
-            callback: Callable, selected_components=None) -> List[SkinCluster]:
-        """
-        Specific controller method for SkinClusterInputWidget that allows to
-        fill in the QLineEdit and QComboBox from current selection.
-        Args:
-            deformable:
-            widget: SkinClusterInputWidget instance
-            callback: optional callback to connect to the combo_box
-        """
-        widget.update_selected_geometry(deformable.name())
-        if selected_components:
-            str_components = [str(_) for _ in selected_components]
-            components_string = get_list_as_string(str_components)
-            widget.update_selected_components(components_string)
-        skin_clusters = get_skin_clusters(deformable)
-        LOGGER.info(f'skin_clusters: {skin_clusters}')
-        return cls._set_skin_cluster_combo_box(widget, skin_clusters, callback)
-
-    @classmethod
-    def _set_geometry_from_transforms_or_components(
-            cls, items: List[PyNode], widget: SkinClusterInputWidget,
-            callback: Callable) -> List[SkinCluster]:
-        """
-        Specific controller method for SkinClusterInputWidget that allows to
-        fill in the QLineEdit and QComboBox from current selection.
-        Args:
-            items: list of transform nodes or shape components.
-            widget: SkinClusterInputWidget instance
-            callback: optional callback to connect to the combo_box
-        """
-        label = get_list_as_string(items)
-        LOGGER.info(f'label: {label}')
-        widget.update_selected_geometry(label)
-        skin_clusters = set()
-        for item in items:
-            skin_clusters.update(get_skin_clusters(item))
-
-        LOGGER.info(f'skin_clusters: {skin_clusters}')
-        return cls._set_skin_cluster_combo_box(widget, skin_clusters, callback)
-    # endregion
 
     # region Public Methods
     def set_source_item(self, item):
@@ -347,7 +232,7 @@ class SkinViewController(MayaRiggingModel):
                                   skin_clusters=source_skin_clusters,
                                   skin_cluster=source_skin_cluster)
 
-        source.index = self._prepare_skin_cluster_for_copy_skin(source)
+        source.index = prepare_skin_cluster_for_copy_skin(source)
         source.shape_orig = shape_orig
 
         for geo, components in self.destination_geos.items():
@@ -355,7 +240,7 @@ class SkinViewController(MayaRiggingModel):
             dest = SkinClusterTuple(geometry=geometry,
                                     skin_clusters=dest_skin_clusters,
                                     skin_cluster=dest_skin_cluster)
-            dest.index = self._prepare_skin_cluster_for_copy_skin(dest)
+            dest.index = prepare_skin_cluster_for_copy_skin(dest)
 
             dest_shape_orig = get_shape_orig(dest_skin_clusters[0],
                                              recursive=True)
@@ -381,27 +266,12 @@ class SkinViewController(MayaRiggingModel):
                               influence_association=self.influence_association)
             finally:
                 if dest.has_many_skin_clusters:
-                    self._restore_skin_cluster_after_copy_skin(dest)
+                    restore_skin_cluster_after_copy_skin(dest)
                     # check_skin_clusters_order(geometry, dest_skin_clusters)
 
         if source.has_many_skin_clusters:
-            self._restore_skin_cluster_after_copy_skin(source)
+            restore_skin_cluster_after_copy_skin(source)
             check_skin_clusters_order(source_item, source_skin_clusters)
-
-    def import_skin_weights_on_item(self, skin_data_directory: str, item,
-                                    ext: str, remap_dict=None):
-        _remap_dict = None
-        try:
-            self._import_skin_weights_on_item(skin_data_directory, item, ext)
-        except MissingInfluencesError as e:
-            _remap_dict = self._remap_missing_influences(e)
-            if not _remap_dict:
-                LOGGER.error(f'Expected a remap_dict for missing influences, '
-                             f'got: {_remap_dict}')
-                return e
-
-            self._import_skin_weights_on_item(skin_data_directory, item,
-                                              ext, remap_dict=_remap_dict)
 
     def show_view(self):
         # self.view.set_controller(self)
@@ -435,7 +305,7 @@ class SkinViewController(MayaRiggingModel):
             deformable: geometry that can be deformed by a skinCluster.
             widget: QWidget subclass instance of type SkinClusterInputWidget.
         """
-        self.source_skin_clusters = self._set_geometry_from_deformable(
+        self.source_skin_clusters = set_geometry_from_deformable(
                 deformable, widget, self._set_selected_source_skin_cluster)
         if not self.source_skin_clusters:
             self._set_selected_source_skin_cluster(None)  # reset field
@@ -467,7 +337,7 @@ class SkinViewController(MayaRiggingModel):
             raise TooManyDeformablesError('Expected only one deformable shape,'
                                           f' got: {deformables}.')
         self.dest_geometry = pm.PyNode(deformables[0])
-        skin_clusters = self._set_geometry_from_deformable(
+        skin_clusters = set_geometry_from_deformable(
                 self.dest_geometry, widget,
                 self._set_selected_destination_skin_cluster,
                 selected_components=selected_items)

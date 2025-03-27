@@ -1,8 +1,6 @@
 from smks_core.src.pipe.config import TaskType
 from smks_core.src.pipe.directories import (get_typed_data_directory,
                                             init_directory)
-from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
-    PymonkPipeFacade)
 from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.features.pymonk.models.pymonk_pipe_model import (
     PymonkPipeModel)
@@ -12,7 +10,6 @@ class PymonkPipeController:
     def __init__(self, model):
         super().__init__()
         self._model: PymonkPipeModel = model
-        self._pipe_facade = PymonkPipeFacade()
 
     # region Properties
     @property

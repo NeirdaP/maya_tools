@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QTabWidget
 
 from smks_core.src.python.functions import get_tool_tip_from_function
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import connect_signals_to_signals
+from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
 from smks_core.src.qt.blocks.curve_tools_widget import CurveToolsWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
@@ -97,7 +97,7 @@ class TabsWidget(QTabWidget):
             (GenerateItemsFromFfdWidget(), 'ffd'),
         ]
         for widget, icon_name in settings:
-            connect_signals_to_signals(widget, self)
+            connect_child_signals_to_parent_signals(widget, self)
             self._add_widget(widget, icon_name)
 
     # region Properties

@@ -1,57 +1,39 @@
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER
 
-from smks_core.src.maya.models.rigging_model import MayaRiggingModel
 from smks_core.src.python.dicts import print_dict
 
 from supa.lib.py_tools.features.remap_dialog.dialog import (
     RemapInfluencesDialog)
+from supa.lib.py_tools.features.remap_dialog.model import RemapModel
+from supa.lib.py_tools.features.remap_dialog.utils import remap_dict_is_valid
 
 
-class RemapDialogController(MayaRiggingModel):
-    def __init__(self, missing_influences: list):
+class RemapDialogController:
+    def __init__(self, model: RemapModel, view: RemapInfluencesDialog):
         super().__init__()
-        self._missing_influences = missing_influences
-        self._view: RemapInfluencesDialog = RemapInfluencesDialog()
-        self.view.set_controller(self)
-
-    @property
-    def view(self) -> RemapInfluencesDialog:
-        return self._view
-
-    @property
-    def candidates(self) -> list:
-        return [_.longName() for _ in self.scene_joints if _.endswith('_skin')]
-
-    @property
-    def missing_influences(self) -> list:
-        return self._missing_influences
-
-    @staticmethod
-    def remap_dict_is_valid(remap_dict, missing_influences):
-        LOGGER.info('Checking if remap_dict is valid...')
-        result = all([_ in remap_dict.keys() for _ in missing_influences])
-        LOGGER.info(f'{SPACE}result: {result}')
+        self._view = view
+        self._model = model
+        # self.view.set_controller(self)
 
     def get_remap_dict_from_user(self) -> dict:
         """
         Display the RemapDialog for user to define a remap dict.
-        :return: result from view.exec_()
-        :rtype: int
+        Returns:
+            remap_dict
         """
         LOGGER.info('Getting remap_dict from user...')
-        self.view.update_missing_influences_widget(self.missing_influences,
-                                                   self.candidates)
-        LOGGER.info(f'opening view: {self.view}...')
-        result = self.view.exec_()
+        self._view.update_missing_influences_widget(
+                self._model.missing_influences, self._model.candidates)
+        LOGGER.info(f'opening view: {self._view}...')
+        result = self._view.exec_()
         print(f'result: {result}')
         if result:
             print("User clicked Ok")  # Do something with the accepted state
-            remap_dict = self.view.get_remap_dict()
+            remap_dict = self._view.get_remap_dict()
             print_dict(remap_dict, 'remap_dict', separator='>')
 
-            self.remap_dict_is_valid(remap_dict, self.missing_influences)
+            remap_dict_is_valid(remap_dict, self._model.missing_influences)
 
             return remap_dict
         else:
-            print(
-                "User clicked Cancel")  # Do something with the rejected state
+            print("User clicked Cancel")  # Do something with the rejected state

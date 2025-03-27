@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import connect_signals_to_signals
+from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout import (
     SettingsLayout)
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
@@ -23,6 +23,8 @@ class RiggingWidget(QWidget):
     up_axis_changed = Signal(Vector3)
     rig_mode_changed = Signal(RigModeName)
     naming_convention_changed = Signal(NamingConventionName)
+    manual_scale_changed = Signal(float)
+    auto_scale_changed = Signal(bool)
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
     show_local_axes_changed = Signal(bool)
@@ -94,32 +96,17 @@ class RiggingWidget(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
 
-        settings_layout = SettingsLayout()
+        self._settings_layout = SettingsLayout()
         tab_widget = TabsWidget(parent=self)
 
-        connect_signals_to_signals(settings_layout, self)
-        connect_signals_to_signals(tab_widget, self)
+        connect_child_signals_to_parent_signals(self._settings_layout, self)
+        connect_child_signals_to_parent_signals(tab_widget, self)
 
-        tab_widget.create_nulls_clicked.connect(
-                self._handle_create_nulls_clicked)
-
-        main_layout.addLayout(settings_layout)
+        main_layout.addLayout(self._settings_layout)
         main_layout.addWidget(tab_widget)
         main_layout.addStretch()
 
         self.setLayout(main_layout)
-
-    #  __                  __        __        __
-    # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
-    # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
-    def initialize_shape_type(self, *args, **kwargs):
-        self.combo_menu_layout.initialize_shape_type(*args, **kwargs)
-
-    def initialize_main_axis(self, *args, **kwargs):
-        self.combo_menu_layout.initialize_main_axis(*args, **kwargs)
-
-    def initialize_up_axis(self, *args, **kwargs):
-        self.combo_menu_layout.initialize_main_axis(*args, **kwargs)
 
     def add_ref_pos_item(self):
         """
@@ -132,5 +119,23 @@ class RiggingWidget(QWidget):
         self.set_ref_item(selected_items[0] if selected_items else None)
         self.view._update_ref_item_position_line()
 
-    def _handle_create_nulls_clicked(self):
-        LOGGER.info('Clicked')
+    def set_create_from_components_controller(self, controller):
+        self._settings_layout.set_create_from_components_controller(controller)
+
+    def set_transform_type(self, transform_type):
+        self._settings_layout.set_transform_type(transform_type)
+
+    def set_shape_type(self, shape_type):
+        self._settings_layout.set_shape_type(shape_type)
+
+    def set_shape_preset(self, shape_preset):
+        self._settings_layout.set_shape_preset(shape_preset)
+
+    def set_aim_axis(self, aim_axis):
+        self._settings_layout.set_aim_axis(aim_axis)
+
+    def set_up_axis(self, up_axis):
+        self._settings_layout.set_up_axis(up_axis)
+
+    def set_rig_mode(self, rig_mode):
+        self._settings_layout.set_rig_mode(rig_mode)

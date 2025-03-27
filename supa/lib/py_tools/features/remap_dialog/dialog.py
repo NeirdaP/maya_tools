@@ -15,24 +15,18 @@ class RemapInfluencesDialog(QDialog):
     """
     ui_name = 'Remap Influences Dialog'
 
-    def __init__(self):
-        super().__init__()
-
-        self._controller = None
-        self.remap_dict = {}
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         self.completer = None
-
         self._line_edits = []
-
-        self.remap_table = dict()
 
         # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         # self.setModal(True)
 
         # self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
 
-        self.message_label = QLabel()
+        self.message_label = QLabel(parent=self)
 
         name = 'RemapInfluencesDialog'
         self.setObjectName(name)
@@ -41,10 +35,10 @@ class RemapInfluencesDialog(QDialog):
         self.setLayout(QVBoxLayout())
 
         # Scroll Area ---------------------------------------------------------
-        scroll_area = QScrollArea(self)
+        scroll_area = QScrollArea(parent=self)
         scroll_area.setWidgetResizable(True)
 
-        influences_widget = QWidget()
+        influences_widget = QWidget(parent=self)
         self.influences_layout = QGridLayout()
         # self.influences_layout.setColumnStretch(0, 0)
         # self.influences_layout.setColumnStretch(1, 1)
@@ -61,10 +55,10 @@ class RemapInfluencesDialog(QDialog):
 
         # Buttons ------------------------------------------------------------
         buttons_layout = QGridLayout()
-        self.accept_button = QPushButton('Ok')
-        self.reject_button = QPushButton('Cancel')
+        self.accept_button = QPushButton('Ok', parent=self)
+        self.reject_button = QPushButton('Cancel', parent=self)
 
-        self.accept_button.clicked.connect(self._naccept)
+        self.accept_button.clicked.connect(self.accept)
         self.reject_button.clicked.connect(self.reject)
 
         buttons_layout.addWidget(self.accept_button, 0, 0)
@@ -75,20 +69,8 @@ class RemapInfluencesDialog(QDialog):
         self.layout().addLayout(buttons_layout)
 
     @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self):
-        return self.controller.model
-
-    @property
     def line_edits(self):
         return self._line_edits
-
-    def _naccept(self):
-        print('nAccepting...')
-        self.accept()
 
     def clear_influences_layout(self):
         for widget in self.influences_layout.children():
@@ -105,9 +87,8 @@ class RemapInfluencesDialog(QDialog):
         # validator = CompleterValidator(completer)
 
         layout = self.influences_layout
-        self._line_edits = []
+        self._line_edits.clear()
         for i, influence in enumerate(missing_influences):
-
             missing_influence_line_edit = MissingLineEdit(influence)
             missing_influence_line_edit.setReadOnly(True)
             line_edit = RemapLineEdit(influence, scene_joints)
@@ -117,8 +98,8 @@ class RemapInfluencesDialog(QDialog):
 
     def get_remap_dict(self) -> dict:
         """
-        :return: remapped influences dict.
-        :rtype: dict
+        Returns:
+            remapped influences dict.
         """
         remap_dict = {}
         for line_edit in self.line_edits:
@@ -128,6 +109,3 @@ class RemapInfluencesDialog(QDialog):
         for key, value in remap_dict.items():
             LOGGER.info(f'{get_(1)}- {key}: {value}')
         return remap_dict
-
-    def set_controller(self, controller):
-        self._controller = controller

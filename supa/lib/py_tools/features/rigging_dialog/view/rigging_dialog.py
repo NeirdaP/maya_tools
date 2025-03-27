@@ -1,16 +1,14 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
-from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import connect_signals_to_signals
+from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_widget import (
     RiggingWidget)
 
@@ -29,6 +27,8 @@ class RiggingDialog(MayaDialog):
     up_axis_changed = Signal(Vector3)
     rig_mode_changed = Signal(RigModeName)
     naming_convention_changed = Signal(NamingConventionName)
+    manual_scale_changed = Signal(float)
+    auto_scale_changed = Signal(bool)
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
     show_local_axes_changed = Signal(bool)
@@ -90,14 +90,31 @@ class RiggingDialog(MayaDialog):
     def __init__(self):
         super().__init__()
         main_layout = QVBoxLayout()
-        widget = RiggingWidget(parent=self)
-        widget.create_nulls_clicked.connect(self._handle_create_nulls_clicked)
-        connect_signals_to_signals(widget, self)
-        main_layout.addWidget(widget)
+        self._widget = RiggingWidget(parent=self)
+        connect_child_signals_to_parent_signals(self._widget, self)
+        main_layout.addWidget(self._widget)
         self.setLayout(main_layout)
 
     def set_create_from_components_controller(self, controller):
         self.widget.set_create_from_components_controller(controller)
 
-    def _handle_create_nulls_clicked(self):
-        LOGGER.info('Clicked')
+    def set_transform_type(self, transform_type):
+        self._widget.set_transform_type(transform_type)
+
+    def set_shape_type(self, shape_type):
+        self._widget.set_shape_type(shape_type)
+
+    def set_shape_preset(self, shape_preset):
+        self._widget.set_shape_preset(shape_preset)
+
+    def set_aim_axis(self, aim_axis):
+        self._widget.set_aim_axis(aim_axis)
+
+    def set_up_axis(self, up_axis):
+        self._widget.set_up_axis(up_axis)
+
+    def set_rig_mode(self, rig_mode):
+        self._widget.set_rig_mode(rig_mode)
+
+    def set_naming_convention(self, naming_convention):
+        self._widget.set_naming_convention(naming_convention)

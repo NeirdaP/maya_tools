@@ -1,260 +1,71 @@
-from pathlib import Path
-
 from maya import cmds as mc
 
-import pymel.core as pm
-
-from smks_core.src.exceptions import (NoSkinClusterError, MissingInfluencesError,
-                                      SelectionError)
-
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.connections import get_connected_elements
-from smks_core.src.maya.nodes.deformers.skin_clusters.constants import \
-    INFLUENCE_ASSOCIATIONS
-from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
-    SurfaceAssociation, InfluenceAssociation)
-
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-    export_skin_weights_to_file, import_skin_weights_from_file,
-    MirrorTuple, create_unique_skin_cluster_duplicate,
-    add_skin_cluster_to_geometry)
-from smks_core.src.maya.nodes.naming.utils import get_base_name
-from smks_core.src.pipe.file_paths import increment_file_path
-from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import \
-    PymonkPipeFacade
-
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder import \
-    SkinProxyRigBuilder
-
+    export_skin_weights_to_file)
 from smks_core.src.python.file_paths import check_file_exists
-from smks_core.src.python.object_types import check_type
+from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
-
-from smks_core.src.python.properties import model_property
-from supa.lib.py_tools.features.path_manager.xport_path_controller import (
-    XportPathController)
-
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
-from smks_core.src.qt.dialogs import (
-    FilePathInputDialog)
-from smks_core.src.qt.blocks.create_skin_proxy_widget import (
-    SkinProxyNameInputDialog)
-from supa.lib.py_tools.features.skinning_panel.dialogs.selection_dialog import(
-    SelectionDialog)
+from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
+    SkinningDialog)
+from supa.lib.py_tools.features.skinning_panel.skin_view_model import (
+    SkinViewModel)
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
     SkinViewController)
 
 
 class SkinningPanelController(SkinViewController):
-    @staticmethod
-    def _get_creation_mode(selected_items):
-        new_dialog = SelectionDialog(len(selected_items))
-        user_choice = new_dialog.exec_()
-        if not user_choice:
-            LOGGER.warning('Aborted by user')
-            return False
-        else:
-            return user_choice
-
-    @staticmethod
-    def get_file_path_from_user(pre_filled_file_path) -> Path:
-        file_path_dialog = FilePathInputDialog(pre_filled_file_path)
-        if file_path_dialog.exec_():
-            file_path = file_path_dialog.path
-            LOGGER.info(f'file_path: {file_path}')
-            return file_path
-
-    def __init__(self, model, view):
+    def __init__(self, model: SkinViewModel, view: SkinningDialog):
         super().__init__(model, view)
 
-        self.pre_inter = 0
-        self.post_inter = 0
+        # Initialize view from model
+        view.set_surface_association(model.surface_association)
+        view.set_influence_association1(model.influence_association1)
+        view.set_influence_association2(model.influence_association2)
+        view.set_influence_association3(model.influence_association3)
 
-        self.confirm_dialog = None
+        view.set_pre_inter(model.pre_inter)
+        view.set_post_inter(model.post_inter)
 
-        self.pipe_controller = PymonkPipeFacade()
+        self._signals_to_slot = {
+            view.surface_association_changed: model.set_surface_association,
+            view.influence_association1_changed:
+                model.set_influence_association1,
+            view.influence_association2_changed:
+                model.set_influence_association2,
+            view.influence_association3_changed:
+                model.set_influence_association3,
+            view.create_skin_proxy_clicked: self.create_skin_proxy,
+            view.create_unique_skin_cluster_duplicate_clicked:
+                self.create_unique_skin_cluster_duplicate,
+            view.create_new_dest_skin_cluster_clicked:
+                self.create_new_dest_skin_cluster,
+            view.set_skin_cluster_geometry_clicked:
+                self.set_skin_cluster_geometry,
+            view.import_skin_clicked: self.import_skin,
+        }
+        connect_signals_to_slots(self._signals_to_slot)
 
-        file_path_widget = self.view.get_file_path_widget()
-        self.xport_path_controller = XportPathController(
-                self.model, file_path_widget)
-        self.xport_path_controller.set_pipe_controller(self.pipe_controller)
-
-        self.view.set_controller(self)
-        self.set_surface_association(SurfaceAssociation.CLOSEST_POINT)
-        self.set_influence_association1(
-                INFLUENCE_ASSOCIATIONS.index(InfluenceAssociation.LABEL))
-        self.set_influence_association2(INFLUENCE_ASSOCIATIONS.index(
-                InfluenceAssociation.NAME))
-        self.set_influence_association3(INFLUENCE_ASSOCIATIONS.index(
-                InfluenceAssociation.ONE_TO_ONE))
-
-
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    pre_inter = model_property('pre_inter', None)
-    post_inter = model_property('post_inter', None)
-    skin_cluster_geometry = model_property('skin_cluster_geometry', None)
-    default_file_path = model_property('default_file_path', None)
-    # _file_path = model_property('_file_path', None)
-
-    @property
-    def scene_type(self):
-        return 'skin'
-
-    @property
-    def version(self):
-        return 'last'
-
-    @property
-    def file_path(self):
-        # if not self._file_path:
-        #     LOGGER.info(f'file_path: {self.default_file_path}')
-        #     return self.default_file_path
-        #
-        # LOGGER.info(f'file_path: {self._file_path}')
-        # return self._file_path
-        return self.xport_path_controller.file_path
-
-
-    #       __   __   ___
-    # |\/| /  \ |  \ |__  |
-    # |  | \__/ |__/ |___ |___
-
-    #         ___
-    # \  / | |__  |  |
-    #  \/  | |___ |/\|
-    @property
-    def file_export_path(self):
-        if self.view.increment:
-            incremented_file_path = increment_file_path(self.file_path,
-                                                        file_suffix=None)
-            return incremented_file_path
-        else:
-            return self.file_path
-
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @classmethod
-    def get_only_skinned_items(cls, items):
-        """
-        Filter given items list to return only those who's shapes are directly
-        deformed by a skinCluster node.
-        :param items: input items list.
-        :type items: list
-        :return: list of items deformed by a skinCluster.
-        :rtype: list
-        """
-        skinned, non_skinned = cls.sort_skinned_and_non_skinned_items(items)
-        if non_skinned:
-            message = 'not deformed by any skinCluster.'
-            if len(items) == len(non_skinned):
-                if len(items) == 1:
-                    raise NoSkinClusterError(f'\'{items[0]}\' is {message}')
-                else:
-                    raise NoSkinClusterError(f'items are {message}')
-
-            message = f'{message}\nDo you want to ignore'
-            if len(items) > 1:
-                message = f'{len(non_skinned)}/{len(items)} items are ' \
-                          f'{message} then?'
-            else:
-                message = f'\'{items[0]}\' is {message} it?'
-            confirm_dialog = ConfirmDialog(message)
-            if not confirm_dialog.exec_():
-                raise RuntimeError('Operation cancelled. :)')
-
-        return skinned
-
-    #         ___
-    # \  / | |__  |  |
-    #  \/  | |___ |/\|
-    def set_surface_association(self, text: str):
-        check_type(text, str, 'surface_association text')
-        LOGGER.info(f'text: {text}')
-        self.model.surface_association = text
-        LOGGER.info(f'self.surface_association: {self.surface_association}')
-
-    def set_influence_association1(self, index: int):
-        self.model.influence_association1 = INFLUENCE_ASSOCIATIONS[index]
-        LOGGER.info(f'self.influence_association1: '
-                    f'{self._influence_association1}')
-
-    def set_influence_association2(self, index: int):
-        self.model.influence_association2 = INFLUENCE_ASSOCIATIONS[index]
-        LOGGER.info(f'self.influence_association2: '
-                    f'{self._influence_association2}')
-
-    def set_influence_association3(self, index: int):
-        self.model.influence_association3 = INFLUENCE_ASSOCIATIONS[index]
-        LOGGER.info(f'self.influence_association3: '
-                    f'{self._influence_association3}')
-
-    def _mass_skin_action(self):
-        for destination_item in self.destination_components:
-            self._skin_action(self.selected_source_skin_cluster,
-                              self.selected_destination_skin_cluster,
-                              self.source_item,
-                              destination_item,
-                              mirror=_mirror)
-
-    def _mirror_skin(self):
-        """
-        Mirror Skin.
-
-        Select destination items and a source item last.
-        """
-        _mirror = MirrorTuple(search='l_', replace='r_')
-        for destination_item in self.destination_components:
-            self._mass_skin_action(mirror=_mirror)
-
-    @show_error_dialog
-    def create_skin_proxy(self):
-        """Create a skin proxy from the selected joints."""
-        selected_items = self.selected_items
-        plural = 's' * (len(selected_items) > 1)
-
-        name = get_base_name(selected_items[0])
-        my_instance = SkinProxyNameInputDialog(name)
-        if my_instance.exec_():
-            for pymel_limb in self.selected_limb_models:
-                limb_settings = self.get_limb_settings_from_pymel_limb(
-                    pymel_limb)
-                skin_proxy_builder = SkinProxyRigBuilder(pymel_limb, limb_settings)
-                skin_proxy_builder.items = get_connected_elements(
-                        'skin_joints')
-                skin_proxy_builder.pre_inter = self.pre_inter
-                skin_proxy_builder.post_inter = self.post_inter
-                skin_proxy_builder.name = my_instance.textValue()
-
-                skin_proxy_builder.build()
-
+    # region Public Methods
     @show_error_dialog
     def create_unique_skin_cluster_duplicate(self):
-        LOGGER.info(f'self.source_item: {self.source_item}')
-        LOGGER.info(f'self.selected_source_skin_cluster: '
-                    f'{self.selected_source_skin_cluster}')
-        create_unique_skin_cluster_duplicate(self.source_item,
-                                             self.selected_source_skin_cluster)
+        self._model.create_unique_skin_cluster_duplicate()
 
     @show_error_dialog
     def create_new_dest_skin_cluster(self):
-        selected_joints = self.selected_joints
-        if not selected_joints:
-            raise SelectionError('Please select at least on joint to bind a '
-                                 'new SkinCluster to destination geometry.')
-        add_skin_cluster_to_geometry(self.dest_geometry, self.selected_joints)
+        self._model.create_new_dest_skin_cluster()
+
+    @show_error_dialog
+    def create_skin_proxy(self):
+        self._model.create_skin_proxy()
 
     @show_error_dialog
     def set_skin_cluster_geometry(self, geometry):
         """Get skin file path for export."""
-        self.skin_cluster_geometry = geometry
-        LOGGER.info(f'geometry: {geometry}')
-        assert geometry, (f'Expected geometry, got: {geometry} of type: '
-                          f'{type(geometry)}.')
-        self.xport_path_controller.set_skin_cluster_geometry(geometry)
+        self._model.set_skin_cluster_geometry(geometry)  # update model
+        self._view.set_skin_cluster_geometry(geometry) # update view
 
     @show_error_dialog
     def import_skin(self):
@@ -264,27 +75,7 @@ class SkinningPanelController(SkinViewController):
         will be created for it if none deforms it yet.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        _remap_dict = None
-        item = self.skin_cluster_geometry
-        file_path = self.file_path
-        try:
-            assert pm.PyNode(item)
-            LOGGER.info(f'item: {item}')
-            LOGGER.info(f'file_path: {file_path}')
-            LOGGER.info(f'remap_dict: {None}')
-            import_skin_weights_from_file(item, file_path, remap_dict=None)
-        except MissingInfluencesError as e:
-            _remap_dict = self._remap_missing_influences(e)
-            LOGGER.info(f'_remap_dict: {_remap_dict}')
-            if not _remap_dict:
-                LOGGER.error(f'Expected a remap_dict for missing influences, '
-                             f'got: {_remap_dict}')
-                return e
-
-            LOGGER.info(f'_remap_dict: {_remap_dict}')
-            import_skin_weights_from_file(item=item, file_path=file_path,
-                                          remap_dict=_remap_dict)
-
+        self._model.import_skin()
 
     @show_error_dialog
     @measure_elapsed_time
@@ -294,22 +85,34 @@ class SkinningPanelController(SkinViewController):
         file path may be incremented if "Incremental Export" is checked.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        skin_cluster_geometry = self.skin_cluster_geometry
-        skin_cluster_geometries = (skin_cluster_geometry, )
-        if check_file_exists(self.file_export_path):
+
+        if check_file_exists(self._model.file_export_path):
             message = "File Already Exists.\nDo you want to override it?"
             LOGGER.warning(message)
-            self.confirm_dialog = ConfirmDialog(message)
-            if not self.confirm_dialog.exec_():
+            confirm_dialog = ConfirmDialog(message)
+            if not confirm_dialog.exec_():
                 raise RuntimeError('Export aborted by user.')
 
-        export_skin_weights_to_file(self.skinned_item, self.file_export_path)
+        self._model.export_skin()
 
-        self.select_items(skin_cluster_geometries)
-        self.set_skin_cluster_geometry(skin_cluster_geometry)
-        LOGGER.info('Successfully exported skin.')
+    @show_error_dialog
+    def export_skin_weights_from_selected(self):
+        super().export_skin_weights_from_selected()
 
+    @show_error_dialog
+    def import_skin_weight_on_selected(self):
+        super().import_skin_weight_on_selected()
 
+    def reset(self):
+        return self.xport_path_controller.reset()
+
+    def browse(self):
+        self._file_path = self.xport_path_controller.browse()
+        LOGGER.info(f'self.file_path: {self.file_path}')
+        return self.file_path
+    # endregion
+
+    # region Private Methods
     def _export_skin(self, file_path=None):
         item = self.deformable_item
         if not file_path:
@@ -321,45 +124,12 @@ class SkinningPanelController(SkinViewController):
     def _run_export_skin(self):
         """Export skin weights."""
         # file_path = self._get_file_path()
-        if check_file_exists(self.file_path):
+        if check_file_exists(self._model.file_path):
             message = "File Already Exists.\nDo you want to override it?"
             LOGGER.warning(message)
-            self.confirm_dialog = ConfirmDialog(message)
-            confirm_export = self.confirm_dialog.exec_()
-            if not confirm_export:
+            confirm_dialog = ConfirmDialog(message)
+            if not confirm_dialog.exec_():
                 LOGGER.warning('Export cancelled.')
                 return False
-
         mc.evalDeferred(self._export_skin)
-
-    def _import_skin(self, file_path=None):
-        """Import Skin Weights."""
-        if not file_path:
-            file_path = self.file_path
-        import_skin_weights_from_file(self.deformable_item, file_path)
-
-    def _restore_skin(self, file_path=None):
-        """Apply skin data from selected skin backup null item."""
-        if not file_path:
-            file_path = self.file_path
-        import_skin_weights_from_file(self.deformable_item, file_path)
-
-    @show_error_dialog
-    def export_skin_weights_from_selected(self):
-        super().export_skin_weights_from_selected()
-
-    @show_error_dialog
-    def import_skin_weight_on_selected(self):
-        super().import_skin_weight_on_selected()
-
-    def get_color_from_path(self, *args, **kwargs) -> tuple:
-        return self.xport_path_controller.get_color_from_path(*args,
-                                                              **kwargs)
-
-    def reset(self):
-        return self.xport_path_controller.reset()
-
-    def browse(self):
-        self._file_path = self.xport_path_controller.browse()
-        LOGGER.info(f'self.file_path: {self.file_path}')
-        return self.file_path
+    # endregion

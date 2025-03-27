@@ -7,6 +7,7 @@ from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
     .menus_layout import MenusLayout
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
@@ -26,6 +27,8 @@ class SettingsLayout(QVBoxLayout):
     naming_convention_changed = Signal(NamingConventionName)
 
     # ScaleAndMirrorPlaneLayout
+    manual_scale_changed = Signal(float)
+    auto_scale_changed = Signal(bool)
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
 
@@ -38,47 +41,40 @@ class SettingsLayout(QVBoxLayout):
 
     def __init__(self):
         super().__init__()
-        _menus_layout = MenusLayout()
-        self._connect_signals_from_menus_layout(_menus_layout)
+        self._menus_layout = MenusLayout()
+        connect_child_signals_to_parent_signals(self._menus_layout, self)
 
-        _scale_and_mirror_plane_layout = ScaleAndMirrorPlaneLayout()
-        self._connect_signals_from_scale_and_mirror_plane_layout(
-                _scale_and_mirror_plane_layout)
+        self._scale_and_mirror_plane_layout = ScaleAndMirrorPlaneLayout()
+        connect_child_signals_to_parent_signals(self._scale_and_mirror_plane_layout, self)
 
-        _parent_and_orient_layout = ParentAndOrientLayout()
-        self._connect_signals_from_parent_and_orient_layout(
-                _parent_and_orient_layout)
+        self._parent_and_orient_layout = ParentAndOrientLayout()
+        connect_child_signals_to_parent_signals(self._parent_and_orient_layout, self)
 
         _item_type_layout = ItemTypeLayout()
 
         layout = self.layout()
-        layout.addLayout(_menus_layout)
-        layout.addLayout(_scale_and_mirror_plane_layout)
-        layout.addLayout(_parent_and_orient_layout)
+        layout.addLayout(self._menus_layout)
+        layout.addLayout(self._scale_and_mirror_plane_layout)
+        layout.addLayout(self._parent_and_orient_layout)
         layout.addLayout(_item_type_layout)
 
-    def _connect_signals_from_menus_layout(self, widget: MenusLayout):
-        widget.transform_type_changed.connect(self.transform_type_changed.emit)
-        widget.shape_type_changed.connect(self.shape_type_changed.emit)
-        widget.shape_preset_changed.connect(self.shape_preset_changed.emit)
-        widget.aim_axis_changed.connect(self.aim_axis_changed.emit)
-        widget.up_axis_changed.connect(self.up_axis_changed.emit)
-        widget.rig_mode_changed.connect(self.rig_mode_changed.emit)
-        widget.naming_convention_changed.connect(
-                self.naming_convention_changed.emit)
+    def set_create_from_components_controller(self, controller):
+        self._menus_layout.set_create_from_components_controller(controller)
 
-    def _connect_signals_from_scale_and_mirror_plane_layout(
-            self, widget: ScaleAndMirrorPlaneLayout):
-        widget.set_shapes_color_clicked.connect(
-                self.set_shapes_color_clicked.emit)
-        widget.set_shapes_scale_clicked.connect(
-                self.set_shapes_scale_clicked.emit)
+    def set_transform_type(self, transform_type):
+        self._menus_layout.set_transform_type(transform_type)
 
-    def _connect_signals_from_parent_and_orient_layout(
-            self, widget: ParentAndOrientLayout):
-        widget.show_local_axes_changed.connect(
-                self.show_local_axes_changed.emit)
-        widget.auto_parent_changed.connect(self.auto_parent_changed.emit)
-        widget.auto_orient_changed.connect(self.auto_orient_changed.emit)
-        widget.auto_rig_changed.connect(self.auto_rig_changed.emit)
-        widget.auto_color_changed.connect(self.auto_color_changed.emit)
+    def set_shape_type(self, shape_type):
+        self._menus_layout.set_shape_type(shape_type)
+
+    def set_shape_preset(self, shape_preset):
+        self._menus_layout.set_shape_preset(shape_preset)
+
+    def set_aim_axis(self, aim_axis):
+        self._menus_layout.set_aim_axis(aim_axis)
+
+    def set_up_axis(self, up_axis):
+        self._menus_layout.set_up_axis(up_axis)
+
+    def set_rig_mode(self, rig_mode):
+        self._menus_layout.set_rig_mode(rig_mode)

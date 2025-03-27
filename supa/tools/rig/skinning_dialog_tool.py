@@ -30,7 +30,7 @@ class SkinningDialogTool(AMTool):
 
     @property
     def model(self):
-        from supa.lib.py_tools.features.skinning_panel.skin_model import (
+        from supa.lib.py_tools.features.skinning_panel.skin_view_model import (
             SkinViewModel)
         self._model = None
         if not self._model:

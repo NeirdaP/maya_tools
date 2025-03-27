@@ -11,6 +11,9 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class ScaleAndMirrorPlaneLayout(QHBoxLayout):
+    manual_scale_changed = Signal(float)
+    auto_scale_changed = Signal(bool)
+
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
 

@@ -95,4 +95,12 @@ class RiggingDialogController(RigBuilderController):
             view.generate_items_from_ffd_clicked: self.generate_items_from_ffd,
         }
         connect_signals_to_slots(self._signal_to_slot_dict)
-        self.view.show()
+        view.show()
+
+        view.set_transform_type(model.transform_type)
+        view.set_shape_type(model.shape_type)
+        view.set_shape_preset(model.shape_preset)
+        view.set_aim_axis(model.aim_axis)
+        view.set_up_axis(model.up_axis)
+        view.set_rig_mode(model.rig_mode)
+        view.set_naming_convention(model.ui_naming_convention_name)
