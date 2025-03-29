@@ -3,7 +3,6 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QCheckBox,
                             QLabel)
 
-import smks_core.src.maya.nodes.utils
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
@@ -134,8 +133,6 @@ class UpdateShapeWidget(QWidget):
             self.controller.update_shape_from_last_selected)
         self._from_selected_vertices_btn.subscribe(
             self.controller.update_shape_from_selected_vertices)
-        self._select_cvs_btn.subscribe(
-            smks_core.src.maya.nodes.utils.select_cvs)
-        self.export_shape_data_btn.subscribe(
-            smks_core.src.maya.nodes.utils.export_shape_data_from_selection)
+        self._select_cvs_btn.subscribe(select_cvs)
+        self.export_shape_data_btn.subscribe(export_shape_data_from_selection)
         self.import_shape_data_btn.subscribe(self.controller.import_shape_data)

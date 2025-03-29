@@ -1,7 +1,6 @@
 import os
 import maya.OpenMayaUI as omui
 
-import smks_core.src.qt.dialogs.confirm_dialog
 from smks_core.src.logging import LOGGER
 import maya
 from qtpy import QtGui, QtWidgets, QtCore
@@ -9,6 +8,7 @@ from shiboken import wrapInstance
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
 from smks_core.src.maya.hierarchy import MayaItem
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from supa.lib.py_tools.projects.entomon import tests
 
 ICON_PATH = os.path.join(
@@ -112,6 +112,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
                     obj.setParent(None)
                     obj.deleteLater()
 
+    @staticmethod
     def maya_main_window():
         main_window_ptr = omui.MQtUtil.mainWindow()
         return wrapInstance(int(main_window_ptr), QtWidgets.QWidget)
@@ -119,7 +120,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
     # QPushButton clicked callbacks
     def character_tests_button_pushed(self):
         self.logger.debug('character_tests_button_pushed')
-        reload(tests)
+        # reload(tests)
         tests.run_tests()
 
     def export_face_config_button_pushed(self):
@@ -130,7 +131,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         save = 1
         file_path = root_instance.get_export_path()
         if os.path.isfile(file_path):
-            self.confirm_dialog = smks_core.src.qt.dialogs.confirm_dialog.ConfirmDialog(
+            self.confirm_dialog = ConfirmDialog(
                 "destination_file_path already exists:"
                 "\n{}"
                 "\n\nDo you want to override it?"

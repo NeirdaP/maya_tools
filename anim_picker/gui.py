@@ -14,7 +14,6 @@ from maya import OpenMayaUI
 
 import anim_picker
 import picker_node
-
 from handlers import maya_handlers
 from handlers import python_handlers
 
@@ -3061,10 +3060,8 @@ class ItemOptionsWindow(QtWidgets.QMainWindow):
 
     def _update_color_infos(self):
         self.event_disabled = True
-        self._set_color_button(
-            smks_core.src.maya.nodes.shapes.colors.utils.get_color())
-        self.alpha_sb.setValue(
-            smks_core.src.maya.nodes.shapes.colors.utils.get_color().alpha())
+        self._set_color_button(self.picker_item.get_color())
+        self.alpha_sb.setValue(self.picker_item.get_color().alpha())
         self.event_disabled = False
 
     def _update_text_infos(self):
@@ -3207,7 +3204,7 @@ class ItemOptionsWindow(QtWidgets.QMainWindow):
         layout.addWidget(label)
 
         alpha_event = self.change_color_alpha_event
-        alpha_value = smks_core.src.maya.nodes.shapes.colors.utils.get_color().alpha()
+        alpha_value = self.picker_item.get_color().alpha()
         self.alpha_sb = CallBackSpinBox(callback=alpha_event,
                                         value=alpha_value,
                                         max=255)
@@ -3477,11 +3474,11 @@ class ItemOptionsWindow(QtWidgets.QMainWindow):
             return
 
         # Get current color
-        color = smks_core.src.maya.nodes.shapes.colors.utils.get_color()
+        color = self.picker_item.get_color()
         color.setAlpha(value)
 
         # Update color
-        smks_core.src.maya.nodes.shapes.colors.utils.set_color(color)
+        self.picker_item.set_color(color)
 
     def change_color_event(self):
         '''Will edit polygon color based on new values
@@ -3491,7 +3488,7 @@ class ItemOptionsWindow(QtWidgets.QMainWindow):
             return
 
         # Open color picker dialog
-        picker_color = smks_core.src.maya.nodes.shapes.colors.utils.get_color()
+        picker_color = self.picker_item.get_color()
         color = QtWidgets.QColorDialog.getColor(initial=picker_color,
                                                 parent=self)
 
@@ -3505,11 +3502,11 @@ class ItemOptionsWindow(QtWidgets.QMainWindow):
         self.color_button.setPalette(palette)
 
         # Edit new color alpha
-        alpha = smks_core.src.maya.nodes.shapes.colors.utils.get_color().alpha()
+        alpha = self.picker_item.get_color().alpha()
         color.setAlpha(alpha)
 
         # Update color
-        smks_core.src.maya.nodes.shapes.colors.utils.set_color(color)
+        self.picker_item.set_color(color)
 
     def scale_event(self, x=False, y=False):
         '''Will scale polygon on specified axis based on scale factor

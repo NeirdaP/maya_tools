@@ -1,4 +1,4 @@
-import smks_core.src.maya.files.file_paths
+from smks_core.src.maya.files.file_paths import get_scene_full_path
 from . import get_asset_name
 import toolPrint
 import os
@@ -9,7 +9,7 @@ def get_proxy_files():
 
     # get current asset_name
     print('\n%s Getting scene_full_path...' % (balise))
-    scene_full_path = smks_core.src.maya.files.file_paths.get_scene_full_path()
+    scene_full_path = get_scene_full_path()
     print('%s scene_full_path: %s' % (balise, scene_full_path))
 
     # compute proxy_folder_path

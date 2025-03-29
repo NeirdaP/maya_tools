@@ -77,7 +77,6 @@ class CreateFromComponentsWidget(SmartWidget):
 
         self.setLayout(main_layout)
 
-
     # Private Methods
     def _set_mirror_plane(self, index):
         self.mirror_plane_index = index

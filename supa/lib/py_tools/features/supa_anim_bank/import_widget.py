@@ -4,9 +4,6 @@ from qtpy.QtGui import QPixmap, QBrush, QPushButton, QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
 import supa.lib.py_tools.features.skinning_panel.dialogs.warning_dialog
-import smks_core.src.qt.dialogs.confirm_dialog
-import smks_core.src.qt.dialogs.progress_dialog
-import smks_core.src.qt.dialogs.thumbnail_dialog
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.animation import get_current_frame
 
@@ -18,6 +15,9 @@ from supa.lib.py_tools.features.supa_anim_bank.animation import (
 from supa.lib.py_tools.features.supa_anim_bank.data_manager import (
     get_locked_data, get_public_data, unpublish_data, publish_data, lock_data,
     unlock_data, get_registered_users, get_registered_admins)
+from supa.lib.py_tools.features.supa_anim_bank.dialog import (ThumbnailDialog,
+                                                              ProgressDialog,
+                                                              ConfirmDialog)
 from supa.lib.py_tools.features.supa_anim_bank.import_option_group_box import \
     ImportOptionGroupBox
 from supa.lib.py_tools.features.supa_anim_bank.path import (
@@ -306,7 +306,7 @@ class ImportWidget(QWidget):
 
     # Confirm -----------------------------------------------------------------
     def confirm_delete_anim_data(self):
-        self.confirm_dialog = smks_core.src.qt.dialogs.confirm_dialog.ConfirmDialog(
+        self.confirm_dialog = ConfirmDialog(
             'Deleting Saved data is not Undoable.\n'
             'Are you sure you want to delete these data?')
         delete_data = self.confirm_dialog.exec_()
@@ -320,7 +320,7 @@ class ImportWidget(QWidget):
         logging = self._init_logging('confirm_publish_anim_data')
         LOGGER.debug('confirm_publish_anim_data()...')
 
-        self.confirm_dialog = smks_core.src.qt.dialogs.confirm_dialog.ConfirmDialog(
+        self.confirm_dialog = ConfirmDialog(
             'Do you want to publish these data?\n'
             '(Data will then be set to public)')
         publish_data = self.confirm_dialog.exec_()
@@ -334,7 +334,7 @@ class ImportWidget(QWidget):
         LOGGER.setLevel(LOGGER.INFO)
         LOGGER.debug('confirm_unpublish_anim_data')
 
-        self.confirm_dialog = smks_core.src.qt.dialogs.confirm_dialog.ConfirmDialog(
+        self.confirm_dialog = ConfirmDialog(
             'Do you want to unpublish these data?')
         unpublish_data = self.confirm_dialog.exec_()
 
@@ -354,7 +354,7 @@ class ImportWidget(QWidget):
                     self.model.selected_data_file))
             return False
 
-        self.confirm_dialog = smks_core.src.qt.dialogs.confirm_dialog.ConfirmDialog(
+        self.confirm_dialog = ConfirmDialog(
             'Do you want to lock these data?')
         lock_data = self.confirm_dialog.exec_()
 
@@ -366,7 +366,7 @@ class ImportWidget(QWidget):
     def confirm_unlock_anim_data(self):
         logging = self._init_logging('confirm_unlock_anim_data')
         LOGGER.debug('confirm_unlock_anim_data')
-        self.confirm_dialog = smks_core.src.qt.dialogs.confirm_dialog.ConfirmDialog(
+        self.confirm_dialog = ConfirmDialog(
             'Do you want to unlock these data?')
         unlock_data = self.confirm_dialog.exec_()
 
@@ -379,7 +379,7 @@ class ImportWidget(QWidget):
         logging = self._init_logging('confirm_edit_anim_data')
         message = 'Do you want to edit these data?'
         LOGGER.debug(message)
-        self.confirm_dialog = smks_core.src.qt.dialogs.confirm_dialog.ConfirmDialog(message)
+        self.confirm_dialog = ConfirmDialog(message)
 
         if self.confirm_dialog.exec_():
             self.controller.edit_anim_data()
@@ -468,7 +468,7 @@ class ImportWidget(QWidget):
         logging = self._init_logging('edit_thumbnail_data')
         LOGGER.debug('editing thumbnail_data...')
 
-        self.thumbnail_dialog = smks_core.src.qt.dialogs.thumbnail_dialog.ThumbnailDialog(self)
+        self.thumbnail_dialog = ThumbnailDialog(self)
         result = self.thumbnail_dialog.exec_()
         if result == self.thumbnail_dialog.Accepted:
             thumbnail_pixmap = self.thumbnail_dialog.get_thumbnail()
@@ -529,8 +529,7 @@ class ImportWidget(QWidget):
                 'Please select a saved data file first.')
             warning_dialog.exec_()
         else:
-            progress_dialog = smks_core.src.qt.dialogs.progress_dialog.ProgressDialog(
-                'Importing animation data...')
+            progress_dialog = ProgressDialog('Importing animation data...')
 
             def progress_callback(progress=None, maximum=None):
                 if maximum:

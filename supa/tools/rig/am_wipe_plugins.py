@@ -1,4 +1,4 @@
-import smks_core.src.maya.plugins
+from smks_core.src.maya.plugins import wipe_plugins
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -20,7 +20,7 @@ class AMWipePlugins(AMTool):
     def run(self, session, environment, context_oid):
         super(AMWipePlugins, self).run(session, environment, context_oid)
         # reload(scene)
-        smks_core.src.maya.plugins.wipe_plugins()
+        wipe_plugins()
 
 
 AMWipePlugins(get_toolbox_for(__file__))

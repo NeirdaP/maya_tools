@@ -1,10 +1,10 @@
 import os
 
-import smks_core.src.qt.dialogs.confirm_dialog
 from smks_core.src.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
 
 from smks_core.src.maya.hierarchy import MayaItem
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from supa.lib.py_tools.projects.entomon import tests
 
@@ -71,7 +71,7 @@ class SetupUi(MayaDialog):
 
     # QPushButton clicked callbacks
     def character_tests_button_pushed(self):
-        reload(tests)
+        # reload(tests)
         tests.run_tests()
 
     def export_face_config_button_pushed(self):
@@ -81,7 +81,7 @@ class SetupUi(MayaDialog):
         save = 1
         file_path = root_instance.get_export_path()
         if os.path.isfile(file_path):
-            self.confirm_dialog = smks_core.src.qt.dialogs.confirm_dialog.ConfirmDialog(
+            self.confirm_dialog = ConfirmDialog(
                 "destination_file_path already exists:"
                 "\n{}"
                 "\n\nDo you want to override it?"

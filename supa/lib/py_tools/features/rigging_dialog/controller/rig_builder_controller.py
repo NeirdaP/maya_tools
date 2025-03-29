@@ -61,37 +61,6 @@ class RigBuilderController(ModelController):
         return get_asset_data_directory()
     # endregion
 
-    def get_pre_filled_base_name(self):
-        """Get pre-filled base name."""
-        # Get base_name from first selected item
-        base_name = f'new_{self.transform_type}'
-        # selected_transforms = self.selected_transforms
-
-        selected_items = get_selected_items()
-        if selected_items:
-            try:
-                base_name = get_selected_transforms()[0]
-            except Exception:
-                first_selected_item = selected_items[0]
-                # Assuming that first_selected_item is a component
-                shape = first_selected_item.node()
-                # Get transform from shape
-                base_name = shape.getParent()
-        base_name = filter_name(base_name, show_namespace=False,
-                                search_replace={'_msh': '', '_geo': ''})
-        return base_name
-
-    def get_item_type(self):
-        if self.transform_type and not self.shape_type:
-            return self.transform_type
-        elif self.shape_type:
-            if self.shape_type == 'nurbsCurve':
-                return 'controller'
-            else:
-                return self.shape_type
-        else:
-            return None
-
     def create_rivet(self):
         """Create an item that will stick between two given edges."""
         self.set_edges(get_selected_edges())
@@ -145,78 +114,7 @@ class RigBuilderController(ModelController):
         return parent_to_rivet_on_plane(self.aim_axis, xforms)
 
 
-    @undoable
-    @show_error_dialog
-    def create_from_components(self):
-        if not self.transform_type:
-            raise ValueError(f'Expected a transform_type got: '
-                             f'{self.transform_type}')
 
-        base_name = self.get_base_name(self.get_pre_filled_base_name())
-        LOGGER.info(f'base_name: {base_name}')
-        if base_name:
-            loops = self.center_selection_seq
-            ups = self.ups_selection_seq
-            if len(loops) != len(ups):
-                LOGGER.warning('More Centers than Ups provided.')
-            max_amount = len(loops)
-            if len(ups) > len(loops):
-                max_amount = len(ups)
-
-            for i in range(max_amount):
-                loop = '?'
-                if i in range(len(loops)):
-                    loop = loops[i]
-                up = ''
-                if ups:
-                    if i in range(len(ups)):
-                        up = ups[i]
-                LOGGER.debug(f'Center: {loop} || Up: {up}')
-
-            LOGGER.info(f'self.show_local_axes: {self.show_local_axes}')
-            placed_items = create_placed_items(
-                items=self.center_selection_seq,
-                transform_type=self.transform_type,
-                shape_type=self.shape_type,
-                shape_preset=self.shape_preset,
-                ups=self.ups_selection_seq,
-                orient=self.auto_orient,
-                aim_axis=self.aim_axis,
-                up_axis=self.up_axis,
-                auto_parent=self.auto_parent,
-                local_axis=self.show_local_axes,
-                name=base_name,
-                item_type=self.get_item_type(),
-                # suffix=self.suffix,
-                mirror_plane=self.mirror_plane,
-                naming_convention=self.ui_naming_convention,
-            )
-
-            LOGGER.debug(f'self.controller.auto_rig: {self.auto_rig}')
-            if self.auto_rig:
-                LOGGER.debug(f"{SPACE}Auto_rigging {len(placed_items)} "
-                             f"placed_items...")
-                controllers = rig_items(
-                    placed_items,
-                    shape_preset=self.shape_preset,
-                    add_nulls=self.add_nulls,
-                    # base_name=base_name,
-                    direction=self.aim_axis,
-                    scale=1,
-                    rig_mode=self.rig_mode,
-                    auto_color=self.auto_color,
-                    naming_convention=self.ui_naming_convention,
-                    reparent=True)
-
-                LOGGER.debug('controllers:')
-                for controller in controllers:
-                    LOGGER.debug(f'{SPACE}- {controller}')
-
-                if controllers:
-                    if self.auto_color:
-                        LOGGER.debug('Applying auto_color ...')
-                        set_auto_color(controllers)
-                    return True
 
     def snap_items(self):
         selected = get_selected_items()
@@ -231,7 +129,6 @@ class RigBuilderController(ModelController):
         """Set Selected Joints' Draw Style."""
         LOGGER.debug('index: {}'.format(index))
         set_draw_style(get_selected_joints(), index)
-
 
     @show_error_dialog
     @undoable
@@ -248,7 +145,6 @@ class RigBuilderController(ModelController):
         )
         select_items(selected_items, replace=True)
         return results
-    # Public methods ##########################################################
 
     @staticmethod
     def set_color(color_name):

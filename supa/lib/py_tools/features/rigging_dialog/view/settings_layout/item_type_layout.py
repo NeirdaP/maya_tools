@@ -46,7 +46,7 @@ class ItemTypeLayout(QGridLayout):
             self._item_type_line_edit.setText('')
             self._item_type_particle_line_edit.setText('')
         elif current_index == 1:
-            self._item_type_line_edit.setText(self.controller.get_item_type())
+            self._item_type_line_edit.setText(self.controller._get_item_type())
             self._item_type_particle_line_edit.setText(
                 self.controller.get_item_type_particle())
         else:

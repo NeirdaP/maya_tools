@@ -5,6 +5,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
     set_shapes_color_on_selected_transforms)
+from smks_core.src.maya.nodes.naming.utils import filter_name
 from smks_core.src.maya.nodes.utils import (
     set_shapes_scale_on_selected_items, select_cvs,
     export_shape_data_from_selection, import_shape_data_from_selection,
@@ -141,6 +142,18 @@ class RiggingDialogController:
             view.mirror_ffd_clicked: self._mirror_ffd,
             view.generate_items_from_ffd_clicked:
                 self._generate_items_from_ffd,
+
+            # CreateFromComponentsWidget
+            view.add_loop_clicked: model.add_loop,
+            view.remove_loop_clicked: model.remove_loop,
+            view.reset_loops_clicked: model.reset_loops,
+            view.reselect_loop_clicked: self.reselect_loop,
+            view.add_up_clicked: model.add_up,
+            view.remove_up_clicked: model.remove_up,
+            view.reset_ups_clicked: model.reset_ups,
+            view.reselect_up_clicked: self.reselect_up,
+            view.generate_items_from_loops_clicked:
+                self.generate_items_from_loops,
         }
         connect_signals_to_slots(self._signal_to_slot_dict)
 
@@ -345,3 +358,36 @@ class RiggingDialogController:
         base_name = get_base_name_from_user(prefilled_name=ffd_name,
                                             parent=self._view)
         self._maya_builder.generate_items_from_ffd(last_selected_ffd, base_name)
+
+    def reselect_loop(self, index):
+        select_items(self._model.loops[index])
+
+    def reselect_up(self, index):
+        select_items(self._model.ups[index])
+
+    def get_pre_filled_base_name(self):
+        """Get pre-filled base name."""
+        # Get base_name from first selected item
+        base_name = f'new_{self.transform_type}'
+        # selected_transforms = self.selected_transforms
+
+        selected_items = get_selected_items()
+        if selected_items:
+            try:
+                base_name = get_selected_transforms()[0]
+            except Exception:
+                first_selected_item = selected_items[0]
+                # Assuming that first_selected_item is a component
+                shape = first_selected_item.node()
+                # Get transform from shape
+                base_name = shape.getParent()
+        base_name = filter_name(base_name, show_namespace=False,
+                                search_replace={'_msh': '', '_geo': ''})
+        return base_name
+
+    @show_error_dialog
+    def generate_items_from_loops(self):
+        prefilled_name = self.get_pre_filled_base_name()
+        base_name = get_base_name_from_user(prefilled_name=prefilled_name,
+                                            parent=self._view)
+        self._maya_builder.create_from_components(base_name)
