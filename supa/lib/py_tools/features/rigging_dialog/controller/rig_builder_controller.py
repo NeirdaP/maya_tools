@@ -1,6 +1,6 @@
 from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.models.rigging_model import (MayaRiggingModel)
+from smks_core.src.maya.facades.rigging_facade import (MayaRiggingFacade)
 from smks_core.src.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
 from smks_core.src.maya.nodes.create import update_with_nurbs
@@ -33,7 +33,7 @@ class RigBuilderController(ModelController):
         super().__init__(model)
 
         self._naming_convention_controller = NamingConventionController(model)
-        self._rigging_controller = MayaRiggingModel()
+        self._rigging_controller = MayaRiggingFacade()
 
         self.confirm_dialog = None
         self._view = None
@@ -49,7 +49,7 @@ class RigBuilderController(ModelController):
         return self.naming_convention_controller.ui_naming_convention
 
     @property
-    def rigging_controller(self) -> MayaRiggingModel:
+    def rigging_controller(self) -> MayaRiggingFacade:
         return self._rigging_controller
 
     @property

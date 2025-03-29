@@ -1,5 +1,5 @@
 from smks_core.src.exceptions import TooManyShapesError
-from smks_core.src.maya.models.scene_model import MayaSceneModel
+from smks_core.src.maya.facades.maya_selection_order_facade import MayaSelectionOrderFacade
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
 
 from smks_core.src.python.properties import model_property
@@ -13,7 +13,7 @@ from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.choice_dialog import ChoiceDialog
 
 
-class UvController(MayaSceneModel):
+class UvController(MayaSelectionOrderFacade):
     def __init__(self, model, view):
         super().__init__()
         self._view = view

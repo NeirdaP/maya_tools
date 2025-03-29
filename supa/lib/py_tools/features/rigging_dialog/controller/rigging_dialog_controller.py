@@ -2,8 +2,9 @@ import os
 
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import \
-    set_shapes_color_on_selected_transforms
+from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
+    set_shapes_color_on_selected_transforms)
 from smks_core.src.maya.nodes.utils import (
     set_shapes_scale_on_selected_items, select_cvs,
     export_shape_data_from_selection, import_shape_data_from_selection,
@@ -48,6 +49,7 @@ class RiggingDialogController:
     def __init__(self, model: RiggingDialogModel, view: RiggingDialog):
         self._model = model
         self._view = view
+        self._maya_builder = MayaBuildFacade(model)
 
         self._signal_to_slot_dict = {
             # Rigging Dialog
@@ -187,7 +189,7 @@ class RiggingDialogController:
             mode = get_creation_mode_from_user(items)
             if mode == Mode.CREATE_FOR_EACH_MATRICES:
                 ref_transforms = None
-        self._model.create_items(mode, items, ref_transforms)
+        self._maya_builder.create_items(mode, items, ref_transforms)
 
     @show_error_dialog
     def _create_multiple_items(self):
@@ -199,26 +201,28 @@ class RiggingDialogController:
             mode = get_creation_mode_from_user(items)
             if mode == Mode.CREATE_FOR_EACH_MATRICES:
                 ref_transforms = None
-        self._model.create_multiple_items(mode, items, ref_transforms)
+        self._maya_builder.create_multiple_items(mode, items, ref_transforms)
 
     @show_error_dialog
     def _update_shape_from_shape_preset(self):
         """Use selected shape preset to update selected transforms' shape."""
         items = get_selected_items()
-        self._model.update_shape_from_shape_preset(items)
+        self._maya_builder.update_shape_from_shape_preset(items)
         select_items(items, replace=True)
 
     @show_error_dialog
     def _update_shape_with_locator_shape(self):
-        self._model.update_shape_with_locator_shape(self.selected_transforms)
+        self._maya_builder.update_shape_with_locator_shape(
+                self.selected_transforms)
 
     @show_error_dialog
     def _update_shape_from_last_selected(self):
-        self._model.update_shape_from_last_selected(self.selected_transforms)
+        self._maya_builder.update_shape_from_last_selected(
+                self.selected_transforms)
 
     @show_error_dialog
     def _update_shape_from_selected_vertices(self):
-        self._model.update_shape_from_selected_vertices()
+        self._maya_builder.update_shape_from_selected_vertices()
 
     @show_error_dialog
     def _select_cvs(self):
@@ -308,20 +312,20 @@ class RiggingDialogController:
 
     @show_error_dialog
     def _rig_selected_transforms(self):
-        self._model.rig_transforms(self.selected_transforms)
+        self._maya_builder.rig_transforms(self.selected_transforms)
 
     @show_error_dialog
     def _orient_selected_items(self):
-        self._model.orient_transforms(self.selected_transforms)
+        self._maya_builder.orient_transforms(self.selected_transforms)
 
     @show_error_dialog
     def _rig_curve(self):
         base_name = get_base_name_from_user(parent=self._view)
-        self._model.rig_curves(self.selected_curves, base_name)
+        self._maya_builder.rig_curves(self.selected_curves, base_name)
 
     @show_error_dialog
     def _create_ik_chain_from_curve(self):
-        self._model.create_ik_chain_from_curve(self.selected_curves)
+        self._maya_builder.create_ik_chain_from_curve(self.selected_curves)
 
     @show_error_dialog
     def _create_curve_from_chain(self):
@@ -331,7 +335,7 @@ class RiggingDialogController:
 
     @show_error_dialog
     def _mirror_ffd(self):
-        self._model.mirror_ffd(self.selected_lattices)
+        self._maya_builder.mirror_ffd(self.selected_lattices)
 
     @show_error_dialog
     def _generate_items_from_ffd(self):
@@ -340,4 +344,4 @@ class RiggingDialogController:
         ffd_name = last_selected_ffd.shortName(stripNamespace=True)
         base_name = get_base_name_from_user(prefilled_name=ffd_name,
                                             parent=self._view)
-        self._model.generate_items_from_ffd(last_selected_ffd, base_name)
+        self._maya_builder.generate_items_from_ffd(last_selected_ffd, base_name)

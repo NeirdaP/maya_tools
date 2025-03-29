@@ -90,6 +90,7 @@ class TabsWidget(QTabWidget):
         super().__init__(parent=parent)
         self._tabs = []
 
+        self._create_widget = CreateWidget()
         self._create_from_components_widget = CreateFromComponentsWidget()
         self._update_shape_widget = UpdateShapeWidget()
         self._rig_selected_widget = RigSelectedWidget()
@@ -97,7 +98,8 @@ class TabsWidget(QTabWidget):
         self._generate_items_from_ffd_widget = GenerateItemsFromFfdWidget()
 
         settings = [
-            (self._create_from_components_widget, 'create'),
+            (self._create_widget, 'create'),
+            (self._create_from_components_widget, 'loops'),
             (self._update_shape_widget, 'shapes'),
             (self._rig_selected_widget, 'rig'),
             (self._curve_tools_widget, 'curve'),

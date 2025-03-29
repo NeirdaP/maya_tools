@@ -9,7 +9,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.exceptions import (NoSkinClusterError,
                                       SelectionError, TooManyDeformablesError)
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
-from smks_core.src.maya.models.rigging_model import MayaRiggingModel
+from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
@@ -43,7 +43,7 @@ from supa.lib.py_tools.shared_controllers.utils import (
     restore_skin_cluster_after_copy_skin)
 
 
-class SkinViewController(MayaRiggingModel):
+class SkinViewController(MayaRiggingFacade):
     def __init__(self, model: SkinViewModel, view: SkinningDialog):
         super().__init__()
         self._model: SkinViewModel = model

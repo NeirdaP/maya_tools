@@ -1,8 +1,7 @@
-from supa.lib.py_tools.features.rigging_dialog.model._methods import (
-    _RiggingDialogModelMethods)
+from smks_core.src.maya.models.maya_settable_model import MayaSettableModel
 
 
-class RiggingDialogModel(_RiggingDialogModelMethods):
+class RiggingDialogModel(MayaSettableModel):
     """
     Concern: Provide attributes, properties and methods to the
     RiggingDialogController
