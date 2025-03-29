@@ -1,3 +1,4 @@
+from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QCheckBox,
                             QLabel)
@@ -10,7 +11,7 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 class UpdateShapeWidget(QWidget):
     """
-    UpdateShapeUi Class.
+    UpdateShapeWidget Class.
 
     Update (add/replace) selected item's shape.
     """
@@ -22,17 +23,13 @@ class UpdateShapeWidget(QWidget):
     export_shape_data_clicked = Signal()
     import_shape_data_clicked = Signal()
     replace_shape_changed = Signal(bool)
+    controller_changed = Signal(Transform)
 
     def __init__(self,parent=None):
         """Constructor."""
         super().__init__(parent=parent)
 
-        self.setLayout(QVBoxLayout())
-
-        # update_shape_group_box = QtWidgets.QGroupBox('Update Shape')
-        # self.layout().addWidget(update_shape_group_box)
-
-        # update_shape_group_box.setLayout(QtWidgets.QVBoxLayout())
+        main_layout = QVBoxLayout()
 
         # Replace check Box ---------------------------------------------------
         replace_shape_layout = QHBoxLayout()
@@ -45,69 +42,80 @@ class UpdateShapeWidget(QWidget):
             'update\nUncheck if you want to keep previous shape during the '
             'update')
 
-        replace_shape_label = QLabel('Replace Shape')
-
-        # Update from Selected ------------------------------------------------
-        # update_from_selected_layout = QtWidgets.QGridLayout()
-        # reverse_axis_label = QtWidgets.QLabel('Mirror Axis')
-        # self.reverse_axis_combo_box = QtWidgets.QComboBox()
-        # self.reverse_axis_combo_box.setToolTip(
-        #     'Choose a local axis if you want to mirror the new updated shape '
-        #     'along.')
-        # for axis in ('None', 'X', 'Y', 'Z'):
-        #     self.reverse_axis_combo_box.addItem(axis)
-        #
-        # self.reverse_axis_combo_box.setCurrentIndex(0)
-        # self.controller.shape_scale = (1, 1, 1)
-        # update_from_selected_layout.addWidget(reverse_axis_label, 0, 1)
-        # update_from_selected_layout.addWidget(self.reverse_axis_combo_box, 1, 1)
-        # ----------------------------------------------------------------------
 
         replace_shape_layout.addWidget(self.replace_shape_check_box)
-        replace_shape_layout.addWidget(replace_shape_label)
-        # replace_shape_layout.addLayout(update_from_selected_layout)
+        replace_shape_layout.addWidget(QLabel('Replace Shape'))
         replace_shape_layout.addStretch()
         # ----------------------------------------------------------------------
 
         # From options Layout -------------------------------------------------
         from_options_layout = QHBoxLayout()
 
-        self.controller_holder = ItemInputWidget(icon='target',
-                                                 item_type='controller')
+        controller_holder = ItemInputWidget(icon='target',
+                                            item_type='controller')
+        controller_holder.items_changed.connect(self.controller_changed.emit)
 
-        self.from_shape_preset_btn = SmartButton(icon=SmartIcon('switch'))
-        self.with_locator_shape_btn = SmartButton(icon=SmartIcon('locator'))
-        self.from_last_selected_btn = SmartButton(icon=SmartIcon('switch'))
-        self.from_selected_vertices_btn = SmartButton(icon=SmartIcon('switch'))
+        from_shape_preset_btn = SmartButton(icon=SmartIcon('shapes'))
+        from_shape_preset_btn.clicked.connect(
+                self.update_shape_from_preset_clicked.emit)
+        from_shape_preset_btn.setToolTip('Update shape from selected Shape '
+                                         'Preset.')
 
-        settings = ((self.from_shape_preset_btn, self.with_locator_shape_btn,
-                     self.from_last_selected_btn),
-                    (self.controller_holder, self.from_selected_vertices_btn))
+        with_locator_shape_btn = SmartButton(icon=SmartIcon('locator'))
+        with_locator_shape_btn.clicked.connect(
+                self.update_shape_with_locator_clicked.emit)
+        with_locator_shape_btn.setToolTip('Update shape with locator shape.')
+
+        from_last_selected_btn = SmartButton(icon=SmartIcon('shapes'))
+        from_last_selected_btn.clicked.connect(
+                self.update_shape_from_last_selected_clicked.emit)
+        with_locator_shape_btn.setToolTip('Update shape with shape copy from '
+                                          'last selected item.')
+
+        from_selected_vertices_btn = SmartButton(icon=SmartIcon('switch'))
+        from_selected_vertices_btn.clicked.connect(
+                self.update_shape_from_vertices_clicked.emit)
+        from_selected_vertices_btn.setToolTip('Update shape from selected '
+                                              'vertices (selection order '
+                                              'matters to draw the shape)')
+
+        settings = ((from_shape_preset_btn, with_locator_shape_btn,
+                     from_last_selected_btn),
+                    (controller_holder, from_selected_vertices_btn))
         for widgets in settings:
             group_layout = QVBoxLayout()
             group_layout.setContentsMargins(0, 0, 0, 0)
             for widget in widgets:
                 group_layout.addWidget(widget)
             from_options_layout.addLayout(group_layout)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
-        self.layout().addLayout(replace_shape_layout)
-        self.layout().addLayout(from_options_layout)
-
-        self.select_cvs_btn = SmartButton()
-        self.layout().addWidget(self.select_cvs_btn)
-
+        select_cvs_btn = SmartButton(icon='copy_cv_position')
+        select_cvs_btn.clicked.connect(self.select_cvs_clicked.emit)
+        select_cvs_btn.setToolTip('Select CVs from selected '
+                                         'Nurbs curves transforms')
         h_layout = QHBoxLayout()
-        self.layout().addLayout(h_layout)
 
-        self.export_shape_data_btn = SmartButton(
-                icon=SmartIcon('shape_export'))
-        self.import_shape_data_btn = SmartButton(
-                icon=SmartIcon('shape_import'))
-        h_layout.addWidget(self.export_shape_data_btn)
-        h_layout.addWidget(self.import_shape_data_btn)
+        export_shape_data_btn = SmartButton(icon='shape_export')
+        export_shape_data_btn.clicked.connect(
+                self.export_shape_data_clicked.emit)
+        export_shape_data_btn.setToolTip('Export shape data')
 
-        self.layout().addStretch()
+        import_shape_data_btn = SmartButton(icon='shape_import')
+        import_shape_data_btn.clicked.connect(
+                self.import_shape_data_clicked.emit)
+        import_shape_data_btn.setToolTip('Import shape data')
+
+        h_layout.addWidget(export_shape_data_btn)
+        h_layout.addWidget(import_shape_data_btn)
+
+        main_layout.addLayout(replace_shape_layout)
+        main_layout.addLayout(from_options_layout)
+        main_layout.addWidget(select_cvs_btn)
+        main_layout.addLayout(h_layout)
+        main_layout.addStretch()
+
+        self.setLayout(main_layout)
 
     def set_controller(self, controller):
         raise DeprecationWarning('Please use signals instead')
@@ -118,15 +126,15 @@ class UpdateShapeWidget(QWidget):
         #     self.controller.set_reverse_axis_combo_box)
         # self.replace_shapes_btn.subscribe(self.controller.replace_shapes)
 
-        self.from_shape_preset_btn.subscribe(
-            self.controller.update_shape_from_shape_preset)
-        self.with_locator_shape_btn.subscribe(
+        # self.from_shape_preset_btn.subscribe(
+        #     self.controller.update_shape_from_shape_preset)
+        self._with_locator_shape_btn.subscribe(
             self.controller.update_shape_with_locator_shape)
-        self.from_last_selected_btn.subscribe(
+        self._from_last_selected_btn.subscribe(
             self.controller.update_shape_from_last_selected)
-        self.from_selected_vertices_btn.subscribe(
+        self._from_selected_vertices_btn.subscribe(
             self.controller.update_shape_from_selected_vertices)
-        self.select_cvs_btn.subscribe(
+        self._select_cvs_btn.subscribe(
             smks_core.src.maya.nodes.utils.select_cvs)
         self.export_shape_data_btn.subscribe(
             smks_core.src.maya.nodes.utils.export_shape_data_from_selection)

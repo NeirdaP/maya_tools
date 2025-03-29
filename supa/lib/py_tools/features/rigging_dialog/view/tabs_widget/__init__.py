@@ -1,3 +1,4 @@
+from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QTabWidget
 
@@ -63,6 +64,7 @@ class TabsWidget(QTabWidget):
     export_shape_data_clicked = Signal()
     import_shape_data_clicked = Signal()
     replace_shape_changed = Signal(bool)
+    controller_changed = Signal(Transform)
 
     # RigSelectedWidget signals
     rig_selected_transforms_clicked = Signal()

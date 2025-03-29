@@ -1,3 +1,4 @@
+from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
@@ -76,6 +77,7 @@ class RiggingDialog(MayaDialog):
     export_shape_data_clicked = Signal()
     import_shape_data_clicked = Signal()
     replace_shape_changed = Signal(bool)
+    controller_changed = Signal(Transform)
     rig_selected_transforms_clicked = Signal()
     orient_selected_items_clicked = Signal()
     auto_up_axis_vec_changed = Signal(Vector3)
