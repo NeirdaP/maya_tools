@@ -14,8 +14,7 @@ from maya import OpenMayaUI
 
 import anim_picker
 import picker_node
-import smks_core.src.maya.colors.utils
-import smks_core.src.maya.nodes.shapes.colors.utils
+
 from handlers import maya_handlers
 from handlers import python_handlers
 

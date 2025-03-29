@@ -2,7 +2,7 @@
 from smks_core.src.logging import LOGGER, SPACE
 import maya.cmds as mc
 
-from smks_core.src.maya.nodes.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.connections import break_connections
 

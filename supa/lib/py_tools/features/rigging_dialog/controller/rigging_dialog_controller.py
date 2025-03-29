@@ -1,83 +1,128 @@
+import os
+
+from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import \
+    set_shapes_color_on_selected_transforms
+from smks_core.src.maya.nodes.utils import (
+    set_shapes_scale_on_selected_items, select_cvs,
+    export_shape_data_from_selection, import_shape_data_from_selection,
+    show_jo_on_selected_joints, hide_jo_on_selected_joints,
+    show_laxis_on_selected_transform, hide_laxis_on_selected_transforms,
+    show_ro_on_selected_transforms, set_normal_display_on_selected_transform,
+    set_template_display_on_selected_transform,
+    set_reference_display_on_selected_transform, create_curve, create_joints,
+    create_both)
+from smks_core.src.maya.rigging.curve_tools import create_curve_from_transforms
+from smks_core.src.maya.rigging.smart_create import Mode
+from smks_core.src.maya.rigging.squash import add_squash_to_selected_transforms
 from smks_core.src.maya.rigging.utils import (
     add_cancel_null_parents_to_selected_transforms,
     add_null_parents_to_selected_transforms)
+from smks_core.src.maya.selection.pymel import (get_selected_curves,
+                                                get_selected_transforms,
+                                                get_selected_items,
+                                                select_items,
+                                                get_selected_items_of_type,
+                                                get_last_selected_ffd)
+from smks_core.src.pipe.config import DataType
+from smks_core.src.pipe.directories import get_asset_data_directory
+from smks_core.src.pipe.file_paths import get_default_file_path
+from smks_core.src.python.file_paths import prepare_directory
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
+from smks_core.src.qt.utils import (get_base_name_from_user,
+                                    get_creation_mode_from_user,
+                                    get_user_confirm,
+                                    get_file_override_user_confirm)
 
-from supa.lib.py_tools.features.rigging_dialog.controller.\
-    rig_builder_controller import RigBuilderController
+from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
+    import RiggingDialogModel
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import (
     RiggingDialog)
 
 
-class RiggingDialogController(RigBuilderController):
+class RiggingDialogController:
 
-    def __init__(self, model, view: RiggingDialog):
-        super().__init__(model)
+    def __init__(self, model: RiggingDialogModel, view: RiggingDialog):
+        self._model = model
         self._view = view
 
         self._signal_to_slot_dict = {
+            # Rigging Dialog
+            view.shapes_color_changed: set_shapes_color_on_selected_transforms,
+            view.shapes_scale_changed: set_shapes_scale_on_selected_items,
+
             # MenusLayout
-            view.transform_type_changed: self.set_transform_type,
-            view.shape_type_changed: self.set_shape_type,
-            view.shape_preset_changed: self.set_shape_preset,
-            view.aim_axis_changed: self.set_aim_axis,
-            view.up_axis_changed: self.set_up_axis,
-            view.rig_mode_changed: self.set_rig_mode,
-            view.naming_convention_changed: self.set_ui_naming_convention_name,
+            view.transform_type_changed: model.set_transform_type,
+            view.shape_type_changed: model.set_shape_type,
+            view.shape_preset_changed: model.set_shape_preset,
+            view.aim_axis_changed: model.set_aim_axis,
+            view.up_axis_changed: model.set_up_axis,
+            view.rig_mode_changed: model.set_rig_mode,
+            view.naming_convention_changed:
+                model.set_ui_naming_convention_name,
 
             # ButtonsLayout
-            view.create_dag_node_clicked: self.create_items,
-            view.create_multiple_dag_nodes_clicked: self.create_multiple_items,
+            view.create_dag_node_clicked: self._create_items,
+            view.create_multiple_dag_nodes_clicked:
+                self._create_multiple_items,
 
             # ScaleAndMirrorPlaneLayout
-            view.set_shapes_color_clicked: self.set_shapes_color,
-            view.set_shapes_scale_clicked: self.set_shapes_scale,
+            # signals ignored
 
             # UpdateShapeWidget
             view.update_shape_from_preset_clicked:
-                self.update_shape_from_shape_preset,
+                self._update_shape_from_shape_preset,
             view.update_shape_with_locator_clicked:
-                self.update_shape_with_locator_shape,
+                self._update_shape_with_locator_shape,
             view.update_shape_from_last_selected_clicked:
-                self.update_shape_from_last_selected,
+                self._update_shape_from_last_selected,
             view.update_shape_from_vertices_clicked:
-                self.update_shape_from_selected_vertices,
-            view.select_cvs_clicked: self.select_cvs,
-            view.export_shape_data_clicked: self.export_shape_data,
-            view.import_shape_data_clicked: self.import_shape_data,
-            view.replace_shape_changed: self.set_replace_shape,
+                self._update_shape_from_selected_vertices,
+            view.select_cvs_clicked: self._select_cvs,
+            view.export_shape_data_clicked: self._export_shape_data,
+            view.import_shape_data_clicked: self._import_shape_data,
+            view.replace_shape_changed: model.set_replace_shape,
 
             # RigSelectedWidget
-            view.rig_selected_transforms_clicked: self.rig_selected_transforms,
-            view.orient_selected_items_clicked: self.orient_selected_items,
-            view.auto_up_axis_vec_changed: self.set_auto_up_axis,
+            view.rig_selected_transforms_clicked:
+                self._rig_selected_transforms,
+            view.orient_selected_items_clicked: self._orient_selected_items,
+            view.auto_up_axis_vec_changed: model.set_auto_up_axis,
             view.create_nulls_clicked: add_null_parents_to_selected_transforms,
             view.create_cancel_nulls_clicked:
                 add_cancel_null_parents_to_selected_transforms,
-            view.add_squash_clicked: self.add_squash,
+            view.add_squash_clicked: add_squash_to_selected_transforms,
 
             # SnapItemsWidget
-            view.snap_items_clicked: self.set_snap_targets,
+            view.snap_items_clicked: model.set_snap_targets,
 
             # DisplayWidget
-            view.show_local_axes_changed: self.set_show_local_axes,
-            view.auto_parent_changed: self.set_auto_parent,
-            view.auto_orient_changed: self.set_auto_orient,
-            view.auto_rig_changed: self.set_auto_rig,
-            view.auto_color_changed: self.set_auto_color,
-            view.show_joint_orient_clicked: self.show_jo,
-            view.hide_joint_orient_clicked: self.hide_jo,
-            view.show_local_rotation_axes_clicked: self.show_laxis,
-            view.hide_local_rotation_axes_clicked: self.hide_laxis,
-            view.show_rotate_order_clicked: self.show_ro,
-            view.normal_display_clicked: self.set_normal_display,
-            view.template_display_clicked: self.set_template_display,
-            view.reference_display_clicked: self.set_reference_display,
+            view.show_local_axes_changed: model.set_show_local_axes,
+            view.auto_parent_changed: model.set_auto_parent,
+            view.auto_orient_changed: model.set_auto_orient,
+            view.auto_rig_changed: model.set_auto_rig,
+            view.auto_color_changed: model.set_auto_color,
+            view.show_joint_orient_clicked: show_jo_on_selected_joints,
+            view.hide_joint_orient_clicked: hide_jo_on_selected_joints,
+            view.show_local_rotation_axes_clicked:
+                show_laxis_on_selected_transform,
+            view.hide_local_rotation_axes_clicked:
+                hide_laxis_on_selected_transforms,
+            view.show_rotate_order_clicked: show_ro_on_selected_transforms,
+            view.normal_display_clicked:
+                set_normal_display_on_selected_transform,
+            view.template_display_clicked:
+                set_template_display_on_selected_transform,
+            view.reference_display_clicked:
+                set_reference_display_on_selected_transform,
 
             # CurveToolsWidget
-            view.create_curve_from_rings_clicked: self.create_curve,
-            view.create_joints_from_rings_clicked: self.create_joints,
-            view.create_curve_and_joints_from_rings_clicked: self.create_both,
+            view.create_curve_from_rings_clicked: create_curve,
+            view.create_joints_from_rings_clicked: create_joints,
+            view.create_curve_and_joints_from_rings_clicked: create_both,
             view.rig_curve_clicked: self._rig_curve,
 
             # GenerateFromCurveWidget
@@ -85,22 +130,214 @@ class RiggingDialogController(RigBuilderController):
                 self._create_ik_chain_from_curve,
             view.create_curve_from_chain_clicked:
                 self._create_curve_from_chain,
-            view.joints_amount_changed: self.set_joints_amount,
+            view.joints_amount_changed: model.set_joints_amount,
 
             # GenerateFromFfdWidget
-            view.auto_skin_ffd_changed: self.set_auto_skin_ffd,
+            view.auto_skin_ffd_changed: model.set_auto_skin_ffd,
             view.ffd_right_to_left_axis_changed:
-                self.set_ffd_right_to_left_axis,
-            view.mirror_ffd_clicked: self.mirror_ffd,
-            view.generate_items_from_ffd_clicked: self.generate_items_from_ffd,
+                model.set_ffd_right_to_left_axis,
+            view.mirror_ffd_clicked: self._mirror_ffd,
+            view.generate_items_from_ffd_clicked:
+                self._generate_items_from_ffd,
         }
         connect_signals_to_slots(self._signal_to_slot_dict)
+
+        # Initialize View from model
+        view.set_transform_type_index(model.transform_type_index)
+        view.set_shape_type_index(model.shape_type_index)
+        view.set_shape_preset_index(model.shape_preset_index)
+        view.set_aim_axis_index(model.aim_axis_index)
+        view.set_up_axis_index(model.up_axis_index)
+        view.set_rig_mode_index(model.rig_mode_index)
+        view.set_naming_convention_index(model.ui_naming_convention_name_index)
+
         view.show()
 
-        view.set_transform_type(model.transform_type)
-        view.set_shape_type(model.shape_type)
-        view.set_shape_preset(model.shape_preset)
-        view.set_aim_axis(model.aim_axis)
-        view.set_up_axis(model.up_axis)
-        view.set_rig_mode(model.rig_mode)
-        view.set_naming_convention(model.ui_naming_convention_name)
+    @property
+    def asset_data_directory(self):
+        return get_asset_data_directory()
+
+    @property
+    def selected_items(self):
+        return get_selected_items()
+
+    @property
+    def selected_transforms(self):
+        return get_selected_transforms()
+
+    @property
+    def selected_lattices(self):
+        return get_selected_items_of_type('lattice')
+
+    @property
+    def last_selected_ffd(self):
+        return get_last_selected_ffd()
+
+    @property
+    def selected_curves(self):
+        return get_selected_curves()
+
+    @show_error_dialog
+    def _create_items(self):
+        items = get_selected_items()
+        ref_transforms = get_selected_transforms()
+
+        mode = Mode.IGNORE_SELECTION_MATRICES
+        if items:
+            mode = get_creation_mode_from_user(items)
+            if mode == Mode.CREATE_FOR_EACH_MATRICES:
+                ref_transforms = None
+        self._model.create_items(mode, items, ref_transforms)
+
+    @show_error_dialog
+    def _create_multiple_items(self):
+        items = get_selected_items()
+        ref_transforms = get_selected_transforms()
+
+        mode = Mode.IGNORE_SELECTION_MATRICES
+        if items:
+            mode = get_creation_mode_from_user(items)
+            if mode == Mode.CREATE_FOR_EACH_MATRICES:
+                ref_transforms = None
+        self._model.create_multiple_items(mode, items, ref_transforms)
+
+    @show_error_dialog
+    def _update_shape_from_shape_preset(self):
+        """Use selected shape preset to update selected transforms' shape."""
+        items = get_selected_items()
+        self._model.update_shape_from_shape_preset(items)
+        select_items(items, replace=True)
+
+    @show_error_dialog
+    def _update_shape_with_locator_shape(self):
+        self._model.update_shape_with_locator_shape(self.selected_transforms)
+
+    @show_error_dialog
+    def _update_shape_from_last_selected(self):
+        self._model.update_shape_from_last_selected(self.selected_transforms)
+
+    @show_error_dialog
+    def _update_shape_from_selected_vertices(self):
+        self._model.update_shape_from_selected_vertices()
+
+    @show_error_dialog
+    def _select_cvs(self):
+        select_cvs()
+
+    @show_error_dialog
+    def _export_shape_data(self):
+        items_amount = len(self.selected_curves)
+        message = (f'{items_amount} items selected.\n\nDo you want to export '
+                   f'these shapes data?')
+        get_user_confirm(message)
+
+        if not self._model.check_export_items:  # TODO - remove or implement
+            return False
+
+        destination_file_path = get_default_file_path(
+                asset_data_directory=self.asset_data_directory,
+                scene_type=DataType.ANIMS_SHAPE)
+        LOGGER.debug(f'destination_file_path: {destination_file_path}')
+
+        # check if directory exists
+        dir_name = os.path.dirname(destination_file_path)
+        prepare_directory(dir_name)
+
+        if os.path.isfile(destination_file_path):
+            get_file_override_user_confirm(destination_file_path)
+
+        progress_dialog = ProgressDialog('Saving animation data...')
+        def progress_callback(progress=None, maximum=None, label_text=None,
+                              query=None):
+            if query:
+                if query == 'progress':
+                    queried_value = progress_dialog.value()
+                elif query == 'maximum':
+                    queried_value = progress_dialog.maximum()
+                else:
+                    raise RuntimeError(f'Non-valid query {query}.')
+                return queried_value
+            else:
+                if maximum:
+                    progress_dialog.setMaximum(maximum)
+                if progress:
+                    progress_dialog.setValue(progress)
+                if label_text:
+                    progress_dialog.setLabelText(label_text)
+        export_shape_data_from_selection(destination_file_path,
+                                         progress_callback)
+
+    @show_error_dialog
+    def _import_shape_data(self):
+        """Import shape Data."""
+        # Get Selected Curves
+        selected_curves = get_selected_curves()
+        if not selected_curves:
+            LOGGER.error('Please select at least one nurbs item first')
+            return False
+
+        # Ask User for Action Confirmation
+        items_amount = len(selected_curves)
+        plr = plural(selected_curves)
+        message = (f'Do you want to import shape data on {items_amount} '
+                   f'selected item {plr}?')
+        get_user_confirm(message)
+
+        source_file_path = get_default_file_path(
+                self.asset_data_directory, scene_type=DataType.ANIMS_SHAPE)
+
+        progress_dialog = ProgressDialog('Saving animation data...')
+        def progress_callback(progress=None, maximum=None, label_text=None,
+                              query=None):
+            if query:
+                if query == 'progress':
+                    queried_value = progress_dialog.value()
+                elif query == 'maximum':
+                    queried_value = progress_dialog.maximum()
+                else:
+                    raise RuntimeError(f'Non-valid query {query}.')
+                return queried_value
+            else:
+                if maximum:
+                    progress_dialog.setMaximum(maximum)
+                if progress:
+                    progress_dialog.setValue(progress)
+                if label_text:
+                    progress_dialog.setLabelText(label_text)
+        import_shape_data_from_selection(source_file_path, progress_callback)
+
+    @show_error_dialog
+    def _rig_selected_transforms(self):
+        self._model.rig_transforms(self.selected_transforms)
+
+    @show_error_dialog
+    def _orient_selected_items(self):
+        self._model.orient_transforms(self.selected_transforms)
+
+    @show_error_dialog
+    def _rig_curve(self):
+        base_name = get_base_name_from_user(parent=self._view)
+        self._model.rig_curves(self.selected_curves, base_name)
+
+    @show_error_dialog
+    def _create_ik_chain_from_curve(self):
+        self._model.create_ik_chain_from_curve(self.selected_curves)
+
+    @show_error_dialog
+    def _create_curve_from_chain(self):
+        selected_transforms = self.selected_transforms
+        LOGGER.debug(f'creating a {len(selected_transforms)} points curve')
+        create_curve_from_transforms(selected_transforms)
+
+    @show_error_dialog
+    def _mirror_ffd(self):
+        self._model.mirror_ffd(self.selected_lattices)
+
+    @show_error_dialog
+    def _generate_items_from_ffd(self):
+        """Generate Items From Ffd."""
+        last_selected_ffd = self.last_selected_ffd
+        ffd_name = last_selected_ffd.shortName(stripNamespace=True)
+        base_name = get_base_name_from_user(prefilled_name=ffd_name,
+                                            parent=self._view)
+        self._model.generate_items_from_ffd(last_selected_ffd, base_name)

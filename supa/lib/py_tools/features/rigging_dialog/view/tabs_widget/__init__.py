@@ -3,7 +3,8 @@ from qtpy.QtWidgets import QTabWidget
 
 from smks_core.src.python.functions import get_tool_tip_from_function
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
+from smks_core.src.python.observer_pattern import (
+    connect_child_signals_to_parent_signals)
 from smks_core.src.qt.blocks.curve_tools_widget import CurveToolsWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
@@ -89,12 +90,18 @@ class TabsWidget(QTabWidget):
         super().__init__(parent=parent)
         self._tabs = []
 
+        self._create_from_components_widget = CreateFromComponentsWidget()
+        self._update_shape_widget = UpdateShapeWidget()
+        self._rig_selected_widget = RigSelectedWidget()
+        self._curve_tools_widget = CurveToolsWidget()
+        self._generate_items_from_ffd_widget = GenerateItemsFromFfdWidget()
+
         settings = [
-            (CreateFromComponentsWidget(), 'create'),
-            (UpdateShapeWidget(), 'shapes'),
-            (RigSelectedWidget(), 'rig'),
-            (CurveToolsWidget(), 'curve'),
-            (GenerateItemsFromFfdWidget(), 'ffd'),
+            (self._create_from_components_widget, 'create'),
+            (self._update_shape_widget, 'shapes'),
+            (self._rig_selected_widget, 'rig'),
+            (self._curve_tools_widget, 'curve'),
+            (self._generate_items_from_ffd_widget, 'ffd'),
         ]
         for widget, icon_name in settings:
             connect_child_signals_to_parent_signals(widget, self)

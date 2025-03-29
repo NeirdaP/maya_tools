@@ -78,6 +78,6 @@ class RigSelectedWidget(QWidget):
     def set_controller(self, controller):
         """TODO - Use Signals instead"""
         self.rig_selected_transforms_btn.subscribe(
-                controller.rig_selected_transforms)
+                controller.rig_transforms)
         self.orient_selected_items_btn.subscribe(
-                controller.orient_selected_items)
+                controller.orient_transforms)

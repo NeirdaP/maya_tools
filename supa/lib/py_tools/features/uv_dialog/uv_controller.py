@@ -1,13 +1,13 @@
 from smks_core.src.exceptions import TooManyShapesError
 from smks_core.src.maya.models.scene_model import MayaSceneModel
-from smks_core.src.maya.nodes.shapes.get.pymel import get_ghost_shapes
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
 
 from smks_core.src.python.properties import model_property
 
 from smks_core.src.maya.selection.pymel import select_items
-from smks_core.src.maya.nodes.shapes.uvs import get_valid_source_shape
-from smks_core.src.maya.nodes.shapes.uvs import get_valid_dest_shape
-from smks_core.src.maya.nodes.shapes.uvs import transfer_shape_uvs
+from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_source_shape
+from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_dest_shape
+from smks_core.src.maya.nodes.dag.shapes.uvs import transfer_shape_uvs
 
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.choice_dialog import ChoiceDialog

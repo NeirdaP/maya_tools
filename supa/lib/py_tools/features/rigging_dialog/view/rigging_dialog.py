@@ -1,14 +1,18 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
+from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
+from smks_core.src.python.observer_pattern import (
+    connect_child_signals_to_parent_signals)
+from smks_core.src.qt.dialogs.color_dialog import ColorDialog
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.resize_dialog import ResizeDialog
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_widget import (
     RiggingWidget)
 
@@ -18,6 +22,9 @@ class RiggingDialog(MayaDialog):
     Rigging Dialog
     """
     ui_name = 'rigging_dialog'
+
+    shapes_color_changed = Signal(IntegerColor)
+    shapes_scale_changed = Signal(Vector3)
 
     # RiggingWidget signals
     transform_type_changed = Signal(MayaXform)
@@ -89,32 +96,50 @@ class RiggingDialog(MayaDialog):
 
     def __init__(self):
         super().__init__()
+        # External Dialogs
+        self._shapes_scale_dialog = ResizeDialog(parent=self)
+        self._shapes_color_dialog = ColorDialog(parent=self)
+
+        # Internal Layouts and Widgets
         main_layout = QVBoxLayout()
         self._widget = RiggingWidget(parent=self)
+        self._widget.set_shapes_color_clicked.connect(
+                self._handle_shapes_color_clicked)
+        self._widget.set_shapes_scale_clicked.connect(
+                self._handle_shapes_scale_clicked)
         connect_child_signals_to_parent_signals(self._widget, self)
         main_layout.addWidget(self._widget)
         self.setLayout(main_layout)
 
-    def set_create_from_components_controller(self, controller):
-        self.widget.set_create_from_components_controller(controller)
+    # region Public Method
+    def set_transform_type_index(self, transform_type_index: int):
+        self._widget.set_transform_type_index(transform_type_index)
 
-    def set_transform_type(self, transform_type):
-        self._widget.set_transform_type(transform_type)
+    def set_shape_type_index(self, shape_type_index: int):
+        self._widget.set_shape_type_index(shape_type_index)
 
-    def set_shape_type(self, shape_type):
-        self._widget.set_shape_type(shape_type)
+    def set_shape_preset_index(self, shape_preset_index: int):
+        self._widget.set_shape_preset_index(shape_preset_index)
 
-    def set_shape_preset(self, shape_preset):
-        self._widget.set_shape_preset(shape_preset)
+    def set_aim_axis_index(self, aim_axis_index: int):
+        self._widget.set_aim_axis_index(aim_axis_index)
 
-    def set_aim_axis(self, aim_axis):
-        self._widget.set_aim_axis(aim_axis)
+    def set_up_axis_index(self, up_axis: int):
+        self._widget.set_up_axis_index(up_axis)
 
-    def set_up_axis(self, up_axis):
-        self._widget.set_up_axis(up_axis)
+    def set_rig_mode_index(self, rig_mode: int):
+        self._widget.set_rig_mode_index(rig_mode)
 
-    def set_rig_mode(self, rig_mode):
-        self._widget.set_rig_mode(rig_mode)
+    def set_naming_convention_index(self, naming_convention_index):
+        self._widget.set_naming_convention_index(naming_convention_index)
 
-    def set_naming_convention(self, naming_convention):
-        self._widget.set_naming_convention(naming_convention)
+    # endregion
+
+    # region Private Methods
+    def _handle_shapes_color_clicked(self):
+        self._shapes_color_dialog.exec_()
+
+    def _handle_shapes_scale_clicked(self):
+        """Show the shapes scale dialog"""
+        self._shapes_scale_dialog.show()
+    # endregion

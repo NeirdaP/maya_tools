@@ -4,8 +4,8 @@ from pymel.core.nodetypes import Mesh
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.maya.nodes.shapes.uvs import get_valid_source_shape
-from smks_core.src.maya.nodes.shapes.uvs import get_valid_dest_shape
+from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_source_shape
+from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_dest_shape
 from smks_core.src.exceptions import TooManyShapesError, NoShapeError
 from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 

@@ -32,8 +32,8 @@ class RiggingTool(AMTool):
     def model(self):
         reset_model = True
         if not self._model or reset_model:
-            from supa.lib.py_tools.features.rigging_dialog.model import Model
-            self._model = Model()
+            from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model import RiggingDialogModel
+            self._model = RiggingDialogModel()
         return self._model
 
     def run(self, session, environment, context_oid):

@@ -1,12 +1,12 @@
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.bounding_boxes import get_items_bounding_box
-from smks_core.src.maya.nodes.shapes.colors.utils import get_index_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import get_index_color
 from smks_core.src.maya.nodes.dag.colors.utils import get_rgb_code_from_index
 from smks_core.src.maya.nodes.naming.utils import get_items_from_name_pattern
 
 from smks_core.src.maya.selection.pymel import get_selected_items
 from smks_core.src.maya.selection.pymel import select_items
-from smks_core.src.maya.nodes.shapes.get.pymel import get_shapes
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_shapes
 
 
 def get_controllers(asset=None, prefix='', suffix='_anim'):

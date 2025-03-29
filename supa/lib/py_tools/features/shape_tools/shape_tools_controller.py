@@ -4,12 +4,12 @@ from typing import List, Dict, Any
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.models.scene_model import MayaSceneModel
-from smks_core.src.maya.nodes.shapes.presets.controller import (
-    ShapePresetController)
-from smks_core.src.maya.nodes.shapes.presets.exceptions import (
+from smks_core.src.maya.nodes.dag.shapes.presets.facade import (
+    ShapePresetFacade)
+from smks_core.src.maya.nodes.dag.shapes.presets.exceptions import (
     ShapeNameAlreadyExistsError)
 
-from smks_core.src.maya.rigging.curve_tools import build_curve
+from smks_core.src.maya.nodes.utils import build_curve
 from smks_core.src.maya.rigging.script_curve import get_curve_script
 from smks_core.src.python.object_types import check_type
 
@@ -29,7 +29,7 @@ class ShapeToolsController(MayaSceneModel):
         self._view = view
         self._model = model
         self._maya_view = MayaViewFacade()
-        self.shape_preset_controller = ShapePresetController()
+        self.shape_preset_controller = ShapePresetFacade()
 
         self.init_model_attribute(self.model, 'curve_script')
 

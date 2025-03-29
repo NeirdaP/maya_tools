@@ -1,4 +1,4 @@
-"""Create From Loops Ui Module."""
+"""Create From Components Widget Module."""
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QLineEdit, QVBoxLayout, QGridLayout,
                             QLabel, QHBoxLayout)
@@ -27,15 +27,15 @@ class CreateFromComponentsWidget(SmartWidget):
     def __init__(self, parent=None):
         """Initialize Constructor."""
         super().__init__(parent=parent)
-        self.setLayout(QVBoxLayout())
+        main_layout = QVBoxLayout()
         # self.layout().setContentsMargins(0, 0, 0, 0)
 
         grid_layout = QGridLayout()
 
-        self.loops_selection_line = QLineEdit(parent=self)
-        self.ups_selection_line = QLineEdit(parent=self)
-        self.reselect_loop_line = QLineEdit(parent=self)
-        self.reselect_up_line = QLineEdit(parent=self)
+        self.loops_selection_line = QLineEdit('', parent=self)
+        self.ups_selection_line = QLineEdit('', parent=self)
+        self.reselect_loop_line = QLineEdit('', parent=self)
+        self.reselect_up_line = QLineEdit('', parent=self)
 
         add = 'add'
         remove = 'remove'
@@ -70,20 +70,22 @@ class CreateFromComponentsWidget(SmartWidget):
         generate_items_from_loops_button = self.get_button(
                 loops, self.generate_items_from_loops_clicked)
 
-        self.layout().addLayout(grid_layout)
-        self.layout().addLayout(options_layout)
-        self.layout().addWidget(generate_items_from_loops_button)
-        self.layout().addStretch()
+        main_layout.addLayout(grid_layout)
+        main_layout.addLayout(options_layout)
+        main_layout.addWidget(generate_items_from_loops_button)
+        main_layout.addStretch()
+
+        self.setLayout(main_layout)
+
 
     # Private Methods
     def _set_mirror_plane(self, index):
         self.mirror_plane_index = index
-        LOGGER.debug('self.mirror_plane_index: {}'.format(
-            self.mirror_plane_index))
+        LOGGER.debug(f'self.mirror_plane_index: {self.mirror_plane_index}')
         axis_vec = self.mirror_plane_combo_box.get_axis_vec()
-        LOGGER.info('mirror_plane axis_vec: {}'.format(axis_vec))
+        LOGGER.info(f'mirror_plane axis_vec: {axis_vec}')
         self.mirror_plane = axis_vec
-        LOGGER.debug('self.mirror_plane: {}'.format(self.mirror_plane))
+        LOGGER.debug(f'self.mirror_plane: {self.mirror_plane}')
 
     def _initialize(self):
         # self.show_local_axis_cb.setChecked(self.show_local_axis)
@@ -98,10 +100,8 @@ class CreateFromComponentsWidget(SmartWidget):
 
     # Center Selection
     def _update_loops(self):
-        LOGGER.debug(
-            'self.loops_selection_line: {}'.format(self.loops_selection_line))
-        self.loops_selection_line.setText(
-            str(len(self.center_selection_seq)))
+        LOGGER.debug(f'self.loops_selection_line: {self.loops_selection_line}')
+        self.loops_selection_line.setText(str(len(self.center_selection_seq)))
 
     @warn_symmetry
     def _add_loop_selection(self):
@@ -138,8 +138,7 @@ class CreateFromComponentsWidget(SmartWidget):
 
     # Up Selection
     def _update_ups(self):
-        LOGGER.debug(
-            'self.ups_selection_line: {}'.format(self.ups_selection_line))
+        LOGGER.debug(f'self.ups_selection_line: {self.ups_selection_line}')
         self.ups_selection_line.setText(str(len(self.ups_selection_seq)))
 
     @warn_symmetry

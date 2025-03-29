@@ -1,7 +1,7 @@
 """Rigging_Panel Loader Module."""
 import traceback
 
-from supa.lib.py_tools.features.rigging_dialog.model import Model
+from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model import RiggingDialogModel
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import (
     RiggingDialog)
 
@@ -11,7 +11,7 @@ try:
 
     force_init_model = False
     if force_init_model or 'MODEL' not in locals():
-        MODEL = Model()
+        MODEL = RiggingDialogModel()
     print(MODEL)
     print(super(type(MODEL), MODEL))
     VIEW = RiggingDialog()

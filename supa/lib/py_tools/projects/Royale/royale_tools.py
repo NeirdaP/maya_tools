@@ -29,7 +29,7 @@ from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (transfer_skin,
                                                                     remove_unused_influences)
 
-from smks_core.src.maya.nodes.shapes.tools import is_mesh
+from smks_core.src.maya.nodes.dag.shapes.tools import is_mesh
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import create_skin_cluster
 

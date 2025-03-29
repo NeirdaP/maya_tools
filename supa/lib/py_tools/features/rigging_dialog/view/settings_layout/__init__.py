@@ -2,8 +2,8 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
@@ -61,20 +61,24 @@ class SettingsLayout(QVBoxLayout):
     def set_create_from_components_controller(self, controller):
         self._menus_layout.set_create_from_components_controller(controller)
 
-    def set_transform_type(self, transform_type):
-        self._menus_layout.set_transform_type(transform_type)
+    def set_transform_type_index(self, transform_type):
+        self._menus_layout.set_transform_type_index(transform_type)
 
-    def set_shape_type(self, shape_type):
-        self._menus_layout.set_shape_type(shape_type)
+    def set_shape_type_index(self, shape_type):
+        self._menus_layout.set_shape_type_index(shape_type)
 
-    def set_shape_preset(self, shape_preset):
-        self._menus_layout.set_shape_preset(shape_preset)
+    def set_shape_preset_index(self, shape_preset):
+        self._menus_layout.set_shape_preset_index(shape_preset)
 
-    def set_aim_axis(self, aim_axis):
-        self._menus_layout.set_aim_axis(aim_axis)
+    def set_aim_axis_index(self, aim_axis):
+        self._menus_layout.set_aim_axis_index(aim_axis)
 
-    def set_up_axis(self, up_axis):
-        self._menus_layout.set_up_axis(up_axis)
+    def set_up_axis_index(self, up_axis):
+        self._menus_layout.set_up_axis_index(up_axis)
 
-    def set_rig_mode(self, rig_mode):
-        self._menus_layout.set_rig_mode(rig_mode)
+    def set_rig_mode_index(self, rig_mode):
+        self._menus_layout.set_rig_mode_index(rig_mode)
+
+    def set_naming_convention_index(self, naming_convention_index):
+        self._menus_layout.set_naming_convention_index(
+                naming_convention_index)

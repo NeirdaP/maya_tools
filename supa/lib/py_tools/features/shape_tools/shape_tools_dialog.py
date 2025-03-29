@@ -2,7 +2,7 @@ from qtpy import QtWidgets
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.selection.pymel import select_items, get_selected_items
-from smks_core.src.maya.nodes.shapes.get.pymel import get_items_ghost_shapes
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_items_ghost_shapes
 
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

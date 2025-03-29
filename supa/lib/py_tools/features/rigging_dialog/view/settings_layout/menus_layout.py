@@ -2,8 +2,8 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QGridLayout
 
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
@@ -45,7 +45,8 @@ class MenusLayout(QVBoxLayout):
         self._shape_type_layout = ShapeTypeComboMenuLayout()
         self._shape_type_layout.value_changed.connect(
                 self.shape_type_changed.emit)
-        self._shape_type_layout.value_changed.connect(self._update_preset_layout)
+        self._shape_type_layout.value_changed.connect(
+                self._update_preset_layout)
 
         self._shape_preset_layout = ShapePresetComboMenuLayout()
         self._shape_preset_layout.value_changed.connect(
@@ -75,26 +76,26 @@ class MenusLayout(QVBoxLayout):
 
         self.addLayout(menu_layout)
 
+    def set_transform_type_index(self, transform_type_index):
+        self._transform_type_layout.set_index(transform_type_index)
+
+    def set_shape_type_index(self, shape_type_index):
+        self._shape_type_layout.set_index(shape_type_index)
+
+    def set_shape_preset_index(self, shape_preset_index):
+        self._shape_preset_layout.set_index(shape_preset_index)
+
+    def set_aim_axis_index(self, aim_axis_index):
+        self._aim_axis_layout.set_index(aim_axis_index)
+
+    def set_up_axis_index(self, up_axis_index):
+        self._up_axis_layout.set_index(up_axis_index)
+
+    def set_rig_mode_index(self, rig_mode_index):
+        self._rig_mode_layout.set_index(rig_mode_index)
+
     def set_naming_convention_index(self, naming_convention_index):
-        self.controller.naming_convention_index = naming_convention_index
-
-    def set_transform_type(self, transform_type):
-        self._menus_layout.set_transform_type(transform_type)
-
-    def set_shape_type(self, shape_type):
-        self._shape_type_layout.set_index(index)
-
-    def set_shape_preset(self, shape_preset):
-        self._shape_preset_layout.set_index(index)
-
-    def set_aim_axis(self, aim_axis):
-        self._aim_axis_layout.set_index(index)
-
-    def set_up_axis(self, up_axis):
-        self._up_axis_layout.set_index(index)
-
-    def set_rig_mode(self, rig_mode):
-        self._rig_mode_layout.set_index(index)
+        self._naming_convention_layout.set_index(naming_convention_index)
 
     def initialize_shape_type(self, *args, **kwargs):
         self.shape_type_layout.initialize(*args, **kwargs)

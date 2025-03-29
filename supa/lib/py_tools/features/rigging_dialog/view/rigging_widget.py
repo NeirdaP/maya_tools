@@ -1,18 +1,19 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QWidget
 
-from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
+from smks_core.src.python.observer_pattern import (
+    connect_children_signals_to_parent)
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout import (
     SettingsLayout)
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
     TabsWidget)
+
 
 class RiggingWidget(QWidget):
     # SettingsLayout
@@ -99,8 +100,8 @@ class RiggingWidget(QWidget):
         self._settings_layout = SettingsLayout()
         tab_widget = TabsWidget(parent=self)
 
-        connect_child_signals_to_parent_signals(self._settings_layout, self)
-        connect_child_signals_to_parent_signals(tab_widget, self)
+        connect_children_signals_to_parent([self._settings_layout,
+                                            tab_widget], self)
 
         main_layout.addLayout(self._settings_layout)
         main_layout.addWidget(tab_widget)
@@ -119,23 +120,23 @@ class RiggingWidget(QWidget):
         self.set_ref_item(selected_items[0] if selected_items else None)
         self.view._update_ref_item_position_line()
 
-    def set_create_from_components_controller(self, controller):
-        self._settings_layout.set_create_from_components_controller(controller)
+    def set_transform_type_index(self, transform_type):
+        self._settings_layout.set_transform_type_index(transform_type)
 
-    def set_transform_type(self, transform_type):
-        self._settings_layout.set_transform_type(transform_type)
+    def set_shape_type_index(self, shape_type):
+        self._settings_layout.set_shape_type_index(shape_type)
 
-    def set_shape_type(self, shape_type):
-        self._settings_layout.set_shape_type(shape_type)
+    def set_shape_preset_index(self, shape_preset):
+        self._settings_layout.set_shape_preset_index(shape_preset)
 
-    def set_shape_preset(self, shape_preset):
-        self._settings_layout.set_shape_preset(shape_preset)
+    def set_aim_axis_index(self, aim_axis):
+        self._settings_layout.set_aim_axis_index(aim_axis)
 
-    def set_aim_axis(self, aim_axis):
-        self._settings_layout.set_aim_axis(aim_axis)
+    def set_up_axis_index(self, up_axis):
+        self._settings_layout.set_up_axis_index(up_axis)
 
-    def set_up_axis(self, up_axis):
-        self._settings_layout.set_up_axis(up_axis)
+    def set_rig_mode_index(self, rig_mode):
+        self._settings_layout.set_rig_mode_index(rig_mode)
 
-    def set_rig_mode(self, rig_mode):
-        self._settings_layout.set_rig_mode(rig_mode)
+    def set_naming_convention_index(self, naming_convention_index):
+        self._settings_layout.set_naming_convention_index(naming_convention_index)

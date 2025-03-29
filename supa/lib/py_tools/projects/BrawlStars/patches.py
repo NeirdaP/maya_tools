@@ -5,15 +5,15 @@ from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.bounding_boxes import get_dimensions
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
-from smks_core.src.maya.nodes.dag.create import dag_node
+from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 
 from smks_core.src.maya.nodes.deformers.add import add_non_linear
 from smks_core.src.maya.nodes.deformers.non_linears.get import \
     get_deformer_from_handle
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
