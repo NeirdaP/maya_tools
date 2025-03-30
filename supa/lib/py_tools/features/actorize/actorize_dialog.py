@@ -8,6 +8,8 @@ from smks_core.src.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.factories.dialog_factory import \
+    DialogFactory
 
 
 class ActorizeDialog(MayaDialog):
@@ -22,6 +24,8 @@ class ActorizeDialog(MayaDialog):
 
     def __init__(self):
         super().__init__()
+        self._dialog_factory = DialogFactory()
+
         self.setLayout(QGridLayout())
 
         actorize_button = ExpandingButton(icon='actor',

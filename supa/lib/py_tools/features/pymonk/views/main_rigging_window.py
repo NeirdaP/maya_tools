@@ -11,6 +11,8 @@ from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.views.blocks.headers.pymonk_header\
     import PymonkHeader
+from supa.lib.py_tools.features.pymonk.views.context_menus.selection_context_menu import \
+    SelectContextMenu
 from supa.lib.py_tools.features.pymonk.views.dialogs.\
     _abstract_graph_view_dialog import _AbstractGraphViewDialog
 
@@ -128,6 +130,15 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
             self, common_settings_dict: Dict[CustomAttribute, Any]):
         """Proxy method"""
         self._body.update_limb_settings_widgets(common_settings_dict)
+
+    def get_user_limb_type(self, limb_names) -> str:
+        """
+        Returns:
+            User defined limb type name.
+        """
+        limb_type_menu = SelectContextMenu(limb_names)
+        limb_type = self.place_and_open_context_menu(limb_type_menu)
+        return limb_type
     # endregion
 
     # region Private Methods

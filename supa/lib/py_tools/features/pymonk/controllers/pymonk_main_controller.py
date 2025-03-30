@@ -16,12 +16,14 @@ from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
 
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError)
+from smks_core.src.pymonk.core.limbs.settings.tools import (
+    get_limb_settings_names, is_custom_build_type, get_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (
     add_limb_geometries, remove_limb_geometries)
-from smks_core.src.pymonk.core.maya.limb_tools import (add_child_limb,
-                                                       set_follower_limbs_from_selection)
+from smks_core.src.pymonk.core.maya.limb_tools import (
+    add_child_limb, set_follower_limbs_from_selection)
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model)
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
@@ -29,8 +31,8 @@ from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
     parent_limb_models)
-from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     update_limb_models, get_selected_limb_models)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
@@ -41,18 +43,16 @@ from supa.lib.py_tools.features.pymonk.controllers._decorators import (
     update_asset_display)
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _pymonk_graph_view_controller import _PymonkGraphViewController
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers._pymonk_view_anim_facade import \
-    _PymonkViewAnimFacade
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_asset_controller import \
-    PymonkViewAssetController
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
+    _pymonk_view_anim_facade import _PymonkViewAnimFacade
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
+    pymonk_view_asset_controller import PymonkViewAssetController
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     context_menu_controller import ContextMenuController
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.factories.dialog_factory import \
-    DialogFactory
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     pymonk_view_controller import PymonkViewController
-from supa.lib.py_tools.features.pymonk.facades.pymonk_view_guides_facade import \
-    PymonkViewGuidesFacade
+from supa.lib.py_tools.features.pymonk.facades.pymonk_view_guides_facade\
+    import PymonkViewGuidesFacade
 
 from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import (
     DialogLogHandler)
@@ -60,8 +60,8 @@ from supa.lib.py_tools.features.pymonk.views.dialogs.change_limb_type_dialog\
     import ChangeLimbTypeDialog
 from supa.lib.py_tools.features.pymonk.views.dialogs.confirm_dialog import (
     ConfirmDialog)
-from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog import \
-    ProgressOverviewDialog
+from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog\
+    import ProgressOverviewDialog
 from supa.lib.py_tools.features.pymonk.views.utils import LimbAttributeChange
 from smks_core.src.qt.decorators import show_error_dialog
 
@@ -83,8 +83,6 @@ class PymonkMainController:
         self._asset_controller = _PymonkAssetController()
         self._view_asset_controller = PymonkViewAssetController()
         self._view_guides_facade = PymonkViewGuidesFacade()
-
-        self._dialog_factory = DialogFactory(model, view)
 
         self._progress_dialog = ProgressOverviewDialog('Pymonk Log', view)
         # Create the custom logging handler
@@ -279,7 +277,7 @@ class PymonkMainController:
     @update_asset_display
     def set_background_path(self):
         """Set a background image file path"""
-        path = self.maya_controller.get_file_path()
+        path = self._maya_view.get_user_file_path()
         self.selected_asset.background_path = path
 
     @undoable
@@ -340,7 +338,7 @@ class PymonkMainController:
             self._graph_controller.update_asset_display(self.selected_asset)
         except Exception as e:
             traceback.print_exc()
-            self.log.error(f'{e} occurred when trying to update the current '
+            self._log.error(f'{e} occurred when trying to update the current '
                            'asset display.')
 
     def create_or_rebuild_guides_on_hovered(self):
@@ -516,6 +514,21 @@ class PymonkMainController:
             self.asset.mirror(limb, mirror_vector=self.mirror_vector,
                               recursive=False)
 
+    def _get_limb_label_from_build_type(self, build_type) -> str:
+        """
+        Args:
+            build_type:
+
+        Returns:
+            - given build_type if build_type is not a custom_limb_type
+            - user defined limb_label is build_type is a custom_limb_type
+
+        """
+        if is_custom_build_type(build_type):
+            return self._view.get_limb_label_from_user()  # if custom
+        else:
+            return build_type  # default
+
     def _get_user_limb_settings(self):
         """
         Asks user for a Limb Type and then returns Limb Settings based on
@@ -523,13 +536,14 @@ class PymonkMainController:
         Returns (LimbSettings):
             LimbSettings instance to create a new limb from.
         """
-        build_type = self._get_user_limb_type()
+        limb_names = get_limb_settings_names()
+        build_type = self._view.get_user_limb_type(limb_names)
         LOGGER.info(f'build_type: {build_type}')
 
         limb_label = self._get_limb_label_from_build_type(build_type)
         LOGGER.info(f'limb_label: {limb_label}')
 
-        return self._get_limb_settings(build_type, limb_label)
+        return get_limb_settings(build_type, limb_label=limb_label)
 
     @undoable
     @show_error_dialog

@@ -7,7 +7,6 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_source_shape
 from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_dest_shape
 from smks_core.src.exceptions import TooManyShapesError, NoShapeError
-from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 
 from supa.lib.py_tools.features.pymonk.views.dialogs.name_input_dialog import (
     NameInputDialog)
@@ -15,7 +14,7 @@ from supa.lib.py_tools.features.pymonk.views.dialogs.name_input_dialog import (
 from smks_core.src.qt.dialogs.choice_dialog import ChoiceDialog
 
 
-class DialogFactory(BaseMVCController):
+class DialogFactory:
     """
     Holds every attribute, method and property relative to the Pymonk view
     """
@@ -24,12 +23,10 @@ class DialogFactory(BaseMVCController):
                   'green': (0, 230, 100),
                   'blue': (0, 100, 230)}
 
-    def __init__(self, model, view):
-        super().__init__(model, view)
+    def __init__(self, view):
+        super().__init__(view)
+        self._view = view
         self._choice_dialog = None
-
-    def show_view(self):
-        self.view.show()
 
     def get_asset_name(self, asset: str=Optional[str]) -> str:
         """
@@ -40,7 +37,7 @@ class DialogFactory(BaseMVCController):
         Returns:
             char name
         """
-        name_dialog = NameInputDialog(name=asset, parent=self.view)
+        name_dialog = NameInputDialog(name=asset, parent=self._view)
         if name_dialog.exec_():
             asset_name = name_dialog.textValue()
             return asset_name
@@ -58,7 +55,7 @@ class DialogFactory(BaseMVCController):
         """
         if prefilled is None:
             prefilled = ''
-        name_dialog = NameInputDialog(name=prefilled, parent=self.view)
+        name_dialog = NameInputDialog(name=prefilled, parent=self._view)
         if name_dialog.exec_():
             custom_limb_type = name_dialog.textValue()
             return custom_limb_type
@@ -66,7 +63,7 @@ class DialogFactory(BaseMVCController):
             raise NameError('Unable to get custom limb type.')
 
     def get_limb_loc_from_node(self, node):
-        return self.view.get_limb_model_from_node(node)
+        return self._view.get_limb_model_from_node(node)
 
     # Eye methods
     def get_source_shape(self, source_msh) -> Mesh:
@@ -75,7 +72,7 @@ class DialogFactory(BaseMVCController):
             source_msh:
 
         Returns:
-            source shape for UV transfert
+            source shape for UV transfer
         """
         try:
             source_shape = get_valid_source_shape(source_msh)

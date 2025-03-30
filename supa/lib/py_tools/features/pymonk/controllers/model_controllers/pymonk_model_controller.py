@@ -142,10 +142,3 @@ class PymonkModelController:
         Delete given limb's guide
         """
         self.delete_limb_guides(self.model.limbs.target_limb)
-
-    @staticmethod
-    def _get_limb_settings(build_type, limb_label=None):
-        if limb_label:
-            return get_default_limb_settings(build_type, limb_label=limb_label)
-        else:
-            return get_default_limb_settings(build_type)

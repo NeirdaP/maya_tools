@@ -6,6 +6,7 @@ from smks_core.src.exceptions import NoAllSkinSetMembersError
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
+from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 
 from smks_core.src.maya.nodes.xforms.utils import (
     get_height_and_size_from_items)
@@ -70,6 +71,7 @@ class PymonkViewController:
         self._asset_controller = PymonkViewAssetController()
         self._assets_facade = AssetsFacade()
         self._maya_scene = MayaSceneFacade()
+        self._rigging_facade = MayaRiggingFacade()
 
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
@@ -162,7 +164,7 @@ class PymonkViewController:
         ignored.
         """
         # self.skin_controller.import_skin_weight_on_selected()
-        self.maya_controller.import_skin_weight_on_selected()
+        self._rigging_facade.import_skin_weight_on_selected()
 
     def export_skin_weights_from_selected(self):
         """
@@ -172,7 +174,7 @@ class PymonkViewController:
         ignored.
         """
         # self.skin_controller.export_skin_weights_from_selected()
-        self.maya_controller.export_skin_weights_from_selected()
+        self._rigging_facade.export_skin_weights_from_selected()
 
     @undoable
     @show_error_dialog
@@ -269,7 +271,7 @@ class PymonkViewController:
     #     pass
 
     def set_view_title(self, text: str):
-        self.view.setWindowTitle(text)
+        self._view.setWindowTitle(text)
 
     @undoable
     @show_error_dialog
@@ -375,6 +377,7 @@ class PymonkViewController:
 
 
     def get_asset_edit_action_settings(self) -> List[Tuple[Callable, str]]:
+        raise DeprecationWarning('Please stop using')
         return [(self.rename_asset, 'set_value'),
                 (self.select_and_apply_preset, 'preset'),
                 (self.mirror_asset_limbs, 'mirror_asset_limbs'),
@@ -394,6 +397,7 @@ class PymonkViewController:
                 ]
 
     def get_limb_edit_action_settings(self) -> List[Tuple[Callable, str]]:
+        raise DeprecationWarning('Please stop using')
         return [(self.add_child_limb_on_selected, 'add'),
                 (self.parent_selected_limbs, 'parent'),
                 (self.set_follower_limbs, 'follower'),
@@ -442,37 +446,7 @@ class PymonkViewController:
 
     # region Private Methods
 
-    def _get_user_limb_label_input(self) -> str:
-        """
-        Returns:
-            User defined custom limb name.
-        """
-        return self._dialog_factory.get_limb_label_from_user()
 
-    def _get_user_limb_type(self) -> str:
-        """
-        Returns:
-            User defined limb type name.
-        """
-        limb_names = get_limb_settings_names()
-        limb_type_menu = SelectContextMenu(limb_names)
-        limb_type = self.view.place_and_open_context_menu(limb_type_menu)
-        return limb_type
-
-    def _get_limb_label_from_build_type(self, build_type) -> str:
-        """
-        Args:
-            build_type:
-
-        Returns:
-            - given build_type if build_type is not a custom_limb_type
-            - user defined limb_label is build_type is a custom_limb_type
-
-        """
-        if is_custom_build_type(build_type):
-            return self._get_user_limb_label_input()  # if custom
-        else:
-            return build_type  # default
 
     @staticmethod
     def _get_user_custom_shapes():

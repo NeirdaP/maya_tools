@@ -31,7 +31,9 @@ class PymonkViewGuidesFacade(PymonkViewAssetController):
         self._maya_scene = MayaSceneFacade()
         self._maya_view = MayaViewFacade()
         self._guides_facade = PymonkGuidesFacade()
-        self._progress_dialog = ProgressOverviewDialog()
+
+        # not appropriate in a facade since it requires to pass the view
+        # self._progress_dialog = ProgressOverviewDialog('Pymonk Log', view)
 
     @property
     def asset(self):
