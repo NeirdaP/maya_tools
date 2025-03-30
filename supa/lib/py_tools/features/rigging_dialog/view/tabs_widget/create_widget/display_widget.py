@@ -9,7 +9,7 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 class DisplayWidget(QWidget):
     """Joints Tools."""
-    show_local_axes_changed = Signal(bool)
+    auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)
     auto_rig_changed = Signal(bool)

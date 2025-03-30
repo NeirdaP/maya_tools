@@ -4,10 +4,11 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
-    set_shapes_color_on_selected_transforms)
+    set_color_on_transforms)
+from smks_core.src.maya.nodes.dag.shapes.utils import scale_items_shapes
 from smks_core.src.maya.nodes.naming.utils import filter_name
 from smks_core.src.maya.nodes.utils import (
-    set_shapes_scale_on_selected_items, select_cvs,
+    select_cvs,
     export_shape_data_from_selection, import_shape_data_from_selection,
     show_jo_on_selected_joints, hide_jo_on_selected_joints,
     show_laxis_on_selected_transform, hide_laxis_on_selected_transforms,
@@ -26,11 +27,13 @@ from smks_core.src.maya.selection.pymel import (get_selected_curves,
                                                 get_selected_items,
                                                 select_items,
                                                 get_selected_items_of_type,
-                                                get_last_selected_ffd)
+                                                get_last_selected_ffd,
+                                                get_selected_components)
 from smks_core.src.pipe.config import DataType
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import get_default_file_path
 from smks_core.src.python.file_paths import prepare_directory
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
@@ -54,8 +57,8 @@ class RiggingDialogController:
 
         self._signal_to_slot_dict = {
             # Rigging Dialog
-            view.shapes_color_changed: set_shapes_color_on_selected_transforms,
-            view.shapes_scale_changed: set_shapes_scale_on_selected_items,
+            view.shapes_color_changed: self._set_shapes_color,
+            view.shapes_scale_changed: self._set_shapes_scale,
 
             # MenusLayout
             view.transform_type_changed: model.set_transform_type,
@@ -72,8 +75,13 @@ class RiggingDialogController:
             view.create_multiple_dag_nodes_clicked:
                 self._create_multiple_items,
 
-            # ScaleAndMirrorPlaneLayout
-            # signals ignored
+            # ScaleAndMirrorPlaneWidget
+            view.manual_scale_changed: model.set_scale,
+            view.auto_scale_changed: model.set_auto_scale,
+            view.mirror_plane_index_changed: model.set_mirror_plane_index,
+
+            # view.set_shapes_color_clicked: self._maya_builder.set_color,
+            # view.set_shapes_scale_clicked: self._maya_builder.set_shapes_scale,
 
             # UpdateShapeWidget
             view.update_shape_from_preset_clicked:
@@ -93,23 +101,23 @@ class RiggingDialogController:
             view.rig_selected_transforms_clicked:
                 self._rig_selected_transforms,
             view.orient_selected_items_clicked: self._orient_selected_items,
-            view.auto_up_axis_vec_changed: model.set_auto_up_axis,
-            view.create_nulls_clicked: add_null_parents_to_selected_transforms,
-            view.create_cancel_nulls_clicked:
+            view.auto_up_axis_vec_changed        : model.set_auto_up_axis,
+            view.create_nulls_clicked            : add_null_parents_to_selected_transforms,
+            view.create_cancel_nulls_clicked     :
                 add_cancel_null_parents_to_selected_transforms,
-            view.add_squash_clicked: add_squash_to_selected_transforms,
+            view.add_squash_clicked              : add_squash_to_selected_transforms,
 
             # SnapItemsWidget
-            view.snap_items_clicked: model.set_snap_targets,
+            view.snap_items_clicked              : model.set_snap_targets,
 
             # DisplayWidget
-            view.show_local_axes_changed: model.set_show_local_axes,
-            view.auto_parent_changed: model.set_auto_parent,
-            view.auto_orient_changed: model.set_auto_orient,
-            view.auto_rig_changed: model.set_auto_rig,
-            view.auto_color_changed: model.set_auto_color,
-            view.show_joint_orient_clicked: show_jo_on_selected_joints,
-            view.hide_joint_orient_clicked: hide_jo_on_selected_joints,
+            view.auto_show_local_axes_changed    : model.set_auto_show_local_axes,
+            view.auto_parent_changed             : model.set_auto_parent,
+            view.auto_orient_changed             : model.set_auto_orient,
+            view.auto_rig_changed                : model.set_auto_rig,
+            view.auto_color_changed              : model.set_auto_color,
+            view.show_joint_orient_clicked       : show_jo_on_selected_joints,
+            view.hide_joint_orient_clicked       : hide_jo_on_selected_joints,
             view.show_local_rotation_axes_clicked:
                 show_laxis_on_selected_transform,
             view.hide_local_rotation_axes_clicked:
@@ -144,16 +152,16 @@ class RiggingDialogController:
                 self._generate_items_from_ffd,
 
             # CreateFromComponentsWidget
-            view.add_loop_clicked: model.add_loop,
-            view.remove_loop_clicked: model.remove_loop,
-            view.reset_loops_clicked: model.reset_loops,
-            view.reselect_loop_clicked: self.reselect_loop,
-            view.add_up_clicked: model.add_up,
-            view.remove_up_clicked: model.remove_up,
-            view.reset_ups_clicked: model.reset_ups,
-            view.reselect_up_clicked: self.reselect_up,
+            view.add_loop_clicked: self._add_loop,
+            view.remove_loop_clicked: self._remove_last_loop,
+            view.reset_loops_clicked: self._reset_loops,
+            view.reselect_loop_clicked: self._reselect_loop,
+            view.add_up_clicked: self._add_up,
+            view.remove_up_clicked: self._remove_last_up,
+            view.reset_ups_clicked: self._reset_ups,
+            view.reselect_up_clicked: self._reselect_up,
             view.generate_items_from_loops_clicked:
-                self.generate_items_from_loops,
+                self._generate_items_from_loops,
         }
         connect_signals_to_slots(self._signal_to_slot_dict)
 
@@ -165,6 +173,13 @@ class RiggingDialogController:
         view.set_up_axis_index(model.up_axis_index)
         view.set_rig_mode_index(model.rig_mode_index)
         view.set_naming_convention_index(model.ui_naming_convention_name_index)
+        view.set_mirror_plane_index(model.mirror_plane_index)
+
+        view.set_auto_show_local_axes(model.auto_show_local_axes)
+        view.set_auto_parent(model.auto_parent)
+        view.set_auto_orient(model.auto_orient)
+        view.set_auto_rig(model.auto_rig)
+        view.set_auto_color(model.auto_color)
 
         view.show()
 
@@ -183,6 +198,10 @@ class RiggingDialogController:
     @property
     def selected_lattices(self):
         return get_selected_items_of_type('lattice')
+
+    @property
+    def selected_components(self):
+        return get_selected_components()
 
     @property
     def last_selected_ffd(self):
@@ -357,18 +376,55 @@ class RiggingDialogController:
         ffd_name = last_selected_ffd.shortName(stripNamespace=True)
         base_name = get_base_name_from_user(prefilled_name=ffd_name,
                                             parent=self._view)
-        self._maya_builder.generate_items_from_ffd(last_selected_ffd, base_name)
+        self._maya_builder.generate_items_from_ffd(last_selected_ffd,
+                                                   base_name)
 
-    def reselect_loop(self, index):
+    def _add_loop(self):
+        length = self._model.add_loop(self.selected_components)
+        self._view.set_loop_length(length)
+
+    def _add_up(self):
+        length = self._model.add_up(self.selected_components)
+        self._view.set_up_length(length)
+
+    def _remove_last_loop(self):
+        length = self._model.remove_last_loop()
+        self._view.set_loop_length(length)
+
+    def _remove_last_up(self):
+        length = self._model.remove_last_up()
+        self._view.set_up_length(length)
+
+    def _reset_loops(self):
+        length = self._model.reset_loops()
+        self._view.set_loop_length(length)
+
+        index = self._model.reset_loop_select_index()
+        self._view.set_loop_select_index(index)
+
+    def _reset_ups(self):
+        length = self._model.reset_ups()
+        self._view.set_up_length(length)
+
+        index = self._model.reset_up_select_index()
+        self._view.set_up_select_index(index)
+
+    def _reselect_loop(self):
+        index = self._model.loops_select_index
         select_items(self._model.loops[index])
+        self._view.set_loop_select_index(index)
+        self._model.increment_loops_select_index()
 
-    def reselect_up(self, index):
+    def _reselect_up(self):
+        index = self._model.ups_select_index
         select_items(self._model.ups[index])
+        self._view.set_up_select_index(index)
+        self._model.increment_ups_select_index()
 
-    def get_pre_filled_base_name(self):
-        """Get pre-filled base name."""
+    def _get_pre_filled_base_name(self):
+        """Get pre-filled base name from selected items and transform type."""
         # Get base_name from first selected item
-        base_name = f'new_{self.transform_type}'
+        base_name = f'new_{self._model.transform_type}'
         # selected_transforms = self.selected_transforms
 
         selected_items = get_selected_items()
@@ -386,8 +442,14 @@ class RiggingDialogController:
         return base_name
 
     @show_error_dialog
-    def generate_items_from_loops(self):
-        prefilled_name = self.get_pre_filled_base_name()
+    def _generate_items_from_loops(self):
+        prefilled_name = self._get_pre_filled_base_name()
         base_name = get_base_name_from_user(prefilled_name=prefilled_name,
                                             parent=self._view)
         self._maya_builder.create_from_components(base_name)
+
+    def _set_shapes_color(self, color_name: str):
+        set_color_on_transforms(self.selected_transforms, color_name)
+
+    def _set_shapes_scale(self, scale: Vector3):
+        scale_items_shapes(self.selected_transforms, scale)

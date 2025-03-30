@@ -8,13 +8,14 @@ from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import connect_child_signals_to_parent_signals
-from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
+from smks_core.src.python.observer_pattern import (
+    connect_children_signals_to_parent)
+from supa.lib.py_tools.features.rigging_dialog.view.settings_widget\
     .menus_layout import MenusLayout
-from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
+from supa.lib.py_tools.features.rigging_dialog.view.settings_widget\
     .item_type_layout import ItemTypeLayout
-from .scale_and_mirror_plane_layout import ScaleAndMirrorPlaneLayout
-from .parent_and_orient_layout import ParentAndOrientLayout
+from .scale_and_mirror_plane_widget import ScaleAndMirrorPlaneWidget
+from .parent_and_orient_widget import ParentAndOrientWidget
 
 
 class SettingsWidget(QWidget):
@@ -32,7 +33,7 @@ class SettingsWidget(QWidget):
     set_shapes_scale_clicked = Signal()
 
     # ParentAndOrientLayout
-    show_local_axes_changed = Signal(bool)
+    auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)
     auto_rig_changed = Signal(bool)
@@ -43,12 +44,20 @@ class SettingsWidget(QWidget):
 
         main_layout = QHBoxLayout()
 
-        settings = [MenusLayout(), ScaleAndMirrorPlaneLayout(),
-                    ParentAndOrientLayout(), ItemTypeLayout()]
-        for layout in settings:
-            main_layout.addLayout(layout)
-            connect_child_signals_to_parent_signals(layout, self)
+        menus_layout = MenusLayout()
+        scale_and_mirror_plane_widget = ScaleAndMirrorPlaneWidget()
+        parent_and_orient_layout = ParentAndOrientWidget()
+        item_type_layout = ItemTypeLayout()
+
+        connect_children_signals_to_parent([
+            menus_layout, scale_and_mirror_plane_widget,
+            parent_and_orient_layout, item_type_layout], self)
 
         # layout = self.layout()  # Deprecated?
+
+        main_layout.addLayout(menus_layout)
+        main_layout.addWidget(scale_and_mirror_plane_widget)
+        main_layout.addLayout(parent_and_orient_layout)
+        main_layout.addLayout(item_type_layout)
 
         self.setLayout(main_layout)

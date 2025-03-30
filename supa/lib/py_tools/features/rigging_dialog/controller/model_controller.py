@@ -45,7 +45,7 @@ class ModelController(object):
 
     @property
     def show_local_axes(self):
-        return self.model.show_local_axes
+        return self.model.auto_show_local_axes
 
     @property
     def replace_shape(self):

@@ -25,8 +25,8 @@ class TabsWidget(QTabWidget):
     create_dag_node_clicked = Signal()
     create_multiple_dag_nodes_clicked = Signal()
     snap_items_clicked = Signal()
-    set_snap_targets_clicked = Signal()
-    show_local_axes_changed = Signal(bool)
+    snap_targets_changed = Signal()
+    auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)
     auto_rig_changed = Signal(bool)
@@ -115,6 +115,20 @@ class TabsWidget(QTabWidget):
     @property
     def tabs(self):
         return self._tabs
+    # endregion
+
+    # region Public Methods
+    def set_loop_length(self, length: int):
+        self._create_from_components_widget.set_loop_length(length)
+
+    def set_up_length(self, length: int):
+        self._create_from_components_widget.set_up_length(length)
+
+    def set_loop_select_index(self, index):
+        self._create_from_components_widget.set_loop_select_index(index)
+
+    def set_up_select_index(self, index):
+        self._create_from_components_widget.set_up_select_index(index)
     # endregion
 
     # region Private Methods

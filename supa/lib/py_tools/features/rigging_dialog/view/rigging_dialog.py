@@ -37,17 +37,18 @@ class RiggingDialog(MayaDialog):
     naming_convention_changed = Signal(NamingConventionName)
     manual_scale_changed = Signal(float)
     auto_scale_changed = Signal(bool)
+    mirror_plane_index_changed = Signal(int)
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
-    show_local_axes_changed = Signal(bool)
+    auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)
     auto_rig_changed = Signal(bool)
     auto_color_changed = Signal(bool)
     create_dag_node_clicked = Signal()
     create_multiple_dag_nodes_clicked = Signal()
+    snap_targets_changed = Signal()
     snap_items_clicked = Signal()
-    set_snap_targets_clicked = Signal()
     show_joint_orient_clicked = Signal()
     hide_joint_orient_clicked = Signal()
     show_local_rotation_axes_clicked = Signal()
@@ -134,6 +135,37 @@ class RiggingDialog(MayaDialog):
 
     def set_naming_convention_index(self, naming_convention_index):
         self._widget.set_naming_convention_index(naming_convention_index)
+
+    def set_mirror_plane_index(self, index: int):
+        self._widget.set_mirror_plane_index(index)
+
+    def set_auto_show_local_axes(self, state: bool):
+        self._widget.set_auto_show_local_axes(state)
+
+    def set_auto_parent(self, state: bool):
+        self._widget.set_auto_parent(state)
+
+    def set_auto_orient(self, state: bool):
+        self._widget.set_auto_orient(state)
+
+    def set_auto_rig(self, state: bool):
+        self._widget.set_auto_rig(state)
+
+    def set_auto_color(self, state: bool):
+        self._widget.set_auto_color(state)
+
+    def set_loop_length(self, length: int):
+        self._widget.set_loop_length(length)
+
+    def set_up_length(self, length: int):
+        self._widget.set_up_length(length)
+
+    def set_loop_select_index(self, index):
+        self._widget.set_loop_select_index(index)
+
+    def set_up_select_index(self, index):
+        self._widget.set_up_select_index(index)
+
 
     # endregion
 

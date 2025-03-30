@@ -1,6 +1,8 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QGridLayout, QWidget, QVBoxLayout
 
+from smks_core.src.python.observer_pattern import \
+    connect_children_signals_to_parent
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .display_widget import DisplayWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
@@ -42,11 +44,11 @@ class CreateWidget(QWidget):
     create_multiple_dag_nodes_clicked = Signal()
 
     # SnapItemsWidget signals
+    snap_targets_changed = Signal()
     snap_items_clicked = Signal()
-    set_snap_targets_clicked = Signal()
 
     # DisplayWidget signals
-    show_local_axes_changed = Signal(bool)
+    auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)
     auto_rig_changed = Signal(bool)
@@ -73,61 +75,21 @@ class CreateWidget(QWidget):
         self.setLayout(QVBoxLayout())
 
         buttons_layout = ButtonsLayout()
-        self._connect_signals_from_buttons_layout(buttons_layout)
 
         _snap_items_widget = SnapItemsWidget()
-        self._connect_signals_from_snap_items_widget(_snap_items_widget)
 
         _display_widget = DisplayWidget()
-        self._connect_signals_from_display_widget(_display_widget)
 
         _rivets_widget = RivetsWidget()
-        self._connect_signals_from_rivets_widget(_rivets_widget)
+
+        connect_children_signals_to_parent([
+            buttons_layout,
+            _snap_items_widget,
+            _display_widget,
+            _rivets_widget], self)
 
         self.layout().addLayout(buttons_layout)
         self.layout().addWidget(_snap_items_widget)
         self.layout().addWidget(_display_widget)
         self.layout().addWidget(_rivets_widget)
         self.layout().addStretch()
-
-    def _connect_signals_from_buttons_layout(self, widget: ButtonsLayout):
-        widget.create_dag_node_clicked.connect(
-                self.create_dag_node_clicked.emit)
-        widget.create_multiple_dag_nodes_clicked.connect(
-                self.create_multiple_dag_nodes_clicked.emit)
-
-    def _connect_signals_from_snap_items_widget(self, widget: SnapItemsWidget):
-        widget.snap_items_clicked.connect(self.snap_items_clicked.emit)
-        widget.snap_targets_changed.connect(
-                self.set_snap_targets_clicked.emit)
-
-    def _connect_signals_from_display_widget(self, widget: DisplayWidget):
-        widget.show_local_axes_changed.connect(
-                self.show_local_axes_changed.emit)
-        widget.auto_parent_changed.connect(self.auto_parent_changed.emit)
-        widget.auto_orient_changed.connect(self.auto_orient_changed.emit)
-        widget.auto_rig_changed.connect(self.auto_rig_changed.emit)
-        widget.auto_color_changed.connect(self.auto_color_changed.emit)
-        widget.show_joint_orient_clicked.connect(
-                self.show_joint_orient_clicked.emit)
-        widget.hide_joint_orient_clicked.connect(
-                self.hide_joint_orient_clicked.emit)
-        widget.show_local_rotation_axes_clicked.connect(
-                self.show_local_rotation_axes_clicked.emit)
-        widget.hide_local_rotation_axes_clicked.connect(
-                self.hide_local_rotation_axes_clicked.emit)
-        widget.show_rotate_order_clicked.connect(
-                self.show_rotate_order_clicked.emit)
-        widget.normal_display_clicked.connect(self.normal_display_clicked.emit)
-        widget.template_display_clicked.connect(
-                self.template_display_clicked.emit)
-        widget.reference_display_clicked.connect(
-                self.reference_display_clicked.emit)
-
-    def _connect_signals_from_rivets_widget(self, widget: RivetsWidget):
-        widget.set_ref_item_clicked.connect(self.set_ref_item_clicked.emit)
-        widget.create_rivet_clicked.connect(self.create_rivet_clicked.emit)
-        widget.create_riveted_anim_clicked.connect(
-                self.create_riveted_anim_clicked.emit)
-        widget.parent_to_rivet_on_plane_clicked.connect(
-                self.parent_to_rivet_on_plane_clicked.emit)

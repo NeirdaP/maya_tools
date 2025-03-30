@@ -1,19 +1,15 @@
-from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.rigging_facade import (MayaRiggingFacade)
 from smks_core.src.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
 from smks_core.src.maya.nodes.create import update_with_nurbs
-from smks_core.src.maya.nodes.naming.utils import filter_name
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
-from smks_core.src.maya.rigging.create_placed_item import create_placed_items
-from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.rivet import create_rivet
 from smks_core.src.maya.rigging.rivet_on_plane import parent_to_rivet_on_plane
 from smks_core.src.maya.rigging.riveted_controllers import (
     create_riveted_controllers)
-from smks_core.src.maya.rigging.utils import rig_items
 from smks_core.src.maya.rigging.xforms import snap_items
 from smks_core.src.maya.selection.pymel import (select_items,
                                                 get_selected_items,
@@ -146,8 +142,4 @@ class RigBuilderController(ModelController):
         select_items(selected_items, replace=True)
         return results
 
-    @staticmethod
-    def set_color(color_name):
-        LOGGER.info(f'color_name: {color_name}')
-        for item in get_selected_transforms():
-            set_color(str(item), color_name)
+

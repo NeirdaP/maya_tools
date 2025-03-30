@@ -10,8 +10,8 @@ from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
-from supa.lib.py_tools.features.rigging_dialog.view.settings_layout import (
-    SettingsLayout)
+from supa.lib.py_tools.features.rigging_dialog.view.settings_widget import (
+    SettingsWidget)
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
     TabsWidget)
 
@@ -27,9 +27,10 @@ class RiggingWidget(QWidget):
     naming_convention_changed = Signal(NamingConventionName)
     manual_scale_changed = Signal(float)
     auto_scale_changed = Signal(bool)
+    mirror_plane_index_changed = Signal(int)
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
-    show_local_axes_changed = Signal(bool)
+    auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)
     auto_rig_changed = Signal(bool)
@@ -38,9 +39,9 @@ class RiggingWidget(QWidget):
     # TabsWidget signals
     create_dag_node_clicked = Signal()
     create_multiple_dag_nodes_clicked = Signal()
+    snap_targets_changed = Signal(list)
     snap_items_clicked = Signal()
-    set_snap_targets_clicked = Signal()
-    # show_local_axes_changed = Signal(bool)  # double?
+    # auto_show_local_axes_changed = Signal(bool)  # double?
     # auto_parent_changed = Signal(bool)  # double?
     # auto_orient_changed = Signal(bool)  # double?
     # auto_rig_changed = Signal(bool)  # double?
@@ -99,14 +100,14 @@ class RiggingWidget(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
 
-        self._settings_layout = SettingsLayout()
-        tab_widget = TabsWidget(parent=self)
+        self._settings_widget = SettingsWidget(parent=self)
+        self._tab_widget = TabsWidget(parent=self)
 
-        connect_children_signals_to_parent([self._settings_layout,
-                                            tab_widget], self)
+        connect_children_signals_to_parent([self._settings_widget,
+                                            self._tab_widget], self)
 
-        main_layout.addLayout(self._settings_layout)
-        main_layout.addWidget(tab_widget)
+        main_layout.addWidget(self._settings_widget)
+        main_layout.addWidget(self._tab_widget)
         main_layout.addStretch()
 
         self.setLayout(main_layout)
@@ -123,22 +124,53 @@ class RiggingWidget(QWidget):
         self.view._update_ref_item_position_line()
 
     def set_transform_type_index(self, transform_type):
-        self._settings_layout.set_transform_type_index(transform_type)
+        self._settings_widget.set_transform_type_index(transform_type)
 
     def set_shape_type_index(self, shape_type):
-        self._settings_layout.set_shape_type_index(shape_type)
+        self._settings_widget.set_shape_type_index(shape_type)
 
     def set_shape_preset_index(self, shape_preset):
-        self._settings_layout.set_shape_preset_index(shape_preset)
+        self._settings_widget.set_shape_preset_index(shape_preset)
 
     def set_aim_axis_index(self, aim_axis):
-        self._settings_layout.set_aim_axis_index(aim_axis)
+        self._settings_widget.set_aim_axis_index(aim_axis)
 
     def set_up_axis_index(self, up_axis):
-        self._settings_layout.set_up_axis_index(up_axis)
+        self._settings_widget.set_up_axis_index(up_axis)
 
     def set_rig_mode_index(self, rig_mode):
-        self._settings_layout.set_rig_mode_index(rig_mode)
+        self._settings_widget.set_rig_mode_index(rig_mode)
 
     def set_naming_convention_index(self, naming_convention_index):
-        self._settings_layout.set_naming_convention_index(naming_convention_index)
+        self._settings_widget.set_naming_convention_index(
+                naming_convention_index)
+
+    def set_mirror_plane_index(self, index: int):
+        self._settings_widget.set_mirror_plane_index(index)
+
+    def set_auto_show_local_axes(self, state: bool):
+        self._settings_widget.set_auto_show_local_axes(state)
+
+    def set_auto_parent(self, state: bool):
+        self._settings_widget.set_auto_parent(state)
+
+    def set_auto_orient(self, state: bool):
+        self._settings_widget.set_auto_orient(state)
+
+    def set_auto_rig(self, state: bool):
+        self._settings_widget.set_auto_rig(state)
+
+    def set_auto_color(self, state: bool):
+        self._settings_widget.set_auto_color(state)
+
+    def set_loop_length(self, length: int):
+        self._tab_widget.set_loop_length(length)
+
+    def set_up_length(self, length: int):
+        self._tab_widget.set_up_length(length)
+
+    def set_loop_select_index(self, index):
+        self._tab_widget.set_loop_select_index(index)
+
+    def set_up_select_index(self, index):
+        self._tab_widget.set_up_select_index(index)

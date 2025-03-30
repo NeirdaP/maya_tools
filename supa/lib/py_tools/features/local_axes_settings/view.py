@@ -33,7 +33,7 @@ class LocalAxeSettingsWidget(BaseMVCWidget):
         self.layout().addStretch()
 
     def set_show_local_axes(self, state):
-        self.controller.show_local_axes = state
+        self.controller.auto_show_local_axes = state
         self.controller.print_model()
 
     def set_controller(self, controller):
