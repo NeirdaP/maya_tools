@@ -2,7 +2,7 @@ from smks_core.src.pipe.config import TaskType
 from smks_core.src.pipe.directories import (get_typed_data_directory,
                                             init_directory)
 from smks_core.src.python.object_types import check_type
-from supa.lib.py_tools.features.pymonk.models.pymonk_pipe_model import (
+from supa.lib.py_tools.features.pymonk.models._pipe import (
     PymonkPipeModel)
 
 

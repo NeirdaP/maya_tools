@@ -8,16 +8,14 @@ from smks_core.src.pymonk.api.facades.pymonk_guides_facade import (
 
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError)
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.utils import get_user_confirm
 from supa.lib.py_tools.features.pymonk.controllers._decorators import (
     log_time_and_status)
 from smks_core.src.maya.decorators import undoable
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     pymonk_view_asset_controller import PymonkViewAssetController
-from supa.lib.py_tools.features.pymonk.views.dialogs.confirm_dialog import (
-    ConfirmDialog)
-from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog import \
-    ProgressOverviewDialog
-from supa.lib.py_tools.features.pymonk.views.utils import get_user_confirm
+
 from smks_core.src.qt.decorators import show_error_dialog
 
 

@@ -1,6 +1,7 @@
-from supa.lib.py_tools.features.pymonk.views.dialogs.confirm_dialog import (
-    ConfirmDialog)
+
 from qtpy.QtWidgets import QLabel, QCheckBox
+
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 
 
 class MirrorLimbsDialog(ConfirmDialog):

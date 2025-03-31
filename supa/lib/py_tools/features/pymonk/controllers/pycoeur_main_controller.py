@@ -11,6 +11,8 @@ from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     pymonk_view_controller import PymonkViewController
 from supa.lib.py_tools.features.pymonk.exceptions import GraphFocusError
+from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import \
+    PymonkEditableModel
 from supa.lib.py_tools.features.pymonk.views.context_menus.anim_context_menu\
     import AnimAnimateMenu
 from supa.lib.py_tools.features.pymonk.views.context_menus.asset_context_menus\
@@ -25,7 +27,7 @@ class PycoeurMainController(PymonkViewController):
     This class is a controller for the Pycoeur view. It provides methods for
     handling user input and interacting with the models.
     """
-    def __init__(self, model, view):
+    def __init__(self, model: PymonkEditableModel, view):
         """
 
         Args:
@@ -33,8 +35,23 @@ class PycoeurMainController(PymonkViewController):
             view: The view for the controller.
         """
         super().__init__(model, view)
-        self.read_only = True
-        self.graph_controller = _PymonkGraphViewController(model, view)
+        self.graph_controller = _PymonkGraphViewController(model.graph, view)
+        model.graph.read_only = True  # TODO - Use read only model instead?
+
+        self._model = model
+        self._view = view
+
+    @property
+    def selected_asset(self):
+        return self._model.selected_asset
+
+    @property
+    def hovered_limb(self):
+        return self.graph_controller.hovered_limb
+
+    @property
+    def hovered_anim(self):
+        return self.graph_controller.hovered_anim
 
     @measure_elapsed_time
     def _get_context_menu(self):
@@ -47,7 +64,7 @@ class PycoeurMainController(PymonkViewController):
         anim = self.hovered_anim
         if anim:
             context_menu = AnimAnimateMenu()
-            context_menu.set_model(self.view.current_graph.model)
+            context_menu.set_model(self._view.current_graph.model)
             controller = PycoeurAnimController(anim)
             context_menu.set_controller(controller)
             return context_menu
@@ -56,7 +73,7 @@ class PycoeurMainController(PymonkViewController):
         LOGGER.info(f'self.hovered_limb: {limb}')
         if limb:
             context_menu = LimbAnimateMenu()
-            context_menu.set_model(self.view.current_graph.model)
+            context_menu.set_model(self._view.current_graph.model)
             controller = PycoeurLimbController(limb)
             context_menu.set_controller(controller)
             return context_menu
@@ -65,7 +82,7 @@ class PycoeurMainController(PymonkViewController):
         if asset:
             context_menu = AssetAnimateMenu()
             # controller = PycoeurAssetController(asset, self.model, self.view)
-            controller = PymonkViewController(self.model, self.view)
+            controller = PymonkViewController(self._model, self._view)
             context_menu.set_controller(controller)
             return context_menu
 

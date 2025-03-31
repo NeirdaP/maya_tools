@@ -37,7 +37,7 @@ from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 from supa.lib.py_tools.features.pymonk.exceptions import (MoreThaOneLimbError,
                                                           MoreThaOneAnimError)
-from supa.lib.py_tools.features.pymonk.models.graph_model import GraphModel
+from supa.lib.py_tools.features.pymonk.models._graph import PymonkGraphModel
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.anim_graph_nodes import (FkAnim, IkAnim, BendAnim,
                                          MicroAnim, AnimGraphNode)
@@ -72,11 +72,11 @@ class _PymonkGraphViewController(BaseMVCController):
     update_asset_display decorator.
     """
 
-    def __init__(self, model: GraphModel, view: MainRiggingWindow):
+    def __init__(self, model: PymonkGraphModel, view: MainRiggingWindow):
         super().__init__(model, view)
 
     @property
-    def model(self) -> GraphModel:
+    def model(self) -> PymonkGraphModel:
         return self._model
 
     # region Properties

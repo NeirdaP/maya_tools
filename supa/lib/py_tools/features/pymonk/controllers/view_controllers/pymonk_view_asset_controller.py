@@ -3,69 +3,33 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.ui.dialogs import FileMode
-from smks_core.src.pymonk.core.asset_structures.asset_structure import \
-    AssetStructure
+from smks_core.src.pymonk.core.asset_structures.asset_structure import (
+    AssetStructure)
 from smks_core.src.pymonk.core.asset_structures.tools import (
     get_asset_structure_names, get_asset_structure_from_name)
 
 from smks_core.src.pymonk.core.exceptions.assets import (
     ExistingAssetStructureError)
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import \
-    get_children_limbs
-from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import \
-    create_maya_asset
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
+from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
+    create_maya_asset)
 from smks_core.src.python.json_tools import get_ordered_dict_from_file
+from smks_core.src.qt.utils import get_user_confirm
 
 from supa.lib.py_tools.features.pymonk.controllers._decorators import (
     log_time_and_status)
 from supa.lib.py_tools.features.pymonk.views.context_menus.\
     selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.features.pymonk.views.utils import get_user_confirm
 
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.exceptions import UserCancelledWarning
 
 
 class PymonkViewAssetController:
-
-    def _get_user_name_input(self) -> str:
-        """
-        Returns:
-            character name from the scene, and query it from user if None
-        """
-        try:
-            asset_name = self.asset_name
-        except Exception as e:
-            LOGGER.warning(str(e))
-            asset_name = None
-            pass
-
-        pre_filled_name = ''
-        if asset_name:
-            pre_filled_name = asset_name
-        else:
-            try:
-                pre_filled_name = self.pipe_controller.asset_name
-            except Exception as e:
-                LOGGER.warning(str(e))
-        return self.view_controller.get_asset_name(pre_filled_name)
-
-    @undoable
-    @show_error_dialog
-    @log_time_and_status
-    def create_asset(self):
-        """
-        Check if no asset_root already exists in the scene. If not,
-        ask user to input a new original character name and order models to
-        create a new character instance named accordingly.
-        Triggers character representation in the graph view as well.
-        """
-        self.show_progress_dialog()
-        self._maya_scene.clear_selection()
-        name = self._get_user_name_input()
-        nc = self.ui_naming_convention_name
-        return create_maya_asset(name=name, naming_convention_name=nc)
-
+    """
+    Concern: ?
+    """
     def _get_asset_structure_dict_from_user(self) -> AssetStructure:
         """
         Get the asset structure data file path from pipe controller.

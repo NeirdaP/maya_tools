@@ -1,10 +1,14 @@
 from smks_core.src.logging import LOGGER
 
-from qtpy import QtGui
-from qtpy.QtCore import Qt
+from qtpy.QtCore import Qt, QSize
+from qtpy.QtGui import QBrush, QPixmap, QIcon, QMenu, QCursor, QColor
 from qtpy.QtWidgets import QTableWidget, QTableWidgetItem, QWidget
-from supa.lib.py_tools.supa_anim_bank import path
-from supa.lib.py_tools.supa_anim_bank import data_manager
+
+from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
+from supa.lib.py_tools.features.supa_anim_bank.data_manager import (
+    get_saved_data, filter_saved_data)
+from supa.lib.py_tools.features.supa_anim_bank.path import (
+    get_default_icon_path)
 
 
 class SavedDataTableWidget(QTableWidget):
@@ -30,7 +34,7 @@ class SavedDataTableWidget(QTableWidget):
 
         # Setting Table Modes
         # Icon Size
-        self.setIconSize(QtCore.QSize(80, 80))
+        self.setIconSize(QSize(80, 80))
 
         # self.currentTextChanged.connect(
         #     self.saved_data_text_changed)
@@ -103,7 +107,7 @@ class SavedDataTableWidget(QTableWidget):
             return False
 
         # Get Project's data
-        progress_dialog = smks_core.src.qt.dialogs.progress_dialog.ProgressDialog(
+        progress_dialog = ProgressDialog(
             "Reading '{}' project's Data..."
             .format(selected_project))
 
@@ -113,7 +117,7 @@ class SavedDataTableWidget(QTableWidget):
             if progress:
                 progress_dialog.setValue(progress)
 
-        self.model.anim_data = data_manager.get_saved_data(
+        self.model.anim_data = get_saved_data(
             project=self.model.selected_project,
             queried_asset_name=self.model.selected_asset,
             queried_user=self.model.selected_user,
@@ -169,7 +173,7 @@ class SavedDataTableWidget(QTableWidget):
             .format(self.model.selected_data_file))
 
         # Menu
-        menu = QtGui.QMenu()
+        menu = QMenu()
 
         # Publish/Unpublish -----------------------------------------------
         if self._import_widget.check_if_data_is_public(
@@ -205,7 +209,7 @@ class SavedDataTableWidget(QTableWidget):
 
         menu.addSeparator()
         menu.addAction('Delete', self._import_widget.confirm_delete_anim_data)
-        menu.exec_(QWidget().mapToGlobal(QtGui.QCursor.pos()))
+        menu.exec_(QWidget().mapToGlobal(QCursor.pos()))
 
         return True
 
@@ -224,7 +228,7 @@ class SavedDataTableWidget(QTableWidget):
             self.update_anim_data()
 
         if self.model.anim_data:
-            progress_dialog = smks_core.src.qt.dialogs.progress_dialog.ProgressDialog('Filtering Data...')
+            progress_dialog = ProgressDialog('Filtering Data...')
 
             def progress_callback(progress=None, maximum=None):
                 if maximum:
@@ -232,7 +236,7 @@ class SavedDataTableWidget(QTableWidget):
                 if progress:
                     progress_dialog.setValue(progress)
 
-            self.model.filtered_anim_data = data_manager.filter_saved_data(
+            self.model.filtered_anim_data = filter_saved_data(
                 current_user=self.model.current_user,
                 project=self.model.selected_project,
                 anim_data=self.model.anim_data,
@@ -244,7 +248,7 @@ class SavedDataTableWidget(QTableWidget):
 
             self.clear()
 
-            default_icon_path = path.get_default_icon_path()
+            default_icon_path = get_default_icon_path()
 
             rows = ['']
             column_labels = []
@@ -298,10 +302,10 @@ class SavedDataTableWidget(QTableWidget):
                         value = anim_datum.get(column_label, None)
                         table_widget_item = QTableWidgetItem()
                         if color:
-                            q_color = QtGui.QColor(
+                            q_color = QColor(
                                 color[0], color[1], color[2])
                             logger.debug('q_color: {}'.format(q_color))
-                            brush = QtGui.QBrush()
+                            brush = QBrush()
                             brush.setColor(q_color)
                             logger.debug('brush.color: '.format(brush.color()))
                             table_widget_item.setForeground(brush)
@@ -312,8 +316,8 @@ class SavedDataTableWidget(QTableWidget):
                                 if column_label == 'icon':
                                     icon_path = anim_datum.get(
                                         column_label, default_icon_path)
-                                    pixmap = QtGui.QPixmap(icon_path)
-                                    icon = QtGui.QIcon(pixmap)
+                                    pixmap = QPixmap(icon_path)
+                                    icon = QIcon(pixmap)
                                     table_widget_item.setIcon(icon)
                                 else:
                                     table_widget_item.setText(str(value))

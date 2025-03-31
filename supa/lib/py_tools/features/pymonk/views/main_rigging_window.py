@@ -1,23 +1,29 @@
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 from qtpy.QtCore import Signal, QPoint
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
+from smks_core.src.python.observer_pattern import (
+    connect_children_signals_to_parent)
 from supa.lib.py_tools.features.pymonk.views.blocks.body.pymonk_body_widget\
     import PymonkBodyWidget
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.views.blocks.headers.pymonk_header\
     import PymonkHeader
-from supa.lib.py_tools.features.pymonk.views.context_menus.selection_context_menu import \
-    SelectContextMenu
+from supa.lib.py_tools.features.pymonk.views.context_menus.\
+    selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.views.dialogs.\
     _abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.views.blocks.footers.\
     pymonk_footer_layout import PymonkFooterWidget
+from supa.lib.py_tools.features.pymonk.views.dialogs.name_input_dialog import (
+    NameInputDialog)
+from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog\
+    import ProgressOverviewDialog
 from supa.lib.py_tools.features.pymonk.views.utils import LimbAttributeChange
 
 
@@ -66,20 +72,23 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
 
     def __init__(self):
         super().__init__()
-        self._pymonk_header = PymonkHeader(parent=self)
+        self._header = PymonkHeader(parent=self)
         self._body = PymonkBodyWidget(parent=self)
-        self._pymonk_footer_widget = PymonkFooterWidget(parent=self)
+        self._footer = PymonkFooterWidget(parent=self)
 
-        widget_type_stretch = [(self._pymonk_header, 0),
+        self._progress_dialog = ProgressOverviewDialog('Pymonk Log', self)
+
+        # Create the custom logging handler
+        widget_type_stretch = [(self._header, 0),
                                (self._body, 1),
-                               (self._pymonk_footer_widget, 0)]
+                               (self._footer, 0)]
         for row, (widget, stretch) in enumerate(widget_type_stretch):
             self.layout().addWidget(widget)
             self.layout().setRowStretch(row, stretch)
 
-        self._connect_signals_from_header(self._pymonk_header)
-        self._connect_signals_from_body(self._body)
-        self._connect_signals_from_footer(self._pymonk_footer_widget)
+        connect_children_signals_to_parent([
+            self._header, self._body, self._footer], self)
+        self._header.selected_asset_name_changed.connect(self.setWindowTitle)
 
     # region Properties
     @property
@@ -103,6 +112,10 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
         """Not currently used with Pymonk View"""
         LOGGER.warning('PymonkView has no create_cog widget. Returning False.')
         return False
+
+    @property
+    def progress_dialog(self):
+        return self._progress_dialog
     # endregion
 
     # region Public Methods
@@ -115,7 +128,7 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
 
     def set_asset_namespaces(self, asset_namespace: List[str]):
         """Proxy method"""
-        self._pymonk_header.set_asset_namespaces(asset_namespace)
+        self._header.set_asset_namespaces(asset_namespace)
 
     def set_graph_minimum_size(self,grid_width: int ,grid_height: int):
         """PRoxy method"""
@@ -131,56 +144,31 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
         """Proxy method"""
         self._body.update_limb_settings_widgets(common_settings_dict)
 
-    def get_user_limb_type(self, limb_names) -> str:
+    def get_limb_type_from_user(self, limb_names) -> str:
         """
         Returns:
             User defined limb type name.
         """
-        limb_type_menu = SelectContextMenu(limb_names)
+        limb_type_menu = SelectContextMenu(limb_names, parent=self)
         limb_type = self.place_and_open_context_menu(limb_type_menu)
         return limb_type
-    # endregion
 
-    # region Private Methods
-    def _connect_signals_from_header(self, widget: PymonkHeader):
-        widget.create_asset_clicked.connect(self.create_asset_clicked)
-        widget.delete_asset_clicked.connect(self.delete_asset_clicked)
-        widget.rename_asset_clicked.connect(self.rename_asset_clicked)
-        widget.selected_asset_name_changed.connect(
-                self.selected_asset_name_changed)
-        widget.selected_asset_name_changed.connect(self.setWindowTitle)
+    def get_asset_name(self, asset: str=Optional[str]) -> str:
+        """
+        Run an InputDialog to ask the User to type a name
+        Args:
+            asset: asset_name
 
-    def _connect_signals_from_body(self, widget: PymonkBodyWidget):
-        widget.graph_selection_changed.connect(self.graph_selection_changed)
+        Returns:
+            char name
+        """
+        name_dialog = NameInputDialog(name=asset, parent=self)
+        if name_dialog.exec_():
+            asset_name = name_dialog.textValue()
+            return asset_name
+        else:
+            raise NameError('Unable to get character name.')
 
-        widget.select_and_apply_preset_clicked.connect(
-                self.select_and_apply_preset_clicked)
-        widget.add_child_limb_on_selected_clicked.connect(
-                self.add_child_limb_on_selected_clicked)
-        widget.mirror_asset_limbs_clicked.connect(
-                self.mirror_asset_limbs_clicked)
-        widget.delete_asset_limbs_clicked.connect(
-                self.delete_asset_limbs_clicked)
-
-        widget.limbs_attribute_changed.connect(self.limbs_attribute_changed)
-
-        widget.export_preset_clicked.connect(self.export_preset_clicked)
-        widget.print_asset_structure_clicked.connect(
-                self.print_asset_structure_clicked)
-        widget.update_limb_models_clicked.connect(
-                self.update_limb_models_clicked)
-        # self.select_and_apply_preset_clicked: Signal = (
-        #     widget.select_and_apply_preset_clicked)
-        widget.change_limb_type_clicked.connect(self.change_limb_type_clicked)
-
-        # widget.graph.context_menu_requested.connect(
-        #         self.context_menu_requested)
-
-    def _connect_signals_from_footer(self, widget: PymonkFooterWidget):
-        widget.refresh_clicked.connect(self.refresh_clicked)
-        widget.fit_view_clicked.connect(self.fit_view_clicked)
-        widget.set_background_clicked.connect(self.set_background_clicked)
-        widget.select_additional_anims_clicked.connect(
-                self.select_additional_anims_clicked)
-        widget.show_log_clicked.connect(self.show_log_clicked)
+    def show_progress_dialog(self):
+        self._progress_dialog.show()
     # endregion

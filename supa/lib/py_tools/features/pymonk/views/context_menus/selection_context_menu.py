@@ -1,22 +1,21 @@
-from qtpy import QtWidgets
-from .context_menu import ContextMenu
+from qtpy.QtWidgets import  QProxyStyle, QStyle
+from smks_core.src.qt.widgets.context_menu import ContextMenu
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 CUSTOM_ICON_SIZE = 32
 
 
-class CustomIconSizeProxyStyle(QtWidgets.QProxyStyle):
+class CustomIconSizeProxyStyle(QProxyStyle):
     def pixelMetric(self, metric, option, widget=None, *args, **kwargs):
-        if metric == QtWidgets.QStyle.PM_SmallIconSize:
+        if metric == QStyle.PM_SmallIconSize:
             return CUSTOM_ICON_SIZE
         else:
-            return QtWidgets.QProxyStyle.pixelMetric(
-                self, metric, option, widget)
+            return QProxyStyle.pixelMetric(self, metric, option, widget)
 
 
 class SelectContextMenu(ContextMenu):
-    def __init__(self, items, color=None, *args, **kwargs):
-        super(SelectContextMenu, self).__init__(*args, **kwargs)
+    def __init__(self, items, color=None, parent=None):
+        super().__init__(parent=parent)
         self._items = items
         self.setStyle(CustomIconSizeProxyStyle())
 

@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QAction
 
 from smks_core.src.logging import LOGGER
-from .context_menu import ContextMenu
+from smks_core.src.qt.widgets.context_menu import ContextMenu
 
 
 class _AbstractLimbMenu(ContextMenu):

@@ -1,7 +1,8 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QCheckBox
 
-from supa.lib.py_tools.features.pymonk.views.widgets._mirror_direction_radio_button_layout import (
+from supa.lib.py_tools.features.pymonk.views.widgets.\
+    _mirror_direction_radio_button_layout import (
     _MirrorDirectionRadioButtonLayout)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
@@ -44,21 +45,21 @@ class AbstractFooterWidget(QWidget):
         self.mirror_direction_radio_button_layout = (
             _MirrorDirectionRadioButtonLayout())
 
-    def set_controller(self, ctrl):
-        raise DeprecationWarning('Please stop using set_controller method '
-                                 'and use signals instead.')
-        subscribes = {
-            self.refresh_btn: ctrl.update_current_asset_display,
-            self.fit_view_btn: ctrl.fit_view,
-            self.set_background_btn: ctrl.set_background_path,
-            self.select_additional_anims_btn: ctrl.select_additional_anims,
-            self.show_log_btn: ctrl.show_progress_dialog,
-        }
-        for smart_button, callback in subscribes.items():
-            smart_button.subscribe(callback)
-
-        self._constraint_msh_grp_check_box.stateChanged.connect(
-                ctrl.set_constraint_msh_grp_state)
-        self._constraint_msh_grp_check_box.setChecked(False)
-
-        self.mirror_direction_radio_button_layout.set_controller(ctrl)
+    # def set_controller(self, ctrl):
+    #     raise DeprecationWarning('Please stop using set_controller method '
+    #                              'and use signals instead.')
+    #     subscribes = {
+    #         self.refresh_btn: ctrl._update_current_asset_display,
+    #         self.fit_view_btn: ctrl.fit_view,
+    #         self.set_background_btn: ctrl.set_background_path,
+    #         self.select_additional_anims_btn: ctrl.select_additional_anims,
+    #         self.show_log_btn: ctrl.show_progress_dialog,
+    #     }
+    #     for smart_button, callback in subscribes.items():
+    #         smart_button.subscribe(callback)
+    #
+    #     self._constraint_msh_grp_check_box.stateChanged.connect(
+    #             ctrl.set_constraint_msh_grp_state)
+    #     self._constraint_msh_grp_check_box.setChecked(False)
+    #
+    #     self.mirror_direction_radio_button_layout.set_controller(ctrl)

@@ -1,18 +1,18 @@
-import subprocess
-from pathlib import Path
-from typing import Tuple, List, Callable
+import logging
 
 from smks_core.src.exceptions import NoAllSkinSetMembersError
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.logging.report import Report
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
+from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
+from smks_core.src.maya.facades.skinning_facade import SkinningFacade
 
 from smks_core.src.maya.nodes.xforms.utils import (
     get_height_and_size_from_items)
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
-from smks_core.src.pymonk.core.limbs.settings.tools import (
-    get_limb_settings_names, get_limb_settings, is_custom_build_type)
+from smks_core.src.pymonk.core.limbs.settings.tools import get_limb_settings
 
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.builders import (ExistingModError,
@@ -21,10 +21,14 @@ from smks_core.src.pymonk.core.exceptions.builders import (ExistingModError,
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import \
+    create_maya_asset
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     get_root_limb_models, delete_root_limb_models)
 
 from smks_core.src.python.time import measure_elapsed_time
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.utils import get_user_confirm
 from supa.lib.py_tools.features.actorize.actorize_dialog import ActorizeDialog
 
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
@@ -38,14 +42,11 @@ from supa.lib.py_tools.features.pymonk.facades.pymonk_view_guides_facade\
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _pymonk_view_mod_controller import _PymonkViewModWrapper
 from supa.lib.py_tools.features.pymonk.exceptions import NoAssetError
+from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import \
+    DialogLogHandler
+from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import \
+    PymonkEditableModel
 
-from supa.lib.py_tools.features.pymonk.views.context_menus.\
-    selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.features.pymonk.views.dialogs.confirm_dialog import (
-    ConfirmDialog)
-from supa.lib.py_tools.features.pymonk.views.dialogs.mirror_limbs_dialog\
-    import MirrorLimbsDialog
-from supa.lib.py_tools.features.pymonk.views.utils import get_user_confirm
 from supa.lib.py_tools.projects.config import get_asset_patch_function
 from smks_core.src.qt.decorators import show_error_dialog
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
@@ -54,24 +55,39 @@ from supa.lib.py_tools.shared_controllers.skin_view_controller import (
 
 class PymonkViewController:
     """
-    Concern: Handling user action from a simple view (Anim Tools)
+    Concern: Handling the glue betweem a simple view (Anim Tools/Actorize
+    Dialog) and the Model
     """
     class ModesEnum:
         LIMBS = 'Limbs'
         GUIDES = 'Guides'
         ANIMS = 'Anims'
 
-    def __init__(self, model, view: ActorizeDialog):
+    def __init__(self, model: PymonkEditableModel, view: ActorizeDialog):
+        self._model = model
         self._view = view
 
+        # Create a logger and attach the handler
+        self._handler = DialogLogHandler()
+        self._handler.setLevel(logging.DEBUG)
+        self._handler.set_dialog(view.progress_dialog)
+
+        self._log = logging.getLogger(__name__)
+        self._log.setLevel(logging.DEBUG)
+        self._log.addHandler(self._handler)
+
         self._skin_controller = SkinViewController(model, view)
-        self._anim = _PymonkViewAnimFacade()
-        self._mod = _PymonkViewModWrapper()
-        self._guides = PymonkViewGuidesFacade()
+        self._skinning_facade = SkinningFacade()
         self._asset_controller = PymonkViewAssetController()
         self._assets_facade = AssetsFacade()
         self._maya_scene = MayaSceneFacade()
+        self._maya_view = MayaViewFacade()
         self._rigging_facade = MayaRiggingFacade()
+        self._report = Report('Auto-rig', item_type='limb')
+
+        self._mod = _PymonkViewModWrapper()  # unused
+        self._guides = PymonkViewGuidesFacade()  # unused
+        self._anim = _PymonkViewAnimFacade()  # unused
 
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
@@ -79,8 +95,6 @@ class PymonkViewController:
         self.mode_callbacks = {self.ModesEnum.LIMBS: self.set_limbs_mode,
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
-
-        self._patch_file = None
 
         self._signal_to_slot_dict = {
             # view.selected_asset_name_changed: None,
@@ -105,30 +119,21 @@ class PymonkViewController:
         return self._skin_controller
 
     @property
+    def log(self):
+        return self._log
+
+    @property
     def asset(self):
         return self._assets_facade.asset
 
     @property
     def selected_transforms(self):
         return self._maya_scene.selected_transforms
+
+
     # endregion
 
     # region Static Methods
-    @staticmethod
-    def run_script_from_filepath(script_filepath: Path):
-        LOGGER.info(f'Running patch_file from: {script_filepath}.')
-        try:
-            with open(script_filepath, 'r') as script_file:
-                script_content = script_file.read()
-                # exec(script_content)
-                # Use subprocess to run the script
-                subprocess.run(['python', '-c', script_content], check=True)
-
-        except subprocess.CalledProcessError as e:
-            LOGGER.error(f"Error executing script '{script_filepath}': {e}")
-        except Exception as e:
-            LOGGER.error(f"Error reading script '{script_filepath}': {e}")
-
     @staticmethod
     def _set_asset_guides_dimensions(asset, height, size):
         fly_guide = asset.root.guides[2]
@@ -155,6 +160,11 @@ class PymonkViewController:
     # region Public Methods
     def show_view(self):
         self._view.show()
+
+    def show_progress_dialog(self, title: str=None):
+        if title:
+            self._log.info(f'\n{title}')
+        self._view.show_progress_dialog()
 
     def import_skin_weight_on_selected(self):
         """
@@ -188,8 +198,8 @@ class PymonkViewController:
         - Build the rig controllers for every limb of the asset
         """
         self.show_progress_dialog('actorize')
-        LOGGER.info(f'self.handler.dialog: {self.handler.dialog}')
-        self.log.info('Actorizing asset')
+        LOGGER.info(f'self.handler.dialog: {self._handler.dialog}')
+        self._log.info('Actorizing asset')
         self._create_sized_asset_guides_and_msh_grp_from_selection()
         self._build_asset_rig(asset=self.asset)
 
@@ -220,6 +230,22 @@ class PymonkViewController:
         """
         self._build_or_rebuild_asset_mod(asset=self.asset)
 
+    @undoable
+    @show_error_dialog
+    @log_time_and_status
+    def create_asset(self):
+        """
+        Check if no asset_root already exists in the scene. If not,
+        ask user to input a new original character name and order models to
+        create a new character instance named accordingly.
+        Triggers character representation in the graph view as well.
+        """
+        self.show_progress_dialog()
+        self._maya_scene.clear_selection()
+        name = self._get_user_name_input()
+        nc = self._model.ui_naming_convention_name
+        return create_maya_asset(name=name, naming_convention_name=nc)
+
     def get_initialized_asset(self) -> Asset:
         """
         Create asset and set its segments based on the create_fly property.
@@ -231,10 +257,10 @@ class PymonkViewController:
         if not asset:
             raise NoAssetError(f'Expected an asset, got: {asset}')
 
-        if not self.create_fly:
+        if not self._model.create_fly:
             asset.root.segments = 2
 
-        if self.view.create_cog:
+        if self._view.create_cog:
             asset.structure.add_child_limb(asset.root,
                                            get_limb_settings('cog'))
         return asset
@@ -255,7 +281,7 @@ class PymonkViewController:
         """
         asset = self.asset
         if not asset:
-            self.message('No asset could be found in the scene.')
+            self._maya_view.message('No asset could be found in the scene.')
             return
         asset.unactorize_msh_grp()
         self.delete_asset_limbs()
@@ -305,12 +331,13 @@ class PymonkViewController:
         if not get_user_confirm(message):
             cancel_message = 'Deletion cancelled by user.'
             LOGGER.warning(cancel_message)
-            self.log.warning(cancel_message)
-            self.message(cancel_message)
+            self._log.warning(cancel_message)
+            self._maya_view.message(cancel_message)
             return
 
         post_amount = delete_root_limb_models()
-        self.log.info(f'Deleted: {post_amount}/{amount} asset{plural(amount)}.')
+        self._log.info(f'Deleted: {post_amount}/{amount} asse'
+                       f't{plural(amount)}.')
 
     def set_mode(self, index):
         mode_label = self.modes[index]
@@ -319,13 +346,13 @@ class PymonkViewController:
 
     def set_limbs_mode(self):
         """Set limb mode."""
-        self.message('Limbs mode')
+        self._maya_view.message('Limbs mode')
         self.asset.set_limbs_mode()
         # self.maya_controller.set_maya_to_limbs_mode()
 
     def set_guides_mode(self):
         """Show Guides and Hide limbs, system and anim groups."""
-        self.message('Guides mode')
+        self._maya_view.message('Guides mode')
         self.asset.set_guides_mode()
         # self.maya_controller.set_maya_to_guides_mode()
 
@@ -333,16 +360,16 @@ class PymonkViewController:
         """
         Show Animation Controllers and Hide limbs, system and guides.
         """
-        self.message('Animation mode')
+        self._maya_view.message('Animation mode')
         self.asset.set_animation_mode()
         # self.maya_controller.set_maya_to_animation_mode()
 
     @undoable
     @show_error_dialog
     def mirror_limb_guides_with_custom_shapes(self):
-        for target_limb in self.model.limbs.target_limbs:
-            target_limb.mirror_guides(from_side=self.from_side,
-                                      mirror_vector=self.mirror_vector,
+        for target_limb in self._model.limbs.target_limbs:
+            target_limb.mirror_guides(from_side=self._model.from_side,
+                                      mirror_vector=self._model.mirror_vector,
                                       custom_shapes=True)
             # self.asset_controller.mirror_limb_guides(target_limb,
             #                                          custom_shapes=True)
@@ -351,11 +378,11 @@ class PymonkViewController:
     @show_error_dialog
     def mirror_asset_guides(self):
         asset = self.asset
-        self.progress_dialog.start(asset, asset.size)
-        asset.mirror_all_guides(from_side=self.from_side,
-                                mirror_vector=self.mirror_vector,
+        self._view.progress_dialog.start(asset, asset.size)
+        asset.mirror_all_guides(from_side=self._model.from_side,
+                                mirror_vector=self._model.mirror_vector,
                                 custom_shapes=False)
-        self.log.info('Asset Guides have been successfully mirrored.')
+        self._log.info('Asset Guides have been successfully mirrored.')
         # root = self.root_limb_model
         # self.asset_controller.recursive_mirror_limb_guides(
         #     root, from_side=SupaSide.LEFT, mirror_vector=(-1, 1, 1),
@@ -365,70 +392,15 @@ class PymonkViewController:
     @show_error_dialog
     def mirror_asset_guides_with_custom_shapes(self):
         asset = self.asset
-        self.progress_dialog.start(asset, asset.size)
-        asset.mirror_all_guides(from_side=self.from_side,
-                                mirror_vector=self.mirror_vector,
+        self._view.progress_dialog.start(asset, asset.size)
+        asset.mirror_all_guides(from_side=self._model.from_side,
+                                mirror_vector=self._model.mirror_vector,
                                 custom_shapes=True)
-        self.log.info('Asset Guides have been successfully mirrored.')
+        self._log.info('Asset Guides have been successfully mirrored.')
         # root = self.root_limb_model
         # self.asset_controller.recursive_mirror_limb_guides(
         #     root, from_side=SupaSide.LEFT, mirror_vector=(-1, 1, 1),
         #     custom_shapes=True)
-
-
-    def get_asset_edit_action_settings(self) -> List[Tuple[Callable, str]]:
-        raise DeprecationWarning('Please stop using')
-        return [(self.rename_asset, 'set_value'),
-                (self.select_and_apply_preset, 'preset'),
-                (self.mirror_asset_limbs, 'mirror_asset_limbs'),
-                (self.delete_asset_limbs, 'delete'),
-                ('Guides', 'asset_guides'),
-                (self.build_or_rebuild_asset_guides, 'asset_guides'),
-                (self.mirror_asset_guides, 'mirror_asset_guides'),
-                (self.mirror_asset_guides_with_custom_shapes,
-                 'mirror_asset_guides_with_custom_shapes'),
-                (self.delete_asset_guides, 'delete'),
-                ('Mod', 'eye'),
-                (self.build_or_rebuild_asset_mod, 'eye'),
-                (self.delete_asset_mod, 'delete'),
-                ('Rig', 'rig'),
-                (self.build_or_rebuild_asset_rig, 'rig'),
-                (self.delete_asset_rig, 'delete'),
-                ]
-
-    def get_limb_edit_action_settings(self) -> List[Tuple[Callable, str]]:
-        raise DeprecationWarning('Please stop using')
-        return [(self.add_child_limb_on_selected, 'add'),
-                (self.parent_selected_limbs, 'parent'),
-                (self.set_follower_limbs, 'follower'),
-                (self.add_limb_geometries_on_selected, 'geometries'),
-                (self.remove_limb_geometries_from_selected, 'geometries'),
-                # (self.controller.mirror_limb, 'mirror_limb'),
-                (self.delete_selected_limbs, 'delete'),
-                ('Guides', 'asset_guides'),
-                (self.create_or_rebuild_guides_on_selected, 'add'),
-                (self.mirror_limb_guides, 'mirror_limb_guides'),
-                (self.mirror_limb_guides_with_custom_shapes,
-                 'mirror_limb_guides_with_custom_shapes'),
-                (self.delete_target_limbs_guides, 'delete'),
-                ('Mod', 'eye'),
-                (self.create_limb_mod, 'eye'),
-                ('Rig', 'rig'),
-                (self.build_limb_rig, 'add'),
-                (self.connect_selected_anims_as_fk, 'fk'),
-                (self.connect_selected_anims_as_ik, 'ik'),
-                (self.connect_selected_anims_as_leader, 'leader'),
-                (self.connect_selected_anims_as_follower, 'follower'),
-                (self.reset_connected_fk_anims, 'fk'),
-                (self.reset_connected_ik_anims, 'fk'),
-                (self.reset_connected_leader_anims, 'leader'),
-                (self.reset_connected_follower_anims, 'follower'),
-                (self.delete_selected_limbs_rig, 'delete'),
-                ]
-
-    def get_asset_animate_action_settings(self) -> tuple:
-        return ((self.select_all, 'select'),
-                (self.reset_all, 'reset'))
 
     @measure_elapsed_time
     @show_error_dialog
@@ -440,33 +412,82 @@ class PymonkViewController:
             'Do you really want to delete the entire rig?')
         if dialog.exec_():
             self.show_progress_dialog('delete_asset_rig')
-            self._backup_skin_weights()
+            self.backup_skin_weights()
             self._delete_asset_rig(self.asset)
     # endregion
 
     # region Private Methods
-
-
-
-    @staticmethod
-    def _get_user_custom_shapes():
+    def _get_user_name_input(self) -> str:
         """
-        TODO - Remove? (UNUSED)
-        Ask user to choose if custom shapes should be mirrored
         Returns:
-
+            character name from the scene, and query it from user if None
         """
-        dialog = MirrorLimbsDialog('Would you like to mirror custom shapes or '
-                                   'keep circle with radius attribute '
-                                   'instead?')
-        result = dialog.exec_()
-        LOGGER.info(f'result: {result}')
-        if result:
-            return result
+        try:
+            asset_name = self.asset_name
+        except Exception as e:
+            LOGGER.warning(str(e))
+            asset_name = None
+            pass
+
+        pre_filled_name = ''
+        if asset_name:
+            pre_filled_name = asset_name
+        else:
+            try:
+                pre_filled_name = self._model.pipe.asset_name
+            except Exception as e:
+                LOGGER.warning(str(e))
+        return self._view.get_asset_name(pre_filled_name)
+
+    @log_time_and_status
+    def _build_asset_rig(self, asset: Asset, rebuild: bool = False,
+                         auto_skin=True):
+        """
+        - Build the rig controllers for every limb of the asset
+        - constrain the msh_grp to the fly anim controller (optional).
+        (you need to create an asset and build its guides first).
+        Args:
+            asset: Pymonk MayaAsset instance.
+            rebuild: Set to True for rebuild mode.
+            auto_skin: Set to True to automatically re apply skin weights on
+            geometries members of the all_skin set.
+        """
+        particle = 're -' if rebuild else ''
+        self._maya_view.close_node_editor()
+        # LOGGER.flush_log_file()
+
+        self._view.progress_dialog.start(asset, asset.size)
+
+        asset.build_all_rig(actorize_msh_grp=self._model.constraint_msh_grp)
+
+        if auto_skin:
+            self._restore_skin_weights()
+
+        project_name = self._model.pipe.project_name
+        self._run_asset_patch(project_name, asset)
+
+        self.set_animation_mode()
+
+    @measure_elapsed_time
+    @undoable
+    def _build_or_rebuild_asset_rig(self, asset):
+        """
+        Create or rebuild asset rig for every limb of the asset.
+        """
+        try:
+            self._build_asset_rig(asset=asset)
+        except ExistingRigError as e:
+            if self._view.get_user_confirm(f'{e}\nWould you like to rebuild '
+                                         f'them?'):
+                self.backup_skin_weights()
+                self._delete_asset_rig(asset)
+                self._build_asset_rig(asset, rebuild=True)
+            else:
+                self._report.print_final_report()
+                raise e
 
     def _run_asset_patch(self, project_name: str, asset: Asset) -> bool:
         """
-
         Args:
             project_name: project name str.
             asset: MayaAsset instance.
@@ -474,20 +495,19 @@ class PymonkViewController:
         Returns:
             True if a patch has been run, False otherwise.
         """
-
-        self.progress_dialog.start(asset, 1)
-        self.log.info('Running asset patch')
+        self._view.progress_dialog.start(asset, 1)
+        self._log.info('Running asset patch')
 
         patch = get_asset_patch_function(project_name, asset.name)
         if patch:
-            self.log.info(f'Running asset patch function: {patch}')
+            self._log.info(f'Running asset patch function: {patch}')
             patch()
-            self.progress_dialog.increment_progress()
-            self.log.info(f'Asset Patch has been successfully ran on asset: '
+            self._view.progress_dialog.increment_progress()
+            self._log.info(f'Asset Patch has been successfully ran on asset: '
                           f'{asset.name}.')
             return True
         else:
-            self.log.warning(f'No Patch could be found from project_name: '
+            self._log.warning(f'No Patch could be found from project_name: '
                              f'{project_name}, asset: {asset.name}.')
             return False
 
@@ -496,20 +516,20 @@ class PymonkViewController:
         If a non-empty all_skin_set has geometry members, tries to import
         saves skin weights on them.
         """
-        scene = self.maya_controller
-        all_skin_set_members = scene.all_skin_set_members
+        all_skin_set_members = self._skinning_facade.all_skin_set_members
         if not all_skin_set_members:
             return
 
         amount = len(all_skin_set_members)
-        self.progress_dialog.start(scene, amount)
-        self.log.info(f'Restoring skin weights on {amount} geometries.')
+        self._view.progress_dialog.start(all_skin_set_members, amount)
+        self._log.info(f'Restoring skin weights on {amount} geometries.')
         try:
-            scene.import_skin_weight_on_items(all_skin_set_members)
+            self._skinning_facade.import_skin_weight_on_items(
+                    all_skin_set_members)
         except Exception as e:
-            self.log.warning(str(e))
+            self._log.warning(str(e))
         finally:
-            self.log.info('Successfully restored skin weights.')
+            self._log.info('Successfully restored skin weights.')
 
     def _create_sized_asset_guides_and_msh_grp_from_selection(self):
         """
@@ -535,7 +555,7 @@ class PymonkViewController:
         steps = [(self.build_all_guides, (asset, height, size)),
                  (self.build_all_mod, (asset, selected_transforms))]
         depth = len(steps)
-        self.progress_dialog.start(asset.root.progress, depth)
+        self._view.progress_dialog.start(asset.root.progress, depth)
 
         for i, (step, args )in enumerate(steps):
             step(*args)
@@ -543,51 +563,26 @@ class PymonkViewController:
         return asset
 
     @log_time_and_status
-    def _build_asset_rig(self, asset: Asset, rebuild: bool = False,
-                         auto_skin=True):
+    def _build_asset_mod(self, asset, rebuild=False):
         """
-        - Build the rig controllers for every limb of the asset
-        - constrain the msh_grp to the fly anim controller (optional).
-        (you need to create an asset and build its guides first).
-        Args:
-            asset: Pymonk MayaAsset instance.
-            rebuild: Set to True for rebuild mode.
-            auto_skin: Set to True to automatically re apply skin weights on
-            geometries members of the all_skin set.
+        - Build the mod geometries for every limb of the asset (you need to
+        create an asset and build its guides first).
         """
-        particle = 're -' if rebuild else ''
+        # particle = 're -' if rebuild else ''
         self._maya_view.close_node_editor()
         # LOGGER.flush_log_file()
+        self._view.progress_dialog.start(asset, asset.size)
+        asset.build_all_mod()
 
-        self.progress_dialog.start(asset, asset.size)
+        # self.log.info(f'Asset Mod has been successfully {particle}built.')
 
-        asset.build_all_rig(actorize_msh_grp=self.constraint_msh_grp)
-
-        if auto_skin:
-            self._restore_skin_weights()
-
-        project_name = self.pipe_controller.project_name
-        self._run_asset_patch(project_name, asset)
-
-        self.set_animation_mode()
-
-    @measure_elapsed_time
-    @undoable
-    def _build_or_rebuild_asset_rig(self, asset):
+    @log_time_and_status
+    def _delete_asset_mod(self, asset):
         """
-        Create or rebuild asset rig for every limb of the asset.
+        Delete the rig for every limb of the asset
         """
-        try:
-            self._build_asset_rig(asset=asset)
-        except ExistingRigError as e:
-            rebuild = get_user_confirm(f'{e}\nWould you like to rebuild them?')
-            if rebuild:
-                self._backup_skin_weights()
-                self._delete_asset_rig(asset)
-                self._build_asset_rig(asset, rebuild=True)
-            else:
-                self.report.print_final_report()
-                raise e
+        self._view.progress_dialog.start(asset, asset.size)
+        asset.delete_all_mod()
 
     @measure_elapsed_time
     @undoable
@@ -604,32 +599,32 @@ class PymonkViewController:
                 self._delete_asset_mod(asset=asset)
                 self._build_asset_mod(asset=asset, rebuild=True)
             else:
-                self.report.print_final_report()
+                self._report.print_final_report()
                 raise e
 
     @measure_elapsed_time
     @log_time_and_status
-    def _backup_skin_weights(self):
+    def backup_skin_weights(self):
         """
         Save skin weights from every geometry that is a member of the
         all_skin_set.
         """
-        amount = len(self.skin_controller.all_skin_set_members)
-        self.progress_dialog.start(self.skin_controller, amount)
-        self.log.debug(f'all_skin_set has: {amount} member geometries.')
+        amount = len(self._skinning_facade.all_skin_set_members)
+        self._view.progress_dialog.start(self.skin_controller, amount)
+        self._log.debug(f'all_skin_set has: {amount} member geometries.')
         try:
-            self.skin_controller.export_all_skin_set_members_skin_weights()
-            self.log.info('Successfully exported skin weights.')
+            self._skinning_facade.export_all_skin_set_members_skin_weights()
+            self._log.info('Successfully exported skin weights.')
         except NoAllSkinSetMembersError as e:
-            self.log.warning(str(e))
+            self._log.warning(str(e))
 
     @measure_elapsed_time
     def _delete_asset_rig(self, asset: Asset):
         """
         Delete the rig for every limb of the asset
         """
-        self.progress_dialog.start(asset, asset.size)
-        self.log.info('Deleting asset rig')
+        self._view.progress_dialog.start(asset, asset.size)
+        self._log.info('Deleting asset rig')
         asset.delete_all_rig()
-        self.log.info('Asset Rig has been successfully deleted.')
+        self._log.info('Asset Rig has been successfully deleted.')
     # endregion

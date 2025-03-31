@@ -2,9 +2,6 @@ from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.decorators import undoable
 
-
-from smks_core.src.pymonk.core.limbs.settings.tools import (
-    get_default_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 

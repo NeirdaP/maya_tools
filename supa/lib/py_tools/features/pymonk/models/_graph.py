@@ -1,7 +1,7 @@
 from qtpy.QtGui import QPixmap
 
-from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_edge import Edge
@@ -9,7 +9,7 @@ from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_node import GraphNode
 
 
-class GraphModel(BaseMVCModel):
+class PymonkGraphModel(BaseMVCModel):
 
     def __init__(self):
         self._edges = set()

@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QAction
 
-from .context_menu import ContextMenu
+from smks_core.src.qt.widgets.context_menu import ContextMenu
 
 
 class AssetEditMenu(ContextMenu):
