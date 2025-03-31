@@ -48,25 +48,6 @@ def find_scene_object(node, nodes_to_check):
     if not related:
         return []
 
-    """
-    related = cmds.ls(node)     # This only returns for an exact name match, partial or namespace doesn't work
-    if not related:
-        if "." not in node:
-            related = cmds.ls("*:{}*".format(node))  # for shapeDeformed
-            shapes = get_shapes(related)
-        else:
-            # for object faces
-            node_name = node.split(".")[0]
-            node_attr = node.split(".")[1:]
-            related = cmds.ls("*:{}*.{}".format(node_name, ".".join(node_attr)))
-            shapes = get_faces(related)
-        if not shapes:
-            return []
-
-        return shapes
-    else:  # found
-        return get_shapes(related)
-    """
     return get_shapes(related)
 
 def get_meta_file(scene_path):
@@ -86,8 +67,7 @@ def get_assigned(material_name):
             print("WARNING: Material {} is assigned on a faceset in scene: {}. "
                   "Material will be reassigned to the full mesh.".format(material_name, obj))
         objects.append(re.sub(facesets_regex, "", obj).split(":")[-1])
-    
-    #objects = [re.sub("\.f\[.*\]", "", obj).split(":")[-1] for obj in cmds.ls(selection=True)]
+            
     cmds.select(current_selection)
     LOGGER.info(objects)
     return objects or []
@@ -184,6 +164,7 @@ def import_shaders(files):
         cmds.file(filename, i=True, type="mayaAscii", renameAll=True, namespace=DK_SHADER_namespace)
 
     cmds.undoInfo(openChunk=True)
+    prompt_once = True
     for filename in files:
         meta_filename = get_meta_file(filename)
         shaders = []
@@ -191,19 +172,33 @@ def import_shaders(files):
             shaders = json.load(fp)
 
         for shader in shaders:
-            shader_name = shader['name']
+            shader_name = DK_SHADER_namespace + ':' + shader['name']
+            shapes = []
             for node in shader.get('obj', []):
                 # find the object (sceneObj) in the scene corresponding to the one listed in the metadata (metaObj)
-                shapes = find_scene_object(node, nodes_to_check)
+                shapes.extend(find_scene_object(node, nodes_to_check))
 
-                if not shapes:
+            if not shapes:
+                if prompt_once:
+                    response = cmds.confirmDialog( title='Confirm', message="At least one imported shader, {}, is not assigned to any meshes in the scene. " \
+                                                  "Would you like to keep or delete such shaders?".format(shader_name), button=['Keep','Delete'])
+                    prompt_once = False
+
+                if response == "Delete":
+                    to_remove = cmds.listConnections("{}.surfaceShader".format(shader_name))
+                    to_remove.append(shader_name)
+                    try:
+                        cmds.delete(to_remove)
+                    except Exception:
+                        print("Failed to delete nodes from scene: {}".format(to_remove))
+                else:
                     print("Warning: no meshes in selection correspond to assignment for shader {} in the json! Skipping...".format(shader_name))
                     LOGGER.warning("%s not found in the scene !!" % node)
-                    continue
+                continue
 
-                for shape in shapes:
-                    # assign the new shader
-                    cmds.sets(shape, e=True, forceElement=DK_SHADER_namespace + ':' + shader_name)
+            for shape in shapes:
+                # assign the new shader
+                cmds.sets(shape, e=True, forceElement=shader_name)
 
     cmds.undoInfo(closeChunk=True)
 
