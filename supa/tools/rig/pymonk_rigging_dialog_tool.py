@@ -3,7 +3,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class PymonkPanel(AMTool):
+class PymonkRiggingDialogTool(AMTool):
     """
     <p>
     <h3>Pymonk Panel</h3>
@@ -39,4 +39,4 @@ class PymonkPanel(AMTool):
         run_pymonk()
 
 
-PymonkPanel(get_toolbox_for(__file__))
+PymonkRiggingDialogTool(get_toolbox_for(__file__))

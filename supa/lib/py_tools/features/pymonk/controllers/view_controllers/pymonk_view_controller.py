@@ -25,6 +25,7 @@ from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import \
     create_maya_asset
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     get_root_limb_models, delete_root_limb_models)
+from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
@@ -102,6 +103,10 @@ class PymonkViewController:
             view.delete_asset_clicked: self.delete_asset,
             view.rename_asset_clicked: self._asset_controller.rename_asset,
 
+            view.constraint_msh_grp_changed: model.set_constraint_msh_grp,
+            view.create_fly_changed: model.set_create_fly,
+            view.create_cog_changed: model.set_create_cog,
+
             # ActorizeDialog
             view.actorize_clicked: self.actorize,
             view.create_asset_and_guides_clicked:
@@ -129,8 +134,6 @@ class PymonkViewController:
     @property
     def selected_transforms(self):
         return self._maya_scene.selected_transforms
-
-
     # endregion
 
     # region Static Methods
@@ -160,6 +163,11 @@ class PymonkViewController:
     # region Public Methods
     def show_view(self):
         self._view.show()
+
+    def initialize(self):
+        # self.view.set_controller(self)
+        connect_signals_to_slots(self._signal_to_slot_dict)
+        self.show_view()
 
     def show_progress_dialog(self, title: str=None):
         if title:

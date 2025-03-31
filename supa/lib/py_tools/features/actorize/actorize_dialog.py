@@ -8,14 +8,23 @@ from smks_core.src.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.factories.dialog_factory import \
-    DialogFactory
+from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog\
+    import ProgressOverviewDialog
 
 
 class ActorizeDialog(MayaDialog):
     """Pymonk Actorize Dialog."""
     ui_name = 'Pymonk Actorize'
     icon_name = 'pymonk_yellow'
+
+    create_asset_clicked = Signal()
+    delete_asset_clicked = Signal()
+    rename_asset_clicked = Signal()
+    selected_asset_name_changed = Signal(str)
+
+    constraint_msh_grp_changed = Signal(bool)
+    create_fly_changed = Signal(bool)
+    create_cog_changed = Signal(bool)
 
     actorize_clicked = Signal()
     create_asset_and_guides_clicked = Signal()
@@ -24,7 +33,8 @@ class ActorizeDialog(MayaDialog):
 
     def __init__(self):
         super().__init__()
-        self._dialog_factory = DialogFactory()
+
+        self._progress_dialog = ProgressOverviewDialog('Pymonk Log', self)
 
         self.setLayout(QGridLayout())
 
@@ -38,8 +48,16 @@ class ActorizeDialog(MayaDialog):
                                         signal=self.unactorize_clicked)
 
         self._constraint_msh_grp_check_box = QCheckBox(parent=self)
+        self._constraint_msh_grp_check_box.stateChanged.connect(
+                self.constraint_msh_grp_changed.emit)
+
         self._create_fly_check_box = QCheckBox(parent=self)
+        self._create_fly_check_box.stateChanged.connect(
+                self.create_fly_changed.emit)
+
         self._create_cog_check_box = QCheckBox(parent=self)
+        self._create_cog_check_box.stateChanged.connect(
+                self.create_cog_changed.emit)
 
         sequential_buttons_layout = QVBoxLayout()
         for button in (create_asset_and_guides_btn,
@@ -67,16 +85,11 @@ class ActorizeDialog(MayaDialog):
         self.setLayout(self.layout())
 
     @property
-    def create_cog(self):
-        return self._create_cog_check_box.state()
+    def progress_dialog(self):
+        return self._progress_dialog
 
-    @property
-    def create_fly(self):
-        return self._create_fly_check_box.state()
-
-    @property
-    def constraint_msh_grp(self):
-        return self._constraint_msh_grp_check_box.state()
+    def show_progress_dialog(self):
+        self._progress_dialog.show()
 
     def set_create_fly(self, state: bool):
         self._create_fly_check_box.setChecked(state)

@@ -2,8 +2,8 @@ from . import comet_menu
 from . import am_menu
 from . import rig_menu
 
-from . import actorize_dialog
-from . import pymonk_panel
+from . import actorize_dialog_tool
+from . import pymonk_rigging_dialog_tool
 from . import rigging_tool
 
 from . import copy_skin

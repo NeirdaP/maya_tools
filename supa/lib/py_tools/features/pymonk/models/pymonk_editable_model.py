@@ -10,31 +10,33 @@ from supa.lib.py_tools.features.pymonk.models.read_only_model import (
 class PymonkEditableModel(PymonkReadOnlyModel):
 
     # region Public Methods
-    def set_root_limb_model_index(self, index):
+    def set_root_limb_model_index(self, index: int):
+        check_type(index, int, 'index')
         self._current_root_limb_model_index = index
         LOGGER.info(f'self.current_root_limb_index: {index}')
 
-    def set_constraint_msh_grp(self, value):
-        check_type(value, int, 'constraint_msh_grp value')
-        self._constraint_msh_grp = value
+    def set_constraint_msh_grp(self, state: bool):
+        check_type(state, bool, 'state')
+        self._constraint_msh_grp = state
+        LOGGER.info(f'self.constraint_msh_grp: {self.constraint_msh_grp}')
 
-    def set_create_fly(self, value):
-        check_type(value, int, 'create_fly value')
-        self._create_fly = value
+    def set_create_fly(self, state: bool):
+        check_type(state, bool, 'state')
+        self._create_fly = state
         LOGGER.info(f'self.create_fly: {self.create_fly}')
 
-    def set_create_cog(self, value):
-        check_type(value, int, 'create_cog value')
-        self._create_cog = value
+    def set_create_cog(self, state: bool):
+        check_type(state, bool, 'state')
+        self._create_cog = state
         LOGGER.info(f'self.create_cog: {self.create_cog}')
 
-    def set_delete_memory_locs(self, value):
-        check_type(value, int, 'value')
-        self._delete_memory_locs = value
+    def set_delete_memory_locs(self, state: bool):
+        check_type(state, bool, 'state')
+        self._delete_memory_locs = state
 
-    def set_delete_protected_groups(self, value):
-        check_type(value, int, 'value')
-        self._delete_protected_groups = value
+    def set_delete_protected_groups(self, state: bool):
+        check_type(state, bool, 'state')
+        self._delete_protected_groups = state
 
     def set_from_side(self, side):
         if not side in MIRROR_SIDES:
