@@ -1,33 +1,38 @@
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Type
 
 from qtpy.QtCore import Signal, QPoint
 
+from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from supa.lib.py_tools.features.pymonk.views.blocks.body.pymonk_body_widget\
     import PymonkBodyWidget
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.badge_graph_nodes import BadgeGraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.limb_graph_nodes import LimbNode
 from supa.lib.py_tools.features.pymonk.views.blocks.headers.pymonk_header\
     import PymonkHeader
 from supa.lib.py_tools.features.pymonk.views.context_menus.\
     selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.features.pymonk.views.dialogs.\
-    _abstract_graph_view_dialog import _AbstractGraphViewDialog
 
 from supa.lib.py_tools.features.pymonk.views.blocks.footers.\
     pymonk_footer_layout import PymonkFooterWidget
-from supa.lib.py_tools.features.pymonk.views.dialogs.name_input_dialog import (
-    NameInputDialog)
+from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_view_dialog\
+    import _AbstractViewDialog
+
 from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog\
     import ProgressOverviewDialog
 from supa.lib.py_tools.features.pymonk.views.utils import LimbAttributeChange
 
 
-class MainRiggingWindow(_AbstractGraphViewDialog):
+class MainRiggingWindow(_AbstractViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'PyMonk - Supamonks Python Auto rigging System (beta)'
     icon_name = 'pymonk_yellow'
@@ -38,6 +43,10 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
     delete_asset_clicked = Signal()
     rename_asset_clicked = Signal()
     selected_asset_name_changed = Signal(str)
+
+    constraint_msh_grp_changed = Signal(bool)
+    create_fly_changed = Signal(bool)
+    create_cog_changed = Signal(bool)
 
     # ActorizeDialog PlaceHolders
     actorize_clicked = Signal()
@@ -92,6 +101,10 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
 
     # region Properties
     @property
+    def _scene(self):
+        return self._body.scene
+
+    @property
     def hovered_graph_nodes(self) -> List[GraphNode]:
         return self.asset_edit_widget.hovered_graph_nodes
 
@@ -119,6 +132,23 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
     # endregion
 
     # region Public Methods
+    def draw_limb(self, parent: LimbNode, read_only: bool=True):
+        return self._scene.draw_limb(parent, read_only)
+
+    def draw_badge(self, badge_type: Type[BadgeGraphNode],
+                  parent: GraphNode=None):
+        return self._scene.draw_badge(badge_type, parent=parent)
+
+    def draw_background(self, path: str, pos: Vector2, scale: float):
+        return self._scene.draw_background(path, QPoint(pos), scale)
+
+    def draw_line(self, p1: Vector2, p2: Vector2, color: IntegerColor):
+        return self._scene.draw_line(p1, p2, color)
+
+    def draw_relationship(self, parent: GraphNode, child: GraphNode,
+                          color: IntegerColor):
+        return self._scene.draw_relationship(parent, child, color)
+
     def enable_graph(self):
         self._body.set_enabled(True)
 
@@ -152,22 +182,6 @@ class MainRiggingWindow(_AbstractGraphViewDialog):
         limb_type_menu = SelectContextMenu(limb_names, parent=self)
         limb_type = self.place_and_open_context_menu(limb_type_menu)
         return limb_type
-
-    def get_asset_name(self, asset: str=Optional[str]) -> str:
-        """
-        Run an InputDialog to ask the User to type a name
-        Args:
-            asset: asset_name
-
-        Returns:
-            char name
-        """
-        name_dialog = NameInputDialog(name=asset, parent=self)
-        if name_dialog.exec_():
-            asset_name = name_dialog.textValue()
-            return asset_name
-        else:
-            raise NameError('Unable to get character name.')
 
     def show_progress_dialog(self):
         self._progress_dialog.show()

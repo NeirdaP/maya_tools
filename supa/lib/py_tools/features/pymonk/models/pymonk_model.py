@@ -31,7 +31,6 @@ class PymonkModel:
         self._protected_groups: bool = True
         self._delete_protected_groups: bool = False
         self._delete_memory_locs: bool = False
-        self._read_only = False  # Is the view read only? True for Pycoeur
         self._refresh = True  # Deprecated (used when changing tabs)
 
         # vectors

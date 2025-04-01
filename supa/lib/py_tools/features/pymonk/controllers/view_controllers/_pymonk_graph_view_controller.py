@@ -202,44 +202,6 @@ class _PymonkGraphViewController(BaseMVCController):
         """
         self._landmarks.append(item)
 
-    def get_limb_model_from_node(self, node) -> Optional[MayaLimbModel]:
-        """
-        Args:
-            node: graph node
-
-        Returns:
-            the MayaLimbModel associated with given graph node instance in the
-            self._nodes dict.
-        """
-        if node is None:
-            return None
-
-        if isinstance(node, LimbNode):
-            try:
-                limb_model = self.graph_to_maya_node.get(node)
-            except StopIteration:
-                raise UnregisteredNodeError(
-                        f'Unable to get limb_model from node '
-                        f'{node}. Please register node with '
-                        f'the register_node() method.')
-        elif isinstance(node, BackgroundGraphicsPixmapItem):
-            try:
-                limb_model = self._pixmaps.get(node)
-            except StopIteration:
-                raise UnregisteredNodeError(
-                        f'Unable to get limb_model from node '
-                        f'{node}. Please register node with '
-                        f'the register_node() method.')
-        else:
-            raise TypeError(f'Expected a node of type: {LimbNode} or '
-                            f'{BackgroundGraphicsPixmapItem}, got: '
-                            f'{type(node)}.')
-
-        if limb_model is None:
-            raise RuntimeError(f'Expected a limb_model from node {node}, got '
-                               f'{limb_model}.')
-        return limb_model
-
     def set_edges_display(self, state):
         self.view.current_graph.set_edges_display(state)
 
@@ -421,7 +383,7 @@ class _PymonkGraphViewController(BaseMVCController):
         """
         positions_to_update = self.positions_to_update
         for node, position in positions_to_update:
-            limb_model = self.get_limb_model_from_node(node)
+            limb_model = self.model.get_limb_model_from_node(node)
             if isinstance(node, GraphNode):
                 # limb = ExtendedMayaLimb(limb_model)
                 parent_limb_model = get_parent_limb_model(limb_model)
@@ -464,7 +426,7 @@ class _PymonkGraphViewController(BaseMVCController):
         """
         positions_to_update = self.positions_to_update
         for node, position in positions_to_update:
-            limb_model = self.get_limb_model_from_node(node)
+            limb_model = self.model.get_limb_model_from_node(node)
             assert isinstance(limb_model, MayaLimbModel), (
                 f'Expected a MayaLimbModel, got : {limb_model} of type: ' 
                 f'{type(limb_model)}.')
@@ -512,14 +474,14 @@ class _PymonkGraphViewController(BaseMVCController):
         return self.get_limb_models_from_nodes(selected_graph_nodes)
 
     def set_background_scale(self, pixmap_item):
-        limb_model = self.get_limb_model_from_node(pixmap_item)
+        limb_model = self.model.get_limb_model_from_node(pixmap_item)
         asset = get_maya_asset_from_root_limb_model(limb_model)
         background_scale_dialog = BackgroundScaleDialog(asset, pixmap_item,
                                                         self.view)
         background_scale_dialog.exec_()
 
     def get_limb_models_from_nodes(self, nodes):
-        return [self.get_limb_model_from_node(node) for node in nodes if
+        return [self.model.get_limb_model_from_node(node) for node in nodes if
                 isinstance(node, LimbNode)]
     # endregion
 
@@ -548,6 +510,7 @@ class _PymonkGraphViewController(BaseMVCController):
         Returns:
 
         """
+        check_type(limb, MayaLimb, 'limb')
         node = self.view.draw_limb(parent=parent_node,
                                    read_only=self.model.read_only)
         # node.setSelected(True)
@@ -636,7 +599,7 @@ class _PymonkGraphViewController(BaseMVCController):
                                                          color=color,
                                                          position=slots[i],
                                                          label=label)
-                    self.register_node(guide_node, guide)
+                    self.model.register_node(guide_node, guide)
                     guide_nodes_list.append(guide_node)
         return guide_nodes_list
 
@@ -729,7 +692,7 @@ class _PymonkGraphViewController(BaseMVCController):
                                  coordinates.y + limit.x)
                     line = self.view.draw_line(p1, p2,
                                                PrefColor.MAYA_WINDOW.value)
-                    self.model.register_landmark(line)
+                    # self.model.register_landmark(line)  # scene concern
 
     def _draw_landmarks(self, grid_size, grid_step):
         """Draw Landmarks (perpendicular dark grey axis lines)"""
@@ -739,7 +702,7 @@ class _PymonkGraphViewController(BaseMVCController):
         p2_b = Vector2(0, grid_size)
         for p1, p2 in ((p1_a, p2_a), (p1_b, p2_b)):
             line = self.view.draw_line(p1, p2, PrefColor.DARK_GREY.value)
-            self.register_landmark(line)
+            # self.register_landmark(line)
 
     def _draw_grid(self, grid_size: int, grid_step: int):
         grid_size *= grid_step
@@ -798,7 +761,8 @@ class _PymonkGraphViewController(BaseMVCController):
         Select limb_models based on graph_nodes currently selected in the view.
         """
         LOGGER.info(f'nodes: {nodes}')
-        limb_models = [self.get_limb_model_from_node(node) for node in nodes]
+        limb_models = [self.model.get_limb_model_from_node(node) for node in
+                       nodes]
         # selected_limb_models = self.get_selected_limb_models()
         select_items(limb_models)
     # endregion

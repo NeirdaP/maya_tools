@@ -1,22 +1,35 @@
+from typing import Optional
+
+from pymel.core import PyNode
 from qtpy.QtGui import QPixmap
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.background_pixmap import \
+    BackgroundGraphicsPixmapItem
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.exceptions import \
+    UnregisteredNodeError
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_edge import Edge
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.limb_graph_nodes import \
+    LimbNode
 
 
 class PymonkGraphModel(BaseMVCModel):
 
     def __init__(self):
         self._edges = set()
-
+        self._read_only = False
         self._graph_to_maya_node = {}
         self._pixmap_to_limb_model = {}
         self._landmarks = []
+
+    @property
+    def read_only(self):
+        return self._read_only
 
     # region Public Method
     def register_node(self, node: GraphNode, limb_model: MayaLimbModel):
@@ -30,6 +43,42 @@ class PymonkGraphModel(BaseMVCModel):
         # Verify that node has been correctly registered
         self._check_node(node, limb_model)
 
+    def get_maya_node(self, graph_node: GraphNode) -> PyNode:
+        try:
+            return self._graph_to_maya_node[graph_node]
+        except StopIteration:
+            raise UnregisteredNodeError(f'Unable to get limb_model from '
+                                        f'graph_node {graph_node}. Please '
+                                        f'register node with the '
+                                        f'register_node() method.')
+
+
+    def get_limb_model_from_node(self, node) -> Optional[MayaLimbModel]:
+        """
+        Args:
+            node: graph node
+
+        Returns:
+            the MayaLimbModel associated with given graph node instance in the
+            self._nodes dict.
+        """
+        if node is None:
+            return None
+
+        if isinstance(node, LimbNode):
+            limb_model = self.get_maya_node(node)
+        elif isinstance(node, BackgroundGraphicsPixmapItem):
+            limb_model = self.get_pixmap(node)
+        else:
+            raise TypeError(f'Expected a node of type: {LimbNode} or '
+                            f'{BackgroundGraphicsPixmapItem}, got: '
+                            f'{type(node)}.')
+
+        if limb_model is None:
+            raise ValueError(f'Expected a limb_model from node {node}, got '
+                               f'{limb_model}.')
+        return limb_model
+
     def clear_nodes(self):
         self._graph_to_maya_node = {}
 
@@ -42,6 +91,15 @@ class PymonkGraphModel(BaseMVCModel):
 
         # Verify that pixmap_item has been correctly registered
         self._check_pixmap(pixmap_item, limb_model)
+
+    def get_pixmap(self, pixmap_item: BackgroundGraphicsPixmapItem):
+        try:
+            return self._pixmap_to_limb_model[pixmap_item]
+        except StopIteration:
+            raise UnregisteredNodeError(f'Unable to get limb_model from '
+                                        f'pixmap_item {pixmap_item}. Please '
+                                        f'register node with the '
+                                        f'register_pixmap() method.')
 
     def register_edge(self, edge: Edge):
         self._edges.add(edge)

@@ -10,6 +10,10 @@ class PymonkReadOnlyModel(PymonkModel):
     @property
     def pipe(self):
         return self._pipe
+
+    @property
+    def read_only(self):
+        return self._graph.read_only
     
     @property
     def auto_refresh(self) -> bool:

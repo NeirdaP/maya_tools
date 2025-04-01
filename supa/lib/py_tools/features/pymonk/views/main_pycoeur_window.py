@@ -1,13 +1,15 @@
+from supa.lib.py_tools.features.pymonk.views.blocks.body.picker_body_widget import \
+    PycoeurBodyWidget
 from supa.lib.py_tools.features.pymonk.views.blocks.headers.pycoeur_header import \
     PycoeurHeader
-from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_graph_view_dialog import _AbstractGraphViewDialog
 
-from supa.lib.py_tools.features.pymonk.view.body.picker_body_widget import (
-    PycoeurBodyWidget)
+
 from supa.lib.py_tools.features.pymonk.views.blocks.footers.pycoeur_footer_layout import PycoeurFooterWidget
+from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_view_dialog import \
+    _AbstractViewDialog
 
 
-class MainPycoeurWindow(_AbstractGraphViewDialog):
+class MainPycoeurWindow(_AbstractViewDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'pycoeur_view'
     icon_name = 'pycoeur'

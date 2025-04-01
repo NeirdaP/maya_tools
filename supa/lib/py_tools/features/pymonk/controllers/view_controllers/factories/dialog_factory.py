@@ -63,7 +63,7 @@ class DialogFactory:
             raise NameError('Unable to get custom limb type.')
 
     def get_limb_loc_from_node(self, node):
-        return self._view.get_limb_model_from_node(node)
+        return self._model.graph.get_limb_model_from_node(node)
 
     # Eye methods
     def get_source_shape(self, source_msh) -> Mesh:

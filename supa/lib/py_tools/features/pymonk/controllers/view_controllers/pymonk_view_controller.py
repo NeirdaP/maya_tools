@@ -47,6 +47,7 @@ from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import \
     DialogLogHandler
 from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import \
     PymonkEditableModel
+from supa.lib.py_tools.features.pymonk.views.utils import get_asset_name
 
 from supa.lib.py_tools.projects.config import get_asset_patch_function
 from smks_core.src.qt.decorators import show_error_dialog
@@ -268,7 +269,7 @@ class PymonkViewController:
         if not self._model.create_fly:
             asset.root.segments = 2
 
-        if self._view.create_cog:
+        if self._model.create_cog:
             asset.structure.add_child_limb(asset.root,
                                            get_limb_settings('cog'))
         return asset
@@ -281,6 +282,12 @@ class PymonkViewController:
         self._build_asset_mod(asset)
         asset.add_msh_grp_content(selected_transforms)
 
+    def unactorize_msh_grp(self):
+        self.asset.build_all_rig()
+        for builder in self.rig_builders:
+            if hasattr(builder, 'actorize_msh_grp'):
+                builder.unactorize_msh_grp()
+
     def unactorize(self):
         """
         Remove all controllers, guides, mod and limbs that had previously
@@ -291,8 +298,8 @@ class PymonkViewController:
         if not asset:
             self._maya_view.message('No asset could be found in the scene.')
             return
-        asset.unactorize_msh_grp()
-        self.delete_asset_limbs()
+        self.unactorize_msh_grp()
+        self.delete_asset_limbs(asset=self.asset)
 
     def set_view_title_from_root_limb_model_index(self, index):
         """TODO - Remove"""
@@ -445,7 +452,34 @@ class PymonkViewController:
                 pre_filled_name = self._model.pipe.asset_name
             except Exception as e:
                 LOGGER.warning(str(e))
-        return self._view.get_asset_name(pre_filled_name)
+        return get_asset_name(pre_filled_name, parent=self._view)
+
+    @undoable
+    @show_error_dialog
+    @log_time_and_status
+    def delete_asset_limbs(self, asset):
+        """
+        Delete all children limbs of the root
+        """
+        message = ('You are about to delete all limbs from the scene and '
+                   'loose the asset structure.\nOnly the root limb will '
+                   'remain.\nDo you wish to continue?')
+        if not get_user_confirm(message):
+            cancel_message = 'Deletion cancelled by user.'
+            LOGGER.warning(cancel_message)
+            self.log.warning(cancel_message)
+            self._maya_view.message(cancel_message)
+            return
+
+        self.show_progress_dialog()
+
+        self._view.progress_dialog.start(asset, asset.size * 4)
+        LOGGER.info(f'self.protected_groups: '
+                    f'{self._model.delete_protected_groups}')
+        asset.delete_all_limbs(
+                memory_locs=self._model.delete_memory_locs,
+                protected_groups=self._model.delete_protected_groups)
+        self._root_limb_models = []
 
     @log_time_and_status
     def _build_asset_rig(self, asset: Asset, rebuild: bool = False,

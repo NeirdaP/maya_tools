@@ -380,10 +380,9 @@ class PymonkMainController:
             self._view_guides_facade._delete_asset_guides(
                     asset=self.selected_asset)
 
-    @update_asset_display
     def delete_asset_limbs(self):
-        self._view_asset_controller._delete_asset_limbs(
-                asset=self.selected_asset)
+        self._view_controller.delete_asset_limbs(asset=self.selected_asset)
+        self._update_current_asset_display()
 
     @undoable
     @show_error_dialog

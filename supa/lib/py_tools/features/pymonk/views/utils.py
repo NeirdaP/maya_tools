@@ -15,10 +15,30 @@ from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 
 from supa.lib.py_tools.features.pymonk.views.dialogs.mirror_limbs_dialog\
     import MirrorLimbsDialog
+from supa.lib.py_tools.features.pymonk.views.dialogs.name_input_dialog import \
+    NameInputDialog
 from supa.lib.py_tools.features.pymonk.views.widgets.limb_type_combo_box\
     import LimbTypeComboBox
 
 from smks_core.src.qt.widgets.combo_boxes.sides_combo_box import SidesComboBox
+
+
+def get_asset_name(asset: str = Optional[str], parent: QWidget=None) -> str:
+    """
+    Run an InputDialog to ask the User to type a name
+    Args:
+        asset: asset_name
+        parent: optional parent widget
+
+    Returns:
+        char name
+    """
+    name_dialog = NameInputDialog(name=asset, parent=parent)
+    if name_dialog.exec_():
+        asset_name = name_dialog.textValue()
+        return asset_name
+    else:
+        raise NameError('Unable to get character name.')
 
 
 def get_widget_type(attribute) -> Optional[Type[QWidget]]:

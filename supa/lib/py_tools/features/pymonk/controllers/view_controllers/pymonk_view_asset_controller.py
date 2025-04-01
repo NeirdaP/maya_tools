@@ -75,32 +75,6 @@ class PymonkViewAssetController:
     @undoable
     @show_error_dialog
     @log_time_and_status
-    def _delete_asset_limbs(self, asset):
-        """
-        Delete all children limbs of the root
-        """
-        message = (
-            'You are about to delete all limbs from the scene and loose the '
-            'asset structure.\nOnly the root limb will remain.\nDo you wish to'
-            ' continue?')
-        if not get_user_confirm(message):
-            cancel_message = 'Deletion cancelled by user.'
-            LOGGER.warning(cancel_message)
-            self.log.warning(cancel_message)
-            self.message(cancel_message)
-            return
-
-        self.show_progress_dialog()
-
-        self.progress_dialog.start(asset, asset.size * 4)
-        LOGGER.info(f'self.protected_groups: {self.delete_protected_groups}')
-        asset.delete_all_limbs(memory_locs=self.delete_memory_locs,
-                               protected_groups=self.delete_protected_groups)
-        self._root_limb_models = []
-
-    @undoable
-    @show_error_dialog
-    @log_time_and_status
     def rename_asset(self):
         """
         Rename existing asset by setting a new name in the Root
