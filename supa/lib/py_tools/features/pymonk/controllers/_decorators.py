@@ -72,8 +72,8 @@ def log_time_and_status(func):
         # Log start message
         message = get_message_from_function(func)
 
-        self.show_progress_dialog()
-        self.log.debug(message.start)
+        self._view.show_progress_dialog()
+        self._log.debug(message.start)
 
         # Record the start time
         start_time = time.time()
@@ -81,11 +81,11 @@ def log_time_and_status(func):
         try:
             # Execute the function
             result = func(self, *args, **kwargs)
-            self.log.info(f'{message.success} in '
+            self._log.info(f'{message.success} in '
                           f'{get_time_suffix(start_time)}')
             return result
         except Exception as e:
-            self.log.error(f'{message.fail} after '
+            self._log.error(f'{message.fail} after '
                            f'{get_time_suffix(start_time)}')
             raise e  # Re-raise the exception
     return wrapper

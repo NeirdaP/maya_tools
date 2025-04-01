@@ -44,6 +44,8 @@ from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _pymonk_graph_view_controller import _PymonkGraphViewController
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _pymonk_view_anim_facade import _PymonkViewAnimFacade
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.logger import \
+    PymonkLogger
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     pymonk_view_asset_controller import PymonkViewAssetController
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
@@ -72,16 +74,22 @@ class PymonkMainController:
         self._model = model
         self._view = view
 
+        self._logging = PymonkLogger()
+        self._logging.set_dialog(view.progress_dialog)
+
         self._assets_facade = AssetsFacade()
         self._maya_view = MayaViewFacade()
         self._guides_facade = PymonkGuidesFacade()
         self._anim_facade = _PymonkViewAnimFacade()
-
-        self._asset_controller = _PymonkAssetController()
-        self._view_asset_controller = PymonkViewAssetController()
         self._view_guides_facade = PymonkViewGuidesFacade()
 
-        self._view_controller = PymonkViewController(model, view)
+
+        self._asset_controller = _PymonkAssetController()
+        # self._view_asset_controller = PymonkViewAssetController(view,
+        #                                                         self._logging)
+        self._view_controller = PymonkViewController(model, view,
+                                                     self._logging)
+
         self._graph_controller = _PymonkGraphViewController(model.graph, view)
         self._context_menu_controller = ContextMenuController(view)
 
@@ -237,7 +245,7 @@ class PymonkMainController:
         self._view_controller.show_view()
 
     def create_asset(self):
-        asset = self._view_asset_controller.create_asset()
+        asset = self._view_controller.create_asset()
         self._update_current_asset_display()
         return asset
 
@@ -251,10 +259,10 @@ class PymonkMainController:
 
     def rename_asset(self):
         """
-        Rename existing asset by setting a new name in the
-        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
+        Run PymonkViewController.rename_asset() method and then update asset
+        display.
         """
-        self._view_asset_controller.rename_asset()
+        self._view_controller.rename_asset()
         self._update_current_asset_display()
 
     def select_and_apply_preset(self):
@@ -262,7 +270,7 @@ class PymonkMainController:
         Apply an asset preset like biped, quadruped insect or arachnid to the
         current asset.
         """
-        self._view_asset_controller.select_and_apply_preset()
+        self._view_controller.select_and_apply_preset()
         self._update_current_asset_display()
 
     def set_follower_limbs(self):
@@ -347,17 +355,16 @@ class PymonkMainController:
         """
         Mirror all sided limbs that should be mirrored
         """
-        self._view_asset_controller.mirror_asset_limbs()
+        self._view_controller.mirror_asset_limbs()
         self._update_current_asset_display()
 
-    @update_asset_display
     def import_asset_structure(self):
         """
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
-        self._view_asset_controller._import_asset_structure(
-                asset=self.selected_asset)
+        self._view_controller.import_asset_structure(self.selected_asset)
+        self._update_current_asset_display()
 
     @undoable
     @show_error_dialog
@@ -428,8 +435,8 @@ class PymonkMainController:
     (you need to create an asset and build its guides first).
         """
         self._view.show_progress_dialog('build_asset_rig')
-        self._view_controller._build_asset_rig(asset=self.selected_asset,
-                                               rebuild=rebuild)
+        self._view_controller.build_asset_rig(self.selected_asset,
+                                              rebuild=rebuild)
 
     @measure_elapsed_time
     @undoable

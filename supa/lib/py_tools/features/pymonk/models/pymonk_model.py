@@ -5,6 +5,8 @@ from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from supa.lib.py_tools.features.pymonk.models._graph import PymonkGraphModel
 from supa.lib.py_tools.features.pymonk.models._pipe import PymonkPipeModel
+from supa.lib.py_tools.features.skinning_panel.skin_view_model import \
+    SkinViewModel
 
 
 class PymonkModel:
@@ -17,6 +19,7 @@ class PymonkModel:
         super().__init__()
         self._graph = PymonkGraphModel()
         self._pipe = PymonkPipeModel()
+        self._skin = SkinViewModel()
 
         # Pymonk
         self._ui_naming_convention_name: str = DEFAULT_NAMING_CONVENTION_NAME

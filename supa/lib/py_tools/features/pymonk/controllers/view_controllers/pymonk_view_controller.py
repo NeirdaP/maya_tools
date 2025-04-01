@@ -1,5 +1,3 @@
-import logging
-
 from smks_core.src.exceptions import NoAllSkinSetMembersError
 
 from smks_core.src.logging import LOGGER
@@ -37,14 +35,14 @@ from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
 from supa.lib.py_tools.features.pymonk.controllers._decorators import (
     log_exception, log_time_and_status)
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
+    logger import PymonkLogger
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     pymonk_view_asset_controller import PymonkViewAssetController
 from supa.lib.py_tools.features.pymonk.facades.pymonk_view_guides_facade\
     import PymonkViewGuidesFacade
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _pymonk_view_mod_controller import _PymonkViewModWrapper
 from supa.lib.py_tools.features.pymonk.exceptions import NoAssetError
-from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import \
-    DialogLogHandler
 from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import \
     PymonkEditableModel
 from supa.lib.py_tools.features.pymonk.views.utils import get_asset_name
@@ -65,28 +63,29 @@ class PymonkViewController:
         GUIDES = 'Guides'
         ANIMS = 'Anims'
 
-    def __init__(self, model: PymonkEditableModel, view: ActorizeDialog):
+    def __init__(self, model: PymonkEditableModel, view: ActorizeDialog,
+                 logger: PymonkLogger):
         self._model = model
         self._view = view
 
-        # Create a logger and attach the handler
-        self._handler = DialogLogHandler()
-        self._handler.setLevel(logging.DEBUG)
-        self._handler.set_dialog(view.progress_dialog)
+        self._logging = logger
+        # self._logging.set_dialog(view.progress_dialog)  # done in Main Ctrl
 
-        self._log = logging.getLogger(__name__)
-        self._log.setLevel(logging.DEBUG)
-        self._log.addHandler(self._handler)
+        # Controllers
+        self._skin_controller = SkinViewController(model.skin, view)
+        self._asset_controller = PymonkViewAssetController(view, logger)
 
-        self._skin_controller = SkinViewController(model, view)
-        self._skinning_facade = SkinningFacade()
-        self._asset_controller = PymonkViewAssetController()
+        # Facades
         self._assets_facade = AssetsFacade()
         self._maya_scene = MayaSceneFacade()
         self._maya_view = MayaViewFacade()
+        self._skinning_facade = SkinningFacade()
         self._rigging_facade = MayaRiggingFacade()
+
+        # Services
         self._report = Report('Auto-rig', item_type='limb')
 
+        # Wrappers
         self._mod = _PymonkViewModWrapper()  # unused
         self._guides = PymonkViewGuidesFacade()  # unused
         self._anim = _PymonkViewAnimFacade()  # unused
@@ -125,8 +124,8 @@ class PymonkViewController:
         return self._skin_controller
 
     @property
-    def log(self):
-        return self._log
+    def _log(self):
+        return self._logging.log
 
     @property
     def asset(self):
@@ -175,6 +174,33 @@ class PymonkViewController:
             self._log.info(f'\n{title}')
         self._view.show_progress_dialog()
 
+    def rename_asset(self):
+        """
+        Rename existing asset by setting a new name in the
+        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
+        """
+        self._asset_controller.rename_asset()
+
+    def select_and_apply_preset(self):
+        """
+        Apply an asset preset like biped, quadruped insect or arachnid to the
+        current asset.
+        """
+        self._asset_controller.select_and_apply_preset()
+
+    def mirror_asset_limbs(self):
+        """
+        Mirror all sided limbs that should be mirrored
+        """
+        self._asset_controller.mirror_asset_limbs()
+
+    def import_asset_structure(self, asset):
+        """
+        Import Asset Structure from a json file that will replace current
+        limbs' configuration.
+        """
+        self._asset_controller.import_asset_structure(asset)
+
     def import_skin_weight_on_selected(self):
         """
         Import skin weights from all the selected deformable items into a
@@ -207,14 +233,23 @@ class PymonkViewController:
         - Build the rig controllers for every limb of the asset
         """
         self.show_progress_dialog('actorize')
-        LOGGER.info(f'self.handler.dialog: {self._handler.dialog}')
         self._log.info('Actorizing asset')
         self._create_sized_asset_guides_and_msh_grp_from_selection()
         self._build_asset_rig(asset=self.asset)
 
     @undoable
     @show_error_dialog
-    def build_asset_rig(self, rebuild=False):
+    def build_asset_rig(self, asset, rebuild=False):
+        """
+        - Build the rig controllers for every limb of the asset
+        - constrain the msh_grp to the fly anim controller (optional).
+    (you need to create an asset and build its guides first).
+        """
+        self._build_asset_rig(asset, rebuild=rebuild)
+
+    @undoable
+    @show_error_dialog
+    def build_rig(self, rebuild=False):
         """
         - Build the rig controllers for every limb of the asset
         - constrain the msh_grp to the fly anim controller (optional).
@@ -224,11 +259,17 @@ class PymonkViewController:
 
     @measure_elapsed_time
     @undoable
-    def build_or_rebuild_asset_rig(self):
+    def build_or_rebuild_asset_rig(self, asset):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
-        self._build_or_rebuild_asset_rig(asset=self.asset)
+        self._build_or_rebuild_asset_rig(asset)
+
+    def build_or_rebuild_rig(self):
+        """
+        Create or rebuild asset rig for every limb of the asset.
+        """
+        self.build_or_rebuild_asset_rig(self.asset)
 
     @measure_elapsed_time
     @undoable

@@ -8,10 +8,18 @@ from qtpy.QtCore import QObject
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
+from smks_core.src.pymonk.core.asset_structures.asset_structure import \
+    AssetStructure
+from smks_core.src.pymonk.core.asset_structures.utils import (
+    get_asset_structure_from_name)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.qt.utils import place_and_open_context_menu
+from supa.lib.py_tools.features.pymonk.views.context_menus.selection_context_menu import \
+    SelectContextMenu
 
 from supa.lib.py_tools.features.pymonk.views.dialogs.mirror_limbs_dialog\
     import MirrorLimbsDialog
@@ -73,6 +81,19 @@ def get_user_custom_shapes():
     LOGGER.info(f'result: {result}')
     if result:
         return result
+
+
+def get_asset_structure_from_user(items, parent):
+    """
+    Ask user to select an asset_structure
+    Returns:
+        Selected asset_structure
+    """
+    menu = SelectContextMenu(items,
+                             color=MayaColorName.YELLOW, parent=parent)
+    # menu.set_controller(self)
+    name = place_and_open_context_menu(menu)
+    return name
 
 
 class LimbAttributeChange(QObject):

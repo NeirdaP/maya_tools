@@ -1,0 +1,25 @@
+import logging
+
+from supa.lib.py_tools.features.pymonk.logging.dialog_log_handler import (
+    DialogLogHandler)
+from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog\
+    import ProgressOverviewDialog
+
+
+class PymonkLogger:
+
+    def __init__(self):
+        # Create a logger and attach the handler
+        self._handler = DialogLogHandler()
+        self._handler.setLevel(logging.DEBUG)
+
+        self._log = logging.getLogger(__name__)
+        self._log.setLevel(logging.DEBUG)
+        self._log.addHandler(self._handler)
+
+    @property
+    def log(self):
+        return self._log
+
+    def set_dialog(self, dialog: ProgressOverviewDialog):
+        self._handler.set_dialog(dialog)

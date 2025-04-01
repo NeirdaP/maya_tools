@@ -40,7 +40,9 @@ from supa.lib.py_tools.features.remap_dialog.facade import RemapFacade
 
 
 class SkinViewModel:
-
+    """
+    TODO - Move in smks_core as it is shared between Pymonk and SkinningPanel
+    """
     def __init__(self):
         super().__init__()
         self._influence_association1 = InfluenceAssociation.LABEL

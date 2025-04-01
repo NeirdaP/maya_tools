@@ -34,7 +34,6 @@ from smks_core.src.python.maths.constants import SIGNS, AXES_VEC_2D
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
 from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.python.object_types import check_type
-from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 from supa.lib.py_tools.features.pymonk.exceptions import (MoreThaOneLimbError,
                                                           MoreThaOneAnimError)
 from supa.lib.py_tools.features.pymonk.models._graph import PymonkGraphModel
@@ -64,7 +63,7 @@ from supa.lib.py_tools.features.pymonk.views.main_rigging_window import (
     MainRiggingWindow)
 
 
-class _PymonkGraphViewController(BaseMVCController):
+class _PymonkGraphViewController:
     """
     Class that:
     - enables graph interactions
@@ -73,11 +72,16 @@ class _PymonkGraphViewController(BaseMVCController):
     """
 
     def __init__(self, model: PymonkGraphModel, view: MainRiggingWindow):
-        super().__init__(model, view)
+        self._model = model
+        self._view = view
 
     @property
-    def model(self) -> PymonkGraphModel:
+    def model(self):
         return self._model
+
+    @property
+    def view(self):
+        return self._view
 
     # region Properties
     @property
@@ -206,7 +210,7 @@ class _PymonkGraphViewController(BaseMVCController):
         self.view.current_graph.set_edges_display(state)
 
     def handle_graph_selection_changed(self, nodes):
-        self._select_limb_models_from_graph_nodes(nodes)
+        self._select_maya_nodes_from_graph_nodes(nodes)
         limb_models = self.get_limb_models_from_nodes(nodes)
         limbs = [get_maya_limb_from_model(_) for _ in limb_models]
         self._update_limb_settings(limbs)
@@ -305,36 +309,6 @@ class _PymonkGraphViewController(BaseMVCController):
                                f'from node {node}, got {anim}.')
         return anim
 
-    def get_guide_from_node(self,  node: GraphNode) -> Optional[Transform]:
-        """
-        Return the Maya Anim Controller associated with given graph node
-        instance in self._nodes dict.
-        Args:
-            node: graph node.
-
-        Returns:
-            Guide transform node from graph node
-        """
-        if node is None:
-            return None
-
-        check_type(node, GuideGraphNode, 'node')
-
-        try:
-            # anim = get_dict_key_from_value(models.nodes, node)
-            guide = self.graph_to_maya_node.get(node)
-        except StopIteration:
-            LOGGER.warning('models.nodes:')
-            for key, value in self.graph_to_maya_node.items():
-                LOGGER.warning(f'    - {key}: {value}')
-            raise UnregisteredNodeError(f'Unable to get anim from node '
-                                        f'{node}. Please register node with '
-                                        f'the register_node() method.')
-        if guide is None:
-            raise RuntimeError(f'Expected a guide from node {node}, got '
-                               f'{guide}.')
-        return guide
-
     def get_anim_from_nodes(self, nodes: List) -> List[Transform]:
         """
         Retrieves the Maya Animation Controllers associated with a list of
@@ -373,8 +347,9 @@ class _PymonkGraphViewController(BaseMVCController):
             list of Maya Animation Controllers associated with the provided
             nodes.
         """
-        return [self.get_guide_from_node(node) for node in nodes
-                if isinstance(node, GuideGraphNode)]
+        # return [self.model.get_guide_from_node(node) for node in nodes
+        #         if isinstance(node, GuideGraphNode)]
+        return [self.model.get_guide_from_node(node) for node in nodes]
 
     def store_graph_position(self):
         """
@@ -756,13 +731,10 @@ class _PymonkGraphViewController(BaseMVCController):
         common_settings_dict = get_common_limb_settings(limbs)
         self.view.update_limb_settings_widgets(common_settings_dict)
 
-    def _select_limb_models_from_graph_nodes(self, nodes: List[GraphNode]):
+    def _select_maya_nodes_from_graph_nodes(self, nodes: List[GraphNode]):
         """
-        Select limb_models based on graph_nodes currently selected in the view.
+        Select registered maya node based on selected graph_nodes.
         """
-        LOGGER.info(f'nodes: {nodes}')
-        limb_models = [self.model.get_limb_model_from_node(node) for node in
-                       nodes]
-        # selected_limb_models = self.get_selected_limb_models()
-        select_items(limb_models)
+        maya_node = [self.model.get_maya_node(node) for node in nodes]
+        select_items(maya_node)
     # endregion

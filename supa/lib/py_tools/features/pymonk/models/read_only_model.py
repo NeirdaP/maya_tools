@@ -12,6 +12,10 @@ class PymonkReadOnlyModel(PymonkModel):
         return self._pipe
 
     @property
+    def skin(self):
+        return self._skin
+
+    @property
     def read_only(self):
         return self._graph.read_only
     

@@ -1,35 +1,52 @@
-from smks_core.src.logging import LOGGER
-
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.ui.dialogs import FileMode
+from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.asset_structures.asset_structure import (
     AssetStructure)
-from smks_core.src.pymonk.core.asset_structures.tools import (
+from smks_core.src.pymonk.core.asset_structures.utils import (
     get_asset_structure_names, get_asset_structure_from_name)
 
 from smks_core.src.pymonk.core.exceptions.assets import (
     ExistingAssetStructureError)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
-from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
-    create_maya_asset)
+
 from smks_core.src.python.json_tools import get_ordered_dict_from_file
 from smks_core.src.qt.utils import get_user_confirm
 
 from supa.lib.py_tools.features.pymonk.controllers._decorators import (
     log_time_and_status)
-from supa.lib.py_tools.features.pymonk.views.context_menus.\
-    selection_context_menu import SelectContextMenu
 
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.exceptions import UserCancelledWarning
+from supa.lib.py_tools.features.pymonk.controllers.view_controllers.logger\
+    import PymonkLogger
+from supa.lib.py_tools.features.pymonk.views.utils import (
+    get_asset_structure_from_user)
 
 
 class PymonkViewAssetController:
     """
     Concern: ?
     """
+    def __init__(self, view, logger: PymonkLogger):
+        self._view = view
+        self._assets_facade = AssetsFacade()
+        self._logging = logger
+        # self._logging.set_dialog(view.progress_dialog)  # Done in Main Ctrl
+
+    @property
+    def _log(self):
+        return self._logging.log
+
+    @property
+    def _progress_dialog(self):
+        return self._view.progress_dialog
+
+    @property
+    def _asset(self):
+        return self._assets_facade.asset
+
     def _get_asset_structure_dict_from_user(self) -> AssetStructure:
         """
         Get the asset structure data file path from pipe controller.
@@ -46,19 +63,19 @@ class PymonkViewAssetController:
 
     @undoable
     @show_error_dialog
-    def _import_asset_structure(self, asset):
+    def import_asset_structure(self, asset):
         """
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
         asset_structure_dict = self._get_asset_structure_dict_from_user()
-        self.progress_dialog.start(asset, asset.size)
-        self.log.info('Applying asset structure')
+        self._progress_dialog.start(asset, asset.size)
+        self._log.info('Applying asset structure')
         try:
             asset.apply_preset(asset_structure_dict)
-            self.log.info('Asset Structure has been successfully applied.')
+            self._log.info('Asset Structure has been successfully applied.')
         except ExistingAssetStructureError as e:
-            self.log.error(str(e))
+            self._log.error(str(e))
             raise e
 
     @undoable
@@ -69,7 +86,7 @@ class PymonkViewAssetController:
         Mirror all sided limbs that should be mirrored
         """
         self.close_node_editor()
-        self.progress_dialog.start(asset, asset.size)
+        self._progress_dialog.start(asset, asset.size)
         asset.mirror_all_limbs()
 
     @undoable
@@ -81,20 +98,8 @@ class PymonkViewAssetController:
         limb model's 'asset_name' attribute.
         """
         asset_name = self._get_user_name_input()
-        self.asset.name = asset_name
-        self.log.info(f'Asset Name is now: {asset_name}')
-
-    def _get_asset_structure_from_user(self) -> AssetStructure:
-        """
-        Ask user to select an asset_structure
-        Returns:
-            Selected asset_structure
-        """
-        menu = SelectContextMenu(get_asset_structure_names(),
-                                 color=MayaColorName.YELLOW)
-        menu.set_controller(self)
-        name = self.view.place_and_open_context_menu(menu)
-        return get_asset_structure_from_name(name)
+        self._asset.name = asset_name
+        self._log.info(f'Asset Name is now: {asset_name}')
 
     @show_error_dialog
     def select_preset(self) -> AssetStructure:
@@ -103,18 +108,20 @@ class PymonkViewAssetController:
         Returns:
 
         """
-        user_selected_asset_structure = self._get_asset_structure_from_user()
-        if user_selected_asset_structure is None:
+        items = get_asset_structure_names()
+        asset_structure_name = get_asset_structure_from_user(items,
+                                                             parent=self._view)
+        if asset_structure_name is None:
             raise RuntimeError('Unable to get user\'s asset structure choice.')
-        return user_selected_asset_structure
+        return get_asset_structure_from_name(asset_structure_name)
 
     @undoable
     @show_error_dialog
     @log_time_and_status
     def apply_asset_structure(self, asset_structure: AssetStructure):
-        self.log.info(f'Preset name: {asset_structure.get_name()}')
-        asset = self.asset
-        self.progress_dialog.start(asset.root.progress, asset_structure.depth)
+        self._log.info(f'Preset name: {asset_structure.get_name()}')
+        asset = self._asset
+        self._progress_dialog.start(asset.root.progress, asset_structure.depth)
         asset.apply_preset(asset_structure)
 
     @undoable
@@ -126,7 +133,7 @@ class PymonkViewAssetController:
         asset_structure = self.select_preset()
 
         # ask user confirmation for altering existing asset structure
-        children = get_children_limbs(self.asset.root)
+        children = get_children_limbs(self._asset.root)
         if children:
             message = ('Root already has attached limbs that may be '
                        'overwritten by new preset.\nDo you want to continue?')
@@ -137,24 +144,17 @@ class PymonkViewAssetController:
                 raise UserCancelledWarning()
         self.apply_asset_structure(asset_structure)
 
-    def import_asset_structure(self):
-        """
-        Import Asset Structure from a json file that will replace current
-        limbs' configuration.
-        """
-        self._import_asset_structure(asset=self.asset)
-
     @undoable
     @show_error_dialog
     def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored
         """
-        self._mirror_asset_limbs(asset=self.asset)
+        self._mirror_asset_limbs(asset=self._asset)
 
     @undoable
     def delete_asset_limbs(self):
         """
         Delete all children limbs of the root
         """
-        self._delete_asset_limbs(asset=self.asset)
+        self._delete_asset_limbs(asset=self._asset)

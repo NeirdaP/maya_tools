@@ -5,6 +5,7 @@ from qtpy.QtGui import QPixmap
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.background_pixmap import \
     BackgroundGraphicsPixmapItem
@@ -14,6 +15,8 @@ from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_edge import Edge
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
     graph_items.graph_node import GraphNode
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.guide_graph_nodes import \
+    GuideGraphNode
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.limb_graph_nodes import \
     LimbNode
 
@@ -31,6 +34,10 @@ class PymonkGraphModel(BaseMVCModel):
     def read_only(self):
         return self._read_only
 
+    @property
+    def edges(self):
+        return self._edges
+
     # region Public Method
     def register_node(self, node: GraphNode, limb_model: MayaLimbModel):
         """
@@ -46,14 +53,13 @@ class PymonkGraphModel(BaseMVCModel):
     def get_maya_node(self, graph_node: GraphNode) -> PyNode:
         try:
             return self._graph_to_maya_node[graph_node]
-        except StopIteration:
-            raise UnregisteredNodeError(f'Unable to get limb_model from '
+        except KeyError:
+            raise UnregisteredNodeError(f'Unable to get maya_node from '
                                         f'graph_node {graph_node}. Please '
                                         f'register node with the '
                                         f'register_node() method.')
 
-
-    def get_limb_model_from_node(self, node) -> Optional[MayaLimbModel]:
+    def get_limb_model_from_node(self, node) -> MayaLimbModel:
         """
         Args:
             node: graph node
@@ -62,8 +68,8 @@ class PymonkGraphModel(BaseMVCModel):
             the MayaLimbModel associated with given graph node instance in the
             self._nodes dict.
         """
-        if node is None:
-            return None
+        # if node is None:
+        #     return None
 
         if isinstance(node, LimbNode):
             limb_model = self.get_maya_node(node)
@@ -78,6 +84,25 @@ class PymonkGraphModel(BaseMVCModel):
             raise ValueError(f'Expected a limb_model from node {node}, got '
                                f'{limb_model}.')
         return limb_model
+
+    def get_guide_from_node(self, node: GuideGraphNode):
+        """
+        Return the Maya Anim Controller associated with given graph node
+        instance in self._nodes dict.
+        Args:
+            node: graph node.
+
+        Returns:
+            Guide transform node from graph node
+        """
+        # if node is None:
+        #     return None
+        check_type(node, GuideGraphNode, 'node')
+        guide = self.get_maya_node(node)
+        if guide is None:
+            raise RuntimeError(f'Expected a guide from node {node}, got '
+                               f'{guide}.')
+        return guide
 
     def clear_nodes(self):
         self._graph_to_maya_node = {}
