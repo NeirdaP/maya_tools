@@ -23,8 +23,7 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (
 from smks_core.src.pymonk.core.maya.limb_tools import (
     add_child_limb, set_follower_limbs_from_selection,
     get_or_create_mirror_limb)
-from smks_core.src.pymonk.core.maya.limb_type_tools import (
-    get_maya_limb_from_model)
+from smks_core.src.pymonk.core.maya.limb_type_tools import get_selected_limbs
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 
@@ -179,7 +178,7 @@ class PymonkMainController:
 
     @property
     def selected_limbs(self):
-        return [get_maya_limb_from_model(get_selected_limb_models())]
+        return get_selected_limbs()
 
     @property
     def target_limbs(self):
