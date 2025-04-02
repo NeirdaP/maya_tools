@@ -1,4 +1,4 @@
-from typing import List, Dict, Any, Optional, Type
+from typing import List, Dict, Any, Type
 
 from qtpy.QtCore import Signal, QPoint
 
@@ -60,6 +60,13 @@ class MainRiggingWindow(_AbstractViewDialog):
     add_child_limb_on_selected_clicked = Signal()
     mirror_asset_limbs_clicked = Signal()
     delete_asset_limbs_clicked = Signal()
+    build_or_rebuild_asset_guides_clicked = Signal()
+    mirror_asset_guides_clicked = Signal()
+    delete_asset_guides_clicked = Signal()
+    build_or_rebuild_asset_mod_clicked = Signal()
+    delete_asset_mod_clicked = Signal()
+    build_or_rebuild_asset_rig_clicked = Signal()
+    delete_asset_rig_clicked = Signal()
     limbs_attribute_changed = Signal(LimbAttributeChange)
     export_preset_clicked = Signal()
     print_asset_structure_clicked = Signal()

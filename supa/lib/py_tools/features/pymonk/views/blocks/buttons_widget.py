@@ -53,12 +53,12 @@ class ButtonsWidget(AbstractButtonsWidget):
                     ('Skin Weights', (self.mass_export_skin_button,
                                       self.mass_import_skin_button)))
         for column, (group_label, buttons) in enumerate(settings):
-            widget = QWidget()
+            widget = QWidget(parent=self)
             section_layout = QVBoxLayout()
             section_layout.setContentsMargins(0, 0, 0, 0)
 
             widget.setLayout(section_layout)
-            group = QGroupBox(group_label)
+            group = QGroupBox(group_label, parent=self)
             group.setAlignment(Qt.AlignCenter)
             section_layout.addWidget(group)
             group_layout = QVBoxLayout()
@@ -77,7 +77,15 @@ class ButtonsWidget(AbstractButtonsWidget):
         return self._controller
 
     def set_controller(self, ctrl):
-        self._controller = ctrl
+        """
+        TODO - Remove later
+        Args:
+            ctrl:
+
+        Returns:
+
+        """
+        raise DeprecationWarning('Please use signals instead')
 
         # settings = {
         #     self.limbs_mode_btn : ctrl.set_limbs_mode,

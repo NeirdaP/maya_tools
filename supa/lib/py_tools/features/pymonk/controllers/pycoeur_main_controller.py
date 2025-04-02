@@ -19,15 +19,17 @@ from supa.lib.py_tools.features.pymonk.views.context_menus.asset_context_menus\
     import AssetAnimateMenu
 from supa.lib.py_tools.features.pymonk.views.context_menus.limb_context_menus\
     import LimbAnimateMenu
+from supa.lib.py_tools.features.pymonk.views.main_pycoeur_window import (
+    MainPycoeurWindow)
 
 
-class PycoeurMainController(PymonkViewController):
+class PycoeurMainController:
     """
     PycoeurController class.
     This class is a controller for the Pycoeur view. It provides methods for
     handling user input and interacting with the models.
     """
-    def __init__(self, model: PymonkEditableModel, view):
+    def __init__(self, model: PymonkEditableModel, view: MainPycoeurWindow):
         """
 
         Args:
@@ -82,7 +84,8 @@ class PycoeurMainController(PymonkViewController):
         if asset:
             context_menu = AssetAnimateMenu()
             # controller = PycoeurAssetController(asset, self.model, self.view)
-            controller = PymonkViewController(self._model, self._view)
+            controller = PymonkViewController(self._model, self._view,
+                                              logger=self._logging.logger)
             context_menu.set_controller(controller)
             return context_menu
 

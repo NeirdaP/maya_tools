@@ -4,18 +4,12 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.selection.pymel import get_selected_deformables
-from smks_core.src.pymonk.api.facades.pymonk_guides_facade import (
-    PymonkGuidesFacade)
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
-
-from smks_core.src.pymonk.core.exceptions.limbs.guides import (
-    ExistingGuidesError)
 from smks_core.src.pymonk.core.limbs.settings.tools import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings)
-from smks_core.src.pymonk.core.maya.limb_guide_tools import delete_limb_guides
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (
@@ -45,15 +39,11 @@ from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _pymonk_view_anim_facade import _PymonkViewAnimFacade
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.logger import \
-    PymonkLogger
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
-    pymonk_view_asset_controller import PymonkViewAssetController
+    PymonkLoggingManager
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     context_menu_controller import ContextMenuController
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     pymonk_view_controller import PymonkViewController
-from supa.lib.py_tools.features.pymonk.facades.pymonk_view_guides_facade\
-    import PymonkViewGuidesFacade
 from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
 
@@ -74,21 +64,16 @@ class PymonkMainController:
         self._model = model
         self._view = view
 
-        self._logging = PymonkLogger()
+        self._logging = PymonkLoggingManager()
         self._logging.set_dialog(view.progress_dialog)
 
         self._assets_facade = AssetsFacade()
         self._maya_view = MayaViewFacade()
-        self._guides_facade = PymonkGuidesFacade()
         self._anim_facade = _PymonkViewAnimFacade()
-        self._view_guides_facade = PymonkViewGuidesFacade()
-
 
         self._asset_controller = _PymonkAssetController()
-        # self._view_asset_controller = PymonkViewAssetController(view,
-        #                                                         self._logging)
         self._view_controller = PymonkViewController(model, view,
-                                                     self._logging)
+                                                     self._logging.logger)
 
         self._graph_controller = _PymonkGraphViewController(model.graph, view)
         self._context_menu_controller = ContextMenuController(view)
@@ -108,6 +93,19 @@ class PymonkMainController:
                 self.add_child_limb_on_selected,
             view.mirror_asset_limbs_clicked: self.mirror_asset_limbs,
             view.delete_asset_limbs_clicked: self.delete_asset_limbs,
+
+            view.build_or_rebuild_asset_guides_clicked:
+                self._view_controller.build_or_rebuild_asset_guides,
+            view.mirror_asset_guides_clicked:
+                self._view_controller.mirror_asset_guides,
+            view.delete_asset_guides_clicked: self.delete_asset_guides,
+            view.build_or_rebuild_asset_mod_clicked:
+                self._view_controller.build_or_rebuild_asset_mod,
+            view.delete_asset_mod_clicked:
+                self._view_controller.delete_asset_mod,
+            view.build_or_rebuild_asset_rig_clicked:
+                self.build_or_rebuild_asset_rig,
+            view.delete_asset_rig_clicked: self.delete_asset_rig,
 
             # LimbSettingsWidget
             view.limbs_attribute_changed: self._set_limbs_attribute,
@@ -130,7 +128,7 @@ class PymonkMainController:
             view.show_log_clicked: view.show_progress_dialog,
 
             view.print_guides_matrix_clicked:
-                self._guides_facade.print_guides_matrix_dict
+                self._view_controller.print_guides_matrix_dict
         })
 
     # region Properties
@@ -143,8 +141,8 @@ class PymonkMainController:
         return self._view
 
     @property
-    def log(self):
-        return self._view_controller.log
+    def logger(self):
+        return self._logging.logger
 
     @property
     def asset_controller(self) -> _PymonkAssetController:
@@ -339,12 +337,6 @@ class PymonkMainController:
         """
         self._graph_controller.update_asset_display(self.selected_asset)
 
-    def create_or_rebuild_guides_on_hovered(self):
-        """
-        Create given limb's guide
-        """
-        self._create_or_rebuild_guides_on_limbs(self.target_limbs)
-
     @undoable
     @show_error_dialog
     def mirror_hovered_limbs(self):
@@ -383,11 +375,10 @@ class PymonkMainController:
         """
         dialog = ConfirmDialog('Do you really want to delete all the guides?')
         if dialog.exec_():
-            self._view_guides_facade._delete_asset_guides(
-                    asset=self.selected_asset)
+            self._view_controller.delete_asset_guides()
 
     def delete_asset_limbs(self):
-        self._view_controller.delete_asset_limbs(asset=self.selected_asset)
+        self._view_controller.delete_asset_limbs()
         self._update_current_asset_display()
 
     @undoable
@@ -423,7 +414,7 @@ class PymonkMainController:
         self._update_current_asset_display()
 
     def delete_asset_rig(self):
-        super().delete_asset_rig()
+        self._view_controller.delete_asset_rig()
         self._update_current_asset_display()
 
     @undoable
@@ -434,7 +425,7 @@ class PymonkMainController:
         - constrain the msh_grp to the fly anim controller (optional).
     (you need to create an asset and build its guides first).
         """
-        self._view.show_progress_dialog('build_asset_rig')
+        self._view.show_progress_dialog()
         self._view_controller.build_asset_rig(self.selected_asset,
                                               rebuild=rebuild)
 
@@ -445,8 +436,8 @@ class PymonkMainController:
         """
         Create or rebuild asset rig for every limb of the asset.
         """
-        self._view_controller._build_or_rebuild_asset_rig(
-                asset=self.selected_asset)
+        self._view_controller.build_or_rebuild_asset_rig()
+        self._update_current_asset_display()
 
     @undoable
     @show_error_dialog
@@ -526,32 +517,6 @@ class PymonkMainController:
             LOGGER.info(f'Added new Child limb {child_limb} to {limb}.')
             LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
             LOGGER.info(f'child_limb.type: {child_limb.type}.')
-            self._view_controller.log.info(f'Added new Child limb '
-                                           f'{child_limb} to {limb}.')
+            self.logger.info(f'Added new Child limb {child_limb} to {limb}.')
         self._update_current_asset_display()
-
-    @undoable
-    @show_error_dialog
-    def _create_or_rebuild_guides_on_limbs(self, limbs: List[MayaLimb]):
-        """
-        Create given limb's guide
-        """
-        for limb in limbs:
-            try:
-                limb.build_guides(recursive=False)
-            except ExistingGuidesError as e:
-                # If an ExistingGuidesError occurs, ask user if rebuild is
-                # wanted
-                dialog = ConfirmDialog(
-                        f'{e}.\nWould you like to rebuild them?')
-                if dialog.exec_():
-                    # If yes, delete guides then run create function
-                    # limb.delete_guides(recursive=False)
-                    delete_limb_guides(limb)  # only on a specific limb
-
-                    # limb.build_guides(recursive=False)
-                    build_limb_guides(limb)  # to implement?
-                else:
-                    # Otherwise, raise the error
-                    raise e
     # endregion

@@ -28,6 +28,11 @@ class PymonkModel:
         self._ignore_referenced_roots = True
         self._constraint_msh_grp: bool = False
         self._auto_refresh: bool = True
+
+        # Set to True to automatically re-apply skin weights on geometries
+        # members of the all_skin set.
+        self._auto_skin: bool = True
+
         self._create_fly: bool = False
         self._create_cog: bool = False
         self._memory_locs: bool = False

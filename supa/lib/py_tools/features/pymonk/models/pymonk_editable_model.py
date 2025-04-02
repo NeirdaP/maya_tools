@@ -51,4 +51,12 @@ class PymonkEditableModel(PymonkReadOnlyModel):
     def set_mirror_vector(self, mirror_vector: Vector3):
         check_type(mirror_vector, Vector3, 'mirror_vector')
         self._mirror_vector = mirror_vector
+
+    def set_auto_skin(self, state: bool):
+        """
+        Args:
+            state: Set to True to automatically re-apply skin weights on
+            geometries members of the all_skin set.
+        """
+        self._auto_skin = state
     # endregion
