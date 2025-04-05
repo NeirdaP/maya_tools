@@ -8,18 +8,19 @@ from smks_core.src.maya.files.actions import (import_mixamo_file,
                                               import_automonk_file)
 from smks_core.src.maya.hierarchy import check_root_joint
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import \
-    get_skin_cluster
-from smks_core.src.maya.selection.pymel import (get_selected_joints,
-                                                get_selected_meshes)
-from smks_core.src.maya.ui.dialogs import file_dialog, FileMode
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_skin_cluster)
+from smks_core.src.maya.pymel_scene import get_selected_meshes
+from smks_core.src.maya.pymel_scene import get_selected_joints
+from smks_core.src.maya.ui.dialogs import file_dialog
+from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.qt.dialogs.error_dialog import ErrorDialog
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from .mixamo_tools import set_bind_pose
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from . import mixamo_tools
 from supa import resources
-from smks_core.src.qt import ErrorDialog
 from smks_core.src.qt.dialogs.warning_dialog import WarningDialog
-from smks_core.src.qt.widgets.icons import SmartIcon
 
 
 class MixamoToolsDialogModel():

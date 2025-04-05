@@ -32,6 +32,7 @@ class PymonkModel:
         # Set to True to automatically re-apply skin weights on geometries
         # members of the all_skin set.
         self._auto_skin: bool = True
+        self._auto_backup: bool = True
 
         self._create_fly: bool = False
         self._create_cog: bool = False

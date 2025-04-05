@@ -2,11 +2,12 @@ from smks_core.src.logging import LOGGER, SPACE, Indent
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.utils import display_items_uvs
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions.builders import EyeLocSelectionError
-from smks_core.src.pymonk.core.maya import add_child_limb
+from smks_core.src.pymonk.core.limbs.settings.tools import get_limb_settings
+from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
 
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController
 
@@ -253,8 +254,7 @@ class RigEyeController(PymonkViewController):
         """
         side = self.ui_side
         LOGGER.info(f'Creating {side} eye...')
-        asset = self.selected_asset
-        eye_limb_settings = self._get_limb_settings(PymonkEnum.EYE)
+        eye_limb_settings = get_limb_settings(PymonkEnum.EYE)
         eye_limb_settings.set_side(side)
         naming_conv_name = self.ui_naming_convention_name
         eye_limb_settings.naming_convention_name = naming_conv_name
@@ -297,20 +297,6 @@ class RigEyeController(PymonkViewController):
                 part.edit_uvs()
             self.edit_uvs()
 
-    def display_items_uvs(self, items: list):
-        """
-        Fit maya viewport to show given items, display uv editor and then
-        select items.
-        Args:
-            items:
-
-        Returns:
-
-        """
-        self._maya_view.view_fit(items)
-        self._maya_view.uv_editor()
-        select_items(items)
-
     @undoable
     @show_error_dialog
     def edit_uvs(self):
@@ -318,8 +304,7 @@ class RigEyeController(PymonkViewController):
         for _ in self.uv_mshs:
             LOGGER.debug(f'{SPACE}- {_}')
 
-        self.display_items_uvs(self.uv_mshs)
-
+        display_items_uvs(self.uv_mshs)
 
     @undoable
     @show_error_dialog
@@ -341,4 +326,4 @@ class RigEyeController(PymonkViewController):
         for part in self.buildable_parts:
             part.delete_uv_msh()
 
-        self.display_items_uvs(self.mshs)
+        display_items_uvs(self.mshs)

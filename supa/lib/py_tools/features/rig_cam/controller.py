@@ -2,7 +2,7 @@
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.rigging.cam import rig_cams
-from smks_core.src.maya.selection.pymel import get_selected_cameras
+from smks_core.src.maya.pymel_scene import get_selected_cameras
 from smks_core.src.pipe.kabaret.burrow.assets import get_asset, get_asset_name
 
 from smks_core.src.python.properties import model_property

@@ -18,7 +18,8 @@ class CopySkin(AMTool):
 
     @property
     def selected_items(self):
-        from smks_core.src.maya.selection.pymel import get_selected_items
+        from smks_core.src.maya.pymel_scene._selection import \
+            get_selected_items
         selected_items = get_selected_items()
         if not selected_items:
             raise RuntimeError(

@@ -5,6 +5,8 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QGraphicsView
 
 from smks_core.src.maya.nodes.attributes.custom_attribute import \
     CustomAttribute
+from smks_core.src.python.observer_pattern import \
+    connect_child_signals_to_parent_signals
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graphics_view import \
     GraphicsView
 from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.limbs.asset_structure_buttons_widget import \
@@ -48,14 +50,7 @@ class PymonkBodyWidget(QWidget):
         super().__init__(parent=parent)
 
         structure_buttons = AssetStructureButtonsWidget(parent=self)
-        structure_buttons.select_and_apply_preset_clicked.connect(
-                self.select_and_apply_preset_clicked)
-        structure_buttons.add_child_limb_on_selected_clicked.connect(
-                self.add_child_limb_on_selected_clicked)
-        structure_buttons.mirror_asset_limbs_clicked.connect(
-                self.mirror_asset_limbs_clicked)
-        structure_buttons.delete_asset_limbs_clicked.connect(
-                self.delete_asset_limbs_clicked)
+        connect_child_signals_to_parent_signals(structure_buttons, self)
 
         self._scene = AssetGraphicsScene(parent=self)
         self._scene.selection_changed.connect(self.graph_selection_changed)

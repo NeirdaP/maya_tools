@@ -4,7 +4,7 @@ from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
 
 from smks_core.src.python.properties import model_property
 
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_source_shape
 from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_dest_shape
 from smks_core.src.maya.nodes.dag.shapes.uvs import transfer_shape_uvs

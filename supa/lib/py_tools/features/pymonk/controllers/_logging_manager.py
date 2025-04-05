@@ -6,7 +6,7 @@ from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog\
     import ProgressOverviewDialog
 
 
-class PymonkLoggingManager:
+class _PymonkLoggingManager:
 
     def __init__(self):
         # Create a logger and attach the handler

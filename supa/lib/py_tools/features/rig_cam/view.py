@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                             QPushButton, QCheckBox)
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.selection.pymel import get_selected_items_of_type
+from smks_core.src.maya.pymel_scene import get_selected_items_of_type
 from smks_core.src.python.properties import ctrl_property
 from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
 

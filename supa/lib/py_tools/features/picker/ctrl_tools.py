@@ -4,8 +4,8 @@ from smks_core.src.maya.nodes.dag.shapes.colors.utils import get_index_color
 from smks_core.src.maya.nodes.dag.colors.utils import get_rgb_code_from_index
 from smks_core.src.maya.nodes.naming.utils import get_items_from_name_pattern
 
-from smks_core.src.maya.selection.pymel import get_selected_items
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_shapes
 
 

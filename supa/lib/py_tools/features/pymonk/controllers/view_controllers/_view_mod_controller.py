@@ -3,6 +3,7 @@ from logging import Logger
 from smks_core.src.logging.report import Report
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
+from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.builders import ExistingModError
 from smks_core.src.python.time import measure_elapsed_time
@@ -71,7 +72,7 @@ class _PymonkViewModController:
         create an asset and build its guides first).
         """
         # particle = 're -' if rebuild else ''
-        self._maya_view.close_node_editor()
+        close_node_editor_windows()
         # LOGGER.flush_log_file()
         self._view.progress_dialog.start(asset, asset.size)
         asset.build_all_mod()

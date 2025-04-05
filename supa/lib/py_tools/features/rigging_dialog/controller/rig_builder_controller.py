@@ -10,11 +10,11 @@ from smks_core.src.maya.rigging.rivet_on_plane import parent_to_rivet_on_plane
 from smks_core.src.maya.rigging.riveted_controllers import (
     create_riveted_controllers)
 from smks_core.src.maya.rigging.xforms import snap_items
-from smks_core.src.maya.selection.pymel import (select_items,
-                                                get_selected_items,
-                                                get_selected_transforms,
-                                                get_selected_joints,
-                                                get_selected_edges)
+from smks_core.src.maya.pymel_scene import (select_items,
+                                            get_selected_items,
+                                            get_selected_transforms,
+                                            get_selected_joints,
+                                            get_selected_edges)
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (

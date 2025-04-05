@@ -1,4 +1,5 @@
 from logging import Logger
+from pathlib import Path
 from typing import Optional
 
 from smks_core.src.linguistics.english.morphology.plural import plural
@@ -6,46 +7,51 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
-from smks_core.src.maya.ui.dialogs import FileMode
+from smks_core.src.maya.scene import clear_selection
+from smks_core.src.maya.ui.dialogs import (get_file_path_from_user,
+                                           get_existing_file_path_from_user)
+from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pipe.config import DataTypesExtension
 from smks_core.src.pipe.file_paths import get_incremented_file_path
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
 from smks_core.src.pymonk.core.asset_structures.asset_structure import (
     AssetStructure)
-from smks_core.src.pymonk.core.asset_structures.utils import (
-    get_asset_structure_names, get_asset_structure_from_name)
 from smks_core.src.pymonk.core.assets.asset import Asset
 
 from smks_core.src.pymonk.core.exceptions.assets import (
     ExistingAssetStructureError)
 from smks_core.src.pymonk.core.limbs.settings.tools import get_limb_settings
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
-    get_children_limbs, get_dict)
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
     create_maya_asset)
-from smks_core.src.pymonk.core.maya.maya_limb_models.utils import \
-    delete_root_limb_models
+from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
+    delete_root_limb_models)
 
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.qt.utils import get_user_confirm
+from supa.lib.py_tools.features.actorize.actorize_dialog import ActorizeDialog
 
 from supa.lib.py_tools.features.pymonk.controllers._decorators import (
     log_time_and_status)
 
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.features.pymonk.exceptions import NoAssetError
-from supa.lib.py_tools.features.pymonk.views.utils import (
-    get_asset_structure_from_user, get_asset_name)
+from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import (
+    PymonkEditableModel)
+from supa.lib.py_tools.features.pymonk.views.utils import get_asset_name
 
 
 class _PymonkViewAssetController:
     """
     Concern: ?
     """
-    def __init__(self, model, view, logger: Logger):
+    def __init__(self,
+                 model: PymonkEditableModel,
+                 view: ActorizeDialog,
+                 logger: Logger):
         self._model = model
         self._view = view
         self._logger = logger
@@ -55,13 +61,15 @@ class _PymonkViewAssetController:
         self._assets_facade = AssetsFacade()
         self._maya_view = MayaViewFacade()
 
+    # region Properties
     @property
     def _progress_dialog(self):
         return self._view.progress_dialog
 
     @property
-    def _asset(self):
-        return self._assets_facade.asset
+    def _asset_structure_data_directory(self) -> Optional[Path]:
+        return self._model.pipe.asset_structure_data_directory
+    # endregion
 
     # region Public Methods
     @undoable
@@ -75,7 +83,7 @@ class _PymonkViewAssetController:
         Triggers character representation in the graph view as well.
         """
         self._view.show_progress_dialog()
-        self._maya_scene.clear_selection()
+        clear_selection()
         name = self._get_user_name_input()
         nc = self._model.ui_naming_convention_name
         return create_maya_asset(name=name, naming_convention_name=nc)
@@ -106,8 +114,7 @@ class _PymonkViewAssetController:
         Returns:
             MayaAsset instance
         """
-        _asset = self.create_asset()
-        asset = self.asset
+        asset = self.create_asset()
         if not asset:
             raise NoAssetError(f'Expected an asset, got: {asset}')
 
@@ -129,60 +136,16 @@ class _PymonkViewAssetController:
         """
         prefilled_name = self._get_prefilled_name()
         asset_name = self._get_user_name_input(prefilled_name)
-        self._asset.name = asset_name
-        self._logger.info(f'Asset Name is now: {asset_name}')
-
-    @show_error_dialog
-    def select_preset(self) -> AssetStructure:
-        """
-        ask user for a preset type (asset_structure)
-        Returns:
-
-        """
-        items = get_asset_structure_names()
-        asset_structure_name = get_asset_structure_from_user(items,
-                                                             parent=self._view)
-        if asset_structure_name is None:
-            raise RuntimeError('Unable to get user\'s asset structure choice.')
-        return get_asset_structure_from_name(asset_structure_name)
-
-    @undoable
-    @show_error_dialog
-    @log_time_and_status
-    def apply_asset_structure(self, asset_structure: AssetStructure):
-        self._logger.info(f'Preset name: {asset_structure.get_name()}')
-        asset = self._asset
-        self._progress_dialog.start(asset.root.progress, asset_structure.depth)
-        asset.apply_preset(asset_structure)
-
-    @undoable
-    def select_and_apply_preset(self):
-        """
-        Apply an asset preset like biped, quadruped insect or arachnid to the
-        current asset.
-        """
-        asset_structure = self.select_preset()
-
-        # ask user confirmation for altering existing asset structure
-        children = get_children_limbs(self._asset.root)
-        if children:
-            message = ('Root already has attached limbs that may be '
-                       'overwritten by new preset.\nDo you want to continue?')
-            user_confirm = get_user_confirm(message)
-            if user_confirm:
-                self.delete_asset_limbs()
-            else:
-                raise UserCancelledWarning()
-        self.apply_asset_structure(asset_structure)
+        asset.name = asset_name
+        self._logger.info(f'Asset Name is now: {asset.name}')
 
     def get_asset_structure_file_path(self, auto: bool=False,
                                       ext=DataTypesExtension.ASSET_STRUCTURE):
-        directory = self.asset_structure_data_directory
+        directory = self._asset_structure_data_directory
         if auto:
             return get_incremented_file_path(directory, ext)
         else:
-            return self.maya_controller.get_user_file_path(FileMode.ANY_FILE,
-                                                           directory)
+            return get_file_path_from_user(FileMode.ANY_FILE, directory)
 
     @show_error_dialog
     @log_time_and_status
@@ -197,19 +160,15 @@ class _PymonkViewAssetController:
             return file_path
 
     @undoable
+    @log_time_and_status
     @show_error_dialog
-    def mirror_asset_limbs(self):
+    def mirror_asset_limbs(self, asset):
         """
         Mirror all sided limbs that should be mirrored
         """
-        self._mirror_asset_limbs(asset=self._asset)
-
-    @undoable
-    def delete_asset_limbs(self):
-        """
-        Delete all children limbs of the root
-        """
-        self._delete_asset_limbs(asset=self._asset)
+        close_node_editor_windows()
+        self._progress_dialog.start(asset, asset.size)
+        asset.mirror_all_limbs()
 
     @undoable
     @show_error_dialog
@@ -265,21 +224,9 @@ class _PymonkViewAssetController:
         Returns:
             New AssetStructure with the content of a json file as dict.
         """
-        user_file_path = self._maya_view.get_user_file_path(
-                FileMode.SINGLE_EXISTING_FILE,
-                self.asset_structure_data_directory)
+        user_file_path = get_existing_file_path_from_user(
+                self._asset_structure_data_directory)
         asset_structure = AssetStructure()
         asset_structure.dict = get_ordered_dict_from_file(user_file_path)
         return asset_structure
-
-    @undoable
-    @show_error_dialog
-    @log_time_and_status
-    def _mirror_asset_limbs(self, asset):
-        """
-        Mirror all sided limbs that should be mirrored
-        """
-        self._maya_view.close_node_editor()
-        self._progress_dialog.start(asset, asset.size)
-        asset.mirror_all_limbs()
     # endregion

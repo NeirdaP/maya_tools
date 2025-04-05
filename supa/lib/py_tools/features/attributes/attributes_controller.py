@@ -12,8 +12,8 @@ from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
 from smks_core.src.maya.rigging.reset_attributes import (
     store_items_reset_attr_data, get_stored_reset_attr_data)
-from smks_core.src.maya.selection.pymel import (get_selected_attributes,
-                                                get_selected_transforms)
+from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+                                            get_selected_attributes)
 from smks_core.src.maya.rigging.attributes.vray import get_vray_attr_value
 
 from smks_core.src.qt.decorators import show_error_dialog

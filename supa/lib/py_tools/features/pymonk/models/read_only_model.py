@@ -20,6 +20,10 @@ class PymonkReadOnlyModel(PymonkModel):
         return self._auto_skin
 
     @property
+    def auto_backup(self):
+        return self._auto_backup
+
+    @property
     def read_only(self):
         return self._graph.read_only
     

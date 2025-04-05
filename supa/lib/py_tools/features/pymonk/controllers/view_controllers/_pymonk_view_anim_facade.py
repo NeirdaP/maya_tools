@@ -1,7 +1,7 @@
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.display import (
     set_level_of_detail_recursively)
 from smks_core.src.python.time import measure_elapsed_time

@@ -22,13 +22,13 @@ from smks_core.src.maya.rigging.squash import add_squash_to_selected_transforms
 from smks_core.src.maya.rigging.utils import (
     add_cancel_null_parents_to_selected_transforms,
     add_null_parents_to_selected_transforms)
-from smks_core.src.maya.selection.pymel import (get_selected_curves,
-                                                get_selected_transforms,
-                                                get_selected_items,
-                                                select_items,
-                                                get_selected_items_of_type,
-                                                get_last_selected_ffd,
-                                                get_selected_components)
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
+from smks_core.src.maya.pymel_scene import (select_items,
+                                            get_selected_transforms,
+                                            get_selected_items_of_type,
+                                            get_selected_components,
+                                            get_last_selected_ffd,
+                                            get_selected_curves)
 from smks_core.src.pipe.config import DataType
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import get_default_file_path

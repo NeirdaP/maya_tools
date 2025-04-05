@@ -7,17 +7,13 @@ from smks_core.src.logging.report import Report
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.facades.skinning_facade import SkinningFacade
-from smks_core.src.maya.ui.dialogs import FileMode
-from smks_core.src.pipe.config import DataTypesExtension
-from smks_core.src.pipe.file_paths import get_incremented_file_path
+from smks_core.src.maya.ui.dialogs import get_existing_file_path_from_user
+from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pymonk.core.assets.asset import Asset
-from smks_core.src.pymonk.core.directories import (
-    get_anims_shape_data_directory)
 from smks_core.src.pymonk.core.exceptions.builders import ExistingRigError
-from smks_core.src.pymonk.core.exceptions.shapes import NoShapeDataError
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data\
-    import get_anims_shape_data
-from smks_core.src.python.json_tools import write_json_file
+from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
+from smks_core.src.pymonk.core.utils import export_anims_shape
+from smks_core.src.python.json_tools import get_ordered_dict_from_file
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
@@ -53,6 +49,10 @@ class _PymonkViewRigController:
     @property
     def _progress_dialog(self):
         return self._view.progress_dialog
+
+    @property
+    def anim_shape_data_directory(self) -> Path:
+        return self._model.pipe.anim_shape_data_directory
     # endregion
 
     # region Public Methods
@@ -89,7 +89,7 @@ class _PymonkViewRigController:
             asset: Pymonk MayaAsset instance.
         """
         # particle = 're -' if rebuild else ''
-        self._maya_view.close_node_editor()
+        close_node_editor_windows()
         # LOGGER.flush_log_file()
 
         self._view.progress_dialog.start(asset, asset.size)
@@ -137,19 +137,45 @@ class _PymonkViewRigController:
 
     @show_error_dialog
     @log_time_and_status
-    def export_anims_shape(self, asset, *args, **kwargs):
+    def export_anims_shape(self, asset, auto=False):
         """
         Export anim controllers shapes
         """
         self._progress_dialog.start(asset, asset.size)
         try:
-            file_path = self._export_anims_shape(*args, **kwargs)
+            file_path = export_anims_shape(asset, auto=auto)
             self._logger.info(f'Anim shapes exported at: {file_path}')
         except Exception as e:
             self._logger.warning(str(e))
+
+    @show_error_dialog
+    def import_anims_shape(self, *args, **kwargs):
+        """
+        Import anim controllers shapes
+        """
+        self._import_anims_shape(*args, **kwargs)
+
     # endregion
 
     # region Private Methods
+    @undoable
+    def _import_anims_shape(self, asset):
+        """
+        Import shape data from a json file.
+        """
+        path = get_existing_file_path_from_user(self.anim_shape_data_directory)
+        LOGGER.info(f'path: {path}')
+        shape_data_dict = get_ordered_dict_from_file(path)
+
+        try:
+            asset.set_anims_shape_data(shape_data_dict,
+                                       recursive=True)  # TODO - FIX
+        except NoGuidesError as e:
+            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                                f'importing guide joints shape data.')
+        self._maya_view.message('Guides joints shapes have been successfully '
+                                'updated.')
+
     def _restore_skin_weights(self):
         """
         If a non-empty all_skin_set has geometry members, tries to import
@@ -203,33 +229,4 @@ class _PymonkViewRigController:
         self._logger.info('Deleting asset rig')
         asset.delete_all_rig()
         self._logger.info('Asset Rig has been successfully deleted.')
-
-    def _export_anims_shape(self, asset, auto: bool=False,
-                           ext: str=DataTypesExtension.SHAPES) -> Path:
-        """
-        Export guide_joints shape data into a json file
-        Args:
-            auto: if set to True, define an incremented file_path and export
-            the custom anim shapes as a json file to this location.
-            ext: file extension
-
-        Returns: None
-        """
-        directory = get_anims_shape_data_directory(asset.data_directory,
-                                                   asset.task_name)
-        if auto:
-            file_path = get_incremented_file_path(directory, ext)
-        else:
-            file_path = self._maya_view.get_user_file_path(FileMode.ANY_FILE,
-                                                           directory)
-        LOGGER.info(f'file_path: {file_path}')
-
-        # TODO - FIX
-        shape_data = get_anims_shape_data(asset.root, recursive=True)
-
-        if not shape_data:
-            raise NoShapeDataError(f'No shape_data to write for {asset}. '
-                                   'File writing aborted.')
-        if write_json_file(shape_data, file_path):
-            return file_path
     # endregion

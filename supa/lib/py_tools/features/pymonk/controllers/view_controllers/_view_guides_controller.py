@@ -1,6 +1,6 @@
 from logging import Logger
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.logging import LOGGER
@@ -8,13 +8,15 @@ from smks_core.src.logging.report import Report
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
-from smks_core.src.maya.ui.dialogs import FileMode
+from smks_core.src.maya.pymel_scene import get_selected_joints
+from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
+                                           get_file_path_from_user)
+from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pipe.config import DataTypesExtension
 from smks_core.src.pipe.file_paths import get_incremented_file_path
 from smks_core.src.pymonk.api.facades.pymonk_facade import PymonkFacade
 
-from smks_core.src.pymonk.core.directories import (
-    get_guide_joints_shape_data_directory)
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError, NoGuidesError)
 from smks_core.src.pymonk.core.exceptions.shapes import NoShapeDataError
@@ -23,6 +25,8 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.\
     guide_joint_shapes import (get_guide_joints_shape_data)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_locks import (
     lock_guides, unlock_guides)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
+    get_guides_matrices_recursive)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     build_all_guides_and_set_dimensions, import_guides_placement_from_file)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
@@ -30,10 +34,11 @@ from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
-from smks_core.src.qt.utils import get_user_confirm
 from supa.lib.py_tools.features.actorize.actorize_dialog import ActorizeDialog
 from supa.lib.py_tools.features.pymonk.controllers._decorators import (
     log_time_and_status)
+from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import (
+    PymonkEditableModel)
 
 
 class _PymonkViewGuidesController:
@@ -42,7 +47,7 @@ class _PymonkViewGuidesController:
     """
 
     def __init__(self,
-                 model,
+                 model: PymonkEditableModel,
                  view: ActorizeDialog,
                  report: Report,
                  logger: Logger):
@@ -62,6 +67,26 @@ class _PymonkViewGuidesController:
     @property
     def _progress_dialog(self):
         return self._view.progress_dialog
+
+    @property
+    def data_directory(self):
+        return self._model.pipe.asset_data_directory
+
+    @property
+    def task_name(self):
+        return self._model.pipe.task_name
+
+    @property
+    def guides_matrix_data_directory(self):
+        return self._model.pipe.guides_matrix_data_directory
+
+    @property
+    def guide_joints_shape_data_directory(self):
+        return self._model.pipe.guide_joints_shape_data_directory
+
+    @property
+    def latest_guides_matrix_data_file_path(self):
+        return self._model.pipe.latest_guides_matrix_data_file_path
     # endregion
 
     # region Public Methods
@@ -69,51 +94,18 @@ class _PymonkViewGuidesController:
     def build_all_guides(self, asset, height, size):
         build_all_guides_and_set_dimensions(asset, height, size)
 
-    @show_error_dialog
-    def delete_asset_guides(self, asset):
-        """
-        Delete asset guides for every limb of the asset.
-        """
-        dialog = ConfirmDialog('Do you really want to delete all the guides?')
-        if dialog.exec_():
-            self._delete_asset_guides(asset)
-
     @undoable
     @log_time_and_status
     def import_latest_guides_placement(self, asset, selection=None):
         """
         Import guides placement from the latest file
         """
-        file_path = self._pymonk_facade.get_guides_matrix_data_file_path()
+        file_path = self.latest_guides_matrix_data_file_path
         self._logger.info(f'file_path: {file_path}')
         import_guides_placement_from_file(asset, file_path,
                                           selection=selection)
         self._maya_view.message('Guides placements have been successfully '
                                 'imported.')
-
-    @undoable
-    @show_error_dialog
-    @log_time_and_status
-    def build_or_rebuild_asset_guides(self, asset):
-        """
-        Create or rebuild asset guides for every limb of the asset.
-        """
-        try:
-            self._progress_dialog.start(asset, asset.size)
-            self._build_asset_guides(asset=asset)
-            self._logger.info(f'Asset Guides have been successfully built.')
-        except ExistingGuidesError as e:
-            self._logger.warning(str(e))
-            self._progress_dialog.start(asset, asset.size)
-            self._logger.info(f'Asking user for a rebuild.')
-            rebuild = get_user_confirm(f'{e}\nWould you like to rebuild them?')
-            if rebuild:
-                self._progress_dialog.start(asset, asset.size * 2)
-                self._delete_asset_guides(asset=asset)
-                self._build_asset_guides(asset=asset)
-            else:
-                self._logger.warning('Asset guides re-building interrupted.')
-                raise e
 
     @undoable
     @show_error_dialog
@@ -145,8 +137,8 @@ class _PymonkViewGuidesController:
         """
         Import Guides Placement
         """
-        directory = self._pymonk_facade.get_guides_matrix_data_file_path()
-        user_file_path = self._pymonk_facade.get_user_file_path(directory)
+        user_file_path = get_existing_file_path_from_user(
+                self.guides_matrix_data_directory)
         self._logger.info(f'user_file_path: {user_file_path}')
         try:
             selection = self._maya_scene.selected_transforms
@@ -175,12 +167,13 @@ class _PymonkViewGuidesController:
 
     @show_error_dialog
     @log_time_and_status
-    def export_guides_matrix(self, asset, *args, **kwargs):
+    def export_guides_matrix(self, asset, auto: bool=False,
+                             ext: str=DataTypesExtension.GUIDES):
         """
         Export Guides Placement
         """
         self._progress_dialog.start(asset, asset.size)
-        file_path = super().export_guides_matrix(*args, **kwargs)
+        file_path = self._export_guides_matrix(asset, auto=auto, ext=ext)
         self._logger.info(f'Guides matrix exported at: {file_path}')
 
     @show_error_dialog
@@ -197,18 +190,30 @@ class _PymonkViewGuidesController:
             self._logger.warning(str(e))
 
     @show_error_dialog
-    def import_anims_shape(self, *args, **kwargs):
-        """
-        Import anim controllers shapes
-        """
-        self._import_anims_shape(*args, **kwargs)
-
-    @show_error_dialog
     def import_guide_joints_shape(self, *args, **kwargs):
         """
         Import Guide Joints Shape
         """
-        super().import_guide_joints_shape(*args, **kwargs)
+        user_file_path = self.get_user_file_path(
+                self.guide_joints_shape_data_directory)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        _dict = get_ordered_dict_from_file(user_file_path)
+
+        try:
+            selection = get_selected_joints()
+        except SelectionError as e:
+            LOGGER.info(f'Nothing selected. selection: {None}')
+            selection = None
+
+        try:
+            self.asset.set_guide_joints_shape_data(shape_data_dict,
+                                                   recursive=True,
+                                                   selection=selection)
+        except NoGuidesError as e:
+            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                                f'importing guide joints shape data.')
+        self._maya_view.message('Guides joints shapes have been successfully '
+                                'updated.')
 
     def set_guides_mode(self, asset):
         """Set asset's guides mode and display a message in Maya UI."""
@@ -220,50 +225,32 @@ class _PymonkViewGuidesController:
     # region Private Methods
     @undoable
     @log_time_and_status
-    def _build_asset_guides(self, asset):
+    def build_asset_guides(self, asset):
         """
         Create asset guides for every limb of the asset.
         """
-        self._maya_view.close_node_editor()
+        close_node_editor_windows()
         self._progress_dialog.start(asset, asset.size)
         asset.build_all_guides()
-        self.import_latest_guides_placement()
+        self.import_latest_guides_placement(asset)
 
-    @undoable
-    @log_time_and_status
-    def _delete_asset_guides(self, asset, auto_backup=True):
-        """
-        Delete asset guides for every limb of the asset. If auto_backup is
-        set to True, the asset structure and the guide matrices are first
-        automatically exported as new incremented json files.
-        """
-        if auto_backup:
-            self.export_asset_structure(asset, auto=True)
-            self.export_guides_matrix(asset, auto=True)
-            self.export_anims_shape(auto=True)
-        self._maya_view.close_node_editor()
-        self._progress_dialog.start(asset, asset.size)
-        asset.delete_all_guides()
-
-    @undoable
-    def _import_anims_shape(self, asset):
-        """
-        Import shape data from a json file.
-        """
-        path = self._maya_view.get_user_file_path(
-                self.anim_shape_data_directory)
-        LOGGER.info(f'path: {path}')
-        shape_data_dict = get_ordered_dict_from_file(path)
-
-        try:
-            asset.set_anims_shape_data(shape_data_dict, recursive=True)
-            # TODO - FIX
-        except NoGuidesError as e:
-            raise NoGuidesError(
-                f'{str(e)}.\nPlease build all guides before '
-                f'importing guide joints shape data.')
-        self._maya_view.message('Guides joints shapes have been successfully '
-                                'updated.')
+    def _export_guides_matrix(
+            self, asset, auto: bool=False,
+            ext: str=DataTypesExtension.GUIDES) -> Optional[Path]:
+        """Export guides position"""
+        directory = self.guides_matrix_data_directory
+        if auto:
+            file_path = get_incremented_file_path(directory, ext)
+        else:
+            file_path = self.maya_controller.get_file_path_from_user(
+                    FileMode.ANY_FILE, directory)
+        LOGGER.info(f'file_path: {file_path}')
+        # data = self.asset.get_guides_matrix(recursive=True)
+        data = get_guides_matrices_recursive(asset.root)
+        if not data:
+            return None
+        if write_json_file(data, file_path):
+            return file_path
 
     def _export_guide_joints_shape(self, asset, auto: bool=False,
                                   ext: str=DataTypesExtension.SHAPES) -> Path:
@@ -276,14 +263,12 @@ class _PymonkViewGuidesController:
 
         Returns: None
         """
-        directory = get_guide_joints_shape_data_directory(asset.data_directory,
-                                                          asset.task_name)
+        directory = self.guide_joints_shape_data_directory
         if self._model.auto:
             file_path = get_incremented_file_path(
-                    self.guide_joints_shape_data_directory, ext)
+                    self._model.pipe.guide_joints_shape_data_directory, ext)
         else:
-            file_path = self._maya_view.get_user_file_path(FileMode.ANY_FILE,
-                                                           directory)
+            file_path = get_file_path_from_user(FileMode.ANY_FILE, directory)
         LOGGER.info(f'file_path: {file_path}')
 
         shape_data = get_guide_joints_shape_data(asset.root, recursive=True)

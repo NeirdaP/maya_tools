@@ -59,10 +59,12 @@ class AssetStructureButtonsWidget(QWidget):
             ('delete', self.delete_asset_rig_clicked,
              'Delete rig for every limb in the asset'),
         ]
+        btns = []
         for icon, signal, tooltip in buttons:
             button = RoundButton(icon=icon, signal=signal)
             button.setToolTip(tooltip)
             main_layout.addWidget(button)
+            btns.append(button)
 
         main_layout.addStretch(1)
 

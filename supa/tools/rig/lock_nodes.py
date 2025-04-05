@@ -24,7 +24,8 @@ class LockNodes(AMTool):
         super().run(session, environment, context_oid)
 
         from smks_core.src.maya.nodes.utils import lock_nodes
-        from smks_core.src.maya.selection.pymel import get_selected_items
+        from smks_core.src.maya.pymel_scene._selection import \
+            get_selected_items
         lock_nodes(get_selected_items(), True)
 
 

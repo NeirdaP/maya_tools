@@ -1,7 +1,6 @@
 import pprint
 from logging import Logger
-from pathlib import Path
-from typing import List, Optional
+from typing import List
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.logging.report import Report
@@ -11,17 +10,27 @@ from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya.nodes.xforms.utils import (
     get_height_and_size_from_items)
+from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
-from smks_core.src.pymonk.core.directories import \
-    get_anims_shape_data_directory
+from smks_core.src.pymonk.core.asset_structures.asset_structure import \
+    AssetStructure
+from smks_core.src.pymonk.core.asset_structures.utils import (
+    get_asset_structure_names, get_asset_structure_from_name)
+from smks_core.src.pymonk.core.assets.asset import Asset
+from smks_core.src.pymonk.core.exceptions.limbs.guides import (
+    ExistingGuidesError)
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import \
+    get_children_limbs
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_locks import (
     get_guides_from_locks, get_selected_guide_locks)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import \
-    get_guides_matrices_recursive
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
+    get_guides_matrices_recursive)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
     get_selected_guides)
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.exceptions import UserCancelledWarning
 from smks_core.src.qt.utils import get_user_confirm
 from supa.lib.py_tools.features.actorize.actorize_dialog import ActorizeDialog
 from supa.lib.py_tools.features.pymonk.controllers._decorators import (
@@ -38,6 +47,8 @@ from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _view_rig_controller import _PymonkViewRigController
 from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
+from supa.lib.py_tools.features.pymonk.views.utils import \
+    get_asset_structure_from_user
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
     SkinViewController)
 
@@ -114,6 +125,10 @@ class PymonkViewController:
         return self._skin_controller
 
     @property
+    def _progress_dialog(self):
+        return self._view.progress_dialog
+
+    @property
     def asset(self):
         return self._assets_facade.asset
 
@@ -128,14 +143,6 @@ class PymonkViewController:
         if self.asset is None:
             return None
         return self.asset.task_name
-
-    @property
-    def anim_shape_data_directory(self) -> Optional[Path]:
-        if self._model.anim_shape_data_directory is None:
-            path = get_anims_shape_data_directory(self.data_directory,
-                                                  self.task_name)
-            self._model.anim_shape_data_directory = path
-        return self._model.anim_shape_data_directory
 
     @property
     def selected_transforms(self):
@@ -182,7 +189,7 @@ class PymonkViewController:
         Apply an asset preset like biped, quadruped insect or arachnid to the
         current asset.
         """
-        self._asset_controller.select_and_apply_preset()
+        self._select_and_apply_preset(self.asset)
 
     def mirror_asset_limbs(self):
         """
@@ -259,6 +266,13 @@ class PymonkViewController:
         """
         self._mod.build_or_rebuild_asset_mod(self.asset)
 
+    @undoable
+    def delete_asset_limbs(self):
+        """
+        Delete all children limbs of the root
+        """
+        self._delete_asset_limbs(asset=self._asset)
+
     def delete_asset_mod(self):
         self._mod.delete_asset_mod(self.asset)
 
@@ -323,7 +337,44 @@ class PymonkViewController:
         callback()
 
     def build_or_rebuild_asset_guides(self):
-        self._guides.build_or_rebuild_asset_guides(self.asset)
+        LOGGER.info('build or rebuild asset guides...')
+        self._build_or_rebuild_asset_guides(self.asset)
+
+    @undoable
+    @show_error_dialog
+    @log_time_and_status
+    def _build_or_rebuild_asset_guides(self, asset):
+        """
+        Create or rebuild asset guides for every limb of the asset.
+        """
+        try:
+            self._view.progress_dialog.start(asset, asset.size)
+            self._guides.build_asset_guides(asset=asset)
+            self._logger.info(f'Asset Guides have been successfully built.')
+        except ExistingGuidesError as e:
+            self._logger.warning(str(e))
+            self._view.progress_dialog.start(asset, asset.size)
+            self._logger.info(f'Asking user for a rebuild.')
+            rebuild = get_user_confirm(f'{e}\nWould you like to rebuild them?')
+            if rebuild:
+                self._view.progress_dialog.start(asset, asset.size * 2)
+                self._delete_asset_guides(asset=asset)
+                self._guides.build_asset_guides(asset=asset)
+            else:
+                self._logger.warning('Asset guides re-building interrupted.')
+                raise e
+
+    # def delete_asset_guides(self):
+    #     self._guides.delete_asset_guides(self.asset)
+
+    @show_error_dialog
+    def delete_asset_guides(self):
+        """
+        Delete asset guides for every limb of the asset.
+        """
+        dialog = ConfirmDialog('Do you really want to delete all the guides?')
+        if dialog.exec_():
+            self._delete_asset_guides(self.asset)
 
     @undoable
     @show_error_dialog
@@ -404,9 +455,6 @@ class PymonkViewController:
                 protected_groups=self._model.delete_protected_groups)
         self._root_limb_models = []
 
-    def delete_asset_guides(self):
-        self._guides.delete_asset_guides(self.asset)
-
     @show_error_dialog
     def lock_selected_guides(self):
         """
@@ -430,9 +478,67 @@ class PymonkViewController:
         # pprint.pprint(self.asset.get_guides_matrix())
         # pprint.pprint(self.asset.root.get_guides_matrices(recursive=True))
         pprint.pprint(get_guides_matrices_recursive(self.asset.root))
+
+    @show_error_dialog
+    def select_preset(self) -> AssetStructure:
+        """
+        ask user for a preset type (asset_structure)
+        Returns:
+
+        """
+        items = get_asset_structure_names()
+        asset_structure_name = get_asset_structure_from_user(items,
+                                                             parent=self._view)
+        if asset_structure_name is None:
+            raise RuntimeError('Unable to get user\'s asset structure choice.')
+        return get_asset_structure_from_name(asset_structure_name)
+
+    @undoable
+    @show_error_dialog
+    @log_time_and_status
+    def apply_asset_structure(self, asset, asset_structure: AssetStructure):
+        self._logger.info(f'Preset name: {asset_structure.get_name()}')
+        self._progress_dialog.start(asset.root.progress, asset_structure.depth)
+        asset.apply_preset(asset_structure)
     # endregion
 
     # region Private Methods
+    @undoable
+    def _select_and_apply_preset(self, asset: Asset):
+        """
+        Apply an asset preset like biped, quadruped insect or arachnid to the
+        current asset.
+        """
+        asset_structure = self.select_preset()
+
+        # ask user confirmation for altering existing asset structure
+        children = get_children_limbs(asset.root)
+        if children:
+            message = ('Root already has attached limbs that may be '
+                       'overwritten by new preset.\nDo you want to continue?')
+            user_confirm = get_user_confirm(message)
+            if user_confirm:
+                self.delete_asset_limbs()
+            else:
+                raise UserCancelledWarning()
+        self.apply_asset_structure(asset_structure)
+
+    @undoable
+    @log_time_and_status
+    def _delete_asset_guides(self, asset):
+        """
+        Delete asset guides for every limb of the asset. If auto_backup is
+        set to True, the asset structure and the guide matrices are first
+        automatically exported as new incremented json files.
+        """
+        if self._model.auto_backup:
+            self._asset_controller.export_asset_structure(asset, auto=True)
+            self._guides.export_guides_matrix(asset, auto=True)
+            self._rig.export_anims_shape(asset, auto=True)
+        close_node_editor_windows()
+        self._view.progress_dialog.start(asset, asset.size)
+        asset.delete_all_guides()
+
     def _create_sized_asset_guides_and_msh_grp_from_selection(self):
         """
         Run a half actorize:

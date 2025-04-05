@@ -5,7 +5,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.colors.utils import extract_item_color
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
@@ -256,7 +256,8 @@ class _PymonkGraphViewController:
         """
         LOGGER.warning('Delete later')
         raise DeprecationWarning('Please stop using this')
-        return get_dict_key_from_value(self.current_model.graph_to_maya_node, limb_model)
+        return get_dict_key_from_value(self.current_model.graph_to_maya_node,
+                                       limb_model)
 
     def set_hovered_as_target(self):
         """
@@ -625,7 +626,7 @@ class _PymonkGraphViewController:
                 # q_color = self.get_q_color(color_name)
                 # badge.set_node_color(q_color)
 
-                self.register_node(badge, anim)
+                self._model.register_node(badge, anim)
                 badges[sub_type] = badge
                 i += 1
         return badges

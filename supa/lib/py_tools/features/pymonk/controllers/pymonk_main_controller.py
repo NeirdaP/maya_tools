@@ -3,7 +3,8 @@ from typing import List, Optional
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
-from smks_core.src.maya.selection.pymel import get_selected_deformables
+from smks_core.src.maya.pymel_scene import get_selected_deformables
+from smks_core.src.maya.ui.dialogs import get_existing_file_path_from_user
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
@@ -38,8 +39,8 @@ from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _pymonk_graph_view_controller import _PymonkGraphViewController
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _pymonk_view_anim_facade import _PymonkViewAnimFacade
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.logger import \
-    PymonkLoggingManager
+from supa.lib.py_tools.features.pymonk.controllers._logging_manager import \
+    _PymonkLoggingManager
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     context_menu_controller import ContextMenuController
 from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
@@ -64,7 +65,7 @@ class PymonkMainController:
         self._model = model
         self._view = view
 
-        self._logging = PymonkLoggingManager()
+        self._logging = _PymonkLoggingManager()
         self._logging.set_dialog(view.progress_dialog)
 
         self._assets_facade = AssetsFacade()
@@ -277,7 +278,7 @@ class PymonkMainController:
 
     def _set_background_path(self):
         """Set a background image file path"""
-        path = self._maya_view.get_user_file_path()
+        path = get_existing_file_path_from_user()
         self.selected_asset.background_path = path
         self._update_current_asset_display()
 

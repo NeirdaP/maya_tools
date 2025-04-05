@@ -4,6 +4,7 @@ from maya import cmds as mc
 from maya import mel
 import pymel.core as pm
 
+import smks_core.src.maya.ui.messages
 from smks_core.src.logging import LOGGER, SPACE
 
 from smks_core.src.exceptions import GlobalScaleError, NoSkinClusterError
@@ -487,6 +488,6 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
 
         except (GmlGeoError, NoSkinClusterError) as e:
             LOGGER.warning(f'geometry: {geo} has been ignored because: '
-                           f'{e.display_hud_message}.')
+                           f'{smks_core.src.maya.ui.messages.display_hud_message}.')
 
     pm.select(skinned_geometries, replace=True)
