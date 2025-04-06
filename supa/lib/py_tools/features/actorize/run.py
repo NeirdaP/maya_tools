@@ -1,4 +1,5 @@
-
+from supa.lib.py_tools.features.pymonk.controllers._logging_manager import \
+    _PymonkLoggingManager
 
 
 def run_actorize():
@@ -10,5 +11,6 @@ def run_actorize():
         pymonk_view_controller import PymonkViewController
     model = PymonkEditableModel()
     view = ActorizeDialog()
-    controller = PymonkViewController(model, view)
+    logger = _PymonkLoggingManager().logger
+    controller = PymonkViewController(model, view, logger)
     controller.initialize()

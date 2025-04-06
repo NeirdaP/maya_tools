@@ -12,15 +12,15 @@ from smks_core.src.maya.nodes.xforms.utils import (
     get_height_and_size_from_items)
 from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
-from smks_core.src.pymonk.core.asset_structures.asset_structure import \
-    AssetStructure
+from smks_core.src.pymonk.core.asset_structures.asset_structure import (
+    AssetStructure)
 from smks_core.src.pymonk.core.asset_structures.utils import (
     get_asset_structure_names, get_asset_structure_from_name)
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError)
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import \
-    get_children_limbs
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_locks import (
     get_guides_from_locks, get_selected_guide_locks)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
@@ -47,8 +47,8 @@ from supa.lib.py_tools.features.pymonk.controllers.view_controllers.\
     _view_rig_controller import _PymonkViewRigController
 from supa.lib.py_tools.features.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
-from supa.lib.py_tools.features.pymonk.views.utils import \
-    get_asset_structure_from_user
+from supa.lib.py_tools.features.pymonk.views.utils import (
+    get_asset_structure_from_user)
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
     SkinViewController)
 
@@ -195,7 +195,7 @@ class PymonkViewController:
         """
         Mirror all sided limbs that should be mirrored
         """
-        self._asset_controller.mirror_asset_limbs()
+        self._asset_controller.mirror_asset_limbs(self.asset)
 
     def import_asset_structure(self, asset):
         """
@@ -271,7 +271,7 @@ class PymonkViewController:
         """
         Delete all children limbs of the root
         """
-        self._delete_asset_limbs(asset=self._asset)
+        self._delete_asset_limbs(asset=self.asset)
 
     def delete_asset_mod(self):
         self._mod.delete_asset_mod(self.asset)
@@ -521,7 +521,7 @@ class PymonkViewController:
                 self.delete_asset_limbs()
             else:
                 raise UserCancelledWarning()
-        self.apply_asset_structure(asset_structure)
+        self.apply_asset_structure(asset, asset_structure)
 
     @undoable
     @log_time_and_status

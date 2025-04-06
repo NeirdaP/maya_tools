@@ -17,6 +17,7 @@ from smks_core.src.python.json_tools import get_ordered_dict_from_file
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.utils import get_user_confirm
 from supa.lib.py_tools.features.actorize.actorize_dialog import ActorizeDialog
 from supa.lib.py_tools.features.pymonk.controllers._decorators import (
     log_time_and_status)
@@ -113,8 +114,7 @@ class _PymonkViewRigController:
         try:
             self.build_asset_rig(asset=asset)
         except ExistingRigError as e:
-            if self._view.get_user_confirm(f'{e}\nWould you like to rebuild '
-                                         f'them?'):
+            if get_user_confirm(f'{e}\nWould you like to rebuild them?'):
                 self.backup_skin_weights()
                 self._delete_asset_rig(asset)
                 self.build_asset_rig(asset)
