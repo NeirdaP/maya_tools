@@ -35,12 +35,18 @@ class PymonkHeader(_BaseHeader):
         create_asset_btn = GreenButton(icon='plus',
                                        signal=self.create_asset_clicked,
                                        parent=self)
+        create_asset_btn.setToolTip('Create a new Asset and its Root Limb')
+
         delete_asset_btn = RedButton(icon='minus',
                                      signal=self.delete_asset_clicked,
                                      parent=self)
+        delete_asset_btn.setToolTip('Delete Asset Root Limb')
+
         rename_asset_btn = YellowButton(icon='set_value',
                                         signal=self.rename_asset_clicked,
                                         parent=self)
+        rename_asset_btn.setToolTip('Rename Asset')
+
         self.setLayout(QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 

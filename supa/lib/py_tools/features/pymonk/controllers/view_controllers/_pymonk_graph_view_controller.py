@@ -416,7 +416,7 @@ class _PymonkGraphViewController:
         """
         Fit the view so that the entire graph is visible.
         """
-        self.view.current_graph.fit_view()
+        self.view.fit_view()
         # self.set_mode(self.model.current_root_limb_model_index)
 
     def select_guides_from_graph_nodes(self, nodes: List[GraphNode]):

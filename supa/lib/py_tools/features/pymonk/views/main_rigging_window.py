@@ -125,7 +125,7 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     @property
     def current_graph(self):
-        return self.body.graph
+        return self._body.graph
 
     @property
     def create_cog(self):
@@ -192,4 +192,7 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     def show_progress_dialog(self):
         self._progress_dialog.show()
+
+    def fit_view(self):
+        self._body.graph.fit_view()
     # endregion

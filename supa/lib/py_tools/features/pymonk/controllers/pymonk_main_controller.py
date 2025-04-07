@@ -84,6 +84,7 @@ class PymonkMainController:
         self._signal_to_slot_dict.update({
             view.context_menu_requested:
                 self._context_menu_controller.get_and_open_context_menu,
+            view.create_asset_clicked: self.create_asset_guides_and_msh_grp,
 
             view.graph_selection_changed:
                 self._graph_controller.handle_graph_selection_changed,
@@ -279,7 +280,7 @@ class PymonkMainController:
     def _set_background_path(self):
         """Set a background image file path"""
         path = get_existing_file_path_from_user()
-        self.selected_asset.background_path = path
+        self.asset.background_path = path
         self._update_current_asset_display()
 
     @undoable
@@ -325,18 +326,18 @@ class PymonkMainController:
         self._update_current_asset_display()
 
     def add_child_limb_on_hovered(self):
-        self._add_child_limb_to_limbs(self.selected_asset, self.target_limbs)
+        self._add_child_limb_to_limbs(self.asset, self.target_limbs)
 
     def add_child_limb_on_selected(self):
         """ """
-        self._add_child_limb_to_limbs(self.selected_asset, self.selected_limbs)
+        self._add_child_limb_to_limbs(self.asset, self.selected_limbs)
 
     def _update_current_asset_display(self):
         """
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
-        self._graph_controller.update_asset_display(self.selected_asset)
+        self._graph_controller.update_asset_display(self.asset)
 
     @undoable
     @show_error_dialog
@@ -356,7 +357,7 @@ class PymonkMainController:
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
-        self._view_controller.import_asset_structure(self.selected_asset)
+        self._view_controller.import_asset_structure(self.asset)
         self._update_current_asset_display()
 
     @undoable
@@ -427,8 +428,7 @@ class PymonkMainController:
     (you need to create an asset and build its guides first).
         """
         self._view.show_progress_dialog()
-        self._view_controller.build_asset_rig(self.selected_asset,
-                                              rebuild=rebuild)
+        self._view_controller.build_asset_rig(self.asset, rebuild=rebuild)
 
     @measure_elapsed_time
     @undoable
