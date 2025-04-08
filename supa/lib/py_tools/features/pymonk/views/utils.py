@@ -4,9 +4,11 @@ Convenient module that provides functions to get user inputs through dialogs.
 
 from typing import Optional, Type, Dict, Any
 
+from PySide2.QtGui import QColor
 from qtpy.QtCore import QObject
 from qtpy.QtWidgets import QWidget
 
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
@@ -17,6 +19,7 @@ from smks_core.src.pymonk.core.asset_structures.asset_structure import \
 from smks_core.src.pymonk.core.asset_structures.utils import (
     get_asset_structure_from_name)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.qt.colors.constants import LIGHT_SHIFT
 from smks_core.src.qt.utils import place_and_open_context_menu
 from supa.lib.py_tools.features.pymonk.views.context_menus.selection_context_menu import \
     SelectContextMenu
@@ -107,3 +110,11 @@ class LimbAttributeChange(QObject):
         super().__init__()
         self.attribute = attribute
         self.value = value  # Any type
+
+
+def get_edge_color(state: bool):
+    if state:
+        color = QColor(*PrefColor.SOFT_YELLOW.value)
+        return color, color.darker(LIGHT_SHIFT)
+    color = QColor(*PrefColor.MAYA_BUTTON.value)
+    return color, color.lighter(LIGHT_SHIFT)

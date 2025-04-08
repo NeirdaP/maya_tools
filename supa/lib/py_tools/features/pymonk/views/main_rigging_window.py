@@ -29,7 +29,8 @@ from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_view_dialog\
 
 from supa.lib.py_tools.features.pymonk.views.dialogs.progress_overview_dialog\
     import ProgressOverviewDialog
-from supa.lib.py_tools.features.pymonk.views.utils import LimbAttributeChange
+from supa.lib.py_tools.features.pymonk.views.utils import (LimbAttributeChange,
+                                                           get_edge_color)
 
 
 class MainRiggingWindow(_AbstractViewDialog):
@@ -154,7 +155,9 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     def draw_relationship(self, parent: GraphNode, child: GraphNode,
                           followed: bool):
-        return self._scene.draw_relationship(parent, child, followed)
+        color, outline_color = get_edge_color(followed)
+        return self._scene.draw_relationship(parent, child, color,
+                                             outline_color)
 
     def enable_graph(self):
         self._body.set_enabled(True)

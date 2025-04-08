@@ -108,8 +108,8 @@ class AssetGraphicsScene(QGraphicsScene):
         return pixmap_item
 
     @staticmethod
-    def draw_edge(parent, child, followed: bool) -> Edge:
-        edge = Edge(parent, child, followed)
+    def draw_edge(parent, child, color: QColor, outline_color: QColor) -> Edge:
+        edge = Edge(parent, child, color, outline_color)
         parent_z_value = child.zValue()
         edge.setZValue(-1)
         return edge
@@ -120,8 +120,8 @@ class AssetGraphicsScene(QGraphicsScene):
             edge.setVisible(state)
 
     def draw_relationship(self, parent: GraphNode, child: GraphNode,
-                          followed: bool):
-        return self.draw_edge(parent, child, followed)
+                          color: QColor, outline_color=QColor):
+        return self.draw_edge(parent, child, color, outline_color)
     # endregion
 
     # region Private Methods

@@ -18,7 +18,8 @@ class Edge(QGraphicsItem):
     def __init__(self,
                  source: GraphNode,
                  destination: GraphNode,
-                 followed: bool):
+                 color: QColor,
+                 outline_color: QColor):
         """
 
         Args:
@@ -30,12 +31,8 @@ class Edge(QGraphicsItem):
 
         self.source = weakref.ref(source)
         self.destination = weakref.ref(destination)
-        if followed:
-            self._color = QColor(*PrefColor.SOFT_YELLOW.value)
-            self._outline_color = self._color.darker(LIGHT_SHIFT)
-        else:
-            self._color = QColor(*PrefColor.MAYA_BUTTON.value)
-            self._outline_color = self._color.lighter(LIGHT_SHIFT)
+        self._color = color
+        self._outline_color = outline_color
 
         self.arrowSize = 8.0
 
@@ -49,11 +46,11 @@ class Edge(QGraphicsItem):
 
     @property
     def pen_color(self):
-        return self._color
+        return self._outline_color
 
     @property
     def brush_color(self):
-        return self._outline_color
+        return self._color
 
     def source_node(self):
         return self.source()
