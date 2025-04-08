@@ -28,7 +28,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_attribute_tools\
-    import (get_edge_color, get_common_limb_settings)
+    import get_common_limb_settings, limb_is_followed
 from smks_core.src.python.dicts import get_dict_key_from_value
 from smks_core.src.python.maths.constants import SIGNS, AXES_VEC_2D
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
@@ -503,8 +503,9 @@ class _PymonkGraphViewController:
                              outline_style=LimbNodeSetting.OUTLINE_STYLE)
 
         if parent_node:
-            color = get_edge_color(limb)
-            edge = self.view.draw_relationship(parent_node, node, color)
+            LOGGER.info(f'limb: {limb} has a parent')
+            followed = limb_is_followed(limb)
+            edge = self.view.draw_relationship(parent_node, node, followed)
             self.model.edges.add(edge)
 
         self.model.register_node(node, limb.model)
@@ -706,6 +707,25 @@ class _PymonkGraphViewController:
         self._add_badges(limb, limb_node) # add badges after edge for z value
         self._add_guide_badges(limb, limb_node)
 
+    def _draw_optional_background(self, asset):
+        """
+
+        Args:
+            asset:
+
+        Returns:
+
+        """
+        if not asset:
+            return None
+        root = asset.root
+        path, pos, scale = root.background_data
+        if not path:
+            return None
+        pixmap_item = self.view.draw_background(path, pos, scale)
+        self.model.register_pixmap(pixmap_item, root)
+        return pixmap_item
+
     def _draw_asset(self, asset):
         """
         Initiates the drawing of given asset limbs starting from its
@@ -714,12 +734,7 @@ class _PymonkGraphViewController:
         self.view.clear_graph()
         # self._draw_icon()  # Deprecated Icon background
 
-        if asset:
-            root = asset.root
-            path, pos, scale = root.background_data
-            if path:
-                pixmap_item = self.view.draw_background(path, pos, scale)
-                self.model.register_pixmap(pixmap_item, root)
+        self._draw_optional_background(asset)
         self._draw_grid(GridSettings.GRID_SIZE, GridSettings.GRID_STEP)
 
         if asset and asset.root:

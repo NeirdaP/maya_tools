@@ -2,19 +2,23 @@ import weakref
 import math
 
 from qtpy.QtCore import Qt, QPointF, QLineF, QRectF, QSizeF
-from qtpy.QtGui import QPen, QPolygonF
+from qtpy.QtGui import QPen, QPolygonF, QColor
 from qtpy.QtWidgets import QGraphicsItem
 
-from smks_core.src.maya.enums import MayaColorName
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.python.maths.constants import PI
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.graph_node import \
-    GraphNode
+from smks_core.src.qt.colors.constants import LIGHT_SHIFT
+from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.\
+    graph_items.graph_node import GraphNode
 
 
 class Edge(QGraphicsItem):
     Type = QGraphicsItem.UserType + 2
 
-    def __init__(self, source: GraphNode, destination: GraphNode, color: str):
+    def __init__(self,
+                 source: GraphNode,
+                 destination: GraphNode,
+                 followed: bool):
         """
 
         Args:
@@ -26,7 +30,12 @@ class Edge(QGraphicsItem):
 
         self.source = weakref.ref(source)
         self.destination = weakref.ref(destination)
-        self._color_name = color
+        if followed:
+            self._color = QColor(*PrefColor.SOFT_YELLOW.value)
+            self._outline_color = self._color.darker(LIGHT_SHIFT)
+        else:
+            self._color = QColor(*PrefColor.MAYA_BUTTON.value)
+            self._outline_color = self._color.lighter(LIGHT_SHIFT)
 
         self.arrowSize = 8.0
 
@@ -40,15 +49,11 @@ class Edge(QGraphicsItem):
 
     @property
     def pen_color(self):
-        if self._color_name == MayaColorName.YELLOW:
-            return Qt.yellow
-        return Qt.lightGray
+        return self._color
 
     @property
     def brush_color(self):
-        if self._color_name == MayaColorName.YELLOW:
-            return Qt.darkYellow
-        return Qt.darkGray
+        return self._outline_color
 
     def source_node(self):
         return self.source()

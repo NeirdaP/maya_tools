@@ -153,8 +153,8 @@ class MainRiggingWindow(_AbstractViewDialog):
         return self._scene.draw_line(p1, p2, color)
 
     def draw_relationship(self, parent: GraphNode, child: GraphNode,
-                          color: IntegerColor):
-        return self._scene.draw_relationship(parent, child, color)
+                          followed: bool):
+        return self._scene.draw_relationship(parent, child, followed)
 
     def enable_graph(self):
         self._body.set_enabled(True)
