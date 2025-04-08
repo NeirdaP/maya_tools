@@ -94,9 +94,9 @@ class PymonkViewController:
         self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
                       self.ModesEnum.ANIMS)
 
-        self.mode_callbacks = {self.ModesEnum.LIMBS: self._set_limbs_mode,
-                               self.ModesEnum.GUIDES: self._set_guides_mode,
-                               self.ModesEnum.ANIMS: self._set_animation_mode}
+        self.mode_callbacks = {self.ModesEnum.LIMBS: self.set_limbs_mode,
+                               self.ModesEnum.GUIDES: self.set_guides_mode,
+                               self.ModesEnum.ANIMS: self.set_animation_mode}
 
         self._signal_to_slot_dict = {
             # view.selected_asset_name_changed: None,
@@ -570,12 +570,12 @@ class PymonkViewController:
 
         return asset
 
-    def _set_limbs_mode(self):
+    def set_limbs_mode(self):
         self._asset_controller.set_limbs_mode(self.asset)
 
-    def _set_guides_mode(self):
+    def set_guides_mode(self):
         self._guides.set_guides_mode(self.asset)
 
-    def _set_animation_mode(self):
+    def set_animation_mode(self):
         self._rig.set_animation_mode(self.asset)
     # endregion

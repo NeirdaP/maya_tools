@@ -78,6 +78,9 @@ class MainRiggingWindow(_AbstractViewDialog):
     context_menu_requested = Signal(QPoint)
 
     # PymonkFooterWidget
+    limbs_mode_clicked = Signal()
+    guides_mode_clicked = Signal()
+    anim_mode_clicked = Signal()
     refresh_clicked = Signal()
     fit_view_clicked = Signal()
     set_background_clicked = Signal()

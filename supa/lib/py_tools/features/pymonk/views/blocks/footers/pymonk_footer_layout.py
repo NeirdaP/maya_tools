@@ -1,12 +1,17 @@
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton
 
-from supa.lib.py_tools.features.pymonk.views.blocks.buttons_widget import ButtonsWidget
-from supa.lib.py_tools.features.pymonk.views.blocks.footers.abstract_footer_layout import AbstractFooterWidget
+from supa.lib.py_tools.features.pymonk.views.blocks.buttons_widget import (
+    ButtonsWidget)
+from supa.lib.py_tools.features.pymonk.views.blocks.footers.\
+    abstract_footer_layout import AbstractFooterWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class PymonkFooterWidget(AbstractFooterWidget):
-
+    limbs_mode_clicked = Signal()
+    guides_mode_clicked = Signal()
+    anim_mode_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -24,11 +29,16 @@ class PymonkFooterWidget(AbstractFooterWidget):
         guides_icn = SmartIcon('guides')
         anim_icn = SmartIcon('anim')
 
-        self.limbs_mode_btn = QPushButton(text='Limbs')
+        self.limbs_mode_btn = QPushButton(text='Limbs', parent=self)
+        self.limbs_mode_btn.clicked.connect(self.limbs_mode_clicked)
         self.limbs_mode_btn.setToolTip('Set Limb Mode')
-        self.guides_mode_btn = QPushButton(text='Guides')
+
+        self.guides_mode_btn = QPushButton(text='Guides', parent=self)
+        self.guides_mode_btn.clicked.connect(self.guides_mode_clicked)
         self.guides_mode_btn.setToolTip('Set Guides Mode')
-        self.anim_mode_btn = QPushButton(text='Anim')
+
+        self.anim_mode_btn = QPushButton(text='Anim', parent=self)
+        self.anim_mode_btn.clicked.connect(self.anim_mode_clicked)
         self.anim_mode_btn.setToolTip('Set Animation Mode')
 
         mode_buttons_layout.addWidget(self.limbs_mode_btn)

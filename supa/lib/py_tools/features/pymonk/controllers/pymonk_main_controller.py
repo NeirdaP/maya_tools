@@ -122,6 +122,9 @@ class PymonkMainController:
             view.change_limb_type_clicked: self.change_limb_type,
 
             # PymonkFooterWidget
+            view.limbs_mode_clicked: self._view_controller.set_limbs_mode,
+            view.guides_mode_clicked: self._view_controller.set_guides_mode,
+            view.anim_mode_clicked: self._view_controller.set_animation_mode,
             view.refresh_clicked: self._update_current_asset_display,
             view.fit_view_clicked: self._graph_controller.fit_view,
             view.set_background_clicked: self._set_background_path,
