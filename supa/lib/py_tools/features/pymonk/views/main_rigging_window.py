@@ -88,6 +88,22 @@ class MainRiggingWindow(_AbstractViewDialog):
     show_log_clicked = Signal()
 
     print_guides_matrix_clicked = Signal()
+
+    print_asset_clicked = Signal()
+    export_asset_structure_clicked = Signal()
+    import_asset_structure_clicked = Signal()
+
+    export_guides_matrix_clicked = Signal()
+    import_guides_matrix_clicked = Signal()
+
+    export_guide_joints_shape_clicked = Signal()
+    import_guide_joints_shape_clicked = Signal()
+
+    export_anims_shape_clicked = Signal()
+    import_anims_shape_clicked = Signal()
+
+    mass_export_skin_clicked = Signal()
+    mass_import_skin_clicked = Signal()
     # endregion
 
     def __init__(self):
@@ -108,7 +124,9 @@ class MainRiggingWindow(_AbstractViewDialog):
 
         connect_children_signals_to_parent([
             self._header, self._body, self._footer], self)
+
         self._header.selected_asset_name_changed.connect(self.setWindowTitle)
+        self._footer.show_log_clicked.connect(self.show_progress_dialog)
 
     # region Properties
     @property

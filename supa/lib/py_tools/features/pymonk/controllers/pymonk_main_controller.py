@@ -4,13 +4,16 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import get_selected_deformables
-from smks_core.src.maya.ui.dialogs import get_existing_file_path_from_user
+from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
+                                           get_file_path_from_user)
+from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.src.pymonk.core.limbs.settings.tools import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings)
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (
@@ -29,6 +32,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     update_limb_models, get_selected_limb_models)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.python.json_tools import write_json_file
 
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
@@ -114,9 +118,9 @@ class PymonkMainController:
 
             # LimbsButtonsWidget
             view.export_preset_clicked:
-                self._asset_controller.export_preset_from_asset_structure,
+                self.export_preset_from_asset_structure,
             view.print_asset_structure_clicked:
-                self._asset_controller.print_asset_structure,
+                self._view_controller.print_asset_structure,
             view.update_limb_models_clicked: update_limb_models,
             # view.select_and_apply_preset_clicked: self.change_limb_type,
             view.change_limb_type_clicked: self.change_limb_type,
@@ -130,10 +134,32 @@ class PymonkMainController:
             view.set_background_clicked: self._set_background_path,
             view.select_additional_anims_clicked:
                 self._anim_facade.select_additional_anims,
-            view.show_log_clicked: view.show_progress_dialog,
 
             view.print_guides_matrix_clicked:
-                self._view_controller.print_guides_matrix_dict
+                self._view_controller.print_guides_matrix_dict,
+            view.export_asset_structure_clicked:
+                self._view_controller.export_asset_structure,
+            view.import_asset_structure_clicked: self.import_asset_structure,
+
+            view.export_guides_matrix_clicked:
+                self._view_controller.export_guides_matrix,
+            view.import_guides_matrix_clicked:
+                self._view_controller.import_guides_placement,
+
+            view.export_guide_joints_shape_clicked:
+                self._view_controller.export_guide_joints_shape,
+            view.import_guide_joints_shape_clicked:
+                self._view_controller.import_guide_joints_shape,
+
+            view.export_anims_shape_clicked:
+                self._view_controller.export_anims_shape,
+            view.import_anims_shape_clicked:
+                self._view_controller.import_anims_shape,
+
+            view.mass_import_skin_clicked:
+                self._view_controller.import_skin_weight_on_selected,
+            view.mass_export_skin_clicked:
+                self._view_controller.export_skin_weights_from_selected,
         })
 
     # region Properties
@@ -453,6 +479,15 @@ class PymonkMainController:
         for limb in target_limbs:
             limb.delete_rig()
         self._update_current_asset_display()
+
+    def export_preset_from_asset_structure(self):
+        """Export a new preset from current asset structure."""
+        user_file_path = get_file_path_from_user(
+                FileMode.ANY_FILE,
+                self._model.pipe.asset_structure_data_directory)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        write_json_file(get_dict(self.asset.root, config=False),
+                        user_file_path)
     # endregion
 
     # region Private Methods

@@ -20,7 +20,7 @@ from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
-    get_children_limbs)
+    get_children_limbs, get_dict)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_locks import (
     get_guides_from_locks, get_selected_guide_locks)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
@@ -204,9 +204,36 @@ class PymonkViewController:
         """
         self._asset_controller.import_asset_structure(asset)
 
+    def export_asset_structure(self, asset):
+        """
+        Import Asset Structure from a json file that will replace current
+        limbs' configuration.
+        """
+        self._asset_controller.export_asset_structure(asset)
+
+    @show_error_dialog
+    def export_guides_matrix(self, asset):
+        self._guides.export_guides_matrix(asset)
+
+    @show_error_dialog
+    def import_guides_placement(self, asset):
+        self._guides.import_guides_placement(asset)
+
     @show_error_dialog
     def export_guide_joints_shape(self, asset):
         self._guides.export_guide_joints_shape(asset)
+
+    @show_error_dialog
+    def import_guide_joints_shape(self, asset):
+        self._guides.import_guide_joints_shape(asset)
+
+    @show_error_dialog
+    def export_anims_shape(self, asset):
+        self._rig.export_anims_shape(asset)
+
+    @show_error_dialog
+    def import_anims_shape(self, asset):
+        self._rig.import_anims_shape(asset)
 
     def import_skin_weight_on_selected(self):
         """
@@ -578,4 +605,10 @@ class PymonkViewController:
 
     def set_animation_mode(self):
         self._rig.set_animation_mode(self.asset)
+
+    def print_asset_structure(self):
+        """
+        Print asset structure dict
+        """
+        pprint.pprint(get_dict(self.asset.root, config=True))
     # endregion
