@@ -13,7 +13,7 @@ class ContextMenuController:
         raise DeprecationWarning('Please stop using')
         return [(self.rename_asset, 'set_value'),
                 (self.select_and_apply_preset, 'preset'),
-                (self.mirror_asset_limbs, 'mirror_asset_limbs'),
+                (self._mirror_asset_limbs, 'mirror_asset_limbs'),
                 (self.delete_asset_limbs, 'delete'),
                 ('Guides', 'asset_guides'),
                 (self.build_or_rebuild_asset_guides, 'asset_guides'),

@@ -5,9 +5,7 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
-                                           get_file_path_from_user,
                                            get_any_file_path_from_user)
-from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
@@ -98,7 +96,7 @@ class PymonkMainController:
             view.select_and_apply_preset_clicked: self.select_and_apply_preset,
             view.add_child_limb_on_selected_clicked:
                 self.add_child_limb_on_selected,
-            view.mirror_asset_limbs_clicked: self.mirror_asset_limbs,
+            view.mirror_asset_limbs_clicked: self._mirror_asset_limbs,
             view.delete_asset_limbs_clicked: self.delete_asset_limbs,
 
             view.build_or_rebuild_asset_guides_clicked:
@@ -139,22 +137,18 @@ class PymonkMainController:
                 self._view_controller.print_guides_matrix_dict,
             view.export_asset_structure_clicked:
                 self._view_controller.export_asset_structure,
-            view.import_asset_structure_clicked: self.import_asset_structure,
+            view.import_asset_structure_clicked: self._import_asset_structure,
 
-            view.export_guides_matrix_clicked:
-                self._view_controller.export_guides_matrix,
-            view.import_guides_matrix_clicked:
-                self._view_controller.import_guides_placement,
+            view.export_guides_matrix_clicked: self._export_guides_matrix,
+            view.import_guides_matrix_clicked: self._import_guides_placement,
 
             view.export_guide_joints_shape_clicked:
-                self._view_controller.export_guide_joints_shape,
+                self._export_guide_joints_shape,
             view.import_guide_joints_shape_clicked:
-                self._view_controller.import_guide_joints_shape,
+                self._import_guide_joints_shape,
 
-            view.export_anims_shape_clicked:
-                self._view_controller.export_anims_shape,
-            view.import_anims_shape_clicked:
-                self._view_controller.import_anims_shape,
+            view.export_anims_shape_clicked: self._export_anims_shape,
+            view.import_anims_shape_clicked: self._import_anims_shape,
 
             view.mass_import_skin_clicked:
                 self._view_controller.import_skin_weight_on_selected,
@@ -309,11 +303,6 @@ class PymonkMainController:
     def set_follower_limbs(self):
         set_follower_limbs_from_selection(self.selected_limbs)
 
-    @update_asset_display
-    def _set_background_path(self):
-        """Set a background image file path"""
-        self.asset.background_path = get_existing_file_path_from_user()
-
     @undoable
     @show_error_dialog
     def change_limb_type(self):
@@ -363,39 +352,11 @@ class PymonkMainController:
         """ """
         self._add_child_limb_to_limbs(self.asset, self.selected_limbs)
 
-    def _update_current_asset_display(self):
-        """
-        Update both the asset label and the graph to display the latest
-        state of the asset.
-        """
-        self._graph_controller.update_asset_display(self.asset)
-
-    def _build_or_rebuild_asset_guides(self):
-        self._view_controller.build_or_rebuild_asset_guides(self.asset)
-
-    def _mirror_asset_guides(self):
-        self._view_controller.mirror_asset_guides(self.asset)
-
     @undoable
     @show_error_dialog
     @update_asset_display
     def mirror_hovered_limbs(self):
         self._mirror_limbs(self.target_limbs)
-
-    @update_asset_display
-    def mirror_asset_limbs(self):
-        """
-        Mirror all sided limbs that should be mirrored
-        """
-        self._view_controller.mirror_asset_limbs()
-
-    @update_asset_display
-    def import_asset_structure(self):
-        """
-        Import Asset Structure from a json file that will replace current
-        limbs' configuration.
-        """
-        self._view_controller.import_asset_structure(self.asset)
 
     @undoable
     @show_error_dialog
@@ -406,18 +367,6 @@ class PymonkMainController:
                                       custom_shapes=False)
             # self.asset_controller.mirror_limb_guides(target_limb,
             #                                          custom_shapes=False)
-
-    @update_asset_display
-    def _delete_asset_guides(self):
-        """
-        Delete asset guides for every limb of the asset.
-        """
-        dialog = ConfirmDialog('Do you really want to delete all the guides?')
-        if dialog.exec_():
-            self._view_controller.delete_asset_guides(self.asset)
-
-    def _build_or_rebuild_asset_mod(self):
-        self._view_controller.build_or_rebuild_asset_mod(self.asset)
 
     @update_asset_display
     def delete_asset_limbs(self):
@@ -456,10 +405,11 @@ class PymonkMainController:
 
     @update_asset_display
     def delete_asset_rig(self):
-        self._view_controller.delete_asset_rig()
+        self._view_controller.delete_asset_rig(self.asset)
 
     @undoable
     @show_error_dialog
+    @update_asset_display
     def build_asset_rig(self, rebuild=False):
         """
         - Build the rig controllers for every limb of the asset
@@ -500,6 +450,38 @@ class PymonkMainController:
     # endregion
 
     # region Private Methods
+    def _update_current_asset_display(self):
+        """
+        Update both the asset label and the graph to display the latest
+        state of the asset.
+        """
+        self._graph_controller.update_asset_display(self.asset)
+
+    @update_asset_display
+    def _set_background_path(self):
+        """Set a background image file path"""
+        self.asset.background_path = get_existing_file_path_from_user()
+
+    @update_asset_display
+    def _build_or_rebuild_asset_guides(self):
+        self._view_controller.build_or_rebuild_asset_guides(self.asset)
+
+    @update_asset_display
+    def _mirror_asset_guides(self):
+        self._view_controller.mirror_asset_guides(self.asset)
+
+    @update_asset_display
+    def _delete_asset_guides(self):
+        """
+        Delete asset guides for every limb of the asset.
+        """
+        dialog = ConfirmDialog('Do you really want to delete all the guides?')
+        if dialog.exec_():
+            self._view_controller.delete_asset_guides(self.asset)
+
+    @update_asset_display
+    def _build_or_rebuild_asset_mod(self):
+        self._view_controller.build_or_rebuild_asset_mod(self.asset)
     def _set_limbs_attribute(self, attribute_change: LimbAttributeChange):
         for limb in self.selected_limbs:
             limb.attribute.set(attribute_change.attribute,
@@ -567,4 +549,37 @@ class PymonkMainController:
             LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
             LOGGER.info(f'child_limb.type: {child_limb.type}.')
             self.logger.info(f'Added new Child limb {child_limb} to {limb}.')
+
+    @update_asset_display
+    def _mirror_asset_limbs(self):
+        """
+        Mirror all sided limbs that should be mirrored
+        """
+        self._view_controller.mirror_asset_limbs()
+
+    @update_asset_display
+    def _import_asset_structure(self):
+        """
+        Import Asset Structure from a json file that will replace current
+        limbs' configuration.
+        """
+        self._view_controller.import_asset_structure(self.asset)
+
+    def _export_guides_matrix(self):
+        self._view_controller.export_guides_matrix(self.asset)
+
+    def _import_guides_placement(self):
+        self._view_controller.import_guides_placement(self.asset)
+
+    def _export_guide_joints_shape(self):
+        self._view_controller.export_guide_joints_shape(self.asset)
+
+    def _import_guide_joints_shape(self):
+        self._view_controller.import_guide_joints_shape(self.asset)
+
+    def _export_anims_shape(self):
+        self._view_controller.export_anims_shape(self.asset)
+
+    def _import_anims_shape(self):
+        self._view_controller.import_anims_shape(self.asset)
     # endregion
