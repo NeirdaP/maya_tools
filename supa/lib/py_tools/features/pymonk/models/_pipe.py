@@ -6,7 +6,7 @@ from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.utils import get_project_name, get_task_type
 from smks_core.src.pymonk.core.directories import (
     get_asset_structure_data_directory, get_anims_shape_data_directory,
-    get_guide_joints_shape_data_directory, get_guides_matrix_data_file_path,
+    get_guide_joints_shape_data_directory, get_guides_matrix_latest_data_file_path,
     get_guides_matrix_data_directory)
 
 
@@ -48,7 +48,7 @@ class PymonkPipeModel:
         return self._task_name
 
     @property
-    def asset_structure_data_directory(self) -> Optional[Path]:
+    def asset_structure_data_directory(self):
         if self._asset_structure_data_directory is None:
             dir_path = get_asset_structure_data_directory(
                     self.asset_data_directory, self.task_name)
@@ -64,22 +64,22 @@ class PymonkPipeModel:
                                                     self.task_name)
 
     @property
-    def guide_joints_shape_data_directory(self) -> Optional[Path]:
+    def guide_joints_shape_data_directory(self):
         if self._guide_joints_shape_data_directory is None:
-            path = get_guide_joints_shape_data_directory(
+            dir_path = get_guide_joints_shape_data_directory(
                     self.asset_data_directory, self.task_name)
-            self._guide_joints_shape_data_directory = path
+            self._guide_joints_shape_data_directory = dir_path
         return self._guide_joints_shape_data_directory
 
     @property
-    def anim_shape_data_directory(self) -> Optional[Path]:
+    def anim_shape_data_directory(self):
         if self._anim_shape_data_directory is None:
-            path = get_anims_shape_data_directory(self.asset_data_directory,
+            dir_path = get_anims_shape_data_directory(self.asset_data_directory,
                                                   self.task_name)
-            self._anim_shape_data_directory = path
+            self._anim_shape_data_directory = dir_path
         return self._anim_shape_data_directory
 
     @property
     def latest_guides_matrix_data_file_path(self):
-        return get_guides_matrix_data_file_path(self.asset_data_directory,
-                                                self.task_name)
+        return get_guides_matrix_latest_data_file_path(self.asset_data_directory,
+                                                       self.task_name)

@@ -1,7 +1,9 @@
 from qtpy.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout, QCheckBox
 
-from supa.lib.py_tools.features.pymonk.views.widgets.lod_slider import LodSlider
-from supa.lib.py_tools.features.pymonk.views.blocks.footers.abstract_footer_layout import AbstractFooterWidget
+from supa.lib.py_tools.features.pymonk.views.widgets.lod_slider import (
+    LodSlider)
+from supa.lib.py_tools.features.pymonk.views.blocks.footers.\
+    abstract_footer_widget import AbstractFooterWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -30,7 +32,7 @@ class PycoeurFooterWidget(AbstractFooterWidget):
         graph_buttons_layout.addStretch(1)
         graph_buttons_layout.addWidget(self.hierarchy_check_box)
         graph_buttons_layout.addStretch(1)
-        for widget in (self.fit_view_btn, self.refresh_btn):
+        for widget in (self._fit_view_btn, self._refresh_btn):
             graph_buttons_layout.addWidget(widget)
 
         buttons_layout = QHBoxLayout()
@@ -42,7 +44,7 @@ class PycoeurFooterWidget(AbstractFooterWidget):
 
         buttons_layout.addWidget(self.select_all_btn)
         buttons_layout.addWidget(self.flip_selected_btn)
-        buttons_layout.addLayout(self.mirror_direction_radio_button_layout)
+        buttons_layout.addLayout(self._mirror_direction_radio_button_layout)
         buttons_layout.addWidget(self.mirror_selected_btn)
         buttons_layout.addWidget(self.reset_selected_btn)
 
@@ -52,7 +54,8 @@ class PycoeurFooterWidget(AbstractFooterWidget):
     def set_controller(self, controller):
         super().set_controller(controller)
 
-        self.hierarchy_check_box.stateChanged.connect(controller.set_edges_display)
+        self.hierarchy_check_box.stateChanged.connect(
+                controller.set_edges_display)
 
         self.select_all_btn.subscribe(controller.select_all)
         self.flip_selected_btn.subscribe(controller.flip_selected)

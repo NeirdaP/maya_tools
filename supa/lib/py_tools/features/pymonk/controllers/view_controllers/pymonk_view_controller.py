@@ -100,7 +100,7 @@ class PymonkViewController:
 
         self._signal_to_slot_dict = {
             # view.selected_asset_name_changed: None,
-            view.create_asset_clicked: self.create_asset_guides_and_msh_grp,
+            view.create_asset_clicked: self.create_asset,
             view.delete_asset_clicked: self._delete_asset,
             view.rename_asset_clicked: self._rename_asset,
 
@@ -109,12 +109,14 @@ class PymonkViewController:
             view.create_cog_changed: model.set_create_cog,
 
             # ActorizeDialog
-            view.actorize_clicked: self.actorize,
+            view.actorize_clicked: self._actorize,
             view.create_asset_and_guides_clicked:
                 self.create_asset_guides_and_msh_grp,
-            view.build_rig_clicked: self.build_asset_rig,
-            view.unactorize_clicked: self.unactorize,
+            view.build_rig_clicked: self._build_asset_rig,
+            view.unactorize_clicked: self._unactorize,
         }
+
+        view.set_directory_path(self._model.pipe.asset_data_directory)
 
     @property
     def signal_to_slot_dict(self):
@@ -172,39 +174,38 @@ class PymonkViewController:
     def create_asset(self):
         return self._asset_controller.create_asset()
 
+    def rename_asset(self, asset):
+        return self._asset_controller.rename_asset(asset)
+
+    def delete_asset(self, asset):
+        self._asset_controller.delete_asset(asset)
+
     def show_progress_dialog(self, title: str=None):
         if title:
             self._logger.info(f'\n{title}')
         self._view.show_progress_dialog()
 
-    def _rename_asset(self):
-        """
-        Rename existing asset by setting a new name in the
-        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
-        """
-        self._asset_controller.rename_asset(self.asset)
-
-    def select_and_apply_preset(self):
+    def select_and_apply_preset(self, asset: Asset):
         """
         Apply an asset preset like biped, quadruped insect or arachnid to the
         current asset.
         """
-        self._select_and_apply_preset(self.asset)
+        self._select_and_apply_preset(asset)
 
-    def mirror_asset_limbs(self):
+    def mirror_asset_limbs(self, asset: Asset):
         """
         Mirror all sided limbs that should be mirrored
         """
-        self._asset_controller.mirror_asset_limbs(self.asset)
+        self._asset_controller.mirror_asset_limbs(asset)
 
-    def import_asset_structure(self, asset):
+    def import_asset_structure(self, asset: Asset):
         """
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
         self._asset_controller.import_asset_structure(asset)
 
-    def export_asset_structure(self, asset):
+    def export_asset_structure(self, asset: Asset):
         """
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
@@ -212,28 +213,28 @@ class PymonkViewController:
         self._asset_controller.export_asset_structure(asset)
 
     @show_error_dialog
-    def export_guides_matrix(self):
-        self._guides.export_guides_matrix(self.asset)
+    def export_guides_matrix(self, asset: Asset):
+        self._guides.export_guides_matrix(asset)
 
     @show_error_dialog
-    def import_guides_placement(self):
-        self._guides.import_guides_placement(self.asset)
+    def import_guides_placement(self, asset: Asset):
+        self._guides.import_guides_placement(asset)
 
     @show_error_dialog
-    def export_guide_joints_shape(self):
-        self._guides.export_guide_joints_shape(self.asset)
+    def export_guide_joints_shape(self, asset: Asset):
+        self._guides.export_guide_joints_shape(asset)
 
     @show_error_dialog
-    def import_guide_joints_shape(self):
-        self._guides.import_guide_joints_shape(self.asset)
+    def import_guide_joints_shape(self, asset: Asset):
+        self._guides.import_guide_joints_shape(asset)
 
     @show_error_dialog
-    def export_anims_shape(self):
-        self._rig.export_anims_shape(self.asset)
+    def export_anims_shape(self, asset: Asset):
+        self._rig.export_anims_shape(asset)
 
     @show_error_dialog
-    def import_anims_shape(self):
-        self._rig.import_anims_shape(self.asset)
+    def import_anims_shape(self, asset: Asset):
+        self._rig.import_anims_shape(asset)
 
     def import_skin_weight_on_selected(self):
         """
@@ -257,7 +258,7 @@ class PymonkViewController:
 
     @undoable
     @show_error_dialog
-    def actorize(self):
+    def actorize(self, asset):
         """
         Run a complete actorize:
         - Ask for an asset name and then use it to create a new Pymonk Asset
@@ -269,65 +270,64 @@ class PymonkViewController:
         self.show_progress_dialog('actorize')
         self._logger.info('Actorizing asset')
         self._create_sized_asset_guides_and_msh_grp_from_selection()
-        self._rig.build_asset_rig(asset=self.asset)
+        self._rig.build_asset_rig(asset)
 
     @undoable
     @show_error_dialog
-    def build_asset_rig(self):
+    def build_asset_rig(self, asset):
         """
         - Build the rig controllers for every limb of the asset
         - constrain the msh_grp to the fly anim controller (optional).
     (you need to create an asset and build its guides first).
         """
-        self._rig.build_asset_rig(self.asset)
+        self._rig.build_asset_rig(asset)
 
-    def build_or_rebuild_rig(self):
+    def build_or_rebuild_rig(self, asset):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
-        self._rig.build_or_rebuild_asset_rig(self.asset)
+        self._rig.build_or_rebuild_asset_rig(asset)
 
-    def build_or_rebuild_asset_mod(self):
+    def build_or_rebuild_asset_mod(self, asset):
         """
         Create or rebuild asset mod for every limb of the asset.
         """
-        self._mod.build_or_rebuild_asset_mod(self.asset)
+        self._mod.build_or_rebuild_asset_mod(asset)
 
     @undoable
-    def delete_asset_limbs(self):
+    def delete_asset_limbs(self, asset):
         """
         Delete all children limbs of the root
         """
-        self._delete_asset_limbs(asset=self.asset)
+        self._delete_asset_limbs(asset)
 
-    def delete_asset_mod(self):
-        self._mod.delete_asset_mod(self.asset)
+    def delete_asset_mod(self, asset):
+        self._mod.delete_asset_mod(asset)
 
-    def unactorize_msh_grp(self):
-        self.asset.build_all_rig()
+    def unactorize_msh_grp(self, asset):
+        asset.build_all_rig()
         for builder in self.rig_builders:
             if hasattr(builder, 'actorize_msh_grp'):
                 builder.unactorize_msh_grp()
 
-    def unactorize(self):
+    def unactorize(self, asset):
         """
         Remove all controllers, guides, mod and limbs that had previously
         been generated by the Pymonk for the scene's Asset (if any limbs are
         found).
         """
-        asset = self.asset
         if not asset:
             self._maya_view.message('No asset could be found in the scene.')
             return
-        self.unactorize_msh_grp()
-        self.delete_asset_limbs(asset=self.asset)
+        self.unactorize_msh_grp(asset)
+        self.delete_asset_limbs(asset)
 
     def set_view_title_from_root_limb_model_index(self, index):
         """TODO - Remove"""
         raise DeprecationWarning('Deprecated method')
-    #     # if not self.asset_namespaces:
+    #     # if not asset_namespaces:
     #     #     return
-    #     # asset_namespace = self.asset_namespaces[index]
+    #     # asset_namespace = asset_namespaces[index]
     #     # # self.view.setWindowTitle(asset_namespace)
     #     # self.set_view_title(asset_namespace)
     #     pass
@@ -355,22 +355,15 @@ class PymonkViewController:
         self.show_progress_dialog()
         self._create_sized_asset_guides_and_msh_grp_from_selection()
 
-    def _delete_asset(self):
-        self._asset_controller.delete_asset(self.asset)
-
     def set_mode(self, index):
         mode_label = self.modes[index]
         callback = self.mode_callbacks.get(mode_label)
         callback()
 
-    def build_or_rebuild_asset_guides(self):
-        LOGGER.info('build or rebuild asset guides...')
-        self._build_or_rebuild_asset_guides(self.asset)
-
     @undoable
     @show_error_dialog
     @log_time_and_status
-    def _build_or_rebuild_asset_guides(self, asset):
+    def build_or_rebuild_asset_guides(self, asset):
         """
         Create or rebuild asset guides for every limb of the asset.
         """
@@ -391,17 +384,14 @@ class PymonkViewController:
                 self._logger.warning('Asset guides re-building interrupted.')
                 raise e
 
-    # def delete_asset_guides(self):
-    #     self._guides.delete_asset_guides(self.asset)
-
     @show_error_dialog
-    def delete_asset_guides(self):
+    def delete_asset_guides(self, asset):
         """
         Delete asset guides for every limb of the asset.
         """
         dialog = ConfirmDialog('Do you really want to delete all the guides?')
         if dialog.exec_():
-            self._delete_asset_guides(self.asset)
+            self._delete_asset_guides(asset)
 
     @undoable
     @show_error_dialog
@@ -410,59 +400,56 @@ class PymonkViewController:
             target_limb.mirror_guides(from_side=self._model.from_side,
                                       mirror_vector=self._model.mirror_vector,
                                       custom_shapes=True)
-            # self.asset_controller.mirror_limb_guides(target_limb,
+            # asset_controller.mirror_limb_guides(target_limb,
             #                                          custom_shapes=True)
 
     @undoable
     @show_error_dialog
-    def mirror_asset_guides(self):
-        asset = self.asset
+    def mirror_asset_guides(self, asset):
         self._view.progress_dialog.start(asset, asset.size)
         asset.mirror_all_guides(from_side=self._model.from_side,
                                 mirror_vector=self._model.mirror_vector,
                                 custom_shapes=False)
         self._logger.info('Asset Guides have been successfully mirrored.')
         # root = self.root_limb_model
-        # self.asset_controller.recursive_mirror_limb_guides(
+        # asset_controller.recursive_mirror_limb_guides(
         #     root, from_side=SupaSide.LEFT, mirror_vector=(-1, 1, 1),
         #     custom_shapes=False)
 
     @undoable
     @show_error_dialog
-    def mirror_asset_guides_with_custom_shapes(self):
-        asset = self.asset
+    def mirror_asset_guides_with_custom_shapes(self, asset: Asset):
         self._view.progress_dialog.start(asset, asset.size)
         asset.mirror_all_guides(from_side=self._model.from_side,
                                 mirror_vector=self._model.mirror_vector,
                                 custom_shapes=True)
         self._logger.info('Asset Guides have been successfully mirrored.')
         # root = self.root_limb_model
-        # self.asset_controller.recursive_mirror_limb_guides(
+        # asset_controller.recursive_mirror_limb_guides(
         #     root, from_side=SupaSide.LEFT, mirror_vector=(-1, 1, 1),
         #     custom_shapes=True)
 
     @undoable
     @show_error_dialog
-    def build_or_rebuild_asset_rig(self):
+    def build_or_rebuild_asset_rig(self, asset: Asset):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
-        self._rig.build_or_rebuild_asset_rig(self.asset)
+        self._rig.build_or_rebuild_asset_rig(asset)
 
-    def delete_asset_rig(self):
+    def delete_asset_rig(self, asset: Asset):
         """
         Delete the rig for every limb of the asset
         """
-        self._rig.delete_asset_rig(self.asset)
+        self._rig.delete_asset_rig(asset)
 
     @undoable
     @show_error_dialog
     @log_time_and_status
-    def delete_asset_limbs(self):
+    def delete_asset_limbs(self, asset: Asset):
         """
         Delete all children limbs of the root
         """
-        asset = self.asset
         message = ('You are about to delete all limbs from the scene and '
                    'loose the asset structure.\nOnly the root limb will '
                    'remain.\nDo you wish to continue?')
@@ -483,12 +470,12 @@ class PymonkViewController:
         self._root_limb_models = []
 
     @show_error_dialog
-    def lock_selected_guides(self):
+    def lock_selected_guides(self, asset: Asset):
         """
         Lock Selected Guides
         """
         self._guides.lock_guides(self.selected_guide_names,
-                                 f'{self.asset.root.guide_locks_grp}')
+                                 f'{asset.root.guide_locks_grp}')
 
     @show_error_dialog
     def unlock_selected_guides(self):
@@ -498,13 +485,14 @@ class PymonkViewController:
         selected_guides = [f'{_}' for _ in set(selected_guides)]
         self._guides.unlock_guides(selected_guides)
 
-    def print_guides_matrix_dict(self):
+    @staticmethod
+    def print_guides_matrix_dict(asset: Asset):
         """
         Print guides matrix dict
         """
-        # pprint.pprint(self.asset.get_guides_matrix())
-        # pprint.pprint(self.asset.root.get_guides_matrices(recursive=True))
-        pprint.pprint(get_guides_matrices_recursive(self.asset.root))
+        # pprint.pprint(asset.get_guides_matrix())
+        # pprint.pprint(asset.root.get_guides_matrices(recursive=True))
+        pprint.pprint(get_guides_matrices_recursive(asset.root))
 
     @show_error_dialog
     def select_preset(self) -> AssetStructure:
@@ -527,9 +515,54 @@ class PymonkViewController:
         self._logger.info(f'Preset name: {asset_structure.get_name()}')
         self._progress_dialog.start(asset.root.progress, asset_structure.depth)
         asset.apply_preset(asset_structure)
+
+    def set_limbs_mode(self, asset):
+        self._asset_controller.set_limbs_mode(asset)
+
+    def set_guides_mode(self, asset):
+        self._guides.set_guides_mode(asset)
+
+    def set_animation_mode(self, asset):
+        self._rig.set_animation_mode(asset)
     # endregion
 
     # region Private Methods
+    def _actorize(self):
+        self.actorize(self.asset)
+
+    def _unactorize(self):
+        self.unactorize(self.asset)
+
+    def _delete_asset(self):
+        self.delete_asset(self.asset)
+
+    def _build_or_rebuild_asset_guides(self):
+        LOGGER.info('build or rebuild asset guides...')
+        self.build_or_rebuild_asset_guides(self.asset)
+
+    def _build_or_rebuild_asset_mod(self):
+        """
+        Create or rebuild asset mod for every limb of the asset.
+        """
+        self.build_or_rebuild_asset_mod(self.asset)
+
+    def _build_asset_rig(self):
+        self.build_asset_rig(self.asset)
+
+    def _rename_asset(self):
+        """
+        Rename existing asset by setting a new name in the
+        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
+        """
+        self._asset_controller.rename_asset(self.asset)
+
+    @undoable
+    def _delete_asset_limbs(self):
+        """
+        Delete all children limbs of the root
+        """
+        self.delete_asset_limbs(self.asset)
+
     @undoable
     def _select_and_apply_preset(self, asset: Asset):
         """
@@ -597,13 +630,13 @@ class PymonkViewController:
 
         return asset
 
-    def set_limbs_mode(self):
+    def _set_limbs_mode(self):
         self._asset_controller.set_limbs_mode(self.asset)
 
-    def set_guides_mode(self):
+    def _set_guides_mode(self):
         self._guides.set_guides_mode(self.asset)
 
-    def set_animation_mode(self):
+    def _set_animation_mode(self):
         self._rig.set_animation_mode(self.asset)
 
     def print_asset_structure(self):

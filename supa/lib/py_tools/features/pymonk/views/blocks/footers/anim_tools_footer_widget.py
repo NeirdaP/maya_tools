@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QLabel
 
-from supa.lib.py_tools.features.pymonk.views.blocks.footers.abstract_footer_layout import \
+from supa.lib.py_tools.features.pymonk.views.blocks.footers.abstract_footer_widget import \
     AbstractFooterWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -20,5 +20,5 @@ class AnimToolsFooterWidget(AbstractFooterWidget):
         self.addStretch(1)
         self.addWidget(self.hierarchy_check_box)
         self.addStretch(1)
-        for widget in (self.fit_view_btn, self.refresh_btn):
+        for widget in (self._fit_view_btn, self._refresh_btn):
             self.addWidget(widget)

@@ -26,23 +26,23 @@ class AbstractFooterWidget(QWidget):
 
         patch_icon = SmartIcon('patch', color='yellow')
 
-        self.constraint_msh_grp_check_box = QCheckBox(parent=self)
-        self.constraint_msh_grp_check_box.setToolTip('Constrain msh_grp')
+        self._constraint_msh_grp_check_box = QCheckBox(parent=self)
+        self._constraint_msh_grp_check_box.setToolTip('Constrain msh_grp')
 
-        self.refresh_btn = SmartButton(icon=refresh_icon, parent=self,
-                                       signal=self.refresh_clicked)
-        self.fit_view_btn = SmartButton(icon=fit_icon, parent=self,
-                                        signal=self.fit_view_clicked)
-        self.set_background_btn = SmartButton(
+        self._refresh_btn = SmartButton(icon=refresh_icon, parent=self,
+                                        signal=self.refresh_clicked)
+        self._fit_view_btn = SmartButton(icon=fit_icon, parent=self,
+                                         signal=self.fit_view_clicked)
+        self._set_background_btn = SmartButton(
                 icon=image_icon, parent=self,
                 signal=self.set_background_clicked)
-        self.select_additional_anims_btn = SmartButton(
+        self._select_additional_anims_btn = SmartButton(
                 icon=select_icon, signal=self.select_additional_anims_clicked,
                 parent=self)
-        self.show_log_btn = SmartButton(
+        self._show_log_btn = SmartButton(
                 icon=show_log_icon, signal=self.show_log_clicked, parent=self)
 
-        self.mirror_direction_radio_button_layout = (
+        self._mirror_direction_radio_button_layout = (
             _MirrorDirectionRadioButtonLayout())
 
     # def set_controller(self, ctrl):

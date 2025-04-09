@@ -1,4 +1,5 @@
-from typing import List, Dict, Any, Type
+from pathlib import Path
+from typing import List, Dict, Any, Type, Union
 
 from qtpy.QtCore import Signal, QPoint
 
@@ -23,7 +24,7 @@ from supa.lib.py_tools.features.pymonk.views.context_menus.\
     selection_context_menu import SelectContextMenu
 
 from supa.lib.py_tools.features.pymonk.views.blocks.footers.\
-    pymonk_footer_layout import PymonkFooterWidget
+    pymonk_footer_widget import PymonkFooterWidget
 from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_view_dialog\
     import _AbstractViewDialog
 
@@ -219,4 +220,7 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     def fit_view(self):
         self._body.graph.fit_view()
+
+    def set_directory_path(self, directory_path: Union[str, Path]):
+        self._footer.set_directory_path(directory_path)
     # endregion

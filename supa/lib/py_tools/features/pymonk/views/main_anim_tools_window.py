@@ -5,7 +5,7 @@ from supa.lib.py_tools.features.pymonk.views.blocks.headers.pycoeur_header impor
     PycoeurHeader
 
 from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_view_dialog import _AbstractViewDialog
-from supa.lib.py_tools.features.pymonk.views.blocks.footers.anim_tools_footer_layout import AnimToolsFooterWidget
+from supa.lib.py_tools.features.pymonk.views.blocks.footers.anim_tools_footer_widget import AnimToolsFooterWidget
 
 
 class MainAnimToolsWindow(_AbstractViewDialog):

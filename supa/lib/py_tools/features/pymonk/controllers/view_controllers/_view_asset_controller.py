@@ -8,9 +8,8 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.scene import clear_selection
-from smks_core.src.maya.ui.dialogs import (get_file_path_from_user,
-                                           get_existing_file_path_from_user)
-from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
+                                           get_any_file_path_from_user)
 from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pipe.config import DataTypesExtension
 from smks_core.src.pipe.file_paths import get_incremented_file_path
@@ -67,7 +66,7 @@ class _PymonkViewAssetController:
         return self._view.progress_dialog
 
     @property
-    def _asset_structure_data_directory(self) -> Optional[Path]:
+    def _asset_structure_data_directory(self):
         return self._model.pipe.asset_structure_data_directory
     # endregion
 
@@ -139,13 +138,13 @@ class _PymonkViewAssetController:
         asset.name = asset_name
         self._logger.info(f'Asset Name is now: {asset.name}')
 
-    def get_asset_structure_file_path(self, auto: bool=False,
-                                      ext=DataTypesExtension.ASSET_STRUCTURE):
+    def get_asset_structure_export_file_path(
+            self, auto: bool=False, ext=DataTypesExtension.ASSET_STRUCTURE):
         directory = self._asset_structure_data_directory
         if auto:
             return get_incremented_file_path(directory, ext)
         else:
-            return get_file_path_from_user(FileMode.ANY_FILE, directory)
+            return get_any_file_path_from_user(directory)
 
     @show_error_dialog
     @log_time_and_status
@@ -153,7 +152,7 @@ class _PymonkViewAssetController:
                                ext=DataTypesExtension.ASSET_STRUCTURE):
         """Export asset structure"""
         self._progress_dialog.start(asset, asset.size)
-        file_path = self.get_asset_structure_file_path(auto=auto)
+        file_path = self.get_asset_structure_export_file_path(auto=auto)
         data = get_dict(asset.root, config=True)
         if write_json_file(data, file_path):
             self._logger.info(f'Exported asset_structure at: {file_path}')

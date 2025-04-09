@@ -5,7 +5,8 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
-                                           get_file_path_from_user)
+                                           get_file_path_from_user,
+                                           get_any_file_path_from_user)
 from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
@@ -101,12 +102,11 @@ class PymonkMainController:
             view.delete_asset_limbs_clicked: self.delete_asset_limbs,
 
             view.build_or_rebuild_asset_guides_clicked:
-                self._view_controller.build_or_rebuild_asset_guides,
-            view.mirror_asset_guides_clicked:
-                self._view_controller.mirror_asset_guides,
-            view.delete_asset_guides_clicked: self.delete_asset_guides,
+                self._build_or_rebuild_asset_guides,
+            view.mirror_asset_guides_clicked: self._mirror_asset_guides,
+            view.delete_asset_guides_clicked: self._delete_asset_guides,
             view.build_or_rebuild_asset_mod_clicked:
-                self._view_controller.build_or_rebuild_asset_mod,
+                self._build_or_rebuild_asset_mod,
             view.delete_asset_mod_clicked:
                 self._view_controller.delete_asset_mod,
             view.build_or_rebuild_asset_rig_clicked:
@@ -186,6 +186,10 @@ class PymonkMainController:
     @property
     def assets(self):
         return self._assets_facade.assets
+
+    @property
+    def _asset_structure_data_directory(self):
+        return self._model.pipe.asset_structure_data_directory
 
     @property
     def selected_root_limb_model(self) -> Optional[MayaLimbModel]:
@@ -273,44 +277,42 @@ class PymonkMainController:
         self.view.set_asset_namespaces(self._assets_facade.asset_namespaces)
         self._view_controller.show_view()
 
+    @update_asset_display
     def create_asset(self):
-        asset = self._view_controller.create_asset()
-        self._update_current_asset_display()
-        return asset
+        return self._view_controller.create_asset()
 
+    @update_asset_display
     def create_asset_guides_and_msh_grp(self):
         self._view_controller.create_asset_guides_and_msh_grp()
-        self._update_current_asset_display()
 
+    @update_asset_display
     def delete_asset(self):
-        self._view_controller.delete_asset()
-        self._update_current_asset_display()
+        self._view_controller.delete_asset(self.asset)
 
+    @update_asset_display
     def rename_asset(self):
         """
         Run PymonkViewController.rename_asset() method and then update asset
         display.
         """
-        self._view_controller.rename_asset()
-        self._update_current_asset_display()
+        self._view_controller.rename_asset(self.asset)
 
+    @update_asset_display
     def select_and_apply_preset(self):
         """
         Apply an asset preset like biped, quadruped insect or arachnid to the
         current asset.
         """
-        self._view_controller.select_and_apply_preset()
-        self._update_current_asset_display()
+        self._view_controller.select_and_apply_preset(self.asset)
 
+    @update_asset_display
     def set_follower_limbs(self):
         set_follower_limbs_from_selection(self.selected_limbs)
-        self._update_current_asset_display()
 
+    @update_asset_display
     def _set_background_path(self):
         """Set a background image file path"""
-        path = get_existing_file_path_from_user()
-        self.asset.background_path = path
-        self._update_current_asset_display()
+        self.asset.background_path = get_existing_file_path_from_user()
 
     @undoable
     @show_error_dialog
@@ -336,14 +338,15 @@ class PymonkMainController:
 
     @undoable
     @show_error_dialog
+    @update_asset_display
     def parent_selected_limbs(self):
         """
         Parent every selected limb to the last limb selected.
         """
         parent_limb_models(get_selected_limb_models())
-        self._update_current_asset_display()
 
     @show_error_dialog
+    @update_asset_display
     def reparent_limb(self, *args, **kwargs):
         """
         Run reparent_limb method and then update graph view asset display
@@ -352,7 +355,6 @@ class PymonkMainController:
             **kwargs:
         """
         self._asset_controller.reparent_limb(*args, **kwargs)
-        self._update_current_asset_display()
 
     def add_child_limb_on_hovered(self):
         self._add_child_limb_to_limbs(self.asset, self.target_limbs)
@@ -368,26 +370,32 @@ class PymonkMainController:
         """
         self._graph_controller.update_asset_display(self.asset)
 
+    def _build_or_rebuild_asset_guides(self):
+        self._view_controller.build_or_rebuild_asset_guides(self.asset)
+
+    def _mirror_asset_guides(self):
+        self._view_controller.mirror_asset_guides(self.asset)
+
     @undoable
     @show_error_dialog
+    @update_asset_display
     def mirror_hovered_limbs(self):
         self._mirror_limbs(self.target_limbs)
-        self._update_current_asset_display()
 
+    @update_asset_display
     def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored
         """
         self._view_controller.mirror_asset_limbs()
-        self._update_current_asset_display()
 
+    @update_asset_display
     def import_asset_structure(self):
         """
         Import Asset Structure from a json file that will replace current
         limbs' configuration.
         """
         self._view_controller.import_asset_structure(self.asset)
-        self._update_current_asset_display()
 
     @undoable
     @show_error_dialog
@@ -400,17 +408,20 @@ class PymonkMainController:
             #                                          custom_shapes=False)
 
     @update_asset_display
-    def delete_asset_guides(self):
+    def _delete_asset_guides(self):
         """
         Delete asset guides for every limb of the asset.
         """
         dialog = ConfirmDialog('Do you really want to delete all the guides?')
         if dialog.exec_():
-            self._view_controller.delete_asset_guides()
+            self._view_controller.delete_asset_guides(self.asset)
 
+    def _build_or_rebuild_asset_mod(self):
+        self._view_controller.build_or_rebuild_asset_mod(self.asset)
+
+    @update_asset_display
     def delete_asset_limbs(self):
-        self._view_controller.delete_asset_limbs()
-        self._update_current_asset_display()
+        self._view_controller.delete_asset_limbs(self.asset)
 
     @undoable
     @show_error_dialog
@@ -419,8 +430,7 @@ class PymonkMainController:
         amount = len(geometries)
         for limb in self.target_limbs:
             add_limb_geometries(limb, geometries)
-            self._maya_view.message(f'Added {amount} geometries to'
-                                        f' {limb}.')
+            self._maya_view.message(f'Added {amount} geometries to {limb}.')
 
     @undoable
     @show_error_dialog
@@ -431,6 +441,7 @@ class PymonkMainController:
 
     @undoable
     @show_error_dialog
+    @update_asset_display
     def delete_hovered_limbs(self):
         """
         Delete all targeted pymel limbs and update graph view display
@@ -442,11 +453,10 @@ class PymonkMainController:
             except Exception as e:
                 LOGGER.warning(str(e))
                 pass
-        self._update_current_asset_display()
 
+    @update_asset_display
     def delete_asset_rig(self):
         self._view_controller.delete_asset_rig()
-        self._update_current_asset_display()
 
     @undoable
     @show_error_dialog
@@ -462,15 +472,16 @@ class PymonkMainController:
     @measure_elapsed_time
     @undoable
     @show_error_dialog
+    @update_asset_display
     def build_or_rebuild_asset_rig(self):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
         self._view_controller.build_or_rebuild_asset_rig()
-        self._update_current_asset_display()
 
     @undoable
     @show_error_dialog
+    @update_asset_display
     def delete_hovered_limbs_rig(self):
         """
         Delete all targeted pymel limbs and update graph view display
@@ -478,13 +489,11 @@ class PymonkMainController:
         target_limbs = self.target_limbs
         for limb in target_limbs:
             limb.delete_rig()
-        self._update_current_asset_display()
 
     def export_preset_from_asset_structure(self):
         """Export a new preset from current asset structure."""
-        user_file_path = get_file_path_from_user(
-                FileMode.ANY_FILE,
-                self._model.pipe.asset_structure_data_directory)
+        user_file_path = get_any_file_path_from_user(
+                self._asset_structure_data_directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         write_json_file(get_dict(self.asset.root, config=False),
                         user_file_path)
@@ -536,6 +545,7 @@ class PymonkMainController:
 
     @undoable
     @show_error_dialog
+    @update_asset_display
     def _add_child_limb_to_limbs(self, asset: Asset, limbs: List[MayaLimb]):
         """
         Create a new limb and add it as a child of hovered limb, then update
@@ -557,5 +567,4 @@ class PymonkMainController:
             LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
             LOGGER.info(f'child_limb.type: {child_limb.type}.')
             self.logger.info(f'Added new Child limb {child_limb} to {limb}.')
-        self._update_current_asset_display()
     # endregion

@@ -4,7 +4,7 @@ from supa.lib.py_tools.features.pymonk.views.blocks.headers.pycoeur_header impor
     PycoeurHeader
 
 
-from supa.lib.py_tools.features.pymonk.views.blocks.footers.pycoeur_footer_layout import PycoeurFooterWidget
+from supa.lib.py_tools.features.pymonk.views.blocks.footers.pycoeur_footer_widget import PycoeurFooterWidget
 from supa.lib.py_tools.features.pymonk.views.dialogs._abstract_view_dialog import \
     _AbstractViewDialog
 
