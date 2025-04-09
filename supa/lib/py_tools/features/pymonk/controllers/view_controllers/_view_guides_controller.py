@@ -16,6 +16,7 @@ from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pipe.config import DataTypesExtension
 from smks_core.src.pipe.file_paths import get_incremented_file_path
 from smks_core.src.pymonk.api.facades.pymonk_facade import PymonkFacade
+from smks_core.src.pymonk.core.assets.asset import Asset
 
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError, NoGuidesError)
@@ -133,7 +134,7 @@ class _PymonkViewGuidesController:
                     raise e
 
     @show_error_dialog
-    def import_guides_placement(self):
+    def import_guides_placement(self, asset: Asset):
         """
         Import Guides Placement
         """
@@ -144,7 +145,8 @@ class _PymonkViewGuidesController:
             selection = self._maya_scene.selected_transforms
         except SelectionError as e:
             selection = None
-        import_guides_placement_from_file(user_file_path, selection=selection)
+        import_guides_placement_from_file(asset, user_file_path,
+                                          selection=selection)
 
     @undoable
     @show_error_dialog
@@ -190,11 +192,11 @@ class _PymonkViewGuidesController:
             self._logger.warning(str(e))
 
     @show_error_dialog
-    def import_guide_joints_shape(self, *args, **kwargs):
+    def import_guide_joints_shape(self, asset):
         """
         Import Guide Joints Shape
         """
-        user_file_path = self.get_user_file_path(
+        user_file_path = get_existing_file_path_from_user(
                 self.guide_joints_shape_data_directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         _dict = get_ordered_dict_from_file(user_file_path)
@@ -206,9 +208,8 @@ class _PymonkViewGuidesController:
             selection = None
 
         try:
-            self.asset.set_guide_joints_shape_data(shape_data_dict,
-                                                   recursive=True,
-                                                   selection=selection)
+            asset.set_guide_joints_shape_data(shape_data_dict, recursive=True,
+                                              selection=selection)
         except NoGuidesError as e:
             raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
                                 f'importing guide joints shape data.')
@@ -242,8 +243,7 @@ class _PymonkViewGuidesController:
         if auto:
             file_path = get_incremented_file_path(directory, ext)
         else:
-            file_path = self.maya_controller.get_file_path_from_user(
-                    FileMode.ANY_FILE, directory)
+            file_path = get_file_path_from_user(FileMode.ANY_FILE, directory)
         LOGGER.info(f'file_path: {file_path}')
         # data = self.asset.get_guides_matrix(recursive=True)
         data = get_guides_matrices_recursive(asset.root)

@@ -1,6 +1,8 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton
 
+from smks_core.src.python.observer_pattern import \
+    connect_child_signals_to_parent_signals
 from supa.lib.py_tools.features.pymonk.views.blocks.buttons_widget import (
     ButtonsWidget)
 from supa.lib.py_tools.features.pymonk.views.blocks.footers.\
@@ -12,6 +14,19 @@ class PymonkFooterWidget(AbstractFooterWidget):
     limbs_mode_clicked = Signal()
     guides_mode_clicked = Signal()
     anim_mode_clicked = Signal()
+
+    # ButtonsWidget
+    print_asset_clicked = Signal()
+    export_asset_structure_clicked = Signal()
+    import_asset_structure_clicked = Signal()
+    export_guides_matrix_clicked = Signal()
+    import_guides_matrix_clicked = Signal()
+    export_guide_joints_shape_clicked = Signal()
+    import_guide_joints_shape_clicked = Signal()
+    export_anims_shape_clicked = Signal()
+    import_anims_shape_clicked = Signal()
+    mass_export_skin_clicked = Signal()
+    mass_import_skin_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -63,6 +78,7 @@ class PymonkFooterWidget(AbstractFooterWidget):
                     buttons_sub_layout.addLayout(widget)
         # -------------------------------------
         self.buttons_widget = ButtonsWidget()
+        connect_child_signals_to_parent_signals(self.buttons_widget, self)
 
         buttons_layout.addWidget(self.buttons_widget)
 

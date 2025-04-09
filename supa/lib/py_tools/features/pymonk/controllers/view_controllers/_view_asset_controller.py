@@ -89,7 +89,7 @@ class _PymonkViewAssetController:
         return create_maya_asset(name=name, naming_convention_name=nc)
 
     @log_time_and_status
-    def delete_asset(self):
+    def delete_asset(self, asset):
         amount = get_root_limb_models(ignore_referenced=True)
 
         message = (
@@ -198,12 +198,12 @@ class _PymonkViewAssetController:
     def _get_prefilled_name(self, asset: Optional[Asset]=None):
         prefilled_name = ''
         try:
-            asset_name = asset.name
+            prefilled_name = asset.name
         except Exception as e:
             LOGGER.warning(str(e))
-            asset_name = None
+            prefilled_name = None
 
-        if asset_name is None:
+        if prefilled_name is None:
             try:
                 prefilled_name = self._model.pipe.asset_name
             except Exception as e:

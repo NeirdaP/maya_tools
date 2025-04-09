@@ -101,8 +101,8 @@ class PymonkViewController:
         self._signal_to_slot_dict = {
             # view.selected_asset_name_changed: None,
             view.create_asset_clicked: self.create_asset_guides_and_msh_grp,
-            view.delete_asset_clicked: self.delete_asset,
-            view.rename_asset_clicked: self._asset_controller.rename_asset,
+            view.delete_asset_clicked: self._delete_asset,
+            view.rename_asset_clicked: self._rename_asset,
 
             view.constraint_msh_grp_changed: model.set_constraint_msh_grp,
             view.create_fly_changed: model.set_create_fly,
@@ -177,12 +177,12 @@ class PymonkViewController:
             self._logger.info(f'\n{title}')
         self._view.show_progress_dialog()
 
-    def rename_asset(self):
+    def _rename_asset(self):
         """
         Rename existing asset by setting a new name in the
         'asset_name' attribute of the 'root' LimbLoc instance in the scene.
         """
-        self._asset_controller.rename_asset()
+        self._asset_controller.rename_asset(self.asset)
 
     def select_and_apply_preset(self):
         """
@@ -212,28 +212,28 @@ class PymonkViewController:
         self._asset_controller.export_asset_structure(asset)
 
     @show_error_dialog
-    def export_guides_matrix(self, asset):
-        self._guides.export_guides_matrix(asset)
+    def export_guides_matrix(self):
+        self._guides.export_guides_matrix(self.asset)
 
     @show_error_dialog
-    def import_guides_placement(self, asset):
-        self._guides.import_guides_placement(asset)
+    def import_guides_placement(self):
+        self._guides.import_guides_placement(self.asset)
 
     @show_error_dialog
-    def export_guide_joints_shape(self, asset):
-        self._guides.export_guide_joints_shape(asset)
+    def export_guide_joints_shape(self):
+        self._guides.export_guide_joints_shape(self.asset)
 
     @show_error_dialog
-    def import_guide_joints_shape(self, asset):
-        self._guides.import_guide_joints_shape(asset)
+    def import_guide_joints_shape(self):
+        self._guides.import_guide_joints_shape(self.asset)
 
     @show_error_dialog
-    def export_anims_shape(self, asset):
-        self._rig.export_anims_shape(asset)
+    def export_anims_shape(self):
+        self._rig.export_anims_shape(self.asset)
 
     @show_error_dialog
-    def import_anims_shape(self, asset):
-        self._rig.import_anims_shape(asset)
+    def import_anims_shape(self):
+        self._rig.import_anims_shape(self.asset)
 
     def import_skin_weight_on_selected(self):
         """
@@ -355,8 +355,8 @@ class PymonkViewController:
         self.show_progress_dialog()
         self._create_sized_asset_guides_and_msh_grp_from_selection()
 
-    def delete_asset(self):
-        self._asset_controller.delete_asset()
+    def _delete_asset(self):
+        self._asset_controller.delete_asset(self.asset)
 
     def set_mode(self, index):
         mode_label = self.modes[index]
