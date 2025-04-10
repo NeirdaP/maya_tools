@@ -92,12 +92,12 @@ class _PymonkViewGuidesController:
 
     # region Public Methods
     @show_error_dialog
-    def build_all_guides(self, asset, height, size):
+    def build_all_guides(self, asset: Asset, height, size):
         build_all_guides_and_set_dimensions(asset, height, size)
 
     @undoable
     @log_time_and_status
-    def import_latest_guides_placement(self, asset, selection=None):
+    def import_latest_guides_placement(self, asset: Asset, selection=None):
         """
         Import guides placement from the latest file
         """
@@ -169,7 +169,7 @@ class _PymonkViewGuidesController:
 
     @show_error_dialog
     @log_time_and_status
-    def export_guides_matrix(self, asset, auto: bool=False,
+    def export_guides_matrix(self, asset: Asset, auto: bool=False,
                              ext: str=DataTypesExtension.GUIDES):
         """
         Export Guides Placement
@@ -179,7 +179,7 @@ class _PymonkViewGuidesController:
         self._logger.info(f'Guides matrix exported at: {file_path}')
 
     @show_error_dialog
-    def export_guide_joints_shape(self, asset):
+    def export_guide_joints_shape(self, asset: Asset):
         """
         Export Guide Joints Shape
         """
@@ -192,7 +192,7 @@ class _PymonkViewGuidesController:
             self._logger.warning(str(e))
 
     @show_error_dialog
-    def import_guide_joints_shape(self, asset):
+    def import_guide_joints_shape(self, asset: Asset):
         """
         Import Guide Joints Shape
         """
@@ -216,7 +216,7 @@ class _PymonkViewGuidesController:
         self._maya_view.message('Guides joints shapes have been successfully '
                                 'updated.')
 
-    def set_guides_mode(self, asset):
+    def set_guides_mode(self, asset: Asset):
         """Set asset's guides mode and display a message in Maya UI."""
         asset.set_guides_mode()
         self._maya_view.message('Guides mode')
@@ -226,7 +226,7 @@ class _PymonkViewGuidesController:
     # region Private Methods
     @undoable
     @log_time_and_status
-    def build_asset_guides(self, asset):
+    def build_asset_guides(self, asset: Asset):
         """
         Create asset guides for every limb of the asset.
         """
@@ -236,7 +236,7 @@ class _PymonkViewGuidesController:
         self.import_latest_guides_placement(asset)
 
     def _export_guides_matrix(
-            self, asset, auto: bool=False,
+            self, asset: Asset, auto: bool=False,
             ext: str=DataTypesExtension.GUIDES) -> Optional[Path]:
         """Export guides position"""
         directory = self.guides_matrix_data_directory
@@ -252,7 +252,7 @@ class _PymonkViewGuidesController:
         if write_json_file(data, file_path):
             return file_path
 
-    def _export_guide_joints_shape(self, asset, auto: bool=False,
+    def _export_guide_joints_shape(self, asset: Asset, auto: bool=False,
                                   ext: str=DataTypesExtension.SHAPES) -> Path:
         """
         Export guide_joints shape data into a json file
