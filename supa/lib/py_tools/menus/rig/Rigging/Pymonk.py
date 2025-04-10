@@ -1,3 +1,3 @@
-from supa.lib.py_tools.features.pymonk.run import run_pymonk
+from smks_core.src.pymonk.api.run import run_pymonk
 
 run_pymonk()

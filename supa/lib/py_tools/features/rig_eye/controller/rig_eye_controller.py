@@ -9,7 +9,7 @@ from smks_core.src.pymonk.core.exceptions.builders import EyeLocSelectionError
 from smks_core.src.pymonk.core.limbs.settings.tools import get_limb_settings
 from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
 
-from supa.lib.py_tools.features.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController
+from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController
 
 from smks_core.src.qt.decorators import show_error_dialog
 

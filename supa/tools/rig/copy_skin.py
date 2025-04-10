@@ -1,3 +1,4 @@
+
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -18,8 +19,7 @@ class CopySkin(AMTool):
 
     @property
     def selected_items(self):
-        from smks_core.src.maya.pymel_scene._selection import \
-            get_selected_items
+        from smks_core.src.maya.pymel_scene import get_selected_items
         selected_items = get_selected_items()
         if not selected_items:
             raise RuntimeError(
@@ -52,9 +52,11 @@ class CopySkin(AMTool):
         # source_geo = self.source_geo
         # for destination_geo in self.destination_geometries:
         #     copy_skin(source_geo=source_geo, destination_geo=destination_geo)
-        from smks_core.src.maya.facades.rigging_facade import (
-            MayaRiggingFacade)
-        controller = MayaRiggingFacade()
+        # from smks_core.src.maya.facades.rigging_facade import (
+        #     MayaRiggingFacade)
+        from supa.lib.py_tools.features.skinning_panel.skin_view_model import \
+            SkinViewModel
+        controller = SkinViewModel()
         controller.copy_skin()
 
 

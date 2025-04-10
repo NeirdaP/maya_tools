@@ -36,11 +36,11 @@ class PycoeurPanel(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         import warnings
-        from supa.lib.py_tools.features.pymonk.models.pymonk_model import \
-            PymonkModel
-        from supa.lib.py_tools.features.pymonk.views.main_pycoeur_window import (
+        from smks_core.src.pymonk.models.pymonk_model import PymonkModel
+        from smks_core.src.pymonk.views.main_pycoeur_window import (
             MainPycoeurWindow)
-        from supa.lib.py_tools.features.pymonk.controllers.pycoeur_main_controller import PycoeurMainController
+        from smks_core.src.pymonk.controllers.pycoeur_main_controller import (
+            PycoeurMainController)
         from smks_core.src.qt.exceptions import UserCancelledWarning
 
         warnings.filterwarnings("ignore", category=UserCancelledWarning)
