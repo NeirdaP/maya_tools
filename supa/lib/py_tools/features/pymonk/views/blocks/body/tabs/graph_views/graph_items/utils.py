@@ -38,8 +38,7 @@ def get_pycoeur_badge_from_sub_type(sub_type: LimbAttribute):
     }[sub_type]
 
 
-def get_graph_nodes_from_guides(
-        limb: MayaLimb) -> List[Tuple[str, Type[BaseGuideGraphNode]]]:
+def get_graph_nodes_from_guides(limb: MayaLimb):
     base_guide = limb.base_guide
     split_guides_list = limb.split_guides
     tip_guide = limb.tip_guide
@@ -54,5 +53,4 @@ def get_graph_nodes_from_guides(
     if up_guide:
         graph_nodes.append((up_guide, UpGuideGraphNode))
 
-    print_list(graph_nodes, 'settings')
     return graph_nodes

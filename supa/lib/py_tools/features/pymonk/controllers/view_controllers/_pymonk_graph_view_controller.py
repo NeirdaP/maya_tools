@@ -503,7 +503,6 @@ class _PymonkGraphViewController:
                              outline_style=LimbNodeSetting.OUTLINE_STYLE)
 
         if parent_node:
-            LOGGER.info(f'limb: {limb} has a parent')
             followed = limb_is_followed(limb)
             edge = self.view.draw_relationship(parent_node, node, followed)
             self.model.edges.add(edge)
@@ -565,12 +564,10 @@ class _PymonkGraphViewController:
         guide_nodes_list = []
         for sub_type, slots in slots.items():
             if sub_type == 'guides':
-
                 graph_nodes = get_graph_nodes_from_guides(limb)
                 for i, (guide, guide_node_type) in enumerate(graph_nodes):
                     label = f'{sub_type}{i}'
                     color = extract_item_color(guide)
-                    LOGGER.info(f'color: {color}')
                     guide_node = self._create_badge_node(guide_node_type,
                                                          limb_node,
                                                          color=color,
