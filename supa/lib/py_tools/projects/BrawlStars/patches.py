@@ -162,7 +162,7 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
         curve, curve_node = pm.polyToCurve(
             edge, form=2, degree=1, conformToSmoothMeshPreview=1,
             n=naming_convention.get_name(f'{base_name}_{i + 1}',
-                                         MayaDgType.NURBS_CURVE))
+                                         MayaShapeType.NURBS_CURVE))
         curves.append(curve)
     LOGGER.info(f'{SPACE}curves: {curves}')
 

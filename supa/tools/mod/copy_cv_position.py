@@ -1,4 +1,5 @@
 """Copy Cv Position Module."""
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -38,7 +39,7 @@ class CopyCvPosition(AMTool):
         # logger.info('selected_curves: {}'.format(selected_curves))
 
         copy_cv_position(get_selected_items_of_shape_type(
-                MayaDgType.NURBS_CURVE, ordered_selection=True))
+                MayaShapeType.NURBS_CURVE, ordered_selection=True))
 
         print("Done")
 
