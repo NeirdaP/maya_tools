@@ -80,51 +80,7 @@ class SkinningDialog(MayaDialog):
 
         self.setLayout(main_layout)
 
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-        #       __   __
-        # |    /  \ /  `  /\  |
-        # |___ \__/ \__, /~~\ |___
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def transform_type(self):
-        return self.transform_type_combo_box.get()
-
-    @property
-    def shape_type(self):
-        return self.shape_type_combo_box.get()
-
-    @property
-    def shape_preset(self):
-        return self.shape_preset_combo_box.get()
-
-    @property
-    def shape_direction(self):
-        return self.shape_direction_combo_box.get()
-
-    @property
-    def naming_convention(self):
-        return self.naming_convention_combo_box.get()
-
-    @property
-    def rig_mode(self):
-        return self.rig_mode_combo_box.get()
-
-    @property
-    def deformable_item(self):
-        return self._copy_skin_weights_widget.source_item_holder.get()
-
-    @property
-    def source_item(self):
-        return self._copy_skin_weights_widget.source_item_holder.get()
-
-        #  __                  ___      __   __   __  ___
-        # /__` |__/ | |\ |    |__  \_/ |__) /  \ |__)  |
-        # .__/ |  \ | | \|    |___ / \ |    \__/ |  \  |
+    # region Properties
     @property
     def increment(self):
         return self._save_skin_weights_widget.increment
@@ -144,7 +100,8 @@ class SkinningDialog(MayaDialog):
     def source_skin_cluster_widget(self):
         LOGGER.info(f'Using findChild method on: {self}')
         # return find_attribute(self,'_source_skin_cluster_widget')
-        child =  self.findChild(SkinClusterInputWidget, 'source_skin_cluster_widget')
+        child =  self.findChild(SkinClusterInputWidget,
+                                'source_skin_cluster_widget')
         LOGGER.info(f'child: {child}')
         LOGGER.info(f'child.objectName(): {child.objectName()}')
         return child
@@ -152,11 +109,14 @@ class SkinningDialog(MayaDialog):
     @property
     def dest_skin_cluster_widget(self):
         LOGGER.info(f'Using findChild method on: {self}')
-        child = self.findChild(SkinClusterInputWidget, 'dest_skin_cluster_widget')
+        child = self.findChild(SkinClusterInputWidget,
+                               'dest_skin_cluster_widget')
         LOGGER.info(f'child: {child}')
         LOGGER.info(f'child.objectName(): {child.objectName()}')
         return child
+    # endregion
 
+    # region Public Methods
     def get_deformable_item(self):
         return self.skin_export_widget.get_deformable_item()
 
@@ -180,9 +140,4 @@ class SkinningDialog(MayaDialog):
 
     def set_post_inter(self, post_inter):
         self._create_skin_proxy_widget.set_post_inter(post_inter)
-
-    def set_controller(self, controller):
-        raise DeprecationWarning('Please use signals instead')
-        self._copy_skin_weights_widget.set_controller(controller)
-        self._create_skin_proxy_widget.set_controller(controller)
-        self._save_skin_weights_widget.set_controller(controller)
+    # endregion
