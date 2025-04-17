@@ -28,10 +28,10 @@ class SkinningDialog(MayaDialog):
     icon_name = 'copy'
 
     # CopySkinWeightsWidget
-    surface_association_changed = Signal()
-    influence_association1_changed = Signal(int)
-    influence_association2_changed = Signal(int)
-    influence_association3_changed = Signal(int)
+    surface_association_changed = Signal(str)
+    influence_association1_index_changed = Signal(int)
+    influence_association2_index_changed = Signal(int)
+    influence_association3_index_changed = Signal(int)
     copy_skin_clicked = Signal()
     mirror_skin_clicked = Signal()
     skin_proxy_suffix_changed = Signal(str)
@@ -126,14 +126,18 @@ class SkinningDialog(MayaDialog):
     def set_surface_association(self, value):
         self._copy_skin_weights_widget.set_surface_association(value)
 
-    def set_influence_association1(self, value):
-        self._copy_skin_weights_widget.set_influence_association1(value)
+    def initialize_influence_association_choices(self, influence_associations):
+        self._copy_skin_weights_widget.initialize_influence_association_choices(
+                influence_associations)
 
-    def set_influence_association2(self, value):
-        self._copy_skin_weights_widget.set_influence_association2(value)
+    def set_influence_association1_index(self, index: int):
+        self._copy_skin_weights_widget.set_influence_association1_index(index)
 
-    def set_influence_association3(self, value):
-        self._copy_skin_weights_widget.set_influence_association3(value)
+    def set_influence_association2_index(self, index: int):
+        self._copy_skin_weights_widget.set_influence_association2_index(index)
+
+    def set_influence_association3_index(self, index: int):
+        self._copy_skin_weights_widget.set_influence_association3_index(index)
 
     def set_pre_inter(self, pre_inter):
         self._create_skin_proxy_widget.set_pre_inter(pre_inter)

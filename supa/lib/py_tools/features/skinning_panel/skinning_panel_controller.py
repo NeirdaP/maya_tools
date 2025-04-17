@@ -22,20 +22,26 @@ class SkinningPanelController(SkinViewController):
 
         # Initialize view from model
         view.set_surface_association(model.surface_association)
-        view.set_influence_association1(model.influence_association1)
-        view.set_influence_association2(model.influence_association2)
-        view.set_influence_association3(model.influence_association3)
+
+        view.initialize_influence_association_choices(
+                model.influence_association_choices)
+        view.set_influence_association1_index(
+                model.influence_association1_index)
+        view.set_influence_association2_index(
+                model.influence_association2_index)
+        view.set_influence_association3_index(
+                model.influence_association3_index)
 
         view.set_pre_inter(model.pre_inter)
         view.set_post_inter(model.post_inter)
 
         self._signals_to_slot = {
             view.surface_association_changed: model.set_surface_association,
-            view.influence_association1_changed:
+            view.influence_association1_index_changed:
                 model.set_influence_association1,
-            view.influence_association2_changed:
+            view.influence_association2_index_changed:
                 model.set_influence_association2,
-            view.influence_association3_changed:
+            view.influence_association3_index_changed:
                 model.set_influence_association3,
             view.create_skin_proxy_clicked: self.create_skin_proxy,
             view.create_unique_skin_cluster_duplicate_clicked:

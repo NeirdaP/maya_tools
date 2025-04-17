@@ -12,7 +12,7 @@ from smks_core.src.maya.nodes.attributes.connections import (
     get_connected_elements)
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
 from smks_core.src.maya.nodes.deformers.skin_clusters.constants import (
-    INFLUENCE_ASSOCIATIONS)
+    OPTIONAL_INFLUENCE_ASSOCIATIONS)
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster)
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
@@ -89,6 +89,25 @@ class SkinViewModel:
         return self._influence_association3
 
     @property
+    def influence_association_choices(self):
+        return OPTIONAL_INFLUENCE_ASSOCIATIONS
+
+    @property
+    def influence_association1_index(self):
+        return OPTIONAL_INFLUENCE_ASSOCIATIONS.index(
+                self._influence_association1)
+
+    @property
+    def influence_association2_index(self):
+        return OPTIONAL_INFLUENCE_ASSOCIATIONS.index(
+                self._influence_association2)
+
+    @property
+    def influence_association3_index(self):
+        return OPTIONAL_INFLUENCE_ASSOCIATIONS.index(
+                self._influence_association3)
+
+    @property
     def influence_association(self):
         return tuple([_ for _ in (
             self._influence_association1, self._influence_association2,
@@ -134,17 +153,18 @@ class SkinViewModel:
         LOGGER.info(f'self.surface_association: {self.surface_association}')
 
     def set_influence_association1(self, index: int):
-        self._influence_association1 = INFLUENCE_ASSOCIATIONS[index]
+        self._influence_association1 = OPTIONAL_INFLUENCE_ASSOCIATIONS[index]
         LOGGER.info(f'self.influence_association1: '
                     f'{self._influence_association1}')
 
     def set_influence_association2(self, index: int):
-        self._influence_association2 = INFLUENCE_ASSOCIATIONS[index]
+        self._influence_association2 = OPTIONAL_INFLUENCE_ASSOCIATIONS[index]
         LOGGER.info(f'self.influence_association2: '
                     f'{self._influence_association2}')
 
     def set_influence_association3(self, index: int):
-        self._influence_association3 = INFLUENCE_ASSOCIATIONS[index]
+        LOGGER.info(f'index: {index}')
+        self._influence_association3 = OPTIONAL_INFLUENCE_ASSOCIATIONS[index]
         LOGGER.info(f'self.influence_association3: '
                     f'{self._influence_association3}')
 
