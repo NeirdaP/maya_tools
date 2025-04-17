@@ -51,6 +51,8 @@ class SkinningPanelController(SkinViewController):
             view.set_skin_cluster_geometry_clicked:
                 self.set_skin_cluster_geometry,
             view.import_skin_clicked: self.import_skin,
+            view.copy_skin_clicked: model.copy_skin,
+            view.mirror_skin_clicked: model.mirror_skin,
         }
         connect_signals_to_slots(self._signals_to_slot)
 

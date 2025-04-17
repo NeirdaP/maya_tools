@@ -349,7 +349,7 @@ class SkinViewModel:
                               destination_item,
                               mirror=mirror)
 
-    def _mirror_skin(self):
+    def mirror_skin(self):
         """
         Mirror Skin.
 
