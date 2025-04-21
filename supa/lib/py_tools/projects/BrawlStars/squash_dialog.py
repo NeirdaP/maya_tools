@@ -20,14 +20,14 @@ class SquashDialog(MayaDialog):
         self.setWindowIcon(self.icon)
 
         self.meshes_holder = ItemInputWidget(label='Squashable Geometries',
-                                              icon='mesh',
-                                              item_type='mesh',
-                                              multi=True)
+                                             icon='mesh',
+                                             transform_type='mesh',
+                                             multi=True)
 
         self.edges_holder = ItemInputWidget(label='Rivet Edges',
-                                             icon='rivet',
-                                             item_type='edge',
-                                             multi=True)
+                                            icon='rivet',
+                                            transform_type='edge',
+                                            multi=True)
 
         self.apply_patch_check_box = QCheckBox('Apply Scale Patch')
         self.apply_patch_check_box.setChecked(True)

@@ -29,8 +29,8 @@ class AutorigUi(MayaDialog):
         # self.models = models
         label = QLabel('Reference locator')
         label.setAlignment(Qt.AlignCenter)
-        self.root_holder = ItemInputWidget(label=' ', item_type='locator',
-                                            icon='locator')
+        self.root_holder = ItemInputWidget(label=' ', transform_type='locator',
+                                           icon='locator')
         self.root_holder.set('Reference')
 
         mirror_radius_btn = SmartButton(self._mirror_radius,

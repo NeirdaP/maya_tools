@@ -44,9 +44,9 @@ class OptionsGroupBox(QGroupBox):
 
         h_layout = QHBoxLayout()
         self.center_field = ItemInputWidget(icon='eye_center', label=None,
-                                             item_type='Eye Center transform')
+                                            transform_type='Eye Center transform')
         self.tip_field = ItemInputWidget(icon='eye_tip', label=None,
-                                          item_type='Eye Tip transform')
+                                         transform_type='Eye Tip transform')
         h_layout.addWidget(self.center_field)
         h_layout.addWidget(self.tip_field)
         self.center_tip_group.layout().addLayout(h_layout)

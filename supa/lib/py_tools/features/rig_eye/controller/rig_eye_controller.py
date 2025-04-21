@@ -6,7 +6,7 @@ from smks_core.src.maya.utils import display_items_uvs
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions.builders import EyeLocSelectionError
-from smks_core.src.pymonk.core.limbs.settings.tools import get_limb_settings
+from smks_core.src.pymonk.core.limbs.settings.utils import get_limb_settings
 from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
 
 from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController

@@ -15,7 +15,7 @@ class ShapeSelector(QGroupBox):
         self.transform_holder = ItemInputWidget(
             # label='{} item'.format(item_type),
             icon='select',
-            item_type='transform',
+            transform_type='transform',
             callback=self._update_shapes,
         )
         self.shapes_combo_box = QComboBox()

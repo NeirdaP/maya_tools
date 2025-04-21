@@ -69,25 +69,25 @@ class RigWheelWidget(BaseMVCWidget):
         validator.setDecimals(6)
 
         # Translate Attribute
-        translate_attribute_line = ItemInputWidget(item_type='attribute',
-                                                    label='translate_attribute',
-                                                    parent=self)
+        translate_attribute_line = ItemInputWidget(transform_type='attribute',
+                                                   label='translate_attribute',
+                                                   parent=self)
         translate_attribute_line.item_changed.connect(
                 self._handle_translate_attribute_changed)
         grid_layout.addWidget(translate_attribute_line, 1, 0)
 
         # Rotation Attribute
-        rotation_attribute_line = ItemInputWidget(item_type='attribute',
-                                                   label='rotation_attribute',
-                                                   parent=self)
+        rotation_attribute_line = ItemInputWidget(transform_type='attribute',
+                                                  label='rotation_attribute',
+                                                  parent=self)
         rotation_attribute_line.item_changed.connect(
                 self._handle_rotation_attribute_changed)
         grid_layout.addWidget(rotation_attribute_line, 2, 0)
 
         # Blend Controller
-        blend_controller_line = ItemInputWidget(item_type='transform',
-                                                 label='blend_controller',
-                                                 parent=self)
+        blend_controller_line = ItemInputWidget(transform_type='transform',
+                                                label='blend_controller',
+                                                parent=self)
         blend_controller_line.item_changed.connect(
                 self._handle_blend_controller_changed)
         grid_layout.addWidget(blend_controller_line, 3, 0)

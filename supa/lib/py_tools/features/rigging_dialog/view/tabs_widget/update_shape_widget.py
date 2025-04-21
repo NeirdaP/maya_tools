@@ -51,7 +51,7 @@ class UpdateShapeWidget(QWidget):
         from_options_layout = QHBoxLayout()
 
         controller_holder = ItemInputWidget(icon='target',
-                                            item_type='controller')
+                                            transform_type='controller')
         controller_holder.items_changed.connect(self.controller_changed.emit)
 
         from_shape_preset_btn = SmartButton(icon=SmartIcon('shapes'))

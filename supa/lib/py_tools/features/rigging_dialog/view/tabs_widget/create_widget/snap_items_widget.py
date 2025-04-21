@@ -26,8 +26,8 @@ class SnapItemsWidget(QWidget):
         h_layout = QHBoxLayout()
 
         self.targets_holder = ItemInputWidget(icon='target', label='',
-                                               multi=True,
-                                               item_type='Snap target')
+                                              multi=True,
+                                              transform_type='Snap target')
         self.targets_holder.items_changed.connect(
                 self.snap_targets_changed.emit)
 
