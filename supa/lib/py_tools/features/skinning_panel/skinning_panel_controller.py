@@ -115,7 +115,7 @@ class SkinningPanelController(SkinViewController):
         return self.xport_path_controller.reset()
 
     def browse(self):
-        self._file_path = self.xport_path_controller.browse()
+        self._file_path = self.xport_path_controller._browse()
         LOGGER.info(f'self.file_path: {self.file_path}')
         return self.file_path
     # endregion

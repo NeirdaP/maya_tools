@@ -14,6 +14,7 @@ from smks_core.src.python.functions import get_tool_tip_from_function
 
 from smks_core.src.qt.blocks.create_skin_proxy_widget import (
     CreateSkinProxyWidget)
+from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.qt.blocks.save_skin_weights_widget import (
     SaveSkinWeightsWidget)
@@ -42,7 +43,14 @@ class SkinningDialog(MayaDialog):
     post_inter_changed = Signal(float)
 
     # SaveSkinWeightsWidget
-    # TODO - Implement Signals
+        # SkinExportWidget
+    deformable_item_changed = Signal(ItemChange)
+    reset_clicked = Signal()
+    browse_clicked = Signal()
+    file_path_changed = Signal(str)
+        # MassSkinExportWidget
+    import_skin_weights_on_selected_clicked = Signal()
+    export_skin_weights_from_selected_clicked = Signal()
 
     create_unique_skin_cluster_duplicate_clicked = Signal()  # not used
     create_new_dest_skin_cluster_clicked = Signal()
@@ -119,9 +127,6 @@ class SkinningDialog(MayaDialog):
     # region Public Methods
     def get_deformable_item(self):
         return self.skin_export_widget.get_deformable_item()
-
-    def get_file_path_widget(self):
-        return self._save_skin_weights_widget.get_file_path_widget()
 
     def set_surface_association(self, value):
         self._copy_skin_weights_widget.set_surface_association(value)

@@ -2,9 +2,8 @@ from smks_core.src.colors.enums import PrefColor
 from smks_core.src.python.file_paths import check_file_exists
 
 
-def get_color_from_path(path, enabled) -> tuple:
+def get_color_from_path(exists, enabled):
     if enabled:
-        exists = check_file_exists(path)
         if exists:
             return PrefColor.GREEN.value
         else:

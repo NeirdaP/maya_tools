@@ -1,3 +1,4 @@
+from PySide2.QtCore import Signal
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
 
@@ -11,6 +12,8 @@ from smks_core.src.qt.blocks.file_path_widget import FilePathWidget
 class FileDialog(MayaDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'File_Dialog'
+
+    file_path_changed = Signal(str)
 
     def __init__(self):
         super().__init__()
@@ -44,6 +47,8 @@ class FileDialog(MayaDialog):
         # ---------------------------------------------------------------------
 
         self.file_path_widget = FilePathWidget()
+        self.file_path_widget.file_path_changed.connect(
+                self.file_path_changed.emit)
         self.replace_line = QLineEdit('Replace')
         self.replace_by_line = QLineEdit('By')
 
