@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from maya import cmds as mc
 
 from smks_core.src.logging import LOGGER
@@ -8,6 +10,7 @@ from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.signals import ItemChange
 from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
     SkinningDialog)
 from supa.lib.py_tools.features.skinning_panel.skin_view_model import (
@@ -50,7 +53,10 @@ class SkinningPanelController(SkinViewController):
                 self.create_new_dest_skin_cluster,
             view.set_skin_cluster_geometry_clicked:
                 self.set_skin_cluster_geometry,
-            view.import_skin_clicked: self.import_skin,
+            view.deformable_item_changed: self._set_deformable_item,
+            view.file_path_changed: self._set_ie_file_path,
+            view.import_skin_from_path_clicked: self._import_skin,
+            view.export_skin_to_path_clicked: self._export_skin,
             view.copy_skin_clicked: model.copy_skin,
             view.mirror_skin_clicked: model.mirror_skin,
         }
@@ -75,33 +81,23 @@ class SkinningPanelController(SkinViewController):
         self._model.set_skin_cluster_geometry(geometry)  # update model
         self._view.set_skin_cluster_geometry(geometry) # update view
 
+    def _set_deformable_item(self, item_change: ItemChange):
+        """Extract the item from the signal and pass it down to the model"""
+        self._model.set_skin_cluster_geometry(item_change.value)
+
+    def _set_ie_file_path(self, file_path: Path):
+        self._model.set_ie_file_path(file_path)
+
     @show_error_dialog
-    def import_skin(self):
+    def _import_skin(self):
         """
         Import skin weights from Json file located at "Import / Export file
         path" onto selected "Single Item" deformer history. A skinCluster node
         will be created for it if none deforms it yet.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
+        LOGGER.info('Importing skin...')
         self._model.import_skin()
-
-    @show_error_dialog
-    @measure_elapsed_time
-    def export_skin(self):
-        """
-        Export skin Weights into a Json file at given Import / Export file path
-        file path may be incremented if "Incremental Export" is checked.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
-        """
-
-        if check_file_exists(self._model.file_export_path):
-            message = "File Already Exists.\nDo you want to override it?"
-            LOGGER.warning(message)
-            confirm_dialog = ConfirmDialog(message)
-            if not confirm_dialog.exec_():
-                raise RuntimeError('Export aborted by user.')
-
-        self._model.export_skin()
 
     @show_error_dialog
     def export_skin_weights_from_selected(self):
@@ -121,23 +117,12 @@ class SkinningPanelController(SkinViewController):
     # endregion
 
     # region Private Methods
-    def _export_skin(self, file_path=None):
-        item = self.deformable_item
-        if not file_path:
-            file_path = self.file_path
-        export_skin_weights_to_file(item, file_path)
-
-        return True
-
-    def _run_export_skin(self):
-        """Export skin weights."""
-        # file_path = self._get_file_path()
-        if check_file_exists(self._model.file_path):
-            message = "File Already Exists.\nDo you want to override it?"
-            LOGGER.warning(message)
-            confirm_dialog = ConfirmDialog(message)
-            if not confirm_dialog.exec_():
-                LOGGER.warning('Export cancelled.')
-                return False
-        mc.evalDeferred(self._export_skin)
+    @show_error_dialog
+    def _export_skin(self):
+        """
+        Export skin Weights into a Json file at given Import / Export file path
+        file path may be incremented if "Incremental Export" is checked.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        self._model.export_skin()
     # endregion

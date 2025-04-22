@@ -48,6 +48,8 @@ class SkinningDialog(MayaDialog):
     reset_clicked = Signal()
     browse_clicked = Signal()
     file_path_changed = Signal(str)
+    import_skin_from_path_clicked = Signal()
+    export_skin_to_path_clicked = Signal()
         # MassSkinExportWidget
     import_skin_weights_on_selected_clicked = Signal()
     export_skin_weights_from_selected_clicked = Signal()
@@ -55,7 +57,6 @@ class SkinningDialog(MayaDialog):
     create_unique_skin_cluster_duplicate_clicked = Signal()  # not used
     create_new_dest_skin_cluster_clicked = Signal()
     set_skin_cluster_geometry_clicked = Signal()
-    import_skin_clicked = Signal()
 
     def __init__(self):
         """Constructor."""

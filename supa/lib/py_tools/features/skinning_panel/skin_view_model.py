@@ -1,4 +1,5 @@
 """Rigging Panel Model."""
+from pathlib import Path
 from typing import List
 
 import pymel.core as pm
@@ -34,6 +35,7 @@ from smks_core.src.pipe.file_paths import increment_file_path
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
     import SkinProxyRigBuilder
 from smks_core.src.python.object_types import check_type
+from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
 from supa.lib.py_tools.features.remap_dialog.facade import RemapFacade
@@ -58,7 +60,7 @@ class SkinViewModel:
         self._post_inter = 0
 
         self._increment = None
-        self._file_path = None
+        self._file_path = None  # import export file path
 
         self._destination_components = None
         self._selected_source_skin_cluster = None
@@ -71,9 +73,13 @@ class SkinViewModel:
         self._selected_joints = None
         self._dest_geometry = None
 
-        self._skinned_item = None
-        self._deformable_item = None
+        # why is it different from _skin_cluster_geometry? TODO - remove one?
+        # self._skinned_item = None
 
+        # why is it different from _skinned_item? TODO - remove one?
+        # self._deformable_item = None
+
+        # why is it different from _skinned_item? TODO - remove one?
         self._skin_cluster_geometry = None
 
     @property
@@ -193,35 +199,6 @@ class SkinViewModel:
                               source_geo=source_item,
                               destination_geo=destination_geo, mirror=None)
 
-    def import_skin(self):
-        """
-        Import skin weights from Json file located at "Import / Export file
-        path" onto selected "Single Item" deformer history. A skinCluster node
-        will be created for it if none deforms it yet.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
-        """
-        remap_dict = None
-        item = self._skin_cluster_geometry
-        file_path = self._file_path
-        try:
-            assert pm.PyNode(item)
-            LOGGER.info(f'item: {item}')
-            LOGGER.info(f'file_path: {file_path}')
-            LOGGER.info(f'remap_dict: {None}')
-            import_skin_weights_from_file(item, file_path, remap_dict=None)
-        except MissingInfluencesError as e:
-            facade = RemapFacade(e)
-            remap_dict = facade.remap_missing_influences()
-            LOGGER.info(f'_remap_dict: {remap_dict}')
-            if not remap_dict:
-                LOGGER.error(f'Expected a remap_dict for missing influences, '
-                             f'got: {remap_dict}')
-                return e
-
-            LOGGER.info(f'_remap_dict: {remap_dict}')
-            import_skin_weights_from_file(item=item, file_path=file_path,
-                                          remap_dict=remap_dict)
-
     def create_skin_proxy(self):
         """
         TODO - Debug
@@ -271,14 +248,54 @@ class SkinViewModel:
         assert geometry, (f'Expected geometry, got: {geometry} of type: '
                           f'{type(geometry)}.')
 
-    def export_skin(self):
-        skin_cluster_geometry = self._skin_cluster_geometry
-        skin_cluster_geometries = (skin_cluster_geometry,)
-        export_skin_weights_to_file(self._skinned_item,
-                                    self.file_export_path)
+    def set_ie_file_path(self, file_path: Path):
+        self._file_path = file_path
 
-        select_items(skin_cluster_geometries)
-        self.set_skin_cluster_geometry(skin_cluster_geometry)
+    def import_skin(self):
+        """
+        Import skin weights from Json file located at "Import / Export file
+        path" onto selected "Single Item" deformer history. A skinCluster node
+        will be created for it if none deforms it yet.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        remap_dict = None
+        LOGGER.info(f'self._skin_cluster_geometry: '
+                    f'{self._skin_cluster_geometry}')
+
+        item = self._skin_cluster_geometry
+        file_path = self._file_path
+
+        if not item:
+            raise ValueError(f'Expected an item, got: {item}')
+
+        if not file_path:
+            raise ValueError(f'Expected a file_path, got: {file_path}')
+
+        try:
+            assert pm.PyNode(item)
+            LOGGER.info(f'item: {item}')
+            LOGGER.info(f'file_path: {file_path}')
+            LOGGER.info(f'remap_dict: {None}')
+            import_skin_weights_from_file(item, file_path, remap_dict=None)
+        except MissingInfluencesError as e:
+            facade = RemapFacade(e)
+            remap_dict = facade.remap_missing_influences()
+            LOGGER.info(f'_remap_dict: {remap_dict}')
+            if not remap_dict:
+                LOGGER.error(f'Expected a remap_dict for missing influences, '
+                             f'got: {remap_dict}')
+                return e
+
+            LOGGER.info(f'_remap_dict: {remap_dict}')
+            import_skin_weights_from_file(item=item, file_path=file_path,
+                                          remap_dict=remap_dict)
+
+    @measure_elapsed_time
+    def export_skin(self):
+        skinned_item = self._export_skin_weights()
+        select_items((skinned_item, ))
+        # self.set_skin_cluster_geometry(skin_cluster_geometry)
+        self.set_skin_cluster_geometry(skinned_item)
         LOGGER.info('Successfully exported skin.')
     # endregion
 
@@ -288,6 +305,13 @@ class SkinViewModel:
         if not file_path:
             file_path = self._file_path
         import_skin_weights_from_file(self._deformable_item, file_path)
+
+    def _export_skin_weights(self):
+        # skin_cluster_geometry = self._skin_cluster_geometry
+        # skin_cluster_geometries = (skin_cluster_geometry,)
+        skinned_item = self._skinned_item
+        export_skin_weights_to_file(skinned_item, self.file_export_path)
+        return skinned_item
 
     def _restore_skin(self, file_path=None):
         """Apply skin data from selected skin backup null item."""
