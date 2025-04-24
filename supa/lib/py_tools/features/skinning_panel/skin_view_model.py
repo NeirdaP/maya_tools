@@ -304,12 +304,12 @@ class SkinViewModel:
         """Import Skin Weights."""
         if not file_path:
             file_path = self._file_path
-        import_skin_weights_from_file(self._deformable_item, file_path)
+        import_skin_weights_from_file(self._skin_cluster_geometry, file_path)
 
     def _export_skin_weights(self):
         # skin_cluster_geometry = self._skin_cluster_geometry
         # skin_cluster_geometries = (skin_cluster_geometry,)
-        skinned_item = self._skinned_item
+        skinned_item = self._skin_cluster_geometry
         export_skin_weights_to_file(skinned_item, self.file_export_path)
         return skinned_item
 
@@ -317,7 +317,7 @@ class SkinViewModel:
         """Apply skin data from selected skin backup null item."""
         if not file_path:
             file_path = self._file_path
-        import_skin_weights_from_file(self._deformable_item, file_path)
+        import_skin_weights_from_file(self._skin_cluster_geometry, file_path)
 
     @undoable
     def _skin_action(self, source_skin_cluster: SkinCluster,

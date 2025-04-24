@@ -124,5 +124,6 @@ class SkinningPanelController(SkinViewController):
         file path may be incremented if "Incremental Export" is checked.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
+        LOGGER.info('Exporting skin weights...')
         self._model.export_skin()
     # endregion
