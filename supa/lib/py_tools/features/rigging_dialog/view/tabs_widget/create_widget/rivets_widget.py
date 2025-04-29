@@ -5,6 +5,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
@@ -25,9 +26,9 @@ class RivetsWidget(SmartWidget):
         """Constructor."""
         super().__init__(parent=parent)
 
-        self.ref_item_holder = ItemInputWidget(label=False,
-                                               icon='ref_position',
-                                               transform_type='Ref Position Item')
+        self.ref_item_holder = ItemInputWidget(
+                label=None, icon='ref_position',
+                transform_type=MayaXform.TRANSFORM)
 
         load_ref_item_button = SmartButton('ref_position',
                                            signal=self.set_ref_item_clicked)
@@ -104,6 +105,7 @@ class RivetsWidget(SmartWidget):
         self.create_riveted_anim_btn.setIcon(icon)
 
     def set_controller(self, ctrl):
+        raise DeprecationWarning('Please use signals instead')
         self._controller = ctrl
 
         # connect signals
