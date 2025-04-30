@@ -162,7 +162,7 @@ class ShaderNamingIO(UITool):
         return 48, 75, 225
 
     def icon(self):
-        return "shader_io"
+        return "shader_rnm"
 
     def open_folder(self, *args):
         import maya.cmds as cmds
