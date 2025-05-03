@@ -1,10 +1,11 @@
 import os
 
+from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
-    set_color_on_transforms)
+    set_color_on_transforms, set_outliner_color)
 from smks_core.src.maya.nodes.dag.shapes.utils import scale_items_shapes
 from smks_core.src.maya.nodes.naming.utils import filter_name
 from smks_core.src.maya.nodes.utils import (
@@ -57,7 +58,8 @@ class RiggingDialogController:
 
         self._signal_to_slot_dict = {
             # Rigging Dialog
-            view.shapes_color_changed: self._set_shapes_color,
+            view.color_clicked: self._set_shapes_color,
+            view.outliner_color_state_changed: model.set_outliner_color_state,
             view.shapes_scale_changed: self._set_shapes_scale,
 
             # MenusLayout
@@ -448,8 +450,11 @@ class RiggingDialogController:
                                             parent=self._view)
         self._maya_builder.create_from_components(base_name)
 
-    def _set_shapes_color(self, color_name: str):
-        set_color_on_transforms(self.selected_transforms, color_name)
+    def _set_shapes_color(self, color: IntegerColor):
+        selected_transforms = self.selected_transforms
+        set_color_on_transforms(selected_transforms, color)
+        if self._model.outliner_color_state:
+            set_outliner_color(selected_transforms, color)
 
     def _set_shapes_scale(self, scale: Vector3):
         scale_items_shapes(self.selected_transforms, scale)

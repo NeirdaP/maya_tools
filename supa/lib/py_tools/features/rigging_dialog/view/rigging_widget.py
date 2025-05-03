@@ -17,7 +17,7 @@ from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
 
 
 class RiggingWidget(QWidget):
-    # SettingsLayout
+    # SettingsWidget
     transform_type_changed = Signal(MayaXform)
     shape_type_changed = Signal(MayaShapeType)
     shape_preset_changed = Signal(ShapePreset)
@@ -103,8 +103,8 @@ class RiggingWidget(QWidget):
         self._settings_widget = SettingsWidget(parent=self)
         self._tab_widget = TabsWidget(parent=self)
 
-        connect_children_signals_to_parent([self._settings_widget,
-                                            self._tab_widget], self)
+        connect_children_signals_to_parent([
+            self._settings_widget, self._tab_widget], self)
 
         main_layout.addWidget(self._settings_widget)
         main_layout.addWidget(self._tab_widget)

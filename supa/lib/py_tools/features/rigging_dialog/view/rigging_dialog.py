@@ -3,6 +3,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
 from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
@@ -10,7 +11,7 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import (
-    connect_child_signals_to_parent_signals)
+    connect_children_signals_to_parent)
 from smks_core.src.qt.dialogs.color_dialog import ColorDialog
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from smks_core.src.qt.dialogs.resize_dialog import ResizeDialog
@@ -24,8 +25,11 @@ class RiggingDialog(MayaDialog):
     """
     ui_name = 'rigging_dialog'
 
-    shapes_color_changed = Signal(IntegerColor)
     shapes_scale_changed = Signal(Vector3)
+
+    # ColorDialog
+    color_clicked = Signal(IntegerColor)
+    outliner_color_state_changed = Signal(bool)
 
     # RiggingWidget signals
     transform_type_changed = Signal(MayaXform)
@@ -110,7 +114,8 @@ class RiggingDialog(MayaDialog):
                 self._handle_shapes_color_clicked)
         self._widget.set_shapes_scale_clicked.connect(
                 self._handle_shapes_scale_clicked)
-        connect_child_signals_to_parent_signals(self._widget, self)
+        connect_children_signals_to_parent([
+            self._widget, self._shapes_color_dialog], self)
         main_layout.addWidget(self._widget)
         self.setLayout(main_layout)
 
@@ -171,6 +176,8 @@ class RiggingDialog(MayaDialog):
 
     # region Private Methods
     def _handle_shapes_color_clicked(self):
+        LOGGER.info('Handling shapes_color_clicked...')
+        LOGGER.info(f'self._shapes_color_dialog: {self._shapes_color_dialog}')
         self._shapes_color_dialog.exec_()
 
     def _handle_shapes_scale_clicked(self):
