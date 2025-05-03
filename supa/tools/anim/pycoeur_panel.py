@@ -41,7 +41,7 @@ class PycoeurPanel(AMTool):
             MainPycoeurWindow)
         from smks_core.src.pymonk.controllers.pycoeur_main_controller import (
             PycoeurMainController)
-        from smks_core.src.qt.exceptions import UserCancelledWarning
+        from smks_core.src.exceptions import UserCancelledWarning
 
         warnings.filterwarnings("ignore", category=UserCancelledWarning)
         self._model = PymonkModel()

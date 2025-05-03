@@ -41,7 +41,7 @@ class AnimToolsPanel(AMTool):
         from smks_core.src.pymonk.models.pymonk_model import PymonkModel
         from smks_core.src.pymonk.views.main_anim_tools_window import (
             MainAnimToolsWindow)
-        from smks_core.src.qt.exceptions import UserCancelledWarning
+        from smks_core.src.exceptions import UserCancelledWarning
 
         warnings.filterwarnings("ignore", category=UserCancelledWarning)
         self._model = PymonkModel()
