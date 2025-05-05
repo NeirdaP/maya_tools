@@ -1,10 +1,8 @@
 import os
-from typing import Union
 
-from smks_core.src.colors.data_formats import IntegerColor, FloatColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.colors.utils import normalize_color
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
     set_color_on_transforms, set_outliner_color)
@@ -452,10 +450,8 @@ class RiggingDialogController:
                                             parent=self._view)
         self._maya_builder.create_from_components(base_name)
 
-    def _set_selected_items_color(self,
-                                  color: Union[IntegerColor, FloatColor]):
+    def _set_selected_items_color(self, color: Color):
         selected_transforms = self.selected_transforms
-        color = normalize_color(color)
         set_color_on_transforms(selected_transforms, color)
 
         if self._model.outliner_color_state:

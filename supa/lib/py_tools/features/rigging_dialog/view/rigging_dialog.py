@@ -2,7 +2,7 @@ from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
@@ -28,7 +28,7 @@ class RiggingDialog(MayaDialog):
     shapes_scale_changed = Signal(Vector3)
 
     # ColorDialog
-    color_clicked = Signal(IntegerColor)
+    color_clicked = Signal(Color)
     outliner_color_state_changed = Signal(bool)
 
     # RiggingWidget signals
