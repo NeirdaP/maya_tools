@@ -51,8 +51,7 @@ class SkinViewModel:
         self._influence_association2 = InfluenceAssociation.NAME
         self._influence_association3 = InfluenceAssociation.ONE_TO_ONE
 
-        # self._surface_association = SurfaceAssociation.CLOSEST_POINT
-        self._surface_association = SurfaceAssociation.CLOSEST_COMPONENT
+        self._surface_association = SurfaceAssociation.CLOSEST_POINT
 
         self._yes_for_all = True
 
