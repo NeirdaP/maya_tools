@@ -59,6 +59,10 @@ class SkinningPanelController(SkinViewController):
             view.export_skin_to_path_clicked: self._export_skin,
             view.copy_skin_clicked: model.copy_skin,
             view.mirror_skin_clicked: model.mirror_skin,
+            view.import_skin_weights_on_selected_clicked:
+                self.import_skin_weight_on_selected,
+            view.export_skin_weights_from_selected_clicked:
+                self.export_skin_weights_from_selected,
         }
         connect_signals_to_slots(self._signals_to_slot)
 
