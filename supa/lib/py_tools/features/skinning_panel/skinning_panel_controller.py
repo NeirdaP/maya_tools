@@ -1,15 +1,10 @@
 from pathlib import Path
 
-from maya import cmds as mc
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-    export_skin_weights_to_file)
-from smks_core.src.python.file_paths import check_file_exists
+
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
-from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.signals import ItemChange
 from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
     SkinningDialog)
@@ -46,6 +41,17 @@ class SkinningPanelController(SkinViewController):
                 model.set_influence_association2,
             view.influence_association3_index_changed:
                 model.set_influence_association3,
+            view.copy_skin_clicked  : model.copy_skin,
+            view.mirror_skin_clicked: model.mirror_skin,
+            view.copy_skin_vertices_clicked: self.copy_skin_vertices,
+            view.set_source_skin_cluster_clicked:
+                self.set_source_geometry_from_selection,
+            view.set_dest_skin_cluster_clicked:
+                self.set_destination_geometry_from_selection,
+            view.generate_unique_skin_cluster_clicked:
+                self.create_unique_skin_cluster_duplicate,
+            view.create_new_skin_cluster_clicked:
+                self.create_new_dest_skin_cluster,
             view.create_skin_proxy_clicked: self.create_skin_proxy,
             view.create_unique_skin_cluster_duplicate_clicked:
                 self.create_unique_skin_cluster_duplicate,
@@ -57,8 +63,7 @@ class SkinningPanelController(SkinViewController):
             view.file_path_changed: self._set_ie_file_path,
             view.import_skin_from_path_clicked: self._import_skin,
             view.export_skin_to_path_clicked: self._export_skin,
-            view.copy_skin_clicked: model.copy_skin,
-            view.mirror_skin_clicked: model.mirror_skin,
+
             view.import_skin_weights_on_selected_clicked:
                 self.import_skin_weight_on_selected,
             view.export_skin_weights_from_selected_clicked:

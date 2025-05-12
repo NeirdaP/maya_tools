@@ -56,6 +56,7 @@ class SkinViewController(MayaRiggingFacade):
     def model(self) -> SkinViewModel:
         return self._model
 
+    @property
     def influence_association(self):
         return self.model.influence_association
 
@@ -63,80 +64,45 @@ class SkinViewController(MayaRiggingFacade):
     def influence_association1(self):
         return self.model.influence_association1
 
-    def set_influence_association1(self, influence_association):
-        self.model.influence_association1 = influence_association
-
     @property
     def influence_association2(self):
         return self.model.influence_association2
-
-    def set_influence_association2(self, influence_association):
-        self.model.influence_association2 = influence_association
 
     @property
     def influence_association3(self):
         return self.model.influence_association3
 
-    def set_influence_association3(self, influence_association):
-        self.model.influence_association3 = influence_association
-
     @property
     def surface_association(self):
         return self.model.surface_association
-
-    def set_surface_association(self, surface_association):
-        self.model.surface_association = surface_association
 
     @property
     def source_item(self):
         return self.model.source_item
 
-    def set_source_item(self, source_item):
-        self.model.source_item = source_item
-
     @property
     def dest_geometry(self):
         return self.model.dest_geometry
-
-    def set_dest_geometry(self, dest_geometry):
-        self.model.dest_geometry = dest_geometry
 
     @property
     def destination_components(self):
         return self.model.destination_components
 
-    def set_destination_components(self, destination_components):
-        self.model.destination_components = destination_components
-
     @property
     def source_skin_clusters(self):
         return self.model.source_skin_clusters
-
-    def set_source_skin_clusters(self, source_skin_clusters):
-        self.model.source_skin_clusters = source_skin_clusters
 
     @property
     def dest_skin_clusters(self):
         return self.model.dest_skin_clusters
 
-    def set_dest_skin_clusters(self, dest_skin_clusters):
-        self.model.dest_skin_clusters = dest_skin_clusters
-
     @property
     def selected_source_skin_cluster(self):
         return self.model.selected_source_skin_cluster
 
-    def set_selected_source_skin_cluster(self, selected_source_skin_cluster):
-        self.model.selected_source_skin_cluster = selected_source_skin_cluster
-
     @property
     def selected_destination_skin_cluster(self):
         return self.model.selected_destination_skin_cluster
-
-    def set_selected_destination_skin_cluster(
-            self, selected_destination_skin_cluster):
-        self.model.selected_destination_skin_cluster = (
-            selected_destination_skin_cluster)
 
     @property
     def view(self) -> SkinningDialog:
@@ -162,8 +128,6 @@ class SkinViewController(MayaRiggingFacade):
     # endregion
 
     # region Static Methods
-
-
     @staticmethod
     def _get_skin_cluster_from_user(
             geometry: Transform, skin_clusters: list) -> SkinCluster:
@@ -184,11 +148,7 @@ class SkinViewController(MayaRiggingFacade):
             return selected_skin_cluster
     # endregion
 
-
     # region Public Methods
-    def set_source_item(self, item):
-        self.source_item = item
-
     def set_source_geometry_from_selection(self):
         deformable = self._maya_scene.selected_deformable
         self._set_source_geometry(deformable,
@@ -205,6 +165,26 @@ class SkinViewController(MayaRiggingFacade):
                                        self.view.dest_skin_cluster_widget,
                                        selected_items=deformable_components)
         self.destination_components = deformable_components
+
+    def set_source_item(self, source_item):
+        self.model.source_item = source_item
+
+    def set_selected_source_skin_cluster(self, selected_source_skin_cluster):
+        self.model.selected_source_skin_cluster = selected_source_skin_cluster
+
+    def set_destination_components(self, destination_components):
+        self.model.destination_components = destination_components
+
+    def set_selected_destination_skin_cluster(
+            self, selected_destination_skin_cluster):
+        self.model.selected_destination_skin_cluster = (
+            selected_destination_skin_cluster)
+
+    def set_source_skin_clusters(self, source_skin_clusters):
+        self.model.source_skin_clusters = source_skin_clusters
+
+    def set_dest_skin_clusters(self, dest_skin_clusters):
+        self.model.set_dest_skin_clusters(dest_skin_clusters)
 
     @undoable
     @show_error_dialog
@@ -329,7 +309,6 @@ class SkinViewController(MayaRiggingFacade):
             selected_items: list of geometries, or specific components.
             widget: QWidget subclass instance of type SkinClusterInputWidget.
         """
-        skin_clusters = []
         check_type(transforms, list, 'transforms')
 
         str_items = [str(item) for item in transforms]
@@ -337,12 +316,12 @@ class SkinViewController(MayaRiggingFacade):
         if len(deformables) > 1:
             raise TooManyDeformablesError('Expected only one deformable shape,'
                                           f' got: {deformables}.')
-        self.dest_geometry = pm.PyNode(deformables[0])
+        self.model.set_dest_geometry(pm.PyNode(deformables[0]))
         skin_clusters = set_geometry_from_deformable(
                 self.dest_geometry, widget,
                 self._set_selected_destination_skin_cluster,
                 selected_components=selected_items)
-        self.dest_skin_clusters = skin_clusters
+        self.set_dest_skin_clusters(skin_clusters)
         if not self.dest_skin_clusters:
             self._set_selected_destination_skin_cluster(None) # reset field
         if len(self.dest_skin_clusters) == 1:

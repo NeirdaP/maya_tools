@@ -36,6 +36,11 @@ class SkinningDialog(MayaDialog):
     copy_skin_clicked = Signal()
     mirror_skin_clicked = Signal()
     skin_proxy_suffix_changed = Signal(str)
+    copy_skin_vertices_clicked = Signal()
+    set_source_skin_cluster_clicked = Signal()
+    set_dest_skin_cluster_clicked = Signal()
+    generate_unique_skin_cluster_clicked = Signal()
+    create_new_skin_cluster_clicked = Signal()
 
     # CreateSkinProxyWidget
     create_skin_proxy_clicked = Signal()

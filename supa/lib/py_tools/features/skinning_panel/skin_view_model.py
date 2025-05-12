@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import List
 
 import pymel.core as pm
-from pymel.core.nodetypes import Transform, SkinCluster
+from pymel.core.nodetypes import Transform, SkinCluster, Joint
 
 from smks_core.src.exceptions import SelectionError, MissingInfluencesError
 from smks_core.src.linguistics.english.morphology.plural import plural
@@ -62,15 +62,22 @@ class SkinViewModel:
         self._file_path = None  # import export file path
 
         self._destination_components = None
-        self._selected_source_skin_cluster = None
-        self._selected_destination_skin_cluster = None
-        self._source_item = None
 
-        self._selected_items = None
-        self._selected_limb_models = None
+        self._source_skin_clusters: List[SkinCluster] = None
+        self._selected_source_skin_cluster: SkinCluster = None
 
-        self._selected_joints = None
-        self._dest_geometry = None
+        self._destination_skin_clusters: List[SkinCluster] = None
+        self._selected_destination_skin_cluster: SkinCluster = None
+
+        self._source_item: Transform = None
+
+        self._selected_items: List = None
+        self._selected_limb_models: Joint = None
+
+        self._selected_joints: List[Joint] = None
+        self._dest_geometry: Transform = None
+        self._dest_skin_clusters: List[SkinCluster] = None  #
+        # _destination_skin_clusters?
 
         # why is it different from _skin_cluster_geometry? TODO - remove one?
         # self._skinned_item = None
@@ -151,6 +158,34 @@ class SkinViewModel:
     def post_inter(self):
         return self._post_inter
 
+    @property
+    def dest_geometry(self):
+        return self._dest_geometry
+
+    @property
+    def dest_skin_clusters(self):
+        return self._dest_skin_clusters
+
+    @property
+    def destination_components(self):
+        return self._destination_components
+
+    @property
+    def source_item(self):
+        return self._source_item
+
+    @property
+    def source_skin_clusters(self):
+        return self._source_skin_clusters
+
+    @property
+    def selected_source_skin_cluster(self):
+        return self._selected_source_skin_cluster
+
+    @property
+    def selected_destination_skin_cluster(self):
+        return self._selected_destination_skin_cluster
+
     def set_surface_association(self, text: str):
         check_type(text, str, 'surface_association text')
         LOGGER.info(f'text: {text}')
@@ -172,6 +207,12 @@ class SkinViewModel:
         self._influence_association3 = OPTIONAL_INFLUENCE_ASSOCIATIONS[index]
         LOGGER.info(f'self.influence_association3: '
                     f'{self._influence_association3}')
+
+    def set_dest_geometry(self, geometry):
+        self._dest_geometry = geometry
+
+    def set_dest_skin_clusters(self, skin_clusters):
+        self._dest_skin_clusters = skin_clusters
 
     def copy_skin(self):
         """
