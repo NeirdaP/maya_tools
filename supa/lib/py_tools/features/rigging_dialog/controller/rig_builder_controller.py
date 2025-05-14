@@ -58,7 +58,7 @@ class RigBuilderController(ModelController):
 
     def create_rivet(self):
         """Create an item that will stick between two given edges."""
-        self.set_edges(get_selected_edges())
+        self.model.set_edges(get_selected_edges())
         LOGGER.debug(f'{get_(1)}self.edges: {self.edges}')
         LOGGER.debug(f'{get_(1)}self.item_ref_position: '
                      f'{self.item_ref_position}')
@@ -84,7 +84,7 @@ class RigBuilderController(ModelController):
         Create a simple hierarchy (with an optional cancel null) that will
         stick between two given edges.
         """
-        self.set_edges(get_selected_edges())
+        self.model.set_edges(get_selected_edges())
         LOGGER.debug('Creating riveted controller...')
         name_dialog = NameInputDialog(parent=self)
 
@@ -107,9 +107,6 @@ class RigBuilderController(ModelController):
         """
         xforms = [str(_) for _ in get_selected_transforms()]
         return parent_to_rivet_on_plane(self.aim_axis, xforms)
-
-
-
 
     def snap_items(self):
         selected = get_selected_items()

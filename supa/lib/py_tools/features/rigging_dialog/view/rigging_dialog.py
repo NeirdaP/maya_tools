@@ -170,8 +170,6 @@ class RiggingDialog(MayaDialog):
 
     def set_up_select_index(self, index):
         self._widget.set_up_select_index(index)
-
-
     # endregion
 
     # region Private Methods

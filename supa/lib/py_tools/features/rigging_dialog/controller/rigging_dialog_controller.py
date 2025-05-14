@@ -42,6 +42,8 @@ from smks_core.src.qt.utils import (get_base_name_from_user,
                                     get_creation_mode_from_user,
                                     get_user_confirm,
                                     get_file_override_user_confirm)
+from supa.lib.py_tools.features.rigging_dialog.controller.rig_builder_controller import \
+    RigBuilderController
 
 from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
     import RiggingDialogModel
@@ -55,6 +57,7 @@ class RiggingDialogController:
         self._model = model
         self._view = view
         self._maya_builder = MayaBuildFacade(model)
+        self._rig_builder = RigBuilderController(model)
 
         self._signal_to_slot_dict = {
             # Rigging Dialog
@@ -164,6 +167,13 @@ class RiggingDialogController:
             view.reselect_up_clicked: self._reselect_up,
             view.generate_items_from_loops_clicked:
                 self._generate_items_from_loops,
+
+            # CreateWidget
+            view.set_ref_item_clicked: model.set_ref_item,
+            view.create_rivet_clicked: self._create_rivet,
+            view.create_riveted_anim_clicked: self._create_riveted_anim,
+            view.parent_to_rivet_on_plane_clicked:
+                self._parent_to_rivet_on_plane,
         }
         connect_signals_to_slots(self._signal_to_slot_dict)
 
@@ -459,3 +469,12 @@ class RiggingDialogController:
 
     def _set_shapes_scale(self, scale: Vector3):
         scale_items_shapes(self.selected_transforms, scale)
+
+    def _create_rivet(self):
+        self._rig_builder.create_rivet()
+
+    def _create_riveted_anim(self):
+        self._rig_builder.create_riveted_controller()
+
+    def _parent_to_rivet_on_plane(self):
+        self._rig_builder.parent_to_rivet_on_plane()
