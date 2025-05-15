@@ -470,6 +470,7 @@ class RiggingDialogController:
     def _set_shapes_scale(self, scale: Vector3):
         scale_items_shapes(self.selected_transforms, scale)
 
+    @show_error_dialog
     def _create_rivet(self):
         self._rig_builder.create_rivet()
 

@@ -96,7 +96,8 @@ class RivetsWidget(SmartWidget):
         new_label = f"Create Riveted '{self.selected_shape}' shaped Controller"
         LOGGER.debug(f'new_label: {new_label}')
 
-        icon_path = resources.get_icon_path_from_name('riveted_controller_icon')
+        icon_path = resources.get_icon_path_from_name(
+                'riveted_controller_icon')
         LOGGER.debug(f'icon_path: {icon_path}')
         pixmap = QPixmap(icon_path)
         icon = QIcon(pixmap)
@@ -121,7 +122,8 @@ class RivetsWidget(SmartWidget):
         callback = self._add_cancel_null
         name = get_nice_name_from_function(callback)
         self.cancel_null_check_box.setText(name)
-        self.cancel_null_check_box.setToolTip(get_tool_tip_from_function(callback))
+        self.cancel_null_check_box.setToolTip(
+                get_tool_tip_from_function(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)
 
         # set default values once signals are connected

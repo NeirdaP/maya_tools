@@ -101,7 +101,7 @@ class ModelController(object):
 
     @property
     def ref_item(self):
-        return self.model.ref_item
+        return self.model.item_ref_position
 
     @property
     def scale_vec(self):
