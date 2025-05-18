@@ -3,6 +3,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QCheckBox,
                             QLabel)
 
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
@@ -50,8 +51,9 @@ class UpdateShapeWidget(QWidget):
         # From options Layout -------------------------------------------------
         from_options_layout = QHBoxLayout()
 
-        controller_holder = ItemInputWidget(icon='target',
-                                            transform_type='controller')
+        controller_holder = ItemInputWidget(
+                icon='target', transform_type=[MayaXform.TRANSFORM,
+                                               MayaXform.JOINT])
         controller_holder.items_changed.connect(self.controller_changed.emit)
 
         from_shape_preset_btn = SmartButton(icon=SmartIcon('shapes'))

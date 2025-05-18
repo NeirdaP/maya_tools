@@ -1,8 +1,9 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QGridLayout, QWidget, QVBoxLayout
 
-from smks_core.src.python.observer_pattern import \
-    connect_children_signals_to_parent
+from smks_core.src.python.observer_pattern import (
+    connect_children_signals_to_parent)
+from smks_core.src.qt.signals import ItemChange
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .display_widget import DisplayWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
@@ -63,10 +64,11 @@ class CreateWidget(QWidget):
     reference_display_clicked = Signal()
 
     # RivetsWidget signals
-    set_ref_item_clicked = Signal()
+    ref_item_changed = Signal(ItemChange)
+    cancel_null_state_changed = Signal(bool)
     create_rivet_clicked = Signal()
     create_riveted_anim_clicked = Signal()
-    parent_to_rivet_on_plane_clicked = Signal()
+    link_to_rivet_on_plane_clicked = Signal()
 
     def __init__(self, parent=None):
         """Initialize Constructor."""

@@ -3,6 +3,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
 from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.pymel_scene._selection import get_selected_items
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
@@ -25,9 +26,9 @@ class SnapItemsWidget(QWidget):
 
         h_layout = QHBoxLayout()
 
-        self.targets_holder = ItemInputWidget(icon='target', label='',
-                                              multi=True,
-                                              transform_type='Snap target')
+        self.targets_holder = ItemInputWidget(
+                icon='target', label='', multi=True,
+                transform_type=(MayaXform.TRANSFORM, MayaXform.JOINT))
         self.targets_holder.items_changed.connect(
                 self.snap_targets_changed.emit)
 

@@ -10,6 +10,7 @@ from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
+from smks_core.src.qt.signals import ItemChange
 from supa.lib.py_tools.features.rigging_dialog.view.settings_widget import (
     SettingsWidget)
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
@@ -54,10 +55,11 @@ class RiggingWidget(QWidget):
     normal_display_clicked = Signal()
     template_display_clicked = Signal()
     reference_display_clicked = Signal()
-    set_ref_item_clicked = Signal()
+    ref_item_changed = Signal(ItemChange)
+    cancel_null_state_changed = Signal(bool)
     create_rivet_clicked = Signal()
     create_riveted_anim_clicked = Signal()
-    parent_to_rivet_on_plane_clicked = Signal()
+    link_to_rivet_on_plane_clicked = Signal()
     add_loop_clicked = Signal()
     remove_loop_clicked = Signal()
     reset_loops_clicked = Signal()

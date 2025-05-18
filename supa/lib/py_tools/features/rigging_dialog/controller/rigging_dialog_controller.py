@@ -1,6 +1,7 @@
 import os
 
 from smks_core.src.colors.data_formats import Color
+from smks_core.src.exceptions import SelectionError
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
@@ -38,6 +39,7 @@ from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
+from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.utils import (get_base_name_from_user,
                                     get_creation_mode_from_user,
                                     get_user_confirm,
@@ -169,11 +171,12 @@ class RiggingDialogController:
                 self._generate_items_from_loops,
 
             # CreateWidget
-            view.set_ref_item_clicked: model.set_ref_item,
+            view.ref_item_changed: self._set_ref_item,
             view.create_rivet_clicked: self._create_rivet,
             view.create_riveted_anim_clicked: self._create_riveted_anim,
-            view.parent_to_rivet_on_plane_clicked:
-                self._parent_to_rivet_on_plane,
+            view.link_to_rivet_on_plane_clicked:
+                self._link_to_rivet_on_plane,
+            view.cancel_null_state_changed: model.set_cancel_null,
         }
         connect_signals_to_slots(self._signal_to_slot_dict)
 
@@ -206,6 +209,15 @@ class RiggingDialogController:
     @property
     def selected_transforms(self):
         return get_selected_transforms()
+
+    @property
+    def selected_transform(self):
+        selected_transforms = self.selected_transforms
+        amount = len(selected_transforms)
+        if amount > 1:
+            raise SelectionError('Expected exactly 1 transform selected, '
+                                 f'got {amount}: {selected_transforms}.')
+        return selected_transforms[0]
 
     @property
     def selected_lattices(self):
@@ -470,6 +482,10 @@ class RiggingDialogController:
     def _set_shapes_scale(self, scale: Vector3):
         scale_items_shapes(self.selected_transforms, scale)
 
+    def _set_ref_item(self, item_change: ItemChange):
+        item = item_change.value
+        self._model.set_ref_item(item)
+
     @show_error_dialog
     def _create_rivet(self):
         self._rig_builder.create_rivet()
@@ -477,5 +493,5 @@ class RiggingDialogController:
     def _create_riveted_anim(self):
         self._rig_builder.create_riveted_controller()
 
-    def _parent_to_rivet_on_plane(self):
-        self._rig_builder.parent_to_rivet_on_plane()
+    def _link_to_rivet_on_plane(self):
+        self._rig_builder.link_to_rivet_on_plane()

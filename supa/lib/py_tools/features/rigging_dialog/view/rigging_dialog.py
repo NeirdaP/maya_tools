@@ -15,6 +15,7 @@ from smks_core.src.python.observer_pattern import (
 from smks_core.src.qt.dialogs.color_dialog import ColorDialog
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from smks_core.src.qt.dialogs.resize_dialog import ResizeDialog
+from smks_core.src.qt.signals import ItemChange
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_widget import (
     RiggingWidget)
 
@@ -61,10 +62,11 @@ class RiggingDialog(MayaDialog):
     normal_display_clicked = Signal()
     template_display_clicked = Signal()
     reference_display_clicked = Signal()
-    set_ref_item_clicked = Signal()
+    ref_item_changed = Signal(ItemChange)
+    cancel_null_state_changed = Signal(bool)
     create_rivet_clicked = Signal()
     create_riveted_anim_clicked = Signal()
-    parent_to_rivet_on_plane_clicked = Signal()
+    link_to_rivet_on_plane_clicked = Signal()
     add_loop_clicked = Signal()
     remove_loop_clicked = Signal()
     reset_loops_clicked = Signal()
