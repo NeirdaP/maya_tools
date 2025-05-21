@@ -27,7 +27,26 @@ def _constrain_riveted_anims():
         cmds.parentConstraint(rivet, null, mo=True)
 
 
+def _set_lod():
+    lod0 = []
+    lod1 = []
+    lod2 = ['skull_*_1_anim',]
+    lod3 = ['?_cheekbone_?_anim',
+            '?_dark_circle_?_anim']
+    settings = lod0 + lod1 + lod2 + lod3
+    for level, anims in enumerate(settings):
+        shapes = cmds.listRelatives(anims, s=True)
+        if not shapes:
+            continue
+        LOGGER.info(f'Setting Level of detail: {level} on {len(shapes)}...')
+        for shape in shapes:
+            cmds.connectAttr(
+                    f'level_of_detail_grp.level_of_detail_{level}',
+                    f'{shape}.lodVisibility', f=True)
+
+
 def patch_beau():
     LOGGER.info('Running patch_beau()...')
     _constrain_facial_null()
     _constrain_riveted_anims()
+    _set_lod()
