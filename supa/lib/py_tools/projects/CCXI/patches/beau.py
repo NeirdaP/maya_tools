@@ -28,16 +28,23 @@ def _constrain_riveted_anims():
 
 
 def _set_lod():
-    lod0 = []
     lod1 = []
-    lod2 = ['skull_*_1_anim',]
-    lod3 = ['?_cheekbone_?_anim',
-            '?_dark_circle_?_anim']
-    settings = lod0 + lod1 + lod2 + lod3
-    for level, anims in enumerate(settings):
+    lod2 = ['skull_*_1_anim', '?_cheek*_anim', 'nose*_anim']
+    lod3 = ['?_cheekbone_*_anim',
+            '?_dark*circle_*_anim',
+            '?_nostril*_anim',
+            '?_shoulder_badge*_anim',
+            '*belt*_anim',
+            '?_eyebrow*micro*_anim']
+    for i, anims in enumerate([lod1, lod2, lod3]):
+        level = i + 1
+        if not anims:
+            continue
+
         shapes = cmds.listRelatives(anims, s=True)
         if not shapes:
             continue
+
         LOGGER.info(f'Setting Level of detail: {level} on {len(shapes)}...')
         for shape in shapes:
             cmds.connectAttr(
@@ -45,8 +52,44 @@ def _set_lod():
                     f'{shape}.lodVisibility', f=True)
 
 
+def _disconnect_inv_scale():
+    tuples = [
+        ('nose_1_skin', 'l_nostril_1_skin'),
+        ('nose_1_skin', 'r_nostril_1_skin'),
+    ]
+    for source, dest in tuples:
+        source_attr = f'{source}.scale'
+        dest_attr = f'{dest}.inverseScale'
+        LOGGER.info(f'Disconnecting: {source_attr} -/ /-> {dest_attr}')
+        cmds.disconnectAttr(source_attr, dest_attr)
+
+
+def _connect_lips_transform_nulls():
+    """
+    Connect
+    ('l_upperlip_in_0_fk_orig_leader_null', 'l_upperlip_in_0_fk_orig_null'),
+    ('r_upperlip_in_0_fk_orig_leader_null', 'r_upperlip_in_0_fk_orig_null'),
+    ('l_lowerlip_in_0_fk_orig_leader_null', 'l_lowerlip_in_0_fk_orig_null'),
+    ('r_lowerlip_in_0_fk_orig_leader_null', 'r_lowerlip_in_0_fk_orig_null'),
+
+    Returns:
+    """
+    for side in 'lr':
+        for lip in ('upper', 'lower'):
+            radical = 'lip_in_0_fk_orig_'
+            leader_null = cmds.ls(f'{side}_{lip}{radical}leader_null')
+            null = cmds.ls(f'{side}_{lip}{radical}null')
+            for channel in 'trs':
+                source_attr = f'{leader_null}.{channel}'
+                dest_attr = f'{null}.{channel}'
+                LOGGER.info(f'Connecting: {source_attr} --> {dest_attr}')
+                cmds.connectAttr(source_attr, dest_attr)
+
+
 def patch_beau():
     LOGGER.info('Running patch_beau()...')
     _constrain_facial_null()
     _constrain_riveted_anims()
     _set_lod()
+    _disconnect_inv_scale()
+    _connect_lips_transform_nulls()
