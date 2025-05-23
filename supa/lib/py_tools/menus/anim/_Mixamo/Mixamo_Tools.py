@@ -10,7 +10,7 @@ try:
         MODEL = mixamo_tools_dialog.MixamoToolsDialogModel()
     LOGGER.debug('MODEL.connect_mode: {}'.format(MODEL.connect_mode))
     LOGGER.debug('MODEL: {}'.format(MODEL))
-    new_ui = mixamo_tools_dialog.MixamoToolsDialog(MODEL)
+    new_ui = mixamo_tools_dialog.MixamoToolsWidget(MODEL)
     new_ui.show()
 
 except Exception:

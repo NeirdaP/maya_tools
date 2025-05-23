@@ -4,12 +4,12 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
 
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.maya.files.actions import import_file
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.utils import CustomPalette
 from smks_core.src.qt.blocks.file_path_widget import FilePathWidget
 
 
-class FileDialog(MayaDialog):
+class FileWidget(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'File_Dialog'
 

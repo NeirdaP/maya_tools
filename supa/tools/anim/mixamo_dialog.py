@@ -43,7 +43,7 @@ class MixamoDialog(AMTool):
         """Run tool."""
         super(MixamoDialog, self).run(session, environment, context_oid)
         from supa.lib.py_tools.features.mixamo_tools import mixamo_tools_dialog
-        self.controller = mixamo_tools_dialog.MixamoToolsDialog(self.model)
+        self.controller = mixamo_tools_dialog.MixamoToolsWidget(self.model)
         self.controller.show()
 
 

@@ -13,7 +13,7 @@ class RigCamDialogTool(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(RigCamDialogTool, self).__init__(toolbox)
+        super().__init__(toolbox)
         self._model = None
         self._view = None
         self._controller = None
@@ -29,7 +29,7 @@ class RigCamDialogTool(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(RigCamDialogTool, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
 
         from supa.lib.py_tools.features.rig_cam import Model
         from supa.lib.py_tools.features.rig_cam import Dialog

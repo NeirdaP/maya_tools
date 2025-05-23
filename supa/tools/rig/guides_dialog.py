@@ -24,7 +24,7 @@ class GuideDialog(AMTool):
     def run(self, session, environment, context_oid):
         super(GuideDialog, self).run(session, environment, context_oid)
         from smks_core.src.qt.dialogs import guides_dialog
-        ui = guides_dialog.GuidesDialog()
+        ui = guides_dialog.GuidesWidget()
         ui.show()
 
 

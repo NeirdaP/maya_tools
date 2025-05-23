@@ -1,11 +1,11 @@
 from qtpy.QtWidgets import QVBoxLayout
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class View(MayaDialog):
+class View(MayaWidget):
     ui_name = 'Supa_World_Space_Tool'
 
     def __init__(self):

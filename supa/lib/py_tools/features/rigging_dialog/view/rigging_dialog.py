@@ -13,14 +13,14 @@ from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.dialogs.color_dialog import ColorDialog
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.dialogs.resize_dialog import ResizeDialog
 from smks_core.src.qt.signals import ItemChange
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_widget import (
     RiggingWidget)
 
 
-class RiggingDialog(MayaDialog):
+class RiggingWidget(MayaWidget):
     """
     Rigging Dialog
     """

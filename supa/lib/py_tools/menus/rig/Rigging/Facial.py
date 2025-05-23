@@ -6,7 +6,7 @@ try:
 
     print('Creating FacialDialog() instance...')
     model = facial_dialog.FacialDialogModel()
-    new_ui = facial_dialog.FacialDialog(model)
+    new_ui = facial_dialog.FacialWidget(model)
     new_ui.show()
 
 except Exception:

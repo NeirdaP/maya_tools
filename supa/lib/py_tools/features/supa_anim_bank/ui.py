@@ -10,7 +10,7 @@ from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.python import get_current_user
 from supa.lib.py_tools.features.supa_anim_bank.enums import UiColor
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 
 from supa.lib.py_tools.features.supa_anim_bank import controller
 from supa.lib.py_tools.features.supa_anim_bank import path
@@ -23,7 +23,7 @@ from smks_core.src.qt.styles.utils import get_colored_style, get_style
 from smks_core.src.qt.styles.enums import AlignType
 
 
-class Ui(MayaDialog):
+class Ui(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Supa_Anim_Bank'
 

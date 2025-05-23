@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QInputDialog, QHBoxLayout, QLabel, QCheckBox,
 from qtpy.QtCore import Qt
 
 from smks_core.src.qt.colors.enums import StyleColor
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.styles import get_style
 from smks_core.src.python.functions import get_tool_tip_from_function
 from . import picker_graph
@@ -20,7 +20,7 @@ class InputDialog(QInputDialog):
             self.setTextValue(text)
 
 
-class View(MayaDialog):
+class View(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'picker_view'
 

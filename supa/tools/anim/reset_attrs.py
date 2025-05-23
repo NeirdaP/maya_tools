@@ -35,7 +35,7 @@ class ResetAttrs(AMTool):
         if not self.model or force_init_model:
             print('creating new models')
             self.model = reset_attributes_dialog.ResetAttributesModel()
-        my_ui = reset_attributes_dialog.ResetAttributesDialog(self.model)
+        my_ui = reset_attributes_dialog.ResetAttributesWidget(self.model)
         my_ui.show()
         # maya.cmds.headsUpMessage(
         #     'Selected {} animation curves.'.format(amount))

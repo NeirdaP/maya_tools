@@ -8,7 +8,7 @@ try:
 
     print('Creating SceneDialog() instance...')
     # models = scene_dialog.SceneDialogModel()
-    new_ui = scene_dialog.SceneDialog()
+    new_ui = scene_dialog.SceneWidget()
     new_ui.show()
 
 except Exception:

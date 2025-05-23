@@ -17,7 +17,7 @@ from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.qt.dialogs.error_dialog import ErrorDialog
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from .mixamo_tools import set_bind_pose
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from . import mixamo_tools
 from supa import resources
 from smks_core.src.qt.dialogs.warning_dialog import WarningDialog
@@ -40,7 +40,7 @@ class MixamoToolsDialogModel():
         LOGGER.debug('self.connect_mode: {}'.format(self.connect_mode))
 
 
-class MixamoToolsDialog(MayaDialog):
+class MixamoToolsWidget(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Mixamo_Tools_Dialog'
 

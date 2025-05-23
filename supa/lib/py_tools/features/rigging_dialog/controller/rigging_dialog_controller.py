@@ -50,12 +50,12 @@ from supa.lib.py_tools.features.rigging_dialog.controller.rig_builder_controller
 from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
     import RiggingDialogModel
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import (
-    RiggingDialog)
+    RiggingWidget)
 
 
 class RiggingDialogController:
 
-    def __init__(self, model: RiggingDialogModel, view: RiggingDialog):
+    def __init__(self, model: RiggingDialogModel, view: RiggingWidget):
         self._model = model
         self._view = view
         self._maya_builder = MayaBuildFacade(model)

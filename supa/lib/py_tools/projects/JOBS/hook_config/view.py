@@ -2,12 +2,12 @@ from qtpy.QtWidgets import QVBoxLayout, QListWidget, QGridLayout, QLabel
 
 from supa.lib.py_tools.projects.JOBS.hook_config.controller import (
     HookConfigController)
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class HookConfigDialog(MayaDialog):
+class HookConfigWidget(MayaWidget):
 
     def __init__(self):
         super().__init__()

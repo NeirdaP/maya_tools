@@ -1,9 +1,9 @@
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from .mod_view.eye_mod_dialog import EyeModDialog, EyeModWidget
+from .mod_view.eye_mod_dialog import EyeMayaWidget, EyeModWidget
 
 
-class EyeRigDialog(EyeModDialog):
+class EyeRigDialog(EyeMayaWidget):
     ui_name = 'Eye Rig Dialog'
     icon_name = 'eye_dialog'
 

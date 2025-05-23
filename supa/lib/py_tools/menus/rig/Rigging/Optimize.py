@@ -7,7 +7,7 @@ try:
 
     print('Creating SceneDialog() instance...')
     # models = optimize_ui.OptimizeDialogModel()
-    new_ui = optimize_ui.OptimizeDialog()
+    new_ui = optimize_ui.OptimizeWidget()
     new_ui.show()
 
 except Exception:

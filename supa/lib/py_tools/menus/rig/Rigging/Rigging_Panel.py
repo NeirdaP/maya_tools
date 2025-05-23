@@ -3,7 +3,7 @@ import traceback
 
 from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model import RiggingDialogModel
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import (
-    RiggingDialog)
+    RiggingWidget)
 
 try:
     from supa.lib.py_tools.features.skinning_panel.skinning_panel_controller\
@@ -14,7 +14,7 @@ try:
         MODEL = RiggingDialogModel()
     print(MODEL)
     print(super(type(MODEL), MODEL))
-    VIEW = RiggingDialog()
+    VIEW = RiggingWidget()
     controller = SkinningPanelController(MODEL, VIEW)
     controller.show()
 

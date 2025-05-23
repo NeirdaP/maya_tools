@@ -3,13 +3,13 @@ from qtpy.QtWidgets import QVBoxLayout, QCheckBox
 
 from supa.lib.py_tools.projects.BrawlStars.patches import (squash_scale_patch,
                                                            squash_patch, )
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class SquashDialog(MayaDialog):
+class SquashWidget(MayaWidget):
     ui_name = 'Squash_Dialog'
 
     def __init__(self):

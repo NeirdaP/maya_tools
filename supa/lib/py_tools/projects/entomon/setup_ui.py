@@ -5,7 +5,7 @@ from qtpy import QtGui, QtWidgets, QtCore
 
 from smks_core.src.maya.hierarchy import MayaItem
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from supa.lib.py_tools.projects.entomon import tests
 
 ICON_PATH = os.path.join(
@@ -29,7 +29,7 @@ TEST_ICON_PATH = os.path.join(
     'query_icon.png')
 
 
-class SetupUi(MayaDialog):
+class SetupUi(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Entomon_Setup_Ui'
 

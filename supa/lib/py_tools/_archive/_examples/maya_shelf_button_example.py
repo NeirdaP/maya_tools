@@ -13,7 +13,7 @@ try:
         return main_window
 
     def show():
-        my_instance = name_ui.NameDialog(parent=get_main_window())
+        my_instance = name_ui.NameWidget(parent=get_main_window())
         my_instance.show()
         my_instance.raise_()
         return my_instance

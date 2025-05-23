@@ -29,7 +29,7 @@ from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.features.skinning_panel.dialogs.\
     skin_cluster_selection_dialog import SkinClusterSelectionDialog
 from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
-    SkinningDialog)
+    SkinningWidget)
 from supa.lib.py_tools.features.skinning_panel.skin_view_model import (
     SkinViewModel)
 from smks_core.src.qt.decorators import show_error_dialog
@@ -45,7 +45,7 @@ from supa.lib.py_tools.shared_controllers.utils import (
 
 
 class SkinViewController(MayaRiggingFacade):
-    def __init__(self, model: SkinViewModel, view: SkinningDialog):
+    def __init__(self, model: SkinViewModel, view: SkinningWidget):
         super().__init__()
         self._model: SkinViewModel = model
         self._view = view
@@ -105,7 +105,7 @@ class SkinViewController(MayaRiggingFacade):
         return self.model.selected_destination_skin_cluster
 
     @property
-    def view(self) -> SkinningDialog:
+    def view(self) -> SkinningWidget:
         return self._view
 
     @property

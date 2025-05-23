@@ -23,8 +23,8 @@ class EyeModDialogTool(AMTool):
 
     def icon(self):
         from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
-            import EyeModDialog
-        return EyeModDialog.icon_name
+            import EyeMayaWidget
+        return EyeMayaWidget.icon_name
 
     def color(self):
         return self.get_color('yellow')
@@ -33,12 +33,12 @@ class EyeModDialogTool(AMTool):
         super(EyeModDialogTool, self).run(session, environment, context_oid)
         from supa.lib.py_tools.features.rig_eye.model import RigEyeModel
         from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
-            import EyeModDialog
+            import EyeMayaWidget
         from supa.lib.py_tools.features.rig_eye.controller.rig_eye_controller\
             import RigEyeController
         if not self._model:
             self._model = RigEyeModel()
-        self._view = EyeModDialog()
+        self._view = EyeMayaWidget()
         self._controller = RigEyeController(self._model, self._view)
         self._controller.set_controller()
         self._controller.show_view()

@@ -1,12 +1,13 @@
-
-from qtpy.QtCore import Qt
-from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
+from qtpy.QtCore import Qt, Signal
+from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                             QPushButton, QCheckBox)
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.pymel_scene import get_selected_items_of_type
-from smks_core.src.python.properties import ctrl_property
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
+from smks_core.src.python.object_types import check_type
+from smks_core.src.python.observer_pattern import (
+    connect_child_signals_to_parent_signals)
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
@@ -40,35 +41,35 @@ class ConfirmDialog(QDialog):
         rigging_layout.addWidget(amount_label)
         rigging_layout.addWidget(sel_cam_label)
         rigging_layout.addStretch()
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         warning_label = QLabel('\nAll animation on the following channels '
                                'will be lost:\n- Translate\n- Rotate\n- Scale')
         warning_label.setStyleSheet('QLabel {color: orange; font: bold}')
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         # Continue Label ------------------------------------------------------
         continue_label = QLabel('Do you wish to continue?')
         continue_label.setStyleSheet('QLabel {color: orange; font: bold}')
         continue_label.setAlignment(Qt.AlignCenter)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         # Buttons Layout ------------------------------------------------------
         buttons_layout = QHBoxLayout()
 
-        ok_button = QPushButton('Ok')
+        ok_button = QPushButton(text='Ok', parent=self)
         ok_button.setStyleSheet(
             'QPushButton {background-color: green; font: bold}')
         ok_button.clicked.connect(self.accept)
 
-        cancel_button = QPushButton('Cancel')
+        cancel_button = QPushButton(text='Cancel', parent=self)
         cancel_button.setStyleSheet(
             'QPushButton {background-color: orange; font: bold}')
         cancel_button.clicked.connect(self.reject)
 
         buttons_layout.addWidget(ok_button)
         buttons_layout.addWidget(cancel_button)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         layout.addLayout(rigging_layout)
         layout.addWidget(warning_label)
@@ -82,44 +83,62 @@ class ConfirmDialog(QDialog):
         return self.add_aim_check_box.isChecked()
 
 
-class RigCamDialog(BaseMVCView):
+class RigCamMayaWidget(MayaWidget):
     ui_name = 'Rig Cam Dialog'
     icon_name = 'rig_cam_dialog'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.setLayout(QVBoxLayout())
-        self.widget = RigCamWidget()
-        self.layout().addWidget(self.widget)
+    add_aim_changed = Signal(bool)
+    rig_cams_clicked = Signal()
+
+    def __init__(self):
+        super().__init__()
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(4, 4, 4, 4)
+
+        self._widget = RigCamWidget()
+        connect_child_signals_to_parent_signals(self._widget, self)
+        main_layout.addWidget(self._widget)
+        self.setLayout(main_layout)
+
+    def set_add_aim_state(self, state: bool):
+        self._widget.set_add_aim_state(state)
 
 
-class RigCamWidget(BaseMVCWidget):
+class RigCamWidget(QWidget):
+    add_aim_changed = Signal(bool)
+    rig_cams_clicked = Signal()
 
-    def __init__(self, cams=None, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self.setLayout(QVBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
         # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         # self.icon = sw.SmartIcon('rig_cam')
         # self.setWindowIcon(self.icon)
 
-        self.add_aim_check_box = QCheckBox('Add Aim')
-        self.button = SmartButton()
+        options_layout = QHBoxLayout()
 
-        self.layout().addWidget(self.add_aim_check_box)
-        self.layout().addWidget(self.button)
+        self._add_aim_check_box = QCheckBox('Add Aim')
+        self._add_aim_check_box.setToolTip('Add am aim controller to orient '
+                                          'the camera through translation.')
+        self._add_aim_check_box.stateChanged.connect(self.add_aim_changed.emit)
 
-    add_aim = ctrl_property('add_aim')
+        options_layout.addStretch()
+        options_layout.addWidget(self._add_aim_check_box)
+        options_layout.addStretch()
 
-    def _set_add_aim_state(self, state):
-        self.controller.add_aim = state
-        LOGGER.info('self.add_aim: {}'.format(self.add_aim))
+        self._button = GreenButton(icon='rig_cam', text='Rig Cams')
+        self._button.setToolTip('Rig one of several selected cameras.')
+        self._button.clicked.connect(self.rig_cams_clicked.emit)
 
-    @property
-    def selected_cameras(self):
-        return get_selected_items_of_type('camera')
+        main_layout.addLayout(options_layout)
+        main_layout.addWidget(self._button)
 
-    def set_controller(self, controller):
-        super(RigCamWidget, self).set_controller(controller)
-        self.add_aim_check_box.stateChanged.connect(self._set_add_aim_state)
-        self.button.subscribe(self.controller.rig_cams)
+        self.setLayout(main_layout)
+
+        self.setMinimumWidth(250)
+
+    def set_add_aim_state(self, state: bool):
+        check_type(state, bool, 'state')
+        LOGGER.info(f'Setting add_aim state: {state} ...')
+        self._add_aim_check_box.setChecked(state)

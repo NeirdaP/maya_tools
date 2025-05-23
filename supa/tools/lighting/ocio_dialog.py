@@ -2,11 +2,11 @@
 import os
 from collections import OrderedDict
 from qtpy import QtWidgets, QtCore
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt import utils as qtl
 
 
-class OCIOConvertUi(MayaDialog):
+class OCIOConvertUi(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'OCIOConvertUi'
 
@@ -150,7 +150,7 @@ class OCIOConvertUi(MayaDialog):
         self.move(screen_geometry.width()*0.5-self.width()*0.5, screen_geometry.height()*0.5-self.height()*0.5)
 
 
-class OCIOConfigUI(MayaDialog):
+class OCIOConfigUI(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'OCIOConfigUI'
 

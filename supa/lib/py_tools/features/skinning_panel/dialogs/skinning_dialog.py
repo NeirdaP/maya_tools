@@ -9,7 +9,7 @@ from smks_core.src.python.observer_pattern import (
 from smks_core.src.qt import decorators
 from smks_core.src.qt.blocks.copy_skin_weights_widget import (
     CopySkinWeightsWidget)
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.python.functions import get_tool_tip_from_function
 
 from smks_core.src.qt.blocks.create_skin_proxy_widget import (
@@ -22,7 +22,7 @@ from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
 
 
-class SkinningDialog(MayaDialog):
+class SkinningWidget(MayaWidget):
     """Skinning Dialog"""
 
     ui_name = 'Skinning_Dialog'

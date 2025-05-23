@@ -1,7 +1,7 @@
 from smks_core.src.logging import LOGGER
 
 from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog import \
-    EyeModDialog
+    EyeMayaWidget
 from supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
 from supa.lib.py_tools.features.rig_eye.view.dev_view import EyeDevDialog
 
@@ -66,7 +66,7 @@ class ViewController(object):
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_view(self, view_type):
         VIEWS = {
-            'mod': EyeModDialog,
+            'mod': EyeMayaWidget,
             'rig': EyeRigDialog,
             'dev': EyeDevDialog
         }

@@ -40,10 +40,10 @@ class SkinningDialogTool(AMTool):
     @property
     def view(self):
         from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog\
-            import SkinningDialog
+            import SkinningWidget
         self._view = None
         if not self._view:
-            self._view = SkinningDialog()
+            self._view = SkinningWidget()
         return self._view
 
     def run(self, session, environment, context_oid):

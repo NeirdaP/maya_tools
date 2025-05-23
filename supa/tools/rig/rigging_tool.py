@@ -43,8 +43,8 @@ class RiggingTool(AMTool):
         from supa.lib.py_tools.features.rigging_dialog.controller.\
             rigging_dialog_controller import RiggingDialogController
         from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog\
-            import RiggingDialog
-        self.view = RiggingDialog()
+            import RiggingWidget
+        self.view = RiggingWidget()
         self.controller = RiggingDialogController(self.model, self.view)
 
 

@@ -28,7 +28,7 @@ class MasterKey(AMTool):
 
     def run(self, session, environment, context_oid):
         super(MasterKey, self).run(session, environment, context_oid)
-        ui = master_key_ui.MaterKeyDialog()
+        ui = master_key_ui.MaterKeyWidget()
         ui.show()
 
 

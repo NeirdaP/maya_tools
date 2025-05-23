@@ -29,7 +29,7 @@ class MatrixConstraint(AMTool):
 
     def run(self, session, environment, context_oid):
         super(MatrixConstraint, self).run(session, environment, context_oid)
-        ui = matrix_constraint_ui.MatrixConstraintDialog()
+        ui = matrix_constraint_ui.MatrixConstraintWidget()
         ui.show()
 
 

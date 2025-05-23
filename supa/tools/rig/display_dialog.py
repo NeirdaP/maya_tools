@@ -52,7 +52,7 @@ class DisplayDialog(AMTool):
         """Run tool."""
         super(DisplayDialog, self).run(session, environment, context_oid)
         from smks_core.src.qt.dialogs import display_dialog
-        self.ui = display_dialog.DisplayDialog(self.model)
+        self.ui = display_dialog.DisplayWidget(self.model)
         self.ui.show()
 
 

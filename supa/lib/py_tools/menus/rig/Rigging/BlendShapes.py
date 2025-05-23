@@ -8,7 +8,7 @@ try:
     force_init_model = False
     if force_init_model or 'MODEL' not in locals():
         MODEL = blendshapes_dialog.BlendShapesDialogModel()
-    new_ui = blendshapes_dialog.BlendShapesDialog(MODEL)
+    new_ui = blendshapes_dialog.BlendShapesWidget(MODEL)
     new_ui.show()
 
 except Exception:

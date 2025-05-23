@@ -34,9 +34,9 @@ class FileDialog(AMTool):
         super().run(session, environment, context_oid)
         from supa.lib.py_tools.features.file_dialog.model import (
             FileDialogModel)
-        from supa.lib.py_tools.features.file_dialog.view import FileDialog
+        from supa.lib.py_tools.features.file_dialog.view import FileWidget
         self.controller = FileDialogController(model=FileDialogModel(),
-                                               view=FileDialog())
+                                               view=FileWidget())
         self.controller.run()
 
 

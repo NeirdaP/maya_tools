@@ -4,12 +4,12 @@ from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 from supa.lib.py_tools.projects.HPS import hps_facial_autorig
 from smks_core.src.qt.decorators import show_error_dialog
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class FacialAutorigUi(MayaDialog):
+class FacialAutorigUi(MayaWidget):
     """Build Rigging Panel."""
 
     ui_name = 'Hps Facial Autorig'

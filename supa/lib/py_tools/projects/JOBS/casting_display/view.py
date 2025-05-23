@@ -3,7 +3,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QLineEdit, QListWidget,
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPixmap
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from supa.resources import get_icon_path_from_name
@@ -25,7 +25,7 @@ class EpisodeComboBox(QComboBox):
 
 
 
-class CastingDisplayDialog(MayaDialog):
+class CastingDisplayWidget(MayaWidget):
     ui_name = 'casting_display_dialog'
     icon_name = 'casting_grey'
 

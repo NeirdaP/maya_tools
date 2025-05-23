@@ -40,7 +40,7 @@ class ShapeToolsDialog(AMTool):
         from supa.lib.py_tools.features.shape_tools.shape_tools_model import (
             ShapeToolsModel as Model)
         from supa.lib.py_tools.features.shape_tools.shape_tools_dialog import (
-            ShapeToolsDialog as View)
+            ShapeToolsWidget as View)
         from supa.lib.py_tools.features.shape_tools.shape_tools_controller \
             import ShapeToolsController as Controller
         from smks_core.src.exceptions import UserCancelledWarning

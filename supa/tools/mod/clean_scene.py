@@ -34,7 +34,7 @@ class CleanSceneDialog(AMTool):
         """Run."""
         super(CleanSceneDialog, self).run(session, environment, context_oid)
         from smks_core.src.qt.dialogs import scene_dialog
-        new_ui = scene_dialog.SceneDialog()
+        new_ui = scene_dialog.SceneWidget()
         new_ui.show()
         print("Done")
 

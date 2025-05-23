@@ -1,11 +1,11 @@
 from qtpy import QtWidgets
 
 from smks_core.src.maya.enums import MayaSide
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCView, BaseMVCWidget
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCMayaWidget, BaseMVCWidget
 from supa.lib.py_tools.features.pyker.limb_layouts import DefaultLimbLayout
 
 
-class PykerDialog(BaseMVCView):
+class PykerDialog(BaseMVCMayaWidget):
     ui_name = 'Pyker Dialog'
     icon_name = 'pick'
 

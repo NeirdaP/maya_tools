@@ -38,10 +38,10 @@ class AttributesDialog(AMTool):
         super().run(session, environment, context_oid)
 
         from smks_core.src.qt.dialogs.attributes_dialog import (
-            AttributesDialog)
+            AttributesWidget)
         from supa.lib.py_tools.features.attributes.attributes_controller import \
             AttributesController
-        view = AttributesDialog(self.model)
+        view = AttributesWidget(self.model)
         controller = AttributesController(self.model, view)
         view.show()
 

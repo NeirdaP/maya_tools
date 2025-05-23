@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QListWidget, QHBoxLayout, QVBoxLayout, QLabel,
 from smks_core.src.maya.references import (get_references, get_ref_namespace,
                                            rename_reference)
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -25,7 +25,7 @@ class CustomList(QListWidget):
         return size
 
 
-class View(MayaDialog):
+class View(MayaWidget):
     """Build Rigging Panel."""
 
     ui_name = 'Ref_Manager'

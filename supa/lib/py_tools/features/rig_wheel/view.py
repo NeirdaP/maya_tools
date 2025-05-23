@@ -7,7 +7,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.qt.signals import ItemChange
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from supa.lib.py_tools.base_mvc_pattern.view import  BaseMVCWidget
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
@@ -15,7 +15,7 @@ from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class RigWheelDialog(MayaDialog):
+class RigWheelMayaWidget(MayaWidget):
     ui_name = 'Rig Wheel Dialog'
     icon_name = 'rig_wheel_dialog'
 
@@ -34,7 +34,7 @@ class RigWheelDialog(MayaDialog):
         self._connect_rig_wheel_widget_signals(widget)
         self.layout().addWidget(widget)
 
-    def _connect_rig_wheel_widget_signals(self, widget: 'RigWheelWidget'):
+    def _connect_rig_wheel_widget_signals(self, widget: 'RigWheelMayaWidget'):
         widget.radius_changed.connect(self.radius_changed.emit)
         widget.blend_attr_changed.connect(self.blend_attr_changed.emit)
         widget.translate_attribute_changed.connect(

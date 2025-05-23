@@ -1,10 +1,10 @@
 from qtpy.QtWidgets import QVBoxLayout, QWidget
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class BaseMVCView(MayaDialog):
+class BaseMVCMayaWidget(MayaWidget):
     ui_name = 'abstract_mvc_dialog'
     icon_name = 'tool'
 
