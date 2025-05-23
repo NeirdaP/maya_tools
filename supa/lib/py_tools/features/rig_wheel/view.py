@@ -6,6 +6,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
                                QHBoxLayout, QLabel, QLineEdit)
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from supa.lib.py_tools.base_mvc_pattern.view import  BaseMVCWidget
@@ -69,7 +70,7 @@ class RigWheelWidget(BaseMVCWidget):
         validator.setDecimals(6)
 
         # Translate Attribute
-        translate_attribute_line = ItemInputWidget(transform_type='attribute',
+        translate_attribute_line = ItemInputWidget(attribute_type=True,
                                                    label='translate_attribute',
                                                    parent=self)
         translate_attribute_line.item_changed.connect(
@@ -77,7 +78,7 @@ class RigWheelWidget(BaseMVCWidget):
         grid_layout.addWidget(translate_attribute_line, 1, 0)
 
         # Rotation Attribute
-        rotation_attribute_line = ItemInputWidget(transform_type='attribute',
+        rotation_attribute_line = ItemInputWidget(attribute_type=True,
                                                   label='rotation_attribute',
                                                   parent=self)
         rotation_attribute_line.item_changed.connect(
@@ -85,9 +86,9 @@ class RigWheelWidget(BaseMVCWidget):
         grid_layout.addWidget(rotation_attribute_line, 2, 0)
 
         # Blend Controller
-        blend_controller_line = ItemInputWidget(transform_type='transform',
-                                                label='blend_controller',
-                                                parent=self)
+        blend_controller_line = ItemInputWidget(
+                transform_type=MayaXform.TRANSFORM, label='blend_controller',
+                parent=self)
         blend_controller_line.item_changed.connect(
                 self._handle_blend_controller_changed)
         grid_layout.addWidget(blend_controller_line, 3, 0)
