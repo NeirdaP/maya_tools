@@ -1,5 +1,5 @@
 """Reset Attrs Rig Dialog Module."""
-from supa.lib.py_tools.features.attributes.attributes_controller import \
+from smks_core.api.attributes_tool._attributes_controller import \
     AttributesController
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
@@ -30,8 +30,7 @@ class ResetAttrsRigDialogTool(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         print('Attributes')
-        from smks_core.src.qt.dialogs import reset_attributes_dialog
-        from smks_core.src.qt.dialogs.reset_attributes_dialog import (
+        from smks_core.src.qt.dialogs.reset_attributes_widget import (
             ResetAttributesRigDialog)
 
         force_init_model = False

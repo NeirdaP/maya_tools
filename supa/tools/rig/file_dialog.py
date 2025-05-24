@@ -1,5 +1,3 @@
-from supa.lib.py_tools.features.file_dialog.controller import \
-    FileDialogController
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -17,9 +15,6 @@ class FileDialog(AMTool):
 
     def __init__(self, toolbox):
         super().__init__(toolbox)
-        self.model = None
-        self.view = None
-        self.controller = None
 
     def title(self):
         return self.__class__.__name__
@@ -32,12 +27,9 @@ class FileDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.file_dialog.model import (
-            FileDialogModel)
-        from supa.lib.py_tools.features.file_dialog.view import FileWidget
-        self.controller = FileDialogController(model=FileDialogModel(),
-                                               view=FileWidget())
-        self.controller.run()
+        from supa.lib.py_tools.features.file_dialog.file_tool_facade import (
+            FileToolFacade)
+        FileToolFacade().run()
 
 
 FileDialog(get_toolbox_for(__file__))

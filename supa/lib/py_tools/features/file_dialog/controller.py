@@ -26,6 +26,7 @@ class FileDialogController(object):
         self._task_path_controller = TaskPathController(
                 self.model, self.view.file_path_widget)
 
+    # region Properties
     @property
     def model(self):
         return self._model
@@ -57,7 +58,9 @@ class FileDialogController(object):
     @property
     def replace(self):
         return self.model.replace, self.model.replace_by
+    # endregion
 
+    # region Public Methods
     def set_scene_type(self, scene_type):
         self.task_path_controller.set_scene_type(scene_type)
         self.model.scene_type = scene_type
@@ -73,16 +76,6 @@ class FileDialogController(object):
 
     def set_replace_by(self, replace_by):
         self.model.replace_by = replace_by
-
-    def _confirm_namespace_removal(self, namespace):
-        self.confirm_dialog = ConfirmDialog(
-            f"Namespace '{namespace}' will be deleted with all of its "
-            f"content.\nDo you want to continue?")
-        confirm_export = self.confirm_dialog.exec_()
-        if not confirm_export:
-            LOGGER.warning('Import cancelled.')
-            return False
-        return True
 
     def remove_file_content(self):
         LOGGER.debug('Removing File...')
@@ -161,5 +154,17 @@ class FileDialogController(object):
             self.report_dialog.exec_()
 
     def run(self):
-        self.view.set_controller(self)
         self.view.show()
+    # endregion
+
+    # region Private Methods
+    def _confirm_namespace_removal(self, namespace):
+        self.confirm_dialog = ConfirmDialog(
+            f"Namespace '{namespace}' will be deleted with all of its "
+            f"content.\nDo you want to continue?")
+        confirm_export = self.confirm_dialog.exec_()
+        if not confirm_export:
+            LOGGER.warning('Import cancelled.')
+            return False
+        return True
+    # endregion

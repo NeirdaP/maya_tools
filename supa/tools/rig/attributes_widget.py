@@ -3,7 +3,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class AttributesDialog(AMTool):
+class AttributesTool(AMTool):
     """
     <p><h3>Attributes Dialog</h3>
     <b><i>Show an attribute managment tools interface</i></b></p>
@@ -12,7 +12,6 @@ class AttributesDialog(AMTool):
     def __init__(self, toolbox):
         """Initialize constructor."""
         super().__init__(toolbox)
-        self._model = None
 
     def title(self):
         """Define title."""
@@ -26,24 +25,13 @@ class AttributesDialog(AMTool):
         """Define color."""
         return self.get_color('yellow')
 
-    @property
-    def model(self):
-        if not self._model:
-            from smks_core.src.models.extendable_model import ExtendableModel
-            self._model = ExtendableModel()
-        return self._model
-
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
+        from smks_core.api.attributes_tool.attributes_facade import (
+            AttributesTools)
 
-        from smks_core.src.qt.dialogs.attributes_dialog import (
-            AttributesWidget)
-        from supa.lib.py_tools.features.attributes.attributes_controller import \
-            AttributesController
-        view = AttributesWidget(self.model)
-        controller = AttributesController(self.model, view)
-        view.show()
+        AttributesTools().run()
 
 
-AttributesDialog(get_toolbox_for(__file__))
+AttributesTool(get_toolbox_for(__file__))

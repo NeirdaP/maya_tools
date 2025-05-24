@@ -44,18 +44,18 @@ from smks_core.src.qt.utils import (get_base_name_from_user,
                                     get_creation_mode_from_user,
                                     get_user_confirm,
                                     get_file_override_user_confirm)
-from supa.lib.py_tools.features.rigging_dialog.controller.rig_builder_controller import \
-    RigBuilderController
+from supa.lib.py_tools.features.rigging_dialog.controller.\
+    rig_builder_controller import RigBuilderController
 
 from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
     import RiggingDialogModel
 from supa.lib.py_tools.features.rigging_dialog.view.rigging_dialog import (
-    RiggingWidget)
+    RiggingMayaWidget)
 
 
 class RiggingDialogController:
 
-    def __init__(self, model: RiggingDialogModel, view: RiggingWidget):
+    def __init__(self, model: RiggingDialogModel, view: RiggingMayaWidget):
         self._model = model
         self._view = view
         self._maya_builder = MayaBuildFacade(model)
@@ -196,8 +196,7 @@ class RiggingDialogController:
         view.set_auto_rig(model.auto_rig)
         view.set_auto_color(model.auto_color)
 
-        view.show()
-
+    # region Properties
     @property
     def asset_data_directory(self):
         return get_asset_data_directory()
@@ -234,7 +233,14 @@ class RiggingDialogController:
     @property
     def selected_curves(self):
         return get_selected_curves()
+    # endregion
 
+    # region Public Methods
+    def run(self):
+        self._view.show()
+    # endregion
+
+    # region Private Methods
     @show_error_dialog
     def _create_items(self):
         items = get_selected_items()
@@ -495,3 +501,4 @@ class RiggingDialogController:
 
     def _link_to_rivet_on_plane(self):
         self._rig_builder.link_to_rivet_on_plane()
+    # endregion

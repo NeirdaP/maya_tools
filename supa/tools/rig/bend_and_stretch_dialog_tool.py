@@ -13,29 +13,25 @@ class BendAndStretchDialogTool(AMTool):
     </i></b>
     </p>
     """
-    def __init__(self, toolbox):
-        super(BendAndStretchDialogTool, self).__init__(toolbox)
+    facade = None
 
     def title(self):
-        return 'Bend&Strech'
+        return 'Bend & Strech'
 
     def icon(self):
-        from supa.lib.py_tools.features.bend_and_stretch import Dialog
-        return Dialog.icon_name
+        from supa.lib.py_tools.features.bend_and_stretch._view import (
+            BendAndStretchMayaWidget)
+        return BendAndStretchMayaWidget.icon_name
 
     def color(self):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(BendAndStretchDialogTool, self).run(
-            session, environment, context_oid)
-        from supa.lib.py_tools.features.bend_and_stretch import Model
-        from supa.lib.py_tools.features.bend_and_stretch import Dialog as View
-        from supa.lib.py_tools.features.bend_and_stretch import Controller
-
-        model = Model()
-        view = View()
-        controller = Controller(model, view)
+        super().run(session, environment, context_oid)
+        from supa.lib.py_tools.features.bend_and_stretch.facade import \
+            BendAndStretchFacade
+        self.facade = BendAndStretchFacade()
+        self.facade.run()
 
 
 BendAndStretchDialogTool(get_toolbox_for(__file__))

@@ -28,7 +28,7 @@ class ResetAttrs(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         print('Attributes')
-        from smks_core.src.qt.dialogs import reset_attributes_dialog
+        from smks_core.src.qt.dialogs import reset_attributes_widget
 
         force_init_model = False
 

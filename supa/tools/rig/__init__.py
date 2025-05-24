@@ -11,12 +11,12 @@ from . import skinning_dialog_tool
 from . import reset_skin
 
 from . import file_dialog
-from . import constraint_switch_dialog
+from . import constraint_switch_tool
 from . import rig_wheel_dialog_tool
 
 from . import safe_duplicate
 from . import display_dialog
-from . import attributes_dialog
+from . import attributes_widget
 
 from . import guides_dialog
 from . import object_sets_dialog

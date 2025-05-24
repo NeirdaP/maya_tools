@@ -20,7 +20,7 @@ from supa.lib.py_tools.features.rigging_dialog.view.rigging_widget import (
     RiggingWidget)
 
 
-class RiggingWidget(MayaWidget):
+class RiggingMayaWidget(MayaWidget):
     """
     Rigging Dialog
     """
