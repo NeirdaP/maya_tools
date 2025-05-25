@@ -15,6 +15,8 @@ class ConstraintSwitchDialogTool(AMTool):
     </p>
     <br>
     """
+    facade = None
+
     def title(self):
         return 'ConstSwitch'
 
@@ -30,7 +32,8 @@ class ConstraintSwitchDialogTool(AMTool):
         super().run(session, environment, context_oid)
         from supa.lib.py_tools.features.constraint_switch.facade import (
             ConstraintSwitchToolFacade)
-        ConstraintSwitchToolFacade().run()
+        self.facade = ConstraintSwitchToolFacade()
+        self.facade.run()
 
 
 ConstraintSwitchDialogTool(get_toolbox_for(__file__))

@@ -16,20 +16,18 @@ class BendAndStretchDialogTool(AMTool):
     facade = None
 
     def title(self):
-        return 'Bend & Strech'
+        return 'Bend & Stretch'
 
     def icon(self):
-        from supa.lib.py_tools.features.bend_and_stretch._view import (
-            BendAndStretchMayaWidget)
-        return BendAndStretchMayaWidget.icon_name
+        return 'bend_dialog'
 
     def color(self):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.bend_and_stretch.facade import \
-            BendAndStretchFacade
+        from supa.lib.py_tools.features.bend_and_stretch.facade import (
+            BendAndStretchFacade)
         self.facade = BendAndStretchFacade()
         self.facade.run()
 

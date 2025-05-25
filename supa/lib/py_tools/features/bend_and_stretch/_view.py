@@ -5,6 +5,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton
 from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
@@ -12,7 +13,7 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class BendAndStretchMayaWidget(MayaWidget):
-    ui_name = 'Bend And Stretch Maya Widget'
+    ui_name = 'Bend & Stretch'
     icon_name = 'bend_dialog'
 
     bend_and_stretch_splits_changed = Signal(int)
@@ -26,6 +27,8 @@ class BendAndStretchMayaWidget(MayaWidget):
         main_layout.addWidget(self._widget)
         self.setLayout(main_layout)
         self._widget.add_bend_and_stretch_clicked.connect(self.test)
+
+        self.setMinimumWidth(250)
 
     def test(self, *args, **kwargs):
         LOGGER.info(f'args: {args}')
@@ -50,7 +53,9 @@ class BendAndStretchWidget(BaseMVCWidget):
         self._splits_field.valueChanged.connect(
                 self.bend_and_stretch_splits_changed.emit)
 
-        self._add_bend_and_stretch_btn = SmartButton(icon=SmartIcon('bend'),
+        self._add_bend_and_stretch_btn = GreenButton(icon=SmartIcon('bend'),
+                                                     text='Add Bend and '
+                                                          'Stretch',
                                                      parent=self)
         self._add_bend_and_stretch_btn.setToolTip(
                 'Add a Bend and Stretch system on selected base and tip '

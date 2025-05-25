@@ -15,7 +15,7 @@ class BendAndStretchController(BaseMVCController):
                  view: BendAndStretchMayaWidget):
         super().__init__(model, view)
 
-        self._view.set_splits_amount(self._model.bend_and_stretch_splits)
+        view.set_splits_amount(self._model.bend_and_stretch_splits)
         signals_to_slots = {
             # view.: model.,
             view.add_bend_and_stretch_clicked: self.add_bend_and_stretch,
