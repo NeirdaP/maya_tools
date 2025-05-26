@@ -28,18 +28,25 @@ def _constrain_riveted_anims():
 
 
 def _set_lod():
-    lod1 = []
-    lod2 = ['skull_*_1_anim', '?_cheek*_anim', 'nose*_anim']
-    lod3 = ['?_cheekbone_*_anim',
+    lod1 = ['nose*_anim',]
+    lod2 = ['skull_*_1_anim',
+            '?_cheek*_anim',
+            '?_cheekbone_*_anim',
             '?_dark*circle_*_anim',
-            '?_nostril*_anim',
+            '?_*lip_*_1_anim',
+            '?_*_bend?_*_tangent_anim',
+            ]
+    lod3 = ['?_nostril*_anim',
             '?_shoulder_badge*_anim',
             '*belt*_anim',
-            '?_eyebrow*micro*_anim']
+            '?_eyebrow*micro*_anim',
+            ]
+
     for i, anims in enumerate([lod1, lod2, lod3]):
         level = i + 1
         if not anims:
             continue
+
 
         shapes = cmds.listRelatives(anims, s=True)
         if not shapes:
@@ -77,8 +84,8 @@ def _connect_lips_transform_nulls():
     for side in 'lr':
         for lip in ('upper', 'lower'):
             radical = 'lip_in_0_fk_orig_'
-            leader_null = cmds.ls(f'{side}_{lip}{radical}leader_null')
-            null = cmds.ls(f'{side}_{lip}{radical}null')
+            leader_null = f'{side}_{lip}{radical}leader_null'
+            null = f'{side}_{lip}{radical}null'
             for channel in 'trs':
                 source_attr = f'{leader_null}.{channel}'
                 dest_attr = f'{null}.{channel}'
