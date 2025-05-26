@@ -1,6 +1,6 @@
 from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import QVBoxLayout
+from qtpy.QtWidgets import QVBoxLayout, QLabel
 
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
@@ -119,6 +119,7 @@ class RiggingMayaWidget(MayaWidget):
         connect_children_signals_to_parent([
             self._widget, self._shapes_color_dialog], self)
         main_layout.addWidget(self._widget)
+        main_layout.addWidget(QLabel('Lol'))
         self.setLayout(main_layout)
 
     # region Public Method

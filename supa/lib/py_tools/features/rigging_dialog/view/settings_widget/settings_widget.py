@@ -1,6 +1,5 @@
-from PySide2.QtWidgets import QHBoxLayout
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import QWidget
+from qtpy.QtWidgets import QWidget, QHBoxLayout
 
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
@@ -19,6 +18,8 @@ from .parent_and_orient_widget import ParentAndOrientWidget
 
 
 class SettingsWidget(QWidget):
+    """Unused?"""
+
     # MenusLayout
     transform_type_changed = Signal(MayaXform)
     shape_type_changed = Signal(MayaShapeType)
