@@ -18,8 +18,8 @@ from supa.lib.py_tools.projects.JOBS.patches.shared import (unlock_lineup_size,
                                                             set_enum_dv)
 
 try:
-    from smks_core.src.pymonk.controllers import \
-        pymonk_view_controller
+    from smks_core.src.pymonk.controllers.view_controllers import (
+        pymonk_view_controller)
 except Exception as e:
     LOGGER.error(str(e))
     pymonk_view_controller = None

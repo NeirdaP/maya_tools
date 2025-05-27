@@ -1,35 +1,27 @@
 """fix_skin Module."""
-from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller import \
-    PymonkViewController
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class AnimToolsPanel(AMTool):
+class PymonkAnimTool(AMTool):
     """
     <p>
-    <h3>Anim Tools Panel</h3>
+    <h3>Pymonk Anim Tool</h3>
     <br>
     <b><i>
     Supamonks Pymonk Anim Tools Interface
     </i></b>
     </p>
     """
-
-    def __init__(self, toolbox):
-        """Constructor."""
-        super().__init__(toolbox)
-        self._model = None
-        self._view = None
-        self._controller = None
+    controller = None
 
     def title(self):
         """Tool Title."""
-        return 'Anim Tools'
+        return 'Pymonk Anim Tool'
 
     def icon(self):
         """Tool Icon."""
-        return "anim"
+        return "pymonk"
 
     def color(self):
         """Label Color."""
@@ -37,18 +29,8 @@ class AnimToolsPanel(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        import warnings
-        from smks_core.src.pymonk.models.pymonk_model import PymonkModel
-        from smks_core.src.pymonk.views.main_anim_tools_widget import (
-            MainAnimToolsWidget)
-        from smks_core.src.exceptions import UserCancelledWarning
-
-        warnings.filterwarnings("ignore", category=UserCancelledWarning)
-        self._model = PymonkModel()
-        self._view = MainAnimToolsWidget()
-        controller = PymonkViewController(model=self._model, view=self._view)
-        controller.set_controller()
-        controller.show_view(dockable=True)
+        from smks_core.src.pymonk.api.run import run_pymonk_anim
+        self.controller = run_pymonk_anim()
 
 
-AnimToolsPanel(get_toolbox_for(__file__))
+PymonkAnimTool(get_toolbox_for(__file__))
