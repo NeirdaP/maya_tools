@@ -118,15 +118,6 @@ def get_system_grp(grp_name):
     return grp_name
 
 
-def get_short_name(item):
-    item_short = item.split('|')[-1]
-    if len(pm.ls(item_short)) > 1:
-        raise RuntimeError(
-            'More than one item matches item short name: {}'.format(
-                item_short))
-    return item_short
-
-
 def get_namespace(item):
     namespace_parts = item.split(':')
     LOGGER.debug('namespace_parts: {}'.format(namespace_parts))

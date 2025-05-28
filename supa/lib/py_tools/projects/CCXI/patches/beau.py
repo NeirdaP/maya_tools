@@ -34,6 +34,7 @@ def _set_lod():
             '?_cheekbone_*_anim',
             '?_dark*circle_*_anim',
             '?_*lip_*_1_anim',
+            '*mustache*anim',
             '?_*_bend?_*_tangent_anim',
             ]
     lod3 = ['?_nostril*_anim',
@@ -60,9 +61,14 @@ def _set_lod():
 
 
 def _disconnect_inv_scale():
+    """
+    Disconnect some joint inverse scale connexions to propagate scale properly.
+    """
     tuples = [
         ('nose_1_skin', 'l_nostril_1_skin'),
         ('nose_1_skin', 'r_nostril_1_skin'),
+        ('skull_down_1_skin', 'jaw_fix_skin'),
+        ('skull_down_1_skin', 'jaw_1_skin'),
     ]
     for source, dest in tuples:
         source_attr = f'{source}.scale'
