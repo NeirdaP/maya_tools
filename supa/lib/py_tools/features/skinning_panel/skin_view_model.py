@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import List
 
 import pymel.core as pm
+from maya import cmds
 from pymel.core.nodetypes import Transform, SkinCluster, Joint
 
 from smks_core.src.exceptions import SelectionError, MissingInfluencesError
@@ -27,10 +28,13 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     add_skin_cluster_to_geometry, export_skin_weights_to_file,
     import_skin_weights_from_file)
 from smks_core.src.maya.nodes.naming.utils import get_base_name
-from smks_core.src.maya.pymel_scene import get_selected_deformables
-from smks_core.src.maya.pymel_scene import select_items
+from smks_core.src.maya.pymel_scene import (get_selected_deformables as
+                                            get_selected_pymel_deformables,
+                                            select_items)
+from smks_core.src.maya.scene._selection import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (
     confirm_skin_cluster_weights_copy, get_source_skin_cluster)
+from smks_core.src.maya.utils import track_select_order
 from smks_core.src.pipe.file_paths import increment_file_path
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
     import SkinProxyRigBuilder
@@ -221,13 +225,18 @@ class SkinViewModel:
         Select destination items and a source item last.
         """
         LOGGER.info('running copy_skin...')
-        selected_deformables = get_selected_deformables()
+
+        LOGGER.info(f'ls: {cmds.ls(orderedSelection=True)}')
+        selected_deformables = get_selected_deformables(ordered_selection=True)
+        LOGGER.info(f'selected_deformables: {selected_deformables}')
+
         source_item = selected_deformables.pop(-1)
-        LOGGER.info(f'source_item: {source_item}')
+        LOGGER.info(f'source_item: {source_item} (type: {type(source_item)})')
+        shapes = cmds.listRelatives(source_item, c=True, s=True,
+                                    noIntermediate=True)
+        LOGGER.info(f'shapes: {shapes}')
 
         destination_geos = selected_deformables
-        LOGGER.info('running copy_skin...')
-        LOGGER.info(f'source_item: {source_item}')
         source_skin_cluster = get_source_skin_cluster(source_item)
 
         LOGGER.info(f'destination_geos: {destination_geos}')

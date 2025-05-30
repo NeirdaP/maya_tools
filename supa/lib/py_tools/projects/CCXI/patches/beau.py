@@ -32,6 +32,7 @@ def _set_lod():
     lod2 = ['skull_*_1_anim',
             '?_cheek*_anim',
             '?_cheekbone_*_anim',
+            '?_uppereyelid_crease_*_anim',
             '?_dark*circle_*_anim',
             '?_*lip_*_1_anim',
             '*mustache*anim',
@@ -69,6 +70,10 @@ def _disconnect_inv_scale():
         ('nose_1_skin', 'r_nostril_1_skin'),
         ('skull_down_1_skin', 'jaw_fix_skin'),
         ('skull_down_1_skin', 'jaw_1_skin'),
+        ('squint_1_skin', 'l_uppereyelid_1_skin'),
+        ('squint_1_skin', 'r_uppereyelid_1_skin'),
+        ('squint_1_skin', 'l_lowereyelid_1_skin'),
+        ('squint_1_skin', 'r_lowereyelid_1_skin'),
     ]
     for source, dest in tuples:
         source_attr = f'{source}.scale'
@@ -105,4 +110,4 @@ def patch_beau():
     _constrain_riveted_anims()
     _set_lod()
     _disconnect_inv_scale()
-    _connect_lips_transform_nulls()
+    # _connect_lips_transform_nulls()
