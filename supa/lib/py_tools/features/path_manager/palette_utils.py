@@ -1,5 +1,5 @@
 from smks_core.src.colors.enums import PrefColor
-from smks_core.src.python.file_paths import check_file_exists
+from smks_core.src.python.file_paths.checks import check_file_exists
 
 
 def get_color_from_path(exists, enabled):

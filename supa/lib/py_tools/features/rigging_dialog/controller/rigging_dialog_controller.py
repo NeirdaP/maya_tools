@@ -34,7 +34,7 @@ from smks_core.src.maya.pymel_scene import (select_items,
 from smks_core.src.pipe.config import DataType
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import get_default_file_path
-from smks_core.src.python.file_paths import prepare_directory
+from smks_core.src.python.file_paths.creaters import prepare_directory
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog

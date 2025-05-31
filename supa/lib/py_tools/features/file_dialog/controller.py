@@ -7,7 +7,7 @@ from smks_core.src.maya.nodes.naming.namespaces import (delete_namespace,
 from smks_core.src.maya.rigging.facial.connect import (connect_facial,
                                                        parent_set_members,
                                                        hide_items)
-from smks_core.src.python.file_paths import check_file
+from smks_core.src.python.file_paths.checks import check_file
 from smks_core.src.qt.dialogs.report_dialog import ReportDialog
 from supa.lib.py_tools.features.file_dialog.model import FileDialogModel
 from supa.lib.py_tools.features.file_dialog.view import FileWidget

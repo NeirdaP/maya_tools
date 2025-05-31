@@ -10,7 +10,7 @@ from smks_core.src.maya.nodes.attributes.constants import \
 from smks_core.src.maya.references import get_references
 from smks_core.src.maya.references.cmds import (import_reference,
                                                 remove_reference)
-from smks_core.src.pipe.file_paths import split_path
+from smks_core.src.pipe.file_paths import split_maya_path
 
 LINE = '-' * 80
 
@@ -89,7 +89,7 @@ def get_item_side(item):
 def get_asset_name():
     scene_path = get_scene_full_path()
     LOGGER.debug('scene_path: {}'.format(scene_path))
-    scene_path_parts = split_path(scene_path)
+    scene_path_parts = split_maya_path(scene_path)
     LOGGER.debug('scene_path_parts: {}'.format(scene_path_parts))
     file_name = scene_path_parts[-1]
     file_name_parts = file_name.split('_')

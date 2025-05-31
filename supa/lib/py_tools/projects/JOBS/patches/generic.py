@@ -11,7 +11,8 @@ from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.nodes.xforms.pymel import set_limits
 from smks_core.src.maya.rigging.reset_attributes import store_reset_data
 from smks_core.src.pipe.config import FilExtension
-from smks_core.src.pipe.file_paths import get_latest_file_path_from_directory
+from smks_core.src.python.file_paths.versionning import \
+    get_latest_file_path_from_directory
 from supa.lib.py_tools.projects.JOBS.patches.config import POSITION_ANIM
 
 from supa.lib.py_tools.projects.JOBS.patches.shared import (unlock_lineup_size,
