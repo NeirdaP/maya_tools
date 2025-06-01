@@ -253,10 +253,6 @@ class SkinViewController(MayaRiggingFacade):
         if source.has_many_skin_clusters:
             restore_skin_cluster_after_copy_skin(source)
             check_skin_clusters_order(source_item, source_skin_clusters)
-
-    def show_view(self):
-        # self.view.set_controller(self)
-        self.view.show()
     # endregion
 
     # region Private Methods

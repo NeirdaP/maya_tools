@@ -6,6 +6,7 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core.nodetypes import Transform, SkinCluster, Joint
 
+from smks_core.api.remap_dialog._facade import RemapFacade
 from smks_core.src.exceptions import SelectionError, MissingInfluencesError
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER, get_
@@ -39,7 +40,6 @@ from smks_core.src.python.object_types import check_type
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)
-from supa.lib.py_tools.features.remap_dialog.facade import RemapFacade
 
 
 class SkinViewModel:
