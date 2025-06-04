@@ -1,6 +1,11 @@
 from maya import cmds
+from pymel.core import PyNode
 
 from smks_core.src.logging import LOGGER, get_
+from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
+from smks_core.src.maya.nodes.attributes.connections import connect_attributes
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+from smks_core.src.maya.rigging.utils import add_cancel_null
 
 
 def _parent_and_scale_constrain_items(*items: str):
@@ -16,15 +21,61 @@ def _constrain_facial_null():
 
 def _constrain_riveted_anims():
     LOGGER.info('Constraining riveted anims...')
-    settings = [('police_badge_1_null_rivet_geo_rivet', 'police_badge_1_null'),
-                ('belt_front_rivet', 'belt_front_1_null'),
-                ('belt_back_rivet', 'belt_back_1_null'),
-                ('l_belt_rivet', 'l_belt_1_null'),
-                ('r_belt_rivet', 'r_belt_1_null'), ]
-    for rivet, null in settings:
+    parent_settings = {
+        # Police Badge
+        'police_badge_1_null_rivet_geo_rivet': 'police_badge_1_null',
+        # Belt
+        'belt_front_rivet': 'belt_front_1_null',
+        'belt_back_rivet': 'belt_back_1_null',
+        'l_belt_rivet': 'l_belt_1_null',
+        'r_belt_rivet': 'r_belt_1_null',
+    }
+
+    for rivet, null in parent_settings.items():
         LOGGER.info(f'{get_(1)}Parent Constraining rivet>null: {rivet} > '
                     f'{null}')
         cmds.parentConstraint(rivet, null, mo=True)
+
+    point_settings = {
+        # Lips
+        'l_upperlip_out_1_null': 'l_upperlip_out_rivet',
+        'l_upperlip_mid_1_null': 'l_upperlip_mid_rivet',
+        'l_upperlip_in_1_null': 'l_upperlip_in_rivet',
+        'r_upperlip_out_1_null': 'r_upperlip_out_rivet',
+        'r_upperlip_mid_1_null': 'r_upperlip_mid_rivet',
+        'r_upperlip_in_1_null': 'r_upperlip_in_rivet',
+        'l_lowerlip_in_1_null': 'l_lowerlip_in_rivet',
+        'l_lowerlip_mid_1_null': 'l_lowerlip_mid_rivet',
+        'l_lowerlip_out_1_null': 'l_lowerlip_out_rivet',
+        'r_lowerlip_in_1_null': 'r_lowerlip_in_rivet',
+        'r_lowerlip_mid_1_null': 'r_lowerlip_mid_rivet',
+        'r_lowerlip_out_1_null': 'r_lowerlip_out_rivet',
+        # Corners
+        'l_corner_1_null': 'l_corner_rivet',
+        'l_corner_null': 'l_corner_rivet',
+        'r_corner_1_null': 'r_corner_rivet',
+        'r_corner_null': 'r_corner_rivet',
+        # Mustache
+        'l_mustache_corner_1_null': 'l_mustache_corner_rivet',
+        'l_mustache_up_1_null': 'l_mustache_up_rivet',
+        'l_mustache_down_1_null': 'l_mustache_down_rivet',
+        'mustache_up_1_null': 'mustache_up_rivet',
+        'mustache_down_1_null': 'mustache_down_rivet',
+        'r_mustache_corner_1_null': 'r_mustache_corner_rivet',
+        'r_mustache_up_1_null': 'r_mustache_up_rivet',
+        'r_mustache_down_1_null': 'r_mustache_down_rivet',
+    }
+    for null, rivet in point_settings.items():
+        LOGGER.info(f'{get_(1)}Parent Constraining rivet>null: {rivet} > '
+                    f'{null}')
+        cmds.pointConstraint(rivet, null, mo=True)
+        anims = [_ for _ in cmds.listRelatives(null, c=True, type='transform')
+                 if not cmds.ls(_, type='constraint')]
+        if not len(anims) == 1:
+            raise RuntimeError(f'Expected exactly one transform child, got: '
+                               f'{anims}')
+        anim = PyNode(anims[0])
+        add_cancel_null(anim)
 
 
 def _set_lod():
@@ -35,6 +86,7 @@ def _set_lod():
             '?_uppereyelid_crease_*_anim',
             '?_dark*circle_*_anim',
             '?_*lip_*_1_anim',
+            '?_corner_1_anim',
             '*mustache*anim',
             '?_*_bend?_*_tangent_anim',
             ]
@@ -70,10 +122,12 @@ def _disconnect_inv_scale():
         ('nose_1_skin', 'r_nostril_1_skin'),
         ('skull_down_1_skin', 'jaw_fix_skin'),
         ('skull_down_1_skin', 'jaw_1_skin'),
-        ('squint_1_skin', 'l_uppereyelid_1_skin'),
-        ('squint_1_skin', 'r_uppereyelid_1_skin'),
-        ('squint_1_skin', 'l_lowereyelid_1_skin'),
-        ('squint_1_skin', 'r_lowereyelid_1_skin'),
+        ('squint_1_skin', 'l_eye_socket_1_skin'),
+        ('squint_1_skin', 'r_eye_socket_1_skin'),
+        ('l_eye_socket_1_skin', 'l_uppereyelid_1_skin'),
+        ('r_eye_socket_1_skin', 'r_uppereyelid_1_skin'),
+        ('l_eye_socket_1_skin', 'l_lowereyelid_1_skin'),
+        ('r_eye_socket_1_skin', 'r_lowereyelid_1_skin'),
     ]
     for source, dest in tuples:
         source_attr = f'{source}.scale'
@@ -104,6 +158,15 @@ def _connect_lips_transform_nulls():
                 cmds.connectAttr(source_attr, dest_attr)
 
 
+def _connect_lips_attributes():
+    for lip in ('upp', 'low'):
+        anim = f'{lip}erlip_1_anim'
+        roll_attr_model = DoubleAttr('roll', min_value=-10, max_value=10, dv=1,
+                                     keyable=True)
+        attr = add_model_attribute(anim, roll_attr_model)
+        connect_attributes(attr, f'{lip}erlip_ctrl.roll')
+
+
 def patch_beau():
     LOGGER.info('Running patch_beau()...')
     _constrain_facial_null()
@@ -111,3 +174,4 @@ def patch_beau():
     _set_lod()
     _disconnect_inv_scale()
     # _connect_lips_transform_nulls()
+    _connect_lips_attributes()

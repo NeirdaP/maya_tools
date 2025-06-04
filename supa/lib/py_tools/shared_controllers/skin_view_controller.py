@@ -188,6 +188,11 @@ class SkinViewController(MayaRiggingFacade):
 
     @undoable
     @show_error_dialog
+    def _copy_skin(self):
+        self.model.copy_skin()
+
+    @undoable
+    @show_error_dialog
     def copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
         source_item = self.source_item

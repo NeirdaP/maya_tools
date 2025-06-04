@@ -41,7 +41,7 @@ class SkinningPanelController(SkinViewController):
                 model.set_influence_association2,
             view.influence_association3_index_changed:
                 model.set_influence_association3,
-            view.copy_skin_clicked  : model.copy_skin,
+            view.copy_skin_clicked  : self._copy_skin,
             view.mirror_skin_clicked: model.mirror_skin,
             view.copy_skin_vertices_clicked: self.copy_skin_vertices,
             view.set_source_skin_cluster_clicked:
