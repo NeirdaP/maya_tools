@@ -161,10 +161,15 @@ def _connect_lips_transform_nulls():
 def _connect_lips_attributes():
     for lip in ('upp', 'low'):
         anim = f'{lip}erlip_1_anim'
-        roll_attr_model = DoubleAttr('roll', min_value=-10, max_value=10, dv=1,
+        roll_attr_model = DoubleAttr('roll', min_value=-10, max_value=10, dv=0,
                                      keyable=True)
         attr = add_model_attribute(anim, roll_attr_model)
         connect_attributes(attr, f'{lip}erlip_ctrl.roll')
+
+        puff_attr_model = DoubleAttr('puff', min_value=-10, max_value=10, dv=0,
+                                     keyable=True)
+        attr = add_model_attribute(anim, puff_attr_model)
+        connect_attributes(attr, f'{lip}erlip_ctrl.puff')
 
 
 def patch_beau():
