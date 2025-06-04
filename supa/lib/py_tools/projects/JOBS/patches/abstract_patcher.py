@@ -80,10 +80,6 @@ class AbstractPatcher(HookRigPatcher):
         for name, visibility_state in settings.items():
             for item in pm.ls(name):
                 item.v.set(visibility_state)
-
-    @staticmethod
-    def delete_guides_grp():
-        cmds.delete(cmds.ls('guides_grp'))
     # endregion
 
     # region Public Methods

@@ -327,10 +327,6 @@ class CharacterPatcher(AbstractPatcher):
             grp = self.maya_node(name)
             grp.v.set(visibility_state)
 
-    @staticmethod
-    def delete_guides_grp():
-        cmds.delete(cmds.ls('guides_grp', recursive=True))
-
     @try_report
     def remove_skin_proxies(self):
         self.log.info(f'Removing skin_proxies...')
