@@ -93,7 +93,6 @@ def _set_lod():
     lod3 = ['?_nostril*_anim',
             '?_shoulder_badge*_anim',
             '*belt*_anim',
-            '?_eyebrow*micro*_anim',
             ]
 
     for i, anims in enumerate([lod1, lod2, lod3]):
@@ -120,8 +119,8 @@ def _disconnect_inv_scale():
     tuples = [
         ('nose_1_skin', 'l_nostril_1_skin'),
         ('nose_1_skin', 'r_nostril_1_skin'),
-        ('skull_down_1_skin', 'jaw_fix_skin'),
-        ('skull_down_1_skin', 'jaw_1_skin'),
+        ('head_1_skin', 'jaw_fix_skin'),
+        ('head_1_skin', 'jaw_1_skin'),
         ('squint_1_skin', 'l_eye_socket_1_skin'),
         ('squint_1_skin', 'r_eye_socket_1_skin'),
         ('l_eye_socket_1_skin', 'l_uppereyelid_1_skin'),
