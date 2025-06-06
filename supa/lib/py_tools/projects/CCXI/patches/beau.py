@@ -20,6 +20,8 @@ def _constrain_facial_null():
 
 
 def _constrain_riveted_anims():
+    """
+    """
     LOGGER.info('Constraining riveted anims...')
     parent_settings = {
         # Police Badge
@@ -29,6 +31,13 @@ def _constrain_riveted_anims():
         'belt_back_rivet': 'belt_back_1_null',
         'l_belt_rivet': 'l_belt_1_null',
         'r_belt_rivet': 'r_belt_1_null',
+
+        'jacket_button4_rivet': 'jacket_button4_1_null',
+        'jacket_button3_rivet': 'jacket_button3_1_null',
+        'jacket_button2_rivet': 'jacket_button2_1_null',
+        'jacket_button1_rivet': 'jacket_button1_1_null',
+        'l_jacket_pocket_button_rivet': 'l_jacket_pocket_button_1_null',
+        'r_jacket_pocket_button_rivet': 'r_jacket_pocket_button_1_null',
     }
 
     for rivet, null in parent_settings.items():
@@ -171,10 +180,31 @@ def _connect_lips_attributes():
         connect_attributes(attr, f'{lip}erlip_ctrl.puff')
 
 
+def _fix_spine_pelvis_connection():
+    """
+    To clean in Builder
+    Returns:
+    """
+    cmds.parent('spine_0_null', 'cog_1_anim')
+    cmds.select(clear=True)
+    cmds.delete('spine_bend_belt_null_parentConstraint1')
+    cmds.refresh()
+    cmds.parentConstraint('pelvis_1_anim',  'spine_bend_belt_null', mo=True)
+
+
+def fix_jaw_squash():
+    """Unused"""
+    cmds.parent('jaw_1_skin', 'jaw_fix_skin')
+    cmds.select(clear=True)
+    cmds.delete('jaw_1_skin_parentConstraint1')
+    cmds.parentConstraint('jaw_1_anim', 'jaw_fix_skin', mo=False)
+
+
 def patch_beau():
     LOGGER.info('Running patch_beau()...')
     _constrain_facial_null()
     _constrain_riveted_anims()
+    _fix_spine_pelvis_connection()
     _set_lod()
     _disconnect_inv_scale()
     # _connect_lips_transform_nulls()
