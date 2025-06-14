@@ -200,6 +200,18 @@ def fix_jaw_squash():
     cmds.parentConstraint('jaw_1_anim', 'jaw_fix_skin', mo=False)
 
 
+def fix_pin_elbow():
+    """
+    Function that fixes the wrong connection of shoulder instead of hand_ik,
+    to calculate the pin distance of the forearm and thus the scale of the
+    ik forearm joint.
+    To run manually until it's fixed in the Rig Builders
+    """
+    for side in 'lr':
+        cmds.connectAttr(f'{side}_hand_ik_anim.worldMatrix[0]',
+                         f'{side}_arm_length1_dist.inMatrix1', f=True)
+
+
 def patch_beau():
     LOGGER.info('Running patch_beau()...')
     _constrain_facial_null()
