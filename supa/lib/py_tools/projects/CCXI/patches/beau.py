@@ -128,8 +128,8 @@ def _disconnect_inv_scale():
     tuples = [
         ('nose_1_skin', 'l_nostril_1_skin'),
         ('nose_1_skin', 'r_nostril_1_skin'),
-        ('head_1_skin', 'jaw_fix_skin'),
-        ('head_1_skin', 'jaw_1_skin'),
+        # ('head_1_skin', 'jaw_fix_skin'),  # deprecated
+        # ('head_1_skin', 'jaw_1_skin'),
         ('squint_1_skin', 'l_eye_socket_1_skin'),
         ('squint_1_skin', 'r_eye_socket_1_skin'),
         ('l_eye_socket_1_skin', 'l_uppereyelid_1_skin'),
