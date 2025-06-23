@@ -8,6 +8,8 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
+from smks_core.src.maya.nodes.constraints.get.pymel import (
+    get_incoming_constraints)
 from smks_core.src.maya.nodes.xforms.cmds import (set_world_matrix,
                                                   get_world_matrix)
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
@@ -131,11 +133,6 @@ def postit_visibility():
         pm.connectAttr(f'{crv_xform}.geometry_visibility', shape_xform.v)
 
 
-def get_incomming_constraints(node):
-    return list(set(pm.listConnections(node, type='constraint', s=True,
-                                       d=False)))
-
-
 def create_null_parent(node: PyNode, matrix_ref: PyNode=None,
                        extra_part=None):
     if extra_part is None:
@@ -164,5 +161,5 @@ def  patch_serviette_serveur001():
     serviette_anim_null.r.connect(serviette_skin_null.r)
     serviette_anim_null.s.connect(serviette_skin_null.s)
 
-    constraints = get_incomming_constraints(serviette_anim_null)
+    constraints = get_incoming_constraints(serviette_anim_null)
     pm.delete(constraints)
