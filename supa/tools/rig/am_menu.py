@@ -1,3 +1,4 @@
+import smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -24,7 +25,7 @@ class AMMenu(AMTool):
         super(AMMenu, self).run(session, environment, context_oid)
         import am.amBuildMenu
         # imp.reload(am.amBuildMenu)
-        am.amBuildMenu.run()
+        smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run()
         print("Done")
 
 

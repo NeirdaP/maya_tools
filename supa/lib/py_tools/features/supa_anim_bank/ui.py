@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLabel,
                             QTabWidget)
 from qtpy.QtGui import QIcon, QPixmap
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.ui.messages import mPrint
 
 from smks_core.src.python import get_current_user

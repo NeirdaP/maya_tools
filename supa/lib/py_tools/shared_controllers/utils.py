@@ -3,7 +3,7 @@ from typing import List, Callable
 from pymel.core import PyNode
 from pymel.core.nodetypes import SkinCluster, Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.data_formats.skin_data_type import SkinClusterTuple
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)

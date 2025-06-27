@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Optional
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions import PymonkException

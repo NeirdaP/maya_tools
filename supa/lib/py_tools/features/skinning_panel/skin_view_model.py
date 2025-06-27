@@ -9,7 +9,8 @@ from pymel.core.nodetypes import Transform, SkinCluster, Joint
 from smks_core.api.remap_dialog._facade import RemapFacade
 from smks_core.src.exceptions import SelectionError, MissingInfluencesError
 from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.connections import (
     get_connected_elements)

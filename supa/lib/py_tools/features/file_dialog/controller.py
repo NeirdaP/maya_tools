@@ -1,6 +1,6 @@
 import traceback
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.files.actions import import_file, reference_file
 from smks_core.src.maya.nodes.naming.namespaces import (delete_namespace,
                                                         check_namespace)
@@ -14,7 +14,7 @@ from supa.lib.py_tools.features.file_dialog.view import FileWidget
 from supa.lib.py_tools.features.path_manager.task_path_controller import (
     TaskPathController)
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 
 class FileDialogController(object):
@@ -159,7 +159,7 @@ class FileDialogController(object):
 
     # region Private Methods
     def _confirm_namespace_removal(self, namespace):
-        self.confirm_dialog = ConfirmDialog(
+        self.confirm_dialog = RoundedConfirmDialog(
             f"Namespace '{namespace}' will be deleted with all of its "
             f"content.\nDo you want to continue?")
         confirm_export = self.confirm_dialog.exec_()

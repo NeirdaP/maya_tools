@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSpinBox, QLabel
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget

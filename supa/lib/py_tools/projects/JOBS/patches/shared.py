@@ -5,7 +5,8 @@ from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
 from smks_core.src.maya.nodes.constraints.get.pymel import (
@@ -17,7 +18,7 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 
 from supa.lib.py_tools.projects.JOBS.patches.config import (WIRE_NAME)
 from smks_core.src.pymonk.api.constants import LINEUP_SIZE_ATTR
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 
 def unlock_lineup_size():
@@ -52,7 +53,7 @@ def connect_blendshapes():
 def add_geometries_to_wire(geometries, wire=WIRE_NAME):
     plr = plural(geometries, singular_noun='geometry')
     label = f'geometr{plr}'
-    dialog = ConfirmDialog(f'Do you want to add {len(geometries)} {label} to '
+    dialog = RoundedConfirmDialog(f'Do you want to add {len(geometries)} {label} to '
                            f'the {wire} deformer?')
     if dialog.exec_():
         for geometry in geometries:

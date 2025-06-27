@@ -2,7 +2,7 @@ import os
 import maya.cmds
 import maya.mel
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation import (get_selected_time_range,
                                           apply_anim_data_on_item,
                                           get_items_anim_data)

@@ -1,7 +1,7 @@
 import os
 from typing import List, Optional
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from supa.resources.constants import RASTER_EXTS, VECTOR_EXTS, EXTS, MAYA_ICONS
 from supa.resources.exceptions import (ResourcesRegistrationError,
                                        MissingResourceError)

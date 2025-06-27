@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.pipe.path_tools import get_current_project_from_scene_name
 from smks_core.src.python import get_current_user
 from supa.lib.py_tools.supa_anim_bank import path

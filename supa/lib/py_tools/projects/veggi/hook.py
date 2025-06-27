@@ -51,7 +51,9 @@ MSH_GRP = 'msh_grp'
 print(BALISE)
 
 # LOGGER SETTING ##############################################################
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
+
 logger = LOGGER.getLogger()
 handler = LOGGER.StreamHandler(sys.stdout)
 formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')

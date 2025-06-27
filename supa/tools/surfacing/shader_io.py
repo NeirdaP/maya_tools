@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from supa.tools import UITool, get_toolbox_for
 import re

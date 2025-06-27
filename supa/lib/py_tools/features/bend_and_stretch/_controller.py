@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.add_bend_and_stretch import (
     add_bend_and_stretch)
 from smks_core.src.maya.pymel_scene import get_selected_joints

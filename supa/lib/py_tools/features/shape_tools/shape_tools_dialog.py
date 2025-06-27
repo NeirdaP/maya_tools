@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.pymel_scene._selection import get_selected_items
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_items_ghost_shapes

@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, SkinCluster
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.exceptions import (NoSkinClusterError,
                                       SelectionError, TooManyDeformablesError)
@@ -34,7 +34,7 @@ from supa.lib.py_tools.features.skinning_panel.skin_view_model import (
     SkinViewModel)
 from smks_core.src.qt.decorators import show_error_dialog
 
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
 from smks_core.src.maya.data_formats.skin_data_type import (
@@ -239,7 +239,7 @@ class SkinViewController(MayaRiggingFacade):
                                   source_item, geo, components=components)
             except NoSkinClusterError as e:
                 LOGGER.warning(str(e))
-                confirm_dialog = ConfirmDialog(f'{e}\nWould you like to '
+                confirm_dialog = RoundedConfirmDialog(f'{e}\nWould you like to '
                                                f'create one automatically?')
                 if confirm_dialog.exec_():
                     skin_cluster = create_destination_skin_cluster_from_source(

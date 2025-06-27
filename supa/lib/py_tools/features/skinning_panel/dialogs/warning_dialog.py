@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from supa.lib.py_tools.features.skinning_panel.dialogs.message_dialog import \
     MessageDialog
 

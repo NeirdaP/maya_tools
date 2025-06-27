@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.functions import get_tool_tip_from_function
 
 

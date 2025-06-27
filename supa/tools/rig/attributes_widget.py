@@ -1,4 +1,5 @@
 """Actorize Tool."""
+import smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -31,7 +32,7 @@ class AttributesTool(AMTool):
         from smks_core.api.attributes_tool.attributes_facade import (
             AttributesTools)
 
-        AttributesTools().run()
+        smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run()
 
 
 AttributesTool(get_toolbox_for(__file__))

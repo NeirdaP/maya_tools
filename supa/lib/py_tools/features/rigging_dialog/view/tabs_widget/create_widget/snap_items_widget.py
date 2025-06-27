@@ -2,7 +2,8 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.pymel_scene._selection import get_selected_items
 from smks_core.src.qt.decorators import show_error_dialog

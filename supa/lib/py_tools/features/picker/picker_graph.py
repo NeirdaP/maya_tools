@@ -2,7 +2,7 @@ import math
 
 from qtpy.QtWidgets import QGraphicsView, QGraphicsScene
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
 from smks_core.src.maya.selection.cmds import select_controllers

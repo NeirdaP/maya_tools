@@ -10,7 +10,7 @@ from smks_core.src.maya.nodes.dag.shapes.uvs import get_valid_dest_shape
 from smks_core.src.maya.nodes.dag.shapes.uvs import transfer_shape_uvs
 
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.choice_dialog import ChoiceDialog
+from smks_core.src.qt.dialogs.select_dialog import SelectDialog
 
 
 class UvController(MayaSelectionOrderFacade):
@@ -89,7 +89,7 @@ class UvController(MayaSelectionOrderFacade):
         try:
             source_shape = get_valid_source_shape(self.source_geometry)
         except TooManyShapesError as e:
-            self._choice_dialog = ChoiceDialog(message=str(e), items=e.shapes)
+            self._choice_dialog = SelectDialog(message=str(e), items=e.shapes)
             if self._choice_dialog.exec_():
                 source_shape = self._choice_dialog.user_choice
 
@@ -100,7 +100,7 @@ class UvController(MayaSelectionOrderFacade):
                 destination_shape = get_valid_dest_shape(dest_msh)
                 destination_shapes.append(destination_shape)
             except TooManyShapesError as e:
-                self._choice_dialog = ChoiceDialog(message=str(e),
+                self._choice_dialog = SelectDialog(message=str(e),
                                                    items=e.shapes)
                 if self._choice_dialog.exec_():
                     destination_shape = self._choice_dialog.user_choice

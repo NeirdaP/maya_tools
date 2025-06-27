@@ -3,7 +3,7 @@ from typing import List
 from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtCore import Signal
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.blocks.display_type_widget import DisplayTypeWidget

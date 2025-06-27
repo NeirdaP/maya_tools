@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.constants import DISPLAY_TYPES
 from smks_core.src.maya.nodes.attributes.enums import DisplayType
 from smks_core.src.python.object_types import check_type

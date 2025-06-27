@@ -4,7 +4,7 @@ from qtpy.QtGui import QPixmap, QBrush, QPushButton, QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
 import supa.lib.py_tools.features.skinning_panel.dialogs.warning_dialog
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation import get_current_frame
 
 from smks_core.src.maya.ui.messages import mPrint

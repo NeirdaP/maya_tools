@@ -4,7 +4,7 @@ import traceback
 
 import maya.cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya.references.cmds import import_references
 

@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
 
 from smks_core.src.maya.nodes.dag.shapes.uvs import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS

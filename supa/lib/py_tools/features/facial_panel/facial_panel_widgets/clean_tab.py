@@ -1,9 +1,10 @@
 from qtpy import QtWidgets
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.third_parties.dpk_bcs import bcs_tools
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
@@ -34,7 +35,7 @@ class CleanTab(QtWidgets.QWidget):
         """
         bcs_nodes = self._get_bcs_nodes()
         if bcs_nodes:
-            confirm_dialog = ConfirmDialog(f'You are about to delete '
+            confirm_dialog = RoundedConfirmDialog(f'You are about to delete '
                                            f'{len(bcs_nodes)} DPK_bcs nodes '
                                            f'from the scene. '
                                            f'Do you wish to continue?')

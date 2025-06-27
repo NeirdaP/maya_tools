@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
                                QGridLayout, QLineEdit, QPushButton, QComboBox)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.properties import ctrl_property
 
 from smks_core.src.python.functions import get_tool_tip_from_function

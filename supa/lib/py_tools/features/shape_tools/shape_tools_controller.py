@@ -1,7 +1,7 @@
 import pprint
 from typing import List, Dict, Any
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.facades.maya_selection_order_facade import MayaSelectionOrderFacade
 from smks_core.src.maya.nodes.dag.shapes.presets.facade import (
@@ -13,7 +13,7 @@ from smks_core.src.maya.nodes.utils import build_curve
 from smks_core.src.maya.rigging.script_curve import get_curve_script
 from smks_core.src.python.object_types import check_type
 
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
 
@@ -82,7 +82,7 @@ class ShapeToolsController(MayaSelectionOrderFacade):
                 message = store_curve_script(shape_name, shape_data)
                 self._maya_view.display_hud_message(message)
             except ShapeNameAlreadyExistsError as e:
-                override_dialog = ConfirmDialog(f'{e} '
+                override_dialog = RoundedConfirmDialog(f'{e} '
                                                 f'Do you want to override it?')
                 if override_dialog.exec_():
                     message = store_curve_script(shape_name,

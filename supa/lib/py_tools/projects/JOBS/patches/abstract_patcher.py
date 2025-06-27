@@ -7,7 +7,8 @@ from maya import cmds
 from smks_core.api.hook_rig_patcher import HookRigPatcher
 from smks_core.src.file.tools import get_constant_from_file_ast
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report
 from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
                                                          store_reset_data)

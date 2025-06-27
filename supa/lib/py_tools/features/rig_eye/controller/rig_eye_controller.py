@@ -1,4 +1,6 @@
-from smks_core.src.logging import LOGGER, SPACE, Indent
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
@@ -9,7 +11,8 @@ from smks_core.src.pymonk.core.exceptions.builders import EyeLocSelectionError
 from smks_core.src.pymonk.core.limbs.settings.utils import get_limb_settings
 from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
 
-from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController
+from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller\
+    import PymonkViewController
 
 from smks_core.src.qt.decorators import show_error_dialog
 

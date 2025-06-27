@@ -1,5 +1,5 @@
 """Smart Arcs Controllers."""
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 import pprint
 
 from smks_core.src.maya.pymel_scene import get_selected_locators
@@ -43,7 +43,7 @@ class SmartArcsController(object):
     def query_base_name(self):
         """Ask User to Provide System Base Name."""
         my_instance = NameInputDialog(
-            name=self.default_base_name, parent=self.view)
+            text_value=self.default_base_name, parent=self.view)
         if my_instance.exec_():
             name = my_instance.textValue()
             return name

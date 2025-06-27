@@ -5,7 +5,8 @@ from maya import mel
 import pymel.core as pm
 
 import smks_core.src.maya.ui.messages
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.exceptions import GlobalScaleError, NoSkinClusterError
 from smks_core.src.maya.nodes.dag.hierarchy import get_all_ancestors

@@ -1,6 +1,6 @@
 from qtpy import QtCore, QtGui, QtWidgets
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import data_manager

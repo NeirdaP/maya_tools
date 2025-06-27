@@ -1,5 +1,5 @@
 import os
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from supa.lib.py_tools.supa_anim_bank import model
 from supa.lib.py_tools.supa_anim_bank import path
 

@@ -1,5 +1,5 @@
 import traceback
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 try:
     import maya.cmds

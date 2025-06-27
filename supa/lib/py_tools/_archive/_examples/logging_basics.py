@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 print ('\nGetting logging basic config...')
 basic_config = LOGGER.basicConfig

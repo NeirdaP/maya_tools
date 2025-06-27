@@ -1,5 +1,6 @@
 import maya.cmds
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 
 
 def auto_stretch_connect(cgfx_shader):

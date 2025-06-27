@@ -1,6 +1,4 @@
-from smks_core.src.logging import LOGGER
-
-
+from smks_core.src.logging.singletons import LOGGER
 
 logger = LOGGER.getLogger('simple_example')
 

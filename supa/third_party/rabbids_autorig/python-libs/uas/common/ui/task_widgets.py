@@ -15,6 +15,7 @@ from uas.pipeline.scene_builder import SceneBuilder
 
 from uas.pipeline.scene_data import SceneBuilderResult
 
+import smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test
 
 _status_thumbnail_cache = dict()
 
@@ -142,7 +143,7 @@ class TaskItem_Widget(QWidget):
         if not wip_file.exists_on_server() or restart:
             sb = SceneBuilder(self.core.project_name, self.core.app_name, self.core.logger)
             try:
-                sb_result = sb.run(asset, step, 'WIP', task=self.task, extra_args=extra_args)
+                sb_result = smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run(asset, step, 'WIP', task=self.task, extra_args=extra_args)
             except Exception as e:
                 self.on_process_failed()
                 return
@@ -176,7 +177,7 @@ class TaskItem_Widget(QWidget):
         asset = self.task.asset()
         step = self.task.step().name()
         sb = SceneBuilder(self.core.project_name, self.core.app_name, self.logger)
-        sb_result = sb.run(asset, step, 'UPDATE', task=self.task)
+        sb_result = smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run(asset, step, 'UPDATE', task=self.task)
         if not sb_result or not sb_result.success:
             self.on_process_failed(sb_result)
             return

@@ -1,10 +1,10 @@
 import os
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
 
 from smks_core.src.maya.hierarchy import MayaItem
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from supa.lib.py_tools.projects.entomon import tests
 
@@ -81,7 +81,7 @@ class SetupUi(MayaWidget):
         save = 1
         file_path = root_instance.get_export_path()
         if os.path.isfile(file_path):
-            self.confirm_dialog = ConfirmDialog(
+            self.confirm_dialog = RoundedConfirmDialog(
                 "destination_file_path already exists:"
                 "\n{}"
                 "\n\nDo you want to override it?"

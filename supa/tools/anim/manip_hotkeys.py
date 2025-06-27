@@ -1,4 +1,4 @@
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -42,7 +42,7 @@ class ManipHotkeys(AMTool):
 
         print('import_cmd: ', import_cmd)
 
-        dialog = ConfirmDialog('Are your sure you want to override your '
+        dialog = RoundedConfirmDialog('Are your sure you want to override your '
                                'current Maya Hotkeys: \n- Alt + W\n- Alt + E ?'
                                '\nThese new hotkeys will be stored in your M'
                                'aya prefs until your change or reset your '

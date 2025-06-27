@@ -3,7 +3,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QLineEdit, QVBoxLayout, QGridLayout,
                             QLabel, QHBoxLayout)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import warn_symmetry
 
 from smks_core.src.maya.pymel_scene._selection import get_selected_items

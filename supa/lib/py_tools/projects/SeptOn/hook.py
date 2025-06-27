@@ -3,7 +3,8 @@ import traceback
 
 import maya.cmds as mc
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation import remove_items_anim_curves
 
 # GLOBAL VARIABLES ############################################################

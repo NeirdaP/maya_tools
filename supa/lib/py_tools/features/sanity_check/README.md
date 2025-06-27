@@ -30,7 +30,11 @@ Chaque classe fille (par exemple Name) est un type de check.
 - Dans le code, ajouter un élément à `self.warnings` ou `self.errors` selon la gravité du problème rencontré
 - Ajouter un `super()` du run
 #### Exemple :
+
 ```python
+import smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test
+
+
 class Foo(Check):
     def __init__(self, *args, **kwargs):
         super(Foo, self).__init__(*args, **kwargs)
@@ -42,7 +46,7 @@ class Foo(Check):
         for item in self.items:
             if 'foo' not in item.name():
                 self.errors[item] = "Does not have 'foo' in its name !"
-        super(Foo, self).run()
+        smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run()
 ```
 
 ### Version poussée

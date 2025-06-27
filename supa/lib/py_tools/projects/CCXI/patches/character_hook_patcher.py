@@ -1,5 +1,5 @@
 from smks_core.api.hook_rig_patcher import HookRigPatcher
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 class CharacterHookPatcher(HookRigPatcher):

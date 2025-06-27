@@ -1,5 +1,5 @@
 import maya.cmds
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from . import get_asset_mod_locator
 
 

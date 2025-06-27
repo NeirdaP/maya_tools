@@ -3,7 +3,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QPushButton,
                                QHBoxLayout, QLabel, QLineEdit, QGridLayout,
                                QComboBox)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.files.actions import (import_mixamo_file,
                                               import_automonk_file)
 from smks_core.src.maya.hierarchy import check_root_joint

@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 import maya.cmds as cmds
 from qtpy import QtWidgets
 from smks_core.src.qt import _dockable_ui

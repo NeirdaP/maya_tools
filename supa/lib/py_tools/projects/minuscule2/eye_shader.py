@@ -2,7 +2,8 @@ import os
 import maya.cmds
 import maya.mel
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.bounding_boxes import get_dimensions
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes

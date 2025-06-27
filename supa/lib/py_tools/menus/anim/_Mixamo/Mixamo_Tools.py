@@ -1,6 +1,5 @@
 import traceback
-from smks_core.src.logging import LOGGER
-
+from smks_core.src.logging.singletons import LOGGER
 
 try:
     from supa.lib.py_tools.features.mixamo_tools import mixamo_tools_dialog

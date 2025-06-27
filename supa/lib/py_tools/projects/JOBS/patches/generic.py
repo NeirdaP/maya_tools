@@ -5,7 +5,7 @@ from maya import cmds
 from maya.internal.common.ae.matrix_fields import IDENTITY
 from pymel import core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.nodes.xforms.pymel import set_limits

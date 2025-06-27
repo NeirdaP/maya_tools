@@ -2,7 +2,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QGroupBox, QLabel, QVBoxLayout, QGridLayout,
                             QHBoxLayout)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.properties import ctrl_property
 from smks_core.src.qt.widgets.combo_boxes.naming_convention_combo_box import NamingConventionComboBox
 from smks_core.src.qt.widgets.combo_boxes.sides_combo_box import (

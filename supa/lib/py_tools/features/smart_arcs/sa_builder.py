@@ -1,5 +1,6 @@
 """Smart Arcs."""
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 import maya.cmds as mc
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color

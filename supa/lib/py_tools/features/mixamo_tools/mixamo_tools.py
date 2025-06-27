@@ -1,6 +1,8 @@
 from maya import cmds
 
-from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.hierarchy import get_full_hierarchy
 
 from smks_core.src.maya.nodes.attributes.add import add_attr

@@ -1,6 +1,7 @@
 import sys
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 import traceback
 import maya.cmds
 

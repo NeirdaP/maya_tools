@@ -1,5 +1,6 @@
 from qtpy.QtWidgets import QDialog
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
 
 

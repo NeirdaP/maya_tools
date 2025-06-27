@@ -1,7 +1,7 @@
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
 from smks_core.src.maya.rigging.rig_wheel import rig_wheel

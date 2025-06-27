@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QGroupBox,
                             QLineEdit, QComboBox, QGridLayout, QHBoxLayout,
                             QLabel)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation import (get_current_frame,
                                           get_current_time_range_min,
                                           get_global_time_range_min,
