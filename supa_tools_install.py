@@ -6,7 +6,6 @@ import sys
 import importlib
 import functools
 
-import smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test
 from module_tools import remove_modules_from_packages
 
 from six import exec_
@@ -557,7 +556,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
     def _run_tool(self, tool):
         try:
-            smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run(self.session, self.environment_oid, self.context_oid)
+            tool.run(self.session, self.environment_oid, self.context_oid)
         except Exception as e:
             self.error_message(e)
             raise
