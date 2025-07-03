@@ -13,8 +13,8 @@ from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
 from smks_core.src.maya.rigging.utils import (create_controller, lock_items,
                                               get_suffix_items)
 from smks_core.src.maya.nodes.utils import add_nurbs_shape_to_item
-from smks_core.src.maya.nodes.xforms.pymel import (get_distance_between_items,
-                                                   get_closest_axis)
+from smks_core.src.maya.nodes.xforms.pymel import (get_distance_between_items)
+from smks_core.src.maya.nodes.xforms.utils import get_closest_axis
 from . import hps_tools, hps_rigging, hps_display, hps_lib
 
 LINE = '-' * 80
