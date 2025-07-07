@@ -8,9 +8,9 @@ from smks_core.src.maya.facades.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
     get_items_ghost_shapes)
-from smks_core.src.maya.nodes.dag.shapes.presets.facade import (
-    ShapePresetFacade)
-from smks_core.src.maya.nodes.dag.shapes.presets.exceptions import (
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
+    store_curve_script)
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.exceptions import (
     ShapeNameAlreadyExistsError)
 
 from smks_core.src.maya.nodes.utils import build_curve
@@ -31,7 +31,6 @@ class ShapeToolsController(MayaSelectionOrderFacade):
         self._view = view
         self._model = model
         self._maya_view = MayaViewFacade()
-        self.shape_preset_facade = ShapePresetFacade()
 
         connect_signals_to_slots({
             view.select_ghost_shapes_clicked: self._select_ghost_shapes,
@@ -91,12 +90,11 @@ class ShapeToolsController(MayaSelectionOrderFacade):
         shape_name = self.view.get_name_from_user()
         message = 'Unable to store curve script.'
         try:
-            message = self.shape_preset_facade.store_curve_script(
-                    shape_name, shape_data)
+            message = store_curve_script(shape_name, shape_data)
         except ShapeNameAlreadyExistsError as e:
             override = self.view.confirm_override(e)
-            message = self.shape_preset_facade.store_curve_script(
-                    shape_name, shape_data, override=override)
+            message = store_curve_script(shape_name, shape_data,
+                                         override=override)
         finally:
             self._maya_view.display_hud_message(message)
 
