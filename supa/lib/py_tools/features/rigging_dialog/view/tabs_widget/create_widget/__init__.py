@@ -4,37 +4,13 @@ from qtpy.QtWidgets import QGridLayout, QWidget, QVBoxLayout
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.signals import ItemChange
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .display_widget import DisplayWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .rivets_widget import RivetsWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .snap_items_widget import SnapItemsWidget
-from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-
-
-class ButtonsLayout(QGridLayout):
-    create_dag_node_clicked = Signal()
-    create_multiple_dag_nodes_clicked = Signal()
-
-    def __init__(self):
-        super().__init__()
-
-        create_dag_node_button = SmartButton(icon=SmartIcon('create'))
-        create_dag_node_button.clicked.connect(
-                self.create_dag_node_clicked.emit)
-
-        create_multiple_dag_nodes_button = SmartButton(icon=SmartIcon(
-                'create_multiple'))
-        create_multiple_dag_nodes_button.clicked.connect(
-                self.create_multiple_dag_nodes_clicked.emit)
-
-        settings = ((create_dag_node_button, 5),
-                    (create_multiple_dag_nodes_button, 5))
-        for column, (button, stretch_value) in enumerate(settings):
-            self.addWidget(button, 0, column)
-            self.setColumnStretch(column, stretch_value)
 
 
 class CreateWidget(QWidget):
@@ -42,7 +18,6 @@ class CreateWidget(QWidget):
 
     # ButtonsLayout signal
     create_dag_node_clicked = Signal()
-    create_multiple_dag_nodes_clicked = Signal()
 
     # SnapItemsWidget signals
     snap_targets_changed = Signal()
@@ -76,7 +51,11 @@ class CreateWidget(QWidget):
 
         self.setLayout(QVBoxLayout())
 
-        buttons_layout = ButtonsLayout()
+        create_dag_node_btn = RoundButton(icon='add',
+                                          text='Create Dag Node(s)')
+        create_dag_node_btn.setToolTip('Create Dag Node(s) of selected '
+                                       'transform and shape type')
+        create_dag_node_btn.clicked.connect(self.create_dag_node_clicked.emit)
 
         _snap_items_widget = SnapItemsWidget()
 
@@ -85,12 +64,11 @@ class CreateWidget(QWidget):
         _rivets_widget = RivetsWidget()
 
         connect_children_signals_to_parent([
-            buttons_layout,
             _snap_items_widget,
             _display_widget,
             _rivets_widget], self)
 
-        self.layout().addLayout(buttons_layout)
+        self.layout().addWidget(create_dag_node_btn)
         self.layout().addWidget(_snap_items_widget)
         self.layout().addWidget(_display_widget)
         self.layout().addWidget(_rivets_widget)

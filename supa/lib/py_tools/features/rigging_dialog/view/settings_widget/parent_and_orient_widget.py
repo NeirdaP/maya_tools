@@ -13,6 +13,7 @@ class ParentAndOrientWidget(QWidget):
         super().__init__(parent=parent)
 
         main_layout = QHBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         check_boxes = []
         for feature in ('Show Local Axes', 'Parent', 'Orient', 'Rig', 'Color'):

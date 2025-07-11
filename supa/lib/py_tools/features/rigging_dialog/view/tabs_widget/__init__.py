@@ -24,7 +24,6 @@ from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
 class TabsWidget(QTabWidget):
     # CreateWidget signals
     create_dag_node_clicked = Signal()
-    create_multiple_dag_nodes_clicked = Signal()
     snap_items_clicked = Signal()
     snap_targets_changed = Signal()
     auto_show_local_axes_changed = Signal(bool)

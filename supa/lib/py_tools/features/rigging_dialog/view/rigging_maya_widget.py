@@ -52,7 +52,6 @@ class RiggingMayaWidget(MayaWidget):
     auto_rig_changed = Signal(bool)
     auto_color_changed = Signal(bool)
     create_dag_node_clicked = Signal()
-    create_multiple_dag_nodes_clicked = Signal()
     snap_targets_changed = Signal()
     snap_items_clicked = Signal()
     show_joint_orient_clicked = Signal()
@@ -120,7 +119,6 @@ class RiggingMayaWidget(MayaWidget):
         connect_children_signals_to_parent([
             self._widget, self._shapes_color_dialog], self)
         main_layout.addWidget(self._widget)
-        main_layout.addWidget(QLabel('Lol'))
         self.setLayout(main_layout)
 
     # region Public Method

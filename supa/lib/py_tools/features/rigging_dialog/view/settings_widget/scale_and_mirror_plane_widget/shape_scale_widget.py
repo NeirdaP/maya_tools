@@ -10,6 +10,7 @@ class ShapeScaleWidget(QWidget):
     def __init__(self, label='Scale:', parent=None):
         super().__init__(parent=parent)
         main_layout = QHBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         auto_button = QCheckBox('Auto', parent=self)
         auto_button.stateChanged.connect(self._handle_state_changed)

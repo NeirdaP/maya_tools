@@ -1,7 +1,7 @@
 import os
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.exceptions import SelectionError
+from smks_core.src.exceptions import SelectionError, UserCancelledError
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
@@ -31,6 +31,7 @@ from smks_core.src.maya.pymel_scene import (select_items,
                                             get_selected_components,
                                             get_last_selected_ffd,
                                             get_selected_curves)
+from smks_core.src.maya.ui.messages import display_hud_message
 from smks_core.src.pipe.config import DataType
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import get_default_file_path
@@ -79,8 +80,6 @@ class RiggingDialogController:
 
             # ButtonsLayout
             view.create_dag_node_clicked: self._create_items,
-            view.create_multiple_dag_nodes_clicked:
-                self._create_multiple_items,
 
             # ScaleAndMirrorPlaneWidget
             view.manual_scale_changed: model.set_scale,
@@ -243,38 +242,22 @@ class RiggingDialogController:
     # region Private Methods
     @show_error_dialog
     def _create_items(self):
-        items = get_selected_items()
-        ref_transforms = get_selected_transforms()
+        selected_items = self.selected_items
+        ref_transforms = self.selected_transforms
 
-        mode = Mode.IGNORE_SELECTION_MATRICES
-        if items:
-            mode = get_creation_mode_from_user(items)
-            if mode is Mode.CREATE_FOR_EACH_MATRICES:
-                LOGGER.info(f'mode.name: {mode.name} (each matrices)')
-                ref_transforms = None
-            elif mode is Mode.IGNORE_SELECTION_MATRICES:
-                LOGGER.info(f'mode.name: {mode.name} (ignore)')
-                items = []
-                ref_transforms = []
-            elif mode is Mode.CREATE_AT_CENTER_MATRICES:
-                LOGGER.info(f'mode.name: {mode.name} (center_matrices)')
+        if selected_items:
+            mode = get_creation_mode_from_user(selected_items)
+            if mode is None:
+                LOGGER.info('Canceled by User')
+                display_hud_message('Canceled by User')
+                return
+        else:
+            mode = Mode.IGNORE_SELECTION_MATRICES
 
         LOGGER.info(f'mode: {mode}')
-        LOGGER.info(f'items: {items}')
+        LOGGER.info(f'items: {selected_items}')
         LOGGER.info(f'ref_transforms: {ref_transforms}')
-        self._maya_builder.create_items(mode, items, ref_transforms)
-
-    @show_error_dialog
-    def _create_multiple_items(self):
-        items = get_selected_items()
-        ref_transforms = get_selected_transforms()
-
-        mode = Mode.IGNORE_SELECTION_MATRICES
-        if items:
-            mode = get_creation_mode_from_user(items)
-            if mode == Mode.CREATE_FOR_EACH_MATRICES:
-                ref_transforms = None
-        self._maya_builder.create_multiple_items(mode, items, ref_transforms)
+        self._maya_builder.create_items(mode, selected_items, ref_transforms)
 
     @show_error_dialog
     def _update_shape_from_shape_preset(self):

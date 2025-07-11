@@ -24,6 +24,7 @@ class ScaleAndMirrorPlaneWidget(QWidget):
         super().__init__(parent=parent)
 
         main_layout = QHBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         _shape_scale_widget = ShapeScaleWidget()
         connect_child_signals_to_parent_signals(_shape_scale_widget, self)

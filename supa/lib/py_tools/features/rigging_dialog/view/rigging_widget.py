@@ -40,7 +40,6 @@ class RiggingWidget(QWidget):
 
     # TabsWidget signals
     create_dag_node_clicked = Signal()
-    create_multiple_dag_nodes_clicked = Signal()
     snap_targets_changed = Signal(list)
     snap_items_clicked = Signal()
     # auto_show_local_axes_changed = Signal(bool)  # double?
