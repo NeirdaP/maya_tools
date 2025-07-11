@@ -249,8 +249,19 @@ class RiggingDialogController:
         mode = Mode.IGNORE_SELECTION_MATRICES
         if items:
             mode = get_creation_mode_from_user(items)
-            if mode == Mode.CREATE_FOR_EACH_MATRICES:
+            if mode is Mode.CREATE_FOR_EACH_MATRICES:
+                LOGGER.info(f'mode.name: {mode.name} (each matrices)')
                 ref_transforms = None
+            elif mode is Mode.IGNORE_SELECTION_MATRICES:
+                LOGGER.info(f'mode.name: {mode.name} (ignore)')
+                items = []
+                ref_transforms = []
+            elif mode is Mode.CREATE_AT_CENTER_MATRICES:
+                LOGGER.info(f'mode.name: {mode.name} (center_matrices)')
+
+        LOGGER.info(f'mode: {mode}')
+        LOGGER.info(f'items: {items}')
+        LOGGER.info(f'ref_transforms: {ref_transforms}')
         self._maya_builder.create_items(mode, items, ref_transforms)
 
     @show_error_dialog
