@@ -1,5 +1,8 @@
 from maya import cmds
 from datetime import datetime as dt
+
+from smks_core.src.linguistics.naming_conventions.naming_convention import \
+    NamingConvention
 from supa.lib.py_tools.features.sanity_check import view
 from supa.lib.py_tools.features.sanity_check.checks import Check
 from supa.lib.py_tools.features.sanity_check.checks import REGISTERED_CHECKS
@@ -64,8 +67,9 @@ class Controller(object):
 
     @staticmethod
     def test_naming_conventions():
-        from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-        naming_convention = DEFAULT_NAMING_CONVENTION
+        from smks_core.src.maya.naming_conventions.constants import (
+            DEFAULT_NAMING_CONVENTION)
+        naming_convention: NamingConvention = DEFAULT_NAMING_CONVENTION
         my_name_list = cmds.ls(type='transform')
         exceptions = []
         for item in my_name_list:
