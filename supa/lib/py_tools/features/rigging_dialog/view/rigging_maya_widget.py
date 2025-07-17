@@ -1,6 +1,7 @@
 from pymel.core.nodetypes import Transform
+
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import QVBoxLayout, QLabel
+from qtpy.QtWidgets import QVBoxLayout
 
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging.singletons import LOGGER
