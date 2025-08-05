@@ -29,7 +29,7 @@ class PymonkAnimTool(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        from smks_core.src.pymonk.api.run import run_pymonk_anim
+        from pymonk.src.api.run import run_pymonk_anim
         self.controller = run_pymonk_anim()
 
 

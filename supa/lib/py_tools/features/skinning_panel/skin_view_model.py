@@ -6,6 +6,8 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core.nodetypes import Transform, SkinCluster, Joint
 
+from pymonk.src.core.maya.builders.rig_builders.skin_proxy_builder import (
+    SkinProxyRigBuilder)
 from smks_core.api.remap_dialog._facade import RemapFacade
 from smks_core.src.exceptions import SelectionError, MissingInfluencesError
 from smks_core.src.linguistics.english.morphology.plural import plural
@@ -35,8 +37,6 @@ from smks_core.src.maya.scene._selection import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (
     confirm_skin_cluster_weights_copy, get_source_skin_cluster)
 from smks_core.src.python.file_paths.versionning import increment_file_path
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
-    import SkinProxyRigBuilder
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.create_skin_proxy_widget import (
@@ -303,7 +303,8 @@ class SkinViewModel:
         Import skin weights from Json file located at "Import / Export file
         path" onto selected "Single Item" deformer history. A skinCluster node
         will be created for it if none deforms it yet.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
+        Note: Shapeless transforms such as groups will be Automatically
+        ignored.
         """
         remap_dict = None
         LOGGER.info(f'self._skin_cluster_geometry: '

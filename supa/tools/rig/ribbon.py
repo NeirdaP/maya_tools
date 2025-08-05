@@ -1,8 +1,3 @@
-from smks_core.src.exceptions import SelectionError
-from smks_core.src.maya.rigging.switch_kinematics import get_limb
-from smks_core.src.pymonk.core.maya.builders.rig_builders.ribbon_rig_builder\
-    import RibbonRigBuilder
-from smks_core.src.pymonk.core.maya.pymonk_maya_facade import PymonkMayaFacade
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -17,9 +12,6 @@ class Ribbon(AMTool):
     </i></b>
     </p>
     """
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     def title(self):
         return self.__class__.__name__
 
@@ -31,6 +23,13 @@ class Ribbon(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
+
+        from smks_core.src.exceptions import SelectionError
+        from smks_core.src.maya.rigging.switch_kinematics import get_limb
+        # Pymonk
+        from pymonk.src.core.maya.builders.rig_builders.ribbon_rig_builder\
+            import RibbonRigBuilder
+        from pymonk.src.core.maya.pymonk_maya_facade import PymonkMayaFacade
 
         pymonk_controller = PymonkMayaFacade()
         selected_limb_models = pymonk_controller.selected_limb_models

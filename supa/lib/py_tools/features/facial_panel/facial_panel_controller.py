@@ -9,7 +9,7 @@ from smks_core.src.pipe.config import (RESULTS_SET_NAME, HIDE_SET_NAME,
 
 from smks_core.src.maya.rigging.facial.create import shape_network, base_rig
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.src.pymonk.core.limbs import PymonkMayaController
+from pymonk.src import PymonkMayaController
 from smks_core.src.maya.rigging.selection_sets import create_set
 
 from smks_core.src.qt.decorators import show_error_dialog

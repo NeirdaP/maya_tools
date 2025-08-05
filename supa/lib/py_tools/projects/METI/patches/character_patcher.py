@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.get.cmds import (
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.pymonk.api.assets import reset_all_assets_controllers_cmds
+from pymonk.src import reset_all_assets_controllers_cmds
 from smks_core.src.python.decorators import try_report
 from supa.lib.py_tools.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)

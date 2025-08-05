@@ -1,14 +1,19 @@
-from smks_core.src.logging.singletons import LOGGER
 from qtpy import QtCore, QtWidgets
 
+# Core
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.create.eye_guide import create_eye_guide
-from smks_core.src.pymonk.core.exceptions.builders import EditUvAlreadyActiveError
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 from smks_core.src.qt import decorators
 from smks_core.src.python.properties import ctrl_property
 from smks_core.src.qt.styles.utils import get_style
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+
+# Pymonk
+from pymonk.src.core.exceptions.builders import EditUvAlreadyActiveError
+
+from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
+
 from ..buttons import EditUVsButton
 from .options_group_box import OptionsGroupBox
 

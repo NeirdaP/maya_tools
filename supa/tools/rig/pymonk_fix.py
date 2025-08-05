@@ -37,7 +37,7 @@ class PymonkLimbsFix(AMTool):
         """Run Tool."""
         from maya import cmds
         from smks_core.src.logging.singletons import LOGGER
-        from smks_core.src.pymonk.core.maya import _update_all_limb_models_with_build_type_attribute
+        from pymonk.src import _update_all_limb_models_with_build_type_attribute
 
         auto_update = not cmds.ls('*.build_type')
         if auto_update:

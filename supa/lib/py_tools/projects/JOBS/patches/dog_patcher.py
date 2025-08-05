@@ -2,8 +2,8 @@ from pymel import core as pm
 
 
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.pymonk.api.assets import reset_all_assets_controllers_cmds
-from smks_core.src.pymonk.api.facades.pymonk_facade import \
+from pymonk.src import reset_all_assets_controllers_cmds
+from pymonk.src import \
     PymonkFacade
 
 from supa.lib.py_tools.projects.JOBS.kitsu_controller.jobs_kitsu_controller\

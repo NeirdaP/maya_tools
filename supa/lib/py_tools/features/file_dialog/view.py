@@ -1,9 +1,8 @@
-from PySide2.QtCore import Signal
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
 
 from smks_core.src.colors.enums import PrefColor
-from smks_core.src.maya.files.actions import import_file
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.utils import CustomPalette
 from smks_core.src.qt.blocks.file_path_widget import FilePathWidget
@@ -49,17 +48,17 @@ class FileWidget(MayaWidget):
         self.file_path_widget = FilePathWidget()
         self.file_path_widget.file_path_changed.connect(
                 self.file_path_changed.emit)
-        self.replace_line = QLineEdit('Replace')
-        self.replace_by_line = QLineEdit('By')
+        self.replace_line = QLineEdit('Replace', parent=self)
+        self.replace_by_line = QLineEdit('By', parent=self)
 
         # -------------------------------------------------------
         buttons_layout = QHBoxLayout()
 
-        self.import_file_button = QPushButton('Import File')
+        self.import_file_button = QPushButton('Import File', parent=self)
         self.import_file_button.setPalette(CustomPalette(
                 PrefColor.LIGHT_YELLOW.value).get())
 
-        self.remove_file_button = QPushButton('Remove File')
+        self.remove_file_button = QPushButton('Remove File', parent=self)
         self.remove_file_button.setPalette(CustomPalette(
                 PrefColor.LIGHT_ORANGE.value).get())
 
@@ -72,32 +71,3 @@ class FileWidget(MayaWidget):
         self.layout().addWidget(self.replace_by_line)
         self.layout().addLayout(buttons_layout)
         self.layout().addStretch()
-
-    @property
-    def model(self):
-        return self.controller.model
-
-    def set_controller(self, controller):
-        """
-        TODO - Use Signals instead
-        Args:
-            controller:
-
-        Returns:
-
-        """
-        raise DeprecationWarning('Please use signals instead')
-        self.file_path_widget.set_controller(controller)
-
-        self.scene_type_cb.activated[str].connect(controller.set_scene_type)
-        self.version_cb.activated[str].connect(controller.set_version)
-        self.import_mode_cb.activated[str].connect(controller.set_import_mode)
-
-        self.replace_line.textChanged.connect(controller.set_replace)
-        self.replace_by_line.textChanged.connect(controller.set_replace_by)
-
-        self.remove_file_button.clicked.connect(controller.remove_file_content)
-        self.import_file_button.clicked.connect(import_file)
-
-        self.replace_line.setText(self.model.replace)
-        self.replace_by_line.setText(self.model.replace_by)

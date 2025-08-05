@@ -17,7 +17,7 @@ from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.src.linguistics.english.morphology.plural import plural
 
 from supa.lib.py_tools.projects.JOBS.patches.config import (WIRE_NAME)
-from smks_core.src.pymonk.api.constants import LINEUP_SIZE_ATTR
+from pymonk.src.api.constants import LINEUP_SIZE_ATTR
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 
