@@ -15,9 +15,6 @@ class MasterKeyTool(AMTool):
     """
     facade = None
 
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     def title(self):
         return 'Master Key Tool'
 

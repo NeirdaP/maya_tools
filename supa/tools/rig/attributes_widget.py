@@ -8,11 +8,6 @@ class AttributesTool(AMTool):
     <p><h3>Attributes Dialog</h3>
     <b><i>Show an attribute management tools interface</i></b></p>
     """
-
-    def __init__(self, toolbox):
-        """Initialize constructor."""
-        super().__init__(toolbox)
-
     def title(self):
         """Define title."""
         return 'Attributes'

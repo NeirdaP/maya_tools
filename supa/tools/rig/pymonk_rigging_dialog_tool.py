@@ -13,13 +13,9 @@ class PymonkRiggingDialogTool(AMTool):
     </i></b>
     </p>
     """
-
-    def __init__(self, toolbox):
-        """Constructor."""
-        super().__init__(toolbox)
-        self._model = None
-        self._view = None
-        self._controller = None
+    _model = None
+    _view = None
+    _controller = None
 
     def title(self):
         """Tool Title."""

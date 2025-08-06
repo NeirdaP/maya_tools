@@ -12,9 +12,6 @@ class ColorsUi(AMTool):
     </i></b>
     </p>
     """
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     def title(self):
         return self.__class__.__name__
 
@@ -23,12 +20,11 @@ class ColorsUi(AMTool):
 
     def color(self):
         return self.get_color('green')
-        # return 0, 255, 0
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from smks_core.src.maya.rigging.display import set_auto_color
         import pymel.core as pm
+        from smks_core.src.maya.rigging.display import set_auto_color
         set_auto_color(pm.ls(sl=True))
 
 

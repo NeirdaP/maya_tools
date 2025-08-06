@@ -13,9 +13,7 @@ class GeometriesDialog(AMTool):
     </b></i>
     </p>
     """
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-        self.dialog = None
+    dialog = None
 
     def title(self):
         return 'Geometries'

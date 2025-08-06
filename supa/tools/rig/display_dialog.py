@@ -9,24 +9,20 @@ class DisplayDialog(AMTool):
     <h3>Display Dialog</h3>
     <br>
     <b><i>
-    Open a toolbox to help with item's shape display managment such as:
+    Open a toolbox to help with item's shape display management such as:
     <br>
     - Scale adjustment
     <br>
     - Color adjustment
     <br>
-    - Disply overrride mode
+    - Display override mode
     <br>
     -joint orient axes display
     </b></i>
     </p>
     """
-
-    def __init__(self, toolbox):
-        """Initialize constructor."""
-        super(DisplayDialog, self).__init__(toolbox)
-        self._model = None
-        self.ui = None
+    _model = None
+    ui = None
 
     def title(self):
         """Define title."""
@@ -39,7 +35,6 @@ class DisplayDialog(AMTool):
     def color(self):
         """Define color."""
         return self.get_color('yellow')
-        # return 240, 220, 0
 
     @property
     def model(self):
@@ -50,7 +45,7 @@ class DisplayDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(DisplayDialog, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
         from smks_core.src.qt.dialogs import display_dialog
         self.ui = display_dialog.DisplayWidget(self.model)
         self.ui.show()

@@ -37,7 +37,7 @@ class PycoeurPanel(AMTool):
         """Run Tool."""
         import warnings
         from pymonk.src import PymonkModel
-        from pymonk.views import (
+        from pymonk.src.views import (
             PycoeurMayaWidget)
         from pymonk.src import (
             PycoeurMainController)

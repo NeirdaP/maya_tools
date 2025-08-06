@@ -12,10 +12,6 @@ class AutomonkDialog(AMMELTool):
     </b></i>
     </p>
     """
-
-    def __init__(self, toolbox):
-        super(AutomonkDialog, self).__init__(toolbox)
-
     def title(self):
         return "AutoMonk"
 

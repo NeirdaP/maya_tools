@@ -30,7 +30,7 @@ class YZWeightSave(RunMELTool):
     def run(self, session, environment, context_oid):
         import maya.mel
 
-        super(YZWeightSave, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
         maya.mel.eval("yzWeightSaveUI();")
 
 

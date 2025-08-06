@@ -14,9 +14,6 @@ class CheckSetup(AMTool):
     </b></i>
     </p>
     """
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     def title(self):
         return self.__class__.__name__
 

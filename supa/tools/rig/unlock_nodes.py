@@ -8,9 +8,6 @@ class UnlockNodes(AMTool):
     Unlock selected nodes.
     </h3></p><br>
     """
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     def title(self):
         return self.__class__.__name__
 
@@ -25,8 +22,8 @@ class UnlockNodes(AMTool):
         super().run(session, environment, context_oid)
 
         from smks_core.src.maya.nodes.utils import lock_nodes
-        from smks_core.src.maya.pymel_scene._selection import \
-            get_selected_items
+        from smks_core.src.maya.pymel_scene._selection import (
+            get_selected_items)
         lock_nodes(get_selected_items(), False)
 
 

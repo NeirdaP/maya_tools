@@ -4,7 +4,9 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.rigging.cam import rig_cams
 from smks_core.src.maya.pymel_scene import (get_selected_cameras,
                                             get_selected_items_of_shape_type)
-from smks_core.src.pipe.api import get_asset_name_from_pipe
+from smks_core.src.pipe.api import (get_asset_name_from_pipe,
+                                    get_asset_from_pipe,
+                                    get_bake_set_name_from_pipe)
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
 from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
@@ -48,7 +50,9 @@ class RigCamController(BaseMVCController):
         cam_dialog = ConfirmDialog(selected_cameras)
         if cam_dialog.exec_():
             LOGGER.info('rigging cams...')
-            asset_name = get_asset_name_from_pipe()
-            rig_cams(asset=asset_name, cams=selected_cameras,
+            selection_set_name = get_bake_set_name_from_pipe()
+
+            rig_cams(selection_set_name=selection_set_name,
+                     cams=selected_cameras,
                      aim_system=self.add_aim)
             LOGGER.info('Successfully created Cam Rig.')

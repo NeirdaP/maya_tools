@@ -12,9 +12,6 @@ class SelectConstraintLeaders(AMTool):
     </i></b>
     </p>
     """
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     def title(self):
         return 'ConstLead'
 

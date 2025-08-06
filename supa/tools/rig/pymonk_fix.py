@@ -13,13 +13,9 @@ class PymonkLimbsFix(AMTool):
     </i></b>
     </p>
     """
-
-    def __init__(self, toolbox):
-        """Constructor."""
-        super().__init__(toolbox)
-        self._model = None
-        self._view = None
-        self._controller = None
+    _model = None
+    _view = None
+    _controller = None
 
     def title(self):
         """Tool Title."""
@@ -37,7 +33,8 @@ class PymonkLimbsFix(AMTool):
         """Run Tool."""
         from maya import cmds
         from smks_core.src.logging.singletons import LOGGER
-        from pymonk.src import _update_all_limb_models_with_build_type_attribute
+        from pymonk.src.core.maya.maya_limb_models.utils import (
+            _update_all_limb_models_with_build_type_attribute)
 
         auto_update = not cmds.ls('*.build_type')
         if auto_update:

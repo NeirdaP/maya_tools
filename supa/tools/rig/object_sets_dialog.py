@@ -8,10 +8,6 @@ class ObjectSetsDialog(AMTool):
     <p><h3>Object Sets Dialog<br></h3>
     <b><i>Create and manage objectSets.</i></h3></p>
     """
-
-    def __init__(self, toolbox):
-        super(ObjectSetsDialog, self).__init__(toolbox)
-
     def title(self):
         return 'ObjectSets Dialog'
 

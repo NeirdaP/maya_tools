@@ -14,11 +14,6 @@ class ActorizeDialogTool(AMTool):
     </i></b>
     </p>
     """
-
-    def __init__(self, toolbox):
-        """Initialize constructor."""
-        super().__init__(toolbox)
-
     def title(self):
         """Define title."""
         return self.__class__.__name__

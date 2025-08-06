@@ -13,9 +13,6 @@ class LockMonk(AMTool):
     </b></i>
     </p>
     """
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     def title(self):
         return self.__class__.__name__
 
@@ -24,7 +21,6 @@ class LockMonk(AMTool):
 
     def color(self):
         return self.get_color('red')
-        # return 220, 50, 0
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)

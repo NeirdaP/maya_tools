@@ -1,6 +1,4 @@
 """Reset Attrs Rig Dialog Module."""
-from smks_core.api.attributes_tool._attributes_controller import \
-    AttributesController
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -9,11 +7,7 @@ class ResetAttrsRigDialogTool(AMTool):
     """
     <p><h3>Store default Values to Reset Selected Items' Attributes</h3></p>
     """
-
-    def __init__(self, toolbox):
-        """Constructor."""
-        super().__init__(toolbox)
-        self.model = None
+    model = None
 
     def title(self):
         """Tool Title."""
@@ -32,13 +26,16 @@ class ResetAttrsRigDialogTool(AMTool):
         print('Attributes')
         from smks_core.src.qt.dialogs.reset_attributes_widget import (
             ResetAttributesRigDialog)
+        from smks_core.api.attributes_tool._attributes_controller import \
+            AttributesController
+        from smks_core.src.qt.dialogs.reset_attributes_widget import \
+            ResetAttributesModel
 
         force_init_model = False
 
         if not self.model or force_init_model:
             print('creating new models')
-            self.model = reset_attributes_dialog.ResetAttributesModel()
-
+            self.model = ResetAttributesModel()
 
         view = ResetAttributesRigDialog(self.model)
 

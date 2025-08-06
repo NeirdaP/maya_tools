@@ -13,11 +13,7 @@ class ProfileFrame(AMTool):
     </i></b>
     </p>
     """
-
-    def __init__(self, toolbox):
-        """Constructor."""
-        super().__init__(toolbox)
-        self.model = None
+    model = None
 
     def title(self):
         """Tool Title."""

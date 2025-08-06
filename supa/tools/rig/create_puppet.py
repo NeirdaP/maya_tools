@@ -14,9 +14,6 @@ class CreatePuppet(AMTool):
     </i></b>
     </p>
     """
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     def title(self):
         return self.__class__.__name__
 
@@ -29,8 +26,7 @@ class CreatePuppet(AMTool):
 
     @property
     def selected_deformables(self):
-        from smks_core.src.maya.pymel_scene import \
-            get_selected_deformables
+        from smks_core.src.maya.pymel_scene import get_selected_deformables
         selected_deformables = get_selected_deformables()
         if not selected_deformables:
             raise RuntimeError('Please select at least one deformable item '
@@ -39,7 +35,8 @@ class CreatePuppet(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from smks_core.src.maya.rigging.puppet_geo import create_puppets_from_skins
+        from smks_core.src.maya.rigging.puppet_geo import (
+            create_puppets_from_skins)
         create_puppets_from_skins(self.selected_deformables)
 
 

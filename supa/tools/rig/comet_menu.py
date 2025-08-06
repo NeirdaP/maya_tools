@@ -68,7 +68,6 @@ class CometMenu(RunMELTool):
     </i></b>
     </p>
     """
-
     def get_mel_file(self):
         import os
         import supa.third_party as lib

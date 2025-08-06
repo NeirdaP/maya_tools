@@ -2,9 +2,6 @@ from supa.tools import Tool, get_toolbox_for
 
 
 class BrSmoothWeights(Tool):
-    def __init__(self, toolbox):
-        super(BrSmoothWeights, self).__init__(toolbox)
-
     def title(self):
         return "brSmoothWeights"
 
@@ -15,14 +12,12 @@ class BrSmoothWeights(Tool):
         return "brave_rabbit"
 
     def run(self, session, environment, context_oid):
-        import maya
-        # from smks_core.utils.maya import display
+        from maya import cmds, mel
         from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 
-        maya.cmds.loadPlugin('matrixNodes.mll')
-        maya.mel.eval(
-            "source brSmoothWeightsCreateMenuItems;"
-            "brSmoothWeightsAddMenuCommand;")
+        cmds.loadPlugin('matrixNodes.mll')
+        mel.eval("source brSmoothWeightsCreateMenuItems;"
+                 "brSmoothWeightsAddMenuCommand;")
         dialog = InfoDialog(
             '"brSmoothWeights" plugin is now available!\n'
             'Functions can be found down the "Skin" menu:\n'

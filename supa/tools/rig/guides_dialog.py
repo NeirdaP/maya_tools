@@ -8,9 +8,6 @@ class GuideDialog(AMTool):
     <p><h3>Guides<br></h3>
     <b><i>Select destination items and a source item last.</i></h3></p>
     """
-    def __init__(self, toolbox):
-        super(GuideDialog, self).__init__(toolbox)
-
     def title(self):
         return 'Guides'
 
@@ -22,7 +19,7 @@ class GuideDialog(AMTool):
         # return 100, 240, 100
 
     def run(self, session, environment, context_oid):
-        super(GuideDialog, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
         from smks_core.src.qt.dialogs import guides_dialog
         ui = guides_dialog.GuidesWidget()
         ui.show()

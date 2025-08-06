@@ -1,5 +1,4 @@
 """fix_skin Module."""
-
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -14,11 +13,7 @@ class RabbidsPanel(AMTool):
     </i></b>
     </p>
     """
-
-    def __init__(self, toolbox):
-        """Constructor."""
-        super(RabbidsPanel, self).__init__(toolbox)
-        self.model = None
+    model = None
 
     def title(self):
         """Tool Title."""

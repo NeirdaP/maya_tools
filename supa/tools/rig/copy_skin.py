@@ -1,4 +1,3 @@
-
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -13,10 +12,6 @@ class CopySkin(AMTool):
     </b></i>
     </p>
     """
-
-    def __init__(self, toolbox):
-        super().__init__(toolbox)
-
     @property
     def selected_items(self):
         from smks_core.src.maya.pymel_scene import get_selected_items

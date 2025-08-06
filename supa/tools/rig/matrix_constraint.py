@@ -1,3 +1,4 @@
+
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
@@ -8,15 +9,12 @@ class MatrixConstraint(AMTool):
     <h3>Matrix Constraint</h3>
     <br>
     <b><i>
-    Perfrom a MatrixConstraint between selected items.
+    Perform a MatrixConstraint between selected items.
     Select leader item first and follower items last.
     </i></b>
     </p>
     <br>
     """
-    def __init__(self, toolbox):
-        super(MatrixConstraint, self).__init__(toolbox)
-
     def title(self):
         return 'MX_Constr'
 
@@ -28,8 +26,10 @@ class MatrixConstraint(AMTool):
         # return 100, 240, 100
 
     def run(self, session, environment, context_oid):
-        super(MatrixConstraint, self).run(session, environment, context_oid)
-        ui = matrix_constraint_ui.MatrixConstraintWidget()
+        super().run(session, environment, context_oid)
+        from smks_core.src.qt.dialogs.matrix_constraint_dialog import (
+            MatrixConstraintWidget)
+        ui = MatrixConstraintWidget()
         ui.show()
 
 
