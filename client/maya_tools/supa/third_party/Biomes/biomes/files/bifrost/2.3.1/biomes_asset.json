@@ -1,0 +1,3384 @@
+{
+    "header": {
+        "metadata": [
+            {
+                "metaName": "adskFileFormatVersion",
+                "metaValue": "100L"
+            }
+        ]
+    },
+    "namespaces": [],
+    "types": [],
+    "compounds": [
+        {
+            "name": "Biomes::Asset::biomes_asset",
+            "uriImported": "file:///biomes_asset.json",
+            "metadata": [
+                {
+                    "metaName": "io_nodes",
+                    "metadata": [
+                        {
+                            "metaName": "io_inodes",
+                            "metadata": [
+                                {
+                                    "metaName": "input",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "2"
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "-1849.14 13.3261"
+                                        },
+                                        {
+                                            "metaName": "io_ports",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "input"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "io_onodes",
+                            "metadata": [
+                                {
+                                    "metaName": "output",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "2"
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "515.945 102.018"
+                                        },
+                                        {
+                                            "metaName": "io_ports",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "geometry"
+                                                },
+                                                {
+                                                    "metaName": "probability"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "metaName": "backdrop",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "backdrop"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Arnold"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-819.523 -89.0634 299.59 291.079"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "backdrop1",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "backdrop"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Probability\n"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-388.97 67.8526 245 195"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "backdrop2",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "backdrop"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Visibiltiy\n"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-248.815 -187.552 706.674 240.442"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "backdrop3",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "backdrop"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Bounding Box\n"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-1040.83 299.465 563.12 249.449"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Array,get_from_array"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Array,build_array"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Logic,if"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Geometry::Volume,create_empty_volume"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Constants,float"
+                },
+                {
+                    "metaName": "backdrop4",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "backdrop"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Diagnostic Sphere\n"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-813.144 623.788 358.698 280.048"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "backdrop5",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "backdrop"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-293.805 303.657 547.82 275.818"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Display\n"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "ViewportRect",
+                    "metaType": "string",
+                    "metaValue": "-1471.28 -17.204 2287.28 1419.76"
+                },
+                {
+                    "metaName": "DisplayMode",
+                    "metaType": "string",
+                    "metaValue": "2"
+                },
+                {
+                    "metaName": "LayoutPos",
+                    "metaType": "string",
+                    "metaValue": "1169.9 42.8599"
+                }
+            ],
+            "ports": [
+                {
+                    "portName": "input",
+                    "portDirection": "input"
+                },
+                {
+                    "portName": "geometry",
+                    "portDirection": "output"
+                },
+                {
+                    "portName": "probability",
+                    "portDirection": "output"
+                }
+            ],
+            "compounds": [
+                {
+                    "name": "wireframe_from_cube",
+                    "uriImported": "file:///biomes_asset.json",
+                    "metadata": [
+                        {
+                            "metaName": "ViewportRect",
+                            "metaType": "string",
+                            "metaValue": "-1081.93 -405.669 2913.17 1808.27"
+                        },
+                        {
+                            "metaName": "io_nodes",
+                            "metadata": [
+                                {
+                                    "metaName": "io_inodes",
+                                    "metadata": [
+                                        {
+                                            "metaName": "input",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "DisplayMode",
+                                                    "metaType": "string",
+                                                    "metaValue": "2"
+                                                },
+                                                {
+                                                    "metaName": "LayoutPos",
+                                                    "metaType": "string",
+                                                    "metaValue": "-1937.87 753.603"
+                                                },
+                                                {
+                                                    "metaName": "io_ports",
+                                                    "metadata": [
+                                                        {
+                                                            "metaName": "geometry"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "metaName": "io_onodes",
+                                    "metadata": [
+                                        {
+                                            "metaName": "output",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "DisplayMode",
+                                                    "metaType": "string",
+                                                    "metaValue": "2"
+                                                },
+                                                {
+                                                    "metaName": "LayoutPos",
+                                                    "metaType": "string",
+                                                    "metaValue": "867.265 223.827"
+                                                },
+                                                {
+                                                    "metaName": "io_ports",
+                                                    "metadata": [
+                                                        {
+                                                            "metaName": "wireframe"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "ports": [
+                        {
+                            "portName": "geometry",
+                            "portDirection": "input",
+                            "portType": "Amino::Object"
+                        },
+                        {
+                            "portName": "wireframe",
+                            "portDirection": "output"
+                        }
+                    ],
+                    "compoundNodes": [
+                        {
+                            "nodeName": "face_1_array",
+                            "nodeType": "Core::Array::build_array",
+                            "multiInPortNames": [
+                                "value1",
+                                "value2",
+                                "value3",
+                                "value4"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-392.35 -27.7528"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "build_cube",
+                            "nodeType": "Core::Array::build_array",
+                            "multiInPortNames": [
+                                "array1",
+                                "array2",
+                                "array3",
+                                "array4"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "8.35754 272.45"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "face_2_array",
+                            "nodeType": "Core::Array::build_array",
+                            "multiInPortNames": [
+                                "value1",
+                                "value2",
+                                "value3",
+                                "value4"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-382.656 296.032"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "face_3_array",
+                            "nodeType": "Core::Array::build_array",
+                            "multiInPortNames": [
+                                "value",
+                                "value2",
+                                "value3",
+                                "value4"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-386.464 626.088"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "face_4_array",
+                            "nodeType": "Core::Array::build_array",
+                            "multiInPortNames": [
+                                "value",
+                                "value1",
+                                "value2",
+                                "value3"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-393.897 966.079"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "construct_strands",
+                            "nodeType": "Geometry::Strands::construct_strands",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "298.303 245.789"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "index_0",
+                            "nodeType": "Core::Array::get_from_array",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1067.17 -104.53"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "index_1",
+                            "nodeType": "Core::Array::get_from_array",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1051.43 136.314"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "index_2",
+                            "nodeType": "Core::Array::get_from_array",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1055.42 366.874"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "index_3",
+                            "nodeType": "Core::Array::get_from_array",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1055.51 650.619"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "index_4",
+                            "nodeType": "Core::Array::get_from_array",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1057.2 872.927"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "index_5",
+                            "nodeType": "Core::Array::get_from_array",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1056.87 1103.22"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "index_6",
+                            "nodeType": "Core::Array::get_from_array",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1050.23 1322.82"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "index_7",
+                            "nodeType": "Core::Array::get_from_array",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1054.01 1532.77"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "get_point_position",
+                            "nodeType": "Geometry::Properties::get_point_position",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1501.96 753.659"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "set_strands_shape",
+                            "nodeType": "Geometry::Strands::set_strands_shape",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "578.19 226.574"
+                                }
+                            ]
+                        }
+                    ],
+                    "connections": [
+                        {
+                            "source": "face_1_array.array",
+                            "target": "build_cube.first.array1"
+                        },
+                        {
+                            "source": "build_cube.array",
+                            "target": "construct_strands.point_position"
+                        },
+                        {
+                            "source": "face_2_array.array",
+                            "target": "build_cube.first.array2"
+                        },
+                        {
+                            "source": "face_3_array.array",
+                            "target": "build_cube.first.array3"
+                        },
+                        {
+                            "source": "face_4_array.array",
+                            "target": "build_cube.first.array4"
+                        },
+                        {
+                            "source": "construct_strands.strands",
+                            "target": "set_strands_shape.strands"
+                        },
+                        {
+                            "source": "index_0.value",
+                            "target": "face_1_array.first.value4"
+                        },
+                        {
+                            "source": "index_0.value",
+                            "target": "face_2_array.first.value4"
+                        },
+                        {
+                            "source": "index_1.value",
+                            "target": "face_1_array.first.value1"
+                        },
+                        {
+                            "source": "index_1.value",
+                            "target": "face_3_array.first.value"
+                        },
+                        {
+                            "source": "index_2.value",
+                            "target": "face_1_array.first.value2"
+                        },
+                        {
+                            "source": "index_2.value",
+                            "target": "face_3_array.first.value4"
+                        },
+                        {
+                            "source": "index_3.value",
+                            "target": "face_1_array.first.value3"
+                        },
+                        {
+                            "source": "index_3.value",
+                            "target": "face_2_array.first.value3"
+                        },
+                        {
+                            "source": "index_4.value",
+                            "target": "face_2_array.first.value1"
+                        },
+                        {
+                            "source": "index_4.value",
+                            "target": "face_4_array.first.value2"
+                        },
+                        {
+                            "source": "index_5.value",
+                            "target": "face_3_array.first.value2"
+                        },
+                        {
+                            "source": "index_5.value",
+                            "target": "face_4_array.first.value3"
+                        },
+                        {
+                            "source": "index_6.value",
+                            "target": "face_3_array.first.value3"
+                        },
+                        {
+                            "source": "index_6.value",
+                            "target": "face_4_array.first.value"
+                        },
+                        {
+                            "source": "index_7.value",
+                            "target": "face_2_array.first.value2"
+                        },
+                        {
+                            "source": "index_7.value",
+                            "target": "face_4_array.first.value1"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "index_0.array"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "index_1.array"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "index_2.array"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "index_3.array"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "index_4.array"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "index_5.array"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "index_6.array"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "index_7.array"
+                        },
+                        {
+                            "source": "set_strands_shape.out_strands",
+                            "target": ".wireframe"
+                        },
+                        {
+                            "source": ".geometry",
+                            "target": "get_point_position.geometry"
+                        }
+                    ],
+                    "values": [
+                        {
+                            "valueName": "index_1.index",
+                            "valueType": "long",
+                            "value": "1"
+                        },
+                        {
+                            "valueName": "index_2.index",
+                            "valueType": "long",
+                            "value": "2"
+                        },
+                        {
+                            "valueName": "index_3.index",
+                            "valueType": "long",
+                            "value": "3"
+                        },
+                        {
+                            "valueName": "index_4.index",
+                            "valueType": "long",
+                            "value": "4"
+                        },
+                        {
+                            "valueName": "index_5.index",
+                            "valueType": "long",
+                            "value": "5"
+                        },
+                        {
+                            "valueName": "index_6.index",
+                            "valueType": "long",
+                            "value": "6"
+                        },
+                        {
+                            "valueName": "index_7.index",
+                            "valueType": "long",
+                            "value": "7"
+                        },
+                        {
+                            "valueName": "set_strands_shape.strands",
+                            "valueType": "Amino::Object",
+                            "value": {}
+                        },
+                        {
+                            "valueName": "set_strands_shape.shape",
+                            "valueType": "Geometry::StrandShapes",
+                            "value": "Wire"
+                        },
+                        {
+                            "valueName": "set_strands_shape.screen_aligned",
+                            "valueType": "bool",
+                            "value": "false"
+                        },
+                        {
+                            "valueName": "set_strands_shape.default_size",
+                            "valueType": "float",
+                            "value": "0.0500000007f"
+                        }
+                    ],
+                    "reservedNodeNames": [
+                        {
+                            "name": "input"
+                        },
+                        {
+                            "name": "output"
+                        }
+                    ]
+                },
+                {
+                    "name": "make_bouding_box",
+                    "uriImported": "file:///biomes_asset.json",
+                    "metadata": [
+                        {
+                            "metaName": "io_nodes",
+                            "metadata": [
+                                {
+                                    "metaName": "io_inodes",
+                                    "metadata": [
+                                        {
+                                            "metaName": "input",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "DisplayMode",
+                                                    "metaType": "string",
+                                                    "metaValue": "2"
+                                                },
+                                                {
+                                                    "metaName": "LayoutPos",
+                                                    "metaType": "string",
+                                                    "metaValue": "-5036.05 -5.9393"
+                                                },
+                                                {
+                                                    "metaName": "io_ports",
+                                                    "metadata": [
+                                                        {
+                                                            "metaName": "mesh"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "metaName": "io_onodes",
+                                    "metadata": [
+                                        {
+                                            "metaName": "output",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "DisplayMode",
+                                                    "metaType": "string",
+                                                    "metaValue": "2"
+                                                },
+                                                {
+                                                    "metaName": "LayoutPos",
+                                                    "metaType": "string",
+                                                    "metaValue": "-1909.19 68.0106"
+                                                },
+                                                {
+                                                    "metaName": "io_ports",
+                                                    "metadata": [
+                                                        {
+                                                            "metaName": "bounding_box"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "backdrop",
+                            "metadata": [
+                                {
+                                    "metaName": "type",
+                                    "metaType": "string",
+                                    "metaValue": "backdrop"
+                                },
+                                {
+                                    "metaName": "text",
+                                    "metaType": "string",
+                                    "metaValue": "Z\n"
+                                },
+                                {
+                                    "metaName": "coords",
+                                    "metaType": "string",
+                                    "metaValue": "-4060.05 664.011 1121.69 492.546"
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "backdrop1",
+                            "metadata": [
+                                {
+                                    "metaName": "type",
+                                    "metaType": "string",
+                                    "metaValue": "backdrop"
+                                },
+                                {
+                                    "metaName": "coords",
+                                    "metaType": "string",
+                                    "metaValue": "-4075.65 81.6691 1170.39 498.789"
+                                },
+                                {
+                                    "metaName": "text",
+                                    "metaType": "string",
+                                    "metaValue": "Y"
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "backdrop2",
+                            "metadata": [
+                                {
+                                    "metaName": "type",
+                                    "metaType": "string",
+                                    "metaValue": "backdrop"
+                                },
+                                {
+                                    "metaName": "coords",
+                                    "metaType": "string",
+                                    "metaValue": "-4051.16 -446.258 1206.88 478.753"
+                                },
+                                {
+                                    "metaName": "text",
+                                    "metaType": "string",
+                                    "metaValue": "X"
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "ViewportRect",
+                            "metaType": "string",
+                            "metaValue": "-4544.09 -95.8584 2010.91 1248.21"
+                        }
+                    ],
+                    "ports": [
+                        {
+                            "portName": "mesh",
+                            "portDirection": "input",
+                            "portType": "Amino::Object"
+                        },
+                        {
+                            "portName": "bounding_box",
+                            "portDirection": "output",
+                            "portType": "Amino::Object"
+                        }
+                    ],
+                    "compoundNodes": [
+                        {
+                            "nodeName": "absolute_value_z",
+                            "nodeType": "Core::Math::absolute_value",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3173.36 892.779"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "absolute_y",
+                            "nodeType": "Core::Math::absolute_value",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3177.79 355.607"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "add_y",
+                            "nodeType": "Core::Math::add",
+                            "multiInPortNames": [
+                                "min_bound",
+                                "max_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3744.1 113.883"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "add_z",
+                            "nodeType": "Core::Math::add",
+                            "multiInPortNames": [
+                                "min_bound",
+                                "max_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3753.16 674.011"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "array_bounds_y",
+                            "nodeType": "Core::Array::array_bounds",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-4032.34 128.894"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "array_bounds_z",
+                            "nodeType": "Core::Array::array_bounds",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-4050.05 897.323"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "create_mesh_cube",
+                            "nodeType": "Modeling::Primitive::create_mesh_cube",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-2368.49 17.3887"
+                                },
+                                {
+                                    "metaName": "PortExpandedState",
+                                    "metadata": [
+                                        {
+                                            "metaName": "Dimensions",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        },
+                                        {
+                                            "metaName": "Transform",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "divide_y",
+                            "nodeType": "Core::Math::divide",
+                            "multiInPortNames": [
+                                "output1",
+                                "output2"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3420.55 91.6691"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "divide_z",
+                            "nodeType": "Core::Math::divide",
+                            "multiInPortNames": [
+                                "output1",
+                                "output2"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3455.09 724.216"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "get_point_position",
+                            "nodeType": "Geometry::Properties::get_point_position",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-4705.56 -30.969"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "scalar_to_vector",
+                            "nodeType": "Core::Conversion::scalar_to_vector3",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-2786.06 91.5602"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "subtract_y",
+                            "nodeType": "Core::Math::subtract",
+                            "multiInPortNames": [
+                                "max_bound",
+                                "min_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3413.52 349.245"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "subtract_z",
+                            "nodeType": "Core::Math::subtract",
+                            "multiInPortNames": [
+                                "max_bound",
+                                "min_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3687.84 923.557"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "vector3_to_scalar",
+                            "nodeType": "Core::Conversion::vector3_to_scalar",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-4331.84 -30.1173"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "absolute_x",
+                            "nodeType": "Core::Math::absolute_value",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3079.28 -204.129"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "add_x",
+                            "nodeType": "Core::Math::add",
+                            "multiInPortNames": [
+                                "min_bound",
+                                "max_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3722.12 -399.724"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "array_bounds_x",
+                            "nodeType": "Core::Array::array_bounds",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-4041.16 -328.963"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "divide_x",
+                            "nodeType": "Core::Math::divide",
+                            "multiInPortNames": [
+                                "output1",
+                                "output2"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3439.98 -207.895"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "subtract_x",
+                            "nodeType": "Core::Math::subtract",
+                            "multiInPortNames": [
+                                "maximum",
+                                "minimum"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3392.25 -436.258"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "value",
+                            "valueType": "float",
+                            "metadata": [
+                                {
+                                    "metaName": "valuenode_defaultvalue",
+                                    "metaType": "string",
+                                    "metaValue": "0"
+                                },
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-3800.45 -152.505"
+                                }
+                            ]
+                        }
+                    ],
+                    "connections": [
+                        {
+                            "source": "absolute_value_z.absolute_value",
+                            "target": "create_mesh_cube.length"
+                        },
+                        {
+                            "source": "absolute_y.absolute_value",
+                            "target": "create_mesh_cube.height"
+                        },
+                        {
+                            "source": "add_y.output",
+                            "target": "divide_y.first.output1"
+                        },
+                        {
+                            "source": "add_z.output",
+                            "target": "divide_z.first.output1"
+                        },
+                        {
+                            "source": "array_bounds_y.min_bound",
+                            "target": "add_y.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_y.min_bound",
+                            "target": "subtract_y.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_y.max_bound",
+                            "target": "add_y.first.max_bound"
+                        },
+                        {
+                            "source": "array_bounds_y.max_bound",
+                            "target": "subtract_y.first.max_bound"
+                        },
+                        {
+                            "source": "array_bounds_z.min_bound",
+                            "target": "add_z.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_z.min_bound",
+                            "target": "subtract_z.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_z.max_bound",
+                            "target": "add_z.first.max_bound"
+                        },
+                        {
+                            "source": "array_bounds_z.max_bound",
+                            "target": "subtract_z.first.max_bound"
+                        },
+                        {
+                            "source": "create_mesh_cube.cube_mesh",
+                            "target": ".bounding_box"
+                        },
+                        {
+                            "source": "divide_y.output",
+                            "target": "scalar_to_vector.y"
+                        },
+                        {
+                            "source": "divide_z.output",
+                            "target": "scalar_to_vector.z"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "vector3_to_scalar.vector3"
+                        },
+                        {
+                            "source": "scalar_to_vector.vector3",
+                            "target": "create_mesh_cube.position"
+                        },
+                        {
+                            "source": "subtract_y.output",
+                            "target": "absolute_y.value"
+                        },
+                        {
+                            "source": "subtract_z.output",
+                            "target": "absolute_value_z.value"
+                        },
+                        {
+                            "source": "vector3_to_scalar.x",
+                            "target": "array_bounds_x.array"
+                        },
+                        {
+                            "source": "vector3_to_scalar.y",
+                            "target": "array_bounds_y.array"
+                        },
+                        {
+                            "source": "vector3_to_scalar.z",
+                            "target": "array_bounds_z.array"
+                        },
+                        {
+                            "source": "absolute_x.absolute_value",
+                            "target": "create_mesh_cube.width"
+                        },
+                        {
+                            "source": "add_x.output",
+                            "target": "divide_x.first.output1"
+                        },
+                        {
+                            "source": "array_bounds_x.min_bound",
+                            "target": "add_x.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_x.min_bound",
+                            "target": "subtract_x.first.minimum"
+                        },
+                        {
+                            "source": "array_bounds_x.max_bound",
+                            "target": "add_x.first.max_bound"
+                        },
+                        {
+                            "source": "array_bounds_x.max_bound",
+                            "target": "subtract_x.first.maximum"
+                        },
+                        {
+                            "source": "divide_x.output",
+                            "target": "scalar_to_vector.x"
+                        },
+                        {
+                            "source": "subtract_x.output",
+                            "target": "absolute_x.value"
+                        },
+                        {
+                            "source": "value.output",
+                            "target": "divide_x.first.output2"
+                        },
+                        {
+                            "source": "value.output",
+                            "target": "divide_y.first.output2"
+                        },
+                        {
+                            "source": "value.output",
+                            "target": "divide_z.first.output2"
+                        },
+                        {
+                            "source": ".mesh",
+                            "target": "get_point_position.geometry"
+                        }
+                    ],
+                    "values": [
+                        {
+                            "valueName": "create_mesh_cube.length",
+                            "valueType": "float",
+                            "value": "4f"
+                        },
+                        {
+                            "valueName": "create_mesh_cube.width",
+                            "valueType": "float",
+                            "value": "20f"
+                        },
+                        {
+                            "valueName": "create_mesh_cube.height",
+                            "valueType": "float",
+                            "value": "500f"
+                        },
+                        {
+                            "valueName": "create_mesh_cube.position",
+                            "valueType": "Math::float3",
+                            "value": {
+                                "x": "0f",
+                                "y": "0f",
+                                "z": "0f"
+                            }
+                        },
+                        {
+                            "valueName": "create_mesh_cube.up_axis",
+                            "valueType": "Math::float3",
+                            "value": {
+                                "x": "0f",
+                                "y": "1f",
+                                "z": "0f"
+                            }
+                        },
+                        {
+                            "valueName": "create_mesh_cube.base_to_pivot",
+                            "valueType": "bool",
+                            "value": "false"
+                        },
+                        {
+                            "valueName": "value.value",
+                            "valueType": "float",
+                            "value": "2f"
+                        }
+                    ],
+                    "reservedNodeNames": [
+                        {
+                            "name": "input"
+                        },
+                        {
+                            "name": "output"
+                        }
+                    ]
+                },
+                {
+                    "name": "diagnostic_sphere",
+                    "uriImported": "file:///biomes_asset.json",
+                    "metadata": [
+                        {
+                            "metaName": "io_nodes",
+                            "metadata": [
+                                {
+                                    "metaName": "io_inodes",
+                                    "metadata": [
+                                        {
+                                            "metaName": "input",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "DisplayMode",
+                                                    "metaType": "string",
+                                                    "metaValue": "2"
+                                                },
+                                                {
+                                                    "metaName": "LayoutPos",
+                                                    "metaType": "string",
+                                                    "metaValue": "-2924.75 26.1282"
+                                                },
+                                                {
+                                                    "metaName": "io_ports",
+                                                    "metadata": [
+                                                        {
+                                                            "metaName": "geometry"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "metaName": "io_onodes",
+                                    "metadata": [
+                                        {
+                                            "metaName": "output",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "DisplayMode",
+                                                    "metaType": "string",
+                                                    "metaValue": "2"
+                                                },
+                                                {
+                                                    "metaName": "LayoutPos",
+                                                    "metaType": "string",
+                                                    "metaValue": "1174.29 57.5387"
+                                                },
+                                                {
+                                                    "metaName": "io_ports",
+                                                    "metadata": [
+                                                        {
+                                                            "metaName": "diagnostic_sphere"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "backdrop",
+                            "metadata": [
+                                {
+                                    "metaName": "type",
+                                    "metaType": "string",
+                                    "metaValue": "backdrop"
+                                },
+                                {
+                                    "metaName": "text",
+                                    "metaType": "string",
+                                    "metaValue": "Z\n"
+                                },
+                                {
+                                    "metaName": "coords",
+                                    "metaType": "string",
+                                    "metaValue": "-1882.7 518.839 1121.69 492.546"
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "backdrop1",
+                            "metadata": [
+                                {
+                                    "metaName": "type",
+                                    "metaType": "string",
+                                    "metaValue": "backdrop"
+                                },
+                                {
+                                    "metaName": "text",
+                                    "metaType": "string",
+                                    "metaValue": "Y"
+                                },
+                                {
+                                    "metaName": "coords",
+                                    "metaType": "string",
+                                    "metaValue": "-1861.39 -101.495 1170.39 498.789"
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "backdrop2",
+                            "metadata": [
+                                {
+                                    "metaName": "type",
+                                    "metaType": "string",
+                                    "metaValue": "backdrop"
+                                },
+                                {
+                                    "metaName": "text",
+                                    "metaType": "string",
+                                    "metaValue": "X"
+                                },
+                                {
+                                    "metaName": "coords",
+                                    "metaType": "string",
+                                    "metaValue": "-1796.58 -638.697 1206.88 478.753"
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "_recentNode_",
+                            "metaType": "string",
+                            "metaValue": "BifrostGraph,Core::Graph,pass"
+                        },
+                        {
+                            "metaName": "_recentNode_",
+                            "metaType": "string",
+                            "metaValue": "BifrostGraph,Core::Math,max"
+                        },
+                        {
+                            "metaName": "_recentNode_",
+                            "metaType": "string",
+                            "metaValue": "BifrostGraph,Core::Conversion,scalar_to_vector3"
+                        },
+                        {
+                            "metaName": "_recentNode_",
+                            "metaType": "string",
+                            "metaValue": "BifrostGraph,Geometry::Properties,get_point_position"
+                        },
+                        {
+                            "metaName": "_recentNode_",
+                            "metaType": "string",
+                            "metaValue": "BifrostGraph,Core::Conversion,vector3_to_scalar"
+                        },
+                        {
+                            "metaName": "ViewportRect",
+                            "metaType": "string",
+                            "metaValue": "-3094.68 -173.023 1464.47 909.027"
+                        }
+                    ],
+                    "ports": [
+                        {
+                            "portName": "diagnostic_sphere",
+                            "portDirection": "output",
+                            "portType": "Amino::Object"
+                        },
+                        {
+                            "portName": "geometry",
+                            "portDirection": "input",
+                            "portType": "Amino::Object"
+                        }
+                    ],
+                    "compounds": [
+                        {
+                            "name": "diagnostic_material",
+                            "uriImported": "file:///biomes_asset.json",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-489.445 -307.905"
+                                },
+                                {
+                                    "metaName": "UILayout",
+                                    "metaType": "string",
+                                    "metaValue": "{\n    \"NodeLayout\": {\n        \"hideUndeclaredPorts\": false,\n        \"items\": [\n            {\n                \"port\": \"geometry\"\n            },\n            {\n                \"port\": \"emission_color\"\n            },\n            {\n                \"expanded\": false,\n                \"group\": \"Data\",\n                \"items\": [\n                    {\n                        \"port\": \"component\"\n                    }\n                ]\n            },\n            {\n                \"expanded\": false,\n                \"group\": \"data\"\n            },\n            {\n                \"expanded\": false,\n                \"group\": \"Shader\",\n                \"items\": [\n                    {\n                        \"port\": \"diffuse\"\n                    },\n                    {\n                        \"port\": \"specular\"\n                    },\n                    {\n                        \"port\": \"emission\"\n                    }\n                ]\n            }\n        ]\n    }\n}\n"
+                                },
+                                {
+                                    "metaName": "ViewportRect",
+                                    "metaType": "string",
+                                    "metaValue": "-936.47 -267.149 1848.13 1257.17"
+                                },
+                                {
+                                    "metaName": "_recentNode_",
+                                    "metaType": "string",
+                                    "metaValue": "BifrostGraph,Rendering::Materials,standard_surface_mat"
+                                },
+                                {
+                                    "metaName": "_recentNode_",
+                                    "metaType": "string",
+                                    "metaValue": "BifrostGraph,Rendering::Materials,set_geo_property_reference"
+                                },
+                                {
+                                    "metaName": "_recentNode_",
+                                    "metaType": "string",
+                                    "metaValue": "BifrostGraph,Rendering::Materials,assign_material"
+                                },
+                                {
+                                    "metaName": "_recentNode_",
+                                    "metaType": "string",
+                                    "metaValue": "BifrostGraph,Geometry::Properties,set_geo_property"
+                                },
+                                {
+                                    "metaName": "_recentNode_",
+                                    "metaType": "string",
+                                    "metaValue": "BifrostGraph,Geometry::Common,interpret_auto_port_as_vector"
+                                },
+                                {
+                                    "metaName": "PortExpandedState",
+                                    "metadata": [
+                                        {
+                                            "metaName": "Data",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        },
+                                        {
+                                            "metaName": "Shader",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "metaName": "io_nodes",
+                                    "metadata": [
+                                        {
+                                            "metaName": "io_inodes",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "input",
+                                                    "metadata": [
+                                                        {
+                                                            "metaName": "DisplayMode",
+                                                            "metaType": "string",
+                                                            "metaValue": "2"
+                                                        },
+                                                        {
+                                                            "metaName": "LayoutPos",
+                                                            "metaType": "string",
+                                                            "metaValue": "-1028.4 18.9194"
+                                                        },
+                                                        {
+                                                            "metaName": "io_ports",
+                                                            "metadata": [
+                                                                {
+                                                                    "metaName": "geometry"
+                                                                },
+                                                                {
+                                                                    "metaName": "diffuse_color"
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "metaName": "io_onodes",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "output",
+                                                    "metadata": [
+                                                        {
+                                                            "metaName": "DisplayMode",
+                                                            "metaType": "string",
+                                                            "metaValue": "2"
+                                                        },
+                                                        {
+                                                            "metaName": "LayoutPos",
+                                                            "metaType": "string",
+                                                            "metaValue": "702.888 -207.099"
+                                                        },
+                                                        {
+                                                            "metaName": "io_ports",
+                                                            "metadata": [
+                                                                {
+                                                                    "metaName": "geometry_with_material"
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "ports": [
+                                {
+                                    "portName": "geometry",
+                                    "portDirection": "input",
+                                    "portType": "Amino::Object"
+                                },
+                                {
+                                    "portName": "diffuse_color",
+                                    "portDirection": "input"
+                                },
+                                {
+                                    "portName": "geometry_with_material",
+                                    "portDirection": "output"
+                                }
+                            ],
+                            "compoundNodes": [
+                                {
+                                    "nodeName": "interpret_auto_port_as_vector",
+                                    "nodeType": "Geometry::Common::interpret_auto_port_as_vector",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "2"
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "-415.483 -38.0109"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nodeName": "set_geo_property",
+                                    "nodeType": "Geometry::Properties::set_geo_property",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "2"
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "-110.883 -252.292"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nodeName": "assign_material",
+                                    "nodeType": "Rendering::Materials::assign_material",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "2"
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "375.132 -125.674"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nodeName": "set_geo_property_reference",
+                                    "nodeType": "Rendering::Materials::set_geo_property_reference",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "2"
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "101.537 161.053"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nodeName": "standard_surface_mat1",
+                                    "nodeType": "Rendering::Materials::standard_surface_mat",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "0"
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "-181.308 207.585"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "connections": [
+                                {
+                                    "source": "interpret_auto_port_as_vector.data",
+                                    "target": "set_geo_property.data"
+                                },
+                                {
+                                    "source": "set_geo_property.out_geometry",
+                                    "target": "assign_material.geometry"
+                                },
+                                {
+                                    "source": "assign_material.out_geometry",
+                                    "target": ".geometry_with_material"
+                                },
+                                {
+                                    "source": "set_geo_property_reference.out_material_definition",
+                                    "target": "assign_material.surface_material"
+                                },
+                                {
+                                    "source": "standard_surface_mat1.standard_surface",
+                                    "target": "set_geo_property_reference.material_definition"
+                                },
+                                {
+                                    "source": ".geometry",
+                                    "target": "interpret_auto_port_as_vector.geometry"
+                                },
+                                {
+                                    "source": ".geometry",
+                                    "target": "set_geo_property.geometry"
+                                },
+                                {
+                                    "source": ".diffuse_color",
+                                    "target": "interpret_auto_port_as_vector.interpreted_vector_port"
+                                }
+                            ],
+                            "values": [
+                                {
+                                    "valueName": "interpret_auto_port_as_vector.geometry_component",
+                                    "valueType": "string",
+                                    "value": "point_component"
+                                },
+                                {
+                                    "valueName": "interpret_auto_port_as_vector.position_property",
+                                    "valueType": "string",
+                                    "value": "point_position"
+                                },
+                                {
+                                    "valueName": "interpret_auto_port_as_vector.indices",
+                                    "valueType": "array<long>",
+                                    "value": []
+                                },
+                                {
+                                    "valueName": "set_geo_property.property",
+                                    "valueType": "string",
+                                    "value": "point_color"
+                                },
+                                {
+                                    "valueName": "set_geo_property.target",
+                                    "valueType": "string",
+                                    "value": "point_component"
+                                },
+                                {
+                                    "valueName": "assign_material.geometry",
+                                    "valueType": "Amino::Object",
+                                    "value": {}
+                                },
+                                {
+                                    "valueName": "assign_material.set_surface",
+                                    "valueType": "bool",
+                                    "value": "true"
+                                },
+                                {
+                                    "valueName": "assign_material.set_displacement",
+                                    "valueType": "bool",
+                                    "value": "true"
+                                },
+                                {
+                                    "valueName": "assign_material.set_volume",
+                                    "valueType": "bool",
+                                    "value": "true"
+                                },
+                                {
+                                    "valueName": "set_geo_property_reference.material_definition",
+                                    "valueType": "Amino::Object",
+                                    "value": {}
+                                },
+                                {
+                                    "valueName": "set_geo_property_reference.material_property",
+                                    "valueType": "string",
+                                    "value": "base_color"
+                                },
+                                {
+                                    "valueName": "set_geo_property_reference.geo_property",
+                                    "valueType": "string",
+                                    "value": "point_color"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.name",
+                                    "valueType": "string",
+                                    "value": ""
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.base",
+                                    "valueType": "float",
+                                    "value": "1f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.base_color",
+                                    "valueType": "Math::float3",
+                                    "value": {
+                                        "x": "0.5f",
+                                        "y": "0.5f",
+                                        "z": "0.5f"
+                                    }
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.metalness",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.specular",
+                                    "valueType": "float",
+                                    "value": "1f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.specular_color",
+                                    "valueType": "Math::float3",
+                                    "value": {
+                                        "x": "1f",
+                                        "y": "1f",
+                                        "z": "1f"
+                                    }
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.specular_roughness",
+                                    "valueType": "float",
+                                    "value": "0.200000003f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.specular_IOR",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.specular_anisotropy",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.specular_rotation",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.transmission",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.transmission_color",
+                                    "valueType": "Math::float3",
+                                    "value": {
+                                        "x": "1f",
+                                        "y": "1f",
+                                        "z": "1f"
+                                    }
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.transmission_depth",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.transmission_scatter_anisotropy",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.transmission_dispersion",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.transmission_extra_roughness",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.transmit_aovs",
+                                    "valueType": "bool",
+                                    "value": "false"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.subsurface",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.subsurface_color",
+                                    "valueType": "Math::float3",
+                                    "value": {
+                                        "x": "1f",
+                                        "y": "1f",
+                                        "z": "1f"
+                                    }
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.subsurface_radius",
+                                    "valueType": "Math::float3",
+                                    "value": {
+                                        "x": "1f",
+                                        "y": "1f",
+                                        "z": "1f"
+                                    }
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.subsurface_scale",
+                                    "valueType": "float",
+                                    "value": "1f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.subsurface_anisotropy",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.subsurface_type",
+                                    "valueType": "char",
+                                    "value": "0"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.coat",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.coat_color",
+                                    "valueType": "Math::float3",
+                                    "value": {
+                                        "x": "1f",
+                                        "y": "1f",
+                                        "z": "1f"
+                                    }
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.coat_roughness",
+                                    "valueType": "float",
+                                    "value": "0.100000001f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.coat_IOR",
+                                    "valueType": "float",
+                                    "value": "1.5f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.coat_anisotropy",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.coat_rotation",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.sheen",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.sheen_color",
+                                    "valueType": "Math::float3",
+                                    "value": {
+                                        "x": "0f",
+                                        "y": "0f",
+                                        "z": "0f"
+                                    }
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.sheen_roughness",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.emission",
+                                    "valueType": "float",
+                                    "value": "0f"
+                                },
+                                {
+                                    "valueName": "standard_surface_mat1.emission_color",
+                                    "valueType": "Math::float3",
+                                    "value": {
+                                        "x": "0f",
+                                        "y": "0f",
+                                        "z": "0f"
+                                    }
+                                }
+                            ],
+                            "reservedNodeNames": [
+                                {
+                                    "name": "input"
+                                },
+                                {
+                                    "name": "output"
+                                }
+                            ]
+                        }
+                    ],
+                    "compoundNodes": [
+                        {
+                            "nodeName": "change_range",
+                            "nodeType": "Core::Math::change_range",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "317.957 282.623"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "create_mesh_sphere",
+                            "nodeType": "Modeling::Primitive::create_mesh_sphere",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "PortExpandedState",
+                                    "metadata": [
+                                        {
+                                            "metaName": "Dimensions",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        },
+                                        {
+                                            "metaName": "Transform",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-250.456 91.5812"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "get_point_position",
+                            "nodeType": "Geometry::Properties::get_point_position",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "27.7356 430.843"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "power",
+                            "nodeType": "Core::Math::power",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "612.602 294.573"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "diagnostic_material",
+                            "nodeType": "diagnostic_material",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "UILayout",
+                                    "metaType": "string",
+                                    "metaValue": "{\n    \"NodeLayout\": {\n        \"hideUndeclaredPorts\": false,\n        \"items\": [\n            {\n                \"port\": \"geometry\"\n            },\n            {\n                \"port\": \"diffuse_color\"\n            },\n            {\n                \"expanded\": false,\n                \"group\": \"Data\",\n                \"items\": [\n                    {\n                        \"port\": \"component\"\n                    }\n                ]\n            },\n            {\n                \"expanded\": false,\n                \"group\": \"data\"\n            },\n            {\n                \"expanded\": false,\n                \"group\": \"Shader\",\n                \"items\": [\n                    {\n                        \"port\": \"diffuse\"\n                    },\n                    {\n                        \"port\": \"specular\"\n                    },\n                    {\n                        \"port\": \"emission\"\n                    }\n                ]\n            }\n        ]\n    }\n}\n"
+                                },
+                                {
+                                    "metaName": "PortExpandedState",
+                                    "metadata": [
+                                        {
+                                            "metaName": "Shader",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "861.618 57.76"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "absolute_value_z",
+                            "nodeType": "Core::Math::absolute_value",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1035.54 761.621"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "divide_z",
+                            "nodeType": "Core::Math::divide",
+                            "multiInPortNames": [
+                                "output1",
+                                "output2"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1113.72 546.141"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "subtract_z",
+                            "nodeType": "Core::Math::subtract",
+                            "multiInPortNames": [
+                                "max_bound",
+                                "min_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1478.5 754.531"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "add_z",
+                            "nodeType": "Core::Math::add",
+                            "multiInPortNames": [
+                                "min_bound",
+                                "max_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1481.23 549.08"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "add_y",
+                            "nodeType": "Core::Math::add",
+                            "multiInPortNames": [
+                                "min_bound",
+                                "max_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1525.16 57.9082"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "divide_y",
+                            "nodeType": "Core::Math::divide",
+                            "multiInPortNames": [
+                                "output1",
+                                "output2"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-970.843 -85.3654"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "value",
+                            "valueType": "float",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "valuenode_defaultvalue",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-2124.12 256.899"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "absolute_x",
+                            "nodeType": "Core::Math::absolute_value",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-894.212 -571.46"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "divide_x",
+                            "nodeType": "Core::Math::divide",
+                            "multiInPortNames": [
+                                "output1",
+                                "output2"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-920.661 -358.581"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "add_x",
+                            "nodeType": "Core::Math::add",
+                            "multiInPortNames": [
+                                "min_bound",
+                                "max_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1485.47 -529.781"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "subtract_x",
+                            "nodeType": "Core::Math::subtract",
+                            "multiInPortNames": [
+                                "maximum",
+                                "minimum"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1155.6 -566.311"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "array_bounds_y",
+                            "nodeType": "Core::Array::array_bounds",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1815.46 -7.30051"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "array_bounds_x",
+                            "nodeType": "Core::Array::array_bounds",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1756.73 -480.6"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "array_bounds_z",
+                            "nodeType": "Core::Array::array_bounds",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1809.41 662.864"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "vector3_to_scalar",
+                            "nodeType": "Core::Conversion::vector3_to_scalar",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-2261.8 -57.1337"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "get_point_position1",
+                            "nodeType": "Geometry::Properties::get_point_position",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-2612.3 15.3238"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "absolute_y",
+                            "nodeType": "Core::Math::absolute_value",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-969.03 153.968"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "subtract_y",
+                            "nodeType": "Core::Math::subtract",
+                            "multiInPortNames": [
+                                "max_bound",
+                                "min_bound"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-1230.61 37.7599"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "scalar_to_vector3",
+                            "nodeType": "Core::Conversion::scalar_to_vector3",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-532.497 43.2755"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "max",
+                            "nodeType": "Core::Math::max",
+                            "multiInPortNames": [
+                                "absolute_value",
+                                "absolute_value1",
+                                "absolute_value2"
+                            ],
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-528.596 348.321"
+                                }
+                            ]
+                        },
+                        {
+                            "nodeName": "origin_mesh_sphere",
+                            "nodeType": "Modeling::Primitive::create_mesh_sphere",
+                            "metadata": [
+                                {
+                                    "metaName": "DisplayMode",
+                                    "metaType": "string",
+                                    "metaValue": "2"
+                                },
+                                {
+                                    "metaName": "PortExpandedState",
+                                    "metadata": [
+                                        {
+                                            "metaName": "Dimensions",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        },
+                                        {
+                                            "metaName": "Transform",
+                                            "metaType": "string",
+                                            "metaValue": "1"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "metaName": "LayoutPos",
+                                    "metaType": "string",
+                                    "metaValue": "-251.271 461.102"
+                                }
+                            ]
+                        }
+                    ],
+                    "connections": [
+                        {
+                            "source": "change_range.result",
+                            "target": "power.base"
+                        },
+                        {
+                            "source": "get_point_position.point_position",
+                            "target": "change_range.value"
+                        },
+                        {
+                            "source": "power.power",
+                            "target": "diagnostic_material.diffuse_color"
+                        },
+                        {
+                            "source": "diagnostic_material.geometry_with_material",
+                            "target": ".diagnostic_sphere"
+                        },
+                        {
+                            "source": "subtract_z.output",
+                            "target": "absolute_value_z.value"
+                        },
+                        {
+                            "source": "add_z.output",
+                            "target": "divide_z.first.output1"
+                        },
+                        {
+                            "source": "add_y.output",
+                            "target": "divide_y.first.output1"
+                        },
+                        {
+                            "source": "value.output",
+                            "target": "divide_x.first.output2"
+                        },
+                        {
+                            "source": "value.output",
+                            "target": "divide_y.first.output2"
+                        },
+                        {
+                            "source": "value.output",
+                            "target": "divide_z.first.output2"
+                        },
+                        {
+                            "source": "add_x.output",
+                            "target": "divide_x.first.output1"
+                        },
+                        {
+                            "source": "subtract_x.output",
+                            "target": "absolute_x.value"
+                        },
+                        {
+                            "source": "array_bounds_y.min_bound",
+                            "target": "add_y.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_y.max_bound",
+                            "target": "add_y.first.max_bound"
+                        },
+                        {
+                            "source": "array_bounds_x.min_bound",
+                            "target": "add_x.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_x.min_bound",
+                            "target": "subtract_x.first.minimum"
+                        },
+                        {
+                            "source": "array_bounds_x.max_bound",
+                            "target": "add_x.first.max_bound"
+                        },
+                        {
+                            "source": "array_bounds_x.max_bound",
+                            "target": "subtract_x.first.maximum"
+                        },
+                        {
+                            "source": "array_bounds_z.min_bound",
+                            "target": "add_z.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_z.min_bound",
+                            "target": "subtract_z.first.min_bound"
+                        },
+                        {
+                            "source": "array_bounds_z.max_bound",
+                            "target": "add_z.first.max_bound"
+                        },
+                        {
+                            "source": "array_bounds_z.max_bound",
+                            "target": "subtract_z.first.max_bound"
+                        },
+                        {
+                            "source": ".geometry",
+                            "target": "get_point_position1.geometry"
+                        },
+                        {
+                            "source": "get_point_position1.point_position",
+                            "target": "vector3_to_scalar.vector3"
+                        },
+                        {
+                            "source": "vector3_to_scalar.x",
+                            "target": "array_bounds_x.array"
+                        },
+                        {
+                            "source": "vector3_to_scalar.y",
+                            "target": "array_bounds_y.array"
+                        },
+                        {
+                            "source": "vector3_to_scalar.z",
+                            "target": "array_bounds_z.array"
+                        },
+                        {
+                            "source": "subtract_y.output",
+                            "target": "absolute_y.value"
+                        },
+                        {
+                            "source": "array_bounds_y.max_bound",
+                            "target": "subtract_y.first.max_bound"
+                        },
+                        {
+                            "source": "array_bounds_y.min_bound",
+                            "target": "subtract_y.first.min_bound"
+                        },
+                        {
+                            "source": "divide_x.output",
+                            "target": "scalar_to_vector3.x"
+                        },
+                        {
+                            "source": "divide_y.output",
+                            "target": "scalar_to_vector3.y"
+                        },
+                        {
+                            "source": "divide_z.output",
+                            "target": "scalar_to_vector3.z"
+                        },
+                        {
+                            "source": "scalar_to_vector3.vector3",
+                            "target": "create_mesh_sphere.position"
+                        },
+                        {
+                            "source": "absolute_x.absolute_value",
+                            "target": "max.first.absolute_value"
+                        },
+                        {
+                            "source": "absolute_y.absolute_value",
+                            "target": "max.first.absolute_value1"
+                        },
+                        {
+                            "source": "absolute_value_z.absolute_value",
+                            "target": "max.first.absolute_value2"
+                        },
+                        {
+                            "source": "max.maximum",
+                            "target": "create_mesh_sphere.radius"
+                        },
+                        {
+                            "source": "create_mesh_sphere.sphere_mesh",
+                            "target": "diagnostic_material.geometry"
+                        },
+                        {
+                            "source": "origin_mesh_sphere.sphere_mesh",
+                            "target": "get_point_position.geometry"
+                        }
+                    ],
+                    "values": [
+                        {
+                            "valueName": "change_range.from_start",
+                            "valueType": "float",
+                            "value": "-1f"
+                        },
+                        {
+                            "valueName": "change_range.from_end",
+                            "valueType": "float",
+                            "value": "1f"
+                        },
+                        {
+                            "valueName": "change_range.to_end",
+                            "valueType": "float",
+                            "value": "1f"
+                        },
+                        {
+                            "valueName": "change_range.clamp",
+                            "valueType": "bool",
+                            "value": "true"
+                        },
+                        {
+                            "valueName": "create_mesh_sphere.radius",
+                            "valueType": "float",
+                            "value": "1f"
+                        },
+                        {
+                            "valueName": "create_mesh_sphere.height_segments",
+                            "valueType": "int",
+                            "value": "12L"
+                        },
+                        {
+                            "valueName": "create_mesh_sphere.axis_segments",
+                            "valueType": "int",
+                            "value": "12L"
+                        },
+                        {
+                            "valueName": "create_mesh_sphere.position",
+                            "valueType": "Math::float3",
+                            "value": {
+                                "x": "0f",
+                                "y": "0f",
+                                "z": "0f"
+                            }
+                        },
+                        {
+                            "valueName": "create_mesh_sphere.up_axis",
+                            "valueType": "Math::float3",
+                            "value": {
+                                "x": "0f",
+                                "y": "1f",
+                                "z": "0f"
+                            }
+                        },
+                        {
+                            "valueName": "create_mesh_sphere.base_to_pivot",
+                            "valueType": "bool",
+                            "value": "false"
+                        },
+                        {
+                            "valueName": "power.exponent",
+                            "valueType": "float",
+                            "value": "2.20000005f"
+                        },
+                        {
+                            "valueName": "value.value",
+                            "valueType": "float",
+                            "value": "2f"
+                        },
+                        {
+                            "valueName": "origin_mesh_sphere.radius",
+                            "valueType": "float",
+                            "value": "1f"
+                        },
+                        {
+                            "valueName": "origin_mesh_sphere.height_segments",
+                            "valueType": "int",
+                            "value": "12L"
+                        },
+                        {
+                            "valueName": "origin_mesh_sphere.axis_segments",
+                            "valueType": "int",
+                            "value": "12L"
+                        },
+                        {
+                            "valueName": "origin_mesh_sphere.position",
+                            "valueType": "Math::float3",
+                            "value": {
+                                "x": "0f",
+                                "y": "0f",
+                                "z": "0f"
+                            }
+                        },
+                        {
+                            "valueName": "origin_mesh_sphere.up_axis",
+                            "valueType": "Math::float3",
+                            "value": {
+                                "x": "0f",
+                                "y": "1f",
+                                "z": "0f"
+                            }
+                        },
+                        {
+                            "valueName": "origin_mesh_sphere.base_to_pivot",
+                            "valueType": "bool",
+                            "value": "false"
+                        }
+                    ],
+                    "reservedNodeNames": [
+                        {
+                            "name": "input"
+                        },
+                        {
+                            "name": "output"
+                        }
+                    ]
+                }
+            ],
+            "compoundNodes": [
+                {
+                    "nodeName": "merge_geometry",
+                    "nodeType": "Modeling::Common::merge_geometry",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-1228.42 -39.8157"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "build_array",
+                    "nodeType": "Core::Array::build_array",
+                    "multiInPortNames": [
+                        "input"
+                    ],
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-1536.76 -13.3899"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "set_Arnold_mesh_settings",
+                    "nodeType": "Rendering::Arnold::set_Arnold_mesh_settings",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-786.739 -60.4673"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "create_empty_volume",
+                    "nodeType": "Geometry::Volume::create_empty_volume",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-238.815 -168.518"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "visibility",
+                    "nodeType": "Core::Logic::if",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "201.338 -159.576"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "wireframe_from_cube",
+                    "nodeType": "wireframe_from_cube",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-745.84 320.506"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "make_bouding_box",
+                    "nodeType": "make_bouding_box",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-986.36 329.583"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "probability",
+                    "valueType": "float",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-378.97 77.8526"
+                        },
+                        {
+                            "metaName": "valuenode_defaultvalue",
+                            "metaType": "string",
+                            "metaValue": "10000"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "diagnostic_sphere",
+                    "nodeType": "diagnostic_sphere",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-738.586 665.528"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "display_types",
+                    "nodeType": "Core::Array::build_array",
+                    "multiInPortNames": [
+                        "out_mesh",
+                        "wireframe",
+                        "diagnostic_sphere"
+                    ],
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-265.55 316.77"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "display",
+                    "nodeType": "Core::Array::get_from_array",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "10.0381 328.849"
+                        }
+                    ]
+                }
+            ],
+            "connections": [
+                {
+                    "source": ".input",
+                    "target": "build_array.first.input"
+                },
+                {
+                    "source": "build_array.array",
+                    "target": "merge_geometry.geometry"
+                },
+                {
+                    "source": "merge_geometry.merged",
+                    "target": "set_Arnold_mesh_settings.mesh"
+                },
+                {
+                    "source": "create_empty_volume.volume",
+                    "target": "visibility.false_case"
+                },
+                {
+                    "source": "visibility.output",
+                    "target": ".geometry"
+                },
+                {
+                    "source": "make_bouding_box.bounding_box",
+                    "target": "wireframe_from_cube.geometry"
+                },
+                {
+                    "source": "merge_geometry.merged",
+                    "target": "make_bouding_box.mesh"
+                },
+                {
+                    "source": "probability.output",
+                    "target": ".probability"
+                },
+                {
+                    "source": "display_types.array",
+                    "target": "display.array"
+                },
+                {
+                    "source": "display.value",
+                    "target": "visibility.true_case"
+                },
+                {
+                    "source": "merge_geometry.merged",
+                    "target": "diagnostic_sphere.geometry"
+                },
+                {
+                    "source": "set_Arnold_mesh_settings.out_mesh",
+                    "target": "display_types.first.out_mesh"
+                },
+                {
+                    "source": "wireframe_from_cube.wireframe",
+                    "target": "display_types.first.wireframe"
+                },
+                {
+                    "source": "diagnostic_sphere.diagnostic_sphere",
+                    "target": "display_types.first.diagnostic_sphere"
+                }
+            ],
+            "values": [
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_type",
+                    "valueType": "Rendering::Arnold::SubdivType",
+                    "value": "Catmull-Clark"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_adaptive_error",
+                    "valueType": "float",
+                    "value": "0f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_adaptive_metric",
+                    "valueType": "Rendering::Arnold::SubdivAdaptiveMetric",
+                    "value": "Auto"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_adaptive_space",
+                    "valueType": "Rendering::Arnold::SubdivAdaptiveSpace",
+                    "value": "Raster"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_frustum_ignore",
+                    "valueType": "bool",
+                    "value": "false"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_uv_smoothing",
+                    "valueType": "Rendering::Arnold::SubdivUVSmoothing",
+                    "value": "Pin Corners"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_smooth_derivs",
+                    "valueType": "bool",
+                    "value": "false"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.disp_padding",
+                    "valueType": "float",
+                    "value": "0f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.disp_height",
+                    "valueType": "float",
+                    "value": "1f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.disp_zero_value",
+                    "valueType": "float",
+                    "value": "0f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.disp_autobump",
+                    "valueType": "bool",
+                    "value": "false"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.autobump_visibility_by_ray_type",
+                    "valueType": "uchar",
+                    "value": "255"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.smoothing",
+                    "valueType": "bool",
+                    "value": "true"
+                },
+                {
+                    "valueName": "visibility.condition",
+                    "valueType": "bool",
+                    "value": "true"
+                },
+                {
+                    "valueName": "wireframe_from_cube.geometry",
+                    "valueType": "Amino::Object",
+                    "value": {}
+                },
+                {
+                    "valueName": "make_bouding_box.mesh",
+                    "valueType": "Amino::Object",
+                    "value": {}
+                },
+                {
+                    "valueName": "probability.value",
+                    "valueType": "float",
+                    "value": "10000f"
+                },
+                {
+                    "valueName": "diagnostic_sphere.geometry",
+                    "valueType": "Amino::Object",
+                    "value": {}
+                },
+                {
+                    "valueName": "display.index",
+                    "valueType": "long",
+                    "value": "0"
+                }
+            ],
+            "reservedNodeNames": [
+                {
+                    "name": "input"
+                },
+                {
+                    "name": "output"
+                }
+            ]
+        }
+    ]
+}

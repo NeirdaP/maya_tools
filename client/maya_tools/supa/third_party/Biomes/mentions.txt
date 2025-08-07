@@ -1,0 +1,11 @@
+- pixel planet generator
+- flaticon:
+	- Freepik
+	- Google
+	- toempong
+	- Trinh Ho
+	- kmg design
+	- Smashicons
+	- Xinh Studio
+
+- pngfind

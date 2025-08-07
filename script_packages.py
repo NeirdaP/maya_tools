@@ -2,8 +2,8 @@ import os
 from pathlib import Path
 from typing import Tuple
 
-from smks_core.pipe.path_tools import (check_paths, get_path_from_file,
-                                       add_paths_to_sys_path)
+from smks_core.src.pipe.path_tools import (get_path_from_file,
+                                           add_paths_to_sys_path, check_paths)
 
 
 def get_script_paths(path: Path) -> Tuple[Path, Path]:
@@ -36,8 +36,10 @@ def install_script_packages():
     script_paths = get_script_paths(path)
     add_paths_to_sys_path(script_paths)
 
-    import supa
+    import maya_tools
     import smks_core
+    import pymonk
 
-    print(f'\tsupa: {supa}')
+    print(f'\tmaya_tools: {maya_tools}')
     print(f'\tsmks_core: {smks_core}')
+    print(f'\tpymonk: {pymonk}')

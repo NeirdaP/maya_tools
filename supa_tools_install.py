@@ -6,6 +6,7 @@ import sys
 import importlib
 import functools
 
+
 from module_tools import remove_modules_from_packages
 
 from six import exec_
@@ -19,8 +20,8 @@ try:
 except ImportError:
     from shiboken2 import wrapInstance
 
-from supa import resources
-from supa.resources import icons, MissingResourceError
+from maya_tools.supa import resources, tools
+from maya_tools.supa.resources.exceptions import MissingResourceError
 from layout import FlowLayout
 
 
@@ -335,7 +336,6 @@ class ToolsTab(QtWidgets.QTabWidget):
             return len(existing_tools)
 
     def rebuild(self):
-        from supa import tools
 
         while self.count():
             self.removeTab(0)

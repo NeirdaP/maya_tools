@@ -1,0 +1,979 @@
+/*
+-----------------------------------------------------------------//
+-----------------------------------------------------------------//
+	SCRIPT:	"renderPreset_V04.mel"
+	AUTHOR:	LE THANH LAM
+			E_Mail : LAM@SUPAMONKS.COM
+			SiteWeb : WWW.SUPAMONKS.COM
+	DATE:		03/09/2012
+
+	DESCRIPTION:	renderPreset_V04();
+	
+	TO LAUNCH PROCEDURE: renderPreset_V04();
+	
+	-VERSION 1: 
+	-----------
+	- Script servant a exporter et loader des Set de Light
+	Il créera un groupe : "_SET_LIGHTING_" ( si il n'existe pas deja ) 
+	Mettre tous les objets, lumieres que vous voulez exporter dedans.
+	-NE MARCHE QU'AVEC VRAY pour l'instant.
+	
+	-VERSION 2: 
+	-----------
+	- detect tous les dossiers users dans lesquels il y a deja un repertoire "renderPreset" 
+	et permet de loader des presets de n'importe quels de ces repertoires.
+	
+	-VERSION 3: 
+	-----------
+	- Rajout de l'option pour effacer les noeuds du set lighting ( il se peut qu'il vire plus de noeud que prevu )
+
+	-VERSION 4: 
+	-----------
+	- correction du bug ou on ne pouvait pas connecter le meme noeud dans chaques attribut de l'environement ( GI, reflec, refract Background )
+	Maintenant on exporte directement le noeud "vraysettings" avec toutes les connections puis on le réimporte , ca a pour effet d'overider les connections.
+
+-----------------------------------------------------------------//
+-----------------------------------------------------------------//
+//commande Shelf
+//--
+//
+// used to create VRaySun, VRaySunTarget, VRaySky when a button is pressed
+//   create = 0 - get existing
+//   create = 1 - get existing, if not - create
+//   create = 2 - create
+//
+global proc string vrayGetVRayNode(string $type, string $as, int $create, string $parent)
+{
+	string $vrayNode;
+	string $vrayNodeExisting[] = `ls -type $type`;
+	int $exists = size($vrayNodeExisting) != 0;
+	if ($exists && $create <= 1) {
+		$vrayNode = $vrayNodeExisting[0];
+	}
+	else if ((!$exists && $create >= 1) || $create >= 2) {
+		if (size($parent) > 0)
+			$vrayNode = `shadingNode $as $type -parent $parent`;
+		else
+			$vrayNode = `shadingNode $as $type`;
+		string $children[] = `listRelatives $vrayNode`;
+		$vrayNode = $children[0];
+	}
+
+	return $vrayNode;
+}
+
+source "renderPreset_V04.mel";
+renderPreset_V04();
+-----------------------------------------------------------------//
+-----------------------------------------------------------------//
+*/
+
+//renderPreset_V04();
+//    loadRenderPreset();
+//******************************
+//******************************
+//    renderPreset_V04()
+//******************************
+//******************************
+global proc renderPreset_V04()
+{
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+    global string $renderPreset_textScrollList;
+    global string $users_optionMenuGrp;
+ 
+    //DECLARATION DES VARIABLES
+
+    
+    //-- 
+     
+	if (`window -exists renderPreset_V04`) deleteUI renderPreset_V04;
+	$renderPreset_V04 =`window -menuBar true -title "renderPreset_V04" -rtf true renderPreset_V04` ;
+
+    columnLayout -adj 1;
+
+
+        string $users_optionMenuGrp = `optionMenuGrp -label "Users" -columnWidth 2 80 -en 1 -cc "listRenderPreset()"`;
+
+        
+separator -h 10; 
+                                          
+        string $saveRenderPreset_button = `button -label "Save New Preset" -c "saveRenderPreset(0);" -bgc 0.45 0.55 0.6`;
+        string $saveRenderPreset_button = `button -label "Overwrite selected Preset" -c "saveRenderPreset(1);" -bgc 0.65 0.75 0.8`;
+        
+separator -h 30;        
+       
+        string $renderPreset_textScrollList = `textScrollList -numberOfRows 10 -allowMultiSelection false -en 1 -sc "" -bgc 0.35 0.45 0.5`;
+
+        string $refresh_button = `button -label "delete selected Preset" -c "deletePreset();" -bgc 0.7 0.3 0.3`;  
+separator -h 5;
+        string $LOAD_button = `button -label "Load selected Render Preset" -c "loadRenderPreset();" -bgc 0.45 0.55 0.6`;
+    	string $LOAD_FROM_button = `button -en 0 -label "Load Render Preset From File" -c "loadRenderPresetFromFile()" -bgc 0.25 0.5 0.45`;
+    	
+separator -h 30;
+
+        string $refresh_button = `button -label "delete \"_SET_LIGHTING_\" " -c "deleteSetLighting();" -bgc 0.7 0.3 0.3`;     	        
+separator -h 30;
+        string $open_button = `button -label "open render Preset Folder" -c "openRenderPresetFolder();" -bgc 0.7 0.8 0.85`; 
+        string $refresh_button = `button -label "refresh" -c "listRenderPreset();" -bgc 0.7 0.8 0.85`;  
+    //PROCEDURE A LANCER
+    //--
+        init_path();
+        createRenderPresetFolder();
+        optionMenuUsers();
+        create_SET_LIGHTING_Groupe();
+        listRenderPreset();
+    //--
+    
+	showWindow $renderPreset_V04 ;
+	window -e -w 150 -h 400 $renderPreset_V04;
+
+}
+
+//########################################
+//		optionMenuUsers()
+//		# // 
+//########################################
+
+global proc optionMenuUsers()
+{
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+        global string $path;
+        global string $stockUsers[];
+        clear $stockUsers;
+        global string $users_optionMenuGrp;
+        
+    //DECLARATION DES VARIABLES
+    
+    $detectUsers = `getFileList -folder ($path)`;
+    $USER = `getenv USER`; // recuperation du nom du USER
+
+    //   $detectUsers_TPS = $detectUsers[4]
+    string $detectUsers_TPS;
+    for ($detectUsers_TPS in $detectUsers)
+    {
+        
+       if (`filetest -d ($path+$detectUsers_TPS)` || `gmatch $detectUsers_TPS $USER`)
+       {
+           $detectRenderPresetFolder = `getFileList -folder ($path+$detectUsers_TPS+"/")`;
+           
+           //   $detectRenderPresetFolder_TPS = $detectRenderPresetFolder[23]
+           string $detectRenderPresetFolder_TPS;
+           //   $detectRenderPresetFolder_TPS = $detectRenderPresetFolder[27]
+           for ($detectRenderPresetFolder_TPS in $detectRenderPresetFolder)
+           {
+               if (`filetest -d ($path+$detectUsers_TPS+"/"+$detectRenderPresetFolder_TPS)` == 1 && `gmatch $detectRenderPresetFolder_TPS "renderPreset"`)
+               {
+                  if (size(`getFileList -folder ($path+$detectUsers_TPS+"/"+$detectRenderPresetFolder_TPS+"/")`) > 0 )
+                  {
+                     $stockUsers[size($stockUsers)] = $detectUsers_TPS; 
+                  }
+                  
+               }                
+           }        
+       }
+    } 
+
+    	print "\n";
+    	print "####    List Users :";
+    	print "\n";
+        print $stockUsers;
+        print "########";
+        print "\n";
+        
+    menuItem -parent ($users_optionMenuGrp + "|OptionMenu") -label $USER;
+    
+    for ($stockUsers_TPS in $stockUsers)
+    {
+        menuItem -parent ($users_optionMenuGrp + "|OptionMenu") -label $stockUsers_TPS;
+    }
+    
+    //select User if possible
+    //--
+    $USER = `getenv USER`;
+    if (`optionMenuGrp -ex -v $USER $users_optionMenuGrp`)
+    {
+       optionMenuGrp -e -v $USER $users_optionMenuGrp;
+    }
+}
+
+//########################################
+//		openRenderPresetFolder()
+//		# // 
+//########################################
+
+global proc openRenderPresetFolder()
+{
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+        global string $path;
+        global string $users_optionMenuGrp;
+        global string $renderPreset_textScrollList;
+        
+    //DECLARATION DES VARIABLES
+
+        $userSel = `optionMenuGrp -q -v $users_optionMenuGrp`;
+        $pathUserNative = toNativePath ($path+$userSel+"/renderPreset/");
+		system("start explorer "+$pathUserNative);     
+}
+//########################################
+//		deleteSetLighting()
+//		# // 
+//########################################
+
+global proc deleteSetLighting()
+{
+    if (`objExists "_SET_LIGHTING_"` == 1 )
+    {
+        delete "_SET_LIGHTING_";  
+    }
+
+    supa_vrayDeleteSun;
+    vrayDeleteSky; 
+
+            //------------------
+            //BackGround Texture
+            //------------------
+                //--detect if there is a connection
+                string $detectConnection[];
+                $detectConnection = `listConnections -d off -s on vraySettings.cam_envtexBg`;
+                if (size($detectConnection)>0 )
+                {
+                    delete $detectConnection[0];
+                }
+            //------------------
+            //Gi Texture
+            //------------------
+                //--detect if there is a connection
+                $detectConnection = `listConnections -d off -s on vraySettings.cam_envtexGi`;
+                if (size($detectConnection)>0 )
+                {
+                    delete $detectConnection[0];
+                }
+                
+            //------------------
+            //Reflect Texture
+            //------------------
+                //--detect if there is a connection
+                $detectConnection = `listConnections -d off -s on vraySettings.cam_envtexReflect`;
+                if (size($detectConnection)>0 )
+                {
+                    delete $detectConnection[0];
+                }
+                
+            //------------------
+            //Refract Texture
+            //------------------
+                //--detect if there is a connection
+                $detectConnection = `listConnections -d off -s on vraySettings.cam_envtexRefract`;
+                if (size($detectConnection)>0 )
+                {
+                    delete $detectConnection[0];
+                }        
+                          
+            //MLdeleteUnused;         
+                                      
+    //group -em -n "_SET_LIGHTING_";
+}
+
+
+//########################################
+//		deletePreset()
+//		# // 
+//########################################
+
+global proc deletePreset()
+{
+    
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+        global string $path;
+        global string $users_optionMenuGrp;
+        global string $renderPreset_textScrollList;
+        
+    //DECLARATION DES VARIABLES
+
+
+        $userSel = `optionMenuGrp -q -v $users_optionMenuGrp`;
+        //$pathUserNative = toNativePath ($path+$userSel+"/renderPreset/");
+   
+        $slPreset = `textScrollList -q -si $renderPreset_textScrollList`;
+
+        if (size($slPreset)>0)
+        {
+            
+            string $result = `confirmDialog -title "Warning" -message "Warning: You are about to delete the selected Preset, Are You Sur ?"
+                -button "Yes" -button "No" -defaultButton "Yes"
+                -cancelButton "No" -dismissString "No"`;
+                print $result;
+                
+            if ($result == "Yes") 
+            {
+                $fileBDD = ($path+$userSel+"/renderPreset/"+$slPreset[0]);
+                $fileAscii = substituteAllString($fileBDD, ".data", ".ma");
+                
+                $cmdData = ("del "+$fileBDD);
+                $cmdData = toNativePath($cmdData);
+                system($cmdData); 
+                           
+                $cmdMa = ("del "+$fileAscii);
+                $cmdMa = toNativePath($cmdMa);
+                system($cmdMa); 
+                       
+                listRenderPreset();
+            }
+  
+        } else {
+
+            confirmDialog -title "Warning" -message "Warning:No preset is selected, select one before deleting it"
+                -button "Close" -defaultButton "Close"
+                -cancelButton "Close" -dismissString "Close";
+        }   
+        
+  
+
+}
+//########################################
+//		listRenderPreset()
+//		# // Update de la liste des render Preset
+//########################################
+
+global proc listRenderPreset()
+{
+
+    
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+        global string $path;
+        global string $renderPreset_textScrollList;
+        global string $users_optionMenuGrp;
+        
+    //DECLARATION DES VARIABLES
+
+    
+    //-- 
+    
+    $userSel = `optionMenuGrp -q -v $users_optionMenuGrp`;
+
+    // detection des fichiers de render layers config deja présent dans le dossier User
+    $lsRenderPreset = `getFileList -folder ($path+$userSel+"/renderPreset/") -filespec "*.data"`;
+    $lsRenderPreset = sort($lsRenderPreset);
+    
+    // vider la liste des render layers config
+    textScrollList -e -ra $renderPreset_textScrollList;
+
+    // remplir la liste
+    for ($lsRenderPreset_TPS in $lsRenderPreset)
+    {
+        textScrollList -e -a $lsRenderPreset_TPS $renderPreset_textScrollList;    
+    }
+                 
+}
+
+
+//******************************
+//******************************
+//    create_SET_LIGHTING_Groupe()
+//******************************
+//******************************
+global proc create_SET_LIGHTING_Groupe()
+{
+    if (`objExists "_SET_LIGHTING_"` == 0 )
+    {
+        group -em -n "_SET_LIGHTING_";
+        
+    }
+    
+}
+
+//******************************
+//******************************
+//    saveRenderPreset()
+//******************************
+//******************************
+global proc saveRenderPreset(int $mode)
+{
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+        global string $path;
+        
+        global string $users_optionMenuGrp;
+        global string $renderPreset_textScrollList;
+        global string $renderPresetName;
+        global string $strBDD[];
+        clear $strBDD;
+
+    //DECLARATION DES VARIABLES
+
+    
+    //--   
+
+    init_path();
+
+    $renderPresetName = "";
+    
+    if ($mode == 0)
+    {
+        $slPreset = `textScrollList -q -si $renderPreset_textScrollList`;
+        string $namePreset;
+        if (size($slPreset)>0)
+        {
+            $namePreset = $slPreset[0];
+            $namePreset = substituteAllString($namePreset, ".data", "");
+            
+        } else {
+            $namePreset = "";
+        }
+        
+        string $text;
+        string $result = `promptDialog
+        -title "Rename Object"
+        -text $namePreset
+        -message "Enter Render Preset Name:"
+        -button "OK" -button "Cancel"
+        -defaultButton "OK" -cancelButton "Cancel"
+        -dismissString "Cancel"`;
+        
+        if ($result == "OK") 
+        {
+            $renderPresetName = `promptDialog -query -text`;
+            if ($renderPresetName == "")
+            {
+                confirmDialog -title "Warning" -message "Warning: No Name Given, please enter a Name for the Preset"
+                    -button "Close" -defaultButton "Close"
+                    -cancelButton "Close" -dismissString "Close";    
+            }
+        } 
+    }
+    
+    if ($mode == 1)
+    {
+        $slPreset = `textScrollList -q -si $renderPreset_textScrollList`;
+        
+        if (size($slPreset)>0)
+        {
+            string $result = `confirmDialog -title "Warning" -message "Warning: You are about to overwrite the selected Preset, Are You Sur ?"
+                -button "Yes" -button "No" -defaultButton "Yes"
+                -cancelButton "No" -dismissString "No"`;
+                print $result;
+                
+            if ($result == "Yes") 
+            {
+                $renderPresetName = substituteAllString($slPreset[0], ".data", "");
+            }
+
+        } else {
+            
+            confirmDialog -title "Warning" -message "Warning:No preset is selected, select one to override"
+                -button "Close" -defaultButton "Close"
+                -cancelButton "Close" -dismissString "Close";
+        }
+    }
+    
+    
+    if ($renderPresetName != "")
+    {
+
+
+        //-------------
+        // Renderer
+        //------------- 
+                $strBDD[size($strBDD)] = "\n//############################## \n//   Renderer \n//##############################\n ";
+                
+                string $renderer = currentRenderer();              
+                $strBDD[size($strBDD)] = "setAttr \"defaultRenderGlobals.currentRenderer\" -type \"string\" \""+$renderer+"\";";  
+                $strBDD[size($strBDD)]=  "vrayCreateVRaySettingsNode; \n";
+                                         
+     
+        //-------------
+        //COLOR MAPPING
+        //------------- 
+                $strBDD[size($strBDD)] = "\n//############################## \n//   COLOR MAPPING \n//##############################\n ";
+                //$type = 
+                
+                $cmap_type = `getAttr "vraySettings.cmap_type"`;
+                $cmap_darkMult = `getAttr "vraySettings.cmap_darkMult"`;
+                $cmap_brightMult = `getAttr "vraySettings.cmap_brightMult"`;
+                $cmap_brightMult = `getAttr "vraySettings.cmap_brightMult"`;
+                $cmap_gamma = `getAttr "vraySettings.cmap_gamma"`;
+                $cmap_affectBackground = `getAttr "vraySettings.cmap_affectBackground"`;
+                $cmap_subpixelMapping = `getAttr "vraySettings.cmap_subpixelMapping"`;
+                $cmap_adaptationOnly = `getAttr "vraySettings.cmap_adaptationOnly"`;
+                $cmap_linearworkflow = `getAttr "vraySettings.cmap_linearworkflow"`;
+        
+                //$strBDD[size($strBDD)] = "\n//------------------------------ \n//   Refract Texture \n//------------------------------\n ";
+                $strBDD[size($strBDD)] = "setAttr \"vraySettings.cmap_type\" "+$cmap_type+";";
+                $strBDD[size($strBDD)] = "setAttr \"vraySettings.cmap_darkMult\" "+$cmap_darkMult+";";
+                $strBDD[size($strBDD)] = "setAttr \"vraySettings.cmap_brightMult\" "+$cmap_brightMult+";";
+                $strBDD[size($strBDD)] = "setAttr \"vraySettings.cmap_gamma\" "+$cmap_gamma+";";
+                $strBDD[size($strBDD)] = "setAttr \"vraySettings.cmap_affectBackground\" "+$cmap_affectBackground+";";
+                $strBDD[size($strBDD)] = "setAttr \"vraySettings.cmap_subpixelMapping\" "+$cmap_subpixelMapping+";";
+                $strBDD[size($strBDD)] = "setAttr \"vraySettings.cmap_adaptationOnly\" "+$cmap_adaptationOnly+";";
+                $strBDD[size($strBDD)] = "setAttr \"vraySettings.cmap_linearworkflow\" "+$cmap_linearworkflow+";";
+  
+        // Ecriture dans un fichier de la liste d'override
+        //--
+            //$fileBDD = ( "E:\\Partage\\example.tmp" );
+            
+            $userSel = `optionMenuGrp -q -v $users_optionMenuGrp`;
+        
+            //$fileBDD = ( $pathSave+$renderPresetName+".data");
+            //$fileAscii = ( $pathSave+$renderPresetName+".ma");
+            
+                $fileBDD = ($path+$userSel+"/renderPreset/"+$renderPresetName+".data");
+                $fileAscii = ($path+$userSel+"/renderPreset/"+$renderPresetName+".ma");
+                
+            $fileId=`fopen $fileBDD "w"`;
+            for ($strBDD_TPS in $strBDD)
+            {
+               $strBDD_TPS=(strip($strBDD_TPS)+"\n");
+                fprint $fileId $strBDD_TPS;  
+            }
+            fclose $fileId;
+
+
+	//list des VrayObjProperties
+	//--
+	global string $stockVrayObjProperties[];
+	clear $stockVrayObjProperties;
+
+	if (`objExists "_SET_LIGHTING_"`)
+	{
+		$setLighting = "_SET_LIGHTING_";
+
+		select -hi $setLighting;
+		$selected = `ls -sl -type "transform"`;
+
+		for ($selected_TPS in $selected)
+		{
+			$lsConnections = `listConnections $selected_TPS`;
+			for ($lsConnections_TPS in $lsConnections)
+			{
+			    if (`nodeType $lsConnections_TPS` == "VRayObjectProperties")
+			    {
+				$stockVrayObjProperties[size($stockVrayObjProperties)]= $lsConnections_TPS;
+			    }
+
+			}
+		}
+		select -d;
+		select -ne $stockVrayObjProperties;
+		select -add "_SET_LIGHTING_";
+		select -add "vraySettings";
+		//EXPORT du groupe _SET_LIGHTING_
+		//file -force -options "v=0" -typ "mayaAscii" -pr -es ($fileAscii);
+		file -force -options "v=0" -typ "mayaAscii" -es ($fileAscii);
+	}
+
+        listRenderPreset();
+    
+    }
+}
+
+//******************************
+//******************************
+//    loadRenderPreset()
+//******************************
+//******************************
+global proc loadRenderPreset()
+{
+
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+        global string $path;
+        global string $users_optionMenuGrp;
+        global string $renderPreset_textScrollList;
+        global string $renderPresetName;
+        global string $strBDD[];
+        clear $strBDD;
+    
+    //DECLARATION DES VARIABLES
+
+    
+    //--  
+
+    // DECONNECTION des environnements si il y a des connections
+    //--
+            //detect Connection on BG, GI, Reflec, Refrac
+            //$connectionBg = `listConnections -d off -s on vraySettings.cam_envtexBg`;
+            $connectionBgAttr = `connectionInfo -sourceFromDestination vraySettings.cam_envtexBg`;
+            string $connectionBg[];
+            if (size($connectionBgAttr) != 0)
+            {
+                disconnectAttr $connectionBgAttr vraySettings.cam_envtexBg;           
+            }
+
+                
+            //$connectionGi = `listConnections -d off -s on vraySettings.cam_envtexGi`;
+            $connectionGiAttr = `connectionInfo -sourceFromDestination vraySettings.cam_envtexGi`;
+            string $connectionGi[];
+            if (size($connectionGiAttr) != 0)
+            {
+                disconnectAttr $connectionGiAttr vraySettings.cam_envtexGi;
+        
+            }
+                        
+            //$connectionReflect = `listConnections -d off -s on vraySettings.cam_envtexReflect`;
+            $connectionReflectAttr = `connectionInfo -sourceFromDestination vraySettings.cam_envtexReflect`;
+            string $connectionReflect[];
+            if (size($connectionReflectAttr) != 0)
+            {
+                disconnectAttr $connectionReflectAttr vraySettings.cam_envtexReflect;           
+            }            
+            
+            //$connectionRefract = `listConnections -d off -s on vraySettings.cam_envtexRefract`;
+            $connectionRefractAttr = `connectionInfo -sourceFromDestination vraySettings.cam_envtexRefract`;
+            string $connectionRefract[];
+            if (size($connectionRefractAttr) != 0)
+            {
+                disconnectAttr $connectionRefractAttr vraySettings.cam_envtexRefract;           
+            }        
+  
+    //--
+
+
+        $slPreset = `textScrollList -q -si $renderPreset_textScrollList`;
+        if (size($slPreset)>0)
+        {
+            $userSel = `optionMenuGrp -q -v $users_optionMenuGrp`;
+            $renderPresetName = substituteAllString($slPreset[0], ".data", "");
+            
+            //detect if sky or sun exist, if the case, delete it
+            
+            $lsSunTarget = `ls -type VRaySunTarget`;
+            $lsVRayGeoSun = `ls -type VRayGeoSun`;
+            $lsVRaySky = `ls -type VRaySky`;
+            
+            if (size($lsVRayGeoSun)>0)
+            {
+                supa_vrayDeleteSun;
+            }
+            if (size($lsVRaySky)>0)
+            {
+                vrayDeleteSky;
+            } 
+            
+            if (`objExists "_SET_LIGHTING_"`) delete "_SET_LIGHTING_";
+            
+            //$fileBDD = ( "E:\\Partage\\example.tmp" );
+                global string $pathSave;
+                
+                $fileBDD = ($path+$userSel+"/renderPreset/"+$renderPresetName+".data");
+                $fileAscii = ($path+$userSel+"/renderPreset/"+$renderPresetName+".ma");
+
+        	//IMPORT _SET_LIGHTING_ from file
+            	file -import -type "mayaAscii" -ra true -namespace "importSet" -options "v=0"  -pr -loadReferenceDepth "none" $fileAscii;
+            	
+                namespace -mv "importSet" ":" -force;
+                namespace -rm "importSet" ;
+            
+
+                      
+            // EXECUTER LA BDD
+            //--
+                //LECTURE BDD
+                global string $stockLineRLAYER[];
+                clear $stockLineRLAYER;
+                $inc=0;	
+            	$fileId=`fopen $fileBDD "r"`;
+            	string $nextLine = `fgetline $fileId`;
+            
+            	while ( size( $nextLine ) > 1 ) 
+            	{
+            
+            		$stockLineRLAYER[$inc] = strip($nextLine);
+            		$inc=$inc+1;
+            
+                	$nextLine = `fgetline $fileId`;
+            	}
+                
+            	fclose $fileId;
+            	print $stockLineRLAYER; 
+            	
+            	for ($stockLineRLAYER_TPS in $stockLineRLAYER)
+            	{
+            	     print $stockLineRLAYER_TPS;
+            	     print "\n";
+            	    eval $stockLineRLAYER_TPS;
+            	}
+
+
+                 //parent Sun to "_SET_LIGHTING_"
+                $lsVRayGeoSun = `ls -type VRayGeoSun`;
+                $sunTrans = `listRelatives -p $lsVRayGeoSun`;
+                if (size($sunTrans)>0)
+                {
+                    parent $sunTrans[0] "_SET_LIGHTING_" ;   
+                }
+                
+        } else {
+            
+            confirmDialog -title "Warning" -message "Warning:No preset is selected"
+                -button "Close" -defaultButton "Close"
+                -cancelButton "Close" -dismissString "Close";
+        }
+
+}
+
+
+
+
+//******************************
+//******************************
+//    loadRenderPresetFromFile()
+//******************************
+//******************************
+global proc loadRenderPresetFromFile()
+{
+
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+        global string $pathUser;
+        global string $pathSave;
+        global string $renderPreset_textScrollList;
+        global string $renderPresetName;
+        global string $strBDD[];
+        clear $strBDD;
+    
+    //DECLARATION DES VARIABLES
+
+    
+    //--  
+     
+     
+            string $fileData = `fileDialog -m 0 -dm "*.data"`;
+            
+
+            $renderPresetName = substituteAllString($fileData, ".data", "");
+
+            if (`objExists "_SET_LIGHTING_"`) delete "_SET_LIGHTING_";
+            
+            //$fileBDD = ( "E:\\Partage\\example.tmp" );
+                global string $pathSave;
+                
+                $fileBDD = ( $renderPresetName+".data");
+                $fileAscii = ( $renderPresetName+".ma");
+
+        	//IMPORT _SET_LIGHTING_ from file
+        	file -import -type "mayaAscii" -ra true -namespace "importSet" -options "v=0"  -pr -loadReferenceDepth "none" $fileAscii;
+        	
+            namespace -mv "importSet" ":" -force;
+            namespace -rm "importSet" ;
+            
+            //detect if sky or sun exist, if the case, delete it
+            
+            $lsSunTarget = `ls -type VRaySunTarget`;
+            $lsVRayGeoSun = `ls -type VRayGeoSun`;
+            $lsVRaySky = `ls -type VRaySky`;
+            
+            if (size($lsVRayGeoSun)>0)
+            {
+                supa_vrayDeleteSun;
+               
+            }
+            if (size($lsVRaySky)>0)
+            {
+                vrayDeleteSky;
+            } 
+                      
+            // EXECUTER LA BDD
+            //--
+                //LECTURE BDD
+                global string $stockLineRLAYER[];
+                clear $stockLineRLAYER;
+                $inc=0;	
+            	$fileId=`fopen $fileBDD "r"`;
+            	string $nextLine = `fgetline $fileId`;
+            
+            	while ( size( $nextLine ) > 1 ) 
+            	{
+            
+            		$stockLineRLAYER[$inc] = strip($nextLine);
+            		$inc=$inc+1;
+            
+                	$nextLine = `fgetline $fileId`;
+            	}
+                
+            	fclose $fileId;
+            	print $stockLineRLAYER; 
+            	
+            	for ($stockLineRLAYER_TPS in $stockLineRLAYER)
+            	{
+            	     print $stockLineRLAYER_TPS;
+            	     print "\n";
+            	    eval $stockLineRLAYER_TPS;
+            	}
+
+
+                 //parent Sun to "_SET_LIGHTING_"
+                $lsVRayGeoSun = `ls -type VRayGeoSun`;
+                $sunTrans = `listRelatives -p $lsVRayGeoSun`;
+                if (size($sunTrans)>0)
+                {
+                    parent $sunTrans[0] "_SET_LIGHTING_" ;   
+                }
+                
+
+}
+
+//******************************
+//******************************
+//    createRenderPresetFolder()
+//******************************
+//******************************	
+global proc createRenderPresetFolder()
+{
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+        global string $path;
+    //DECLARATION DES VARIABLES
+
+    //--  
+    
+    //repertoire de sauvegarde ( AWAY/user.... )
+        $USER = `getenv USER`; // recuperation du nom du USER
+    	$renderPresetFolder = "renderPreset"; // nom du dossier de sauvegarde
+    	
+    	$pathUser = $path+$USER+"/"+$renderPresetFolder+"/";
+    	
+    	if (`filetest -d $pathUser` == 0)
+    	{
+    		$cmdCreateFolder = ("mkdir \""+$pathUser+"\"");
+    		system($cmdCreateFolder);
+    	}      
+    
+}
+//******************************
+//******************************
+//    PathRenderPreset()
+//******************************
+//******************************	
+global proc init_path()
+{
+
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+        global string $path;
+    //DECLARATION DES VARIABLES
+
+    //--  
+        
+    	string $workspace = `workspace -q -rd`;
+    	string $buffer_workspace[];
+    	$tokens_workspace = `tokenize $workspace "//" $buffer_workspace`;
+    	string $path;
+    	$path ="";
+    	for ($buffer_workspace_TPS in  $buffer_workspace)
+    	{
+    	    $path=$path+$buffer_workspace_TPS+"/";
+    	    //print ($buffer_workspace_TPS+"\n");
+    	    if ($buffer_workspace_TPS == "AWAY")
+    	    {
+    	        
+    	        clear $buffer_workspace;
+    	    } 
+    	}
+    	//print $path;
+
+    	$path = $path+"Users/";
+    	
+    	print "\n";
+    	print "####    Path User ----> ";
+        print $path;
+        print "\n";
+            
+}
+    
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+global proc supa_vrayCreateVRaySun()
+{
+	// shadingNode -asLight VRaySun;shadingNode -asUtility VRaySunTarget;connectAttr -f VRaySunTarget1.source VRaySun1.target;
+	string $sunTransformNode = `createNode "VRayGeoSun"`;
+
+	// create VRaySun
+	string $vraySunNode = vrayGetVRayNode("VRaySunShape", "-asLight", 1, $sunTransformNode);
+
+	// create VRaySunTarget
+	string $vraySunTargetNode = vrayGetVRayNode("VRaySunTarget", "-asLight", 1, "");
+	
+	// connect VRaySun and VRaySunTarget
+	if (! `isConnected ($vraySunTargetNode+".source") ($vraySunNode+".target")`) {
+		connectAttr -f ($vraySunTargetNode+".source") ($vraySunNode+".target");
+	}
+
+	setAttr ($sunTransformNode + ".greset") true;
+
+	//attrControlGrp -e -enable true vraySunUpVector;
+
+	// make VRaySunTarget parent of VRayGeoSun
+	string $sunTargetTransformNode = vrayGetParent($vraySunTargetNode);
+	if (!isParentOf($sunTargetTransformNode, $sunTransformNode)) parent $sunTransformNode $sunTargetTransformNode;
+
+	// connect VRaySun and VRaySky
+	vrayConnectSunSky();
+
+	vrayFocusOnSun();
+}
+
+global proc supa_vrayDeleteSun()
+{
+	string $vraySunNode[] = `ls -type VRaySunShape`;
+	int $i;
+	for ($i = 0; $i < size($vraySunNode); $i++) {
+  	vrayDisconnectNode($vraySunNode[$i]);
+  	vraySunDeleteParentTransformAndLookat($vraySunNode[$i]);
+    if (`objExists $vraySunNode[$i]`) { // deleting the transform node may delete the sun
+		  delete $vraySunNode[$i];
+	  }
+	}
+	string $vraySunTargetNode[] = `ls -type VRaySunTarget`;
+	for ($i = 0; $i < size($vraySunTargetNode); $i++) {
+  	vrayDisconnectNode($vraySunTargetNode[$i]);
+  	vraySunDeleteParentTransformAndLookat($vraySunTargetNode[$i]);
+  	if (`objExists $vraySunTargetNode[$i]`) { // deleting the transform node may delete the sun target
+		  delete $vraySunTargetNode[$i];
+	 }
+	}
+
+	//attrControlGrp -e -enable false vraySunUpVector;
+}
+
+//
+// used to create VRaySun, VRaySunTarget, VRaySky when a button is pressed
+//   create = 0 - get existing
+//   create = 1 - get existing, if not - create
+//   create = 2 - create
+//
+proc string vrayGetVRayNode(string $type, string $as, int $create, string $parent)
+{
+	string $vrayNode;
+	string $vrayNodeExisting[] = `ls -type $type`;
+	int $exists = size($vrayNodeExisting) != 0;
+	if ($exists && $create <= 1) {
+		$vrayNode = $vrayNodeExisting[0];
+	}
+	else if ((!$exists && $create >= 1) || $create >= 2) {
+		if (size($parent) > 0)
+			$vrayNode = `shadingNode $as $type -parent $parent`;
+		else
+			$vrayNode = `shadingNode $as $type`;
+		string $children[] = `listRelatives $vrayNode`;
+		$vrayNode = $children[0];
+	}
+
+	return $vrayNode;
+}
+    
