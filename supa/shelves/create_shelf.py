@@ -1,10 +1,11 @@
 from maya import cmds
 
-from smks_core.src.maya.ui import MayaShelf
+
+from smks_core.src.maya.ui.shelves import MayaShelf
 
 
 def _run_pymonk(*args):
-    from pymonk.src.api import run_pymonk
+    from pymonk.src.api.run import run_pymonk
     run_pymonk()
 
 
