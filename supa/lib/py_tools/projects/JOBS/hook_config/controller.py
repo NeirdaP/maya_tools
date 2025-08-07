@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Optional
 
 from pymonk.src.core.assets.asset import Asset
-from pymonk.src.core.exceptions import PymonkException
+from pymonk.src.core import PymonkException
 # Core
 from smks_core.src.logging.singletons import LOGGER
 
@@ -14,7 +14,7 @@ from smks_core.src.python.ordered_dicts import (increment_key_index,
                                                 decrement_key_index)
 
 # Pymonk
-from pymonk.src.api.limb_models import get_root_limb_models
+from pymonk.src.api import get_root_limb_models
 
 
 class HookConfigController(object):

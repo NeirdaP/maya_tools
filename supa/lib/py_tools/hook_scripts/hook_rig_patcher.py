@@ -5,7 +5,7 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core import Attribute
 
-from pymonk.src.api.facades.pymonk_facade import PymonkFacade
+from pymonk.src.api import PymonkFacade
 from pymonk.src.core.assets.asset import Asset
 from smks_core.src.file.tools import get_constant_from_file_ast
 from smks_core.src.logging.utils import get_

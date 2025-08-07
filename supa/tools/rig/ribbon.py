@@ -27,8 +27,7 @@ class Ribbon(AMTool):
         from smks_core.src.exceptions import SelectionError
         from smks_core.src.maya.rigging.switch_kinematics import get_limb
         # Pymonk
-        from pymonk.src.core.maya.builders.rig_builders.ribbon_rig_builder\
-            import RibbonRigBuilder
+        from pymonk.src.core.maya.builders.rig_builders.ribbon_rig_builder import RibbonRigBuilder
         from pymonk.src.core.maya.pymonk_maya_facade import PymonkMayaFacade
 
         pymonk_controller = PymonkMayaFacade()

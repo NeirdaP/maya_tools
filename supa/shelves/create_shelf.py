@@ -4,7 +4,7 @@ from smks_core.src.maya.ui import MayaShelf
 
 
 def _run_pymonk(*args):
-    from pymonk.src.api.run import run_pymonk
+    from pymonk.src.api import run_pymonk
     run_pymonk()
 
 

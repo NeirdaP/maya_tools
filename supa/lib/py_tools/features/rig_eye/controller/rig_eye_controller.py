@@ -11,7 +11,7 @@ from pymonk.src import EyeLocSelectionError
 from pymonk.src import get_limb_settings
 from pymonk.src import add_child_limb
 
-from pymonk.src.controllers.view_controllers.pymonk_view_controller import PymonkViewController
+from pymonk.src.controllers.view_controllers import PymonkViewController
 
 from smks_core.src.qt.decorators import show_error_dialog
 
