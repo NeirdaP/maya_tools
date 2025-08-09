@@ -1,0 +1,32 @@
+"""Actorize Tool."""
+from maya_tools.src.tools import get_toolbox_for
+from maya_tools.src.tools.am_tool import AMTool
+
+
+class AttributesTool(AMTool):
+    """
+    <p><h3>Attributes Dialog</h3>
+    <b><i>Show an attribute management tools interface</i></b></p>
+    """
+    def title(self):
+        """Define title."""
+        return 'Attributes'
+
+    def icon(self):
+        """Define icon."""
+        return "attributes_dialog"
+
+    def color(self):
+        """Define color."""
+        return self.get_color('yellow')
+
+    def run(self, session, environment, context_oid):
+        """Run tool."""
+        super().run(session, environment, context_oid)
+        from smks_core.api.attributes_tool.attributes_facade import (
+            AttributesToolFacade)
+        facade = AttributesToolFacade()
+        facade.run()
+
+
+AttributesTool(get_toolbox_for(__file__))

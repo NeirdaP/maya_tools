@@ -18,7 +18,7 @@ already present! This could be used to create package directly in server folder
 if available.
 
 Package contains server side files directly,
-client side code zipped in `private` subfolder.
+client side code zipped in `private` sub-folder.
 """
 from __future__ import annotations
 
