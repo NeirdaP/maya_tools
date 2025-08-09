@@ -6,7 +6,7 @@ from smks_core.src.python.properties import ctrl_property
 
 from smks_core.src.python.functions import get_tool_tip_from_function
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 from smks_core.src.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

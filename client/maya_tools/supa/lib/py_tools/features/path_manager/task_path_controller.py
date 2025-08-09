@@ -1,5 +1,5 @@
 from smks_core.src.pipe.path_controller import PathController
-from supa.lib.py_tools.features.file_dialog.view import FileWidget
+from maya_tools.supa.lib.py_tools.features.file_dialog.view import FileWidget
 
 
 class TaskPathController(PathController):

@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 
 
 class RightClick(Tool):
@@ -18,7 +18,7 @@ class RightClick(Tool):
 
     def run(self, session, environment, context_oid):
         # import imp
-        from supa.tools.anim.utils import RC_menu
+        from maya_tools.supa.tools.anim.utils import RC_menu
 
         # imp.reload(RC_menu)
         RC_menu.run()

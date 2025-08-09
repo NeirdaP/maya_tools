@@ -6,6 +6,6 @@
 
 # LOGGER.debug('Importing menu modules...')
 # try:
-#     from supa.lib.py_tools.menus import create
+#     from maya_tools.supa.lib.py_tools.menus import create
 # except Exception:
 #     traceback.print_exc()

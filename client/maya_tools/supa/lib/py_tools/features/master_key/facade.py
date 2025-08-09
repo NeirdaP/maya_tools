@@ -1,7 +1,7 @@
-from supa.lib.py_tools.features.master_key._controller import (
+from maya_tools.supa.lib.py_tools.features.master_key._controller import (
     MasterKeyController)
-from supa.lib.py_tools.features.master_key._model import MasterKeyModel
-from supa.lib.py_tools.features.master_key._view import MasterKeyMayaWidget
+from maya_tools.supa.lib.py_tools.features.master_key._model import MasterKeyModel
+from maya_tools.supa.lib.py_tools.features.master_key._view import MasterKeyMayaWidget
 
 
 class MasterKeyToolFacade:

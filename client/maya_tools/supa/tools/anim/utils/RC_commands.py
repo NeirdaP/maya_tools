@@ -5,9 +5,9 @@ import maya.mel as mel
 # exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py', 'exec'))
 # exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py', 'exec'))
 # exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py', 'exec'))
-from supa.lib.py_tools._archive.cgirard_utilities.mirrorReverse_pose import mirrorReverse_pose
-from supa.tools.anim.spl.utilities_lib.commands_utilities.switchIKFK import switchIKFK
-from supa.tools.anim.spl.utilities_lib.commands_utilities.mirrorReverse.mirrorReverse_selection import mirrorReverse_selection
+from maya_tools.supa.lib.py_tools._archive.cgirard_utilities.mirrorReverse_pose import mirrorReverse_pose
+from maya_tools.supa.tools.anim.spl.utilities_lib.commands_utilities.switchIKFK import switchIKFK
+from maya_tools.supa.tools.anim.spl.utilities_lib.commands_utilities.mirrorReverse.mirrorReverse_selection import mirrorReverse_selection
 
 class rightClic_commands:
     # UTILITIES
@@ -57,7 +57,7 @@ class rightClic_commands:
     #LIST MENU
     def resetAttributs(self):
         #exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py', 'exec'))
-        from supa.lib.py_tools.projects.EMIRATES.resetAttr import reset_attr
+        from smks_core.src.projects.EMIRATES import reset_attr
         reset_attr()
 
     def selectAll(self):

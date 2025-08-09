@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class DreamWallPicker(AMTool):
@@ -31,7 +31,7 @@ class DreamWallPicker(AMTool):
         """Run tool."""
         super().run(session, environment, context_oid)
 
-        from supa import third_party
+        from maya_tools.supa import third_party
         import sys
         import os
 

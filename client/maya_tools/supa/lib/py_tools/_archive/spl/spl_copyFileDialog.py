@@ -1,7 +1,7 @@
 from qtpy import QtCore, QtGui
-from supa.lib.py_tools.spl import spl_windowUtilities
-from supa.lib.py_tools.spl import spl_generalUtilities
-from supa.lib.py_tools.spl import parameters
+from maya_tools.supa.lib.py_tools.spl import spl_windowUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_generalUtilities
+from maya_tools.supa.lib.py_tools.spl import parameters
 
 # from spl_window.spl_utilities_lib.spl_windowUtilities import spl_windowUt \
 # as wut

@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class AnimMenu(AMTool):
@@ -19,7 +19,7 @@ class AnimMenu(AMTool):
 
     def run(self, session, environment, context_oid):
         super(AnimMenu, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.menus import anim
+        from maya_tools.supa.lib.py_tools.menus import anim
         print("Done")
 
 

@@ -10,9 +10,9 @@ import supa.lib.py_tools.spl.spl_anim as spl_anim
 import supa.lib.py_tools.spl.spl_copyFileDialog as spl_copyFileDialog
 import supa.lib.py_tools.spl.spl_updateAnim_dialog as spl_updateAnim_dialog
 
-from supa.lib.py_tools.cgirard_utilities import snapshot_dialog
-from supa.lib.py_tools.cgirard_utilities import mirrorReverse_pose
-from supa.lib.py_tools.cgirard_utilities import mirrorPose_conf_dial
+from maya_tools.supa.lib.py_tools.cgirard_utilities import snapshot_dialog
+from maya_tools.supa.lib.py_tools.cgirard_utilities import mirrorReverse_pose
+from maya_tools.supa.lib.py_tools.cgirard_utilities import mirrorPose_conf_dial
 
 import supa.lib.py_tools.debug_lib as dg
 

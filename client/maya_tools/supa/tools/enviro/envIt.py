@@ -3,7 +3,7 @@ import shutil
 import zipfile
 
 import maya.cmds as cmds
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 
 
 # DEPRECATED

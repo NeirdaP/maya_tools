@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QDialog
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
-from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
+from smks_core.src.models.model import BaseMVCModel
 
 
 class BaseMVCController(object):

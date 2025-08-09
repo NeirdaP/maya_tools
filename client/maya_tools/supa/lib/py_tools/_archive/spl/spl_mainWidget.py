@@ -1,10 +1,10 @@
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.spl import spl_windowUtilities
-from supa.lib.py_tools.spl import spl_mainMenuBar
-from supa.lib.py_tools.spl import spl_charWidget
-from supa.lib.py_tools.spl import spl_saved_items_widget
-from supa.lib.py_tools.spl import spl_researchWidget
-from supa.lib.py_tools.spl import spl_animOptionsWidget
+from maya_tools.supa.lib.py_tools.spl import spl_windowUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_mainMenuBar
+from maya_tools.supa.lib.py_tools.spl import spl_charWidget
+from maya_tools.supa.lib.py_tools.spl import spl_saved_items_widget
+from maya_tools.supa.lib.py_tools.spl import spl_researchWidget
+from maya_tools.supa.lib.py_tools.spl import spl_animOptionsWidget
 import supa.lib.py_tools.debug_lib as dg
 
 # reload(spl_windowUtilities)

@@ -33,7 +33,7 @@ class Window():
         if not cmds.hotkeySet('Maya_Default_Duplicate', exists = True):
             cmds.hotkeySet('Maya_Default_Duplicate', current = True, source = 'Maya_Default')
 
-        import_command = "from supa.third_party.animpolish_window.AnimPolish_Window import Window"
+        import_command = "from maya_tools.supa.third_party.animpolish_window.AnimPolish_Window import Window"
         cmds.nameCommand(
             'animPolish_copy', ann = 'Copy animation keys.',
             command = 'python("{}; Window.copyKeys()")'.format(import_command)

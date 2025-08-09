@@ -1,7 +1,7 @@
 # import os
 # import sys
-from supa.lib.py_tools.spl import buttonOnly_dialog
-from supa.lib.py_tools.cgirard_utilities import mirrorReverse_pose
+from maya_tools.supa.lib.py_tools.spl import buttonOnly_dialog
+from maya_tools.supa.lib.py_tools.cgirard_utilities import mirrorReverse_pose
 
 # def import_commands():
 #     this_path = os.path.dirname(__file__)

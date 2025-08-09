@@ -1,5 +1,5 @@
 from smks_core.src.logging.singletons import LOGGER
-from supa.lib.picker import grid_tools
+from maya_tools.supa.lib.picker import grid_tools
 reload(grid_tools)
 
 

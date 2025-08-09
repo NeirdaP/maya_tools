@@ -1,6 +1,6 @@
 """Skinning Dialog tool module."""
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class SkinningDialogTool(AMTool):
@@ -25,7 +25,7 @@ class SkinningDialogTool(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.skinning_panel.api import (
+        from maya_tools.supa.lib.py_tools.features.skinning_panel.api import (
             run_skinning_panel)
         self._controller = run_skinning_panel()
 

@@ -1,6 +1,6 @@
 """Facial Ui Module."""
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class FacialPanelTool(AMTool):
@@ -16,7 +16,7 @@ class FacialPanelTool(AMTool):
     @property
     def model(self):
         if not self._model:
-            from supa.lib.py_tools.features.facial_panel.facial_panel_model \
+            from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_model \
                 import FacialPanelModel
             self._model = FacialPanelModel()
         return self._model
@@ -33,9 +33,9 @@ class FacialPanelTool(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
         print('Creating FacialPanelDialog() instance...')
-        from supa.lib.py_tools.features.facial_panel.facial_panel_controller \
+        from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_controller \
             import FacialPanelController
-        from supa.lib.py_tools.features.facial_panel.facial_panel_dialog \
+        from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_dialog \
             import FacialPanelDialog
         print(FacialPanelDialog)
         model = self.model

@@ -1,7 +1,7 @@
-from supa.lib.py_tools.spl import spl_windowUtilities
-from supa.lib.py_tools.spl import spl_generalUtilities
-from supa.lib.py_tools.spl import parameters
-from supa.lib.py_tools.spl import spl_widPose
+from maya_tools.supa.lib.py_tools.spl import spl_windowUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_generalUtilities
+from maya_tools.supa.lib.py_tools.spl import parameters
+from maya_tools.supa.lib.py_tools.spl import spl_widPose
 
 import supa.lib.py_tools.debug_lib as dg
 

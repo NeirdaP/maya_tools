@@ -1,7 +1,7 @@
 from qtpy import QtGui, QtWidgets
 # from qtpy import QtCore
 
-from supa.lib.py_tools.spl import (
+from maya_tools.supa.lib.py_tools.spl import (
     spl_windowUtilities, parameters, spl_generalUtilities,
     spl_mayaUtilities, spl_commands, spl_addProjectDialog, add_asset_dialog,
     spl_poseDialog)

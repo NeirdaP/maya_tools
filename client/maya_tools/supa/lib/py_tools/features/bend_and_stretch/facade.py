@@ -1,8 +1,8 @@
-from supa.lib.py_tools.features.bend_and_stretch._controller import (
+from maya_tools.supa.lib.py_tools.features.bend_and_stretch._controller import (
     BendAndStretchController)
-from supa.lib.py_tools.features.bend_and_stretch._model import (
+from maya_tools.supa.lib.py_tools.features.bend_and_stretch._model import (
     BendAndStretchModel)
-from supa.lib.py_tools.features.bend_and_stretch._view import (
+from maya_tools.supa.lib.py_tools.features.bend_and_stretch._view import (
     BendAndStretchMayaWidget)
 
 

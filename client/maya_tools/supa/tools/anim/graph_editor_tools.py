@@ -1,6 +1,6 @@
 import os
 
-from supa.tools import RunMELTool, get_toolbox_for
+from maya_tools.supa.tools import RunMELTool, get_toolbox_for
 
 
 class GraphEditorTools(RunMELTool):
@@ -32,13 +32,13 @@ class GraphEditorTools(RunMELTool):
 
     def get_mel_file(self):
         # import os
-        from supa.third_party import graph_editor_tools
+        from maya_tools.supa.third_party import graph_editor_tools
         return os.path.join(os.path.dirname(
             graph_editor_tools.__file__), "graph_editor_tools.mel")
 
     def run(self, session, environment, context_oid):
         import maya.mel as mel
-        from supa.tools.am_tool import setup
+        from maya_tools.supa.tools.am_tool import setup
         setup()
         super(GraphEditorTools, self).run(session, environment, context_oid)
         mel_file = self.get_mel_file()

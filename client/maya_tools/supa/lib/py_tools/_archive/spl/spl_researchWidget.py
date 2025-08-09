@@ -1,7 +1,7 @@
 from qtpy import QtGui, QtWidgets
 
-from supa.lib.py_tools.spl import spl_windowUtilities
-from supa.lib.py_tools.spl import spl_commands
+from maya_tools.supa.lib.py_tools.spl import spl_windowUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_commands
 
 # reload(spl_windowUtilities)
 # reload(spl_commands)

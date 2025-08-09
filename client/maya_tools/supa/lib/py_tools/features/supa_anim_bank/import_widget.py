@@ -9,23 +9,23 @@ from smks_core.src.maya.animation import get_current_frame
 
 from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.maya.selection.cmds import get_selection
-from supa.lib.py_tools.features.supa_anim_bank import model
-from supa.lib.py_tools.features.supa_anim_bank.animation import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import model
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.animation import (
     import_from_file)
-from supa.lib.py_tools.features.supa_anim_bank.data_manager import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.data_manager import (
     get_locked_data, get_public_data, unpublish_data, publish_data, lock_data,
     unlock_data, get_registered_users, get_registered_admins)
-from supa.lib.py_tools.features.supa_anim_bank.dialog import (ThumbnailDialog,
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.dialog import (ThumbnailDialog,
                                                               ProgressDialog,
                                                               ConfirmDialog)
-from supa.lib.py_tools.features.supa_anim_bank.import_option_group_box import \
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.import_option_group_box import \
     ImportOptionGroupBox
-from supa.lib.py_tools.features.supa_anim_bank.path import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.path import (
     check_public_data_file, create_public_data_file, check_locked_data_file,
     create_locked_data_file)
-from supa.lib.py_tools.features.supa_anim_bank.saved_data_filter_widget import \
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.saved_data_filter_widget import \
     SavedDataFilterWidget
-from supa.lib.py_tools.features.supa_anim_bank.saved_data_table_widget import \
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.saved_data_table_widget import \
     SavedDataTableWidget
 
 

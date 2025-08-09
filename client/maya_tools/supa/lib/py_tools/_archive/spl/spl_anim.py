@@ -1,6 +1,6 @@
-from supa.lib.py_tools.spl import parameters
-from supa.lib.py_tools.spl import anim_export
-from supa.lib.py_tools.spl import anim_import
+from maya_tools.supa.lib.py_tools.spl import parameters
+from maya_tools.supa.lib.py_tools.spl import anim_export
+from maya_tools.supa.lib.py_tools.spl import anim_import
 
 # reload(anim_export)
 # reload(anim_import)

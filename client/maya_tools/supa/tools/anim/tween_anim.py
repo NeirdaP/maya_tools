@@ -1,4 +1,4 @@
-from supa.tools import RunPythonTool, get_toolbox_for
+from maya_tools.supa.tools import RunPythonTool, get_toolbox_for
 
 
 class TweenMachine(RunPythonTool):

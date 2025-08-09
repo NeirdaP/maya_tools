@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class RigCamDialogTool(AMTool):
@@ -20,7 +20,7 @@ class RigCamDialogTool(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        from supa.lib.py_tools.features.rig_cam import Dialog
+        from maya_tools.supa.lib.py_tools.features.rig_cam import Dialog
         return Dialog.icon_name
 
     def color(self):
@@ -29,9 +29,9 @@ class RigCamDialogTool(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from supa.lib.py_tools.features.rig_cam import Model
-        from supa.lib.py_tools.features.rig_cam import Dialog
-        from supa.lib.py_tools.features.rig_cam import Controller
+        from maya_tools.supa.lib.py_tools.features.rig_cam import Model
+        from maya_tools.supa.lib.py_tools.features.rig_cam import Dialog
+        from maya_tools.supa.lib.py_tools.features.rig_cam import Controller
 
         if not self._model:
             self._model = Model()

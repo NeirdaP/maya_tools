@@ -1,6 +1,6 @@
 import os
 import getpass
-from supa.lib.py_tools.spl import spl_mayaUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_mayaUtilities
 
 import supa.lib.py_tools.debug_lib as dg
 # reload(dg)

@@ -3,9 +3,9 @@ from datetime import datetime as dt
 
 from smks_core.src.linguistics.naming_conventions.naming_convention import \
     NamingConvention
-from supa.lib.py_tools.features.sanity_check import view
-from supa.lib.py_tools.features.sanity_check.checks import Check
-from supa.lib.py_tools.features.sanity_check.checks import REGISTERED_CHECKS
+from maya_tools.supa.lib.py_tools.features.sanity_check import view
+from maya_tools.supa.lib.py_tools.features.sanity_check.checks import Check
+from maya_tools.supa.lib.py_tools.features.sanity_check.checks import REGISTERED_CHECKS
 
 
 class Controller(object):

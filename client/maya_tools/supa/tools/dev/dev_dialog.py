@@ -1,6 +1,6 @@
 """Display Dialog tool module."""
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class DevDialog(AMTool):
@@ -39,7 +39,7 @@ class DevDialog(AMTool):
     # @property
     # def models(self):
     #     if not self._model:
-    #         from supa.lib.py_tools.qt.dialogs import display_dialog
+    #         from maya_tools.supa.lib.py_tools.qt.dialogs import display_dialog
     #         self._model = display_dialog.DisplayDialogModel()
     #     return self._model
 

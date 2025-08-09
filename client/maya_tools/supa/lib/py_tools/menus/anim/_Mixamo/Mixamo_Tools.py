@@ -2,7 +2,7 @@ import traceback
 from smks_core.src.logging.singletons import LOGGER
 
 try:
-    from supa.lib.py_tools.features.mixamo_tools import mixamo_tools_dialog
+    from maya_tools.supa.lib.py_tools.features.mixamo_tools import mixamo_tools_dialog
 
     force_init_model = False
     if force_init_model or 'MODEL' not in locals():

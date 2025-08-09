@@ -1,8 +1,8 @@
 from qtpy import QtGui, QtWidgets
 import ast
 
-from supa.lib.py_tools.spl import spl_windowUtilities
-from supa.lib.py_tools.spl import spl_mayaUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_windowUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_mayaUtilities
 
 # from spl_window.spl_utilities_lib.spl_windowUtilities import \
 # spl_windowUt as wut

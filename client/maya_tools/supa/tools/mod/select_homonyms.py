@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMMELTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMMELTool
 
 
 class SelectHomonyms(AMMELTool):

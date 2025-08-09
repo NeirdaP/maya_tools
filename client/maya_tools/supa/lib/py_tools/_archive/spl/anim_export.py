@@ -1,7 +1,7 @@
 import maya.cmds as cmds
-from supa.lib.py_tools.cgirard_utilities import general_utilities
-from supa.lib.py_tools.cgirard_utilities import maya_utilities
-from supa.lib.py_tools.spl import anim_IE_utilities
+from maya_tools.supa.lib.py_tools.cgirard_utilities import general_utilities
+from maya_tools.supa.lib.py_tools.cgirard_utilities import maya_utilities
+from maya_tools.supa.lib.py_tools.spl import anim_IE_utilities
 import supa.lib.py_tools.debug_lib as dg
 
 # import os

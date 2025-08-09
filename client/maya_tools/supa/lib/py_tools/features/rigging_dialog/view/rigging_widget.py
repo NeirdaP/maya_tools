@@ -12,9 +12,9 @@ from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.signals import ItemChange
-from supa.lib.py_tools.features.rigging_dialog.view.settings_widget import (
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.settings_widget import (
     SettingsWidget)
-from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
     TabsWidget)
 
 

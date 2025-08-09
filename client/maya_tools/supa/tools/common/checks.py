@@ -1,6 +1,6 @@
 #  -  IMPORTS  -  #
 
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 #  -  IMPORTS  -  #
 
 
@@ -31,7 +31,7 @@ class Checks(Tool):
         :rtype:
         """
 
-        from supa.lib.py_tools.features.sanity_check import Controller
+        from maya_tools.supa.lib.py_tools.features.sanity_check import Controller
         controller = Controller()
         self.view = controller.show_view()
 

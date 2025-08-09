@@ -1,4 +1,4 @@
-from supa.tools import RunMELTool, get_toolbox_for
+from maya_tools.supa.tools import RunMELTool, get_toolbox_for
 
 
 class YZWeightSave(RunMELTool):

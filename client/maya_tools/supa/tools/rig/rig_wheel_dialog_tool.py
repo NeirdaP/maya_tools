@@ -1,6 +1,6 @@
 
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class RigWheelDialogTool(AMTool):
@@ -19,7 +19,7 @@ class RigWheelDialogTool(AMTool):
         return 'Rig Wheel'
 
     def icon(self):
-        from supa.lib.py_tools.features.rig_wheel.facade import RigWheelFacade
+        from maya_tools.supa.lib.py_tools.features.rig_wheel.facade import RigWheelFacade
         return RigWheelFacade.icon_name
 
     def color(self):
@@ -27,7 +27,7 @@ class RigWheelDialogTool(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.rig_wheel.facade import RigWheelFacade
+        from maya_tools.supa.lib.py_tools.features.rig_wheel.facade import RigWheelFacade
         self.facade = RigWheelFacade()
         self.facade.run()
 

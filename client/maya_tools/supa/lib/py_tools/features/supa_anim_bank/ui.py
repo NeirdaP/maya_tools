@@ -8,17 +8,17 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.ui.messages import mPrint
 
 from smks_core.src.python import get_current_user
-from supa.lib.py_tools.features.supa_anim_bank.enums import UiColor
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.enums import UiColor
 
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 
-from supa.lib.py_tools.features.supa_anim_bank import controller
-from supa.lib.py_tools.features.supa_anim_bank import path
-from supa.lib.py_tools.features.supa_anim_bank import dialog
-from supa.lib.py_tools.features.supa_anim_bank import data_manager
-from supa.lib.py_tools.features.supa_anim_bank import model
-from supa.lib.py_tools.features.supa_anim_bank import import_widget
-from supa.lib.py_tools.features.supa_anim_bank import export_widget
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import controller
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import path
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import dialog
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import data_manager
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import model
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import import_widget
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import export_widget
 from smks_core.src.qt.styles.utils import get_colored_style, get_style
 from smks_core.src.qt.styles.enums import AlignType
 

@@ -29,16 +29,13 @@ Supamonks MayaTools is a collection of Python tools for Autodesk Maya, designed 
       if path not in sys.path:
          sys.path.append(path)
          
-   from supa import resources
-   from supa.resources import icons
+   from maya_tools.supa import resources
+   from smks_core.src.resources import icons
          
-   from supa.lib.py_tools.features.pymonk.model.pymonk_model import PymonkModel
-   from supa.lib.py_tools.features.pymonk.view.pycoeur_view import \
-      PycoeurView
-   from supa.lib.py_tools.features.pymonk.controller.pycoeur_controller \
-      import PycoeurGraphController
-   from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-
+   from maya_tools.supa.lib.py_tools.features.pymonk.model.pymonk_model import PymonkModel
+   from maya_tools.supa.lib.py_tools.features.pymonk.view.pycoeur_view import PycoeurView
+   from maya_tools.supa.lib.py_tools.features.pymonk.controller.pycoeur_controller import PycoeurGraphController
+   from maya_tools.supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
    warnings.filterwarnings("ignore", category=UserCancelledWarning)
    model = PymonkModel()

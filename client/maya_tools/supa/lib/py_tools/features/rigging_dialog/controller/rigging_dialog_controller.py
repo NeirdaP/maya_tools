@@ -45,12 +45,12 @@ from smks_core.src.qt.utils import (get_base_name_from_user,
                                     get_creation_mode_from_user,
                                     get_user_confirm,
                                     get_file_override_user_confirm)
-from supa.lib.py_tools.features.rigging_dialog.controller.\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.controller.\
     rig_builder_controller import RigBuilderController
 
-from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
     import RiggingDialogModel
-from supa.lib.py_tools.features.rigging_dialog.view.rigging_maya_widget import (
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.rigging_maya_widget import (
     RiggingMayaWidget)
 
 

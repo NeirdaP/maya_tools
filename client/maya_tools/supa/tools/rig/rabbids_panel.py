@@ -1,6 +1,6 @@
 """fix_skin Module."""
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class RabbidsPanel(AMTool):
@@ -30,7 +30,7 @@ class RabbidsPanel(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        # from supa.lib.py_tools.features.pymonk import models, controller
+        # from maya_tools.supa.lib.py_tools.features.pymonk import models, controller
         # initialize_model = True
         # if not self.models or initialize_model:
         #     self.models = models.Model()
@@ -41,7 +41,7 @@ class RabbidsPanel(AMTool):
         # from uas import autorig
         import os
         import site
-        from supa.third_party import rabbids_autorig
+        from maya_tools.supa.third_party import rabbids_autorig
         path = os.path.split(rabbids_autorig.__file__)[0]
         path = os.path.join(path, 'python-libs')
         print(path)

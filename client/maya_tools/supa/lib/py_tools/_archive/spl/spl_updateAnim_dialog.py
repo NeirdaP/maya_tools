@@ -1,6 +1,6 @@
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.spl import parameters
-from supa.lib.py_tools.spl import error_popup_dialog
+from maya_tools.supa.lib.py_tools.spl import parameters
+from maya_tools.supa.lib.py_tools.spl import error_popup_dialog
 
 # from qtpy import QtCore
 # import sys

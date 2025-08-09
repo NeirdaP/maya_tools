@@ -9,7 +9,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
-from supa.lib.py_tools.base_mvc_pattern.view import  BaseMVCWidget
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.view import  BaseMVCWidget
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton

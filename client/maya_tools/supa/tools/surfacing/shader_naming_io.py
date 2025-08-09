@@ -6,7 +6,7 @@ from smks_core.src.maya.nodes.naming.utils import \
 from smks_core.src.maya.surfacing.shading import (get_shaders_assignations,
                                                   get_shaders_from_objects,
                                                   assign_shader)
-from supa.tools import UITool, get_toolbox_for
+from maya_tools.supa.tools import UITool, get_toolbox_for
 import os
 
 JSON_BUFFER_FILENAME = 'smks_shading.json'

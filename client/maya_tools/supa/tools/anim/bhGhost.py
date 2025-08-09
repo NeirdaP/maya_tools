@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 import os
 
 
@@ -33,7 +33,7 @@ class bhGhost(Tool):
         # return 255, 200, 255
 
     def get_mel_file(self):
-        from supa.third_party import bhGhost_1_55
+        from maya_tools.supa.third_party import bhGhost_1_55
         return os.path.join(os.path.dirname(bhGhost_1_55.__file__), "bhGhost.mel")
 
     def run(self, session, environment, context_oid):

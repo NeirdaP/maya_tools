@@ -1,6 +1,6 @@
 """Actorize Tool."""
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class RiggingTool(AMTool):
@@ -25,7 +25,7 @@ class RiggingTool(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.rigging_dialog.rigging_tool import (
+        from maya_tools.supa.lib.py_tools.features.rigging_dialog.rigging_tool import (
             RiggingToolFacade)
         self.facade = RiggingToolFacade()
         self.facade.run()

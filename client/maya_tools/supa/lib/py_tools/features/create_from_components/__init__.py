@@ -6,9 +6,9 @@ if __name__ == "__main__":
     """
     import traceback
     try:
-        from supa.lib.py_tools.features.create_from_components import Model
-        from supa.lib.py_tools.features.create_from_components import View
-        from supa.lib.py_tools.features.create_from_components import Controller
+        from maya_tools.supa.lib.py_tools.features.create_from_components import Model
+        from maya_tools.supa.lib.py_tools.features.create_from_components import View
+        from maya_tools.supa.lib.py_tools.features.create_from_components import Controller
         
         models = Model()
         view = View()

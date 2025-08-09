@@ -1,4 +1,4 @@
-from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model import RiggingDialogModel
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model import RiggingDialogModel
 
 
 class ModelController(object):

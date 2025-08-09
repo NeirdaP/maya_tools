@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class CopySkin(AMTool):
@@ -49,7 +49,7 @@ class CopySkin(AMTool):
         #     copy_skin(source_geo=source_geo, destination_geo=destination_geo)
         # from smks_core.src.maya.facades.rigging_facade import (
         #     MayaRiggingFacade)
-        from supa.lib.py_tools.features.skinning_panel.skin_view_model import \
+        from smks_core.src.models.skin_view_model import \
             SkinViewModel
         controller = SkinViewModel()
         controller.copy_skin()

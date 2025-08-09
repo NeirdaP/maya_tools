@@ -3,7 +3,7 @@ import traceback
 
 
 try:
-    from supa.lib.py_tools.features.skinning_panel.api import (
+    from maya_tools.supa.lib.py_tools.features.skinning_panel.api import (
         run_skinning_panel)
     run_skinning_panel()
 

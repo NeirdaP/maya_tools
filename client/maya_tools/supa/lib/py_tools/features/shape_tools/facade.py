@@ -1,8 +1,8 @@
-from supa.lib.py_tools.features.shape_tools.shape_tools_model import (
+from maya_tools.supa.lib.py_tools.features.shape_tools.shape_tools_model import (
     ShapeToolsModel)
-from supa.lib.py_tools.features.shape_tools.shape_tools_widget import (
+from maya_tools.supa.lib.py_tools.features.shape_tools.shape_tools_widget import (
     ShapeToolsWidget)
-from supa.lib.py_tools.features.shape_tools.shape_tools_controller import (
+from maya_tools.supa.lib.py_tools.features.shape_tools.shape_tools_controller import (
     ShapeToolsController)
 
 

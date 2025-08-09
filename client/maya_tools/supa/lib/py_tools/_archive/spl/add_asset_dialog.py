@@ -1,10 +1,10 @@
 from qtpy import QtCore, QtGui
 
-from supa.lib.py_tools.spl import spl_windowUtilities
-from supa.lib.py_tools.spl import spl_generalUtilities
-from supa.lib.py_tools.spl import spl_mayaUtilities
-from supa.lib.py_tools.spl import parameters
-from supa.lib.py_tools.spl import spl_commands
+from maya_tools.supa.lib.py_tools.spl import spl_windowUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_generalUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_mayaUtilities
+from maya_tools.supa.lib.py_tools.spl import parameters
+from maya_tools.supa.lib.py_tools.spl import spl_commands
 
 # reload(spl_windowUtilities)
 # reload(spl_generalUtilities)

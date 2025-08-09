@@ -1,4 +1,4 @@
-from supa.lib.py_tools.spl import spl_mainDialog
+from maya_tools.supa.lib.py_tools.spl import spl_mainDialog
 # reload(spl_mainDialog)
 
 

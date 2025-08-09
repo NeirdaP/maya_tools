@@ -9,12 +9,12 @@ from smks_core.src.pipe.api import (get_asset_name_from_pipe,
                                     get_bake_set_name_from_pipe)
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
-from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 
 from smks_core.src.qt.decorators import show_error_dialog
-from supa.lib.py_tools.features.rig_cam.model import RigCamModel
+from maya_tools.supa.lib.py_tools.features.rig_cam.model import RigCamModel
 
-from supa.lib.py_tools.features.rig_cam.view import (ConfirmDialog,
+from maya_tools.supa.lib.py_tools.features.rig_cam.view import (ConfirmDialog,
                                                      RigCamMayaWidget)
 
 

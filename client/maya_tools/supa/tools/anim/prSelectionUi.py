@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 
 
 class prSelectionUi(Tool):
@@ -17,7 +17,7 @@ class prSelectionUi(Tool):
         # return 255, 200, 255
 
     def run(self, session, environment, context_oid):
-        from supa.third_party import prSelectionUi
+        from maya_tools.supa.third_party import prSelectionUi
         prSelectionUi.UI()
 
 

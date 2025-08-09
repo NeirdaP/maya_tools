@@ -3,7 +3,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.constraint_switches import (
     add_constraint_switch)
 from smks_core.src.python.properties import model_property
-from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 
 
 class ConstraintSwitchController(BaseMVCController):

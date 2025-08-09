@@ -1,6 +1,6 @@
 """stickerFace Attribute Tool."""
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class StickerFaceAttributeManager(AMTool):
@@ -33,7 +33,7 @@ class StickerFaceAttributeManager(AMTool):
 
     def run(self, session, environment, context_oid):
 
-        from supa.third_party.raphael_scripts.rbLib.UI import \
+        from maya_tools.supa.third_party.raphael_scripts.rbLib.UI import \
             stickerFace_attribute_manager
 
         controller = stickerFace_attribute_manager.Controller()

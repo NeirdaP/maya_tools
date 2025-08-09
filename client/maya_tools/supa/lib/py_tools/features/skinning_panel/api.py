@@ -1,10 +1,10 @@
 def run_skinning_panel():
     """Facade function that encapsulates the MVC pattern"""
-    from supa.lib.py_tools.features.skinning_panel.skin_view_model import (
+    from smks_core.src.models.skin_view_model import (
         SkinViewModel)
-    from supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog\
+    from maya_tools.supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog\
         import SkinningWidget
-    from supa.lib.py_tools.features.skinning_panel._controller\
+    from maya_tools.supa.lib.py_tools.features.skinning_panel._controller\
         import SkinningPanelController
 
     model = SkinViewModel()

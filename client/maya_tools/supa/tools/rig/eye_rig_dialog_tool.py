@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class EyeRigToolDialogTool(AMTool):
@@ -20,7 +20,7 @@ class EyeRigToolDialogTool(AMTool):
         return 'Eye Rig'
 
     def icon(self):
-        from supa.lib.py_tools.features.rig_eye.view.rig_view import (
+        from maya_tools.supa.lib.py_tools.features.rig_eye.view.rig_view import (
             EyeRigDialog)
         return EyeRigDialog.icon_name
 
@@ -29,9 +29,9 @@ class EyeRigToolDialogTool(AMTool):
 
     def run(self, session, environment, context_oid):
         super(EyeRigToolDialogTool, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.rig_eye import Model
-        from supa.lib.py_tools.features.rig_eye import EyeRigDialog as View
-        from supa.lib.py_tools.features.rig_eye import Controller
+        from maya_tools.supa.lib.py_tools.features.rig_eye import Model
+        from maya_tools.supa.lib.py_tools.features.rig_eye import EyeRigDialog as View
+        from maya_tools.supa.lib.py_tools.features.rig_eye import Controller
         if not self._model:
             self._model = Model()
         self._view = View()

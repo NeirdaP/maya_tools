@@ -5,9 +5,9 @@ from qtpy.QtGui import QBrush, QPixmap, QIcon, QMenu, QCursor, QColor
 from qtpy.QtWidgets import QTableWidget, QTableWidgetItem, QWidget
 
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
-from supa.lib.py_tools.features.supa_anim_bank.data_manager import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.data_manager import (
     get_saved_data, filter_saved_data)
-from supa.lib.py_tools.features.supa_anim_bank.path import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.path import (
     get_default_icon_path)
 
 

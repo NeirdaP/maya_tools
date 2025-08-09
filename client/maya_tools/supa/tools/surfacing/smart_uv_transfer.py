@@ -1,4 +1,4 @@
-from supa.tools import UITool, get_toolbox_for
+from maya_tools.supa.tools import UITool, get_toolbox_for
 
 
 class Modes(object):

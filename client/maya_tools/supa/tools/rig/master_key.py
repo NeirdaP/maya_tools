@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class MasterKeyTool(AMTool):
@@ -26,7 +26,7 @@ class MasterKeyTool(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.master_key.facade import (
+        from maya_tools.supa.lib.py_tools.features.master_key.facade import (
             MasterKeyToolFacade)
         self.facade = MasterKeyToolFacade()
         self.facade.run()

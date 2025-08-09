@@ -2,7 +2,7 @@ import traceback
 
 try:
     print('Picker')
-    from supa.lib.py_tools.features.picker import control_center
+    from maya_tools.supa.lib.py_tools.features.picker import control_center
     # reload(control_center)
 
     print('Creating ControlCenter() instance...')

@@ -1,7 +1,7 @@
 """uv_tool."""
 
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 print('importing uv_tool...')
 
@@ -31,11 +31,11 @@ class UvTool(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        from supa.lib.py_tools.features.uv_dialog.uv_dialog_model \
+        from maya_tools.supa.lib.py_tools.features.uv_dialog.uv_dialog_model \
             import UvDialogModel
-        from supa.lib.py_tools.features.uv_dialog.uv_dialog \
+        from maya_tools.supa.lib.py_tools.features.uv_dialog.uv_dialog \
             import UvDialog
-        from supa.lib.py_tools.features.uv_dialog.uv_controller \
+        from maya_tools.supa.lib.py_tools.features.uv_dialog.uv_controller \
             import UvController
 
         initialize_model = True

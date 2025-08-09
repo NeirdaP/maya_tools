@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class EyeModDialogTool(AMTool):
@@ -22,7 +22,7 @@ class EyeModDialogTool(AMTool):
         return 'Create Eye'
 
     def icon(self):
-        from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
+        from maya_tools.supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
             import EyeMayaWidget
         return EyeMayaWidget.icon_name
 
@@ -31,10 +31,10 @@ class EyeModDialogTool(AMTool):
 
     def run(self, session, environment, context_oid):
         super(EyeModDialogTool, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.rig_eye.model import RigEyeModel
-        from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
+        from maya_tools.supa.lib.py_tools.features.rig_eye.model import RigEyeModel
+        from maya_tools.supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
             import EyeMayaWidget
-        from supa.lib.py_tools.features.rig_eye.controller.rig_eye_controller\
+        from maya_tools.supa.lib.py_tools.features.rig_eye.controller.rig_eye_controller\
             import RigEyeController
         if not self._model:
             self._model = RigEyeModel()

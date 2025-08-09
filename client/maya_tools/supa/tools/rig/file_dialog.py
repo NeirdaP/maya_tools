@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class FileDialog(AMTool):
@@ -23,7 +23,7 @@ class FileDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.file_dialog.file_tool_facade import (
+        from maya_tools.supa.lib.py_tools.features.file_dialog.file_tool_facade import (
             FileToolFacade)
         FileToolFacade().run()
 

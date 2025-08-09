@@ -4,8 +4,8 @@ import maya.OpenMayaUI as mui
 from shiboken import wrapInstance
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 from qtpy import QtCore, QtGui
-from supa.lib.py_tools.spl import spl_mainWidget
-from supa.lib.py_tools.spl import spl_windowUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_mainWidget
+from maya_tools.supa.lib.py_tools.spl import spl_windowUtilities
 import supa.lib.py_tools.debug_lib as dg
 
 # reload(spl_mainWidget)

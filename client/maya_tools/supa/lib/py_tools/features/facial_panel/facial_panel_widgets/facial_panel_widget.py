@@ -1,15 +1,15 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 from smks_core.src.logging.singletons import LOGGER
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 
-from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.blendshapes_widget import \
+from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_widgets.blendshapes_widget import \
     BlendshapesWidget
-from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.check_widget \
+from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_widgets.check_widget \
     import CheckWidget
-from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.clean_tab \
+from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_widgets.clean_tab \
     import CleanTab
-from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.\
+from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_widgets.\
     facial_create_ui import FacialCreateWidget
 
 

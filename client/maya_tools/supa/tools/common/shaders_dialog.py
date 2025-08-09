@@ -1,6 +1,6 @@
 """restore_shaders module."""
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class ShadersDialog(AMTool):

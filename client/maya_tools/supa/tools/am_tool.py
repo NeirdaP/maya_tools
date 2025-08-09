@@ -1,5 +1,5 @@
 import logging
-from supa.tools import RunMELTool, Tool
+from maya_tools.supa.tools import RunMELTool, Tool
 
 SPACE = ' ' * 4
 
@@ -16,7 +16,7 @@ def setup():
     import sys
     from smks_core.src.logging.singletons import LOGGER
     import maya.mel as mel
-    from supa.lib.mel_tools import am as am_module
+    from maya_tools.supa.lib.mel_tools import am as am_module
 
 
     # maya_tools/supa/lib/mel_tools

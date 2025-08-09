@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class ConstraintSwitchDialogTool(AMTool):
@@ -20,7 +20,7 @@ class ConstraintSwitchDialogTool(AMTool):
         return 'ConstSwitch'
 
     def icon(self):
-        from supa.lib.py_tools.features.constraint_switch._view import (
+        from maya_tools.supa.lib.py_tools.features.constraint_switch._view import (
             ConstraintSwitchMayaWidget)
         return ConstraintSwitchMayaWidget.icon_name
 
@@ -29,7 +29,7 @@ class ConstraintSwitchDialogTool(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.constraint_switch.facade import (
+        from maya_tools.supa.lib.py_tools.features.constraint_switch.facade import (
             ConstraintSwitchToolFacade)
         self.facade = ConstraintSwitchToolFacade()
         self.facade.run()

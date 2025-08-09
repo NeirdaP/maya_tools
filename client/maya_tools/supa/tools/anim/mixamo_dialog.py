@@ -1,6 +1,6 @@
 """Actorize Tool."""
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class MixamoDialog(AMTool):
@@ -21,7 +21,7 @@ class MixamoDialog(AMTool):
     @property
     def model(self):
         if not self._model:
-            from supa.lib.py_tools.features.mixamo_tools import \
+            from maya_tools.supa.lib.py_tools.features.mixamo_tools import \
                 mixamo_tools_dialog
             self._model = mixamo_tools_dialog.MixamoToolsDialogModel()
         return self._model
@@ -42,7 +42,7 @@ class MixamoDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super(MixamoDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.mixamo_tools import mixamo_tools_dialog
+        from maya_tools.supa.lib.py_tools.features.mixamo_tools import mixamo_tools_dialog
         self.controller = mixamo_tools_dialog.MixamoToolsWidget(self.model)
         self.controller.show()
 

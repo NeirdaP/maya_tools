@@ -2,8 +2,8 @@ from maya import OpenMayaUI as mui
 from qtpy import QtGui, QtWidgets, QtCore
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 import shiboken
-from supa.lib.py_tools.cgirard_utilities import layout
-from supa.lib.py_tools.cgirard_utilities import button
+from maya_tools.supa.lib.py_tools.cgirard_utilities import layout
+from maya_tools.supa.lib.py_tools.cgirard_utilities import button
 # import os
 # import sys
 

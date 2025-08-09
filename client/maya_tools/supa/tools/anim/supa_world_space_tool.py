@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 
 
 class SupaWorldSpaceTool(Tool):
@@ -34,8 +34,8 @@ class SupaWorldSpaceTool(Tool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        from supa.lib.py_tools.features.world_space_tool.view import View
-        from supa.lib.py_tools.features.world_space_tool.controller import Controller
+        from maya_tools.supa.lib.py_tools.features.world_space_tool.view import View
+        from maya_tools.supa.lib.py_tools.features.world_space_tool.controller import Controller
         self.view = View()
         self.controller = Controller(self.view)
         self.controller.show_view()

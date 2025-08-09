@@ -20,7 +20,7 @@ from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
-from supa.lib.py_tools.features.rigging_dialog.controller.model_controller\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.controller.model_controller\
     import ModelController
 
 

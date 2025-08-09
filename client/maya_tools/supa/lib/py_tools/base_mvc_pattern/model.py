@@ -1,1 +1,0 @@
-class BaseMVCModel: pass

@@ -1,9 +1,9 @@
 
-from supa.lib.py_tools.features.constraint_switch._controller import (
+from maya_tools.supa.lib.py_tools.features.constraint_switch._controller import (
     ConstraintSwitchController)
-from supa.lib.py_tools.features.constraint_switch._model import (
+from maya_tools.supa.lib.py_tools.features.constraint_switch._model import (
     ConstraintSwitchModel)
-from supa.lib.py_tools.features.constraint_switch._view import (
+from maya_tools.supa.lib.py_tools.features.constraint_switch._view import (
     ConstraintSwitchMayaWidget)
 
 

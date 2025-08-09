@@ -3,10 +3,10 @@ from smks_core.src.maya.rigging.add_bend_and_stretch import (
     add_bend_and_stretch)
 from smks_core.src.maya.pymel_scene import get_selected_joints
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
-from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
-from supa.lib.py_tools.features.bend_and_stretch._model import (
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
+from maya_tools.supa.lib.py_tools.features.bend_and_stretch._model import (
     BendAndStretchModel)
-from supa.lib.py_tools.features.bend_and_stretch._view import (
+from maya_tools.supa.lib.py_tools.features.bend_and_stretch._view import (
     BendAndStretchMayaWidget)
 
 

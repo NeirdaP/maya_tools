@@ -7,9 +7,9 @@ from smks_core.src.maya.nodes.xforms.cmds import get_all_transforms
 from smks_core.src.maya.pymel_scene import (get_selected_transforms,
                                             get_selected_items)
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
-from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
-from supa.lib.py_tools.features.master_key._view import MasterKeyMayaWidget
-from supa.lib.py_tools.features.master_key._model import MasterKeyModel
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
+from maya_tools.supa.lib.py_tools.features.master_key._view import MasterKeyMayaWidget
+from maya_tools.supa.lib.py_tools.features.master_key._model import MasterKeyModel
 
 
 class MasterKeyController(BaseMVCController):

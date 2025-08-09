@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QVBoxLayout
 
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCMayaWidget
-from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_widget import \
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.view import BaseMVCMayaWidget
+from maya_tools.supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_widget import \
     EyeModWidget
 
 

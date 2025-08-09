@@ -1,7 +1,7 @@
-from supa.lib.py_tools.features.file_dialog.controller import (
+from maya_tools.supa.lib.py_tools.features.file_dialog.controller import (
     FileDialogController)
-from supa.lib.py_tools.features.file_dialog.model import FileDialogModel
-from supa.lib.py_tools.features.file_dialog.view import FileWidget
+from maya_tools.supa.lib.py_tools.features.file_dialog.model import FileDialogModel
+from maya_tools.supa.lib.py_tools.features.file_dialog.view import FileWidget
 
 
 class FileToolFacade:

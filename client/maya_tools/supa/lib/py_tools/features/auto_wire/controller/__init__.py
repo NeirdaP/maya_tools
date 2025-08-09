@@ -2,13 +2,13 @@ import pymel.core as pm
 
 from smks_core.src.maya.decorators import undoable
 
-from supa.lib.py_tools.features.auto_wire.builder.create_joints_and_ctrls\
+from maya_tools.supa.lib.py_tools.features.auto_wire.builder.create_joints_and_ctrls\
     import create_joints, create_ctrls
-from supa.lib.py_tools.features.auto_wire.builder.my_functions import (
+from maya_tools.supa.lib.py_tools.features.auto_wire.builder.my_functions import (
     generate_curve_from_msh, create_wire_bs, check_msh_symetry, curve_rebuild,
     wire_arrangement, wire_deformer)
 
-from supa.lib.py_tools.features.auto_wire.view import MyWidget
+from maya_tools.supa.lib.py_tools.features.auto_wire.view import MyWidget
 
 
 class Controller(object):

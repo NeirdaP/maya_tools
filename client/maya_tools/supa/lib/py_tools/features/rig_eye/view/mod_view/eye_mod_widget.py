@@ -12,7 +12,7 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 # Pymonk
 from pymonk.src.core.exceptions.builders import EditUvAlreadyActiveError
 
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 
 from ..buttons import EditUVsButton
 from .options_group_box import OptionsGroupBox

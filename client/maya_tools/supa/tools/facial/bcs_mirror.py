@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 
 
 class BCSMirror(Tool):

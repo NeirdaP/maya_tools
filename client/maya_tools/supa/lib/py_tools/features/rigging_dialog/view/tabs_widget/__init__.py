@@ -9,15 +9,15 @@ from smks_core.src.python.observer_pattern import (
 from smks_core.src.qt.blocks.curve_tools_widget import CurveToolsWidget
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
     create_from_components_widget import CreateFromComponentsWidget
-from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     import CreateWidget
-from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.tabs_widget\
     .generate_from_ffd_widget import GenerateItemsFromFfdWidget
-from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
     rig_selected_widget import RigSelectedWidget
-from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
     update_shape_widget import UpdateShapeWidget
 
 

@@ -18,17 +18,17 @@ from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.maya.selection.cmds import select_controllers, get_selection
 from smks_core.src.pipe.kabaret.organ.organ_tools import get_selected_assets
 
-from supa.lib.py_tools.features.supa_anim_bank import model
-from supa.lib.py_tools.features.supa_anim_bank.animation import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank import model
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.animation import (
     get_selected_time_range_min, get_selected_time_range_max,
     create_generic_bank_items, export_items, )
-from supa.lib.py_tools.features.supa_anim_bank.data_manager import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.data_manager import (
     compute_destination_file_path)
-from supa.lib.py_tools.features.supa_anim_bank.dialog import (ThumbnailDialog,
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.dialog import (ThumbnailDialog,
                                                               ConfirmDialog,
                                                               ProgressDialog,
                                                               ErrorDialog, )
-from supa.lib.py_tools.features.supa_anim_bank.path import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.path import (
     get_default_icon_path)
 
 

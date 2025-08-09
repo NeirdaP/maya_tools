@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 
 
 class SpreadTheLove(Tool):
@@ -20,7 +20,7 @@ class SpreadTheLove(Tool):
 
     def run(self, session, environment, context_oid):
         # import imp
-        from supa.tools.common.stl import stl_mainDialog_call
+        from maya_tools.supa.tools.common.stl import stl_mainDialog_call
 
         # imp.reload(stl_mainDialog_call)
         stl_mainDialog_call.run()

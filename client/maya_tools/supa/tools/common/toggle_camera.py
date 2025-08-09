@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 
 
 class ToggleCamera(Tool):
@@ -64,7 +64,7 @@ class ToggleCamera(Tool):
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
         command = ';'.join([
-            'from supa.tools.common.toggle_camera import ToggleCamera',
+            'from maya_tools.supa.tools.common.toggle_camera import ToggleCamera',
             'ToggleCamera.toggle()'])
         self.command = cmds.nameCommand(
             'ToggleCamera', annotation="Toggle Camera", sourceType="python",

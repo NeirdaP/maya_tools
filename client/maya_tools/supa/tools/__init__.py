@@ -176,7 +176,7 @@ class RunMELTool(Tool):
 class RunUserMELTool(RunMELTool):
 
     def __init__(self, toolbox, script):
-        # from supa.resources import register
+        # from smks_core.src.resources import register
         #
         # register('icons', os.path.dirname(script))
         self.script = script
@@ -189,7 +189,7 @@ class RunUserMELTool(RunMELTool):
         return "<h3>%s</h3>" % self.title()
 
     def icon(self):
-        from supa.resources import get_icon_path_from_name
+        from smks_core.src.resources import get_icon_path_from_name
 
         icon = os.path.splitext(self.script)[0]
         for ext in (".png", ".jpeg", ".jpg"):
@@ -256,7 +256,7 @@ class RunPythonTool(Tool):
 class RunUserPythonTool(RunPythonTool):
 
     def __init__(self, toolbox, script):
-        # from supa.resources import register
+        # from smks_core.src.resources import register
         #
         # register('icons', os.path.dirname(script))
 
@@ -272,7 +272,7 @@ class RunUserPythonTool(RunPythonTool):
         return "<h3>%s</h3>" % self.title()
 
     def icon(self):
-        from supa.resources import get_icon_path_from_name
+        from smks_core.src.resources import get_icon_path_from_name
 
         icon = os.path.splitext(self.script)[0]
         for ext in (".png", ".jpeg", ".jpg"):

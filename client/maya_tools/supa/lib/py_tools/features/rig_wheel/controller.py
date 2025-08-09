@@ -1,9 +1,9 @@
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
-from supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
-from supa.lib.py_tools.features.rig_wheel.model import RigWheelViewModel
-from supa.lib.py_tools.features.rig_wheel.view import RigWheelMayaWidget
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
+from maya_tools.supa.lib.py_tools.features.rig_wheel.model import RigWheelViewModel
+from maya_tools.supa.lib.py_tools.features.rig_wheel.view import RigWheelMayaWidget
 
 
 class RigWheelController(BaseMVCController):

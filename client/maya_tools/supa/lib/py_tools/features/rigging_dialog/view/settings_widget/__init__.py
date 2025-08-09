@@ -10,9 +10,9 @@ from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
-from supa.lib.py_tools.features.rigging_dialog.view.settings_widget\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.settings_widget\
     .menus_layout import MenusLayout
-from supa.lib.py_tools.features.rigging_dialog.view.settings_widget\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.settings_widget\
     .item_type_layout import ItemTypeLayout
 from .scale_and_mirror_plane_widget import ScaleAndMirrorPlaneWidget
 from .parent_and_orient_widget import ParentAndOrientWidget

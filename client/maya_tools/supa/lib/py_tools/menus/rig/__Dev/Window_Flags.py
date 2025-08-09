@@ -1,6 +1,6 @@
 try:
     print('sys.path')
-    from supa.lib.py_tools._examples import window_flags
+    from maya_tools.supa.lib.py_tools._examples import window_flags
     # reload(window_flags)
 
     controller = window_flags.ControllerWindow()

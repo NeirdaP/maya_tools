@@ -14,8 +14,8 @@ from smks_core.src.maya.rigging.selection_sets import create_set
 
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.info_dialog import InfoDialog
-from supa.third_party.max_scripts.modrig_duplicate import for_rig_naming
-from supa.third_party.max_scripts.rivet_tool import Facial_Tool
+from maya_tools.supa.third_party.max_scripts.modrig_duplicate import for_rig_naming
+from maya_tools.supa.third_party.max_scripts.rivet_tool import Facial_Tool
 
 
 class FacialPanelController(PymonkMayaController):

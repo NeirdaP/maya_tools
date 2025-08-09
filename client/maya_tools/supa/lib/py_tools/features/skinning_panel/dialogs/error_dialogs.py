@@ -1,5 +1,5 @@
 from smks_core.src.logging.singletons import LOGGER
-from supa.lib.py_tools.features.skinning_panel.dialogs.message_dialog import \
+from maya_tools.supa.lib.py_tools.features.skinning_panel.dialogs.message_dialog import \
     MessageDialog
 
 

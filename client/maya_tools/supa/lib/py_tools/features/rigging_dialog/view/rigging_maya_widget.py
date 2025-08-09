@@ -18,7 +18,7 @@ from smks_core.src.qt.dialogs.color_dialog import ColorDialog
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.dialogs.resize_dialog import ResizeDialog
 from smks_core.src.qt.signals import ItemChange
-from supa.lib.py_tools.features.rigging_dialog.view.rigging_widget import (
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.rigging_widget import (
     RiggingWidget)
 
 

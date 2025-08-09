@@ -1,6 +1,6 @@
-from supa.lib.py_tools.features.rig_wheel.controller import RigWheelController
-from supa.lib.py_tools.features.rig_wheel.model import RigWheelViewModel
-from supa.lib.py_tools.features.rig_wheel.view import RigWheelMayaWidget
+from maya_tools.supa.lib.py_tools.features.rig_wheel.controller import RigWheelController
+from maya_tools.supa.lib.py_tools.features.rig_wheel.model import RigWheelViewModel
+from maya_tools.supa.lib.py_tools.features.rig_wheel.view import RigWheelMayaWidget
 
 
 class RigWheelFacade:

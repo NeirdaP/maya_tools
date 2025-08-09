@@ -1,11 +1,11 @@
 import os
 from smks_core.src.logging.singletons import LOGGER
-from supa.lib.py_tools.supa_anim_bank import model
-from supa.lib.py_tools.supa_anim_bank import path
+from maya_tools.supa.lib.py_tools.supa_anim_bank import model
+from maya_tools.supa.lib.py_tools.supa_anim_bank import path
 
 from smks_core.src.python import (get_key_value_fom_file,
                                   get_json_content, write_json_file)
-from supa.lib.py_tools.features.supa_anim_bank.path import (
+from maya_tools.supa.lib.py_tools.features.supa_anim_bank.path import (
     get_project_anim_data_path)
 
 

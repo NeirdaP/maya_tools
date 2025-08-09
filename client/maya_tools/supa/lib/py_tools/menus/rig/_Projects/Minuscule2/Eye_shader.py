@@ -17,7 +17,8 @@ try:
     if path not in sys.path:
         sys.path.append(path)
 
-    from supa.lib.py_tools.projects.minuscule2 import ui
+    from smks_core.src.projects.minuscule2 import ui
+
     # reload(ui)
 
     my_ui = ui.Ui()

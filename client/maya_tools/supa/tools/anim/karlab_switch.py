@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class KarlabSwitch(AMTool):
@@ -20,7 +20,7 @@ class KarlabSwitch(AMTool):
 
     def run(self, session, environment, context_oid):
         super(KarlabSwitch, self).run(session, environment, context_oid)
-        from supa.third_party.karlab.klab_ikFkSwitch import ikFkSwitchUi
+        from maya_tools.supa.third_party.karlab.klab_ikFkSwitch import ikFkSwitchUi
         # reload(iks)
         ikFkSwitchUi()
 

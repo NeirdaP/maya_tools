@@ -5,7 +5,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.blocks.mirror_plane_buttons import MirrorPlaneButtons
-from supa.lib.py_tools.features.rigging_dialog.view.settings_widget.\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.view.settings_widget.\
     scale_and_mirror_plane_widget.shape_scale_widget import ShapeScaleWidget
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

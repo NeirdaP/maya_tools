@@ -1,8 +1,8 @@
 from qtpy import QtWidgets
 
 from smks_core.src.maya.enums import MayaSide
-from supa.lib.py_tools.base_mvc_pattern.view import BaseMVCMayaWidget, BaseMVCWidget
-from supa.lib.py_tools.features.pyker.limb_layouts import DefaultLimbLayout
+from maya_tools.supa.lib.py_tools.base_mvc_pattern.view import BaseMVCMayaWidget, BaseMVCWidget
+from maya_tools.supa.lib.py_tools.features.pyker.limb_layouts import DefaultLimbLayout
 
 
 class PykerDialog(BaseMVCMayaWidget):

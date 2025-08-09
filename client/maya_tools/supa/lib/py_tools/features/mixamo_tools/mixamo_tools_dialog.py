@@ -19,7 +19,7 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from .mixamo_tools import set_bind_pose
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from . import mixamo_tools
-from supa import resources
+from maya_tools.supa import resources
 from smks_core.src.qt.dialogs.warning_dialog import WarningDialog
 
 

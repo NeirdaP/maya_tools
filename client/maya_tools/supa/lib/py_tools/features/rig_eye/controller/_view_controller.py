@@ -1,9 +1,9 @@
 from smks_core.src.logging.singletons import LOGGER
 
-from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog import \
+from maya_tools.supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog import \
     EyeMayaWidget
-from supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
-from supa.lib.py_tools.features.rig_eye.view.dev_view import EyeDevDialog
+from maya_tools.supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
+from maya_tools.supa.lib.py_tools.features.rig_eye.view.dev_view import EyeDevDialog
 
 
 class ViewController(object):

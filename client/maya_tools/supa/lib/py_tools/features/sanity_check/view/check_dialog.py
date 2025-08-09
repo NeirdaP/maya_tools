@@ -1,5 +1,5 @@
 from qtpy import QtWidgets, QtGui, QtCore
-from supa.lib.py_tools.features.sanity_check.checks import Check
+from maya_tools.supa.lib.py_tools.features.sanity_check.checks import Check
 
 
 class CheckDialog(QtWidgets.QDialog):

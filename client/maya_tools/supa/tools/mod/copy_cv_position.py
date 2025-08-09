@@ -1,7 +1,7 @@
 """Copy Cv Position Module."""
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class CopyCvPosition(AMTool):

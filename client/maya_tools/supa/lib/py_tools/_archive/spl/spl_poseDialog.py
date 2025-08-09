@@ -2,12 +2,12 @@ from qtpy import QtCore, QtGui
 import os
 # import sys
 
-from supa.lib.py_tools.spl import spl_windowUtilities
-from supa.lib.py_tools.spl import spl_generalUtilities
-from supa.lib.py_tools.spl import spl_mayaUtilities
-from supa.lib.py_tools.spl import parameters
-from supa.lib.py_tools.spl import spl_anim
-from supa.lib.py_tools.cgirard_utilities import snapshot_dialog
+from maya_tools.supa.lib.py_tools.spl import spl_windowUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_generalUtilities
+from maya_tools.supa.lib.py_tools.spl import spl_mayaUtilities
+from maya_tools.supa.lib.py_tools.spl import parameters
+from maya_tools.supa.lib.py_tools.spl import spl_anim
+from maya_tools.supa.lib.py_tools.cgirard_utilities import snapshot_dialog
 import supa.lib.py_tools.debug_lib as dg
 
 # from spl_window.spl_utilities_lib.spl_windowUtilities \

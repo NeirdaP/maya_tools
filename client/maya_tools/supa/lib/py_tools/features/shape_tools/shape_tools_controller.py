@@ -19,9 +19,9 @@ from smks_core.src.maya.rigging.script_curve import get_curve_script
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 
-from supa.lib.py_tools.features.shape_tools.shape_tools_model import (
+from maya_tools.supa.lib.py_tools.features.shape_tools.shape_tools_model import (
     ShapeToolsModel)
-from supa.lib.py_tools.features.shape_tools.shape_tools_widget import (
+from maya_tools.supa.lib.py_tools.features.shape_tools.shape_tools_widget import (
     ShapeToolsWidget)
 
 

@@ -1,5 +1,5 @@
-from supa.tools import get_toolbox_for
-from supa.tools.am_tool import AMTool
+from maya_tools.supa.tools import get_toolbox_for
+from maya_tools.supa.tools.am_tool import AMTool
 
 
 class BendAndStretchDialogTool(AMTool):
@@ -26,7 +26,7 @@ class BendAndStretchDialogTool(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from supa.lib.py_tools.features.bend_and_stretch.facade import (
+        from maya_tools.supa.lib.py_tools.features.bend_and_stretch.facade import (
             BendAndStretchFacade)
         self.facade = BendAndStretchFacade()
         self.facade.run()

@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from maya_tools.supa.tools import Tool, get_toolbox_for
 
 class AnimPolishWindow(Tool):
     """
@@ -21,7 +21,7 @@ class AnimPolishWindow(Tool):
         # return 255, 200, 255
 
     def run(self, session, environment, context_oid):
-        from supa.third_party.animpolish_window import AnimPolish_Window
+        from maya_tools.supa.third_party.animpolish_window import AnimPolish_Window
         AnimPolish_Window.Window()
 
 

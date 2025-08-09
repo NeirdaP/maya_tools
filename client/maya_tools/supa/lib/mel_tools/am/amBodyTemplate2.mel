@@ -362,7 +362,7 @@ global proc string amBodyTemplate2(string $slidersLists[])
 
 									$n++;
 								}
-								string $import_cmd = "from supa_python.maya import average_system; from supa_python.maya import name;";
+								string $import_cmd = "from maya_tools.supa_python.maya import average_system; from maya_tools.supa_python.maya import name;";
 								string $reload_cmd = "reload(average_system); reload(name);";
 								string $instance_cmd = "instance = average_system.AverageSystem('" + $firstShoulderAverageJnt + "', '" + $lastShoulderAverageJnt + "');";
 								string $create_cmd = "instance.create_orient_template('"+$firstShoulderAverageJnt+"');";

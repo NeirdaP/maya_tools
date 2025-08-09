@@ -1,6 +1,6 @@
 import os
 from maya import mel
-from supa.tools import RunMELTool, get_toolbox_for
+from maya_tools.supa.tools import RunMELTool, get_toolbox_for
 # import sys
 
 
@@ -39,7 +39,7 @@ class ScreenSpaceTool(RunMELTool):
 
     def get_mel_file(self):
         # import os
-        from supa.third_party.eblabs_hub.ScreenSpace import scripts
+        from maya_tools.supa.third_party.eblabs_hub.ScreenSpace import scripts
         directory = os.path.dirname(scripts.__file__)
         # print 'directory: {}'.format(directory)
         mel_path = os.path.join(directory, "eblabs_screenSpace.mel")

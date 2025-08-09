@@ -1,7 +1,7 @@
 """Animation Ui Module."""
 from qtpy.QtWidgets import QGridLayout
 
-from supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
+from maya_tools.supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
