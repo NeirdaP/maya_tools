@@ -8,7 +8,7 @@ from smks_core.src.maya import (import_mixamo_file,
                                 import_automonk_file)
 from smks_core.src.maya import check_root_joint
 
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
 from smks_core.src.maya import get_selected_meshes
 from smks_core.src.maya import get_selected_joints

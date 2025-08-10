@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.create import create_controller
-from smks_core.src.maya import create_joint
+from smks_core.src.maya.nodes.xforms.pymel import create_joint
 from smks_core.src.maya import (add_cancel_null)
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya import connect_items
