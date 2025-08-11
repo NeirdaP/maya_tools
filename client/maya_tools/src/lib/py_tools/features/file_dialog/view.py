@@ -2,7 +2,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
 
-from smks_core.src import PrefColor
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt import CustomPalette
 from smks_core.src.qt.blocks import FilePathWidget

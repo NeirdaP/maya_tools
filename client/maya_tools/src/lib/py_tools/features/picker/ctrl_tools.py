@@ -1,6 +1,6 @@
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import get_items_bounding_box
+from smks_core.src.maya.bounding_boxes import get_items_bounding_box
 from smks_core.src.maya import get_index_color
 from smks_core.src.maya import get_rgb_code_from_index
 from smks_core.src.maya.nodes.naming.utils import get_items_from_name_pattern

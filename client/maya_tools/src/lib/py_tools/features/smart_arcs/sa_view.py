@@ -3,7 +3,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGroupBox,
                                QLineEdit)
 
-from smks_core.src import PrefColor
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.qt import CustomPalette
