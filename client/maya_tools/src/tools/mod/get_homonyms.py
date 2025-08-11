@@ -28,7 +28,7 @@ class GetHomonyms(AMTool):
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
         from smks_core.src.maya import sort_homonyms
-        from smks_core.src.qt import InfoDialog
+        from smks_core.src.qt.dialogs.info_dialog import InfoDialog
         message = sort_homonyms()
         info_dialog = InfoDialog(message)
         info_dialog.exec_()

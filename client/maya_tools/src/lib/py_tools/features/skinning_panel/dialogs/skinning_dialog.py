@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya import (
     reset_skin_cluster)
-from smks_core.src.python import (
+from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt import decorators
 from smks_core.src.qt.blocks import (
@@ -18,7 +18,7 @@ from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.qt.blocks import (
     SaveSkinWeightsWidget)
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
 
 

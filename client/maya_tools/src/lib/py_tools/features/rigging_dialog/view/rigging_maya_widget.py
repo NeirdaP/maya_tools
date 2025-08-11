@@ -1,25 +1,36 @@
+# Pymel
 from pymel.core.nodetypes import Transform
 
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
+# Core
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import NamingConventionName
+
+# Core - Maya
+from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
+
+# Core - Python
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python import (
+from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
-from smks_core.src.qt import ColorDialog
+
+# Core - Qt
+from smks_core.src.qt.dialogs.color_dialog import ColorDialog
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-from smks_core.src.qt import ResizeDialog
+from smks_core.src.qt.dialogs.resize_dialog import ResizeDialog
 from smks_core.src.qt.signals import ItemChange
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.rigging_widget import (
-    RiggingWidget)
+
+# Maya Tools
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.rigging_widget\
+    import RiggingWidget
 
 
 class RiggingMayaWidget(MayaWidget):

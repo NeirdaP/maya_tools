@@ -1,26 +1,24 @@
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.rigging.facial.create import base_rig, shape_network
+from smks_core.src.maya.rigging.selection_sets import create_set
+from smks_core.src.pipe.config import (RESULTS_SET_NAME,
+                                       HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME)
 
 from smks_core.src.python.properties import model_property
 
 from smks_core.other_tests import test_facial_scene
 
-from smks_core.src import (RESULTS_SET_NAME, HIDE_SET_NAME,
-                           HEAD_CHILDREN_SET_NAME, )
-
-from smks_core.src.maya import shape_network, base_rig
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
-from pymonk.src import PymonkMayaController
-from smks_core.src.maya import create_set
 
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt import InfoDialog
-from maya_tools.src.third_party.max_scripts.modrig_duplicate import for_rig_naming
+from smks_core.src.qt.dialogs.info_dialog import InfoDialog
+from maya_tools.src.third_party.max_scripts.modrig_duplicate import (
+    for_rig_naming)
 from maya_tools.src.third_party.max_scripts.rivet_tool import Facial_Tool
 
 
-class FacialPanelController(PymonkMayaController):
+class FacialPanelController:
     def __init__(self, model, view):
-        super().__init__()
         self._model = model
         self._view = view
         self.view.set_controller(self)

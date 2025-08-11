@@ -2,14 +2,14 @@ from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QWidget
 
-from smks_core.src.maya import NamingConventionName
+from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python import (
+from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.signals import ItemChange
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget import (

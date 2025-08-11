@@ -4,23 +4,23 @@ from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QPushButton,
                                QComboBox)
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import (import_mixamo_file,
-                                import_automonk_file)
-from smks_core.src.maya import check_root_joint
+from smks_core.src.maya.files.actions import (import_automonk_file,
+                                              import_mixamo_file)
+from smks_core.src.maya.hierarchy import check_root_joint
+
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
-from smks_core.src.maya import get_selected_meshes
-from smks_core.src.maya import get_selected_joints
-from smks_core.src.maya import file_dialog
-from smks_core.src.maya import FileMode
-from smks_core.src.qt import ErrorDialog
+from smks_core.src.maya.pymel_scene import (get_selected_joints,
+                                            get_selected_meshes)
+from smks_core.src.maya.ui.dialogs import file_dialog
+from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from smks_core.src.resources import get_icon_path_from_name
 from .mixamo_tools import set_bind_pose
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from . import mixamo_tools
-from maya_tools.src import resources
-from smks_core.src.qt import WarningDialog
+from ..supa_anim_bank.dialog import ErrorDialog, WarningDialog
 
 
 class MixamoToolsDialogModel():
@@ -156,8 +156,7 @@ class MixamoToolsWidget(MayaWidget):
         automonk_layout = QVBoxLayout()
 
         # Import Automonk Button ----------------------------------------------
-        automonk_icon_path = resources.get_icon_path_from_name(
-            'checks')
+        automonk_icon_path = get_icon_path_from_name('checks')
         automonk_pixmap = QPixmap(automonk_icon_path)
         automonk_icon = QIcon(automonk_pixmap)
         import_automonk_scene_button = QPushButton(
@@ -189,7 +188,7 @@ class MixamoToolsWidget(MayaWidget):
         # ---------------------------------------------------------------------
 
         # Connect Button ------------------------------------------------------
-        connect_icon_path = resources.get_icon_path_from_name('connect_mixamo')
+        connect_icon_path = get_icon_path_from_name('connect_mixamo')
         connect_pixmap = QPixmap(connect_icon_path)
         connect_icon = QIcon(connect_pixmap)
         self.connect_button = QPushButton(connect_icon, 'Connect')

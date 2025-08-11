@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QGridLayout
 
-from smks_core.src.maya import NamingConventionName
+from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)

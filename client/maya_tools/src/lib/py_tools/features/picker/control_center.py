@@ -2,17 +2,13 @@ import sys
 import math
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import get_references
+from smks_core.src.maya.references.cmds import get_references
 
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
 
-from maya_tools.src.lib.py_tools.features.picker.ctrl_tools import (get_space_info,
-                                                                    get_controllers,
-                                                                    get_item_color,
-                                                                    get_controllers_bbox,
-                                                                    get_controllers_groups,
-                                                                    get_groups_directions,
-                                                                    select_controllers)
+from maya_tools.src.lib.py_tools.features.picker.ctrl_tools import (
+    get_space_info, get_controllers, get_item_color, get_controllers_bbox,
+    get_controllers_groups, get_groups_directions, select_controllers)
 from maya_tools.src.lib.py_tools.features.picker.grid_tools import Grid
 from maya_tools.src.lib.py_tools.features.picker.model import Model
 from maya_tools.src.lib.py_tools.features.picker.view import InputDialog, View

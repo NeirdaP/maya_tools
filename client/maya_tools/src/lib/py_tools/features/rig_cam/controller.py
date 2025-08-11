@@ -1,20 +1,21 @@
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.pymel_scene import (get_selected_items_of_shape_type,
+                                            get_selected_cameras)
 
-from smks_core.src.maya import rig_cams
-from smks_core.src.maya import (get_selected_cameras,
-                                get_selected_items_of_shape_type)
-from smks_core.src import (get_asset_name_from_pipe,
-                           get_bake_set_name_from_pipe)
+from smks_core.src.maya.rigging.cam import rig_cams
+from smks_core.src.pipe.api import (get_asset_name_from_pipe,
+                                    get_bake_set_name_from_pipe)
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
-from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
+from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import (
+    BaseMVCController)
 
 from smks_core.src.qt.decorators import show_error_dialog
 from maya_tools.src.lib.py_tools.features.rig_cam.model import RigCamModel
 
-from maya_tools.src.lib.py_tools.features.rig_cam.view import (ConfirmDialog,
-                                                               RigCamMayaWidget)
+from maya_tools.src.lib.py_tools.features.rig_cam.view import (
+    ConfirmDialog, RigCamMayaWidget)
 
 
 class RigCamController(BaseMVCController):

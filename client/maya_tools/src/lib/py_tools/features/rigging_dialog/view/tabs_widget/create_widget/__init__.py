@@ -1,10 +1,10 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
-from smks_core.src.python import (
+from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.signals import ItemChange
-from smks_core.src.qt import RoundButton
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
     .display_widget import DisplayWidget
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\

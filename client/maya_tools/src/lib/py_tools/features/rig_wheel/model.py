@@ -4,10 +4,10 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
-from smks_core.src.maya import rig_wheel
+from smks_core.src.maya.rigging.rig_wheel import rig_wheel
+from smks_core.src.models.model import BaseMVCModel
 from smks_core.src.python.maths.constants import SIGNS
 from smks_core.src.python.object_types import check_type
-from smks_core.src import BaseMVCModel
 
 
 class RigWheelViewModel(BaseMVCModel):

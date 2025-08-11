@@ -2,12 +2,11 @@
 from smks_core.src.logging.singletons import LOGGER
 import pprint
 
-from smks_core.src.maya import get_selected_locators
-from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import NameInputDialog
+from smks_core.src.maya.pymel_scene import get_selected_locators
+from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
+    NameInputDialog)
 from . import sa_builder
 from . import sa_dialogs
-
-
 
 
 class SmartArcsController(object):

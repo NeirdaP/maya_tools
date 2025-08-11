@@ -28,7 +28,7 @@ class GeometriesDialog(AMTool):
         super().run(session, environment, context_oid)
         from smks_core.src.qt.dialogs.geometries_dialog import (
             GeometriesWidget)
-        from smks_core.src.maya import MayaRiggingFacade
+        from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 
         self.dialog = GeometriesWidget()
         controller = MayaRiggingFacade()

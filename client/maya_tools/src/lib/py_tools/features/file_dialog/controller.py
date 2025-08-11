@@ -1,20 +1,21 @@
 import traceback
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import import_file, reference_file
-from smks_core.src.maya import (delete_namespace,
-                                check_namespace)
-from smks_core.src.maya import (connect_facial,
-                                parent_set_members,
-                                hide_items)
+from smks_core.src.maya.files.actions import import_file, reference_file
+from smks_core.src.maya.nodes.attributes.set.pymel import hide_items
+from smks_core.src.maya.nodes.naming.namespaces import (delete_namespace,
+                                                        check_namespace)
+from smks_core.src.maya.rigging.facial.connect import (connect_facial,
+                                                       parent_set_members)
 from smks_core.src.python.file_paths.checks import check_file
-from smks_core.src.qt import ReportDialog
-from maya_tools.src.lib.py_tools.features.file_dialog.model import FileDialogModel
+from maya_tools.src.lib.py_tools.features.file_dialog.model import (
+    FileDialogModel)
 from maya_tools.src.lib.py_tools.features.file_dialog.view import FileWidget
-from maya_tools.src.lib.py_tools.features.path_manager.task_path_controller import (
-    TaskPathController)
+from maya_tools.src.lib.py_tools.features.path_manager.task_path_controller\
+    import TaskPathController
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
+from smks_core.src.qt.dialogs.report_dialog import ReportDialog
 
 
 class FileDialogController(object):

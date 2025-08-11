@@ -5,7 +5,7 @@ from qtpy.QtWidgets import QGraphicsView
 from smks_core.src.logging.singletons import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
-from smks_core.src.maya import select_controllers
+from smks_core.src.maya.selection.cmds import select_controllers
 from . import model, graph_items
 
 

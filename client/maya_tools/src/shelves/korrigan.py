@@ -1,7 +1,8 @@
+# Maya
 from maya import cmds
 
 # Core
-from smks_core.src.maya import MayaShelf
+from smks_core.src.maya.ui.shelves.maya_shelf import MayaShelf
 
 # Pymonk
 from pymonk.src.api.run import run_pymonk

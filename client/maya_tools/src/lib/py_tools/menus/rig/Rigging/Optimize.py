@@ -1,13 +1,13 @@
 import traceback
 
+
+
 try:
     print('Optimize')
-    from smks_core.src.qt import optimize_ui
-    # reload(optimize_ui)
-
+    from smks_core.src.qt.dialogs.optimize_dialog import OptimizeWidget
     print('Creating SceneDialog() instance...')
     # models = optimize_ui.OptimizeDialogModel()
-    new_ui = optimize_ui.OptimizeWidget()
+    new_ui = OptimizeWidget()
     new_ui.show()
 
 except Exception:

@@ -1,14 +1,19 @@
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSpinBox, QLabel
 
+# Core
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.python import (
+from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-from smks_core.src.qt import GreenButton
-from maya_tools.src.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 
+# Core - Qt
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+
+# Maya Tools
+from maya_tools.src.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 
 
 class BendAndStretchMayaWidget(MayaWidget):

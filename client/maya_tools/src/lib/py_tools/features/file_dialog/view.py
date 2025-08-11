@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
 
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-from smks_core.src.qt import CustomPalette
+from smks_core.src.qt.utils import CustomPalette
 from smks_core.src.qt.blocks import FilePathWidget
 
 

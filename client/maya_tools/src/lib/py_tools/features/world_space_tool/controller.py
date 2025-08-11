@@ -1,6 +1,7 @@
 from smks_core.src.maya import (add_world_space_leader,
                                 remove_world_space_leader, )
-from smks_core.src.maya import MayaSelectionOrderFacade
+from smks_core.src.maya.facades.maya_selection_order_facade import (
+    MayaSelectionOrderFacade)
 
 
 class Controller(MayaSelectionOrderFacade):

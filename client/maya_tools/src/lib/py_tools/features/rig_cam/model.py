@@ -1,5 +1,5 @@
 from smks_core.src.python.object_types import check_type
-from smks_core.src import BaseMVCModel
+from smks_core.src.models.model import BaseMVCModel
 
 
 class RigCamModel(BaseMVCModel):

@@ -1,20 +1,18 @@
+from pymonk.src.controllers.view_controllers.pymonk_view_controller import (
+    PymonkViewController)
+from pymonk.src.core.enums.pymonk_enum import PymonkEnum
+from pymonk.src.core.exceptions.builders import EyeLocSelectionError
+from pymonk.src.core.limbs.settings.utils import get_limb_settings
+from pymonk.src.core.maya.limb_tools import add_child_limb
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
-from smks_core.src.maya import display_items_uvs
-
-from pymonk.src import PymonkEnum
-from pymonk.src import EyeLocSelectionError
-from pymonk.src import get_limb_settings
-from pymonk.src import add_child_limb
-
-from pymonk.src.controllers.view_controllers import PymonkViewController
+from smks_core.src.maya.utils import display_items_uvs
 
 from smks_core.src.qt.decorators import show_error_dialog
-
 
 
 class RigEyeController(PymonkViewController):

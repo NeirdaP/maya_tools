@@ -7,26 +7,23 @@ import importlib
 import functools
 from six import exec_
 
-
 # Qt
 from qtpy import QtWidgets, QtCore, QtGui
 
 # Maya
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
-
-from maya_tools.src.services.layout import FlowLayout
-from maya_tools.src.services.module_tools import remove_modules_from_packages
-
 try:
     from shiboken import wrapInstance
 except ImportError:
     from shiboken2 import wrapInstance
 
 # Core - Resources
-from smks_core.src import get_icon_path_from_name
-from smks_core.src import MissingResourceError
+from smks_core.src.resources import (get_icon_path_from_name,
+                                     MissingResourceError)
 
-# Maya Tools
+# Maya Tools - Services
+from maya_tools.src.services.layout import FlowLayout
+from maya_tools.src.services.module_tools import remove_modules_from_packages
 
 # Maya tools
 from maya_tools.src import tools

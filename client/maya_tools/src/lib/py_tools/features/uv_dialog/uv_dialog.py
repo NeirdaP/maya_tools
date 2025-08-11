@@ -1,10 +1,12 @@
 from qtpy import QtWidgets
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import get_ghost_shapes
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
 
-from smks_core.src.maya import TRANSFER_UVS_LABELS, SAMPLE_SPACE_LABELS
-from maya_tools.src.lib.py_tools.base_mvc_pattern.view import BaseMVCMayaWidget, BaseMVCWidget
+from maya_tools.src.lib.py_tools.base_mvc_pattern.view import (
+    BaseMVCMayaWidget, BaseMVCWidget)
+from smks_core.src.maya.nodes.dag.shapes.uvs import (SAMPLE_SPACE_LABELS,
+                                                     TRANSFER_UVS_LABELS)
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

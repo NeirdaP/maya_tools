@@ -4,10 +4,10 @@ from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.object_types import check_type
-from smks_core.src.python import (
+from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-from smks_core.src.qt import GreenButton
+from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton
 
 
 class ConfirmDialog(QDialog):

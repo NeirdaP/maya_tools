@@ -1,4 +1,4 @@
-from smks_core.src import BaseMVCModel
+from smks_core.src.models.model import BaseMVCModel
 
 
 class RigEyeModel(BaseMVCModel):

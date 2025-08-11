@@ -13,7 +13,7 @@ class BrSmoothWeights(Tool):
 
     def run(self, session, environment, context_oid):
         from maya import cmds, mel
-        from smks_core.src.qt import InfoDialog
+        from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 
         cmds.loadPlugin('matrixNodes.mll')
         mel.eval("source brSmoothWeightsCreateMenuItems;"

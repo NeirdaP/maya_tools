@@ -12,7 +12,7 @@ from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import  BaseMVCWidget
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
-from smks_core.src.qt import ExpandingButton
+from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

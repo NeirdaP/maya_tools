@@ -1,11 +1,12 @@
 from maya import cmds
 from datetime import datetime as dt
 
-from smks_core.src.linguistics.naming_conventions import \
-    NamingConvention
 from maya_tools.src.lib.py_tools.features.sanity_check import view
 from maya_tools.src.lib.py_tools.features.sanity_check.checks import Check
-from maya_tools.src.lib.py_tools.features.sanity_check.checks import REGISTERED_CHECKS
+from maya_tools.src.lib.py_tools.features.sanity_check.checks import (
+    REGISTERED_CHECKS)
+from smks_core.src.linguistics.naming_conventions.naming_convention import (
+    NamingConvention)
 
 
 class Controller(object):
@@ -67,7 +68,7 @@ class Controller(object):
 
     @staticmethod
     def test_naming_conventions():
-        from smks_core.src.maya import (
+        from smks_core.src.maya.naming_conventions.constants import (
             DEFAULT_NAMING_CONVENTION)
         naming_convention: NamingConvention = DEFAULT_NAMING_CONVENTION
         my_name_list = cmds.ls(type='transform')

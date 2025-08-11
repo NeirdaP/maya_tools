@@ -1,15 +1,25 @@
+# Core
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import set_items_display_type
-from smks_core.src.maya import make_interesting
-from smks_core.src.maya import DISPLAY_TYPES
-from smks_core.src.maya import lock_nodes
-from smks_core.src.maya import get_all_transforms
-from smks_core.src.maya import (get_selected_transforms,
-                                get_selected_items)
+
+# Core - Maya
+from smks_core.src.maya.display import set_items_display_type
+from smks_core.src.maya.history import make_interesting
+from smks_core.src.maya.nodes.attributes.constants import DISPLAY_TYPES
+from smks_core.src.maya.nodes.utils import lock_nodes
+from smks_core.src.maya.nodes.xforms.cmds import get_all_transforms
+from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+                                            get_selected_items)
+
+# Core - Python
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
-from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
-from maya_tools.src.lib.py_tools.features.master_key._view import MasterKeyMayaWidget
-from maya_tools.src.lib.py_tools.features.master_key._model import MasterKeyModel
+
+# Maya tools
+from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import (
+    BaseMVCController)
+from maya_tools.src.lib.py_tools.features.master_key._view import (
+    MasterKeyMayaWidget)
+from maya_tools.src.lib.py_tools.features.master_key._model import (
+    MasterKeyModel)
 
 
 class MasterKeyController(BaseMVCController):

@@ -1,7 +1,7 @@
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya import MayaRiggingFacade
+from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya import(
     NamingConventionController)
 from smks_core.src.maya.nodes.create import update_with_nurbs

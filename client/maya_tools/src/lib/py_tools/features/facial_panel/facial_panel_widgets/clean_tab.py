@@ -5,7 +5,7 @@ from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.third_parties.dpk_bcs import bcs_tools
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
-from smks_core.src.qt import InfoDialog
+from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
