@@ -32,7 +32,7 @@ class SplMainDialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         self.debug = 1
         self.wut = spl_windowUtilities.SplWindowUt()
 
-        dg.dPrint(2, self.debug, "SplMainDialog({})...".format(parent))
+        LOGGER.info(2, self.debug, "SplMainDialog({})...".format(parent))
 
         # Main Dialog Settings
         self.setObjectName(self.__class__.toolName)

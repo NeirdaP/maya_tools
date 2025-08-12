@@ -11,12 +11,6 @@ class SelectStickerFaceConfigNulls(AMTool):
     Studio Library.
     </i></h3></p>
     """
-
-    def __init__(self, toolbox):
-        """Constructor."""
-        super().__init__(toolbox)
-        self._model = None
-
     def title(self):
         return self.__class__.__name__
 
@@ -25,12 +19,11 @@ class SelectStickerFaceConfigNulls(AMTool):
 
     def color(self):
         return self.get_color('yellow')
-        # return 255, 255, 0
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
 
-        from smks_core.src.maya import (
+        from smks_core.src.maya.rigging.stickerface_tools import (
             select_config_nulls)
         select_config_nulls()
 

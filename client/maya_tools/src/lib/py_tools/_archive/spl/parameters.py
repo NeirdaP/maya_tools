@@ -18,7 +18,7 @@ class Parameters(object):
         '''
         current_maya_scene = self.mut.get_scene_name()
         scene_parts = current_maya_scene.split('/')
-        dg.dPrint(2, self.debug, 'scene_parts: {}'.format(scene_parts))
+        LOGGER.info(2, self.debug, 'scene_parts: {}'.format(scene_parts))
         expected_root_name = 'KABARET_PROJECTS'
         if scene_parts[1] != expected_root_name:
             raise NameError(
@@ -216,7 +216,7 @@ class Parameters(object):
         char_icon_name = '{}_default_pic.jpg'.format(self.char_path)
         char_basic_icon_path = os.path.join(char_path, char_icon_name)
 
-        dg.dPrint(
+        LOGGER.info(
             2, self.debug, 'char_basic_icon_path: {}'
             .format(char_basic_icon_path))
 
@@ -297,7 +297,7 @@ class Parameters(object):
     # def get_ui_preset_path(self):
     #     ui_preset_path = os.path.join(
     #         self.get_main_folder_path(), 'spl_window', 'spl_files_lib')
-    #     dg.dPrint(
+    #     LOGGER.info(
     #         2, self.debug, 'ui_preset_path: {}'.format(ui_preset_path))
     #     return ui_preset_path
 

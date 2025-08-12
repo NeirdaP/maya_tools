@@ -8,8 +8,6 @@ class SafeDuplicate(AMTool):
     <p><h3>Safe Duplicate<br></h3>
     <b><i>Create a safe duplicate for each selected transform.</i></b></p>
     """
-    model = None
-
     def title(self):
         """Define title."""
         return "S Duplicate"
@@ -21,13 +19,12 @@ class SafeDuplicate(AMTool):
     def color(self):
         """Define color."""
         return self.get_color('yellow')
-        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(SafeDuplicate, self).run(session, environment, context_oid)
+        super().run(session, environment, context_oid)
         from smks_core.src.maya.pymel_scene import get_selected_deformables
-        from smks_core.src.maya import safe_duplicates
+        from smks_core.src.maya.rigging.safe_duplicate import safe_duplicates
         safe_duplicates(get_selected_deformables())
 
 

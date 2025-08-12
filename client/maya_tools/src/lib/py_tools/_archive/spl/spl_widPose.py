@@ -31,7 +31,7 @@ class SplWidgetPose(QtWidgets.QWidget):
         super(SplWidgetPose, self).__init__(None)
 
         self.debug = 0
-        dg.dPrint(
+        LOGGER.info(
             2, self.debug,
             "SplWidgetPose({}, {}, {}, {}, {}, {})"
             .format(main_widget, path_pose, toolName, width, fileName, user))
@@ -115,7 +115,7 @@ class SplButtonPose(QtWidgets.QPushButton):
         super(SplButtonPose, self).__init__(None)
 
         self.debug = 0
-        dg.dPrint(
+        LOGGER.info(
             2, self.debug, 'SplButtonPose({}, {}, {}, {}, {})...'
             .format(main_widget, path_pose, fileName, height, user))
 

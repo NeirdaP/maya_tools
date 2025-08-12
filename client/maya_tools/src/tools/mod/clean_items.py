@@ -1,5 +1,6 @@
 from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
+from smks_core.src.maya.td.clean import clean_items
 
 
 class CleanItems(AMTool):
@@ -27,7 +28,6 @@ class CleanItems(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from smks_core.src.maya import clean_items
         from smks_core.src.maya.pymel_scene import get_selected_transforms
         from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 

@@ -1,8 +1,8 @@
 """restore_shaders module."""
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya import restore_shaders
 from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
+from smks_core.src.maya.shaders import restore_shaders
 
 
 class RestoreShaders(AMTool):

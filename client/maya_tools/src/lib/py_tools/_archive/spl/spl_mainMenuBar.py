@@ -63,7 +63,7 @@ class SplMainMenuBar(QtWidgets.QWidget):
 
     def reload_saved_items(self):
         debug = self.debug
-        dg.dPrint(2, debug, "reload_saved_items()...")
+        LOGGER.info(2, debug, "reload_saved_items()...")
         spl_commands.SplCommands().reload_andFilterPoses(self.main_widget)
 
     def create_mode_menu(self):
@@ -89,7 +89,7 @@ class SplMainMenuBar(QtWidgets.QWidget):
 
     def set_mode(self, new_mode):
         debug = self.debug
-        dg.dPrint(2, debug, "set_mode({})...".format(new_mode))
+        LOGGER.info(2, debug, "set_mode({})...".format(new_mode))
         mode_button = self.mode_button
 
         current_mode = mode_button.text()

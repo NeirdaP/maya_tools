@@ -118,7 +118,7 @@ class anim_export:
 
         all_attrs = []
         all_attrs = cmds.listAttr(anim_controller, k=True, locked=False)
-        dg.dPrint(2, debug, "all_attrs: '{}'".format(all_attrs))
+        LOGGER.info(2, debug, "all_attrs: '{}'".format(all_attrs))
 
         if not all_attrs:
             print((

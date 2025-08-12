@@ -889,7 +889,7 @@
 			"dialog",
 			"saved_data_widget",
 			"QtGui.QIcon",
-			"dg.dPrint(1, debug, ",
+			"LOGGER.info(1, debug, ",
 			"Saved to: ",
 			"set_item_locked",
 			"doesn't exist in the given file",

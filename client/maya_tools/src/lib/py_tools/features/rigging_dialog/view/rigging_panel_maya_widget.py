@@ -33,7 +33,7 @@ from maya_tools.src.lib.py_tools.features.rigging_dialog.view.rigging_widget\
     import RiggingWidget
 
 
-class RiggingMayaWidget(MayaWidget):
+class RiggingPanelMayaWidget(MayaWidget):
     """
     Rigging Dialog
     """

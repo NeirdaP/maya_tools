@@ -1,5 +1,7 @@
+# Standard Libraries
 import os
 
+# Core
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.linguistics.english.morphology.plural import plural
@@ -40,13 +42,6 @@ from smks_core.src.pipe.config import DataType
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import get_default_file_path
 
-from maya_tools.src.lib.py_tools.features.rigging_dialog.controller.\
-    rig_builder_controller import RigBuilderController
-
-from maya_tools.src.lib.py_tools.features.rigging_dialog.model.\
-    rigging_dialog_model import RiggingDialogModel
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.\
-    rigging_maya_widget import RiggingMayaWidget
 from smks_core.src.python.file_paths.creaters import prepare_directory
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
@@ -58,10 +53,19 @@ from smks_core.src.qt.utils import (get_creation_mode_from_user,
                                     get_file_override_user_confirm,
                                     get_base_name_from_user)
 
+# Maya Tools
+from maya_tools.src.lib.py_tools.features.rigging_dialog.controller.\
+    rig_builder_controller import RigBuilderController
+
+from maya_tools.src.lib.py_tools.features.rigging_dialog.model.\
+    rigging_dialog_model import RiggingDialogModel
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.\
+    rigging_panel_maya_widget import RiggingPanelMayaWidget
+
 
 class RiggingDialogController:
 
-    def __init__(self, model: RiggingDialogModel, view: RiggingMayaWidget):
+    def __init__(self, model: RiggingDialogModel, view: RiggingPanelMayaWidget):
         self._model = model
         self._view = view
         self._maya_builder = MayaBuildFacade(model)

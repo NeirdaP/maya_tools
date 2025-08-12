@@ -2,6 +2,9 @@
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
+from smks_core.src.maya.rigging.curve_tools import copy_cv_position
+from smks_core.src.maya.scene._selection import (
+    get_selected_items_of_shape_type)
 
 
 class CopyCvPosition(AMTool):
@@ -30,9 +33,6 @@ class CopyCvPosition(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from smks_core.src.maya import copy_cv_position
-        from smks_core.src.maya import (
-            get_selected_items_of_shape_type)
 
         # selection.track_select_order()
         # logger.info('selected_curves: {}'.format(selected_curves))

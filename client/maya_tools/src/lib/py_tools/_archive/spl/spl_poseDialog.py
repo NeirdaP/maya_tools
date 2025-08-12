@@ -130,7 +130,7 @@ class SplPoseDialog(QtWidgets.QDialog):
 
         self.btn_snap.setFixedSize(150, 150)
         icon_path = self.var.get_default_icon_file_path()
-        dg.dPrint(2, debug, 'icon_path: {}'.format(icon_path))
+        LOGGER.info(2, debug, 'icon_path: {}'.format(icon_path))
         self.icon.addPixmap(QtGui.QPixmap(icon_path))
         self.btn_snap.setIcon(self.icon)
         self.btn_snap.setIconSize(QtCore.QSize(150, 150))

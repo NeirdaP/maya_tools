@@ -34,7 +34,7 @@ class SplMainWidget(QtWidgets.QWidget):
         self.size_wh = self.main_dialog.size()
         self.wut = spl_windowUtilities.SplWindowUt()
 
-        dg.dPrint(2, self.debug, "SplMainWidget({})...".format(parent))
+        LOGGER.info(2, self.debug, "SplMainWidget({})...".format(parent))
 
         # Main layout
         self.main_layout = self.wut.create_QVBLayoutTop(

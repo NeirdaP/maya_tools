@@ -10,7 +10,7 @@ from smks_core.src.maya.rigging.facial.connect import (connect_facial,
 from smks_core.src.python.file_paths.checks import check_file
 from maya_tools.src.lib.py_tools.features.file_dialog.model import (
     FileDialogModel)
-from maya_tools.src.lib.py_tools.features.file_dialog.view import FileWidget
+from maya_tools.src.lib.py_tools.features.file_dialog.file_maya_widget import FileMayaWidget
 from maya_tools.src.lib.py_tools.features.path_manager.task_path_controller\
     import TaskPathController
 from smks_core.src.qt.decorators import show_error_dialog
@@ -19,7 +19,7 @@ from smks_core.src.qt.dialogs.report_dialog import ReportDialog
 
 
 class FileDialogController(object):
-    def __init__(self, model: FileDialogModel, view: FileWidget):
+    def __init__(self, model: FileDialogModel, view: FileMayaWidget):
         super().__init__()
         self._model = model
         self._view = view

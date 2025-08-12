@@ -25,7 +25,7 @@ class SplCommands(object):
     def __init__(self):
         super(SplCommands, self).__init__()
         self.debug = 0
-        dg.dPrint(2, self.debug, 'SplCommands()...')
+        LOGGER.info(2, self.debug, 'SplCommands()...')
 
         self.wut = spl_windowUtilities.SplWindowUt()
         self.gut = spl_generalUtilities.SplGeneralUt()
@@ -82,12 +82,12 @@ class SplCommands(object):
                 "given project_data_file is empty: '{}'"
                 .format(project_data_file))
 
-        dg.dPrint(2, self.debug, "data_path: '{}'".format(data_path))
-        dg.dPrint(
+        LOGGER.info(2, self.debug, "data_path: '{}'".format(data_path))
+        LOGGER.info(
             2, self.debug, "project_data_file: '{}'".format(project_data_file))
 
         balise_spl = self.var.balise_spl()
-        dg.dPrint(2, self.debug, "balise_spl: '{}'".format(balise_spl))
+        LOGGER.info(2, self.debug, "balise_spl: '{}'".format(balise_spl))
 
         if project_data_file:
             print("{} RELOAD PROJECT  from  '{}'...".format(
@@ -100,7 +100,7 @@ class SplCommands(object):
 
     def fill_poses(self, data_path, main_widget):
         debug = 1
-        dg.dPrint(
+        LOGGER.info(
             2, debug, 'fill_poses({}, {})...'.format(data_path, main_widget))
         users_menu = main_widget.char_widget.users_menu
         # print 'Loading {}s...'.format(users_menu.text())
@@ -172,7 +172,7 @@ class SplCommands(object):
         menu.clear()
         users_prefs_file_path = self.var.get_users_prefs_file_path()
         # user_prefs_file = self.var.get_user_pref_file()
-        dg.dPrint(
+        LOGGER.info(
             2, self.debug, 'users_prefs_file_path: {}'
             .format(users_prefs_file_path)
         )

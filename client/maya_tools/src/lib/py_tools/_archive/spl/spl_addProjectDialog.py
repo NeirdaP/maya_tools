@@ -175,8 +175,8 @@ class SplAddProjectDialog(QtWidgets.QDialog):
         self.accept()
 
     def create_projectFolders(self, project):
-        dg.dPrint(2, self.debug, 'create_projectFolders({})...'.format(project))
-        dg.dPrint(2, self.debug, 'project: {}'.format(project))
+        LOGGER.info(2, self.debug, 'create_projectFolders({})...'.format(project))
+        LOGGER.info(2, self.debug, 'project: {}'.format(project))
 
         path_base = self.var.get_data_path()
         project_path = os.path.join(path_base, project)

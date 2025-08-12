@@ -10,7 +10,7 @@ class SplWindowUt(object):
         '''
         super(SplWindowUt, self).__init__()
         self.debug = 0
-        dg.dPrint(2, self.debug, 'spl_windowUt()...')
+        LOGGER.info(2, self.debug, 'spl_windowUt()...')
 
     def add_iconToBtn(self, btn, path):
         '''
