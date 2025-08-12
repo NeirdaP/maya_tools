@@ -4,6 +4,7 @@ from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
 
 
+
 class CheckSetup(AMTool):
     """
     <p>
@@ -25,8 +26,8 @@ class CheckSetup(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from smks_core.src.maya import get_anim_curves
-        from smks_core.src import check_bksn, check_msh_grp
+        from smks_core.src.maya.animation import get_anim_curves
+        from smks_core.src.pipe.sanity_check import check_bksn, check_msh_grp
 
         errors = []
         try:

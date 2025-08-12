@@ -1,6 +1,6 @@
-
 from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
+
 
 
 class MatrixConstraint(AMTool):
@@ -27,7 +27,7 @@ class MatrixConstraint(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from smks_core.src.qt import (
+        from smks_core.src.qt.dialogs.matrix_constraint_dialog import (
             MatrixConstraintWidget)
         ui = MatrixConstraintWidget()
         ui.show()

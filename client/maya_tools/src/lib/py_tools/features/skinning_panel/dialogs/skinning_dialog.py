@@ -2,22 +2,25 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
+
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt import decorators
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.copy_skin_weights_widget import (
     CopySkinWeightsWidget)
+from smks_core.src.qt.blocks.create_skin_proxy_widget import (
+    CreateSkinProxyWidget)
+from smks_core.src.qt.blocks.save_skin_weights_widget import (
+    SaveSkinWeightsWidget)
+
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.python.functions import get_tool_tip_from_function
 
-from smks_core.src.qt.blocks import (
-    CreateSkinProxyWidget)
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.qt.blocks import (
-    SaveSkinWeightsWidget)
+
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
 

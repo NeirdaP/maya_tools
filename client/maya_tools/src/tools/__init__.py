@@ -75,7 +75,7 @@ class UITool(Tool):
     WINDOW_NAME = "__UNNAMED__"
 
     def __init__(self, toolbox):
-        super(UITool, self).__init__(toolbox)
+        super().__init__(toolbox)
         self.win = ''
 
     def run(self, session, environment, context_oid):
@@ -106,7 +106,7 @@ class UITool(Tool):
 class MessageTool(Tool):
 
     def __init__(self, toolbox):
-        super(MessageTool, self).__init__(toolbox)
+        super().__init__(toolbox)
         self.message = ''
         self.tool_title = 'Message'
         self.tool_icon = ''
@@ -118,8 +118,7 @@ class MessageTool(Tool):
         return "<h3>%s</h3>" % self.tool_title
 
     def icon(self):
-        return self.tool_icon if self.tool_icon else super(
-            MessageTool, self).icon()
+        return self.tool_icon if self.tool_icon else super().icon()
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
@@ -180,7 +179,7 @@ class RunUserMELTool(RunMELTool):
         #
         # register('icons', os.path.dirname(script))
         self.script = script
-        super(RunUserMELTool, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         return os.path.splitext(os.path.basename(self.script))[0]
@@ -189,7 +188,6 @@ class RunUserMELTool(RunMELTool):
         return "<h3>%s</h3>" % self.title()
 
     def icon(self):
-        from smks_core.src import get_icon_path_from_name
 
         icon = os.path.splitext(self.script)[0]
         for ext in (".png", ".jpeg", ".jpg"):
@@ -201,6 +199,7 @@ class RunUserMELTool(RunMELTool):
         LOGGER.debug("Finding icon {}".format(icon))
 
         try:
+            from smks_core.src.resources import get_icon_path_from_name
             if os.path.exists(get_icon_path_from_name(icon)):
                 return icon
         except ValueError:
@@ -216,7 +215,7 @@ class RunUserMELTool(RunMELTool):
 class RunPythonTool(Tool):
 
     def __init__(self, toolbox):
-        super(RunPythonTool, self).__init__(toolbox)
+        super().__init__(toolbox)
         self.python_command = ''
         self.module = None
 
@@ -272,8 +271,6 @@ class RunUserPythonTool(RunPythonTool):
         return "<h3>%s</h3>" % self.title()
 
     def icon(self):
-        from smks_core.src import get_icon_path_from_name
-
         icon = os.path.splitext(self.script)[0]
         for ext in (".png", ".jpeg", ".jpg"):
             LOGGER.debug(icon + ext)
@@ -284,13 +281,14 @@ class RunUserPythonTool(RunPythonTool):
         LOGGER.debug("Finding icon {}".format(icon))
 
         try:
+            from smks_core.src.resources import get_icon_path_from_name
             if os.path.exists(get_icon_path_from_name(icon)):
                 return icon
         except ValueError:
             pass
 
         LOGGER.debug("DEBUG: icon for {} does not exists".format(icon))
-        return super(RunUserPythonTool, self).icon()
+        return super().icon()
 
     def get_python_file(self):
         return self.script

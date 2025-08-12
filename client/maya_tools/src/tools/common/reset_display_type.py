@@ -1,6 +1,6 @@
-
 from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
+
 
 
 class ResetDisplayType(AMTool):
@@ -25,8 +25,8 @@ class ResetDisplayType(AMTool):
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from smks_core.src.maya import (get_items_with_display_type,
-                                        set_items_display_type)
+        from smks_core.src.maya.display import (get_items_with_display_type,
+                                                set_items_display_type)
         results = get_items_with_display_type()
         set_items_display_type(results, 0, ignore_disabled=False)
 

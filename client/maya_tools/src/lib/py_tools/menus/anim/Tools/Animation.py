@@ -1,6 +1,8 @@
 import traceback
-from smks_core.src.qt import (AnimationUiModel,
-                              AnimationUi)
+
+from smks_core.src.qt.dialogs.animation_dialog import (AnimationUiModel,
+                                                       AnimationUi)
+
 
 try:
     force_init_model = True

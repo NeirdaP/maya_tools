@@ -3,21 +3,19 @@ import os
 from qtpy.QtGui import QPixmap, QBrush, QPushButton, QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
-import supa.lib.py_tools.features.skinning_panel.dialogs.warning_dialog
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import get_current_frame
+from smks_core.src.maya.animation import get_current_frame
+from smks_core.src.maya.selection.cmds import get_selection
 
 from smks_core.src.maya.ui.messages import mPrint
-from smks_core.src.maya import get_selection
 from maya_tools.src.lib.py_tools.features.supa_anim_bank import model
 from maya_tools.src.lib.py_tools.features.supa_anim_bank.animation import (
     import_from_file)
 from maya_tools.src.lib.py_tools.features.supa_anim_bank.data_manager import (
     get_locked_data, get_public_data, unpublish_data, publish_data, lock_data,
     unlock_data, get_registered_users, get_registered_admins)
-from maya_tools.src.lib.py_tools.features.supa_anim_bank.dialog import (ThumbnailDialog,
-                                                                        ProgressDialog,
-                                                                        ConfirmDialog)
+from maya_tools.src.lib.py_tools.features.supa_anim_bank.dialog import (
+    ThumbnailDialog, ProgressDialog, ConfirmDialog, WarningDialog)
 from maya_tools.src.lib.py_tools.features.supa_anim_bank.import_option_group_box import \
     ImportOptionGroupBox
 from maya_tools.src.lib.py_tools.features.supa_anim_bank.path import (
@@ -525,7 +523,7 @@ class ImportWidget(QWidget):
             .format(self.model.selected_data_file))
 
         if not self.model.selected_data_file:
-            warning_dialog = supa.lib.py_tools.features.skinning_panel.dialogs.warning_dialog.WarningDialog(
+            warning_dialog = WarningDialog(
                 'Please select a saved data file first.')
             warning_dialog.exec_()
         else:

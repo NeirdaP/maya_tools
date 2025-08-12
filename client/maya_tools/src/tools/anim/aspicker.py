@@ -23,7 +23,7 @@ class AnimSchoolPicker(Tool):
 
     def __init__(self, toolbox):
         super().__init__(toolbox)
-        import supa.third_party as lib
+        import maya_tools.src.third_party as lib
         self.path = os.path.join(
             os.path.dirname(lib.__file__), "AnimSchoolPickerPC")
 
@@ -40,7 +40,7 @@ class AnimSchoolPicker(Tool):
     def run(self, session, environment, context_oid):
         import sys
         import maya.mel
-        from smks_core.src.maya import get_maya_version
+        from smks_core.src.maya.version import get_maya_version
         maya_version = get_maya_version()
         # print('Current Maya version is: {}'.format(maya_version))
 

@@ -2,7 +2,7 @@ from qtpy import QtCore, QtWidgets
 
 # Core
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.create import create_eye_guide
+from smks_core.src.maya.create.eye_guide import create_eye_guide
 from smks_core.src.qt import decorators
 from smks_core.src.python.properties import ctrl_property
 from smks_core.src.qt.styles.utils import get_style

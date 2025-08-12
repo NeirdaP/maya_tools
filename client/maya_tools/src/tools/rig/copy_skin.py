@@ -49,8 +49,7 @@ class CopySkin(AMTool):
         #     copy_skin(source_geo=source_geo, destination_geo=destination_geo)
         # from smks_core.src.maya.facades.rigging_facade import (
         #     MayaRiggingFacade)
-        from smks_core.src import \
-            SkinViewModel
+        from smks_core.src.models.skin_view_model import SkinViewModel
         controller = SkinViewModel()
         controller.copy_skin()
 

@@ -1,17 +1,18 @@
 import os
 from smks_core.src.logging.singletons import LOGGER
-from maya_tools.src.lib.py_tools.supa_anim_bank import model
-from maya_tools.src.lib.py_tools.supa_anim_bank import path
 
-from smks_core.src.python import (get_key_value_fom_file,
-                                  get_json_content, write_json_file)
 from maya_tools.src.lib.py_tools.features.supa_anim_bank.path import (
-    get_project_anim_data_path)
+    get_project_anim_data_path, get_registered_admins_file_path,
+    get_locked_data_file_path, get_public_data_file_path,
+    get_projects_data_path)
+from smks_core.src.models.skin_view_model import SkinViewModel
+from smks_core.src.python.json_tools import (get_key_value_fom_file,
+                                             get_json_content, write_json_file)
 
 
 # Get data
 def get_registered_admins():
-    reg_admins_file = path.get_registered_admins_file_path()
+    reg_admins_file = get_registered_admins_file_path()
     registered_admins = get_key_value_fom_file(reg_admins_file,'admins')
     for super_admin in ['simonreynaud', 'lan12']:
         if super_admin not in registered_admins:
@@ -38,7 +39,7 @@ def get_registered_info(project):
     registered_assets = []
     registered_users = []
     registered_user_inputs = []
-    separator = model.SkinViewModel.SETTINGS.get('filename_sep')
+    separator = SkinViewModel.SETTINGS.get('filename_sep')
 
     for saved_data_file in saved_data_files:
         root, ext = os.path.splitext(saved_data_file)
@@ -123,7 +124,7 @@ def get_locked_data(project):
     locked_data = []
     if project:
         LOGGER.debug('reading locked_data json...')
-        locked_data_file_path = path.get_locked_data_file_path(
+        locked_data_file_path = get_locked_data_file_path(
             project=project)
 
         if os.path.isfile(locked_data_file_path):
@@ -141,7 +142,7 @@ def get_public_data(project):
     public_data = []
     if project:
         LOGGER.debug('Getting public_data json file path...')
-        public_data_file_path = path.get_public_data_file_path(project=project)
+        public_data_file_path = get_public_data_file_path(project=project)
 
         if os.path.isfile(public_data_file_path):
             public_data = get_key_value_fom_file(public_data_file_path,
@@ -150,7 +151,7 @@ def get_public_data(project):
 
 
 def get_registered_projects():
-    projects_data_path = path.get_projects_data_path()
+    projects_data_path = get_projects_data_path()
     registered_projects = []
     projects_data_path_content = os.listdir(projects_data_path)
     for item in projects_data_path_content:
@@ -225,7 +226,7 @@ def get_saved_data(
 
     LOGGER.debug(
         "Getting project_anim_data_path fro project '{}'...".format(project))
-    project_anim_data_path = path.get_project_anim_data_path(
+    project_anim_data_path = get_project_anim_data_path(
         project=project)
 
     # Get Saved data files (and amount)
@@ -395,7 +396,7 @@ def lock_data(data_file=None, project=None):
     LOGGER.debug('data_file: {}'.format(data_file))
     LOGGER.debug('project: {}'.format(project))
 
-    locked_data_file_path = path.get_locked_data_file_path(project)
+    locked_data_file_path = get_locked_data_file_path(project)
     locked_data_files = get_locked_data(project)
     if locked_data_files:
         if data_file in locked_data_files:
@@ -420,7 +421,7 @@ def unlock_data(data_file=None, project=None):
     LOGGER.debug('data_file: {}'.format(data_file))
     LOGGER.debug('project: {}'.format(project))
 
-    locked_data_file_path = path.get_locked_data_file_path(project)
+    locked_data_file_path = get_locked_data_file_path(project)
     locked_data_files = get_locked_data(project)
     if not locked_data_files:
         print('data_file {} is not locked.'.format(data_file))
@@ -447,7 +448,7 @@ def publish_data(data_file=None, project=None):
     LOGGER.debug('data_file: {}'.format(data_file))
     LOGGER.debug('project: {}'.format(project))
 
-    public_data_file_path = path.get_public_data_file_path(project)
+    public_data_file_path = get_public_data_file_path(project)
     public_data_files = get_public_data(project)
     if public_data_files:
         if data_file in public_data_files:
@@ -472,7 +473,7 @@ def unpublish_data(data_file=None, project=None):
     LOGGER.debug('data_file: {}'.format(data_file))
     LOGGER.debug('project: {}'.format(project))
 
-    public_data_file_path = path.get_public_data_file_path(project)
+    public_data_file_path = get_public_data_file_path(project)
     public_data_files = get_public_data(project)
     if not public_data_files:
         LOGGER.debug("data_file '{}' is already private.".format(data_file))
@@ -524,7 +525,7 @@ def compute_destination_file_path(project, asset, user, user_input, extention):
         raise RuntimeError(
             "extention '{}' is not valid.".format(extention))
 
-    project_anim_data_path = path.get_project_anim_data_path(project)
+    project_anim_data_path = get_project_anim_data_path(project)
 
     if not os.path.isdir(project_anim_data_path):
         if not project:
@@ -532,7 +533,7 @@ def compute_destination_file_path(project, asset, user, user_input, extention):
                 "project_anim_data_path '{}' doesn't exist."
                 .format(project_anim_data_path))
     LOGGER.debug('project_anim_data_path: {}'.format(project_anim_data_path))
-    separator = model.SkinViewModel.SETTINGS.get('filename_sep')
+    separator = SkinViewModel.SETTINGS.get('filename_sep')
     file_name = separator.join([asset, user, user_input])
     file_name += extention
     LOGGER.debug('file_name: {}'.format(file_name))

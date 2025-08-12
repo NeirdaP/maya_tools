@@ -14,9 +14,6 @@ from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.select_dialog import SelectDialog
 
 
-# from smks_core.src.qt import SelectDialog
-
-
 class UvController(MayaSelectionOrderFacade):
     def __init__(self, model, view):
         super().__init__()

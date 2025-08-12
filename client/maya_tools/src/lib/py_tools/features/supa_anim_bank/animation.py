@@ -3,10 +3,10 @@ import maya.cmds
 import maya.mel
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import (get_selected_time_range,
-                                apply_anim_data_on_item,
-                                get_items_anim_data)
-from smks_core.src.maya import check_item_candidate
+from smks_core.src.maya.animation import (get_selected_time_range,
+                                          apply_anim_data_on_item,
+                                          get_items_anim_data)
+from smks_core.src.maya.nodes.naming.utils import check_item_candidate
 
 from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.pipe import get_item_candidate

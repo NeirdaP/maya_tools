@@ -3,9 +3,9 @@ from qtpy.QtWidgets import QWidget, QHBoxLayout
 
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.qt.blocks import MirrorPlaneButtons
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget.\
     scale_and_mirror_plane_widget.shape_scale_widget import ShapeScaleWidget
+from smks_core.src.qt.blocks.mirror_plane_buttons import MirrorPlaneButtons
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

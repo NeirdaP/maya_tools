@@ -5,9 +5,9 @@ from qtpy.QtCore import Signal
 
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
-from smks_core.src.qt.blocks import DisplayTypeWidget
-from smks_core.src.qt.blocks import HistoryWidget
-from smks_core.src.qt.blocks import LockNodeWidget
+from smks_core.src.qt.blocks.display_type_widget import DisplayTypeWidget
+from smks_core.src.qt.blocks.history_widget import HistoryWidget
+from smks_core.src.qt.blocks.lock_node_widget import LockNodeWidget
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

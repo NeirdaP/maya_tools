@@ -2,9 +2,9 @@ import traceback
 import maya.OpenMayaUI
 import shiboken
 from qtpy import QtWidgets
-from smks_core.src.qt import name_ui
 
-# reload(name_ui)
+from smks_core.src.qt.dialogs.name_dialog import NameWidget
+
 
 try:
     def get_main_window():
@@ -13,7 +13,7 @@ try:
         return main_window
 
     def show():
-        my_instance = name_ui.NameWidget(parent=get_main_window())
+        my_instance = NameWidget(parent=get_main_window())
         my_instance.show()
         my_instance.raise_()
         return my_instance

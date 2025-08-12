@@ -46,9 +46,9 @@ class DevDialog(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from smks_core.src.qt import DevWidget
+        from smks_core.src.qt.dialogs.dev_dialog import DevMayaWidget
 
-        self.ui = DevWidget()
+        self.ui = DevMayaWidget()
         self.ui.show()
 
 

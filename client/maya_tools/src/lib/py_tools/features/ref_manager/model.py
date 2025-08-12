@@ -1,8 +1,5 @@
 """Ref Manager Panel Model."""
-from smks_core.src import extendable_model
+from smks_core.src.models.extendable_model import ExtendableModel
 
 
-class Model(extendable_model.ExtendableModel):
-
-    def __init__(self):
-        super(Model, self).__init__()
+class Model(ExtendableModel):  pass

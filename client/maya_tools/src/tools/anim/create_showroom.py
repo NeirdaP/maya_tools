@@ -1,8 +1,9 @@
 """fix_skin Module."""
+import pymel.core as pm
 
 from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
-import pymel.core as pm
+
 
 
 class CreateShowroom(AMTool):
@@ -10,7 +11,7 @@ class CreateShowroom(AMTool):
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(CreateShowroom, self).__init__(toolbox)
+        super().__init__(toolbox)
         self.model = None
 
     def title(self):
@@ -24,13 +25,12 @@ class CreateShowroom(AMTool):
     def color(self):
         """Label Color."""
         return self.get_color('yellow')
-        # return 220, 220, 0
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
         from smks_core.src.maya.td import showroom
-        from smks_core.src.qt import \
-            NamePatternInputDialog
+        from smks_core.src.qt.dialogs.input_dialogs.name_pattern_input_dialog\
+            import NamePatternInputDialog
         selection = pm.ls(sl=True)
 
         input_dialog = NamePatternInputDialog(

@@ -3,15 +3,15 @@ from typing import List, Dict, Any
 
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
-from smks_core.src.maya import (
+from smks_core.src.maya.facades.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
-from smks_core.src.maya import (
+from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
     get_items_ghost_shapes)
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.exceptions\
+    import ShapeNameAlreadyExistsError
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
     store_curve_script)
-from smks_core.src.maya import (
-    ShapeNameAlreadyExistsError)
 
 from smks_core.src.maya.nodes.utils import build_curve
 from smks_core.src.maya.pymel_scene import select_items, get_selected_items
@@ -19,10 +19,10 @@ from smks_core.src.maya.rigging.script_curve import get_curve_script
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 
-from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_model import (
+from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_model import(
     ShapeToolsModel)
-from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_widget import (
-    ShapeToolsWidget)
+from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_widget\
+    import ShapeToolsWidget
 
 
 class ShapeToolsController(MayaSelectionOrderFacade):

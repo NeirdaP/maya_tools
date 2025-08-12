@@ -30,7 +30,7 @@ class FixSkin(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super().run(session, environment, context_oid)
-        from smks_core.src.maya import force_eval
+        from smks_core.src.maya.nodes.deformers.tools import force_eval
         force_eval()
         print("Done")
 

@@ -3,6 +3,7 @@ from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
 
 
+
 class ResetAttrsRigDialogTool(AMTool):
     """
     <p><h3>Store default Values to Reset Selected Items' Attributes</h3></p>
@@ -24,12 +25,10 @@ class ResetAttrsRigDialogTool(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         print('Attributes')
-        from smks_core.src.qt import (
-            ResetAttributesRigDialog)
-        from smks_core.api import \
-            AttributesController
-        from smks_core.src.qt import \
-            ResetAttributesModel
+        from smks_core.api.attributes_tool._attributes_controller import (
+            AttributesController)
+        from smks_core.src.qt.dialogs.reset_attributes_widget import (
+            ResetAttributesModel, ResetAttributesRigDialog)
 
         force_init_model = False
 
