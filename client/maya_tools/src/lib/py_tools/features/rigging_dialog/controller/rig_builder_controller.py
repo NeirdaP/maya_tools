@@ -15,7 +15,7 @@ from smks_core.src.maya.rigging.rivet_on_plane import link_to_rivet_on_plane
 from smks_core.src.maya.rigging.riveted_controllers import (
     create_riveted_controllers)
 from smks_core.src.maya.rigging.xforms import snap_items
-from smks_core.src.pipe.directories import get_asset_data_directory
+from smks_core.src.pipe.directories import get_asset_data_directory_from_pipe
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
@@ -53,7 +53,7 @@ class RigBuilderController(ModelController):
 
     @property
     def asset_data_directory(self):
-        return get_asset_data_directory()
+        return get_asset_data_directory_from_pipe()
     # endregion
 
     def create_rivet(self):
