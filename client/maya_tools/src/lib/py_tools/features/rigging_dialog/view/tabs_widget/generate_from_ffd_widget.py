@@ -3,8 +3,10 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.qt.blocks import \
-    RightToLeftAxisComboMenuLayout
+from smks_core.src.qt.blocks.layouts.right_to_left_axis_combo_menu_layout\
+    import RightToLeftAxisComboMenuLayout
+# from smks_core.src.qt.blocks import \
+#     RightToLeftAxisComboMenuLayout
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

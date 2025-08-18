@@ -4,12 +4,12 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                                QGroupBox)
 
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.create_nulls_widget import CreateNullsWidget
+from smks_core.src.qt.blocks.layouts.auto_up_axis_combo_menu_layout import (
     AutoUpAxisComboMenuLayout)
-from smks_core.src.qt.blocks import SquashWidget
+from smks_core.src.qt.blocks.squash_widget import SquashWidget
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.blocks import CreateNullsWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

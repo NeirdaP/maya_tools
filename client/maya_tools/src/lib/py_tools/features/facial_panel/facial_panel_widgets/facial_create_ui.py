@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QVBoxLayout
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.qt.blocks import CreateNullsWidget
+from smks_core.src.qt.blocks.create_nulls_widget import CreateNullsWidget
 
 
 class FacialCreateWidget(QWidget):

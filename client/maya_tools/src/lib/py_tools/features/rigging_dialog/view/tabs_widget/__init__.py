@@ -6,7 +6,8 @@ from smks_core.src.python.functions import get_tool_tip_from_function
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.qt.blocks import CurveToolsWidget
+from smks_core.src.qt.blocks.curve_tools_widget import CurveToolsWidget
+# from smks_core.src.qt.blocks import CurveToolsWidget
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\

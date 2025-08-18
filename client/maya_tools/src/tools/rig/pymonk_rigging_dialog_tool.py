@@ -3,6 +3,7 @@ from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
 
 
+
 class PymonkRiggingDialogTool(AMTool):
     """
     <p>
@@ -31,7 +32,7 @@ class PymonkRiggingDialogTool(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        from pymonk.src.api import run_pymonk
+        from pymonk.src.api.run import run_pymonk
         run_pymonk()
 
 

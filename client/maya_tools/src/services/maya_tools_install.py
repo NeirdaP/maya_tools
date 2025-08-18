@@ -464,6 +464,8 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         project_path = os.getenv("SMKS_PROJECT_TOOLS_PATH")
         if not project_path:
+            print(f'Unexpected project_path: {project_path}')
+            return None  # TODO - FIX
             project_path = os.path.realpath(os.path.join(
                 project_path, '../../../../..', '_SCRIPT', '_MAYA'))
         if os.path.isdir(project_path):
@@ -517,7 +519,12 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
         for module in supa_tools_module_names:
-            importlib.import_module("src.tools" + "." + module)
+            module_import_path = f"maya_tools.src.tools.{module}"
+            print(f"Loading: {module_import_path}")
+            try:
+                importlib.import_module(module_import_path)
+            except ImportError as e:
+                print(f"Failed to load {module_import_path}: {e}")
 
         self.project_toolbox()
 
@@ -579,7 +586,7 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
     global tool_view
 
     # from maya import OpenMayaUI as omui
-    import maya.cmds as cmds
+    from maya import cmds
 
     if tool_view is None:
         # Create a custom mixin widget for the first time

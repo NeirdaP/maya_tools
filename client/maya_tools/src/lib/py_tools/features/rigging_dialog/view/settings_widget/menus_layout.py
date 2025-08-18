@@ -8,22 +8,38 @@ from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.layouts.aim_axis_combo_menu_layout import (
     AimAxisComboMenuLayout)
-
-from smks_core.src.qt.blocks import NamingConventionComboMenuLayout
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.layouts.naming_convention_combo_menu_layout\
+    import NamingConventionComboMenuLayout
+from smks_core.src.qt.blocks.layouts.rig_mode_combo_menu_layout import (
     RigModeComboMenuLayout)
-
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.layouts.shape_preset_combo_menu_layout import (
     ShapePresetComboMenuLayout)
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.layouts.shape_type_combo_menu_layout import (
     ShapeTypeComboMenuLayout)
-
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.layouts.transform_type_combo_menu_layout import (
     TransformTypeComboMenuLayout)
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.layouts.up_axis_combo_menu_layout import (
     UpAxisComboMenuLayout)
+
+
+# from smks_core.src.qt.blocks import (
+#     AimAxisComboMenuLayout)
+#
+# from smks_core.src.qt.blocks import NamingConventionComboMenuLayout
+# from smks_core.src.qt.blocks import (
+#     RigModeComboMenuLayout)
+#
+# from smks_core.src.qt.blocks import (
+#     ShapePresetComboMenuLayout)
+# from smks_core.src.qt.blocks import (
+#     ShapeTypeComboMenuLayout)
+#
+# from smks_core.src.qt.blocks import (
+#     TransformTypeComboMenuLayout)
+# from smks_core.src.qt.blocks import (
+#     UpAxisComboMenuLayout)
 
 
 class MenusLayout(QVBoxLayout):
