@@ -3,6 +3,6 @@ title = "MayaTools"
 version = "0.0.3"
 client_dir = "maya_tools"
 ayon_required_addons = {
-    "smks_core": ">=0.0.9",
-    "pymonk": ">=0.0.3"
+    "smks_core": ">=0.0.10",
+    "pymonk": ">=0.0.4"
 }
