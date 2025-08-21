@@ -29,7 +29,7 @@ class ActorizeDialogTool(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from pymonk.src.api import run_actorize
+        from pymonk.src.api.run import run_actorize
         run_actorize()
 
 
