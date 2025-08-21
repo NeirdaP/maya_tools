@@ -23,16 +23,14 @@ class AnimSchoolPicker(Tool):
 
     def __init__(self, toolbox):
         super().__init__(toolbox)
-        import maya_tools.src.third_party as lib
-        self.path = os.path.join(
-            os.path.dirname(lib.__file__), "AnimSchoolPickerPC")
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
+        self.path = os.path.join(THIRD_PARTIES_DIR, "AnimSchoolPickerPC")
 
     def title(self):
         return "A S Picker"
 
     def color(self):
         return self.get_color('orange')
-        # return 240, 160, 90
 
     def icon(self):
         return "AnimSchoolLogoIcon"

@@ -3,7 +3,7 @@ from maya_tools.src.tools.am_tool import AMTool
 
 
 class ConvertRotationOrder(AMTool):
-    '''<p><h3>ConvertRoationOrder</h3>
+    """<p><h3>ConvertRoationOrder</h3>
     <br>
     <i>By Morgan Loomis
     <br>
@@ -18,7 +18,7 @@ class ConvertRotationOrder(AMTool):
     Run the UI. Select the objects with rotation orders you want to change,
     and press the button for the desired rotation order.</i>
     </p>
-    '''
+    """
     def __init__(self, toolbox):
         super().__init__(toolbox)
 
@@ -30,13 +30,13 @@ class ConvertRotationOrder(AMTool):
 
     def color(self):
         return self.get_color('green')
-        # return 220, 55, 55
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)
-        from maya_tools.src.third_party.ml_tools import ml_convertRotationOrder, ml_utilities
         # keep ml_utilities imported as ml_convertRotationOrder needs it
-
+        from maya_tools.src.third_party.ml_tools.scripts import (
+            ml_utilities, ml_convertRotationOrder)
+        print(f'Required ml_utilities loaded from: {ml_utilities}')
         ml_convertRotationOrder.ui()
 
 

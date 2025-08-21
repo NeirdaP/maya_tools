@@ -5,11 +5,11 @@ class StickerFaceSetup(Tool):
 
     def __init__(self, toolbox):
         super(StickerFaceSetup, self).__init__(toolbox)
-        import supa.third_party as lib
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
         import sys
         import os
-        sticker_face_path = os.path.join(
-            os.path.dirname(lib.__file__), "stickerface", "maya")
+        sticker_face_path = os.path.join(THIRD_PARTIES_DIR, "stickerface",
+                                         "maya")
         if sticker_face_path not in sys.path:
             sys.path.append(sticker_face_path)
 

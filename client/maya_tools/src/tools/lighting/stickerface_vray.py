@@ -4,13 +4,13 @@ from maya_tools.src.tools import Tool, get_toolbox_for
 class StickerFaceVray(Tool):
 
     def __init__(self, toolbox):
-        import supa.third_party as lib
-        import maya.cmds as cmds
         import os
+        from maya import cmds
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
 
-        super(StickerFaceVray, self).__init__(toolbox)
+        super().__init__(toolbox)
 
-        sticker_face_path = os.path.join(os.path.dirname(lib.__file__), "stickerface")
+        sticker_face_path = os.path.join(THIRD_PARTIES_DIR, "stickerface")
 
         maya_version = cmds.about(version=True).split(' ', 1)[0]
         sticker_face_vray_plugin_path = os.path.join(sticker_face_path, "vray", "stickerface", "bin")
@@ -34,11 +34,11 @@ class StickerFaceVray(Tool):
         return "stickerface_v"
 
     def run(self, session, environment, context_oid):
-        import supa.third_party as lib
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
         import sys
         import os
 
-        sticker_face_path = os.path.join(os.path.dirname(lib.__file__), "stickerface")
+        sticker_face_path = os.path.join(THIRD_PARTIES_DIR, "stickerface")
         sticker_python_path = os.path.join(sticker_face_path, "maya")
         if sticker_python_path not in sys.path:
             sys.path.append(sticker_python_path)

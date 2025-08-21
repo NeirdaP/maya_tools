@@ -70,9 +70,9 @@ class CometMenu(RunMELTool):
     """
     def get_mel_file(self):
         import os
-        import supa.third_party as lib
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
 
-        third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
+        third_party_root_path = os.path.join(THIRD_PARTIES_DIR)
         path = os.path.join(
             third_party_root_path, 'cometScripts', 'cometMenu.mel')
         print('path: {}'.format(path))
@@ -89,9 +89,9 @@ class CometMenu(RunMELTool):
 
     def run(self, session, environment, context_oid):
         import os
-        import supa.third_party as lib
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
 
-        third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
+        third_party_root_path = os.path.join(THIRD_PARTIES_DIR)
         comet_root_path = os.path.join(third_party_root_path, "cometScripts")
         MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
         MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')

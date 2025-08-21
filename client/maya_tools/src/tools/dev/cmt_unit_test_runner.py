@@ -30,10 +30,11 @@ class CMTUnitTestRunnerTool(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from maya_tools.src import third_party
         # import sys
         import os
-        third_party_root_path = os.path.dirname(third_party.__file__)
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
+
+        third_party_root_path = os.path.dirname(THIRD_PARTIES_DIR.__file__)
         from smks_core.src.python.environments import add_path_to_env_var
         cmt_root_path = os.path.join(third_party_root_path, 'cmt')
         cmt_maya_path = cmt_root_path.replace('\\', '/')

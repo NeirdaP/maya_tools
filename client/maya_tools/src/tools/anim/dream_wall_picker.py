@@ -30,19 +30,17 @@ class DreamWallPicker(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-
-        from maya_tools.src import third_party
-        import sys
         import os
+        import sys
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
 
-        root_path = os.path.dirname(third_party.__file__)
-        dwpicker_path = os.path.join(root_path, 'dwpicker')
-        print(dwpicker_path)
+        dwpicker_path = os.path.join(THIRD_PARTIES_DIR, 'dwpicker')
+        print(f'dwpicker_path: {dwpicker_path}')
         if dwpicker_path not in sys.path:
             sys.path.append(dwpicker_path)
 
-        from dwpicker import show
-        show()
+        import dwpicker
+        dwpicker.show()
 
 
 DreamWallPicker(get_toolbox_for(__file__))

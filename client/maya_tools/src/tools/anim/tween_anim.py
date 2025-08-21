@@ -36,17 +36,16 @@ shows how this would be accomplished both with and without tweenMachine.
         return "tweenMachine"
 
     def run(self, session, environment, context_oid):
-        import supa.third_party as lib
-        import sys
         import os
-
-        tween_path = os.path.join(os.path.dirname(lib.__file__), "tweenMachine")
+        import sys
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
+        tween_path = os.path.join(THIRD_PARTIES_DIR, "tweenMachine")
         tween_python_path = os.path.join(tween_path, "python")
         if tween_python_path not in sys.path:
             sys.path.append(tween_python_path)
 
-        tweenMachine = super(TweenMachine, self).run(session, environment, context_oid)
-        tweenMachine.start()
+        tween_machine = super().run(session, environment, context_oid)
+        tween_machine.start()
 
 
 TweenMachine(get_toolbox_for(__file__))

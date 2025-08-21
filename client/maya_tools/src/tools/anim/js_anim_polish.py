@@ -35,12 +35,11 @@ class JSPolish(Tool):
         return "js_anim_polish"
 
     def run(self, session, environment, context_oid):
-        import supa.third_party as lib
-        import sys
         import os
+        import sys
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
 
-        anim_polish_path = os.path.join(
-            os.path.dirname(lib.__file__), "js_animPolish")
+        anim_polish_path = os.path.join(THIRD_PARTIES_DIR, "js_animPolish")
         if anim_polish_path not in sys.path:
             sys.path.append(anim_polish_path)
 

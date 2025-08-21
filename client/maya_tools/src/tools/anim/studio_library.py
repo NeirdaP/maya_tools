@@ -17,12 +17,12 @@ class StudioLibrary(Tool):
         return "studio_library"
 
     def run(self, session, environment, context_oid):
-        import supa.third_party as lib
-        import sys
         import os
+        import sys
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
 
         studiolib_face_path = os.path.join(
-            os.path.dirname(lib.__file__), "studiolibrary")
+            THIRD_PARTIES_DIR, "studiolibrary")
         studiolib_python_path = os.path.join(studiolib_face_path, "src")
         if studiolib_python_path not in sys.path:
             sys.path.append(studiolib_python_path)
@@ -32,6 +32,7 @@ class StudioLibrary(Tool):
 
         import studiolibrary
         workspace = os.environ.get("STUDIO_LIBRARY_WORKSPACE")
+        get_asset_data_directory_from_pipe()
         if workspace and os.path.isdir(workspace):
             studiolibrary.main(
                 name=context_oid.split('/', 1)[0], path=workspace)

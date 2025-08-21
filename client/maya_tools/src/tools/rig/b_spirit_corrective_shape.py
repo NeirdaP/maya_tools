@@ -15,7 +15,7 @@ class BSpiritCorrectiveShape(RunMELTool):
 
     def get_mel_file(self):
         import os
-        import supa.third_party as lib
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
 
         # path = os.path.join(
         #     os.path.dirname(os.path.dirname(__file__)),
@@ -24,7 +24,7 @@ class BSpiritCorrectiveShape(RunMELTool):
         #     'christian_breitling_scripts',
         #     'BSpiritCorrectiveShape.mel')
 
-        third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
+        third_party_root_path = os.path.join(THIRD_PARTIES_DIR)
         LOGGER.info(f'third_party_root_path: {third_party_root_path}')
         # if third_party_root_path not in sys.path:
         #     sys.path.append(third_party_root_path)
@@ -46,11 +46,11 @@ class BSpiritCorrectiveShape(RunMELTool):
         return "BSpiritCorrectiveShape"
 
     def run(self, session, environment, context_oid):
-        import supa.third_party as lib
         import os
         import maya.mel
+        from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
 
-        third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
+        third_party_root_path = os.path.join(THIRD_PARTIES_DIR)
         LOGGER.info(f'third_party_root_path: {third_party_root_path}')
         # if third_party_root_path not in sys.path:
         #     sys.path.append(third_party_root_path)
