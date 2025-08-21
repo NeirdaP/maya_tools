@@ -15,7 +15,7 @@ from . import constraint_switch_tool
 from . import rig_wheel_dialog_tool
 
 from . import safe_duplicate
-from . import display_dialog
+from . import display_dialog_tool
 from . import attributes_widget
 
 from . import guides_dialog

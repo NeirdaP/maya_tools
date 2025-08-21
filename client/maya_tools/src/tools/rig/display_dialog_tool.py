@@ -3,7 +3,7 @@ from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
 
 
-class DisplayDialog(AMTool):
+class DisplayDialogTool(AMTool):
     """
     <p>
     <h3>Display Dialog</h3>
@@ -21,8 +21,7 @@ class DisplayDialog(AMTool):
     </b></i>
     </p>
     """
-    _model = None
-    ui = None
+    _facade = None
 
     def title(self):
         """Define title."""
@@ -36,19 +35,12 @@ class DisplayDialog(AMTool):
         """Define color."""
         return self.get_color('yellow')
 
-    @property
-    def model(self):
-        if not self._model:
-            from smks_core.src.qt.dialogs import display_dialog
-            self._model = display_dialog.DisplayDialogModel()
-        return self._model
-
     def run(self, session, environment, context_oid):
         """Run tool."""
         super().run(session, environment, context_oid)
-        from smks_core.src.qt.dialogs import display_dialog
-        self.ui = display_dialog.DisplayWidget(self.model)
-        self.ui.show()
+        from smks_core.api.display_tool.display_facade import DisplayToolFacade
+        self._facade = DisplayToolFacade()
+        self._facade.run()
 
 
-DisplayDialog(get_toolbox_for(__file__))
+DisplayDialogTool(get_toolbox_for(__file__))
