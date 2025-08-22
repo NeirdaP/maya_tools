@@ -1,13 +1,8 @@
-from .version import __version__
-from .addon import (
-    MayaToolsAddon,
-    MAYA_TOOLS_ROOT_DIR,
-)
+try:
+    from .version import __version__
+    from .addon import (MayaToolsAddon, MAYA_TOOLS_ROOT_DIR)
 
 
-__all__ = (
-    "__version__",
-
-    "MayaToolsAddon",
-    "MAYA_TOOLS_ROOT_DIR",
-)
+    __all__ = ("__version__", "MayaToolsAddon", "MAYA_TOOLS_ROOT_DIR")
+except ModuleNotFoundError as e:
+    print(str(e))
