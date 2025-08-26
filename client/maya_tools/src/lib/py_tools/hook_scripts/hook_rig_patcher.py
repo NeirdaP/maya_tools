@@ -29,7 +29,7 @@ from smks_core.src.python.decorators import try_report
 # Pymonk - Api
 from pymonk.src.api.constants import LINEUP_SIZE_ATTR
 from pymonk.src.api.facades.pymonk_facade import PymonkFacade
-from pymonk.src.core.assets.asset import Asset
+from pymonk.src.core.maya.assets.maya_asset import MayaAsset
 
 
 class HookRigPatcher:
@@ -45,7 +45,7 @@ class HookRigPatcher:
         self._namespace = namespace if namespace else ''
 
         self._pymonk_facade = PymonkFacade()
-        self._pymonk_asset: Asset = self.pymonk_facade.asset
+        self._pymonk_asset: MayaAsset = self.pymonk_facade.asset
 
         # private attributes (properties)
         self._hook_scripts_path = Path('M:', os.path.sep, 'KABARET_PROJECTS',

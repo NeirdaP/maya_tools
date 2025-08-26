@@ -36,8 +36,7 @@ from smks_core.src.maya.rigging.utils import (
     add_null_parents_to_selected_transforms,
     add_cancel_null_parents_to_selected_transforms)
 from smks_core.src.maya.ui.messages import display_hud_message
-from smks_core.src.pipe.config import DataType
-
+from smks_core.src.pipe.enums import DataType
 
 from smks_core.src.pipe.directories import get_asset_data_directory_from_pipe
 from smks_core.src.pipe.file_paths import get_default_file_path
@@ -48,10 +47,10 @@ from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
 from smks_core.src.qt.signals import ItemChange
-from smks_core.src.qt.utils import (get_creation_mode_from_user,
-                                    get_user_confirm,
-                                    get_file_override_user_confirm,
-                                    get_base_name_from_user)
+from smks_core.src.user_utils import (get_file_override_user_confirm,
+                                      get_user_confirm,
+                                      get_creation_mode_from_user,
+                                      get_base_name_from_user)
 
 # Maya Tools
 from maya_tools.src.lib.py_tools.features.rigging_dialog.controller.\

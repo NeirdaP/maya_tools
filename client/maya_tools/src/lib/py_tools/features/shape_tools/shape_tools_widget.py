@@ -7,7 +7,7 @@ from smks_core.src.qt.blocks.curve_script_widget import CurveScriptWidget
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-from smks_core.src.qt.utils import get_name_from_user
+from smks_core.src.user_utils import get_name_from_user
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 

@@ -1,8 +1,8 @@
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.facial.create import base_rig, shape_network
 from smks_core.src.maya.rigging.selection_sets import create_set
-from smks_core.src.pipe.config import (RESULTS_SET_NAME,
-                                       HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME)
+from smks_core.src.pipe.constants import (RESULTS_SET_NAME,
+                                          HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME)
 
 from smks_core.src.python.properties import model_property
 

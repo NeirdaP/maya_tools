@@ -24,24 +24,6 @@ from smks_core.src.qt.blocks.layouts.up_axis_combo_menu_layout import (
     UpAxisComboMenuLayout)
 
 
-# from smks_core.src.qt.blocks import (
-#     AimAxisComboMenuLayout)
-#
-# from smks_core.src.qt.blocks import NamingConventionComboMenuLayout
-# from smks_core.src.qt.blocks import (
-#     RigModeComboMenuLayout)
-#
-# from smks_core.src.qt.blocks import (
-#     ShapePresetComboMenuLayout)
-# from smks_core.src.qt.blocks import (
-#     ShapeTypeComboMenuLayout)
-#
-# from smks_core.src.qt.blocks import (
-#     TransformTypeComboMenuLayout)
-# from smks_core.src.qt.blocks import (
-#     UpAxisComboMenuLayout)
-
-
 class MenusLayout(QVBoxLayout):
     transform_type_changed = Signal(MayaXform)
     shape_type_changed = Signal(MayaShapeType)
