@@ -9,7 +9,7 @@ from maya import cmds
 import pymel.core as pm
 from pymel.core import Attribute
 # Core
-from smks_core.src.file.tools import get_constant_from_file_ast
+from smks_core.src.files.utils import get_constant_from_file_ast
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report

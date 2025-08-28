@@ -38,11 +38,11 @@ from smks_core.src.maya.rigging.utils import (
 from smks_core.src.maya.ui.messages import display_hud_message
 from smks_core.src.pipe.enums import DataType
 
-from smks_core.src.pipe.directories import get_asset_data_directory_from_pipe
+from smks_core.src.pipe.api import get_asset_data_directory_from_pipe
 from smks_core.src.pipe.file_paths import get_default_file_path
 
-from smks_core.src.python.file_paths.creaters import prepare_directory
-from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.files.utils import prepare_directory
+from smks_core.src.maths.vectors.data_formats import Vector3
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog

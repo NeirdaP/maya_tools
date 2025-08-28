@@ -7,7 +7,7 @@ from smks_core.src.maya.nodes.naming.namespaces import (delete_namespace,
                                                         check_namespace)
 from smks_core.src.maya.rigging.facial.connect import (connect_facial,
                                                        parent_set_members)
-from smks_core.src.python.file_paths.checks import check_file
+from smks_core.src.files.utils import check_file
 from maya_tools.src.lib.py_tools.features.file_dialog.model import (
     FileDialogModel)
 from maya_tools.src.lib.py_tools.features.file_dialog.file_maya_widget import FileMayaWidget

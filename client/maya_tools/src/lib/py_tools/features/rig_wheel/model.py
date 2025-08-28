@@ -1,12 +1,22 @@
+# Pymel
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maths
+from smks_core.src.maths.constants import SIGNS
+
+# Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
 from smks_core.src.maya.rigging.rig_wheel import rig_wheel
+
+# Core - Models
 from smks_core.src.models.model import BaseMVCModel
-from smks_core.src.python.maths.constants import SIGNS
+
+# Core - Python
 from smks_core.src.python.object_types import check_type
 
 
