@@ -1,5 +1,5 @@
 import os
-from smks_core.src.python import json_tools
+from smks_core.src.files import json_tools
 from smks_core.src.logging.singletons import LOGGER
 
 

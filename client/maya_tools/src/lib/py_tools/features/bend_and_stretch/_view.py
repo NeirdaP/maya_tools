@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSpinBox, QLabel
 
 # Core
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
 
 # Core - Qt

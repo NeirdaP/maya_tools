@@ -10,7 +10,7 @@ from smks_core.src.maya.nodes.naming.utils import check_item_candidate
 
 from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.pipe import get_item_candidate
-from smks_core.src.python.json_tools import get_json_content, write_json_file
+from smks_core.src.files.json_tools import get_json_content, write_json_file
 
 
 # sab_json

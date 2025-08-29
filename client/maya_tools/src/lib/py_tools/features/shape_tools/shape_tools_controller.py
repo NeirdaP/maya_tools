@@ -16,7 +16,7 @@ from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
 from smks_core.src.maya.nodes.utils import build_curve
 from smks_core.src.maya.pymel_scene import select_items, get_selected_items
 from smks_core.src.maya.rigging.script_curve import get_curve_script
-from smks_core.src.python.observer_pattern import connect_signals_to_slots
+from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 
 from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_model import(

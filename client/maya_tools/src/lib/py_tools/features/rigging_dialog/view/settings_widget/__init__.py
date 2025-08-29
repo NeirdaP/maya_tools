@@ -15,7 +15,7 @@ from smks_core.src.maya.rigging.enums import RigModeName
 
 # Core - Python
 from smks_core.src.maths.vectors.data_formats import Vector3
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 
 # Maya Tools

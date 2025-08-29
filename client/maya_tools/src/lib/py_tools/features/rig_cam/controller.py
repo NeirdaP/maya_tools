@@ -6,7 +6,7 @@ from smks_core.src.maya.pymel_scene import (get_selected_items_of_shape_type,
 from smks_core.src.maya.rigging.cam import rig_cams
 from smks_core.src.pipe.api import (get_asset_name_from_pipe,
                                     get_bake_set_name_from_pipe)
-from smks_core.src.python.observer_pattern import connect_signals_to_slots
+from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 
 from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import (
     BaseMVCController)

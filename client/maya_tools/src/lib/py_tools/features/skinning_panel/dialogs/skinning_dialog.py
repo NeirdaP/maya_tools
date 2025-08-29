@@ -5,7 +5,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt import decorators
 from smks_core.src.qt.blocks.copy_skin_weights_widget import (

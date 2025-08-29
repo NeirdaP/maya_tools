@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QHBoxLayout
 
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget.\
     scale_and_mirror_plane_widget.shape_scale_widget import ShapeScaleWidget

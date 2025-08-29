@@ -11,7 +11,7 @@ from smks_core.src.maya.pymel_scene import (get_selected_transforms,
                                             get_selected_items)
 
 # Core - Python
-from smks_core.src.python.observer_pattern import connect_signals_to_slots
+from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 
 # Maya tools
 from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import (

@@ -6,8 +6,8 @@ from maya_tools.src.lib.py_tools.features.supa_anim_bank.path import (
     get_locked_data_file_path, get_public_data_file_path,
     get_projects_data_path)
 from smks_core.src.models.skin_view_model import SkinViewModel
-from smks_core.src.python.json_tools import (get_key_value_fom_file,
-                                             get_json_content, write_json_file)
+from smks_core.src.files.json_tools import (get_key_value_fom_file,
+                                            get_json_content, write_json_file)
 
 
 # Get data

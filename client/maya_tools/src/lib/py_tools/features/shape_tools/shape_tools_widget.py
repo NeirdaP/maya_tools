@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.blocks.curve_script_widget import CurveScriptWidget
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
