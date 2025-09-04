@@ -20,9 +20,10 @@ class StudioLibrary(Tool):
         import os
         import sys
         from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
+        from smks_core.src.pipe.api import (get_project_name_from_pipe,
+                                            get_anim_data_directory_from_pipe)
 
-        studiolib_face_path = os.path.join(
-            THIRD_PARTIES_DIR, "studiolibrary")
+        studiolib_face_path = os.path.join(THIRD_PARTIES_DIR, "studiolibrary")
         studiolib_python_path = os.path.join(studiolib_face_path, "src")
         if studiolib_python_path not in sys.path:
             sys.path.append(studiolib_python_path)
@@ -30,12 +31,10 @@ class StudioLibrary(Tool):
         import studiolibrary
         studiolibrary.reload()
 
-        import studiolibrary
-        workspace = os.environ.get("STUDIO_LIBRARY_WORKSPACE")
-        get_asset_data_directory_from_pipe()
-        if workspace and os.path.isdir(workspace):
-            studiolibrary.main(
-                name=context_oid.split('/', 1)[0], path=workspace)
+        # path = os.environ.get("STUDIO_LIBRARY_WORKSPACE")  # Deprecated
+        path = get_anim_data_directory_from_pipe()
+        if path and os.path.isdir(path):
+            studiolibrary.main(name=get_project_name_from_pipe(), path=path)
         else:
             studiolibrary.main()
 
