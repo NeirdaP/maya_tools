@@ -11,12 +11,12 @@ from pymonk.src.api.run import run_pymonk
 from maya_tools.src.shelves.create_shelf import _refresh
 
 
-class KorriganShelf(MayaShelf):
+class InstallShelf(MayaShelf):
     """This is an example shelf."""
-    _name = 'Korrigan'
+    _name = 'Install'
 
     def build(self):
-        self._add_korrigan_button()
+        self._add_install_button()
         self._add_pymonk_button()
         # self._add_popup_button()
         self._add_refresh_button()
@@ -26,13 +26,16 @@ class KorriganShelf(MayaShelf):
         self.add_button('Pymonk', icon='pymonk_yellow.svg',
                         command=run_pymonk)
 
-    def _add_korrigan_button(self):
-        # korrigan
-        self.add_button(
-                'Korrigan', icon='korrigan.svg',
-                command='import runpy; runpy.run_path('
-                        'r"C:\Work\scripts\install_script_packages.py", '
-                        'run_name="__main__")')
+    def _add_install_button(self):
+        import_cmd = 'import runpy;'
+        run_cmd = ('runpy.run_path('
+                       'r"C:\Work\scripts\install_script_packages.py", '
+                       'run_name="__main__");')
+        tools_cmd = ('from maya_tools.src.services.maya_tools_install '
+                     'import install; install(None, None, None)')
+
+        self.add_button('Install', icon='install.svg',
+                        command=import_cmd+run_cmd+tools_cmd)
 
     def _get_maya_tools_parent_dir_path(path):
         while path.name != 'maya_tools':

@@ -5,5 +5,5 @@ def _refresh(*args):
 
 
 def create():
-    from maya_tools.src.shelves.korrigan import KorriganShelf
-    KorriganShelf()
+    from maya_tools.src.shelves.install_shelf import InstallShelf
+    InstallShelf()
