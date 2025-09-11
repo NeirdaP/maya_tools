@@ -38,7 +38,7 @@ from smks_core.src.maya.rigging.utils import (
 from smks_core.src.maya.ui.messages import display_hud_message
 from smks_core.src.pipe.enums import DataType
 
-from smks_core.src.pipe.api import get_asset_data_directory_from_pipe
+from smks_core.src.pipe.api import retrieve_asset_data_directory_from_pipe
 from smks_core.src.pipe.file_paths import get_default_file_path
 
 from smks_core.src.files.utils import prepare_directory
@@ -206,7 +206,7 @@ class RiggingDialogController:
     # region Properties
     @property
     def asset_data_directory(self):
-        return get_asset_data_directory_from_pipe()
+        return retrieve_asset_data_directory_from_pipe()
 
     @property
     def selected_items(self):

@@ -4,8 +4,8 @@ from smks_core.src.maya.pymel_scene import (get_selected_items_of_shape_type,
                                             get_selected_cameras)
 
 from smks_core.src.maya.rigging.cam import rig_cams
-from smks_core.src.pipe.api import (get_asset_name_from_pipe,
-                                    get_bake_set_name_from_pipe)
+from smks_core.src.pipe.api import (retrieve_asset_name_from_pipe,
+                                    retrieve_bake_set_name_from_pipe)
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 
 from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import (
@@ -22,7 +22,7 @@ class RigCamController(BaseMVCController):
     def __init__(self, model: RigCamModel, view: RigCamMayaWidget):
         super().__init__(model, view)
 
-        self._asset = get_asset_name_from_pipe()
+        self._asset = retrieve_asset_name_from_pipe()
         signals_to_slots = {view.add_aim_changed: model.set_add_aim,
                             view.rig_cams_clicked: self._rig_cams}
         connect_signals_to_slots(signals_to_slots)
@@ -50,7 +50,7 @@ class RigCamController(BaseMVCController):
         cam_dialog = ConfirmDialog(selected_cameras)
         if cam_dialog.exec_():
             LOGGER.info('rigging cams...')
-            selection_set_name = get_bake_set_name_from_pipe()
+            selection_set_name = retrieve_bake_set_name_from_pipe()
 
             rig_cams(selection_set_name=selection_set_name,
                      cams=selected_cameras,

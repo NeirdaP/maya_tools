@@ -20,8 +20,8 @@ class StudioLibrary(Tool):
         import os
         import sys
         from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
-        from smks_core.src.pipe.api import (get_project_name_from_pipe,
-                                            get_anim_data_directory_from_pipe)
+        from smks_core.src.pipe.api import (retrieve_project_name_from_pipe,
+                                            retrieve_anim_data_directory_from_pipe)
         from smks_core.src.files.utils import prepare_directory
 
         studiolib_face_path = os.path.join(THIRD_PARTIES_DIR, "studiolibrary")
@@ -33,10 +33,10 @@ class StudioLibrary(Tool):
         studiolibrary.reload()
 
         # path = os.environ.get("STUDIO_LIBRARY_WORKSPACE")  # Deprecated
-        path = get_anim_data_directory_from_pipe()
+        path = retrieve_anim_data_directory_from_pipe()
         print(f'path: {path}')
         prepare_directory(path)
-        name = get_project_name_from_pipe()
+        name = retrieve_project_name_from_pipe()
         print(f'name: {name}')
         studiolibrary.main(name, path)
 
