@@ -41,11 +41,13 @@ class HookRigPatcher:
             logger:
         """
         self._logger = logger
-        self._report = Report('Patch', item_type='item')
+
         self._namespace = namespace if namespace else ''
 
         self._pymonk_facade = PymonkFacade()
-        self._pymonk_asset: MayaAsset = self.pymonk_facade.asset
+        # self._report = self.pymonk_facade.report
+        self._report = Report('Patch', item_type='item')
+        self._pymonk_asset: MayaAsset = self.pymonk_facade.pymonk_asset
 
         # private attributes (properties)
         self._hook_scripts_path = Path('M:', os.path.sep, 'KABARET_PROJECTS',
@@ -73,7 +75,7 @@ class HookRigPatcher:
         return self._logger
 
     @property
-    def report(self):
+    def report(self) -> Report:
         return self._report
 
     @property
