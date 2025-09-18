@@ -1,9 +1,9 @@
-from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_model import (
+from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_model import(
     ShapeToolsModel)
-from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_widget import (
-    ShapeToolsWidget)
-from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_controller import (
-    ShapeToolsController)
+from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_widget\
+    import ShapeToolsWidget
+from maya_tools.src.lib.py_tools.features.shape_tools.shape_tools_controller\
+    import ShapeToolsController
 
 
 class ShapeToolFacade:

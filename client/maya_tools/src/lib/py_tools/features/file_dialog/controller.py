@@ -10,7 +10,8 @@ from smks_core.src.maya.rigging.facial.connect import (connect_facial,
 from smks_core.src.files.utils import check_file
 from maya_tools.src.lib.py_tools.features.file_dialog.model import (
     FileDialogModel)
-from maya_tools.src.lib.py_tools.features.file_dialog.file_maya_widget import FileMayaWidget
+from maya_tools.src.lib.py_tools.features.file_dialog.file_maya_widget import (
+    FileMayaWidget)
 from maya_tools.src.lib.py_tools.features.path_manager.task_path_controller\
     import TaskPathController
 from smks_core.src.qt.decorators import show_error_dialog

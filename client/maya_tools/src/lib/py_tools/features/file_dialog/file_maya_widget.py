@@ -6,7 +6,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
 from smks_core.src.colors.enums import PrefColor
 
 # Core - Qt
-from smks_core.src.qt.blocks.file_path_widget.widget import FilePathWidget
+from smks_core.src.qt.blocks.file_path_widget.file_path_widget import FilePathWidget
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.utils import CustomPalette
 
@@ -37,7 +37,7 @@ class FileMayaWidget(MayaWidget):
             combo_box_label = QLabel(label)
             combo_box_layout.addWidget(combo_box_label)
 
-            combo_box = QComboBox()
+            combo_box = QComboBox(parent=self)
             for item in items:
                 combo_box.addItem(item)
             combo_box_layout.addWidget(combo_box)
