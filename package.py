@@ -1,6 +1,6 @@
 name = "maya_tools"
 title = "MayaTools"
-version = "1.0.2"
+version = "1.0.3"
 client_dir = "maya_tools"
 ayon_required_addons = {
     "smks_core": ">=2.1.1",
