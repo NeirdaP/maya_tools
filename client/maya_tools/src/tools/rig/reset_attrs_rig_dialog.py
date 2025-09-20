@@ -3,7 +3,6 @@ from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
 
 
-
 class ResetAttrsRigDialogTool(AMTool):
     """
     <p><h3>Store default Values to Reset Selected Items' Attributes</h3></p>
@@ -25,24 +24,16 @@ class ResetAttrsRigDialogTool(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         print('Attributes')
-        from smks_core.api.attributes_tool._attributes_controller import (
-            AttributesController)
+        from smks_core.api.reset_attributes._controller import (
+            ResetAttributesController)
         from smks_core.src.qt.dialogs.reset_attributes_widget import (
-            ResetAttributesModel, ResetAttributesRigDialog)
+            ResetAttributesRigDialog)
+        from smks_core.api.reset_attributes._model import ResetAttributesModel
 
-        force_init_model = False
-
-        if not self.model or force_init_model:
-            print('creating new models')
-            self.model = ResetAttributesModel()
-
-        view = ResetAttributesRigDialog(self.model)
-
-        controller = AttributesController(self.model, view)
+        model = ResetAttributesModel()
+        view = ResetAttributesRigDialog(model)
+        controller = ResetAttributesController(model, view)
         controller.show_view()
-
-        # maya.cmds.headsUpMessage(
-        #     'Selected {} animation curves.'.format(amount))
 
 
 ResetAttrsRigDialogTool(get_toolbox_for(__file__))
