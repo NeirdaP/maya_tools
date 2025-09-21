@@ -465,6 +465,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         project_path = os.getenv("SMKS_PROJECT_TOOLS_PATH")
         if not project_path:
             print(f'Unexpected project_path: {project_path}')
+            print(f'Returning: None.')
             return None  # TODO - FIX
             project_path = os.path.realpath(os.path.join(
                 project_path, '../../../../..', '_SCRIPT', '_MAYA'))
