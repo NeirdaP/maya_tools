@@ -7,8 +7,6 @@ class ResetAttrsRigDialogTool(AMTool):
     """
     <p><h3>Store default Values to Reset Selected Items' Attributes</h3></p>
     """
-    model = None
-
     def title(self):
         """Tool Title."""
         return 'Reset Attrs'
@@ -23,17 +21,11 @@ class ResetAttrsRigDialogTool(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        print('Attributes')
-        from smks_core.api.reset_attributes._controller import (
-            ResetAttributesController)
-        from smks_core.src.qt.dialogs.reset_attributes_widget import (
-            ResetAttributesRigDialog)
-        from smks_core.api.reset_attributes._model import ResetAttributesModel
-
-        model = ResetAttributesModel()
-        view = ResetAttributesRigDialog(model)
-        controller = ResetAttributesController(model, view)
-        controller.show_view()
+        super().run(session, environment, context_oid)
+        from smks_core.api.reset_attributes.rig_facade import (
+            ResetAttributesRigToolFacade)
+        facade = ResetAttributesRigToolFacade()
+        facade.run()
 
 
 ResetAttrsRigDialogTool(get_toolbox_for(__file__))
