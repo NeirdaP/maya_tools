@@ -22,7 +22,7 @@ class ResetAttrsRigDialogTool(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super().run(session, environment, context_oid)
-        from smks_core.api.reset_attributes.rig_facade import (
+        from smks_core.api.reset_attributes.facades.rig_facade import (
             ResetAttributesRigToolFacade)
         facade = ResetAttributesRigToolFacade()
         facade.run()
