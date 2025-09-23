@@ -1,5 +1,6 @@
 import traceback
 
+
 from maya_tools.src.tools import UITool, get_toolbox_for
 
 
@@ -7,7 +8,11 @@ class ZoomPanCam(UITool):
     """
     <h3>Zoom Pan Cam</h3>
     """
-    WINDOW_NAME = "Zoom Pan Cam"
+    _view = None
+
+    @property
+    def view(self):
+        return self._view
 
     def title(self):
         return "Zoom Pan Cam"
@@ -19,12 +24,15 @@ class ZoomPanCam(UITool):
         return self.get_color('blue')
 
     def run(self, session, environment, context_oid):
-        import maya.cmds as cmds
         super().run(session, environment, context_oid)
         try:
-            from maya_tools.src.lib.py_tools.features.zoom_pan_cam import (
-                run_zoom_pan_cam)
-            self.win = run_zoom_pan_cam()
+            from maya_tools.src.lib.py_tools.features.zoom_pan_cam.facade\
+                import ZoomPanCamToolFacade
+            print(1)
+            facade = ZoomPanCamToolFacade()
+            print(2)
+            self._view = facade.run()
+            print(3)
         except Exception as e:
             traceback.print_exc()
 
