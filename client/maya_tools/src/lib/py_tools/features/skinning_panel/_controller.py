@@ -107,12 +107,12 @@ class SkinningPanelController(SkinViewController):
         self._model.import_skin()
 
     @show_error_dialog
-    def export_skin_weights_from_selected(self):
-        super().export_skin_weights_from_selected()
+    def export_skin_weights_from_selected(self, skin_data_directory:Path):
+        super().export_skin_weights_from_selected(skin_data_directory)
 
     @show_error_dialog
-    def import_skin_weight_on_selected(self):
-        super().import_skin_weight_on_selected()
+    def import_skin_weight_on_selected(self, skin_data_directory: Path):
+        super().import_skin_weight_on_selected(skin_data_directory)
 
     def reset(self):
         return self.xport_path_controller.reset()
