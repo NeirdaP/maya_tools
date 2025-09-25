@@ -4,18 +4,24 @@ from ayon_server.settings import BaseSettingsModel
 
 
 # Settings
-class MySettings(BaseSettingsModel):
+class MayaToolsSettings(BaseSettingsModel):
     """My Settings. """
-    pass
+    project_supa_tools_directory: str = SettingsField("",
+                                                      title="Tools de projet")
+    project_studio_lib_directory: str = SettingsField("",
+                                                      title="Studio Lib")
 
 
 # Default settings values
-DEFAULT_VALUES = {}
+DEFAULT_VALUES = {
+    "project_supa_tools_directory": "/LIBRAIRIES/SupaTools",
+    "project_studio_lib_directory": "/LIBRAIRIES/ANIMBANK",
+}
 
 
-class MyAddon(BaseServerAddon):
+class MayaToolsAddon(BaseServerAddon):
     # Set settings
-    settings_model: Type[MySettings] = MySettings
+    settings_model: Type[MayaToolsSettings] = MayaToolsSettings
 
     # Set default settings values
     async def get_default_settings(self):
