@@ -1,10 +1,7 @@
 from maya_tools.src.tools import Tool, get_toolbox_for
 
 
-class StudioLibrary(Tool):
-
-    def __init__(self, toolbox):
-        super(StudioLibrary, self).__init__(toolbox)
+class StudioLibraryTool(Tool):
 
     def title(self):
         return "Studio Lib."
@@ -20,8 +17,9 @@ class StudioLibrary(Tool):
         import os
         import sys
         from maya_tools.src.tools.constants import THIRD_PARTIES_DIR
-        from smks_core.src.pipe.api import (retrieve_project_name_from_pipe,
-                                            resolve_anim_data_directory_from_pipe)
+        from smks_core.src.pipe.api import (retrieve_project_name_from_pipe)
+        from maya_tools.src.services._utils import (
+            resolve_anim_data_directory_from_pipe)
         from smks_core.src.files.utils import prepare_directory
 
         studiolib_face_path = os.path.join(THIRD_PARTIES_DIR, "studiolibrary")
@@ -41,4 +39,4 @@ class StudioLibrary(Tool):
         studiolibrary.main(name, path)
 
 
-StudioLibrary(get_toolbox_for(__file__))
+StudioLibraryTool(get_toolbox_for(__file__))
