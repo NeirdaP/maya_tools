@@ -1,16 +1,42 @@
 # Standard Libraries
 from __future__ import print_function
 import os
+from pathlib import Path
 
 # Maya
 import maya.cmds as cmds
 
+# Core - Logging
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.pipe.ayon.api import (get_ayon_project_directory,
+                                         retrieve_ayon_project_name)
+from smks_core.src.pipe.exceptions import NoPipeAnimDataDirectoryError
+
 # Core - Pipe
-from smks_core.src.pipe.api import retrieve_project_tools_directory_from_pipe
 
 # MayaTools
 from maya_tools.src import tools
+from maya_tools.src.services._exceptions import NoPipeProjectToolsDirectory
 from maya_tools.src.tools import RunUserMELTool, RunUserPythonTool
+from smks_core.src.pipe.kabaret.api import retrieve_kabaret_task
+from smks_core.src.pipe.kabaret.burrow.tasks import identify_asset_from_task
+from smks_core.src.pipe.kabaret.constants import (COMMON_RESOURCES,
+                                                  LIBRARIES_DIRECTORY,
+                                                  ANIMBANK_DIRECTORY)
+
+
+def _retrieve_project_tools_directory_from_pipe() -> Path:
+    try:
+        return retrieve_ayon_project_supa_tools_directory()
+    except Exception as e:
+        LOGGER.warning(f'Unable to retrieve project path from Ayon: {e}')
+
+    try:
+        return retrieve_kabaret_project_tools_directory()
+    except Exception as e:
+        LOGGER.warning(f'Unable to retrieve project path from Kabaret: {e}')
+
+    raise NoPipeProjectToolsDirectory('')
 
 
 def get_project_toolbox():
@@ -23,27 +49,30 @@ def get_project_toolbox():
     toolbox = tools.get_toolbox(name)
     toolbox.clear()
 
-    project_path = retrieve_project_tools_directory_from_pipe()
-    if not project_path:
-        print(f'Unexpected project_path: {project_path}')
-        print(f'Returning: None.')
-        return None  # TODO - FIX
-        project_path = os.path.realpath(os.path.join(
-            project_path, '../../../../..', '_SCRIPT', '_MAYA'))
-    if os.path.isdir(project_path):
+    try:
+        project_path = _retrieve_project_tools_directory_from_pipe()
+    except NoPipeProjectToolsDirectory as e:
+        print(str(e))
+        return None
+
+    if project_path.is_dir():
         for root, dirs, files in os.walk(project_path):
-            root_base = root[len(project_path) + 1:]
-            if root_base.startswith('_') or root_base.startswith('.'):
+            root = Path(root)
+            root_base = root.relative_to(project_path)
+
+            if root_base.parts and root_base.parts[0].startswith(('_', '.')):
                 continue
+
             for element in files:
-                if element.startswith('.') or element.startswith('_'):
+                if element.startswith(('.', '_')):
                     continue
+
+                file_path = root / element
                 if element.endswith('.mel'):
-                    RunUserMELTool(
-                        toolbox, os.path.join(root, element))
+                    RunUserMELTool(toolbox, str(file_path))
                 elif element.endswith('.py'):
-                    RunUserPythonTool(
-                        toolbox, os.path.join(root, element))
+                    RunUserPythonTool(toolbox, str(file_path))
+
     message_tool = tools.MessageTool(toolbox)
     message_tool.message = (
         f"""<h3>Project Scripts</h3>
@@ -54,3 +83,67 @@ def get_project_toolbox():
     message_tool.tool_title = "Help"
     message_tool.tool_icon = "help"
     return toolbox
+
+
+def retrieve_ayon_project_supa_tools_directory() -> Path:
+    from ayon_core.settings import get_project_settings
+    project_directory = get_ayon_project_directory()
+    LOGGER.info(f'project_directory: {project_directory}')
+    project_name = retrieve_ayon_project_name()
+    project_settings = get_project_settings(project_name)
+    project_supa_tools_directory = (
+        project_settings["maya_tools"]["project_supa_tools_directory"])
+    LOGGER.info(f'project_supa_tools_directory: '
+                f'{project_supa_tools_directory}')
+
+    # Strip leading slashes so it's relative
+    return Path(project_directory, project_supa_tools_directory.lstrip("/\\"))
+
+
+def _retrieve_ayon_project_studio_lib_directory():
+    # project_directory = get_ayon_project_directory()
+    # return Path(project_directory, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
+    from ayon_core.settings import get_project_settings
+    project_directory = get_ayon_project_directory()
+    LOGGER.info(f'project_directory: {project_directory}')
+    project_name = retrieve_ayon_project_name()
+    project_settings = get_project_settings(project_name)
+    project_supa_tools_directory = (
+        project_settings["maya_tools"]["project_studio_lib_directory"])
+    LOGGER.info(f'project_supa_tools_directory: '
+                f'{project_supa_tools_directory}')
+
+    # Strip leading slashes so it's relative
+    return Path(project_directory, project_supa_tools_directory.lstrip("/\\"))
+
+
+def resolve_anim_data_directory_from_pipe():
+    try:
+        return _retrieve_ayon_project_studio_lib_directory()
+    except Exception as e:
+        LOGGER.warning(str(e))
+
+    try:
+        return _retrieve_kabaret_project_studio_lib_directory()
+    except Exception as e:
+        LOGGER.warning(str(e))
+
+    raise NoPipeAnimDataDirectoryError('Unable to resolve any '
+                                       'anim_data_directory from pipe.')
+
+
+def retrieve_kabaret_project_tools_directory():
+    project_path = os.getenv("SMKS_PROJECT_TOOLS_PATH")
+    if not project_path:
+        print(f'Unexpected project_path: {project_path}')
+        print(f'Returning: None.')
+        return None  # TODO - FIX
+    return os.path.realpath(
+            os.path.join(project_path, '../../../../..', '_SCRIPT', '_MAYA'))
+
+
+def _retrieve_kabaret_project_studio_lib_directory():
+    kabaret_task = retrieve_kabaret_task()
+    asset = identify_asset_from_task(kabaret_task)
+    return Path(asset.path(),
+                COMMON_RESOURCES, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
