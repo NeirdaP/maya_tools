@@ -1,5 +1,6 @@
 import os
 import logging
+import traceback
 from smks_core.src.logging.singletons import LOGGER
 from collections import OrderedDict
 
@@ -286,10 +287,9 @@ class RunUserPythonTool(RunPythonTool):
             from smks_core.src.resources import get_icon_path_from_name
             if os.path.exists(get_icon_path_from_name(icon)):
                 return icon
-        except (ValueError, MissingResourceError) as e:
-            print(f'Warning: {e}')
-            pass
-
+        except Exception as e: # We need to catch all exceptions because when we refresh, we reload the class defining MissingResourceError() and python doesn't recognize it
+            LOGGER.warning(f'Warning: {e}')
+            LOGGER.warning(traceback.print_exc())
         LOGGER.debug("DEBUG: icon for {} does not exists".format(icon))
         return super().icon()
 
