@@ -6,6 +6,8 @@ from pathlib import Path
 # Maya
 import maya.cmds as cmds
 
+from maya_tools.src.services.constants import existing_tools
+from smks_core.src.files.utils import prepare_directory
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.ayon.api import (get_ayon_project_directory,
@@ -17,7 +19,7 @@ from smks_core.src.pipe.exceptions import NoPipeAnimDataDirectoryError
 # MayaTools
 from maya_tools.src import tools
 from maya_tools.src.services._exceptions import NoPipeProjectToolsDirectory
-from maya_tools.src.tools import RunUserMELTool, RunUserPythonTool
+from maya_tools.src.tools import RunUserMELTool, RunUserPythonTool, _tools
 from smks_core.src.pipe.kabaret.api import retrieve_kabaret_task
 from smks_core.src.pipe.kabaret.burrow.tasks import identify_asset_from_task
 from smks_core.src.pipe.kabaret.constants import (COMMON_RESOURCES,
@@ -51,6 +53,7 @@ def get_project_toolbox():
 
     try:
         project_path = _retrieve_project_tools_directory_from_pipe()
+        prepare_directory(project_path)
     except NoPipeProjectToolsDirectory as e:
         print(str(e))
         return None
@@ -147,3 +150,18 @@ def _retrieve_kabaret_project_studio_lib_directory():
     asset = identify_asset_from_task(kabaret_task)
     return Path(asset.path(),
                 COMMON_RESOURCES, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
+
+
+def index_of_toolbox(toolbox_name):
+    try:
+        return existing_tools.index(toolbox_name.lower())
+    except ValueError:
+        return len(existing_tools)
+
+
+def get_tools():
+    """Return a sorted list composed of (name, tools.values) tuples."""
+    toolbox_dict = {}
+    for toolbox in list(_tools.values()):
+        toolbox_dict[toolbox.name] = list(toolbox.tools.values())
+    return [(key, value) for key, value in toolbox_dict.items()]

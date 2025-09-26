@@ -7,7 +7,7 @@ _tools = OrderedDict()
 SPACE = ' ' * 4
 
 
-class Tool(object):
+class Tool:
 
     def __init__(self, toolbox):
         toolbox.register_tool(self)
@@ -338,16 +338,3 @@ def get_toolbox_for(file_path):
     title = os.path.basename(os.path.dirname(file_path)).title()
     logger.debug('{}Returning title: {}'.format(SPACE, title))
     return get_toolbox(title)
-
-
-def get_tools():
-    """Return a sorted list composed of (name, tools.values) tuples."""
-    toolbox_dict = {}
-    for toolbox in list(_tools.values()):
-        toolbox_dict[toolbox.name] = list(toolbox.tools.values())
-    return [(key, value) for key, value in toolbox_dict.items()]
-
-
-def clear_tools():
-    for toolbox in list(_tools.values()):
-        toolbox.clear()
