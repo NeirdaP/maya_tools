@@ -22,3 +22,6 @@
 [submodule "supa/third_party/HodoRig"]
 	path = supa/third_party/HodoRig
 	url = https://github.com/RDelet/HodoRig.git
+[submodule "client/maya_tools/src/third_party/dwpicker"]
+	path = client/maya_tools/src/third_party/dwpicker
+	url = https://github.com/DreamWall-Animation/dwpicker.git
