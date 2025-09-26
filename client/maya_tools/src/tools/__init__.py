@@ -3,6 +3,8 @@ import logging
 from smks_core.src.logging.singletons import LOGGER
 from collections import OrderedDict
 
+from smks_core.src.resources import MissingResourceError
+
 _tools = OrderedDict()
 SPACE = ' ' * 4
 
@@ -284,7 +286,8 @@ class RunUserPythonTool(RunPythonTool):
             from smks_core.src.resources import get_icon_path_from_name
             if os.path.exists(get_icon_path_from_name(icon)):
                 return icon
-        except ValueError:
+        except (ValueError, MissingResourceError) as e:
+            print(f'Warning: {e}')
             pass
 
         LOGGER.debug("DEBUG: icon for {} does not exists".format(icon))

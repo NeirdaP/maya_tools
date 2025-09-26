@@ -10,4 +10,4 @@ existing_tools = ['common',
                   'lighting',
                   'render',
                   'dev']
-supa_tools_module_names = existing_tools
+
