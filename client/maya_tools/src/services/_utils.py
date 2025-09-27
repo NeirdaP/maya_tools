@@ -38,7 +38,8 @@ def _retrieve_project_tools_directory_from_pipe() -> Path:
     except Exception as e:
         LOGGER.warning(f'Unable to retrieve project path from Kabaret: {e}')
 
-    raise NoPipeProjectToolsDirectory('')
+    raise NoPipeProjectToolsDirectory('Unable to retrieve any project tools '
+                                      'directory from the pipe.')
 
 
 def get_project_toolbox():
@@ -137,12 +138,12 @@ def resolve_anim_data_directory_from_pipe():
 
 def retrieve_kabaret_project_tools_directory():
     project_path = os.getenv("SMKS_PROJECT_TOOLS_PATH")
-    if not project_path:
-        print(f'Unexpected project_path: {project_path}')
-        print(f'Returning: None.')
-        return None  # TODO - FIX
-    return os.path.realpath(
-            os.path.join(project_path, '../../../../..', '_SCRIPT', '_MAYA'))
+    if project_path:
+        return Path(project_path, '../../../../..', '_SCRIPT', '_MAYA')
+    print(f'Unexpected project_path: {project_path}')
+    raise NoPipeProjectToolsDirectory('Unable to retrieve any project tools '
+                                      'directory from Kabaret')
+
 
 
 def _retrieve_kabaret_project_studio_lib_directory():
