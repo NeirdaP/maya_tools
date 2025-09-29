@@ -21,7 +21,7 @@ class YZWeightSave(RunMELTool):
         return "Save Weights"
 
     def color(self):
-        return self.get_color('orange')
+        return self.ToolColor.ORANGE
         # return 189, 78, 99
 
     def icon(self):

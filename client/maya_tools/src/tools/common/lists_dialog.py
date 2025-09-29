@@ -29,7 +29,7 @@ class ListsDialog(AMTool):
 
     def color(self):
         """Label Color."""
-        return self.get_color('green')
+        return self.ToolColor.GREEN
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

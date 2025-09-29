@@ -25,7 +25,7 @@ class ManipHotkeys(AMTool):
         return "keyboard"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
         # return 220, 55, 55
 
     def run(self, session, environment, context_oid):

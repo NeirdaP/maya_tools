@@ -6,9 +6,6 @@ class KarlabSwitch(AMTool):
     """"
     <p><h3>Karlab Ik-Fk Switch Dialog</h3></p>
     """
-    def __init__(self, toolbox):
-        super(KarlabSwitch, self).__init__(toolbox)
-
     def title(self):
         return self.__class__.__name__
 
@@ -16,12 +13,12 @@ class KarlabSwitch(AMTool):
         return "karlab"
 
     def color(self):
-        return self.get_color('blue')
+        return self.ToolColor.BLUE
 
     def run(self, session, environment, context_oid):
         super(KarlabSwitch, self).run(session, environment, context_oid)
-        from maya_tools.src.third_party.karlab.klab_ikFkSwitch import ikFkSwitchUi
-        # reload(iks)
+        from maya_tools.src.third_party.karlab.klab_ikFkSwitch import (
+            ikFkSwitchUi)
         ikFkSwitchUi()
 
         print("Done")

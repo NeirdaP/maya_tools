@@ -31,7 +31,7 @@ class SupaWorldSpaceTool(Tool):
         return "supa_logo"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def run(self, session, environment, context_oid):
         from maya_tools.src.lib.py_tools.features.world_space_tool.view import View

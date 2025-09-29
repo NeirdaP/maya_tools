@@ -34,7 +34,7 @@ class ScreenSpaceTool(RunMELTool):
         return "eblabs_screenSpace"
 
     def color(self):
-        return self.get_color('blue')
+        return self.ToolColor.BLUE
         # return 255, 200, 255
 
     def get_mel_file(self):

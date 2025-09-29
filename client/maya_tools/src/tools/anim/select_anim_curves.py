@@ -20,7 +20,7 @@ class SelectAnimCurves(AMTool):
 
     def color(self):
         """Label Color."""
-        return self.get_color('green')
+        return self.ToolColor.GREEN
         # return 55, 255, 55
 
     def run(self, session, environment, context_oid):

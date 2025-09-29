@@ -15,7 +15,7 @@ class UnlockNodes(AMTool):
         return "unlock"
 
     def color(self):
-        return self.get_color('green')
+        return self.ToolColor.GREEN
         # return 110, 220, 110
 
     def run(self, session, environment, context_oid):

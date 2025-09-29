@@ -25,7 +25,7 @@ class RabbidsPanel(AMTool):
 
     def color(self):
         """Label Color."""
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
         # return 240, 220, 0
 
     def run(self, session, environment, context_oid):

@@ -27,7 +27,7 @@ class UvTool(AMTool):
 
     def color(self):
         """Label Color."""
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

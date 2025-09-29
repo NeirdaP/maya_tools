@@ -7,7 +7,7 @@ class StudioLibraryTool(Tool):
         return "Studio Lib."
 
     def color(self):
-        return self.get_color('blue')
+        return self.ToolColor.BLUE
         # return 64, 220, 255
 
     def icon(self):

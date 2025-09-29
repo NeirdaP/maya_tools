@@ -10,7 +10,7 @@ class AMWipePlugins(AMTool):
         return "am_wipe"
 
     def color(self):
-        return self.get_color('red')
+        return self.ToolColor.RED
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)

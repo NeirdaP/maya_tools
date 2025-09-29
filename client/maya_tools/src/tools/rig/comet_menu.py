@@ -82,7 +82,7 @@ class CometMenu(RunMELTool):
         return "CometMenu"
 
     def color(self):
-        return self.get_color('orange')
+        return self.ToolColor.ORANGE
 
     def icon(self):
         return "comet_menu"

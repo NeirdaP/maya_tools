@@ -29,7 +29,7 @@ class JSPolish(Tool):
         return "JS Polish"
 
     def color(self):
-        return self.get_color('orange')
+        return self.ToolColor.ORANGE
 
     def icon(self):
         return "js_anim_polish"

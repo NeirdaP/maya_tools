@@ -28,7 +28,7 @@ class GraphEditorTools(RunMELTool):
         return "radial_menu"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def get_mel_file(self):
         # import os

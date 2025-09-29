@@ -27,7 +27,7 @@ class StickerFaceVray(Tool):
         return "SF Vray"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
         # return 200, 90, 220
 
     def icon(self):

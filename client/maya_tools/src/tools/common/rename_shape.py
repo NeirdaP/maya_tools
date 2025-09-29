@@ -22,7 +22,7 @@ class RenameShape(Tool):
         return "rename"
 
     def color(self):
-        return self.get_color('blue')
+        return self.ToolColor.BLUE
         # return 200, 255, 230
 
     def run(self, session, environment, context_oid):

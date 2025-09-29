@@ -28,7 +28,7 @@ class OrientSwitch(UITool):
         return "orient_switch"
 
     def color(self):
-        return self.get_color('blue')
+        return self.ToolColor.BLUE
         # return 45, 45, 50
 
     def get_channels(self):

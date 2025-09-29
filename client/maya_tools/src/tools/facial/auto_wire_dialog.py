@@ -22,7 +22,7 @@ class AutoWireDialog(AMTool):
         return "auto_wire"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def run(self, session, environment, context_oid):
         super(AutoWireDialog, self).run(session, environment, context_oid)

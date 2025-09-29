@@ -29,8 +29,7 @@ class bhGhost(Tool):
         return "bhGhostIcon"
 
     def color(self):
-        return self.get_color('blue')
-        # return 255, 200, 255
+        return self.ToolColor.BLUE
 
     def get_mel_file(self):
         from maya_tools.src.third_party import bhGhost_1_55

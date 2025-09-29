@@ -15,7 +15,7 @@ class GuideDialog(AMTool):
         return "guides_dialog"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
         # return 100, 240, 100
 
     def run(self, session, environment, context_oid):

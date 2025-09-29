@@ -9,11 +9,6 @@ class FixSkin(AMTool):
 
     Forces Maya to Reevaluate all the scene's skinClusters.
     """
-
-    def __init__(self, toolbox):
-        """Constructor."""
-        super().__init__(toolbox)
-
     def title(self):
         """Tool Title."""
         return 'Fix Skin'
@@ -24,8 +19,7 @@ class FixSkin(AMTool):
 
     def color(self):
         """Label Color."""
-        return self.get_color('green')
-        # return 55, 220, 55
+        return self.ToolColor.GREEN
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

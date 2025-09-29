@@ -29,7 +29,7 @@ class ConvertRotationOrder(AMTool):
         return "ml_convertRotationOrder"
 
     def color(self):
-        return self.get_color('green')
+        return self.ToolColor.GREEN
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)

@@ -1,4 +1,5 @@
 """fix_skin Module."""
+from maya_tools.src.services.constants import ToolColor
 from maya_tools.src.tools import get_toolbox_for
 from maya_tools.src.tools.am_tool import AMTool
 
@@ -25,7 +26,7 @@ class PymonkAnimTool(AMTool):
 
     def color(self):
         """Label Color."""
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

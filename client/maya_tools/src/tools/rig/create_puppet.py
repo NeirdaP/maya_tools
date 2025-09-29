@@ -21,7 +21,7 @@ class CreatePuppet(AMTool):
         return 'puppet'
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
         # return 240, 220, 0
 
     @property

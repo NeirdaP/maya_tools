@@ -33,7 +33,7 @@ class DevDialog(AMTool):
 
     def color(self):
         """Define color."""
-        return self.get_color('green')
+        return self.ToolColor.GREEN
         # return 240, 220, 0
 
     # @property

@@ -24,7 +24,7 @@ class ActorizeDialogTool(AMTool):
 
     def color(self):
         """Define color."""
-        return self.get_color('green')
+        return self.ToolColor.GREEN
 
     def run(self, session, environment, context_oid):
         """Run tool."""

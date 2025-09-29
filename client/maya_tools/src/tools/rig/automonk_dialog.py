@@ -19,7 +19,7 @@ class AutomonkDialog(AMMELTool):
         return "automonk_dialog"
 
     def color(self):
-        return self.get_color('gray')
+        return self.ToolColor.GREY
 
     def get_mel_file(self):
         return "am/ui/Rigging/AutoMonk.mel"

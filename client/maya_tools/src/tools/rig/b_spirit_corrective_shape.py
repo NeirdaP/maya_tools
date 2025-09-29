@@ -40,7 +40,7 @@ class BSpiritCorrectiveShape(RunMELTool):
         return "BSpirit"
 
     def color(self):
-        return self.get_color('violet')
+        return self.ToolColor.GREY
 
     def icon(self):
         return "BSpiritCorrectiveShape"

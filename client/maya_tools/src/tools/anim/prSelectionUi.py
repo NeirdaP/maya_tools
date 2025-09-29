@@ -13,7 +13,7 @@ class prSelectionUi(Tool):
         return "select"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
         # return 255, 200, 255
 
     def run(self, session, environment, context_oid):

@@ -1,5 +1,6 @@
 import os
 
+from maya_tools.src.services.constants import ToolColor
 from maya_tools.src.tools import RunMELTool, get_toolbox_for
 
 
@@ -33,7 +34,7 @@ class AbxPicker(RunMELTool):
         return "abxPicker"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def get_mel_file(self):
         # import os

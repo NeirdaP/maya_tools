@@ -15,7 +15,7 @@ class ObjectSetsDialog(AMTool):
         return "attributes_dialog"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def run(self, session, environment, context_oid):
         super(ObjectSetsDialog, self).run(session, environment, context_oid)

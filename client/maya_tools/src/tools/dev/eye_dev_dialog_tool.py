@@ -22,7 +22,7 @@ class EyeDevToolDialog(AMTool):
         return "eye_dialog"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)

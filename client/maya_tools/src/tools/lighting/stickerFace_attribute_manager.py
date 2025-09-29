@@ -28,7 +28,7 @@ class StickerFaceAttributeManager(AMTool):
 
     def color(self):
         """Define color."""
-        return self.get_color('green')
+        return self.ToolColor.GREEN
         # return 100, 240, 0
 
     def run(self, session, environment, context_oid):

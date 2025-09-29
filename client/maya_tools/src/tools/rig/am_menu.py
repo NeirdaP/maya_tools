@@ -13,7 +13,7 @@ class AMMenu(AMTool):
         return "am_menu"
 
     def color(self):
-        return self.get_color('red')
+        return self.ToolColor.RED
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)

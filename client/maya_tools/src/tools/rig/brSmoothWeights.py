@@ -6,7 +6,7 @@ class BrSmoothWeights(Tool):
         return "brSmoothWeights"
 
     def color(self):
-        return self.get_color('yellow')
+        return self.ToolColor.YELLOW
 
     def icon(self):
         return "brave_rabbit"

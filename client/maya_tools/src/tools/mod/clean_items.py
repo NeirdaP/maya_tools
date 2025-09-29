@@ -24,7 +24,7 @@ class CleanItems(AMTool):
         return "clean"
 
     def color(self):
-        return self.get_color('blue')
+        return self.ToolColor.BLUE
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)

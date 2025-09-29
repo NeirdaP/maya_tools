@@ -10,7 +10,7 @@ class StudioLibraryShared(Tool):
         return "Studio Lib."
 
     def color(self):
-        return self.get_color('orange')
+        return self.ToolColor.ORANGE
         # return 64, 220, 255
 
     def icon(self):

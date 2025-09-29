@@ -19,7 +19,7 @@ class Ribbon(AMTool):
         return 'ribbon'
 
     def color(self):
-        return self.get_color('gray')
+        return self.ToolColor.GREY
 
     def run(self, session, environment, context_oid):
         super().run(session, environment, context_oid)

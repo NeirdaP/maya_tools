@@ -62,8 +62,7 @@ class DKAnim(RunMELTool):
         return "dk_anim"
 
     def color(self):
-        return self.get_color('purple')
-        # return 176, 145, 80
+        return self.ToolColor.GREY
 
     def run(self, session, environment, context_oid):
         import maya.mel as mel

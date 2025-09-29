@@ -25,7 +25,7 @@ class CMTUnitTestRunnerTool(AMTool):
 
     def color(self):
         """Define color."""
-        return self.get_color('orange')
+        return self.ToolColor.ORANGE
 
     def run(self, session, environment, context_oid):
         """Run tool."""

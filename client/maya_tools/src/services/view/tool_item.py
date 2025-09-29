@@ -44,8 +44,8 @@ class ToolItem(QWidget):
         self.label.setStyleSheet(
             "QLabel{font: bold 5pt \"New Century Schoolbook\";}")
 
-        back_color = tool.color()
-        if back_color:
+        try:
+            back_color = tool.color()
             font_color = (60, 60, 50)
             if sum(tool.color()) / 3 < 80:
                 font_color = (180, 180, 190)
@@ -53,7 +53,8 @@ class ToolItem(QWidget):
                 self.label.styleSheet()
                 + "\nQLabel{background-color: rgb(%s, %s, %s);\n"
                 % back_color + "color: rgb(%s, %s, %s);\n}" % font_color)
-        else:
+        except NotImplementedError as e:
+            print(f'Warning: {e}')
             back_color = (100, 180, 200)
 
         layout.addWidget(self.thumb)

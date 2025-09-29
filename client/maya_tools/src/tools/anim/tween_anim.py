@@ -29,7 +29,7 @@ shows how this would be accomplished both with and without tweenMachine.
         return "Tween Mach."
 
     def color(self):
-        return self.get_color('orange')
+        return self.ToolColor.ORANGE
         # return 230, 220, 180
 
     def icon(self):

@@ -1,16 +1,24 @@
 import os
 import logging
 import traceback
+from typing import Tuple
+
 from smks_core.src.logging.singletons import LOGGER
 from collections import OrderedDict
-
-from smks_core.src.resources import MissingResourceError
 
 _tools = OrderedDict()
 SPACE = ' ' * 4
 
 
 class Tool:
+    class ToolColor:
+        YELLOW = (240, 220, 0)
+        GREEN = (100, 240, 100)
+        RED = (240, 100, 100)
+        BLUE = (0, 220, 255)
+        ORANGE = (255, 150, 0)
+        VIOLET = (148, 66, 191)
+        GREY = (128, 128, 128)
 
     def __init__(self, toolbox):
         toolbox.register_tool(self)
@@ -46,31 +54,19 @@ class Tool:
         return self.__class__.__name__
 
     def tooltip(self):
-        return self.__class__.__doc__ or "<h3>%s</h3>" % self.__class__.__name__
+        return self.__class__.__doc__ or f'<h3>{self.__class__.__name__}</h3>'
 
     def title(self):
-        raise NotImplementedError()
+        raise NotImplementedError('Please define a title.')
 
     def icon(self):
         return ''
 
-    def color(self):
-        return None
-
-    @staticmethod
-    def get_color(color_name):
-        color_dict = {
-            'yellow': (240, 220, 0),
-            'green': (100, 240, 100),
-            'red': (240, 100, 100),
-            'blue': (0, 220, 255),
-            'orange': (255, 150, 0),
-            'violet': (148, 66, 191),
-        }
-        return color_dict.get(color_name, (128, 128, 128))
+    def color(self) -> Tuple[int, int, int]:
+        raise NotImplementedError(f'Please define a color for {self}.')
 
     def run(self, session, environment, context_oid):
-        raise NotImplementedError()
+        raise NotImplementedError('Please define a run method.')
 
 
 class UITool(Tool):
@@ -123,6 +119,9 @@ class MessageTool(Tool):
     def icon(self):
         return self.tool_icon if self.tool_icon else super().icon()
 
+    def color(self) -> Tuple[int, int, int]:
+        return self.ToolColor.YELLOW
+
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
         cmds.confirmDialog(
@@ -147,7 +146,8 @@ class RunMELTool(Tool):
 
     def get_mel_commands(self):
         """
-        Deprecated method that doesn't rely on the Maya embedded 'source' function.
+        Deprecated method that doesn't rely on the Maya embedded 'source'
+        function.
         """
         if not self.mel_commands:
             mel_file = self.get_mel_file()
@@ -258,13 +258,8 @@ class RunPythonTool(Tool):
 class RunUserPythonTool(RunPythonTool):
 
     def __init__(self, toolbox, script):
-        # from smks_core.src.resources import register
-        #
-        # register('icons', os.path.dirname(script))
-
         self.script = script
-
-        super(RunUserPythonTool, self).__init__(toolbox)
+        super().__init__(toolbox)
 
     def title(self):
         title = os.path.splitext(os.path.basename(self.script))[0]
@@ -281,7 +276,7 @@ class RunUserPythonTool(RunPythonTool):
                 return icon
 
         icon = os.path.splitext(os.path.basename(self.script))[0]
-        LOGGER.debug("Finding icon {}".format(icon))
+        LOGGER.debug(f"Finding icon {icon}")
 
         try:
             from smks_core.src.resources import get_icon_path_from_name

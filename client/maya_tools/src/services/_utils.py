@@ -6,13 +6,14 @@ from pathlib import Path
 # Maya
 import maya.cmds as cmds
 
-from maya_tools.src.services.constants import existing_tools
-from smks_core.src.files.utils import prepare_directory
 # Core - Logging
+from smks_core.src.files.utils import prepare_directory
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.pipe.api import retrieve_project_name_from_pipe
 from smks_core.src.pipe.ayon.api import (get_ayon_project_directory,
                                          retrieve_ayon_project_name)
-from smks_core.src.pipe.exceptions import NoPipeAnimDataDirectoryError
+from smks_core.src.pipe.exceptions import (NoPipeAnimDataDirectoryError,
+                                           NoPipeProjectNameError)
 
 # Core - Pipe
 
@@ -20,6 +21,7 @@ from smks_core.src.pipe.exceptions import NoPipeAnimDataDirectoryError
 from maya_tools.src import tools
 from maya_tools.src.services._exceptions import NoPipeProjectToolsDirectory
 from maya_tools.src.tools import RunUserMELTool, RunUserPythonTool, _tools
+from maya_tools.src.services.constants import existing_tools
 from smks_core.src.pipe.kabaret.api import retrieve_kabaret_task
 from smks_core.src.pipe.kabaret.burrow.tasks import identify_asset_from_task
 from smks_core.src.pipe.kabaret.constants import (COMMON_RESOURCES,
@@ -42,13 +44,25 @@ def _retrieve_project_tools_directory_from_pipe() -> Path:
                                       'directory from the pipe.')
 
 
+def get_project_tab_name(project_path):
+    name = os.path.basename(os.path.realpath(
+        os.path.join(project_path, '../../../../..', '..')))
+    LOGGER.info(f'{name=}')
+
+    try:
+        return retrieve_project_name_from_pipe()
+    except NoPipeProjectNameError as e:
+        print(f'Warning: {e} Returning default value: "Project"')
+        if not name.strip():
+            return "Project"
+
+
 def get_project_toolbox():
     project_path = cmds.workspace(q=True, rd=True)
+    LOGGER.info(f'{project_path=}')
 
-    name = os.path.basename(
-        os.path.realpath(os.path.join(project_path, '../../../../..', '..')))
-    if not name.strip():
-        name = "Project"
+    name = get_project_tab_name(project_path)
+
     toolbox = tools.get_toolbox(name)
     toolbox.clear()
 
@@ -59,16 +73,17 @@ def get_project_toolbox():
         print(str(e))
         return None
 
+    exceptions = ('_', '.')
     if project_path.is_dir():
         for root, dirs, files in os.walk(project_path):
             root = Path(root)
             root_base = root.relative_to(project_path)
 
-            if root_base.parts and root_base.parts[0].startswith(('_', '.')):
+            if root_base.parts and root_base.parts[0].startswith(exceptions):
                 continue
 
             for element in files:
-                if element.startswith(('.', '_')):
+                if element.startswith(exceptions):
                     continue
 
                 file_path = root / element
@@ -102,7 +117,6 @@ def retrieve_ayon_project_supa_tools_directory() -> Path:
 
     # Strip leading slashes so it's relative
     return Path(project_directory, project_supa_tools_directory.lstrip("/\\"))
-
 
 def _retrieve_ayon_project_studio_lib_directory():
     # project_directory = get_ayon_project_directory()
