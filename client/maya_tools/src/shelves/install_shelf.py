@@ -33,9 +33,23 @@ class InstallShelf(MayaShelf):
                        'run_name="__main__");')
         tools_cmd = ('from maya_tools.src.services.maya_tools_install '
                      'import install; install(None, None, None)')
+        # script = import_cmd+run_cmd+tools_cmd
+
+        script = """
+import maya.utils
+
+def deferred_install():
+    import runpy
+    runpy.run_path(
+        r"C:\Work\scripts\install_script_packages.py", run_name="__main__")
+    from maya_tools.src.services.maya_tools_install import install
+    install(None, None, None)
+        
+maya.utils.executeDeferred(deferred_install)
+"""
 
         self.add_button('Install', icon='install.svg',
-                        command=import_cmd+run_cmd+tools_cmd)
+                        command=script)
 
     def _get_maya_tools_parent_dir_path(path):
         while path.name != 'maya_tools':
