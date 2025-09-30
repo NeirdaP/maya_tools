@@ -170,7 +170,8 @@ def _retrieve_kabaret_project_studio_lib_directory():
 def index_of_toolbox(toolbox_name):
     try:
         return existing_tools.index(toolbox_name.lower())
-    except ValueError:
+    except (ValueError, AttributeError) as e:
+        LOGGER.warning(str(e))
         return len(existing_tools)
 
 
