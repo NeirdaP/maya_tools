@@ -1,0 +1,26 @@
+"""Actorize Tool."""
+from maya_tools.src.tools.abstract.am_tool import AMTool
+
+
+class ActorizeDialogTool(AMTool):
+    """
+    <p>
+    <h3>Actorize</h3>
+    <br>
+    <b><i>
+    Actorize Selected items by grouping them under a common group named
+    "msh_grp" which will be parented to a set of 2 controllers.
+    </i></b>
+    </p>
+    """
+    _icon_name = "actor"
+
+    def color(self):
+        """Define color."""
+        return self.ToolColor.GREEN
+
+    def run(self):
+        """Run tool."""
+        super().run()
+        from pymonk.src.api.run import run_actorize
+        run_actorize()

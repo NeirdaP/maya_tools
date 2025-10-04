@@ -13,5 +13,9 @@ class ConstraintSwitchToolFacade:
         self._view = ConstraintSwitchMayaWidget()
         self._controller = ConstraintSwitchController(self._model, self._view)
 
+    @property
+    def icon_name(self):
+        return ConstraintSwitchMayaWidget.icon_name
+
     def run(self):
         self._controller.run()

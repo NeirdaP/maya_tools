@@ -1,6 +1,15 @@
-import os
+from __future__ import print_function
 
-from maya_tools.src import third_party
+existing_tools = ['common',
+                  'mod',
+                  'rig',
+                  'facial',
+                  'anim',
+                  'enviro',
+                  'surfacing',
+                  'lighting',
+                  'render',
+                  'dev']
 
-
-THIRD_PARTIES_DIR = os.path.dirname(third_party.__file__)
+# List of root package names to remove
+ROOT_PACKAGES = ('smks_core', 'pymonk', 'maya_tools')

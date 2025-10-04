@@ -15,8 +15,8 @@ setup(
     },
     author='Simon Reynaud',
     author_email='reynaud.sim@gmail.com',
-    description='Collection of Python tools for Autodesk Maya',
-    long_description='Collection of Python tools for Autodesk Maya',
+    description='Collection of Python concrete for Autodesk Maya',
+    long_description='Collection of Python concrete for Autodesk Maya',
     url='http://supa-git.supamonks.lan/smks/maya_tools.git',
     classifiers=[
         'Development Status :: 3 - Alpha',

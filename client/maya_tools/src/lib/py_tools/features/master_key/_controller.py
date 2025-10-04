@@ -13,7 +13,7 @@ from smks_core.src.maya.pymel_scene import (get_selected_transforms,
 # Core - Python
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 
-# Maya tools
+# Maya concrete
 from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import (
     BaseMVCController)
 from maya_tools.src.lib.py_tools.features.master_key._view import (

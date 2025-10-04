@@ -1,0 +1,65 @@
+from maya_tools.src.tools.abstract.tool import Tool
+
+
+class StickerFaceVray(Tool):
+    _icon_name = "stickerface_v"
+
+    def __init__(self):
+        import os
+        from maya import cmds
+        from maya_tools.src.constants import THIRD_PARTIES_DIR
+
+        super().__init__()
+
+        sticker_face_path = os.path.join(THIRD_PARTIES_DIR, "stickerface")
+
+        maya_version = cmds.about(version=True).split(' ', 1)[0]
+        sticker_face_vray_plugin_path = os.path.join(sticker_face_path, "vray", "stickerface", "bin")
+        VRAY_FOR_MAYA = os.environ.get('VRAY_FOR_MAYA%s_PLUGINS_x64' % maya_version, "")
+        VRAY_FOR_MAYA = VRAY_FOR_MAYA.split(';')
+
+        if sticker_face_vray_plugin_path not in VRAY_FOR_MAYA:
+            print(("ADD sticker vray path %s" % sticker_face_path))
+            VRAY_FOR_MAYA.append(sticker_face_vray_plugin_path)
+            os.environ['VRAY_FOR_MAYA%s_PLUGINS_x64' % maya_version] = ';'.join(VRAY_FOR_MAYA)
+            os.environ['VRAY_FOR_MAYA%s_PLUGINS' % maya_version] = ';'.join(VRAY_FOR_MAYA)
+
+    def title(self):
+        return "SF Vray"
+
+    def color(self):
+        return self.ToolColor.YELLOW
+
+    def run(self):
+        from maya_tools.src.constants import THIRD_PARTIES_DIR
+        import sys
+        import os
+
+        sticker_face_path = os.path.join(THIRD_PARTIES_DIR, "stickerface")
+        sticker_python_path = os.path.join(sticker_face_path, "maya")
+        if sticker_python_path not in sys.path:
+            sys.path.append(sticker_python_path)
+
+        sticker_face_plugin_path = os.path.join(sticker_python_path, "stickerface", "plugin")
+        MAYA_PLUG_IN_PATH = os.environ.get("MAYA_PLUG_IN_PATH", "")
+        MAYA_PLUG_IN_PATH = MAYA_PLUG_IN_PATH.split(';')
+
+        if sticker_face_plugin_path not in MAYA_PLUG_IN_PATH:
+            MAYA_PLUG_IN_PATH.append(sticker_face_plugin_path)
+            os.environ["MAYA_PLUG_IN_PATH"] = ';'.join(MAYA_PLUG_IN_PATH)
+
+        import maya.cmds as cmds
+
+        maya_version = cmds.about(version=True).split(' ', 1)[0]
+        sticker_face_vray_plugin_path = os.path.join(sticker_face_path, "vray", "stickerface", "bin")
+        VRAY_FOR_MAYA = os.environ.get('VRAY_FOR_MAYA%s_PLUGINS_x64' % maya_version, "")
+        VRAY_FOR_MAYA = VRAY_FOR_MAYA.split(';')
+
+        if sticker_face_vray_plugin_path not in VRAY_FOR_MAYA:
+            VRAY_FOR_MAYA.append(sticker_face_vray_plugin_path)
+            os.environ['VRAY_FOR_MAYA%s_PLUGINS_x64' % maya_version] = ';'.join(VRAY_FOR_MAYA)
+
+        from stickerface import main_vray
+
+        # reload(main_vray)
+        main_vray.main()

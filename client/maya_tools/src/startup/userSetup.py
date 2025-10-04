@@ -2,7 +2,7 @@ import traceback
 from maya import cmds
 
 try:
-    from maya_tools.src.services.maya_tools_install import install
+    from maya_tools.src.tools.maya_tools_install import install
     from ayon_maya.api import lib
 
     def install_maya_tools():

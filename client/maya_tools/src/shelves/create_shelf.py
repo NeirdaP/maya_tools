@@ -1,6 +1,6 @@
 
 def _refresh(*args):
-    from maya_tools.src.services.module_tools import remove_modules_from_packages
+    from maya_tools.src.tools.utils import remove_modules_from_packages
     remove_modules_from_packages(module_exceptions='supa_tools_install')
 
 

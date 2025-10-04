@@ -1,0 +1,20 @@
+from maya_tools.src.tools.abstract.am_tool import AMTool
+
+
+class LockNodes(AMTool):
+    """
+    <p><h3>
+    Lock selected nodes.
+    </h3></p><br>
+    """
+    _icon_name = "lock"
+
+    def color(self):
+        return self.ToolColor.RED
+
+    def run(self):
+        super().run()
+
+        from smks_core.src.maya.nodes.utils import lock_nodes
+        from smks_core.src.maya.pymel_scene import get_selected_items
+        lock_nodes(get_selected_items(), True)
