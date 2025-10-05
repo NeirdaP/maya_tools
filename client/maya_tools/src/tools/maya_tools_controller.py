@@ -15,10 +15,9 @@ class MayaToolsController:
         self._registry = registry
         self._view = view
 
-        self._signals_to_slots = {
-            view.refresh_clicked: self._refresh_view,
-            view.rebuild_clicked: self.rebuild,
-        }
+        self._signals_to_slots = {view.refresh_clicked: self._refresh_view,
+                                  view.rebuild_clicked: self.rebuild,
+                                  }
         connect_signals_to_slots(self._signals_to_slots)
 
     # region Properties
@@ -66,7 +65,7 @@ class MayaToolsController:
     def _refresh_view(self):
         """TODO - Remove so many logic from view"""
         remove_modules_from_packages(module_exceptions='supa_tools_install')
-        self.view.rebuild_toolbox(self.registry)
+        self.rebuild()
 
         # def load_tool_items(self):
         #     for tool in self.concrete:

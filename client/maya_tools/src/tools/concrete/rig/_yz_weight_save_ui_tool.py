@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
 
 
-class YZWeightSave(RunMELTool):
+class YZWeightSaveTool(RunMELTool):
     """
     <p>
     <h3>yzWeightSave2</h3>

@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class CreatePuppet(AMTool):
+class CreatePuppetTool(AMTool):
     """
     <p>
     <h3>Create Puppet</h3>

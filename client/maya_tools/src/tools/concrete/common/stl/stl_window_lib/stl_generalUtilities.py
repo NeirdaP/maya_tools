@@ -2,7 +2,7 @@ import json
 import getpass
 import time
 import os
-from qtpy import QtCore, QtGui, QtWidgets
+from qtpy import QtGui
 
 
 class stl_generalUtilities:

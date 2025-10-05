@@ -2,7 +2,7 @@ from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
 from smks_core.src.logging.singletons import LOGGER
 
 
-class BSpiritCorrectiveShape(RunMELTool):
+class BSpiritCorrectiveShapeTool(RunMELTool):
     """
     <p>
     <h3>BSpiritCorrectiveShape</h3>

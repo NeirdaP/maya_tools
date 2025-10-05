@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class ResetSkin(AMTool):
+class ResetSkinTool(AMTool):
     """
     <p>
     <h3>Reset Skin</h3>

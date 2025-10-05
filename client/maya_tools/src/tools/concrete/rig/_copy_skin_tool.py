@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class CopySkin(AMTool):
+class CopySkinTool(AMTool):
     """
     <p>
     <h3>Copy Skin</h3>

@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMMELTool
 
 
-class AutomonkDialog(AMMELTool):
+class AutomonkDialogTool(AMMELTool):
     """
     <p><h3>Automonk Dialog</h3>
     <br>

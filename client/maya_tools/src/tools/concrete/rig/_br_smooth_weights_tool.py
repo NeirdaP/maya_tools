@@ -1,15 +1,14 @@
 from maya_tools.src.tools.abstract.tool import Tool
 
 
-class BrSmoothWeights(Tool):
+class BrSmoothWeightsTool(Tool):
+    _icon_name =  "brave_rabbit"
+
     def title(self):
         return "brSmoothWeights"
 
     def color(self):
         return self.ToolColor.YELLOW
-
-    def icon(self):
-        return "brave_rabbit"
 
     def run(self):
         from maya import cmds, mel

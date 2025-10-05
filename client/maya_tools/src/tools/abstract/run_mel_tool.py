@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from maya_tools.src.tools.abstract.tool import Tool
 from smks_core.src.logging.singletons import LOGGER
 
@@ -10,7 +12,7 @@ class RunMELTool(Tool):
     #     super().__init__(toolbox)
     #     self.mel_commands = ''
 
-    def get_mel_file(self):
+    def get_mel_file(self) -> Path:
         raise NotImplementedError()
 
     def get_mel_commands(self):

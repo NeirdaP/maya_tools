@@ -14,6 +14,7 @@ class ShadersDialogTool(AMTool):
     </p>
     """
     _icon_name = "shaders_dialog"
+    _facade = None
 
     def title(self):
         """Tool Title."""
@@ -26,6 +27,6 @@ class ShadersDialogTool(AMTool):
     def run(self):
         """Run Tool."""
         super().run()
-        from smks_core.src.qt.dialogs import shaders_dialog
-        self.dialog = shaders_dialog.ShadersWidget()
-        self.dialog.show()
+        from smks_core.api.shaders_tool.facade import ShadersTool
+        self._facade = ShadersTool()
+        self._facade.run()

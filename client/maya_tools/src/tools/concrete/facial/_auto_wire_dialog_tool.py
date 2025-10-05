@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class AutoWireDialog(AMTool):
+class AutoWireDialogTool(AMTool):
     """
     <p>
     <h3>Auto Wire Dialog</h3>

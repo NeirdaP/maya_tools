@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class RigMenu(AMTool):
+class RigMenuTool(AMTool):
     """<p><h3>Rig Menu</h3></p><br>"""
     _icon_name = "rig_menu"
 

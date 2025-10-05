@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class AMMenu(AMTool):
+class AMMenuTool(AMTool):
     """
     <h3>AM_Menu</h3><br>
     """

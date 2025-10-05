@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class ObjectSetsDialog(AMTool):
+class ObjectSetsDialogTool(AMTool):
     """
     <p><h3>Object Sets Dialog<br></h3>
     <b><i>Create and manage objectSets.</i></h3></p>

@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class ProfileFrame(AMTool):
+class ProfileFrameTool(AMTool):
     """
     <p>
     <h3>Profile Frame</h3>

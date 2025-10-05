@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class LockMonk(AMTool):
+class LockMonkTool(AMTool):
     """
     <p>
     <h3>Lock Automonk.</h3>

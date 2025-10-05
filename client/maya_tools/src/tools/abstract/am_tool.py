@@ -45,7 +45,7 @@ class AMMELTool(RunMELTool):
         import maya.mel as mel
 
         setup()
-        mel.eval("source \"%s\"" % self.get_mel_file())
+        mel.eval(f'source "{self.get_mel_file()}"')
 
 
 class AMTool(Tool):

@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
 
 
-class CometMenu(RunMELTool):
+class CometMenuTool(RunMELTool):
     """
     <p>
     <h3>Comet Menu</h3>

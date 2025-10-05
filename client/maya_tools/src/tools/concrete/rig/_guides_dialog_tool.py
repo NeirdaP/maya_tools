@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class GuideDialog(AMTool):
+class GuideDialogTool(AMTool):
     """
     <p><h3>Guides<br></h3>
     <b><i>Select destination items and a source item last.</i></h3></p>

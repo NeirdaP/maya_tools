@@ -25,7 +25,7 @@ class EyeRigToolDialogTool(AMTool):
         return self.ToolColor.YELLOW
 
     def run(self):
-        super(EyeRigToolDialogTool, self).run()
+        super().run()
         from maya_tools.src.lib.py_tools.features.rig_eye import Model
         from maya_tools.src.lib.py_tools.features.rig_eye import EyeRigDialog as View
         from maya_tools.src.lib.py_tools.features.rig_eye import Controller

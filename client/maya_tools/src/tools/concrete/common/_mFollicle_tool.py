@@ -39,10 +39,8 @@ class FollicleConstraintTool(RunMELTool):
     _icon_name = "follicle"
 
     def get_mel_file(self):
-        import os
-        return os.path.join(
-            os.path.dirname(__file__),
-            os.path.splitext(os.path.basename(__file__))[0] + ".mel")
+        from pathlib import Path
+        return Path(__file__).parent / 'mFollicle.mel'
 
     def title(self):
         return "Follicle"
@@ -51,7 +49,6 @@ class FollicleConstraintTool(RunMELTool):
         return 88, 78, 120
 
     def run(self):
-        import maya.mel
-
         super().run()
+        import maya.mel
         maya.mel.eval("mFollicle();")

@@ -8,9 +8,8 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QAction, QMessageBox
 # Maya
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
-from maya_tools.src.tools.abstract.tool import Tool
 # Maya Tools
-from maya_tools.src.tools.abstract.toolbox import Toolbox
+from maya_tools.src.tools.abstract.tool import Tool
 from maya_tools.src.tools.view._tools_scroll_area import ToolsScrollArea
 from maya_tools.src.tools.view.message_box import MessageBox
 from maya_tools.src.tools.view.tool_widget import ToolWidget

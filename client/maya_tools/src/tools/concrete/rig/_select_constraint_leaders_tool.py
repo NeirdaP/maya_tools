@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class SelectConstraintLeaders(AMTool):
+class SelectConstraintLeadersTool(AMTool):
     """
     <p>
     <h3>Select Constraint Leaders</h3>

@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class FileDialog(AMTool):
+class FileDialogTool(AMTool):
     """
     <p>
     <h3>File Dialog</h3>

@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class MatrixConstraint(AMTool):
+class MatrixConstraintTool(AMTool):
     """
     <p>
     <h3>Matrix Constraint</h3>

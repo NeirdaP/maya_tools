@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class SafeDuplicate(AMTool):
+class SafeDuplicateTool(AMTool):
     """
     <p><h3>Safe Duplicate<br></h3>
     <b><i>Create a safe duplicate for each selected transform.</i></b></p>

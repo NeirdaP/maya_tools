@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.tool import Tool
 
 
-class StickerFaceSetup(Tool):
+class StickerFaceSetupTool(Tool):
     _icon_name = "stickerface_s"
 
     def __init__(self):

@@ -1,27 +1,30 @@
 import logging
-import pprint
-from typing import Tuple, List, Dict
+import os
+from pathlib import Path
+from typing import List, Dict, Tuple, Type
 
+from maya import cmds
+
+from maya_tools.src.tools.abstract.message_tool import MessageTool
+from maya_tools.src.tools.abstract.pipe_directories import (
+    retrieve_project_tools_directory_from_pipe)
+from maya_tools.src.tools.abstract.run_user_mel_tool import RunUserMELTool
+from maya_tools.src.tools.abstract.run_user_python_tool import (
+    RunUserPythonTool)
 from maya_tools.src.tools.abstract.tool import Tool
 from maya_tools.src.tools.abstract.toolbox import Toolbox
-from smks_core.src.logging.utils import get_
+from maya_tools.src.tools.exceptions import NoPipeProjectToolsDirectory
+from maya_tools.src.tools.utils import get_project_tab_name
+from smks_core.src.files.utils import prepare_directory
 
 
 class ToolboxRegistry:
-    _ORDER = ['common',
-              'mod',
-              'rig',
-              'facial',
-              'anim',
-              'enviro',
-              'surfacing',
-              'lighting',
-              'render',
-              'dev']
-
-    def __init__(self):
+    def __init__(self, tool_settings: List[Tuple[str, List[Type[Tool]]]]):
         self._tools = {}
         self._logger = logging.getLogger('maya_tools')
+
+        self.add_toolboxes(tool_settings)
+        self.add_project_toolbox()
 
     @property
     def tools(self) -> Dict[str, List[Tool]]:
@@ -32,48 +35,60 @@ class ToolboxRegistry:
         return self._logger
 
     # region Public Method
-    def add_toolbox(self, name, tools):
-        self.tools[name] = [tool() for tool in tools]  # instantiate tool
+    def add_toolboxes(self, settings: List[Tuple[str, List[Type[Tool]]]]):
+        for tab_title, tool_classes in settings:
+            self._add_toolbox_from_tool_classes(tab_title, tool_classes)
+
+    def add_project_toolbox(self):
+        project_path = cmds.workspace(q=True, rd=True)
+        print(f'{project_path=}')
+
+        name = get_project_tab_name()
+
+        # toolbox = registry.get_toolbox(name)
+
+        try:
+            project_path = retrieve_project_tools_directory_from_pipe()
+            prepare_directory(project_path)
+        except NoPipeProjectToolsDirectory as e:
+            print(str(e))
+            return None
+
+        exceptions = ('_', '.')
+        project_tools = []
+        if project_path.is_dir():
+            for root, dirs, files in os.walk(project_path):
+                root = Path(root)
+                root_base = root.relative_to(project_path)
+
+                if root_base.parts and root_base.parts[0].startswith(
+                        exceptions):
+                    continue
+
+                for element in files:
+                    if element.startswith(exceptions):
+                        continue
+
+                    file_path = root / element
+                    if element.endswith('.mel'):
+                        project_tools.append(RunUserMELTool(file_path))
+                    elif element.endswith('.py'):
+                        project_tools.append(RunUserPythonTool(file_path))
+
+        message_tool = MessageTool()
+        message_tool.message = (f"""<h3>Project Scripts</h3>
+            <p>You can add scripts specific to the project into 
+            <bold>{project_path}</bold> and use them here.</p>
+            <p>You can define a custom icon for each script by adding an 
+            image file with the same name than the script</p>""")
+        message_tool.tool_title = "Help"
+        message_tool.tool_icon = "help"
+
+        project_tools.append(message_tool)
+        self.tools[name] = project_tools
 
     def get_toolbox(self, name: str):
         return self.tools.get(name) or self._create_toolbox(name)
-
-    def get_tools(self):
-        """Return a sorted list composed of (name, concrete.values) tuples."""
-        # toolboxes = []
-        # for toolbox in list(self.tools.values()):
-        #     toolboxes.append((toolbox.name, list(toolbox.tools.values())))
-        # result = [(key, value) for key, value in toolbox_dict.items()]
-        tools = self.tools
-        print('tools:')
-        pprint.pprint(tools)
-        return tools
-
-    def get_tools_in_order(self) -> List[Tuple[str, Toolbox]]:
-        def order_key(item):
-            name, _ = item
-            try:
-                return self._ORDER.index(name.lower())
-            except ValueError:
-                return len(self._ORDER)
-
-        result = sorted(self._tools.items(), key=order_key)
-        print('result')
-        pprint.pprint(result)
-        return result
-
-    def get_toolbox_for(self, file_path: str):
-        import os
-        self.logger.debug(f'Getting toolbox for file_path: {file_path}')
-
-        if os.path.isdir(file_path):
-            title = os.path.basename(file_path).title()
-            self.logger.debug(f'{get_(1)}Returning title: {title}')
-            return self.get_toolbox(title)
-
-        title = os.path.basename(os.path.dirname(file_path)).title()
-        self.logger.debug(f'{get_(1)}Returning title: {title}')
-        return self.get_toolbox(title)
 
     def clear(self):  # useful for testing
         self.tools.clear()
@@ -84,4 +99,8 @@ class ToolboxRegistry:
         toolbox = Toolbox(name)
         self.tools[name] = toolbox
         return toolbox
+
+    def _add_toolbox_from_tool_classes(self, name,
+                                       tool_classes: List[Type[Tool]]):
+        self.tools[name] = [tool() for tool in tool_classes]  # instantiate
     # endregion
