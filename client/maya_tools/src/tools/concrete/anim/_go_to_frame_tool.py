@@ -3,7 +3,7 @@ from smks_core.src.api import compute_export_basename
 from smks_core.api._services import compute_export_path
 
 
-class GoToFrame(UITool):
+class GoToFrameTool(UITool):
     """
     <h3>Go To Frame</h3>
     <h5>DESCRIPTION</h5>

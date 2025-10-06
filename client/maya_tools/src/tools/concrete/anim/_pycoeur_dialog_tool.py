@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class PycoeurPanel(AMTool):
+class PycoeurDialogTool(AMTool):
     """
     <p>
     <h3>Pycoeur Panel</h3>

@@ -1,8 +1,7 @@
 from maya_tools.src.tools.abstract.tool import Tool
-import os
 
 
-class bhGhost(Tool):
+class bhGhostTool(Tool):
     """
     <h3>bhGhost</h3>
     <h5>DESCRIPTION</h5>
@@ -18,22 +17,22 @@ class bhGhost(Tool):
     <p></p>
     <br>
     """
+    _icon_name = "bhGhostIcon"
 
     def title(self):
         return "bhGhost"
-
-    def icon(self):
-        return "bhGhostIcon"
 
     def color(self):
         return self.ToolColor.BLUE
 
     def get_mel_file(self):
+        from pathlib import Path
         from maya_tools.src.third_party import bhGhost_1_55
-        return os.path.join(os.path.dirname(bhGhost_1_55.__file__), "bhGhost.mel")
+        return Path(bhGhost_1_55.__file__).parent / "bhGhost.mel"
 
     def run(self):
-        # import imp
+        from pathlib import Path
         import maya.mel as mel
-        mel.eval('source "%s";' % self.get_mel_file().replace(os.sep, '/'))
-        mel.eval('bhGhost;')
+        # mel.eval('source "%s";' % self.get_mel_file().replace(os.sep, '/'))
+        mel_file = Path(self.get_mel_file())
+        mel.eval(f'source "{mel_file.as_posix()}"; bhGhost;')

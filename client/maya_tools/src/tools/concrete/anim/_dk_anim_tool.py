@@ -1,9 +1,10 @@
 import os
+from pathlib import Path
 
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
 
 
-class DKAnim(RunMELTool):
+class DKAnimTool(RunMELTool):
     """
     <h3>DK Anim</h3>
     <h5>DESCRIPTION</h5>
@@ -50,27 +51,24 @@ class DKAnim(RunMELTool):
         </li>
     </ul>
     """
+    _icon_name = "dk_anim"
 
     def get_mel_file(self):
-        return os.path.join(os.path.dirname(__file__), os.path.splitext(
-            os.path.basename(__file__))[0] + ".mel")
+        return Path(__file__).parent / 'dkAnim.mel'
 
     def title(self):
         return "DK Anim"
-
-    def icon(self):
-        return "dk_anim"
 
     def color(self):
         return self.ToolColor.GREY
 
     def run(self):
         import maya.mel as mel
-        super(DKAnim, self).run()
+        super(DKAnimTool, self).run()
         mel.eval('dkAnim')
 
 
-class DKAnimErwin(RunMELTool):
+class DKAnimErwinTool(RunMELTool):
     """
     <h3>DK Anim Erwin</h3>
     <h5>DESCRIPTION</h5>
@@ -105,6 +103,7 @@ class DKAnimErwin(RunMELTool):
     and exporting animation files.
     </ul>
     """
+    _icon_name = "dk_anim_e"
 
     def title(self):
         return "DK Anim E."
@@ -112,12 +111,8 @@ class DKAnimErwin(RunMELTool):
     def color(self):
         return 176, 145, 80
 
-    def icon(self):
-        return "dk_anim_e"
-
     def get_mel_file(self):
-        import os
-        return os.path.join(os.path.dirname(__file__), os.path.splitext(os.path.basename(__file__))[0] + "Erwin.mel")
+        return Path(__file__).parent / 'dkAnimErwin.mel'
 
     def run(self):
         import maya.mel as mel

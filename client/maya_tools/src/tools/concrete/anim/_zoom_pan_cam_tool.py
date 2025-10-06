@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.ui_tool import UITool
 
 
-class ZoomPanCam(UITool):
+class ZoomPanCamTool(UITool):
     """
     <h3>Zoom Pan Cam</h3>
     """

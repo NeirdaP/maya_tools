@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class FixSkin(AMTool):
+class FixSkinTool(AMTool):
     """
     <p><h3>Fix SkinClusters</h3></p>
 

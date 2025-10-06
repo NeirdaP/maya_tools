@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class ConvertRotationOrder(AMTool):
+class ConvertRotationOrderTool(AMTool):
     """<p><h3>ConvertRoationOrder</h3>
     <br>
     <i>By Morgan Loomis

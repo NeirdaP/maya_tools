@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class CreateShowroom(AMTool):
+class CreateShowroomTool(AMTool):
     """<p><h3>Reset Selected Items' Attributes</h3></p>"""
     _icon_name = "showroom"
     model = None

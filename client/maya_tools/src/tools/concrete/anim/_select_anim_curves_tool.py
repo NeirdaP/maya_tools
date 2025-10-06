@@ -2,7 +2,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class SelectAnimCurves(AMTool):
+class SelectAnimCurvesTool(AMTool):
     """<p><h3>Select All Anim Curves</h3></p>"""
     _icon_name = "anim_curves"
 

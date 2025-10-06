@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.ui_tool import UITool
 
 
-class OrientSwitch(UITool):
+class OrientSwitchTool(UITool):
     """
     <h3>Orient Switch</h3>
     <h5>Author</h5>

@@ -2,7 +2,7 @@ from maya_tools.src.tools.abstract.tool import Tool
 from maya_tools.src.tools.utils import add_third_party_to_sys_path
 
 
-class JSPolish(Tool):
+class JSPolishTool(Tool):
     """
     <p>
     <h3>AnimPolish

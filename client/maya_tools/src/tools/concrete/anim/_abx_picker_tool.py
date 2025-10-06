@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
 
 
-class AbxPicker(RunMELTool):
+class AbxPickerTool(RunMELTool):
     """
     <h3>Abx Picker</h3>
     <h5>DESCRIPTION</h5>

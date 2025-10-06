@@ -2,7 +2,7 @@ from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
-class ManipHotkeys(AMTool):
+class ManipHotkeysTool(AMTool):
     """
     <p><h3>ManipContext Toggle Hotkeys</h3>
     <br>

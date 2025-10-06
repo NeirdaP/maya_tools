@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.tool import Tool
 
 
-class prSelectionUi(Tool):
+class PrSelectionUiTool(Tool):
 
     _icon_name = "select"
 

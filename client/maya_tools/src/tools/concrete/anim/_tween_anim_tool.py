@@ -1,7 +1,7 @@
 from maya_tools.src.tools.abstract.run_python_tool import RunPythonTool
 
 
-class TweenMachine(RunPythonTool):
+class TweenMachineTool(RunPythonTool):
     """
     <h3>tweenMachine</h3>
     <h5>DESCRIPTION</h5>

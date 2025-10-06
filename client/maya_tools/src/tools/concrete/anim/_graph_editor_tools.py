@@ -1,9 +1,7 @@
-import os
-
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
 
 
-class GraphEditorTools(RunMELTool):
+class GraphEditorTool(RunMELTool):
     """
     <h3>Graph Editor Tools</h3>
     <h5>DESCRIPTION</h5>
@@ -24,16 +22,14 @@ class GraphEditorTools(RunMELTool):
         return self.ToolColor.YELLOW
 
     def get_mel_file(self):
-        # import os
-        from maya_tools.src.third_party import graph_editor_tools
-        return os.path.join(os.path.dirname(
-            graph_editor_tools.__file__), "graph_editor_tools.mel")
+        from pathlib import Path
+        return Path(__file__).parent /  "graph_editor_tools.mel"
 
     def run(self):
         import maya.mel as mel
         from maya_tools.src.tools.abstract.am_tool import setup
         setup()
-        super(GraphEditorTools, self).run()
+        super().run()
         mel_file = self.get_mel_file()
         mel_file = mel_file.replace('\\', '/')
         print(('mel_file: {}'.format(mel_file)))

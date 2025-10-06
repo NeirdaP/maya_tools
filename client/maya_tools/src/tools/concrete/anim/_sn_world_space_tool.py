@@ -3,7 +3,7 @@ import os
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
 
 
-class SNCopyWorldSpace(RunMELTool):
+class SNCopyWorldSpaceTool(RunMELTool):
     """
     <h3>SN World Space</h3>
     <h5>DESCRIPTION</h5>
