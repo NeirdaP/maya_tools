@@ -64,7 +64,8 @@ class MayaToolsController:
 
     def _refresh_view(self):
         """TODO - Remove so many logic from view"""
-        remove_modules_from_packages(module_exceptions='supa_tools_install')
+        print('Refreshing view...')
+        remove_modules_from_packages(module_exceptions='maya_tools_install')
         self.rebuild()
 
         # def load_tool_items(self):
