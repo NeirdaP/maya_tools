@@ -1,3 +1,5 @@
+import traceback
+
 from maya import cmds
 
 from maya_tools.src.tools import ToolboxRegistry
@@ -66,7 +68,10 @@ class MayaToolsController:
         """TODO - Remove so many logic from view"""
         print('Refreshing view...')
         remove_modules_from_packages(module_exceptions='maya_tools_install')
-        self.rebuild()
+        try:
+            self.rebuild()
+        except Exception as e:
+            traceback.print_exc()
 
         # def load_tool_items(self):
         #     for tool in self.concrete:
