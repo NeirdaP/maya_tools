@@ -29,7 +29,7 @@ class RunUserPythonTool(RunPythonTool):
 
     def icon(self) -> Path:
         try:
-            retrieve_icon_name_from_script_path(self.script)
+            return retrieve_icon_name_from_script_path(self.script)
         except Exception as e:
             LOGGER.warning(str(e))
         return super().icon()
