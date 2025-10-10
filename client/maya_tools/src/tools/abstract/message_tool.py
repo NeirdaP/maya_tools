@@ -1,5 +1,3 @@
-from typing import Tuple
-
 from maya_tools.src.tools.abstract.tool import Tool
 
 
@@ -24,7 +22,7 @@ class MessageTool(Tool):
     # def icon(self):
     #     return self.tool_icon if self.tool_icon else super().icon()
 
-    def color(self) -> Tuple[int, int, int]:
+    def color(self) -> tuple[int, int, int]:
         return self.ToolColor.YELLOW
 
     def run(self):

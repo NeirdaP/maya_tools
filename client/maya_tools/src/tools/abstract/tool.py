@@ -1,6 +1,7 @@
+# Standard Libraries
 from pathlib import Path
-from typing import Tuple
 
+# Core - Resources
 from smks_core.src.resources import (get_icon_path_from_name,
                                      MissingResourceError)
 
@@ -45,7 +46,7 @@ class Tool:
             print(f'Warning: {e}')
         return  Path(get_icon_path_from_name(self.default_icon_name))
 
-    def color(self) -> Tuple[int, int, int]:
+    def color(self) -> tuple[int, int, int]:
         raise NotImplementedError(f'Please define a color for {self}.')
 
     def run(self):

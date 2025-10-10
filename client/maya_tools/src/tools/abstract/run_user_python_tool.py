@@ -1,11 +1,14 @@
+# Standard Libraries
 import os
 from pathlib import Path
-from typing import Tuple
 
-from maya_tools.src.tools.abstract._utils import \
-    retrieve_icon_name_from_script_path
-from maya_tools.src.tools.abstract.run_python_tool import RunPythonTool
+# Core
 from smks_core.src.logging.singletons import LOGGER
+
+# Maya Tools
+from maya_tools.src.tools.abstract._utils import (
+    retrieve_icon_name_from_script_path)
+from maya_tools.src.tools.abstract.run_python_tool import RunPythonTool
 
 
 class RunUserPythonTool(RunPythonTool):
@@ -18,7 +21,7 @@ class RunUserPythonTool(RunPythonTool):
         title = os.path.splitext(os.path.basename(self.script))[0]
         return ' '.join([word.title() for word in title.split('_')])
 
-    def color(self) -> Tuple[int, int, int]:
+    def color(self) -> tuple[int, int, int]:
         return self.ToolColor.YELLOW
 
     def tooltip(self):

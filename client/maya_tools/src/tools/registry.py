@@ -1,10 +1,13 @@
+# Standard Libraries
 import logging
 import os
 from pathlib import Path
-from typing import List, Dict, Tuple, Type
+from typing import Type
 
+# Maya
 from maya import cmds
 
+# Maya Tools
 from maya_tools.src.tools.abstract.message_tool import MessageTool
 from maya_tools.src.tools.abstract.pipe_directories import (
     retrieve_project_tools_directory_from_pipe)
@@ -19,7 +22,7 @@ from smks_core.src.files.utils import prepare_directory
 
 
 class ToolboxRegistry:
-    def __init__(self, tool_settings: List[Tuple[str, List[Type[Tool]]]]):
+    def __init__(self, tool_settings: list[tuple[str, list[Type[Tool]]]]):
         self._tools = {}
         self._logger = logging.getLogger('maya_tools')
 
@@ -27,7 +30,7 @@ class ToolboxRegistry:
         self.add_project_toolbox()
 
     @property
-    def tools(self) -> Dict[str, List[Tool]]:
+    def tools(self) -> dict[str, list[Tool]]:
         return self._tools
 
     @property
@@ -35,7 +38,7 @@ class ToolboxRegistry:
         return self._logger
 
     # region Public Method
-    def add_toolboxes(self, settings: List[Tuple[str, List[Type[Tool]]]]):
+    def add_toolboxes(self, settings: list[tuple[str, list[Type[Tool]]]]):
         for tab_title, tool_classes in settings:
             self._add_toolbox_from_tool_classes(tab_title, tool_classes)
 
@@ -101,6 +104,6 @@ class ToolboxRegistry:
         return toolbox
 
     def _add_toolbox_from_tool_classes(self, name,
-                                       tool_classes: List[Type[Tool]]):
+                                       tool_classes: list[Type[Tool]]):
         self.tools[name] = [tool() for tool in tool_classes]  # instantiate
     # endregion

@@ -1,5 +1,3 @@
-from typing import Tuple
-
 from maya_tools.src.tools.abstract.tool import Tool
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
 
@@ -50,7 +48,7 @@ class AMMELTool(RunMELTool):
 
 class AMTool(Tool):
     _icon_name = "automonk"
-    def color(self) -> Tuple[int, int, int]:
+    def color(self) -> tuple[int, int, int]:
         return self.ToolColor.VIOLET
 
     def run(self):
