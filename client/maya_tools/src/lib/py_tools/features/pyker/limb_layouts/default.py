@@ -1,9 +1,9 @@
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QGridLayout, QPushButton
 
 
-class DefaultLimbLayout(QtWidgets.QGridLayout):
+class DefaultLimbLayout(QGridLayout):
     def __init__(self, elements, side=None, *args, **kwargs):
-        super(DefaultLimbLayout, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.direction = (0, 1)
         self._elements = elements
         self._side = side
@@ -11,9 +11,7 @@ class DefaultLimbLayout(QtWidgets.QGridLayout):
         for i, element in enumerate(self.elements):
             print('Adding element {}'.format(element))
             row, column = self.direction
-            self.addWidget(
-                QtWidgets.QPushButton(
-                    '{}'.format(element)), row * i, column * i)
+            self.addWidget(QPushButton(f'{element}'), row * i, column * i)
 
     @property
     def elements(self):
