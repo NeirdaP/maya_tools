@@ -5,7 +5,7 @@ from maya_tools.src.lib.py_tools.features.sanity_check import view
 from maya_tools.src.lib.py_tools.features.sanity_check.checks import Check
 from maya_tools.src.lib.py_tools.features.sanity_check.checks import (
     REGISTERED_CHECKS)
-from smks_core.src.linguistics.naming_conventions.naming_convention import (
+from smks_core.src.headless.linguistics.naming_conventions import (
     NamingConvention)
 
 

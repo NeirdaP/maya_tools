@@ -4,7 +4,7 @@ import os
 # Core
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.exceptions import SelectionError
-from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.headless.linguistics import plural
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
