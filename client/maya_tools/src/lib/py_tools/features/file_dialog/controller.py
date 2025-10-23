@@ -1,7 +1,7 @@
 import traceback
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.files.actions import import_file, reference_file
+from smks_core.src.maya.core.file_utils import import_file, reference_file
 from smks_core.src.maya.nodes.attributes.set.pymel import hide_items
 from smks_core.src.maya.nodes.naming.namespaces import (delete_namespace,
                                                         check_namespace)

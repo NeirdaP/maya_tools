@@ -1,5 +1,5 @@
 from smks_core.src.exceptions import TooManyShapesError
-from smks_core.src.maya.facades.maya_selection_order_facade import (
+from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
 from smks_core.src.maya.nodes.dag.shapes.uvs import (get_valid_source_shape,
