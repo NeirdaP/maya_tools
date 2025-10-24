@@ -2,7 +2,7 @@ from maya import cmds
 
 from maya_tools.src.lib.py_tools.features.zoom_pan_cam._utils import (
     get_current_camera)
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 class ZoomPanCamToolFacade:

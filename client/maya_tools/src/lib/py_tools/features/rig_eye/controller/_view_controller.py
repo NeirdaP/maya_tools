@@ -1,4 +1,4 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 from maya_tools.src.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog import \
     EyeMayaWidget

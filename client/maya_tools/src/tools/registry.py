@@ -18,7 +18,7 @@ from maya_tools.src.tools.abstract.tool import Tool
 from maya_tools.src.tools.abstract.toolbox import Toolbox
 from maya_tools.src.tools.exceptions import NoPipeProjectToolsDirectory
 from maya_tools.src.tools.utils import get_project_tab_name
-from smks_core.src.files.utils import prepare_directory
+from smks_core.src.smks_utils.files import prepare_directory
 
 
 class ToolboxRegistry:

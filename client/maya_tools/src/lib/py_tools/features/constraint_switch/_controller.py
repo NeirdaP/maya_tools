@@ -1,9 +1,9 @@
 # Core
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.rigging.constraint_switches import (
     add_constraint_switch)
-from smks_core.src.python.properties import model_property
+from smks_core.src.smks_utils.python.properties import model_property
 
 # Maya Tools
 from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import (

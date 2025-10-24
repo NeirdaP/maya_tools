@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # core - Pipe
 from smks_core.src.pipe.ayon.api import (get_ayon_project_directory,

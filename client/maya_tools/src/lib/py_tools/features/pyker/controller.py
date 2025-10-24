@@ -1,4 +1,4 @@
-from smks_core.src.python.properties import model_property
+from smks_core.src.smks_utils.python.properties import model_property
 from maya_tools.src.lib.py_tools.base_mvc_pattern.controller import BaseMVCController
 
 

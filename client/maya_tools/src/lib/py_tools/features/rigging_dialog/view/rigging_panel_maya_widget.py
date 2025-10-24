@@ -6,8 +6,8 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
 # Core
-from smks_core.src.colors.data_formats import Color
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.colors import Color
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
@@ -18,7 +18,7 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 
 # Core - Python
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 

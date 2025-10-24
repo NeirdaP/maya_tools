@@ -1,4 +1,4 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 from qtpy.QtCore import Qt, QSize
 from qtpy.QtGui import QBrush, QPixmap, QIcon, QMenu, QCursor, QColor

@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
@@ -16,7 +16,7 @@ from smks_core.src.qt.blocks.save_skin_weights_widget import (
     SaveSkinWeightsWidget)
 
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-from smks_core.src.python.functions import get_tool_tip_from_function
+from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

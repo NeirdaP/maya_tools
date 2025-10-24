@@ -1,6 +1,6 @@
 from typing import Dict, List, Any
 
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 class ShapeToolsModel:

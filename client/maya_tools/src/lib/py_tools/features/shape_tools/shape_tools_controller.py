@@ -2,7 +2,7 @@ import pprint
 from typing import List, Dict, Any
 
 from smks_core.src.exceptions import SelectionError
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade

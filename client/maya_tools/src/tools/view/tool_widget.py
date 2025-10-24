@@ -3,17 +3,17 @@ from pathlib import Path
 
 # Qtpy
 from qtpy.QtCore import Qt, QEvent, Signal
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QLabel, QMenu
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QMenu
 from qtpy.QtGui import QPixmap, QIcon, QCursor
 
 from maya_tools.src.tools.abstract.tool import Tool
 from maya_tools.src.tools.view.tool_button import ToolButton
 from maya_tools.src.tools.view.tool_label import ToolLabel
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Python
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 # Core - Resources
 from smks_core.src.resources import (get_icon_path_from_name,

@@ -1,5 +1,5 @@
 try:
-    from smks_core.src.logging.singletons import LOGGER
+    from smks_core.src.smks_utils.logging import LOGGER
     from smks_core import maya_logging
 
     def reset():

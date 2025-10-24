@@ -2,7 +2,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QComboBox,
                             QSizePolicy)
 
-from smks_core.src.python.functions import get_tool_tip_from_function
+from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

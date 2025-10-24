@@ -1,5 +1,5 @@
 # Core
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.display import set_items_display_type

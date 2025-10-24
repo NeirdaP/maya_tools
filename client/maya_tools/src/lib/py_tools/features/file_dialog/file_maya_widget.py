@@ -3,7 +3,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                             QLineEdit, QPushButton)
 
-from smks_core.src.colors.enums import PrefColor
+from smks_core.src.smks_utils.colors import PrefColor
 
 # Core - Qt
 from smks_core.src.qt.blocks.file_path_widget.file_path_widget import FilePathWidget

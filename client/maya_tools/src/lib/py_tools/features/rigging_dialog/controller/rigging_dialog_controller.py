@@ -2,10 +2,10 @@
 import os
 
 # Core
-from smks_core.src.colors.data_formats import Color
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.exceptions import SelectionError
-from smks_core.src.headless.linguistics import plural
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.linguistics import plural
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
     set_color_on_transforms, set_outliner_color)
@@ -41,8 +41,8 @@ from smks_core.src.pipe.enums import DataType
 from smks_core.src.pipe.api import retrieve_asset_data_directory_from_pipe
 from smks_core.src.pipe.file_paths import get_default_file_path
 
-from smks_core.src.files.utils import prepare_directory
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.files import prepare_directory
+from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog

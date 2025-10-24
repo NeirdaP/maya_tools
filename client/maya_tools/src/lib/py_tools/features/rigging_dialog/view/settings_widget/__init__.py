@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 
 # Core - Python
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 

@@ -1,5 +1,5 @@
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 class BSpiritCorrectiveShapeTool(RunMELTool):

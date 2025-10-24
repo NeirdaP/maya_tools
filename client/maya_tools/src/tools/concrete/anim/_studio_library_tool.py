@@ -17,7 +17,7 @@ class StudioLibraryTool(Tool):
         from smks_core.src.pipe.api import (retrieve_project_name_from_pipe)
         from maya_tools.src.tools.abstract.pipe_directories import (
             resolve_anim_data_directory_from_pipe)
-        from smks_core.src.files.utils import prepare_directory
+        from smks_core.src.smks_utils.files import prepare_directory
 
         studiolib_face_path = os.path.join(THIRD_PARTIES_DIR, "studiolibrary")
         studiolib_python_path = os.path.join(studiolib_face_path, "src")

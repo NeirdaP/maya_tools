@@ -3,7 +3,7 @@ import re
 # Core
 from smks_core.api._services import compute_export_path
 from smks_core.src.api import compute_export_basename
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Maya Tools
 from maya_tools.src.tools.abstract.ui_tool import UITool

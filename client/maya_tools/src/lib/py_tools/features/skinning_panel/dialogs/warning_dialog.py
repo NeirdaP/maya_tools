@@ -1,4 +1,4 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from maya_tools.src.lib.py_tools.features.skinning_panel.dialogs.message_dialog import \
     MessageDialog
 

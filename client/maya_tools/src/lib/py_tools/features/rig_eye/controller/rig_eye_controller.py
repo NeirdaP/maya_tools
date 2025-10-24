@@ -4,9 +4,9 @@ from pymonk.src.core.enums.pymonk_enum import PymonkEnum
 from pymonk.src.core.exceptions.builders import EyeLocSelectionError
 from pymonk.src.core.limbs.settings.utils import get_limb_settings
 from pymonk.src.core.maya.limb_tools import add_child_limb
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.indent import Indent
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.indent import Indent
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items

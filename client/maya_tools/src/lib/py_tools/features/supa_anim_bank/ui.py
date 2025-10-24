@@ -4,10 +4,10 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLabel,
                             QTabWidget)
 from qtpy.QtGui import QIcon, QPixmap
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.ui.messages import mPrint
 
-from smks_core.src.python.environments import get_current_user
+from smks_core.src.smks_utils.python import get_current_user
 from maya_tools.src.lib.py_tools.features.supa_anim_bank.enums import UiColor
 
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget

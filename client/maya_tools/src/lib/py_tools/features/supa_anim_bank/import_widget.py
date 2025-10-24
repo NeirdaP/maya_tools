@@ -3,7 +3,7 @@ import os
 from qtpy.QtGui import QPixmap, QBrush, QPushButton, QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation import get_current_frame
 from smks_core.src.maya.selection.cmds import get_selection
 

@@ -1,13 +1,13 @@
 from pathlib import Path
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.signals import ItemChange
 from maya_tools.src.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
     SkinningWidget)
-from smks_core.src.maya_qt.skin_view_model import SkinViewModel
+from smks_core.src.maya.ui.skin_view_model import SkinViewModel
 from smks_core.src.shared_controllers.skin_view_controller import (
     SkinViewController)
 

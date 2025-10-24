@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.third_parties.dpk_bcs import bcs_tools
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog

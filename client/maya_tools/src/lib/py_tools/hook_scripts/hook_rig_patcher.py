@@ -9,10 +9,8 @@ from maya import cmds
 import pymel.core as pm
 from pymel.core import Attribute
 # Core
-from smks_core.src.files.utils import get_constant_from_file_ast
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.report import Report
+from smks_core.src.smks_utils.files import get_constant_from_file_ast
+from smks_core.src.smks_utils.logging import LOGGER, Report, get_
 
 # Core - Maya - Nodes
 from smks_core.src.maya.nodes.attributes.add import add_attr
@@ -24,7 +22,7 @@ from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
                                                          store_reset_data)
 
 # Core - Python
-from smks_core.src.python.decorators import try_report
+from smks_core.src.smks_utils.python.decorators import try_report
 
 # Pymonk - Api
 from pymonk.src.api.constants import LINEUP_SIZE_ATTR

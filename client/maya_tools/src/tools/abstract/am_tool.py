@@ -7,7 +7,7 @@ SPACE = ' ' * 4
 def setup():
     import os
     import sys
-    from smks_core.src.logging.singletons import LOGGER
+    from smks_core.src.smks_utils.logging import LOGGER
     import maya.mel as mel
     from maya_tools.src.lib.mel_tools import am as am_module
 

@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from maya_tools.src.tools.abstract.tool import Tool
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.resources import get_icon_path_from_name
 
 

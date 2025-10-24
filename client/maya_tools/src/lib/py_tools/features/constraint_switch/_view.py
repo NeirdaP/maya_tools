@@ -1,10 +1,10 @@
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
                                QGridLayout, QLineEdit, QPushButton, QComboBox)
 
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.python.properties import ctrl_property
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.python.properties import ctrl_property
 
-from smks_core.src.python.functions import get_tool_tip_from_function
+from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton

@@ -1,4 +1,4 @@
-from smks_core.src.colors.enums import PrefColor
+from smks_core.src.smks_utils.colors import PrefColor
 
 
 def get_color_from_path(exists, enabled):

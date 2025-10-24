@@ -28,7 +28,7 @@ class CMTUnitTestRunnerTool(AMTool):
         from maya_tools.src.constants import THIRD_PARTIES_DIR
 
         third_party_root_path = os.path.dirname(THIRD_PARTIES_DIR.__file__)
-        from smks_core.src.python.environments import add_path_to_env_var
+        from smks_core.src.smks_utils.python import add_path_to_env_var
         cmt_root_path = os.path.join(third_party_root_path, 'cmt')
         cmt_maya_path = cmt_root_path.replace('\\', '/')
         try:

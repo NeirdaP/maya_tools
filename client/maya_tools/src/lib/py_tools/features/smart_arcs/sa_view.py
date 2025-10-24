@@ -3,8 +3,8 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGroupBox,
                                QLineEdit)
 
-from smks_core.src.colors.enums import PrefColor
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.colors import PrefColor
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.qt.utils import CustomPalette
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

@@ -3,7 +3,7 @@ from pathlib import Path
 from maya_tools.src.tools.abstract._utils import \
     retrieve_icon_name_from_script_path
 from maya_tools.src.tools.abstract.run_mel_tool import RunMELTool
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 class RunUserMELTool(RunMELTool):

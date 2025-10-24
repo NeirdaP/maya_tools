@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from smks_core.src.python.properties import ctrl_property
+from smks_core.src.smks_utils.python.properties import ctrl_property
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import BaseMVCMayaWidget, BaseMVCWidget
 
 

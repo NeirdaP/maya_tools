@@ -1,10 +1,10 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.rigging.facial.create import base_rig, shape_network
 from smks_core.src.maya.rigging.selection_sets import create_set
 from smks_core.src.pipe.constants import (RESULTS_SET_NAME,
                                           HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME)
 
-from smks_core.src.python.properties import model_property
+from smks_core.src.smks_utils.python.properties import model_property
 
 from smks_core.other_tests import test_facial_scene
 

@@ -1,6 +1,7 @@
 import os
-from smks_core.src.files import json_tools
-from smks_core.src.logging.singletons import LOGGER
+
+from smks_core.src.smks_utils.files import write_json_file
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 # reload(json_tools)
@@ -269,11 +270,10 @@ def create_directory(path):
 
 
 def create_registered_assets_file(project):
-    registered_assets_file_path = \
-        get_registered_assets_file_path(project)
+    registered_assets_file_path = get_registered_assets_file_path(project)
 
     if not os.path.isfile(registered_assets_file_path):
-        json_tools.write_json_file({}, registered_assets_file_path)
+        write_json_file({}, registered_assets_file_path)
         return True
     else:
         return False
@@ -284,7 +284,7 @@ def create_registered_admins_file():
         get_registered_admins_file_path()
 
     if not os.path.isfile(registered_admins_file_path):
-        json_tools.write_json_file({}, registered_admins_file_path)
+        write_json_file({}, registered_admins_file_path)
         return True
     else:
         return False
@@ -295,7 +295,7 @@ def create_registered_users_file():
         get_registered_users_file_path()
 
     if not os.path.isfile(registered_users_file_path):
-        json_tools.write_json_file({}, registered_users_file_path)
+        write_json_file({}, registered_users_file_path)
         return True
     else:
         return False
@@ -306,7 +306,7 @@ def create_locked_data_file(project):
         get_locked_data_file_path(project)
 
     if not os.path.isfile(locked_data_file_path):
-        json_tools.write_json_file({}, locked_data_file_path)
+        write_json_file({}, locked_data_file_path)
         return True
     else:
         return False
@@ -317,7 +317,7 @@ def create_public_data_file(project):
         get_public_data_file_path(project)
 
     if not os.path.isfile(public_data_file_path):
-        json_tools.write_json_file({}, public_data_file_path)
+        write_json_file({}, public_data_file_path)
         return True
     else:
         return False

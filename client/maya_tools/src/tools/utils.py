@@ -2,7 +2,7 @@
 import sys
 
 # Core - Linguistics
-from smks_core.src.headless.linguistics.english.tools import print_list
+from smks_core.src.smks_utils.logging import print_list
 
 # Core - Pipe
 from smks_core.src.pipe.api import retrieve_project_name_from_pipe

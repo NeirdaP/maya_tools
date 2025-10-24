@@ -2,7 +2,7 @@ from qtpy import QtWidgets, QtCore
 
 import smks_core
 from smks_core.src.qt import DockableDialog
-from smks_core.src.python.functions import get_tool_tip_from_function
+from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from .buttons import Button
 

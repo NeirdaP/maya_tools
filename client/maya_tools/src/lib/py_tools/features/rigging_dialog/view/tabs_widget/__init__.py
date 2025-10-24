@@ -2,8 +2,8 @@ from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QTabWidget
 
-from smks_core.src.python.functions import get_tool_tip_from_function
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
+from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.blocks.curve_tools_widget import CurveToolsWidget

@@ -3,10 +3,10 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maths
-from smks_core.src.maths.constants import SIGNS
+from smks_core.src.smks_utils.maths import SIGNS
 
 # Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
@@ -17,7 +17,7 @@ from smks_core.src.maya.rigging.rig_wheel import rig_wheel
 from smks_core.src.models.model import BaseMVCModel
 
 # Core - Python
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 class RigWheelViewModel(BaseMVCModel):

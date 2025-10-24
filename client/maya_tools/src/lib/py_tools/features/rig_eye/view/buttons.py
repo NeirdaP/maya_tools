@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
 
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.python.functions import get_tool_tip_from_function
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 
 
 class EditUVsButton(QtWidgets.QPushButton):

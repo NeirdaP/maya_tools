@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 
 from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_widgets.blendshapes_widget import \

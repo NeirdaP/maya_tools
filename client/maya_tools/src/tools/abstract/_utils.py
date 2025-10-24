@@ -3,7 +3,7 @@ from __future__ import print_function
 import os
 from pathlib import Path
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.resources import get_paired_icon, NoPairedIconError
 
 

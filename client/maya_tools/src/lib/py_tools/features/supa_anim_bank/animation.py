@@ -1,16 +1,20 @@
 import os
-import maya.cmds
-import maya.mel
+from maya import cmds, mel
 
-from smks_core.src.logging.singletons import LOGGER
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.files import get_json_content, write_json_file
+
+# Core - Maya
 from smks_core.src.maya.animation import (get_selected_time_range,
                                           apply_anim_data_on_item,
                                           get_items_anim_data)
 from smks_core.src.maya.nodes.naming.utils import check_item_candidate
 
 from smks_core.src.maya.ui.messages import mPrint
+
+# Core - Pipe
 from smks_core.src.pipe import get_item_candidate
-from smks_core.src.files.json_tools import get_json_content, write_json_file
 
 
 # sab_json
@@ -118,7 +122,7 @@ def apply_anim_data(anim_data, replace_asset=None, replace_id=None,
         if general == 'items':
             # Open a new undo chunk (to allow proper undo on the whole
             # function)
-            maya.cmds.undoInfo(openChunk=True)
+            cmds.undoInfo(openChunk=True)
             for saved_item_long, data in general_data.items():
 
                 LOGGER.debug('saved_item_long: {}'.format(saved_item_long))
@@ -163,7 +167,7 @@ def apply_anim_data(anim_data, replace_asset=None, replace_id=None,
     LOGGER.debug(f'Total items read from file: {read_items}')
 
     # Close maya undo chunk
-    maya.cmds.undoInfo(closeChunk=True)
+    cmds.undoInfo(closeChunk=True)
 
     # read_items diagnosis:
     # Does all, only some, or none of the items have been read?
@@ -280,7 +284,7 @@ def export_items(destination_file_path=None, author=None, user_input=None,
     override = 1
     if os.path.isfile(destination_file_path):
         if override:
-            maya.cmds.warning(f"destination_file_path '{destination_file_path}'"
+            cmds.warning(f"destination_file_path '{destination_file_path}'"
                               f" already exists.\n"
                               f"Overriding it...")
         else:

@@ -1,7 +1,7 @@
 import sys
 import math
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.references.cmds import get_references
 
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog

@@ -6,7 +6,7 @@ from smks_core.src.maya.nodes.dag.shapes.uvs import (get_valid_source_shape,
                                                      get_valid_dest_shape,
                                                      transfer_shape_uvs)
 
-from smks_core.src.python.properties import model_property
+from smks_core.src.smks_utils.python.properties import model_property
 
 from smks_core.src.maya.pymel_scene import select_items
 
