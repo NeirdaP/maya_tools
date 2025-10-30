@@ -18,7 +18,7 @@ class MayaToolsController:
         self._view = view
 
         self._signals_to_slots = {view.refresh_clicked: self._refresh_view,
-                                  view.rebuild_clicked: self.rebuild,
+                                  view.rebuild_clicked: self._rebuild,
                                   }
         connect_signals_to_slots(self._signals_to_slots)
 
@@ -37,17 +37,11 @@ class MayaToolsController:
     # endregion
 
     # region Public Methods
-    def rebuild(self):
-        self.view.remove_all_tabs()
-        print('Rebuilding view...')
-        for toolbox_name, tools in self.registry.tools.items():
-            self.view.add_tab(toolbox_name, tools)
-
     def run(self):
         add_supa_tools_shelf()
         self.view.build()
 
-        self.rebuild()
+        self._rebuild()
 
         # show the widget (creates workspaceControl asynchronously)
         self.view.show(dockable=True, area='right', floating=False,
@@ -57,21 +51,36 @@ class MayaToolsController:
     # endregion
 
     # region Private Methods
+    def _rebuild(self):
+        """
+        Ask the view to remove all of its tabs and recreate them
+        Returns:
+
+        """
+        self.view.remove_all_tabs()
+        self.registry.reset_tools()
+
+        print('Rebuilding view...')
+        for toolbox_name, tools in self.registry.tools.items():
+            self.view.add_tab(toolbox_name, tools)
+
     def _dock_view(self):
         # Nuke workspaceControl
         workspace_control = f'{self.view_name}WorkspaceControl'
-        # Defer docking commands so Maya has time to create the workspaceControl
+        # Defer docking commands so Maya has time to create the
+        # workspaceControl
         cmds.evalDeferred(lambda: tab_workspace(workspace_control),
                           lowestPriority=True)
 
     def _refresh_view(self):
-        """TODO - Remove so many logic from view"""
+        """"""
         print('Refreshing view...')
         remove_modules_from_packages(module_exceptions='maya_tools_install')
         try:
-            self.rebuild()
-        except Exception as e:
+            self._rebuild()
+        except Exception:
             traceback.print_exc()
+            raise
 
         # def load_tool_items(self):
         #     for tool in self.concrete:

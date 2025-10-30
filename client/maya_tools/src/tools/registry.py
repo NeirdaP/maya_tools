@@ -1,33 +1,36 @@
 # Standard Libraries
 import logging
 import os
+import traceback
 from pathlib import Path
 from typing import Type
 
-# Maya
-from maya import cmds
-
 # Maya Tools
 from maya_tools.src.tools.abstract.message_tool import MessageTool
-from maya_tools.src.tools.abstract.pipe_directories import (
-    retrieve_project_tools_directory_from_pipe)
 from maya_tools.src.tools.abstract.run_user_mel_tool import RunUserMELTool
 from maya_tools.src.tools.abstract.run_user_python_tool import (
     RunUserPythonTool)
 from maya_tools.src.tools.abstract.tool import Tool
 from maya_tools.src.tools.abstract.toolbox import Toolbox
 from maya_tools.src.tools.exceptions import NoPipeProjectToolsDirectory
-from maya_tools.src.tools.utils import get_project_tab_name
-from smks_core.src.smks_utils.files import prepare_directory
+from maya_tools.src.tools.utils import (get_project_tab_name,
+                                        init_project_tools_directory)
+from maya_tools.src.tools.concrete import TOOL_SETTINGS
 
 
 class ToolboxRegistry:
-    def __init__(self, tool_settings: list[tuple[str, list[Type[Tool]]]]):
-        self._tools = {}
-        self._logger = logging.getLogger('maya_tools')
+    def __init__(self):
+        self._tool_settings = TOOL_SETTINGS  # Defined once
+        self._project_tab_name = get_project_tab_name()  # Defined once
+        self._logger = logging.getLogger('maya_tools')  # Defined once
 
-        self.add_toolboxes(tool_settings)
-        self.add_project_toolbox()
+        self._tools = {}
+        self._initialize_toolboxes()
+
+    # region Properties
+    @property
+    def tool_settings(self) -> list[tuple[str, list[Type[Tool]]]]:
+        return self._tool_settings
 
     @property
     def tools(self) -> dict[str, list[Tool]]:
@@ -37,24 +40,22 @@ class ToolboxRegistry:
     def logger(self) -> logging.Logger:
         return self._logger
 
+    @property
+    def project_tab_name(self):
+        return self._project_tab_name
+    # endregion
+
     # region Public Method
-    def add_toolboxes(self, settings: list[tuple[str, list[Type[Tool]]]]):
-        for tab_title, tool_classes in settings:
+    def add_toolboxes(self):
+        for tab_title, tool_classes in self.tool_settings:
             self._add_toolbox_from_tool_classes(tab_title, tool_classes)
 
     def add_project_toolbox(self):
-        project_path = cmds.workspace(q=True, rd=True)
-        print(f'{project_path=}')
-
-        name = get_project_tab_name()
-
-        # toolbox = registry.get_toolbox(name)
-
         try:
-            project_path = retrieve_project_tools_directory_from_pipe()
-            prepare_directory(project_path)
-        except NoPipeProjectToolsDirectory as e:
-            print(str(e))
+            project_path = init_project_tools_directory()
+        except NoPipeProjectToolsDirectory:
+            traceback.print_exc()
+            print('Cancelling add_project_toolbox method.')
             return None
 
         exceptions = ('_', '.')
@@ -88,7 +89,10 @@ class ToolboxRegistry:
         message_tool.tool_icon = "help"
 
         project_tools.append(message_tool)
-        self.tools[name] = project_tools
+        self.tools[self.project_tab_name] = project_tools
+
+    def reset_tools(self):
+        self._initialize_toolboxes()
 
     def get_toolbox(self, name: str):
         return self.tools.get(name) or self._create_toolbox(name)
@@ -98,6 +102,11 @@ class ToolboxRegistry:
     # endregion
 
     # region Private Methods
+    def _initialize_toolboxes(self):
+        self._tools = {}
+        self.add_toolboxes()
+        self.add_project_toolbox()
+
     def _create_toolbox(self, name: str):
         toolbox = Toolbox(name)
         self.tools[name] = toolbox
@@ -106,4 +115,5 @@ class ToolboxRegistry:
     def _add_toolbox_from_tool_classes(self, name,
                                        tool_classes: list[Type[Tool]]):
         self.tools[name] = [tool() for tool in tool_classes]  # instantiate
+
     # endregion

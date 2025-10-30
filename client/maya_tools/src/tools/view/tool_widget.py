@@ -55,8 +55,6 @@ class ToolWidget(QWidget):
             print(f'Warning: {e}')
             back_color = (100, 180, 200)
 
-        LOGGER.info(f'{tool=}')
-        LOGGER.info(f'{tool.icon()=}')
         self._set_pixmap_from_tool(tool.icon())
         self._set_tooltip_from_tool(tool.tooltip(), back_color)
 

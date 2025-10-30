@@ -90,17 +90,11 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
         self._tools_tabs.remove_all_tabs()
 
     def add_tab(self, name: str, tools: List[Tool]):
-        print('Adding tab...')
-        print(f'\t{name=}')
-        print(f'\t{tools=}')
+        print(f'Adding \'{name}\' tab that contains {len(tools)} tools...')
         scroll_area = ToolsScrollArea(name, parent=self)
 
         for tool_instance in tools:
-            # tool_instance = tool_class()  # instantiate
             tool_widget = ToolWidget(tool_instance, parent=self)
-            print(f'Connecting: {tool_widget.button_clicked} to '
-                  f'{tool_instance.run}')
-            # tool_widget.button_clicked.connect(tool_instance.run)
             tool_widget.button_clicked.connect(tool_instance.run)
             scroll_area.add_widget(tool_widget)
 

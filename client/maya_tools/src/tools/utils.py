@@ -1,8 +1,11 @@
 # Standard Libraries
 import sys
 
-# Core - Linguistics
-from smks_core.src.smks_utils.logging import print_list
+from maya import cmds
+
+from maya_tools.src.tools.abstract.pipe_directories import (
+    retrieve_project_tools_directory_from_pipe)
+from smks_core.src.smks_utils.files import prepare_directory
 
 # Core - Pipe
 from smks_core.src.pipe.api import retrieve_project_name_from_pipe
@@ -16,25 +19,12 @@ from maya_tools.src.tools.constants import ROOT_PACKAGES
 def remove_modules_from_packages(root_packages=ROOT_PACKAGES,
                                  module_exceptions=()):
     """
-    Removes modules and classes from sys.modules based on the given root package
-    names.
+    Removes modules and classes from sys.modules based on the given root
+    package names.
     """
-    print('removing _modules_from_packages...')
-    # Collect all module names to remove
-    modules_to_remove = []
-    for package_name in root_packages:
-        # Iterate over all modules in sys.modules
-        for module_name in list(sys.modules.keys()):
-            # Check if the module starts with the root package name
-            if module_name.startswith(package_name + '.') \
-                    and module_name not in module_exceptions:
-                modules_to_remove.append(module_name)
-
-    print_list(modules_to_remove, 'modules_to_remove')
-    # Remove modules from sys.modules
-    for module_name in modules_to_remove:
-        # print(f'Removing module {module_name}...')
-        del sys.modules[module_name]
+    modules_to_remove = _get_modules_to_remove(root_packages,
+                                               module_exceptions)
+    _remove_modules_from_sys_modules(modules_to_remove)
 
 
 def add_third_party_to_sys_path(third_party_dir_name: str):
@@ -46,10 +36,48 @@ def add_third_party_to_sys_path(third_party_dir_name: str):
     if third_party_path not in sys.path:
         sys.path.append(third_party_path)
 
+
 def get_project_tab_name():
     try:
         return retrieve_project_name_from_pipe()
     except NoPipeProjectNameError as e:
         print(f'Warning: {e} Returning default value: "Project"')
         return "Project"
+
+
+def init_project_tools_directory():
+    project_path = cmds.workspace(q=True, rd=True)
+    print(f'{project_path=}')
+
+    project_path = retrieve_project_tools_directory_from_pipe()
+    prepare_directory(project_path)
+
+    return project_path
 # endregion
+
+
+# region Private Functions
+def _get_modules_to_remove(root_packages: list | tuple,
+                           module_exceptions: list | tuple=()):
+    """Collect all module names to remove"""
+    print('Identifying modules to remove...')
+    modules_to_remove = []
+    for package_name in root_packages:
+        # Iterate over all modules in sys.modules
+        for module_name in list(sys.modules.keys()):
+            # Check if the module starts with the root package name
+            if module_name.startswith(package_name + '.') \
+                    and module_name not in module_exceptions:
+                modules_to_remove.append(module_name)
+
+    print(f'\tIdentified {len(modules_to_remove)} modules to remove.')
+    return modules_to_remove
+
+
+def _remove_modules_from_sys_modules(modules_to_remove: list):
+    """Remove modules from sys.modules"""
+    print(f'removing {len(modules_to_remove)} modules from sys.modules...')
+    for module_name in modules_to_remove:
+        del sys.modules[module_name]
+# endregion
+
