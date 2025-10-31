@@ -2,8 +2,7 @@ from typing import List
 
 # Qtpy
 from qtpy.QtCore import Qt, QSettings, QTimer, Signal
-from qtpy.QtGui import QKeySequence
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QAction, QMessageBox
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QMessageBox
 
 # Maya
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
@@ -18,15 +17,19 @@ from maya_tools.src.tools.view.tools_tab_widget import ToolsTabWdget
 
 class ToolsView(MayaQWidgetDockableMixin, QWidget):
     refresh_clicked = Signal()
-    rebuild_clicked = Signal()
 
-    def __init__(self, session, environment_oid, kabaret_context_oid,
+    def __init__(self, name: str,
+                 session,
+                 environment_oid,
+                 kabaret_context_oid,
                  parent=None):
         super().__init__(parent)
         self._tools_tabs = ToolsTabWdget(self, parent=self)
-        self._block_refresh = False
 
-        self.setObjectName("Supa_Tools")
+        self.allow_drag = False  # unused?
+        self._block_refresh = False  # unused?
+
+        self.setObjectName(name)
         self.setWindowTitle(self.objectName())
         self.session = session
         self.environment_oid = environment_oid
@@ -40,9 +43,6 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
         layout.addWidget(self._tools_tabs)
 
         self.setLayout(layout)
-
-    def __del__(self):
-        self.save_ui()
 
     def save_ui(self):
         settings = QSettings(parent=self)
@@ -64,45 +64,14 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
             self.setMaximumSize(9999, default_size)
         self.setMaximumSize(9999, 9999)
 
-    def build(self):
-        a = QAction("Refresh", parent=self)
-        a.setShortcut(QKeySequence(Qt.Key_F5))
-        a.triggered.connect(lambda: self.refresh_clicked.emit())
-        self.addAction(a)
-
-        self.allow_drag = False
-
-        if self._block_refresh:
-            return
-        self._block_refresh = False
-
-        # for module in module_names:
-        #     module_import_path = f"maya_tools.src.concrete.{module}"
-        #     print(f"Loading: {module_import_path}")
-        #     try:
-        #         importlib.import_module(module_import_path)
-        #     except ImportError as e:
-        #         print(f"Warning: Failed to load {module_import_path}: {e}")
-
-        self._block_refresh = False
-
     def remove_all_tabs(self):
+        print(f'Removing all tabs from view: {self}...')
         self._tools_tabs.remove_all_tabs()
 
-    def add_tab(self, name: str, tools: List[Tool]):
-        print(f'Adding \'{name}\' tab that contains {len(tools)} tools...')
-        scroll_area = ToolsScrollArea(name, parent=self)
-
-        for tool_instance in tools:
-            tool_widget = ToolWidget(tool_instance, parent=self)
-            tool_widget.button_clicked.connect(tool_instance.run)
-            scroll_area.add_widget(tool_widget)
-
+    def add_tools_tab(self, tab_name: str, tools: list[Tool]):
+        scroll_area = self._create_scroll_area_with_tools(tools)
         scroll_area.refresh_clicked.connect(self.refresh_clicked)
-        scroll_area.rebuild_clicked.connect(self.rebuild_clicked)
-        scroll_area.tool_clicked.connect(self._run_tool)
-
-        self._tools_tabs.addTab(scroll_area, name)
+        self._tools_tabs.addTab(scroll_area, tab_name)
 
     def on_current_change(self):
         if self._tool_list.current_item():
@@ -132,6 +101,7 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
         self.message_box.exec_()
 
     def _run_tool(self, tool: Tool):
+        print(f'Running tool: {tool}...')
         try:
             tool.run()
         except Exception as e:
@@ -139,9 +109,30 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
             raise
         self.message_box.hide()
 
-    def run_tool(self, tool):
+    def run_tool(self, tool: Tool):
         self.wait_message("Processing...")
         QTimer.singleShot(20, lambda _tool=tool: self._run_tool(_tool))
 
     def show_action_dialog(self, action_oid):
         pass
+
+    # region Private Methods
+    def _create_scroll_area_with_tools(self, tools: List[Tool]):
+        """
+        Args:
+            tools: List of Tool instances.
+
+        Returns:
+            New QScrollArea widget
+        """
+        print(f'Creating a new QScrollArea with {len(tools)} tools...')
+        scroll_area = ToolsScrollArea(parent=self)
+        for tool_instance in tools:
+            scroll_area.add_widget(ToolWidget(tool_instance, parent=self))
+        return scroll_area
+    # endregion
+
+    # region dunders
+    def __del__(self):
+        self.save_ui()
+    # endregion

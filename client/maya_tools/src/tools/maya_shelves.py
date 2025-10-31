@@ -1,12 +1,14 @@
 from maya import cmds
 
 
+
 def add_supa_tools_shelf(name="SupaToolsShelf"):
     shelf_layout = 'shelfLayout'
     tab_layout = 'tabLayout'
 
-    command = """from maya_tools.supa_tools_install import tool_view; 
-tool_view.show();"""
+    command = """from maya_tools.src.tools import install; 
+install(None, None, None);
+    """
 
     shelf = ''
     shelves = cmds.lsUI(type=shelf_layout)

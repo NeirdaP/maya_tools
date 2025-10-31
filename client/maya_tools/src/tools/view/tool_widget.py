@@ -32,6 +32,7 @@ class ToolWidget(QWidget):
 
     def __init__(self, tool: Tool, parent=None):
         super().__init__(parent=parent)
+        self._tool = tool
 
         layout = QVBoxLayout()
         layout.setSpacing(0)
@@ -73,7 +74,11 @@ class ToolWidget(QWidget):
         self.label.setAutoFillBackground(True)
 
         # self.thumb.clicked.connect(partial(self.parent.run_tool, tool))
-        self.button.clicked.connect(self.button_clicked)
+        self.button.clicked.connect(self.run_tool)
+
+    @property
+    def tool(self) -> Tool:
+        return self._tool
 
     def _set_pixmap_from_tool(self, icon):
         try:
@@ -134,3 +139,6 @@ class ToolWidget(QWidget):
     def showEvent(self, event):
         super().showEvent(event)
         self.button.setIconSize(self.size() * 0.8)
+
+    def run_tool(self):
+        self.tool.run()

@@ -5,17 +5,13 @@ from qtpy.QtWidgets import QMenu, QWidget
 
 from maya_tools.src.tools.view.layout import FlowLayout
 from maya_tools.src.tools.view.scroll_area import ScrollArea
-from maya_tools.src.tools.view.tool_widget import ToolWidget
 
 
 class ToolsScrollArea(ScrollArea):
     refresh_clicked = Signal()
-    rebuild_clicked = Signal()
-    tool_clicked = Signal(object)
 
-    def __init__(self, name: str, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self._name = name
 
         self.flowLayout = FlowLayout()
         self.flowLayout.setContentsMargins(5, 5, 5, 5)
@@ -64,26 +60,7 @@ class ToolsScrollArea(ScrollArea):
 
         self.setMinimumSize(40, 55)
 
-        # for tool_class in tool_classes:
-        #     tool_instance = tool_class()  # instantiate
-        #     tool_widget = ToolWidget(tool_instance, parent=self)
-        #     print(f'Connecting: {tool_widget.button_clicked} to '
-        #           f'{tool_instance.run}')
-        #     # tool_widget.button_clicked.connect(tool_instance.run)
-        #     tool_widget.button_clicked.connect(tool_instance.run)
-        #     self.flowLayout.addWidget(tool_widget)
-
-
-        # self.rebuild()
-
-    def name(self):
-        return self._name
-
-    # def rebuild(self):
-    #     self.clear()
-    #
-    #     if self.concrete:
-    #         self.load_tool_items()
+        self.setToolTip(f'self: {self}\nparent: {self.parent()}')
 
     def clear(self):
         while self.flowLayout.count():
@@ -91,10 +68,6 @@ class ToolsScrollArea(ScrollArea):
             w.widget().deleteLater()
         self._current_item = None
         self._selected = set()
-
-    # def clear_and_refresh_buttons(self):
-    #     self.clear()
-    #     self.load_tool_items()
 
     def _popup_context_menu(self, pos):
         self._rebuild_menu()
@@ -108,8 +81,7 @@ class ToolsScrollArea(ScrollArea):
         self.flowLayout.addWidget(widget)
 
     def _init_context_menu(self):
-        self.context_menu.addAction('Refresh',
-                                    lambda: self.refresh_clicked.emit())
+        self.context_menu.addAction('Refresh', self.refresh_clicked.emit)
 
     def _rebuild_menu(self):
         self.context_menu.clear()

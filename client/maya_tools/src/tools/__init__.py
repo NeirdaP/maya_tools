@@ -1,5 +1,4 @@
-# Maya Tools - Tools
-from maya_tools.src.tools.registry import ToolboxRegistry
+from .maya_tools_install import install
 
 
-TOOLBOX_REGISTRY = ToolboxRegistry()
+__all__ = ['install',]

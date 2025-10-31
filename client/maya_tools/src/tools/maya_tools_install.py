@@ -2,29 +2,27 @@
 import logging
 import sys
 
-
 # Maya Tools
-from maya_tools.src.tools import TOOLBOX_REGISTRY
-from maya_tools.src.tools.maya_tools_controller import MayaToolsController
-from maya_tools.src.tools.view.tools_view import ToolsView
+from .maya_tools_controller import MayaToolsController
+from maya_tools.src.tools.maya_shelves import add_supa_tools_shelf
 
 # Maya
-try:
-    from shiboken import wrapInstance
-except ImportError:
-    from shiboken2 import wrapInstance
+# try:
+#     from shiboken import wrapInstance
+# except ImportError:
+#     from shiboken2 import wrapInstance
 
 
-def get_html_from_value(value):
-    if not value:
-        return ''
-    if isinstance(value, list):
-        html = ['<ul>']
-        for item in value:
-            html.append('<li>%s</li>' % get_html_from_value(item))
-        html.append('</ul>')
-        return ' '.join(html)
-    return str(value)
+# def get_html_from_value(value):
+#     if not value:
+#         return ''
+#     if isinstance(value, list):
+#         html = ['<ul>']
+#         for item in value:
+#             html.append('<li>%s</li>' % get_html_from_value(item))
+#         html.append('</ul>')
+#         return ' '.join(html)
+#     return str(value)
 
 
 def install(session=None, environment_oid=None, kabaret_context_oid=None):
@@ -34,9 +32,17 @@ def install(session=None, environment_oid=None, kabaret_context_oid=None):
         logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
     logger.addHandler(log_handler)
 
-    view = ToolsView(session, environment_oid, kabaret_context_oid)
-    controller = MayaToolsController(TOOLBOX_REGISTRY, view)
-    controller.run()
+    add_supa_tools_shelf()
+
+    print('Installing using MayaToolsInstaller...')
+    controller = MayaToolsController(session, environment_oid,
+                                     kabaret_context_oid)
+    print(f'{controller=}')
+    controller.install_tools()
+    print(f'{controller.view=}')
+
+    print(f'Emitting signal from {controller.view}...7')
+    controller.view.refresh_clicked.emit()
 
 
 # def install_env(tools=[]):
