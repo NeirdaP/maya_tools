@@ -52,5 +52,9 @@ class Tool:
     def run(self):
         raise NotImplementedError('Please define a run method.')
 
+    def run_sync(self) -> bool:
+        self.run()
+        return True
+
     def __repr__(self):
         return f'{self.__class__.__name__}()'

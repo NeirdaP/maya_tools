@@ -17,7 +17,7 @@ from smks_core.src.maya.rigging.rig_wheel import rig_wheel
 from smks_core.src.models.model import BaseMVCModel
 
 # Core - Python
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 class RigWheelViewModel(BaseMVCModel):

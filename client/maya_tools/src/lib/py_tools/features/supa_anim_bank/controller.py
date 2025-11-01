@@ -1,15 +1,16 @@
+from smks_core.src.pipe.path_tools import get_current_project_from_scene_name
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core import get_current_project_from_scene_name
 from smks_core.src.smks_utils.python import get_current_user
-from maya_tools.src.lib.py_tools.supa_anim_bank import path
-from maya_tools.src.lib.py_tools.supa_anim_bank import model
-from maya_tools.src.lib.py_tools.supa_anim_bank import data_manager
+
+# Local relative imports
+from .import path
+from . import model
+from. import data_manager
 
 
-class Controller(object):
+class Controller:
 
     def __init__(self, ui=None):
-        super(Controller, self).__init__()
         self.model = model.SkinViewModel()
         self.ui = ui
         self._initialize()

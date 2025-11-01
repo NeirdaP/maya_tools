@@ -9,10 +9,12 @@ from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
 # Maya Tools
 from maya_tools.src.tools.abstract.tool import Tool
-from maya_tools.src.tools.view._tools_scroll_area import ToolsScrollArea
-from maya_tools.src.tools.view.message_box import MessageBox
-from maya_tools.src.tools.view.tool_widget import ToolWidget
-from maya_tools.src.tools.view.tools_tab_widget import ToolsTabWdget
+
+# Local relative imports
+from ._tools_scroll_area import ToolsScrollArea
+from .message_box import MessageBox
+from .tool_widget import ToolWidget
+from .tools_tab_widget import ToolsTabWdget
 
 
 class ToolsView(MayaQWidgetDockableMixin, QWidget):
@@ -125,7 +127,8 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
         Returns:
             New QScrollArea widget
         """
-        print(f'Creating a new QScrollArea with {len(tools)} tools...')
+        print(f'Creating a new ToolsScrollArea containing {len(tools)} '
+              f'tools...')
         scroll_area = ToolsScrollArea(parent=self)
         for tool_instance in tools:
             scroll_area.add_widget(ToolWidget(tool_instance, parent=self))

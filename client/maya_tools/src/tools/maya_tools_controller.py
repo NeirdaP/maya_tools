@@ -2,7 +2,10 @@
 import traceback
 
 # Maya
-from maya import cmds
+from maya import cmds, OpenMayaUI as omui
+from shiboken2 import wrapInstance
+
+from qtpy.QtWidgets import QWidget
 
 # Core
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
@@ -16,12 +19,15 @@ from .view.workspaces import tab_workspace
 
 class MayaToolsController:
     TOOL_WIDTH = 300
+    VIEW_DEFAULT_NAME = 'Maya_Tools'
+    WORKSPACE_CONTROL_SUFFIX = 'WorkspaceControl'
 
-    def __init__(self, session, environment_oid, kabaret_context_oid):
+    def __init__(self, session=None, environment_oid=None,
+                 kabaret_context_oid=None):
         self._registry = None
         self._view = None
-        self._view_default_name = 'Supa_Tools'
 
+        # Kabaret specific, deprecated arguments
         self._session = session
         self._environment_oid = environment_oid
         self._kabaret_context_oid = kabaret_context_oid
@@ -47,8 +53,20 @@ class MayaToolsController:
         return self._view
 
     @property
-    def view_name(self):
+    def view_default_name(self) -> str:
+        return self.VIEW_DEFAULT_NAME
+
+    @property
+    def workspace_control_default_name(self) -> str:
+        return f'{self.view_default_name}{self.WORKSPACE_CONTROL_SUFFIX}'
+
+    @property
+    def view_name(self) -> str:
         return self.view.objectName()
+
+    @property
+    def workspace_control_name(self) -> str:
+        return f'{self.view_name}{self.WORKSPACE_CONTROL_SUFFIX}'
     # endregion
 
     # region Public Methods
@@ -73,10 +91,6 @@ class MayaToolsController:
             # ensure workspace control is tabbed
             tab_workspace(workspace_control)
 
-            from maya import OpenMayaUI as omui
-            from shiboken2 import wrapInstance
-            from qtpy.QtWidgets import QWidget
-
             ptr = omui.MQtUtil.findControl(workspace_control)
             if not ptr:
                 return
@@ -86,7 +100,6 @@ class MayaToolsController:
 
             # Try to find the actual ToolsView instance inside that dock
             # Option A: search by class
-            tools_view = None
             view_class = type(self._view)
             try:
                 tools_view = dock_widget.findChild(view_class)
@@ -98,7 +111,7 @@ class MayaToolsController:
                 # search all children for something that looks like your view
                 for c in dock_widget.findChildren(QWidget):
                     # you can use objectName or other heuristics
-                    if any([c.objectName() == self._view_default_name,
+                    if any([c.objectName() == self.view_default_name,
                             c.metaObject().className().endswith(
                                     view_class.__name__)]):
                         tools_view = c
@@ -120,14 +133,11 @@ class MayaToolsController:
         cmds.evalDeferred(_do_tab, lowestPriority=True)
 
     def _delete_view(self):
-        workspace_control = f'{self._view_default_name}WorkspaceControl'
+        workspace_control = self.workspace_control_name
         if cmds.workspaceControl(workspace_control, q=True, exists=True):
             print(f"Deleting dock tab: {workspace_control}")
             cmds.deleteUI(workspace_control)
         self._view = None
-
-    def _initialize_registry(self):
-        self._registry = ToolboxRegistry()
 
     def _initialize_view(self):
         """
@@ -135,7 +145,7 @@ class MayaToolsController:
         Returns:
             Newly created view
         """
-        self._view = ToolsView(self._view_default_name,
+        self._view = ToolsView(self.view_default_name,
                                self.session,
                                self.environment_oid,
                                self.kabaret_context_oid)
@@ -152,9 +162,8 @@ class MayaToolsController:
         if self._view:
             self._delete_view()
 
-        self._initialize_registry()
+        self._registry = ToolboxRegistry()  # Initialize registry
         self._initialize_view()
-        self.view.refresh_clicked.emit()
 
     def _refresh_view(self):
         """"""

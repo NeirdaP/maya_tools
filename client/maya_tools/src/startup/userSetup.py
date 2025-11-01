@@ -6,7 +6,7 @@ try:
     from maya_tools.src.tools import install
 
     def install_maya_tools():
-        install(None, None, None)
+        install()
 
     if not lib.IS_HEADLESS:
         cmds.evalDeferred(install_maya_tools, lowestPriority=True)

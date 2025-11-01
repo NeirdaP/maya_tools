@@ -3,7 +3,7 @@ from qtpy.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                             QPushButton, QCheckBox)
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget

@@ -2,22 +2,25 @@
 from pathlib import Path
 
 # Qtpy
-from qtpy.QtCore import Qt, QEvent, Signal
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QMenu
+from qtpy.QtCore import Qt, QEvent, Signal, QTimer
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QMenu, QMessageBox
 from qtpy.QtGui import QPixmap, QIcon, QCursor
 
-from maya_tools.src.tools.abstract.tool import Tool
-from maya_tools.src.tools.view.tool_button import ToolButton
-from maya_tools.src.tools.view.tool_label import ToolLabel
-# Core - Logging
-from smks_core.src.smks_utils.logging import LOGGER
-
-# Core - Python
-from smks_core.src.smks_utils.python.object_types import check_type
+# Core - SmksUtils - Python
+from smks_core.src.smks_utils.python import check_type
 
 # Core - Resources
 from smks_core.src.resources import (get_icon_path_from_name,
                                      MissingResourceError)
+
+# Maya Tools
+from maya_tools.src.tools.abstract.tool import Tool
+
+
+# Local relative imports
+from .message_box import MessageBox
+from .tool_button import ToolButton
+from .tool_label import ToolLabel
 
 
 class ToolWidget(QWidget):
@@ -76,9 +79,18 @@ class ToolWidget(QWidget):
         # self.thumb.clicked.connect(partial(self.parent.run_tool, tool))
         self.button.clicked.connect(self.run_tool)
 
+        self.message_box = MessageBox("Status")
+
     @property
     def tool(self) -> Tool:
         return self._tool
+
+    def wait_message(self, message):
+        self.message_box.setIcon(self.message_box.Information)
+        self.message_box.setText(message)
+        self.message_box.setStandardButtons(QMessageBox.NoButton)
+        self.message_box.resize(100, 40)
+        self.message_box.show()
 
     def _set_pixmap_from_tool(self, icon):
         try:
@@ -141,4 +153,12 @@ class ToolWidget(QWidget):
         self.button.setIconSize(self.size() * 0.8)
 
     def run_tool(self):
-        self.tool.run()
+        tool = self.tool
+        self.wait_message(f"Running tool: {tool.title()}...")
+
+        def _run_and_hide():
+            ok = tool.run_sync()
+            if ok:
+                self.message_box.hide()
+
+        QTimer.singleShot(20, _run_and_hide)
