@@ -56,7 +56,6 @@ class MayaToolsController:
     def install_tools(self):
         print('Installing tools...')
         self._initialize_registry_and_view()
-        print(f'Emitting signal from {self.view}...6')
         self.view.refresh_clicked.emit()
     # endregion
 
@@ -93,8 +92,8 @@ class MayaToolsController:
 
             ptr = omui.MQtUtil.findControl(workspace_control)
             if not ptr:
-                print(
-                    f"⚠️ Could not find workspace control: {workspace_control}")
+                print(f"⚠️ Could not find workspace control: "
+                      f"{workspace_control}")
                 return
 
             # Maya's control is a QWidget we can wrap
@@ -119,14 +118,15 @@ class MayaToolsController:
                         tools_view = c
                         break
 
-            # If found, update the reference; otherwise keep dock_widget as the known parent
+            # If found, update the reference; otherwise keep dock_widget as
+            # the known parent
             if tools_view:
-                print(
-                    f"🔹 Found ToolsView inside dock: {tools_view} (updating self._view)")
+                print(f"🔹 Found ToolsView inside dock: {tools_view} "
+                      f"(updating self._view)")
                 self._view = tools_view
             else:
-                print(
-                    "⚠️ ToolsView instance not found inside dock widget — keeping dock_widget as self._view")
+                print("⚠️ ToolsView instance not found inside dock widget — "
+                      "keeping dock_widget as self._view")
                 self._view = dock_widget
 
             # Reconnect signals now that we have the real live wrapper
@@ -146,7 +146,8 @@ class MayaToolsController:
 
             print(f"Final self.view inside deferred: {self._view}")
 
-        # schedule it and return nothing — the deferred callback will update self._view
+        # schedule it and return nothing — the deferred callback will update
+        # self._view
         cmds.evalDeferred(_do_tab, lowestPriority=True)
         return None
 
@@ -197,7 +198,6 @@ class MayaToolsController:
 
         self._initialize_registry()
         self._initialize_view()
-        print(f'Emitting signal from {self.view}...5')
         self.view.refresh_clicked.emit()
 
     def _refresh_view(self):
