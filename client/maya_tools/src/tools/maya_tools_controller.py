@@ -48,7 +48,6 @@ class MayaToolsController:
 
     @property
     def view_name(self):
-        print(f'Getting view_name from view: {self.view}...')
         return self.view.objectName()
     # endregion
 
@@ -56,7 +55,6 @@ class MayaToolsController:
     def install_tools(self):
         print('Installing tools...')
         self._initialize_registry_and_view()
-        self.view.refresh_clicked.emit()
     # endregion
 
     # region Private Methods
@@ -65,21 +63,10 @@ class MayaToolsController:
         Ask the view to remove all of its tabs and recreate them
         Returns:
         """
-        print('Adding view tabs from registry...')
         for toolbox_name, tools in registry.tools.items():
             self.view.add_tools_tab(toolbox_name, tools)
 
-    def _dock_view_old(self):
-        print(f'Docking view: {self.view}...')
-        # Nuke workspaceControl
-        workspace_control = f'{self.view_name}WorkspaceControl'
-        # Defer docking commands so Maya has time to create the
-        # workspaceControl
-        cmds.evalDeferred(lambda: tab_workspace(workspace_control),
-                          lowestPriority=True)
-
     def _dock_view(self):
-        print(f'Docking view: {self.view}...')
         workspace_control = f"{self.view_name}WorkspaceControl"
 
         def _do_tab():
@@ -87,69 +74,50 @@ class MayaToolsController:
             tab_workspace(workspace_control)
 
             from maya import OpenMayaUI as omui
-            from shiboken2 import wrapInstance, getCppPointer
-            from qtpy import QtWidgets
+            from shiboken2 import wrapInstance
+            from qtpy.QtWidgets import QWidget
 
             ptr = omui.MQtUtil.findControl(workspace_control)
             if not ptr:
-                print(f"⚠️ Could not find workspace control: "
-                      f"{workspace_control}")
                 return
 
             # Maya's control is a QWidget we can wrap
-            dock_widget = wrapInstance(int(ptr), QtWidgets.QWidget)
+            dock_widget = wrapInstance(int(ptr), QWidget)
 
             # Try to find the actual ToolsView instance inside that dock
             # Option A: search by class
             tools_view = None
+            view_class = type(self._view)
             try:
-                from maya_tools.src.tools.view.tools_view import ToolsView
-                tools_view = dock_widget.findChild(ToolsView)
+                tools_view = dock_widget.findChild(view_class)
             except Exception:
                 tools_view = None
 
             # Option B: fallback to any child matching some property/name
             if tools_view is None:
                 # search all children for something that looks like your view
-                for c in dock_widget.findChildren(QtWidgets.QWidget):
+                for c in dock_widget.findChildren(QWidget):
                     # you can use objectName or other heuristics
-                    if c.objectName() == self._view_default_name or c.metaObject().className().endswith(
-                            "ToolsView"):
+                    if any([c.objectName() == self._view_default_name,
+                            c.metaObject().className().endswith(
+                                    view_class.__name__)]):
                         tools_view = c
                         break
 
             # If found, update the reference; otherwise keep dock_widget as
             # the known parent
             if tools_view:
-                print(f"🔹 Found ToolsView inside dock: {tools_view} "
-                      f"(updating self._view)")
                 self._view = tools_view
             else:
-                print("⚠️ ToolsView instance not found inside dock widget — "
-                      "keeping dock_widget as self._view")
                 self._view = dock_widget
 
             # Reconnect signals now that we have the real live wrapper
-            try:
-                # either reconnect using stored mapping or explicit connection
-                self._signals_to_slots = {
-                    self.view.refresh_clicked: self._refresh_view}
-                connect_signals_to_slots(self._signals_to_slots)
-                print("✅ Signals reconnected.")
-            except Exception as e:
-                # safe fallback
-                try:
-                    self.view.refresh_clicked.connect(self._refresh_view)
-                    print("✅ refresh_clicked connected (fallback).")
-                except Exception:
-                    print("❌ Failed to connect refresh_clicked:", e)
+            self._signals_to_slots = {
+                self.view.refresh_clicked: self._refresh_view}
+            connect_signals_to_slots(self._signals_to_slots)
 
-            print(f"Final self.view inside deferred: {self._view}")
-
-        # schedule it and return nothing — the deferred callback will update
-        # self._view
+        # schedule the tabbing
         cmds.evalDeferred(_do_tab, lowestPriority=True)
-        return None
 
     def _delete_view(self):
         workspace_control = f'{self._view_default_name}WorkspaceControl'
@@ -159,7 +127,6 @@ class MayaToolsController:
         self._view = None
 
     def _initialize_registry(self):
-        print('Initializing registry...')
         self._registry = ToolboxRegistry()
 
     def _initialize_view(self):
@@ -168,12 +135,10 @@ class MayaToolsController:
         Returns:
             Newly created view
         """
-        print('Initializing view...')
         self._view = ToolsView(self._view_default_name,
                                self.session,
                                self.environment_oid,
                                self.kabaret_context_oid)
-        print(f'view: {self.view}')
 
         self._add_view_tabs_from_registry(self.registry)
 
@@ -181,16 +146,7 @@ class MayaToolsController:
         self.view.show(dockable=True, area='right', floating=False,
                        width=self.TOOL_WIDTH)
 
-        print(f'self.view (before docking: {self.view}')
-
         self._view = self._dock_view()
-
-        print(f'self.view (after docking: {self.view}')
-
-        self.view.refresh_clicked.connect(self._refresh_view)
-
-        print(f'Initialized view: {self.view}')
-        return self.view
 
     def _initialize_registry_and_view(self):
         if self._view:
@@ -202,7 +158,6 @@ class MayaToolsController:
 
     def _refresh_view(self):
         """"""
-        print('Refreshing view...')
         remove_modules_from_packages(module_exceptions='maya_tools_install')
         try:
             self._initialize_registry_and_view()
