@@ -43,7 +43,7 @@ def deferred_install():
     runpy.run_path(
         r"C:\Work\scripts\install_script_packages.py", run_name="__main__")
     from maya_tools.src.tools.maya_tools_install import install
-    install(None, None, None)
+    install()
         
 maya.utils.executeDeferred(deferred_install)
 """

@@ -2,7 +2,7 @@ from maya import cmds
 
 
 
-def add_supa_tools_shelf(name="SupaToolsShelf"):
+def add_maya_tools_shelf(name="MayaToolsShelf"):
     shelf_layout = 'shelfLayout'
     tab_layout = 'tabLayout'
 

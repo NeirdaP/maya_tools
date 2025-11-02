@@ -4,7 +4,7 @@ import sys
 
 # Maya Tools
 from .maya_tools_controller import MayaToolsController
-from maya_tools.src.tools.maya_shelves import add_supa_tools_shelf
+from maya_tools.src.tools.maya_shelves import add_maya_tools_shelf
 
 
 def install(session=None, environment_oid=None, kabaret_context_oid=None):
@@ -14,7 +14,7 @@ def install(session=None, environment_oid=None, kabaret_context_oid=None):
         logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
     logger.addHandler(log_handler)
 
-    add_supa_tools_shelf()
+    add_maya_tools_shelf()
 
     controller = MayaToolsController(session, environment_oid,
                                      kabaret_context_oid)
