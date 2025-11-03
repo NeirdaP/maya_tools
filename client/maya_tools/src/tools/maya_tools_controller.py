@@ -73,6 +73,10 @@ class MayaToolsController:
     def install_tools(self):
         print('Installing tools...')
         self._initialize_registry_and_view()
+
+    def uninstall_tools(self):
+        self._delete_view()
+
     # endregion
 
     # region Private Methods
@@ -85,7 +89,7 @@ class MayaToolsController:
             self.view.add_tools_tab(toolbox_name, tools)
 
     def _dock_view(self):
-        workspace_control = f"{self.view_name}WorkspaceControl"
+        workspace_control = self.workspace_control_name
 
         def _do_tab():
             # ensure workspace control is tabbed
@@ -133,11 +137,21 @@ class MayaToolsController:
         cmds.evalDeferred(_do_tab, lowestPriority=True)
 
     def _delete_view(self):
-        workspace_control = self.workspace_control_name
+        workspace_control = self.workspace_control_default_name
+
         if cmds.workspaceControl(workspace_control, q=True, exists=True):
             print(f"Deleting dock tab: {workspace_control}")
-            cmds.deleteUI(workspace_control)
-        self._view = None
+            cmds.deleteUI(workspace_control, control=True)
+
+        # # Make sure any lingering Qt object is destroyed
+        # if self._view is not None:
+        #     try:
+        #         self._view.setParent(None)
+        #         self._view.deleteLater()
+        #     except Exception as e:
+        #         print(f"⚠️ Failed to delete view safely: {e}")
+        #     finally:
+        #         self._view = None
 
     def _initialize_view(self):
         """
