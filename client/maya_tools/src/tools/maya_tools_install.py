@@ -19,3 +19,10 @@ def install(session=None, environment_oid=None, kabaret_context_oid=None):
     controller = MayaToolsController(session, environment_oid,
                                      kabaret_context_oid)
     controller.install_tools()
+
+
+def uninstall(session=None, environment_oid=None, kabaret_context_oid=None):
+    print('Uninstalling Maya Tools...')
+    controller = MayaToolsController(session, environment_oid,
+                                     kabaret_context_oid)
+    controller.uninstall_tools()
