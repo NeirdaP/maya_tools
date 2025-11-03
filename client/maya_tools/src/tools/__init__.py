@@ -1,4 +1,3 @@
-from .maya_tools_install import install
+from .maya_tools_install import install, uninstall
 
-
-__all__ = ['install',]
+__all__ = ['install', 'uninstall']
