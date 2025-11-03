@@ -10,7 +10,7 @@ from smks_core.src.smks_utils.logging.indent import Indent
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
-from smks_core.src.maya.utils import display_items_uvs
+from smks_core.src.maya.ui import display_items_uvs
 
 from smks_core.src.qt.decorators import show_error_dialog
 
