@@ -1,4 +1,4 @@
-from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
+from smks_core.src.maya.ui import MayaViewFacade
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 
