@@ -2,10 +2,16 @@
 import os
 
 # Core
-from smks_core.src.smks_utils.colors import Color
 from smks_core.src.exceptions import SelectionError
+
+from smks_core.src.pipe import (retrieve_root_data_directory_from_pipe,
+                                DataType, get_default_file_path)
+
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
     set_color_on_transforms, set_outliner_color)
@@ -35,11 +41,10 @@ from smks_core.src.maya.rigging.squash import add_squash_to_selected_transforms
 from smks_core.src.maya.rigging.utils import (
     add_null_parents_to_selected_transforms,
     add_cancel_null_parents_to_selected_transforms)
-from smks_core.src.maya.ui.messages import display_hud_message
-from smks_core.src.pipe.enums import DataType
 
-from smks_core.src.pipe.api import retrieve_asset_data_directory_from_pipe
-from smks_core.src.pipe.file_paths import get_default_file_path
+# Maya - Ui
+from smks_core.src.maya.ui.messages import display_hud_message
+
 
 from smks_core.src.smks_utils.files import prepare_directory
 from smks_core.src.smks_utils.maths import Vector3
@@ -206,7 +211,7 @@ class RiggingDialogController:
     # region Properties
     @property
     def asset_data_directory(self):
-        return retrieve_asset_data_directory_from_pipe()
+        return retrieve_root_data_directory_from_pipe()
 
     @property
     def selected_items(self):
