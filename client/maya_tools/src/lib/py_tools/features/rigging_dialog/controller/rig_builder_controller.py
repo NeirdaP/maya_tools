@@ -2,8 +2,8 @@ from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
-from smks_core.src.maya.naming_conventions.naming_convention_controller import \
-    NamingConventionController
+from smks_core.src.maya.naming_conventions.naming_convention_controller import (
+    NamingConventionController)
 from smks_core.src.maya.nodes.create import update_with_nurbs
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.src.maya.pymel_scene import (get_selected_edges,
@@ -15,7 +15,7 @@ from smks_core.src.maya.rigging.rivet_on_plane import link_to_rivet_on_plane
 from smks_core.src.maya.rigging.riveted_controllers import (
     create_riveted_controllers)
 from smks_core.src.maya.rigging.xforms import snap_items
-from smks_core.src.pipe.api import retrieve_asset_data_directory_from_pipe
+from smks_core.src.pipe import retrieve_root_data_directory_from_pipe
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
@@ -53,7 +53,7 @@ class RigBuilderController(ModelController):
 
     @property
     def asset_data_directory(self):
-        return retrieve_asset_data_directory_from_pipe()
+        return retrieve_root_data_directory_from_pipe()
     # endregion
 
     def create_rivet(self):
