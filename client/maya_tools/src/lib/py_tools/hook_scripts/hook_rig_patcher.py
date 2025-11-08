@@ -26,7 +26,7 @@ from smks_core.src.smks_utils.python.decorators import try_report
 
 # Pymonk - Api
 from pymonk.src.api.constants import LINEUP_SIZE_ATTR
-from pymonk.src.api.facades.pymonk_facade import PymonkFacade
+from pymonk.src.api.pymonk_facade import PymonkFacade
 from pymonk.src.core.maya.assets.maya_asset import MayaAsset
 
 
