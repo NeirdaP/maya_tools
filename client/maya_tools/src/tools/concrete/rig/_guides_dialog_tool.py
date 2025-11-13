@@ -16,6 +16,6 @@ class GuideDialogTool(AMTool):
 
     def run(self):
         super().run()
-        from smks_core.src.qt.dialogs import guides_dialog
+        from smks_core.src.pymel.ui import guides_dialog
         ui = guides_dialog.GuidesWidget()
         ui.show()

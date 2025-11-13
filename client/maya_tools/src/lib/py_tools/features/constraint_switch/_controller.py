@@ -1,8 +1,7 @@
 # Core
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.rigging.constraint_switches import (
-    add_constraint_switch)
+from smks_core.src.pymel.core.utils import add_constraint_switch
 from smks_core.src.smks_utils.python.properties import model_property
 
 # Maya Tools

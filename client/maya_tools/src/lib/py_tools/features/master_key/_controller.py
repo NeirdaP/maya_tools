@@ -7,7 +7,7 @@ from smks_core.src.maya.history import make_interesting
 from smks_core.src.maya.nodes.attributes.constants import DISPLAY_TYPES
 from smks_core.src.maya.nodes.utils import lock_nodes
 from smks_core.src.maya.nodes.xforms.cmds import get_all_transforms
-from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+from smks_core.src.pymel.core.nodes.selection import (get_selected_transforms,
                                             get_selected_items)
 
 # Core - Python

@@ -1,8 +1,6 @@
 # Core
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.pymel_scene import get_selected_joints
-from smks_core.src.maya.rigging.add_bend_and_stretch import (
-    add_bend_and_stretch)
+
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 
 # Maya Tools
@@ -12,6 +10,10 @@ from maya_tools.src.lib.py_tools.features.bend_and_stretch._model import (
     BendAndStretchModel)
 from maya_tools.src.lib.py_tools.features.bend_and_stretch._view import (
     BendAndStretchMayaWidget)
+
+from smks_core.src.pymel.core.nodes.selection import get_selected_joints
+from smks_core.src.pymel.core.add_bend_and_stretch import (
+    add_bend_and_stretch)
 
 
 class BendAndStretchController(BaseMVCController):

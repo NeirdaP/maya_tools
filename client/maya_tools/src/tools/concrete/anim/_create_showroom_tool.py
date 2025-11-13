@@ -17,7 +17,7 @@ class CreateShowroomTool(AMTool):
 
     def run(self):
         """Run Tool."""
-        from smks_core.src.maya.td import showroom
+        from smks_core.src.pymel.core import showroom
         from smks_core.src.qt.dialogs.input_dialogs.name_pattern_input_dialog\
             import NamePatternInputDialog
         import pymel.core as pm
