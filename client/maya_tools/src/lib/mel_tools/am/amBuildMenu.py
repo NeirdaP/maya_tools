@@ -1,9 +1,12 @@
 import os
+
+from maya import mel
+
+from smks_core.src.maya.ui.panels import get_maya_main_window_name
 from smks_core.src.smks_utils.logging import LOGGER
 
 
 def _exec_mel(path):
-    import maya.mel as mel
     LOGGER.info("exec %r", path)
     mel.eval('source "%s";' % path)
 
@@ -12,8 +15,10 @@ def run():
     import pymel.core as pm
     from . import ui
 
-    MainMayaWindow = pm.language.melGlobals['gMainWindow']
-    LOGGER.debug('MainMayaWindow: %s', MainMayaWindow)
+    # main_maya_window = pm.language.melGlobals['gMainWindow']
+    main_maya_window = get_maya_main_window_name()
+
+    LOGGER.info(f'{main_maya_window=}')
 
     amMenu = 'amMenu'
 
@@ -23,7 +28,7 @@ def run():
         pm.deleteUI(amMenu, menu=True)
         LOGGER.debug('amMenu deleted')
 
-    amMenu = pm.menu(amMenu, parent=MainMayaWindow, to=True)
+    amMenu = pm.menu(amMenu, parent=main_maya_window, to=True)
 
     menus = dict()
 
