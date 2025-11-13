@@ -1,6 +1,7 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
+
 class ResetSkinTool(AMTool):
     """
     <p>
@@ -22,6 +23,6 @@ class ResetSkinTool(AMTool):
 
     def run(self):
         super().run()
-        from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-            reset_skin_cluster_from_selection)
+        from smks_core.src.pymel.core.nodes.dg.skin_clusters import \
+            reset_skin_cluster_from_selection
         reset_skin_cluster_from_selection()
