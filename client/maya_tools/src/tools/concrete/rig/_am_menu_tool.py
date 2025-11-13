@@ -15,6 +15,6 @@ class AMMenuTool(AMTool):
 
     def run(self):
         super().run()
-        from smks_core.tests import run
+        from maya_tools.src.lib.mel_tools.am.amBuildMenu import run
         run()
         print("Done")
