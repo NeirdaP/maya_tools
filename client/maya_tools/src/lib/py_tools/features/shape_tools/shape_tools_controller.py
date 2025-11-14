@@ -6,15 +6,15 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.maya.ui import MayaViewFacade
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
-    get_items_ghost_shapes)
+from smks_core.src.pymel.core.nodes.dag.shapes.utils import \
+    get_items_ghost_shapes
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.exceptions\
     import ShapeNameAlreadyExistsError
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
     store_curve_script)
 
-from smks_core.src.maya.nodes.utils import build_curve
-from smks_core.src.maya.pymel_scene import select_items, get_selected_items
+from smks_core.src.pymel.core.utils import build_curve
+from smks_core.src.pymel.core.nodes.selection import select_items, get_selected_items
 from smks_core.src.maya.rigging.script_curve import get_curve_script
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog

@@ -1,8 +1,8 @@
 from qtpy.QtWidgets import QGroupBox, QVBoxLayout, QComboBox
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.pymel_scene import select_items
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_shapes
+from smks_core.src.pymel.core.nodes.selection import select_items
+from smks_core.src.pymel.core.utils import get_shapes
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 
 

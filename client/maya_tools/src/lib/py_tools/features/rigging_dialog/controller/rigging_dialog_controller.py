@@ -12,12 +12,14 @@ from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.facades.maya_build_facade import MayaBuildFacade
+from smks_core.src.pymel.core.maya_build_facade import MayaBuildFacade
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
     set_color_on_transforms, set_outliner_color)
-from smks_core.src.maya.nodes.dag.shapes.utils import scale_items_shapes
 from smks_core.src.maya.nodes.naming.utils import filter_name
-from smks_core.src.maya.nodes.utils import (show_jo_on_selected_joints,
+from smks_core.src.pymel.core.utils import (select_cvs,
+                                            export_shape_data_from_selection,
+                                            import_shape_data_from_selection,
+                                            show_jo_on_selected_joints,
                                             hide_jo_on_selected_joints,
                                             show_laxis_on_selected_transform,
                                             hide_laxis_on_selected_transforms,
@@ -26,21 +28,19 @@ from smks_core.src.maya.nodes.utils import (show_jo_on_selected_joints,
                                             set_template_display_on_selected_transform,
                                             set_reference_display_on_selected_transform,
                                             create_curve, create_joints,
-                                            create_both, select_cvs,
-                                            export_shape_data_from_selection,
-                                            import_shape_data_from_selection)
-from smks_core.src.maya.pymel_scene import (get_selected_items,
+                                            create_both, scale_items_shapes,
+                                            create_curve_from_transforms,
+                                            add_cancel_null_parents_to_selected_transforms)
+from smks_core.src.pymel.core.nodes.selection import (get_selected_items,
                                             get_selected_transforms,
                                             get_selected_items_of_type,
                                             get_selected_components,
                                             get_last_selected_ffd,
                                             get_selected_curves, select_items)
-from smks_core.src.maya.rigging.curve_tools import create_curve_from_transforms
 from smks_core.src.maya.rigging.smart_create import Mode
-from smks_core.src.maya.rigging.squash import add_squash_to_selected_transforms
-from smks_core.src.maya.rigging.utils import (
-    add_null_parents_to_selected_transforms,
-    add_cancel_null_parents_to_selected_transforms)
+from smks_core.src.pymel.core.squash_rig_builder import add_squash_to_selected_transforms
+from smks_core.src.pymel.core.nodes.utils import \
+    add_null_parents_to_selected_transforms
 
 # Maya - Ui
 from smks_core.src.maya.ui.messages import display_hud_message
@@ -61,8 +61,7 @@ from smks_core.src.user_utils import (get_file_override_user_confirm,
 from maya_tools.src.lib.py_tools.features.rigging_dialog.controller.\
     rig_builder_controller import RigBuilderController
 
-from maya_tools.src.lib.py_tools.features.rigging_dialog.model.\
-    rigging_dialog_model import RiggingDialogModel
+from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.\
     rigging_panel_maya_widget import RiggingPanelMayaWidget
 

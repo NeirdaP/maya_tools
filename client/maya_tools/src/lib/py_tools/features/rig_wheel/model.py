@@ -11,7 +11,7 @@ from smks_core.src.smks_utils.maths import SIGNS
 # Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
-from smks_core.src.maya.rigging.rig_wheel import rig_wheel
+from smks_core.src.pymel.core.wheel_rig_builder import rig_wheel
 
 # Core - Models
 from smks_core.src.models.model import BaseMVCModel

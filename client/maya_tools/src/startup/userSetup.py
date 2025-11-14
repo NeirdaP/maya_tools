@@ -3,13 +3,10 @@ from maya import cmds
 
 try:
     from ayon_maya.api import lib
-    from maya_tools.src.tools import install
-
-    def install_maya_tools():
-        install()
+    from maya_tools.src.tools import first_install
 
     if not lib.IS_HEADLESS:
-        cmds.evalDeferred(install_maya_tools, lowestPriority=True)
+        cmds.evalDeferred(first_install, lowestPriority=True)
 
 except Exception as e:
     traceback.print_exc()

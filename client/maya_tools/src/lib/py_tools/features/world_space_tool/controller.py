@@ -1,6 +1,6 @@
 from smks_core.src.maya.animation.helpers import (add_world_space_leader,
                                                   remove_world_space_leader)
-from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
+from smks_core.src.pymel.ui.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots

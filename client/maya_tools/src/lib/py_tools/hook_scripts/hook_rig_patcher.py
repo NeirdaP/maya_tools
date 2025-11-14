@@ -13,7 +13,7 @@ from smks_core.src.smks_utils.files import get_constant_from_file_ast
 from smks_core.src.smks_utils.logging import LOGGER, Report, get_
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 

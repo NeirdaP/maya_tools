@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
+from smks_core.src.pymel.core.nodes.dag.shapes.utils import get_ghost_shapes
 
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import (
     BaseMVCMayaWidget, BaseMVCWidget)

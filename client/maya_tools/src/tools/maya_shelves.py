@@ -29,7 +29,7 @@ def add_maya_tools_shelf(name=SHELF_NAME):
     for shelf_layout in cmds.lsUI(type=MayaUIType.SHELF_LAYOUT):
         if shelf_layout.endswith(name):
             try:
-                cmds.deleteUI(shelf_layout)
+                cmds.evalDeferred(lambda l=shelf_layout: cmds.deleteUI(l))
             except RuntimeError:
                 pass
 

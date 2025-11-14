@@ -1,17 +1,25 @@
-from qtpy import QtCore, QtWidgets
+# Qt
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QHBoxLayout, QGroupBox,
+                            QLabel, QListWidget)
 
 # Core
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.create.eye_guide import create_eye_guide
-from smks_core.src.qt import decorators
 from smks_core.src.smks_utils.python.properties import ctrl_property
+
+# Core - Qt
+from smks_core.src.qt import decorators
 from smks_core.src.qt.styles.utils import get_style
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
+# Core - Pymel
+from smks_core.src.pymel.core.utils import create_eye_guide
+
 # Pymonk
 from pymonk.src.core.exceptions.builders import EditUvAlreadyActiveError
 
+# Maya Tools
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
 
 from ..buttons import EditUVsButton
@@ -29,11 +37,11 @@ class EyeModWidget(BaseMVCWidget):
         self._maya_controller = None
 
         self._active = True
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
 
-        self.grid_layout = QtWidgets.QGridLayout()
+        self.grid_layout = QGridLayout()
 
-        self.main_layout = QtWidgets.QVBoxLayout()
+        self.main_layout = QVBoxLayout()
 
         self.icon = SmartIcon('eye')
         self.setWindowIcon(self.icon)
@@ -42,7 +50,7 @@ class EyeModWidget(BaseMVCWidget):
 
         self.create_meshes_button = SmartButton(icon=self.icon)
 
-        h_layout = QtWidgets.QHBoxLayout()
+        h_layout = QHBoxLayout()
 
         self.edit_uvs_button = EditUVsButton(self._toggle_edit_uvs)
 
@@ -53,25 +61,25 @@ class EyeModWidget(BaseMVCWidget):
         self.main_layout.addLayout(h_layout)
 
         # --------------------------------------------------------------------
-        model_layout = QtWidgets.QVBoxLayout()
+        model_layout = QVBoxLayout()
 
         self.options = OptionsGroupBox()
 
-        self.eye_loc_group_box = QtWidgets.QGroupBox('Current Eye Locator')
+        self.eye_loc_group_box = QGroupBox('Current Eye Locator')
 
         model_layout.addWidget(self.options)
         # model_layout.addWidget(self.eye_loc_group_box)
 
         # eye_loc_layout ------------------------------------------------------
-        eye_loc_layout = QtWidgets.QVBoxLayout()
+        eye_loc_layout = QVBoxLayout()
 
         self.eye_loc_group_box.setLayout(eye_loc_layout)
 
-        self.current_eye_loc_label = QtWidgets.QLabel('')
+        self.current_eye_loc_label = QLabel('')
 
-        self.current_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.current_eye_loc_label.setAlignment(Qt.AlignCenter)
 
-        self.model_list_widget = QtWidgets.QListWidget()
+        self.model_list_widget = QListWidget()
 
         eye_loc_layout.addWidget(self.current_eye_loc_label)
         eye_loc_layout.addWidget(self.model_list_widget)

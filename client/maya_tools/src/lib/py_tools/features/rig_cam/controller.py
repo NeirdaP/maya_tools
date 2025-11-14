@@ -1,9 +1,9 @@
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.pymel_scene import (get_selected_items_of_shape_type,
+from smks_core.src.pymel.core.nodes.selection import (get_selected_items_of_shape_type,
                                             get_selected_cameras)
 
-from smks_core.src.maya.rigging.cam import rig_cams
+from smks_core.src.pymel.core.cam_rig_builder import rig_cams
 from smks_core.src.pipe.api import (retrieve_asset_name_from_pipe,
                                     retrieve_bake_set_name_from_pipe)
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots

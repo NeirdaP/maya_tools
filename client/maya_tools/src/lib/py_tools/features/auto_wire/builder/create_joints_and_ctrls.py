@@ -1,10 +1,13 @@
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.attributes.connections import connect_items
-from smks_core.src.maya.nodes.create import create_controller
-from smks_core.src.maya.nodes.xforms.pymel import create_joint
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
+from smks_core.src.pymel.core.utils import create_controller
+from smks_core.src.pymel.core.nodes.dag.dag_node_utils import create_joint
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.utils import add_cancel_null
+from smks_core.src.smks_utils.maths import Vector3
 
 
 def get_sorted_mcv_list(mcv, wire_type):
@@ -214,10 +217,10 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
                 ecv_pos = pm.xform(e, query=True, t=True, ws=True)
                 pm.select(cl=True)
                 my_ctrl = create_controller(core_name=wire_type.lower(),
-                                            shape_preset='Square',
+                                            shape_preset=ShapePreset.SQUARE,
                                             extra_part=extreme_name_list[i],
                                             side=extreme_side[i],
-                                            scale=(0.1, 0.1, 0.1),
+                                            scale=Vector3(0.1, 0.1, 0.1),
                                             shape_direction=(0, 0, 1))
                 my_ctrl.getShape().overrideEnabled.set(1)
                 my_ctrl.getShape().overrideColor.set(get_color_from_pos(e))
@@ -230,9 +233,10 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
     for i, mcv in enumerate(sorted_middle_cvs):
         mcv_pos = pm.xform(mcv, query=True, t=True, ws=True)
         pm.select(cl=True)
-        my_ctrl = create_controller(core_name=wire_name, shape_preset='Square',
+        my_ctrl = create_controller(core_name=wire_name,
+                                    shape_preset=ShapePreset.SQUARE,
                                     extra_part=name_list[i], side=sides[i],
-                                    scale=(0.1, 0.1, 0.1),
+                                    scale=Vector3(0.1, 0.1, 0.1),
                                     shape_direction=(0, 0, 1))
         my_ctrl.getShape().overrideEnabled.set(1)
         my_ctrl.getShape().overrideColor.set(get_color_from_pos(mcv))

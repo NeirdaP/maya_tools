@@ -1,4 +1,4 @@
-from maya_tools.src.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model import RiggingDialogModel
+from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
 
 
 class ModelController(object):

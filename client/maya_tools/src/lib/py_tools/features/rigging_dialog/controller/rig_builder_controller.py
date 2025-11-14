@@ -1,20 +1,20 @@
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
+from smks_core.src.pymel.ui.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
-from smks_core.src.maya.nodes.create import update_with_nurbs
+from smks_core.src.pymel.core.utils import update_with_nurbs
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
-from smks_core.src.maya.pymel_scene import (get_selected_edges,
+from smks_core.src.pymel.core.nodes.selection import (get_selected_edges,
                                             get_selected_transforms,
                                             get_selected_items,
                                             get_selected_joints, select_items)
-from smks_core.src.maya.rigging.rivet import create_rivet
+from smks_core.src.pymel.core.rivet_utils import create_rivet
 from smks_core.src.maya.rigging.rivet_on_plane import link_to_rivet_on_plane
-from smks_core.src.maya.rigging.riveted_controllers import (
+from smks_core.src.pymel.core.riveted_controllers import (
     create_riveted_controllers)
-from smks_core.src.maya.rigging.xforms import snap_items
+from smks_core.src.pymel.core.nodes.dag.utils import snap_items
 from smks_core.src.pipe import retrieve_root_data_directory_from_pipe
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (

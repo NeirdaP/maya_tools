@@ -1,8 +1,12 @@
 import maya.cmds as cmds
 from maya import mel
 import pymel.core as pm
+
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
+from smks_core.src.smks_utils.python import check_type
 
 
 # checking the symmetry of the selected msh using abSymMesh functions
@@ -35,20 +39,27 @@ def get_wire_side(
     mcv_tx = pm.xform(selected_edges, ws=True, t=True, q=True)[0]
 
     if mcv_tx >= tolerance:
-        side = "left"
+        # side = "left"
+        side = SideName.LEFT
     elif mcv_tx <= -tolerance:
-        side = "right"
+        # side = "right"
+        side = SideName.RIGHT
     else:
-        side = "center"
+        # side = "center"
+        side = SideName.CENTER
 
     extra_part = None if wire_type in ("Lip", ) else extra_part
+
+    # check_type(side, SideName)
+    check_type(item_type, RigDagType)
     return naming_convention.get_name(wire_name, item_type, side=side,
                                       extra_part=extra_part)
 
 
 def generate_curve_from_msh(wire_type, selected_edges, wire_name):  # create a simple curve based on the selected edges
     check_wire_name(wire_name)
-    my_wire_name = get_wire_side(wire_type, selected_edges, wire_name, item_type='nurbsCurve')
+    my_wire_name = get_wire_side(wire_type, selected_edges, wire_name,
+                                 item_type=RigDagType.NURBS_CURVE)
     curve_from_msh, curve_node = cmds.polyToCurve(form=3, degree=3, conformToSmoothMeshPreview=0,
                                                   n=my_wire_name)
     cmds.delete(my_wire_name, ch=True)

@@ -1,28 +1,53 @@
 # Standard Libraries
 import logging
 import sys
+import traceback
+
+from smks_core.src.maya.ui.menus import create_custom_menu
+from .constants import CORE_NAME
 
 # Maya Tools
 from .maya_tools_controller import MayaToolsController
 from maya_tools.src.tools.maya_shelves import add_maya_tools_shelf
 
 
-def install(session=None, environment_oid=None, kabaret_context_oid=None):
+# region Public Functions
+def first_install():
     logger = logging.getLogger("maya_tools")
     log_handler = logging.StreamHandler(sys.stdout)
     log_handler.setFormatter(
-        logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
+            logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
     logger.addHandler(log_handler)
 
+    _create_install_menu()
     add_maya_tools_shelf()
 
-    controller = MayaToolsController(session, environment_oid,
-                                     kabaret_context_oid)
-    controller.install_tools()
+    install()
+
+
+def install(session=None, environment_oid=None, kabaret_context_oid=None):
+    try:
+        controller = MayaToolsController(session, environment_oid,
+                                         kabaret_context_oid)
+        controller.install_tools()
+    except Exception:
+        traceback.print_exc()
+        raise
 
 
 def uninstall(session=None, environment_oid=None, kabaret_context_oid=None):
-    print('Uninstalling Maya Tools...')
-    controller = MayaToolsController(session, environment_oid,
-                                     kabaret_context_oid)
-    controller.uninstall_tools()
+    try:
+        print('Uninstalling Maya Tools...')
+        controller = MayaToolsController(session, environment_oid,
+                                         kabaret_context_oid)
+        controller.uninstall_tools()
+    except Exception:
+        traceback.print_exc()
+        raise
+# endregion
+
+
+# region Private Functions
+def _create_install_menu():
+    create_custom_menu(CORE_NAME,[install, uninstall])
+# endregion
