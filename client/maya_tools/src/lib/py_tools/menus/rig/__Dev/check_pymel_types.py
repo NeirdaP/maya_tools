@@ -1,4 +1,4 @@
-from smks_core.src.maya.pymel.virtual_instances.get import check_pymel_types
+from smks_core.src.pymel.core.virtual_instances import check_pymel_types
 
 
 try:
