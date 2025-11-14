@@ -1,7 +1,6 @@
 import traceback
 
 
-
 try:
     print('Attributes')
     from smks_core.src.qt.dialogs.attributes_maya_widget import AttributesMayaWidget
