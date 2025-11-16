@@ -13,13 +13,13 @@ from smks_core.src.smks_utils.files import get_constant_from_file_ast
 from smks_core.src.smks_utils.logging import LOGGER, Report, get_
 
 # Core - Maya - Nodes
-from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
+                                                             get_reset_data_dict)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 
 # Core - Maya - Rigging
-from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
-                                                         store_reset_data)
+from smks_core.src.maya.rigging.reset_attributes import (store_reset_data)
 
 # Core - Python
 from smks_core.src.smks_utils.python.decorators import try_report

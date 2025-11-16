@@ -10,8 +10,8 @@ from smks_core.src.pymel.core.nodes.selection import (get_selected_edges,
                                             get_selected_transforms,
                                             get_selected_items,
                                             get_selected_joints, select_items)
-from smks_core.src.pymel.core.rivet_utils import create_rivet
-from smks_core.src.maya.rigging.rivet_on_plane import link_to_rivet_on_plane
+from smks_core.src.pymel.core.rivet_utils import (create_rivet,
+                                                  link_to_rivet_on_plane)
 from smks_core.src.pymel.core.riveted_controllers import (
     create_riveted_controllers)
 from smks_core.src.pymel.core.nodes.dag.utils import snap_items

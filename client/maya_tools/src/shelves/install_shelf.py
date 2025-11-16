@@ -8,7 +8,7 @@ from smks_core.src.maya.ui.shelves.maya_shelf import MayaShelf
 from pymonk.src.api.run import run_pymonk
 
 # Maya_Tools - Shelves
-from maya_tools.src.shelves.create_shelf import _refresh
+from .create_shelf import _refresh
 
 
 class InstallShelf(MayaShelf):

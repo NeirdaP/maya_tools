@@ -19,5 +19,5 @@ class ColorsUiTool(AMTool):
     def run(self):
         super().run()
         import pymel.core as pm
-        from smks_core.src.maya.rigging.display import set_auto_color
+        from smks_core.src.pymel.core.utils import set_auto_color
         set_auto_color(pm.ls(sl=True))

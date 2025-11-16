@@ -1,13 +1,18 @@
 import pymel.core as pm
 
+# Core - Maths
+from smks_core.src.smks_utils.maths import Vector3
+
+# Core - Maya
 from smks_core.src.maya.nodes.attributes.connections import connect_items
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
-from smks_core.src.pymel.core.utils import create_controller
-from smks_core.src.pymel.core.nodes.dag.dag_node_utils import create_joint
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.utils import add_cancel_null
-from smks_core.src.smks_utils.maths import Vector3
+
+# Core - Pymel
+from smks_core.src.pymel.core.utils import create_controller
+from smks_core.src.pymel.core.nodes.dag.dag_node_utils import create_joint
 
 
 def get_sorted_mcv_list(mcv, wire_type):

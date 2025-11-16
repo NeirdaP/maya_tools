@@ -28,9 +28,10 @@ from smks_core.src.pymel.core.utils import (select_cvs,
                                             set_template_display_on_selected_transform,
                                             set_reference_display_on_selected_transform,
                                             create_curve, create_joints,
-                                            create_both, scale_items_shapes,
+                                            create_both,
                                             create_curve_from_transforms,
                                             add_cancel_null_parents_to_selected_transforms)
+from smks_core.src.pymel.core.nodes.dag.shapes.utils import scale_items_shapes
 from smks_core.src.pymel.core.nodes.selection import (get_selected_items,
                                             get_selected_transforms,
                                             get_selected_items_of_type,
