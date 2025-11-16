@@ -1,2 +1,2 @@
 """Package declaring AYON addon 'maya_tools' version."""
-__version__ = "3.2.2"
+__version__ = "3.2.3"
