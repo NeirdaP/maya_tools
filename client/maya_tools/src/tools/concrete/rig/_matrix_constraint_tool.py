@@ -24,6 +24,6 @@ class MatrixConstraintTool(AMTool):
     def run(self):
         super().run()
         from smks_core.src.qt.dialogs.matrix_constraint_dialog import (
-            MatrixConstraintWidget)
-        ui = MatrixConstraintWidget()
+            MatrixConstraintMayaWidget)
+        ui = MatrixConstraintMayaWidget()
         ui.show()
