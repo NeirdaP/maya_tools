@@ -59,21 +59,22 @@ class RigBuilderController(ModelController):
     def create_rivet(self):
         """Create an item that will stick between two given edges."""
         self.model.set_edges(get_selected_edges())
-        LOGGER.info(f'{get_(1)}self.edges: {self.edges}')
-        LOGGER.info(f'{get_(1)}self.item_ref_position: '
-                     f'{self.item_ref_position}')
-        LOGGER.info(f'{get_(1)}self.shape_type: {self.shape_type}')
+        LOGGER.debug(f'{get_(1)}self.edges: {self.edges}')
+        LOGGER.debug(f'{get_(1)}self.item_ref_position: '
+                     f'{self.ref_position_item}')
+        LOGGER.debug(f'{get_(1)}self.shape_type: {self.shape_type}')
 
-        name_dialog = NameInputDialog(parent=self)
+        name_dialog = NameInputDialog(parent=self.view)
         if not name_dialog.exec_():
             raise RuntimeError('Aborted by user.')
         LOGGER.debug('Creating rivet...')
+        LOGGER.debug(f'{self.ref_position_item_name=}')
         create_rivet(edges=self.edges,
                      transform_type=self.transform_type,
                      shape_type=self.shape_type,
                      shape_preset=self.shape_preset,
                      shape_direction=self.aim_axis,
-                     item_ref_position=str(self.item_ref_position),
+                     ref_position_item=self.ref_position_item_name,
                      check_twist=self.check_twist,
                      name=name_dialog.textValue(),
                      delete_tmp_curves=self.delete_tmp_curves,
@@ -88,7 +89,7 @@ class RigBuilderController(ModelController):
         """
         self.model.set_edges(get_selected_edges())
         LOGGER.debug('Creating riveted controller...')
-        name_dialog = NameInputDialog(parent=self)
+        name_dialog = NameInputDialog(parent=self.view)
 
         if not name_dialog.exec_():
             raise RuntimeError('Aborted by user.')
@@ -97,7 +98,7 @@ class RigBuilderController(ModelController):
                                    shape_type=self.shape_type,
                                    shape_preset=self.shape_preset,
                                    shape_direction=self.aim_axis,
-                                   item_ref_position=self.ref_item,
+                                   ref_position_item=self.ref_position_item_name,
                                    core_name=name_dialog.textValue(),
                                    cancel_null=self.cancel_null)
 

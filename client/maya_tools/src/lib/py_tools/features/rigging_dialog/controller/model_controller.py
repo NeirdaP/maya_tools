@@ -1,3 +1,5 @@
+from pymel.core.nodetypes import Transform
+
 from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
 
 
@@ -101,7 +103,7 @@ class ModelController(object):
 
     @property
     def ref_item(self):
-        return self.model.item_ref_position
+        return self.model.ref_position_item
 
     @property
     def scale_vec(self):
@@ -124,8 +126,15 @@ class ModelController(object):
         return self.model.transform_type
 
     @property
-    def item_ref_position(self):
-        return self.model.item_ref_position
+    def ref_position_item(self) -> Transform | None:
+        return self.model.ref_position_item
+
+    @property
+    def ref_position_item_name(self) -> str | None:
+        ref_position_item = self.ref_position_item
+        if not ref_position_item:
+            return None
+        return str(self.ref_position_item)
 
     @property
     def rivet_suffix(self):
