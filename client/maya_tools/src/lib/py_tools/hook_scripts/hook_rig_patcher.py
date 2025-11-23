@@ -25,9 +25,9 @@ from smks_core.src.maya.rigging.reset_attributes import (store_reset_data)
 from smks_core.src.smks_utils.python.decorators import try_report
 
 # Pymonk - Api
-from pymonk.src.api.constants import LINEUP_SIZE_ATTR
-from pymonk.src.api.pymonk_facade import PymonkFacade
-from pymonk.src.core.maya.assets.maya_asset import MayaAsset
+from pymonk.src.maya.constants import LINEUP_SIZE_ATTR
+from pymonk.src.maya.pymonk_facade import PymonkFacade
+from pymonk.src.maya.assets import MayaAsset
 
 
 class HookRigPatcher:

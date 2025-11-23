@@ -27,5 +27,5 @@ class PymonkRiggingDialogTool(AMTool):
 
     def run(self):
         """Run Tool."""
-        from pymonk.src.api.run import run_pymonk
+        from pymonk.src.utils import run_pymonk
         run_pymonk()

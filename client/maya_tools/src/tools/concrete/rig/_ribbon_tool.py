@@ -23,7 +23,9 @@ class RibbonTool(AMTool):
         from smks_core.src.maya.rigging.switch_kinematics import get_limb
 
         # Pymonk
-        from pymonk.src import PymonkMayaFacade, RibbonRigBuilder
+        from pymonk.src.maya.pymonk_maya_facade import PymonkMayaFacade
+        from pymonk.src.maya.builders.rig_builders.ribbon_rig_builder import (
+            RibbonRigBuilder)
 
         pymonk_controller = PymonkMayaFacade()
         selected_limb_models = pymonk_controller.selected_limb_models

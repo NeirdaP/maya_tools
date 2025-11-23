@@ -5,7 +5,7 @@ from maya import cmds
 from smks_core.src.maya.ui.shelves.maya_shelf import MayaShelf
 
 # Pymonk
-from pymonk.src.api.run import run_pymonk
+from pymonk.src.utils import run_pymonk
 
 # Maya_Tools - Shelves
 from .create_shelf import _refresh

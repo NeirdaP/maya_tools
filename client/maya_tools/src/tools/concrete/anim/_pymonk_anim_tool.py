@@ -25,5 +25,5 @@ class PymonkAnimTool(AMTool):
 
     def run(self):
         """Run Tool."""
-        from pymonk.src.api.run import run_pymonk_anim
+        from pymonk.src.utils import run_pymonk_anim
         self.controller = run_pymonk_anim()

@@ -3,7 +3,7 @@ from pymonk.src.controllers.view_controllers.pymonk_view_controller import (
 from pymonk.src.core.enums.pymonk_enum import PymonkEnum
 from pymonk.src.core.exceptions.builders import EyeLocSelectionError
 from pymonk.src.core.limbs.settings.utils import get_limb_settings
-from pymonk.src.core.maya.limb_tools import add_child_limb
+from pymonk.src.maya.limb_tools import add_child_limb
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent

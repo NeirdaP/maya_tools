@@ -29,10 +29,9 @@ class PycoeurDialogTool(AMTool):
     def run(self):
         """Run Tool."""
         import warnings
-        from pymonk.src import PymonkModel
-        from pymonk.src.views import (
-            PycoeurMayaWidget)
-        from pymonk.src import (
+        from pymonk.src.models.pymonk_model import PymonkModel
+        from pymonk.src.views.pycoeur_maya_widget import PycoeurMayaWidget
+        from pymonk.src.controllers.pycoeur_main_controller import (
             PycoeurMainController)
         from smks_core.src.exceptions import UserCancelledWarning
 
