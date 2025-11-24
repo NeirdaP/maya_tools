@@ -5,60 +5,55 @@ from smks_core.src.maya.ui.enums import MayaUIType
 
 
 def add_maya_tools_shelf(name=SHELF_NAME):
+    """Safely delete and recreate the Maya Tools shelf during startup."""
 
-    shelf = ''
-    main_shelf_layout = 'ShelfLayout'
-    shelf_layouts = cmds.lsUI(type=MayaUIType.SHELF_LAYOUT)
+    # ------------------------------------------------------------
+    # Internal function for the actual creation (deferred)
+    # ------------------------------------------------------------
+    def _create_shelf():
+        # Make sure main shelf tab layout exists
+        main_shelf_layout = "ShelfLayout"
+        if not cmds.shelfTabLayout(main_shelf_layout, exists=True):
+            cmds.ToggleShelf()
 
-    # if not shelf_layouts:
-    #     cmds.ToggleShelf()
+        # Create shelf
+        if cmds.shelfLayout(name, exists=True):
+            # Should never happen because we deferred deletes,
+            # but safety first
+            cmds.deleteUI(name)
 
-    # Make sure the ShelfTabLayout exists
-    if not cmds.shelfTabLayout(main_shelf_layout, exists=True):
-        cmds.ToggleShelf()
+        shelf = cmds.shelfLayout(name, parent=main_shelf_layout)
 
-    # for shelf_layout in cmds.lsUI(type=MayaUIType.TAB_LAYOUT):
-    #     if SHELF_NAME in shelf_layout:
-    #         shelf = shelf_layout
-    #         break
-    #
-    # if shelf:
-    #     cmds.deleteUI(shelf)
+        # Add buttons
+        settings = [
+            {
+                "label": f"Install{CORE_NAME}",
+                "annotation": "Install Maya Tools",
+                "image1": "commandButton.png",
+                "command": "from maya_tools.src.tools import install; install();",
+            },
+            {
+                "label": f"Uninstall{CORE_NAME}",
+                "annotation": "Uninstall Maya Tools",
+                "image1": "commandButton.png",
+                "command": "from maya_tools.src.tools import uninstall; uninstall();",
+            },
+        ]
 
-    # Delete any existing shelf with our name
-    for shelf_layout in cmds.lsUI(type=MayaUIType.SHELF_LAYOUT):
+        for s in settings:
+            cmds.shelfButton(parent=shelf, sourceType="python", **s)
+
+        print(f"✅ Shelf created: {shelf}")
+        return shelf
+
+    # ------------------------------------------------------------
+    # Defer: delete any existing shelf with our name
+    # ------------------------------------------------------------
+    for shelf_layout in cmds.lsUI(type=MayaUIType.SHELF_LAYOUT) or []:
         if shelf_layout.endswith(name):
-            try:
-                cmds.evalDeferred(lambda l=shelf_layout: cmds.deleteUI(l))
-            except RuntimeError:
-                pass
+            cmds.evalDeferred(lambda l=shelf_layout: cmds.deleteUI(l))
 
-    cmds.refresh(suspend=False)
-
-    # ✅ Create the new shelf under the main ShelfTabLayout
-    shelf = cmds.shelfLayout(name, parent=main_shelf_layout)
-
-    for tab_layout in cmds.lsUI(type=MayaUIType.TAB_LAYOUT):
-        if SHELF_NAME in tab_layout:
-            shelf = cmds.shelfLayout(name, parent=tab_layout)
-
-    settings = [
-        {'label': f'Install{CORE_NAME}',
-         'annotation': 'Install Maya Tools',
-         'image1': 'commandButton.png',
-         'command': 'from maya_tools.src.tools import install; install();'},
-        {'label'  : f'Uninstall{CORE_NAME}',
-         'annotation': 'Uninstall Maya Tools',
-         'image1' : 'commandButton.png',
-         'command': 'from maya_tools.src.tools import uninstall; '
-                    'uninstall();'},
-    ]
-
-    for settings_dict in settings:
-        cmds.shelfButton(sourceType="python", parent=shelf, **settings_dict)
-
-    if not shelf_layouts:
-        cmds.ToggleShelf()
-
-    print(f"✅ Shelf created: {shelf}")
-    return shelf
+    # ------------------------------------------------------------
+    # Defer creation AFTER deletion
+    # ------------------------------------------------------------
+    cmds.evalDeferred(lambda: _create_shelf())
