@@ -4,7 +4,7 @@ import pymel.core as pm
 from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Maya
-from smks_core.src.maya.nodes.attributes.connections import connect_items
+from smks_core.src.maya.nodes.utils import connect_items
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
