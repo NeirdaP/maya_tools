@@ -1,15 +1,42 @@
+# Standard Libraries
 from pathlib import Path
 
+# Core
+from smks_core.src.exceptions import SelectionError
+
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 
+# Core - Maya
+from smks_core.src.maya.nodes.attributes.connections import (
+    get_connected_elements)
+from smks_core.src.maya.nodes.naming.utils import get_base_name
+
+# Core - controllers
+from smks_core.src.shared_controllers.skin_view_controller import (
+    SkinViewController)
+
+# Core - Pymel
+from smks_core.src.pymel.core.utils import (
+    create_unique_skin_cluster_duplicate, add_skin_cluster_to_geometry)
+
+# Core - Qt
+from smks_core.src.qt.blocks.create_skin_proxy_widget import (
+    SkinProxyNameInputDialog)
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.signals import ItemChange
-from maya_tools.src.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
-    SkinningWidget)
+
+# Pymonk
+from pymonk.src.maya.builders.rig_builders.skin_proxy_builder import (
+    SkinProxyRigBuilder)
+from pymonk.src.maya.limb_models.utils import get_selected_limb_models
+
+# Pymonk - Ui
 from pymonk.src.pymel.ui.skin_view_model import SkinViewModel
-from smks_core.src.shared_controllers.skin_view_controller import (
-    SkinViewController)
+
+# Local Relative Imports (Maya Tools)
+from .dialogs.skinning_dialog import SkinningWidget
 
 
 class SkinningPanelController(SkinViewController):
@@ -69,18 +96,56 @@ class SkinningPanelController(SkinViewController):
         }
         connect_signals_to_slots(self._signals_to_slot)
 
+    @property
+    def selected_limb_models(self):
+        return get_selected_limb_models()
+
     # region Public Methods
     @show_error_dialog
     def create_unique_skin_cluster_duplicate(self):
-        self._model.create_unique_skin_cluster_duplicate()
+        source_item = self.source_item
+        selected_source_skin_cluster = self.selected_source_skin_cluster
+        LOGGER.info(f'{source_item=}')
+        LOGGER.info(f'{selected_source_skin_cluster=}')
+        create_unique_skin_cluster_duplicate(source_item,
+                                             selected_source_skin_cluster)
 
     @show_error_dialog
     def create_new_dest_skin_cluster(self):
-        self._model.create_new_dest_skin_cluster()
+        selected_joints = self.selected_joints
+        if not selected_joints:
+            raise SelectionError('Please select at least one joint to bind a '
+                                 'new SkinCluster to destination geometry.')
+        dest_geometry = self.dest_geometry
+        selected_joints = self.selected_joints
+        add_skin_cluster_to_geometry(dest_geometry, selected_joints)
 
     @show_error_dialog
     def create_skin_proxy(self):
-        self._model.create_skin_proxy()
+        """
+        TODO - Debug
+        Create a skin proxy from the selected joints.
+        """
+        LOGGER.info('Creating skin proxy')
+        selected_items = self.selected_items
+        LOGGER.info(f'{selected_items=}')
+        selected_limb_models = self.selected_limb_models
+        LOGGER.info(f'{selected_limb_models=}')
+
+        name = get_base_name(selected_items[0])
+        my_instance = SkinProxyNameInputDialog(name)
+        if my_instance.exec_():
+            for maya_limb_model in selected_limb_models:
+                limb_settings = get_limb_settings_from_model(maya_limb_model)
+                skin_proxy_builder = SkinProxyRigBuilder(maya_limb_model,
+                                                         limb_settings)
+                skin_proxy_builder.items = get_connected_elements(
+                        'skin_joints')
+                skin_proxy_builder.pre_inter = self._pre_inter
+                skin_proxy_builder.post_inter = self._post_inter
+                skin_proxy_builder.name = my_instance.textValue()
+
+                skin_proxy_builder.build()
 
     @show_error_dialog
     def set_skin_cluster_geometry(self, geometry):
