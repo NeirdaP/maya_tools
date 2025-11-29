@@ -25,3 +25,6 @@
 [submodule "client/maya_tools/src/third_party/dwpicker"]
 	path = client/maya_tools/src/third_party/dwpicker
 	url = https://github.com/DreamWall-Animation/dwpicker.git
+[submodule "client/maya_tools/src/third_party/mikan"]
+	path = client/maya_tools/src/third_party/mikan
+	url = https://github.com/citrus-software/mikan.git
