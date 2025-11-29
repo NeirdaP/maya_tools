@@ -1,5 +1,5 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
-
+from smks_core.src.qt.decorators import show_error_dialog
 
 
 class ResetSkinTool(AMTool):
@@ -21,8 +21,9 @@ class ResetSkinTool(AMTool):
     def color(self):
         return self.ToolColor.GREEN
 
+    @show_error_dialog
     def run(self):
         super().run()
-        from smks_core.src.pymel.core.nodes.dg.skin_clusters import \
-            reset_skin_cluster_from_selection
+        from smks_core.src.pymel.core.nodes.dg.skin_clusters import (
+            reset_skin_cluster_from_selection)
         reset_skin_cluster_from_selection()
