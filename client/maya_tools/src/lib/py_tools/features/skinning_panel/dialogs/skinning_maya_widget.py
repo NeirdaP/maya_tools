@@ -2,9 +2,15 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.smks_utils.python.functions import (
+    get_tool_tip_from_function)
+
+# Core - Maya
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
+# Core - Qt
 from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt import decorators
@@ -14,18 +20,14 @@ from smks_core.src.qt.blocks.create_skin_proxy_widget import (
     CreateSkinProxyWidget)
 from smks_core.src.qt.blocks.save_skin_weights_widget import (
     SaveSkinWeightsWidget)
-
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
-
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
 
 
-class SkinningWidget(MayaWidget):
+class SkinningMayaWidget(MayaWidget):
     """Skinning Dialog"""
 
     ui_name = 'Skinning_Dialog'
@@ -49,6 +51,7 @@ class SkinningWidget(MayaWidget):
     create_skin_proxy_clicked = Signal()
     pre_inter_changed = Signal(float)
     post_inter_changed = Signal(float)
+    aim_vector_changed = Signal(Vector3)
 
     # SaveSkinWeightsWidget
         # SkinExportWidget
@@ -158,4 +161,7 @@ class SkinningWidget(MayaWidget):
 
     def set_post_inter(self, post_inter):
         self._create_skin_proxy_widget.set_post_inter(post_inter)
+
+    def initialize_aim_vector_index(self, index: int):
+        self._create_skin_proxy_widget.initialize_aim_vector_index(index)
     # endregion
