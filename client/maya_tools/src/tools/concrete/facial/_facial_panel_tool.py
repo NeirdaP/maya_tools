@@ -3,7 +3,7 @@ from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
 class FacialPanelTool(AMTool):
-    """<p><h3>Facial Panel Tool</h3></p><br>"""
+    """<p><h3>Facial Panel</h3></p><br>"""
     _icon_name = "facial_dialog"
 
     _model = None
