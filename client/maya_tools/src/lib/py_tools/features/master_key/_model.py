@@ -1,6 +1,6 @@
 # Core
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.enums import DisplayType
+from smks_core.src.maya.core.nodes.attributes.enums import DisplayType
 from smks_core.src.smks_utils.python import check_type
 
 

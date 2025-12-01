@@ -9,7 +9,7 @@ from smks_core.src.exceptions import SelectionError
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.nodes.naming.utils import get_base_name
+from smks_core.src.maya.core.nodes.naming.utils import get_base_name
 
 # Core - controllers
 from smks_core.src.shared_controllers.skin_view_controller import (

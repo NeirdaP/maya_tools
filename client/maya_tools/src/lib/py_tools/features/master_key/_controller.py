@@ -4,9 +4,9 @@ from smks_core.src.smks_utils.logging import LOGGER
 # Core - Maya
 from smks_core.src.maya.display import set_items_display_type
 from smks_core.src.maya.history import make_interesting
-from smks_core.src.maya.nodes.attributes.constants import DISPLAY_TYPES
-from smks_core.src.maya.nodes.utils import lock_nodes
-from smks_core.src.maya.nodes.xforms.cmds import get_all_transforms
+from smks_core.src.maya.core.nodes.attributes.constants import DISPLAY_TYPES
+from smks_core.src.maya.core.nodes.utils import lock_nodes
+from smks_core.src.maya.core.nodes.xforms.cmds import get_all_transforms
 from smks_core.src.pymel.core.nodes.selection import (get_selected_transforms,
                                             get_selected_items)
 

@@ -5,10 +5,10 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.enums import RigModeName

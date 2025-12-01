@@ -23,7 +23,7 @@ class GetHomonymsTool(AMTool):
 
     def run(self):
         super().run()
-        from smks_core.src.maya.nodes.naming.homonyms import sort_homonyms
+        from smks_core.src.maya.core.nodes.naming.homonyms import sort_homonyms
         from smks_core.src.qt.dialogs.info_dialog import InfoDialog
         message = sort_homonyms()
         info_dialog = InfoDialog(message)

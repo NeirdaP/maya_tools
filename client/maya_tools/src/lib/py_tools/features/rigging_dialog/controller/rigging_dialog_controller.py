@@ -13,9 +13,9 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.pymel.core.maya_build_facade import MayaBuildFacade
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import (
     set_color_on_transforms, set_outliner_color)
-from smks_core.src.maya.nodes.naming.utils import filter_name
+from smks_core.src.maya.core.nodes.naming.utils import filter_name
 from smks_core.src.pymel.core.utils import (select_cvs,
                                             export_shape_data_from_selection,
                                             import_shape_data_from_selection,

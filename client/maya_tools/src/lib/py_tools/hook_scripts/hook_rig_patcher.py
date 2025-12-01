@@ -15,8 +15,8 @@ from smks_core.src.smks_utils.logging import LOGGER, Report, get_
 # Core - Maya - Nodes
 from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
                                                              get_reset_data_dict)
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.core.nodes.attributes.lock import lock_attributes
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.reset_attributes import (store_reset_data)

@@ -3,9 +3,9 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds as mc
 
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
-from smks_core.src.maya.nodes.attributes.connections import break_connections
+from smks_core.src.maya.core.nodes.attributes.connections import break_connections
 
 
 class SmartArcsBuilder(object):

@@ -1,5 +1,5 @@
 import os
-from maya import cmds, mel
+from maya import cmds
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
@@ -9,7 +9,7 @@ from smks_core.src.smks_utils.files import get_json_content, write_json_file
 from smks_core.src.maya.animation.utils import (get_selected_time_range,
                                                 get_items_anim_data,
                                                 apply_anim_data_on_item)
-from smks_core.src.maya.nodes.naming.utils import check_item_candidate
+from smks_core.src.maya.core.nodes.naming.utils import check_item_candidate
 
 from smks_core.src.maya.ui.messages import mPrint
 

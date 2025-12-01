@@ -6,7 +6,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QComboBox,
                                QHBoxLayout, QLabel, QLineEdit)
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import  BaseMVCWidget

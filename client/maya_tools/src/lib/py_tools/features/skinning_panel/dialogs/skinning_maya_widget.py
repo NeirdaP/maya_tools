@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.python.functions import (
     get_tool_tip_from_function)
 
 # Core - Maya
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
 # Core - Qt

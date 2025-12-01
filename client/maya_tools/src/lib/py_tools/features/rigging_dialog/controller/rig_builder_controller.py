@@ -5,7 +5,7 @@ from smks_core.src.pymel.ui.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya.naming_conventions.naming_convention_controller import (
     NamingConventionController)
 from smks_core.src.pymel.core.utils import update_with_nurbs
-from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
 from smks_core.src.pymel.core.nodes.selection import (get_selected_edges,
                                             get_selected_transforms,
                                             get_selected_items,

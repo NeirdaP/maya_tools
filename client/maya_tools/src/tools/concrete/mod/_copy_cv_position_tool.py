@@ -25,7 +25,7 @@ class CopyCvPositionTool(AMTool):
     def run(self):
         super().run()
 
-        from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+        from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
         from smks_core.src.maya.rigging.curve_tools import copy_cv_position
         from smks_core.src.maya.scene._selection import (
             get_selected_items_of_shape_type)

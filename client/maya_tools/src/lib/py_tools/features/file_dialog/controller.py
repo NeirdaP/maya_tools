@@ -2,9 +2,9 @@ import traceback
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.file_utils import import_file, reference_file
-from smks_core.src.maya.nodes.attributes.set.pymel import hide_items
-from smks_core.src.maya.nodes.naming.namespaces import (delete_namespace,
-                                                        check_namespace)
+from smks_core.src.maya.core.nodes.attributes.set.pymel import hide_items
+from smks_core.src.maya.core.nodes.naming.namespaces import (delete_namespace,
+                                                             check_namespace)
 from smks_core.src.maya.rigging.facial.connect import (connect_facial,
                                                        parent_set_members)
 from smks_core.src.smks_utils.files import check_file
