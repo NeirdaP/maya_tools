@@ -20,6 +20,8 @@ class SafeDuplicateTool(AMTool):
     def run(self):
         """Run tool."""
         super().run()
-        from smks_core.src.pymel.core.nodes.selection import get_selected_deformables
-        from smks_core.src.pymel.core.nodes.dag.safe_duplicate import safe_duplicates
+        from smks_core.src.pymel.core.nodes.selection import (
+            get_selected_deformables)
+        from smks_core.src.pymel.core.nodes.safe_duplicate import (
+            safe_duplicates)
         safe_duplicates(get_selected_deformables())
