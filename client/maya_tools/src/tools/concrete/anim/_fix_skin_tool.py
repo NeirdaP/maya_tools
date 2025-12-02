@@ -21,6 +21,6 @@ class FixSkinTool(AMTool):
     def run(self):
         """Run Tool."""
         super().run()
-        from smks_core.src.maya.core.nodes.dg.deformers.tools import force_eval
+        from smks_core.src.maya.core.nodes.dg.deformers.utils import force_eval
         force_eval()
         print("Done")
