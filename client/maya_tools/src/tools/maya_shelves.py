@@ -4,6 +4,21 @@ from maya_tools.src.tools.constants import SHELF_NAME, CORE_NAME
 from smks_core.src.maya.ui.enums import MayaUIType
 
 
+INSTALL_KWARGS = {
+    "label": f"Install{CORE_NAME}",
+    "annotation": "Install Maya Tools",
+    "image1": "commandButton.png",
+    "command": "from maya_tools.src.tools import install; install();"
+}
+
+UNINSTALL_KWARGS = {
+    "label": f"Uninstall{CORE_NAME}",
+    "annotation": "Uninstall Maya Tools",
+    "image1": "commandButton.png",
+    "command": "from maya_tools.src.tools import uninstall; uninstall();"
+}
+
+
 def add_maya_tools_shelf(name=SHELF_NAME):
     """Safely delete and recreate the Maya Tools shelf during startup."""
 
@@ -25,23 +40,8 @@ def add_maya_tools_shelf(name=SHELF_NAME):
         shelf = cmds.shelfLayout(name, parent=main_shelf_layout)
 
         # Add buttons
-        settings = [
-            {
-                "label": f"Install{CORE_NAME}",
-                "annotation": "Install Maya Tools",
-                "image1": "commandButton.png",
-                "command": "from maya_tools.src.tools import install; install();",
-            },
-            {
-                "label": f"Uninstall{CORE_NAME}",
-                "annotation": "Uninstall Maya Tools",
-                "image1": "commandButton.png",
-                "command": "from maya_tools.src.tools import uninstall; uninstall();",
-            },
-        ]
-
-        for s in settings:
-            cmds.shelfButton(parent=shelf, sourceType="python", **s)
+        cmds.shelfButton(parent=shelf, sourceType="python", **INSTALL_KWARGS)
+        cmds.shelfButton(parent=shelf, sourceType="python", **UNINSTALL_KWARGS)
 
         print(f"✅ Shelf created: {shelf}")
         return shelf
