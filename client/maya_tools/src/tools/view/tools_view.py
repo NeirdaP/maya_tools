@@ -1,7 +1,6 @@
-from typing import List
 
 # Qtpy
-from qtpy.QtCore import Qt, QSettings, QTimer, Signal
+from qtpy.QtCore import Qt, QSettings, Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QMessageBox
 
 # Maya
@@ -46,6 +45,7 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
 
         self.setLayout(layout)
 
+    # region Public Methods
     def save_ui(self):
         settings = QSettings(parent=self)
         settings.setValue("supa_tools/showRepr", self.showRepr())
@@ -102,33 +102,33 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
         self.message_box.setStandardButtons(QMessageBox.Ok)
         self.message_box.exec_()
 
-    def _run_tool(self, tool: Tool):
-        print(f'Running tool: {tool}...')
-        try:
-            tool.run()
-        except Exception as e:
-            self.error_message(e)
-            raise
-        self.message_box.hide()
-
-    def run_tool(self, tool: Tool):
-        self.wait_message("Processing...")
-        QTimer.singleShot(20, lambda _tool=tool: self._run_tool(_tool))
+    # def _run_tool(self, tool: Tool):
+    #     print(f'Running tool: {tool}...')
+    #     try:
+    #         tool.run()
+    #     except Exception as e:
+    #         self.error_message(e)
+    #         raise
+    #     self.message_box.hide()
+    #
+    # def run_tool(self, tool: Tool):
+    #     self.wait_message("Processing...")
+    #     QTimer.singleShot(20, lambda _tool=tool: self._run_tool(_tool))
 
     def show_action_dialog(self, action_oid):
         pass
+    # endregion
 
     # region Private Methods
-    def _create_scroll_area_with_tools(self, tools: List[Tool]):
+    def _create_scroll_area_with_tools(self, tools: list[Tool]):
         """
+        Create a new ToolsScrollArea containing len(tools) tools.
         Args:
             tools: List of Tool instances.
 
         Returns:
             New QScrollArea widget
         """
-        print(f'Creating a new ToolsScrollArea containing {len(tools)} '
-              f'tools...')
         scroll_area = ToolsScrollArea(parent=self)
         for tool_instance in tools:
             scroll_area.add_widget(ToolWidget(tool_instance, parent=self))
