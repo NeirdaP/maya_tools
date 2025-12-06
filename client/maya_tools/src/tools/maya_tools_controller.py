@@ -7,6 +7,7 @@ from shiboken2 import wrapInstance
 
 from qtpy.QtWidgets import QWidget
 
+from smks_core.src.smks_utils.linguistics.english.enums import Side
 # Core
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 
@@ -121,11 +122,9 @@ class MayaToolsController:
                         tools_view = c
                         break
 
-            # If found, update the reference; otherwise keep dock_widget as
-            # the known parent
-            if tools_view:
+            if tools_view:  # If found, update the reference;
                 self._view = tools_view
-            else:
+            else:  # otherwise keep dock_widget as the known parent.
                 self._view = dock_widget
 
             # Reconnect signals now that we have the real live wrapper
@@ -167,7 +166,7 @@ class MayaToolsController:
         self._add_view_tabs_from_registry(self.registry)
 
         # show the widget (creates workspaceControl asynchronously)
-        self.view.show(dockable=True, area='right', floating=False,
+        self.view.show(dockable=True, area=Side.RIGHT, floating=False,
                        width=self.TOOL_WIDTH)
 
         self._view = self._dock_view()
