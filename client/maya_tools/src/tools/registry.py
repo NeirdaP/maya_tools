@@ -1,7 +1,6 @@
 # Standard Libraries
 import logging
 import os
-import traceback
 from pathlib import Path
 from typing import Type
 
@@ -53,9 +52,8 @@ class ToolboxRegistry:
     def add_project_toolbox(self):
         try:
             project_path = init_project_tools_directory()
-        except NoPipeProjectToolsDirectory:
-            traceback.print_exc()
-            print('Cancelling add_project_toolbox method.')
+        except NoPipeProjectToolsDirectory as e:
+            self.logger.warning(f'{e} -> Cancelling add_project_toolbox method.')
             return None
 
         exceptions = ('_', '.')
