@@ -46,9 +46,6 @@ def get_project_tab_name():
 
 
 def init_project_tools_directory():
-    project_path = cmds.workspace(q=True, rd=True)
-    print(f'{project_path=}')
-
     project_path = retrieve_project_tools_directory_from_pipe()
     prepare_directory(project_path)
 
