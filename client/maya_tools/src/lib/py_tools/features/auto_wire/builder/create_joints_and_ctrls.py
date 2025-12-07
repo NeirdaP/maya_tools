@@ -5,7 +5,7 @@ from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.utils import connect_items
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.utils import add_cancel_null

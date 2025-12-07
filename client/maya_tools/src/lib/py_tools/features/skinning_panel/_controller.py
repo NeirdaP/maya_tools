@@ -27,8 +27,8 @@ from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.signals import ItemChange
 
 # Pymonk
-from pymonk.src.maya.limb_models.utils import get_selected_limb_models
-from pymonk.src.maya.limb_type_tools import get_selected_limbs
+from pymonk.src.maya.limbs.models.utils import get_selected_limb_models
+from pymonk.src.maya.limbs.limb_type_tools import get_selected_limbs
 from pymonk.src.maya.utils import create_asset_and_skin_proxy
 
 # Pymonk - Ui
