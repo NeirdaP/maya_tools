@@ -3,12 +3,13 @@ import logging
 import sys
 import traceback
 
+# Core - Maya - Ui
 from smks_core.src.maya.ui.menus import create_custom_menu
-from .constants import CORE_NAME
 
 # Maya Tools
+from .constants import CORE_NAME
 from .maya_tools_controller import MayaToolsController
-from maya_tools.src.tools.maya_shelves import add_maya_tools_shelf
+from .maya_shelves import add_maya_tools_shelf
 
 
 # region Public Functions
@@ -44,10 +45,15 @@ def uninstall(session=None, environment_oid=None, kabaret_context_oid=None):
     except Exception:
         traceback.print_exc()
         raise
+
+def reinstall():
+    print('Reinstalling Maya Tools...')
+    uninstall()
+    install()
 # endregion
 
 
 # region Private Functions
 def _create_install_menu():
-    create_custom_menu(CORE_NAME,[install, uninstall])
+    create_custom_menu(CORE_NAME,[install, uninstall, reinstall])
 # endregion

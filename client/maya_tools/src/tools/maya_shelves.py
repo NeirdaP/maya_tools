@@ -18,6 +18,18 @@ UNINSTALL_KWARGS = {
     "command": "from maya_tools.src.tools import uninstall; uninstall();"
 }
 
+REINSTALL_KWARGS = {
+    "label": f"Reinstall{CORE_NAME}",
+    "annotation": "Reinstall Maya Tools",
+    "image1": "commandButton.png",
+    "command":
+        """
+        from maya_tools.src.tools import uninstall, install; 
+        uninstall();
+        install();
+        """
+}
+
 
 def add_maya_tools_shelf(name=SHELF_NAME):
     """Safely delete and recreate the Maya Tools shelf during startup."""

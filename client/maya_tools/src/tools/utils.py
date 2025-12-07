@@ -1,8 +1,6 @@
 # Standard Libraries
 import sys
 
-from maya import cmds
-
 from maya_tools.src.tools.abstract.pipe_directories import (
     retrieve_project_tools_directory_from_pipe)
 from smks_core.src.smks_utils.files import prepare_directory
