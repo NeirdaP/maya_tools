@@ -5,6 +5,8 @@ import traceback
 
 # Core - Maya - Ui
 from smks_core.src.maya.ui.menus import create_custom_menu
+from smks_core.src.resources import (get_icon_path_from_name,
+                                     MissingResourceError)
 
 # Maya Tools
 from .constants import CORE_NAME
@@ -55,5 +57,22 @@ def reinstall():
 
 # region Private Functions
 def _create_install_menu():
-    create_custom_menu(CORE_NAME,[install, uninstall, reinstall])
+
+    settings = [("install", install),
+                ("uninstall", uninstall),
+                ("reinstall", reinstall)]
+    commands = []
+    icons = {}
+    for icon_name, func in settings:
+        commands.append(func)
+        print(f"{icon_name=}")
+        print(f"{func=}")
+        try:
+            icon_path = get_icon_path_from_name(icon_name)
+            print(f"{icon_path=}")
+            icons[func] = icon_path
+        except MissingResourceError as e:
+            print(f"Warning: {e}")
+
+    create_custom_menu(CORE_NAME, commands, icons)
 # endregion
