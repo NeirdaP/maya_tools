@@ -1,4 +1,4 @@
-from smks_core.src.maya.core.file_paths import get_scene_full_path
+from smks_core.src.maya.core.file_utils import get_scene_full_path
 
 
 def get_scene_name(queried_part):
