@@ -1,6 +1,9 @@
-from smks_core.src.pipe.path_tools import get_current_project_from_scene_name
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import get_current_user
+
+# Core - Pipe
+from smks_core.src.pipe.path_utils import get_current_project_from_scene_name
 
 # Local relative imports
 from .import path
