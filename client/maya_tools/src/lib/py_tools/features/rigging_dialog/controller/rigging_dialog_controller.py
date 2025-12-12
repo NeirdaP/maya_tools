@@ -4,18 +4,26 @@ import os
 # Core
 from smks_core.src.exceptions import SelectionError
 
-from smks_core.src.pipe import (retrieve_root_data_directory_from_pipe,
-                                DataType, get_default_file_path)
-
+# Core - Utils
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.files import prepare_directory
+from smks_core.src.smks_utils.maths import Vector3
+
+# Core - Pipe
+from smks_core.src.pipe import (retrieve_root_data_directory_from_pipe,
+                                DataType)
 
 # Core - Maya
-from smks_core.src.pymel.core.maya_build_facade import MayaBuildFacade
+from smks_core.src.maya.core.file_utils import get_default_file_path
 from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import (
     set_color_on_transforms, set_outliner_color)
 from smks_core.src.maya.core.nodes.naming.utils import filter_name
+from smks_core.src.maya.rigging.smart_create import Mode
+
+# Core - Pymel
+from smks_core.src.pymel.core.maya_build_facade import MayaBuildFacade
 from smks_core.src.pymel.core.utils import (select_cvs,
                                             export_shape_data_from_selection,
                                             import_shape_data_from_selection,
@@ -38,21 +46,20 @@ from smks_core.src.pymel.core.nodes.selection import (get_selected_items,
                                             get_selected_components,
                                             get_last_selected_ffd,
                                             get_selected_curves, select_items)
-from smks_core.src.maya.rigging.smart_create import Mode
-from smks_core.src.pymel.core.squash_rig_builder import add_squash_to_selected_transforms
-from smks_core.src.pymel.core.nodes.utils import \
-    add_null_parents_to_selected_transforms
+from smks_core.src.pymel.core.squash_rig_builder import (
+    add_squash_to_selected_transforms)
+from smks_core.src.pymel.core.nodes.utils import (
+    add_null_parents_to_selected_transforms)
 
 # Maya - Ui
 from smks_core.src.maya.ui.messages import display_hud_message
 
-
-from smks_core.src.smks_utils.files import prepare_directory
-from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
 from smks_core.src.qt.signals import ItemChange
+
+# Core - User Utils
 from smks_core.src.user_utils import (get_file_override_user_confirm,
                                       get_user_confirm,
                                       get_creation_mode_from_user,
