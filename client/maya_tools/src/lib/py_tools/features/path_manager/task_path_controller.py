@@ -1,5 +1,6 @@
-from maya_tools.src.lib.py_tools.features.file_dialog.file_maya_widget import FileMayaWidget
-from smks_core.src.pipe.path_controller import PathController
+from maya_tools.src.lib.py_tools.features.file_dialog.file_maya_widget import (
+    FileMayaWidget)
+from smks_core.src.maya.ui.path_controller import PathController
 
 
 class TaskPathController(PathController):
