@@ -3,7 +3,7 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.dag.colors.utils import get_rgb_code_from_index
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import get_index_color
+from smks_core.src.maya.core.nodes.dag.shapes.color_utils import get_index_color
 from smks_core.src.pymel.core.utils import get_items_bounding_box
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import get_shapes
 from smks_core.src.maya.core.nodes.naming.utils import get_items_from_name_pattern

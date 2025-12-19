@@ -3,7 +3,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 

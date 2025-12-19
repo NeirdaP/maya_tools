@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.python import check_type
 

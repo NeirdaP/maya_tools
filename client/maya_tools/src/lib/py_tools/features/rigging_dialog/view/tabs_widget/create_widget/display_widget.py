@@ -2,6 +2,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QComboBox,
                             QSizePolicy)
 
+import smks_core.src.pymel.core.nodes.dag.xforms.joints
 from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
@@ -77,7 +78,7 @@ class DisplayWidget(QWidget):
         raise DeprecationWarning('Please use signals instead')
         self._controller = controller
 
-        callback = controller.set_draw_style
+        callback = smks_core.src.pymel.core.nodes.dag.xforms.joints.set_draw_style
         self.draw_style_combo_box.activated.connect(callback)
         self.draw_style_combo_box.setToolTip(get_tool_tip_from_function(callback))
 

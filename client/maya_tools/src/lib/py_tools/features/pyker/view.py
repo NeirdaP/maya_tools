@@ -2,7 +2,7 @@
 from qtpy import QtWidgets
 
 # Core - Maya
-from smks_core.src.maya.enums import MayaSide
+from smks_core.src.maya.core.enums import MayaSide
 
 # Maya Tools
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import (

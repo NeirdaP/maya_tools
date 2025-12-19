@@ -17,8 +17,9 @@ from smks_core.src.pipe import (retrieve_root_data_directory_from_pipe,
 
 # Core - Maya
 from smks_core.src.maya.core.file_utils import get_default_file_path
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import (
-    set_color_on_transforms, set_outliner_color)
+from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (
+    set_outliner_color)
+from smks_core.src.maya.core.nodes.utils import set_color_on_transforms
 from smks_core.src.maya.core.nodes.naming.utils import filter_name
 from smks_core.src.maya.rigging.smart_create import Mode
 
