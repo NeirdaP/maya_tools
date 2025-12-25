@@ -21,8 +21,10 @@ from pymonk.src.core.exceptions.builders import EditUvAlreadyActiveError
 
 # Maya Tools
 from maya_tools.src.lib.py_tools.base_mvc_pattern.view import BaseMVCWidget
+from maya_tools.src.lib.py_tools.features.rig_eye.view.buttons import (
+    EditUVsButton)
 
-from ..buttons import EditUVsButton
+# Local Imports
 from .options_group_box import OptionsGroupBox
 
 
