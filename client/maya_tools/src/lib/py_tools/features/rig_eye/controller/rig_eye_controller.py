@@ -1,16 +1,16 @@
 from pymonk.src.controllers.view_controllers.pymonk_view_controller import (
     PymonkViewController)
-from pymonk.src.core.enums.pymonk_enum import PymonkEnum
 from pymonk.src.core.exceptions.builders import EyeLocSelectionError
-from pymonk.src.core.limbs.settings.utils import get_limb_settings
+from pymonk.src.core.limbs.enums import BuildType
+from pymonk.src.core.limbs.settings.utils import create_limb_settings
 from pymonk.src.maya.limbs.utils import add_child_limb
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.pymel.core.nodes.dag.xforms.utils import \
-    get_distance_between_items
+from smks_core.src.pymel.core.nodes.dag.xforms.utils import (
+    get_distance_between_items)
 from smks_core.src.pymel.ui.utils import display_items_uvs
 
 from smks_core.src.qt.decorators import show_error_dialog
@@ -255,15 +255,15 @@ class RigEyeController(PymonkViewController):
         """
         side = self.ui_side
         LOGGER.info(f'Creating {side} eye...')
-        eye_limb_settings = get_limb_settings(PymonkEnum.EYE)
+        eye_limb_settings = create_limb_settings(BuildType.EYE)
         eye_limb_settings.set_side(side)
         naming_conv_name = self.ui_naming_convention_name
         eye_limb_settings.naming_convention_name = naming_conv_name
         # return asset.structure.add_child_limb(asset.root, eye_limb_settings)
 
         root = self.root  # TODO - Define Later
-        eye_limb = add_child_limb(root_model_name=root.model.name(),
-                                  parent=root, limb_settings=eye_limb_settings)
+        eye_limb = add_child_limb(root.model.name(), eye_limb_settings,
+                                  parent=root)
         return eye_limb
 
     @undoable

@@ -24,7 +24,7 @@ class RibbonTool(AMTool):
 
         # Pymonk
         from pymonk.src.maya.pymonk_maya_facade import PymonkMayaFacade
-        from pymonk.src.maya.builders.rig_builders.ribbon_rig_builder import (
+        from pymonk.src.maya.build.rig_builders.ribbon_rig_builder import (
             RibbonRigBuilder)
 
         pymonk_controller = PymonkMayaFacade()
