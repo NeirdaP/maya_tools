@@ -18,8 +18,8 @@ from smks_core.src.pipe import (retrieve_root_data_directory_from_pipe,
 # Core - Maya
 from smks_core.src.maya.core.file_utils import get_default_file_path
 from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (
-    set_outliner_color)
-from smks_core.src.maya.core.nodes.utils import set_color_on_transforms
+    set_node_outliner_color)
+from smks_core.src.maya.core.nodes.utils import set_transforms_shapes_color
 from smks_core.src.maya.core.nodes.naming.utils import filter_name
 from smks_core.src.maya.rigging.smart_create import Mode
 
@@ -494,11 +494,11 @@ class RiggingDialogController:
         self._maya_builder.create_from_components(base_name)
 
     def _set_selected_items_color(self, color: Color):
-        selected_transforms = self.selected_transforms
-        set_color_on_transforms(selected_transforms, color)
+        selected_transforms = [str(_) for _ in self.selected_transforms]
+        set_transforms_shapes_color(selected_transforms, color)
 
         if self._model.outliner_color_state:
-            set_outliner_color(selected_transforms, color)
+            set_node_outliner_color(selected_transforms, color)
 
     def _set_shapes_scale(self, scale: Vector3):
         scale_items_shapes(self.selected_transforms, scale)
