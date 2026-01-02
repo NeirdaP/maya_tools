@@ -14,7 +14,7 @@ from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 # Core - Pymel
-from smks_core.src.pymel.core.utils import create_eye_guide
+from smks_core.src.pymel.core.utils import create_guide
 
 # Pymonk
 from pymonk.src.core.exceptions.builders import EditUvAlreadyActiveError
@@ -204,5 +204,5 @@ re-inject new UVs back into the main geometries on second click.
         # except:
         #     import traceback
         #     traceback.print_exc()
-        self.create_meshes_button.subscribe(create_eye_guide)
+        self.create_meshes_button.subscribe(create_guide)
         self.options.set_controller(controller)
