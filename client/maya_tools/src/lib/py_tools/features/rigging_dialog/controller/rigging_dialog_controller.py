@@ -1,9 +1,13 @@
+# ─────────────────────────────────────────────────────────────
 # Standard Libraries
 import os
 
+# ─────────────────────────────────────────────────────────────
 # Core
 from smks_core.src.exceptions import SelectionError
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 
+# ─────────────────────────────────────────────────────────────
 # Core - Utils
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import plural
@@ -11,10 +15,12 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.files import prepare_directory
 from smks_core.src.smks_utils.maths import Vector3
 
+# ─────────────────────────────────────────────────────────────
 # Core - Pipe
 from smks_core.src.pipe import (retrieve_root_data_directory_from_pipe,
                                 DataType)
 
+# ─────────────────────────────────────────────────────────────
 # Core - Maya
 from smks_core.src.maya.core.file_utils import get_default_file_path
 from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (
@@ -23,23 +29,25 @@ from smks_core.src.maya.core.nodes.utils import set_transforms_shapes_color
 from smks_core.src.maya.core.nodes.naming.utils import filter_name
 from smks_core.src.maya.rigging.smart_create import Mode
 
+# ─────────────────────────────────────────────────────────────
 # Core - Pymel
 from smks_core.src.pymel.core.maya_build_facade import MayaBuildFacade
-from smks_core.src.pymel.core.utils import (select_cvs,
-                                            export_shape_data_from_selection,
-                                            import_shape_data_from_selection,
-                                            show_jo_on_selected_joints,
-                                            hide_jo_on_selected_joints,
-                                            show_laxis_on_selected_transform,
-                                            hide_laxis_on_selected_transforms,
-                                            show_ro_on_selected_transforms,
-                                            set_normal_display_on_selected_transform,
-                                            set_template_display_on_selected_transform,
-                                            set_reference_display_on_selected_transform,
-                                            create_curve, create_joints,
-                                            create_both,
-                                            create_curve_from_transforms,
-                                            add_cancel_null_parents_to_selected_transforms)
+from smks_core.src.pymel.core.utils import (
+    select_cvs,
+    export_shape_data_from_selection,
+    import_shape_data_from_selection,
+    show_jo_on_selected_joints,
+    hide_jo_on_selected_joints,
+    show_laxis_on_selected_transform,
+    hide_laxis_on_selected_transforms,
+    show_ro_on_selected_transforms,
+    set_normal_display_on_selected_transform,
+    set_template_display_on_selected_transform,
+    set_reference_display_on_selected_transform,
+    create_curve, create_joints,
+    create_both,
+    create_curve_from_transforms,
+    add_cancel_null_parents_to_selected_transforms)
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import scale_items_shapes
 from smks_core.src.pymel.core.nodes.selection import (get_selected_items,
                                             get_selected_transforms,
@@ -52,6 +60,7 @@ from smks_core.src.pymel.core.squash_rig_builder import (
 from smks_core.src.pymel.core.nodes.utils import (
     add_null_parents_to_selected_transforms)
 
+# ─────────────────────────────────────────────────────────────
 # Maya - Ui
 from smks_core.src.maya.ui.messages import display_hud_message
 
@@ -60,12 +69,14 @@ from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.progress_dialog import ProgressDialog
 from smks_core.src.qt.signals import ItemChange
 
+# ─────────────────────────────────────────────────────────────
 # Core - User Utils
 from smks_core.src.user_utils import (get_file_override_user_confirm,
                                       get_user_confirm,
                                       get_creation_mode_from_user,
                                       get_base_name_from_user)
 
+# ─────────────────────────────────────────────────────────────
 # Maya Tools
 from maya_tools.src.lib.py_tools.features.rigging_dialog.controller.\
     rig_builder_controller import RigBuilderController
@@ -77,7 +88,9 @@ from maya_tools.src.lib.py_tools.features.rigging_dialog.view.\
 
 class RiggingDialogController:
 
-    def __init__(self, model: RiggingDialogModel, view: RiggingPanelMayaWidget):
+    def __init__(self,
+                 model: RiggingDialogModel,
+                 view: RiggingPanelMayaWidget):
         self._model = model
         self._view = view
         self._maya_builder = MayaBuildFacade(model)
@@ -107,9 +120,6 @@ class RiggingDialogController:
             view.auto_scale_changed: model.set_auto_scale,
             view.mirror_plane_index_changed: model.set_mirror_plane_index,
 
-            # view.set_shapes_color_clicked: self._maya_builder.set_color,
-            # view.set_shapes_scale_clicked: self._maya_builder.set_shapes_scale,
-
             # UpdateShapeWidget
             view.update_shape_from_preset_clicked:
                 self._update_shape_from_shape_preset,
@@ -128,23 +138,23 @@ class RiggingDialogController:
             view.rig_selected_transforms_clicked:
                 self._rig_selected_transforms,
             view.orient_selected_items_clicked: self._orient_selected_items,
-            view.auto_up_axis_vec_changed        : model.set_auto_up_axis,
-            view.create_nulls_clicked            : add_null_parents_to_selected_transforms,
+            view.auto_up_axis_vec_changed: model.set_auto_up_axis,
+            view.create_nulls_clicked: add_null_parents_to_selected_transforms,
             view.create_cancel_nulls_clicked     :
                 add_cancel_null_parents_to_selected_transforms,
-            view.add_squash_clicked              : add_squash_to_selected_transforms,
+            view.add_squash_clicked: add_squash_to_selected_transforms,
 
             # SnapItemsWidget
-            view.snap_items_clicked              : model.set_snap_targets,
+            view.snap_items_clicked: model.set_snap_targets,
 
             # DisplayWidget
-            view.auto_show_local_axes_changed    : model.set_auto_show_local_axes,
-            view.auto_parent_changed             : model.set_auto_parent,
-            view.auto_orient_changed             : model.set_auto_orient,
-            view.auto_rig_changed                : model.set_auto_rig,
-            view.auto_color_changed              : model.set_auto_color,
-            view.show_joint_orient_clicked       : show_jo_on_selected_joints,
-            view.hide_joint_orient_clicked       : hide_jo_on_selected_joints,
+            view.auto_show_local_axes_changed: model.set_auto_show_local_axes,
+            view.auto_parent_changed: model.set_auto_parent,
+            view.auto_orient_changed: model.set_auto_orient,
+            view.auto_rig_changed: model.set_auto_rig,
+            view.auto_color_changed: model.set_auto_color,
+            view.show_joint_orient_clicked: show_jo_on_selected_joints,
+            view.hide_joint_orient_clicked: hide_jo_on_selected_joints,
             view.show_local_rotation_axes_clicked:
                 show_laxis_on_selected_transform,
             view.hide_local_rotation_axes_clicked:
@@ -240,7 +250,7 @@ class RiggingDialogController:
 
     @property
     def selected_lattices(self):
-        return get_selected_items_of_type('lattice')
+        return get_selected_items_of_type(MayaShapeType.LATTICE)
 
     @property
     def selected_components(self):

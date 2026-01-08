@@ -1,29 +1,38 @@
+# ─────────────────────────────────────────────────────────────
 # Standard Libraries
 import os
 from pathlib import Path
 
+# ─────────────────────────────────────────────────────────────
 # Maya
 from maya import cmds
 
+# ─────────────────────────────────────────────────────────────
 # Pymel
 import pymel.core as pm
 from pymel.core import Attribute
+
+# ─────────────────────────────────────────────────────────────
 # Core
 from smks_core.src.smks_utils.files import get_constant_from_file_ast
 from smks_core.src.smks_utils.logging import LOGGER, Report, get_
 
+# ─────────────────────────────────────────────────────────────
 # Core - Maya - Nodes
-from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
-                                                             get_reset_data_dict)
+from smks_core.src.pymel.core.nodes.attributes.utils import (
+    add_attr, get_reset_data_dict)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 
+# ─────────────────────────────────────────────────────────────
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.reset_attributes import (store_reset_data)
 
+# ─────────────────────────────────────────────────────────────
 # Core - Python
 from smks_core.src.smks_utils.python.decorators import try_report
 
+# ─────────────────────────────────────────────────────────────
 # Pymonk - Api
 from pymonk.src.maya.constants import LINEUP_SIZE_ATTR
 from pymonk.src.maya.pymonk_facade import PymonkFacade
