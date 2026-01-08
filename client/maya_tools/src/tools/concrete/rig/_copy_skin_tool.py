@@ -1,4 +1,5 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
+from smks_core.src.qt.decorators import show_error_dialog
 
 
 class CopySkinTool(AMTool):
@@ -34,6 +35,7 @@ class CopySkinTool(AMTool):
     def color(self):
         return self.ToolColor.YELLOW
 
+    @show_error_dialog
     def run(self):
         super().run()
 
