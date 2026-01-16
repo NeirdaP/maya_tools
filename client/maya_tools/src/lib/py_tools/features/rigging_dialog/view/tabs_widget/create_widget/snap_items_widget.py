@@ -15,7 +15,7 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 class SnapItemsWidget(QWidget):
     """Snap Items."""
-    snap_targets_changed = Signal(list)
+    items_to_snap_changed = Signal(list)
     snap_items_clicked = Signal()
 
     def __init__(self, parent=None):
@@ -28,16 +28,18 @@ class SnapItemsWidget(QWidget):
 
         h_layout = QHBoxLayout()
 
-        self.targets_holder = ItemInputWidget(
+        self.items_to_snap_holder = ItemInputWidget(
                 icon='target', label='', multi=True,
                 transform_type=(MayaXform.TRANSFORM, MayaXform.JOINT))
-        self.targets_holder.items_changed.connect(
-                self.snap_targets_changed.emit)
+        self.items_to_snap_holder.items_changed.connect(
+                self.items_to_snap_changed.emit)
 
-        self.snap_items_button = SmartButton(icon=SmartIcon('magnet'))
+        self.snap_items_button = SmartButton(icon=SmartIcon("magnet"))
+        self.snap_items_button.setToolTip("Snap Selected Items to the "
+                                          "specified target.")
         self.snap_items_button.clicked.connect(self.snap_items_clicked.emit)
 
-        h_layout.addWidget(self.targets_holder)
+        h_layout.addWidget(self.items_to_snap_holder)
         h_layout.addWidget(self.snap_items_button)
         # ---------------------------------------------------------------------
 
@@ -56,9 +58,7 @@ class SnapItemsWidget(QWidget):
     # Private methods
     def _set_snap_targets(self):
         self.snap_targets = self.selected_items
-        LOGGER.debug('self.snap_targets:')
-        for target in self.snap_targets:
-            LOGGER.debug('{}- {}'.format(SPACE, target))
+        LOGGER.info(f'{self.snap_targets=}')
         self._update_snap_items_button()
 
     def _update_snap_items_button(self):

@@ -158,7 +158,7 @@ class ModelController(object):
 
     @property
     def snap_targets(self):
-        return self.model.snap_targets
+        return self.model.items_to_snap
 
 
 

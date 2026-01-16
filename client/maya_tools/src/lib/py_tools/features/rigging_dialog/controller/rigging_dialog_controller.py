@@ -6,6 +6,7 @@ import os
 # Core
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.pymel.core.nodes.dag.utils import snap_items
 
 # ─────────────────────────────────────────────────────────────
 # Core - Utils
@@ -137,24 +138,25 @@ class RiggingDialogController:
             # RigSelectedWidget
             view.rig_selected_transforms_clicked:
                 self._rig_selected_transforms,
-            view.orient_selected_items_clicked: self._orient_selected_items,
-            view.auto_up_axis_vec_changed: model.set_auto_up_axis,
+            view.orient_selected_items_clicked  : self._orient_selected_items,
+            view.auto_up_axis_vec_changed       : model.set_auto_up_axis,
             view.create_nulls_clicked: add_null_parents_to_selected_transforms,
-            view.create_cancel_nulls_clicked     :
+            view.create_cancel_nulls_clicked    :
                 add_cancel_null_parents_to_selected_transforms,
             view.add_squash_clicked: add_squash_to_selected_transforms,
 
             # SnapItemsWidget
-            view.snap_items_clicked: model.set_snap_targets,
+            view.items_to_snap_changed          : model.set_items_to_snap,
+            view.snap_items_clicked             : self.snap_items,
 
             # DisplayWidget
             view.auto_show_local_axes_changed: model.set_auto_show_local_axes,
-            view.auto_parent_changed: model.set_auto_parent,
-            view.auto_orient_changed: model.set_auto_orient,
-            view.auto_rig_changed: model.set_auto_rig,
-            view.auto_color_changed: model.set_auto_color,
-            view.show_joint_orient_clicked: show_jo_on_selected_joints,
-            view.hide_joint_orient_clicked: hide_jo_on_selected_joints,
+            view.auto_parent_changed            : model.set_auto_parent,
+            view.auto_orient_changed            : model.set_auto_orient,
+            view.auto_rig_changed               : model.set_auto_rig,
+            view.auto_color_changed             : model.set_auto_color,
+            view.show_joint_orient_clicked      : show_jo_on_selected_joints,
+            view.hide_joint_orient_clicked      : hide_jo_on_selected_joints,
             view.show_local_rotation_axes_clicked:
                 show_laxis_on_selected_transform,
             view.hide_local_rotation_axes_clicked:
@@ -526,4 +528,11 @@ class RiggingDialogController:
 
     def _link_to_rivet_on_plane(self):
         self._rig_builder.link_to_rivet_on_plane()
+
+    @show_error_dialog
+    def snap_items(self):
+        LOGGER.info(f"Snapping items...")
+        LOGGER.info(f"{self._model.items_to_snap=}")
+        LOGGER.info(f"{self.selected_items=}")
+        snap_items(self._model.items_to_snap, self.selected_items)
     # endregion

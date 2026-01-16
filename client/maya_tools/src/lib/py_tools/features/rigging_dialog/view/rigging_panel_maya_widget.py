@@ -64,7 +64,7 @@ class RiggingPanelMayaWidget(MayaWidget):
     auto_rig_changed = Signal(bool)
     auto_color_changed = Signal(bool)
     create_dag_node_clicked = Signal()
-    snap_targets_changed = Signal()
+    items_to_snap_changed = Signal(list)
     snap_items_clicked = Signal()
     show_joint_orient_clicked = Signal()
     hide_joint_orient_clicked = Signal()

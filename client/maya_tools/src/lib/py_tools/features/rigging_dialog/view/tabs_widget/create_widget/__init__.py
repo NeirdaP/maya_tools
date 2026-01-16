@@ -20,7 +20,7 @@ class CreateWidget(QWidget):
     create_dag_node_clicked = Signal()
 
     # SnapItemsWidget signals
-    snap_targets_changed = Signal()
+    items_to_snap_changed = Signal(list)
     snap_items_clicked = Signal()
 
     # DisplayWidget signals

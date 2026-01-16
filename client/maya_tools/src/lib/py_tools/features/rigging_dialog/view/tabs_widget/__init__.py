@@ -2,31 +2,34 @@ from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QTabWidget
 
+# Core - Utils
 from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 from smks_core.src.smks_utils.maths import Vector3
+
+# Core - Qt
 from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.blocks.curve_tools_widget import CurveToolsWidget
 # from smks_core.src.qt.blocks import CurveToolsWidget
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+
+# Maya - Tools
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
-    create_from_components_widget import CreateFromComponentsWidget
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
-    import CreateWidget
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget\
-    .generate_from_ffd_widget import GenerateItemsFromFfdWidget
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
-    rig_selected_widget import RigSelectedWidget
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
-    update_shape_widget import UpdateShapeWidget
+    generate_from_ffd_widget import (GenerateItemsFromFfdWidget)
+
+# Local Imports
+from .create_from_components_widget import CreateFromComponentsWidget
+from .create_widget import CreateWidget
+from .rig_selected_widget import RigSelectedWidget
+from .update_shape_widget import UpdateShapeWidget
 
 
 class TabsWidget(QTabWidget):
     # CreateWidget signals
     create_dag_node_clicked = Signal()
     snap_items_clicked = Signal()
-    snap_targets_changed = Signal()
+    items_to_snap_changed = Signal(list)
     auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)
