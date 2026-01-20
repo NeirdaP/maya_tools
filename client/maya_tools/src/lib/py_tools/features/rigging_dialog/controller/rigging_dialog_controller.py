@@ -506,7 +506,8 @@ class RiggingDialogController:
         self._maya_builder.create_from_components(base_name)
 
     def _set_selected_items_color(self, color: Color):
-        selected_transforms = [str(_) for _ in self.selected_transforms]
+        selected_transforms = [_.name(long=True) for _ in
+                               self.selected_transforms]
         set_transforms_shapes_color(selected_transforms, color)
 
         if self._model.outliner_color_state:
