@@ -30,7 +30,7 @@ class CleanSceneDialogTool(AMTool):
     def run(self):
         """Run."""
         super().run()
-        from smks_core.src.qt.dialogs import scene_dialog
-        new_ui = scene_dialog.SceneWidget()
+        from smks_core.src.qt.widgets.scene_widget import SceneWidget
+        new_ui = SceneWidget()
         new_ui.show()
         print("Done")
