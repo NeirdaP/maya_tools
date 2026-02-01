@@ -1,6 +1,5 @@
 """modrig duplicate module."""
 import maya.cmds
-from smks_core.src.logging.singletons import LOGGER
 
 
 def for_rig_naming():

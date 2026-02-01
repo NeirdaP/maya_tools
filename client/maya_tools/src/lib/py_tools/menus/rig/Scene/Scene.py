@@ -2,7 +2,7 @@ import traceback
 
 try:
     print('Scene')
-    from smks_core.src.qt.dialogs import scene_dialog
+    from smks_core.src.qt.widgets import scene_widget
 
     # reload(scene_dialog)
 

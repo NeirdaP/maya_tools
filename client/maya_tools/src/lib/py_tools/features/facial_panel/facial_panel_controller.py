@@ -21,7 +21,7 @@ class FacialPanelController:
     def __init__(self, model, view):
         self._model = model
         self._view = view
-        self.view.set_controller(self)
+        # self.view.set_controller(self)
 
         self.view.show()
 

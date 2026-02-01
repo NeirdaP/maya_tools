@@ -26,10 +26,10 @@ class FacialPanelTool(AMTool):
         print('Creating FacialPanelDialog() instance...')
         from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_controller \
             import FacialPanelController
-        from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_dialog \
-            import FacialPanelDialog
-        print(FacialPanelDialog)
+        from maya_tools.src.lib.py_tools.features.facial_panel.facial_maya_widget \
+            import FacialMayaWidget
+        print(FacialMayaWidget)
         model = self.model
-        self._view = FacialPanelDialog()
+        self._view = FacialMayaWidget()
         self._controller = FacialPanelController(model, self._view)
         self._view.show()

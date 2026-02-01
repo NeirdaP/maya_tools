@@ -8,7 +8,7 @@ from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
 
 # Core - Qt
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

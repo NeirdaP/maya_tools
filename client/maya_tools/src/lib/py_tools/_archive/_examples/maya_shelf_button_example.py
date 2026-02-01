@@ -3,7 +3,7 @@ import maya.OpenMayaUI
 import shiboken
 from qtpy import QtWidgets
 
-from smks_core.src.qt.dialogs.name_dialog import NameWidget
+from smks_core.src.qt.widgets.name_widget import NameWidget
 
 
 try:

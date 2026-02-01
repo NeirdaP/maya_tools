@@ -10,7 +10,7 @@ class BlendshapesWidget(QWidget):
         self._controller = None
 
         self.setLayout(QVBoxLayout())
-        self.connect_blendshape_btn = SmartButton(label='Connect blendShape')
+        self.connect_blendshape_btn = SmartButton(text='Connect blendShape')
         self.layout().addWidget(self.connect_blendshape_btn)
         self.layout().addStretch()
 

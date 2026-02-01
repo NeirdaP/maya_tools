@@ -24,7 +24,7 @@ from smks_core.src.qt.observer_pattern import (
 
 # Core - Qt
 from smks_core.src.qt.dialogs.color_dialog import ColorDialog
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.dialogs.resize_dialog import ResizeDialog
 from smks_core.src.qt.signals import ItemChange
 

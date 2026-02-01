@@ -2,7 +2,7 @@
 import os
 from collections import OrderedDict
 from qtpy import QtWidgets, QtCore
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt import utils as qtl
 
 

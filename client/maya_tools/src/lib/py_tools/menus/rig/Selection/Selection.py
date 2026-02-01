@@ -2,8 +2,9 @@ import traceback
 
 try:
     print('Selection')
-    from smks_core.src.qt.dialogs.selection_dialog import (
-        SelectionDialogModel, SelectionWidget)
+    from smks_core.src.models.selection_widget_model import (
+        SelectionDialogModel)
+    from smks_core.src.qt.widgets.selection_widget import SelectionWidget
 
     # reload(selection_dialog)
 

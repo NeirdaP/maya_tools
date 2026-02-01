@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton
 
 

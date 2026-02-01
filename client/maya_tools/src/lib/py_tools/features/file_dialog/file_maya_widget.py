@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.colors import PrefColor
 
 # Core - Qt
 from smks_core.src.qt.blocks.file_path_widget.file_path_widget import FilePathWidget
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.utils import CustomPalette
 
 

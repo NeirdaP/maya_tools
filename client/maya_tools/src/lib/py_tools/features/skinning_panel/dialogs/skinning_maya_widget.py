@@ -20,7 +20,7 @@ from smks_core.src.qt.blocks.create_skin_proxy_widget import (
     CreateSkinProxyWidget)
 from smks_core.src.qt.blocks.save_skin_weights_widget import (
     SaveSkinWeightsWidget)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (
