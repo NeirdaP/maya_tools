@@ -52,8 +52,8 @@ def get_wire_side(
 
     # check_type(side, SideName)
     check_type(item_type, RigDagType)
-    return naming_convention.get_name(wire_name, item_type, side=side,
-                                      extra_part=extra_part)
+    return naming_convention.compute_name(wire_name, item_type, side=side,
+                                          extra_part=extra_part)
 
 
 def generate_curve_from_msh(wire_type, selected_edges, wire_name):  # create a simple curve based on the selected edges
