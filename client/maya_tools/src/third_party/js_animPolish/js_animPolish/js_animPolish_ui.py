@@ -24,7 +24,6 @@ import maya.cmds as cmds
 import maya.mel as mel
 import sys
 import os
-
 from importlib import reload
 import js_animPolish.js_sculptPose as js_sculptPose
 import js_animPolish.js_wrap as js_wrap
@@ -35,9 +34,6 @@ import js_animPolish.js_iron as js_iron
 import js_animPolish.js_subdue as js_subdue
 import js_animPolish.js_caching as js_caching
 import js_animPolish as jsap
-
-import smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test
-
 reload (js_sculptPose)
 reload (js_wrap)
 reload (js_stickyMod)
@@ -533,7 +529,7 @@ def subdue ():
 
 	smooth = cmds.intField ('jsap_subdue_autoSmooth_if', q = 1, v = 1)
 	rate = cmds.intField ('jsap_subdue_resample_if', q = 1, v = 1)
-	smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run(rate = rate, smooth = smooth)
+	js_subdue.run(rate = rate, smooth = smooth)
 
 
 
@@ -752,12 +748,12 @@ def loadSettings ():
 				root = '{}/'.format (root)
 			path = '{}/user_settings.py'.format (root)
 			settings_file = imp.load_source ('user_settings.py', path)
-			smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run()
+			settings_file.run()
 		except:
 			try:
 				import js_animPolish.user_settings_default as user_settings_default
 				reload (user_settings_default)
-				smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run()
+				user_settings_default.run()
 			except:
 				sys.stdout.write ("Failed to load custom settings. Using defaults.")
 	else:
@@ -766,12 +762,12 @@ def loadSettings ():
 		try:
 			import js_animPolish.user_settings as user_settings
 			reload (user_settings)
-			smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run()
+			user_settings.run()
 		except:
 			try:
 				import js_animPolish.user_settings_default as user_settings_default
 				reload (user_settings_default)
-				smks_core.tests.pipe.kabaret.burrow.kabaret_burrow_test.run()
+				user_settings_default.run()
 			except:
 				sys.stdout.write ("Failed to load custom settings. Using defaults.")
 
