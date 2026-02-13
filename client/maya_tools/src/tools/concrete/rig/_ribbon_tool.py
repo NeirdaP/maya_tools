@@ -37,4 +37,4 @@ class RibbonTool(AMTool):
         #     pymel_limb)
         limb = get_limb()
         builder = RibbonRigBuilder(limb)
-        builder.build()
+        builder.execute()
