@@ -1,7 +1,13 @@
 
+
 def _refresh(*args):
     from maya_tools.src.tools.utils import remove_modules_from_packages
     remove_modules_from_packages(module_exceptions='supa_tools_install')
+
+
+def _reinstall():
+    from maya_tools.src.tools.maya_tools_install import reinstall
+    reinstall()
 
 
 def create():

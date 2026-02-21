@@ -8,7 +8,7 @@ from smks_core.src.maya.ui.shelves.maya_shelf import MayaShelf
 from pymonk.src.utils import run_pymonk
 
 # Maya_Tools - Shelves
-from .create_shelf import _refresh
+from .create_shelf import _refresh, _reinstall
 
 
 class InstallShelf(MayaShelf):
@@ -20,6 +20,7 @@ class InstallShelf(MayaShelf):
         self._add_pymonk_button()
         # self._add_popup_button()
         self._add_refresh_button()
+        self._add_reinstall_button()
 
     def _add_pymonk_button(self):
         # pymonk
@@ -91,6 +92,9 @@ maya.utils.executeDeferred(deferred_install)
     def _add_refresh_button(self):
         # refresh button
         self.add_button('Refresh', icon='refresh.svg', command=_refresh)
+
+    def _add_reinstall_button(self):
+        self.add_button('Reinstall', icon='reinstall.svg', command=_reinstall)
 
     def _add_popup_button(self):
         # popup
