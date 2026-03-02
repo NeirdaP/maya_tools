@@ -19,5 +19,5 @@ class LockMonkTool(AMTool):
 
     def run(self):
         super().run()
-        from smks_core.src.maya.rigging.utils import lock_rig
+        from smks_core.src.pymel.core.nodes.utils import lock_rig
         lock_rig()

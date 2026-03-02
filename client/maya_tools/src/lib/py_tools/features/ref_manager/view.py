@@ -2,9 +2,9 @@ from qtpy.QtCore import QSize, Qt
 from qtpy.QtWidgets import (QListWidget, QHBoxLayout, QVBoxLayout, QLabel,
                             QGridLayout, QGroupBox, QLineEdit, )
 
-from smks_core.src.maya.references import rename_reference
-from smks_core.src.maya.references.cmds import (get_references,
-                                                get_ref_namespace)
+from smks_core.src.maya.core.references_utils import (get_references,
+                                                      get_ref_namespace,
+                                                      rename_reference)
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

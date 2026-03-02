@@ -2,18 +2,20 @@ import inspect
 import os
 import sys
 
-try:
-	from shiboken import wrapInstance
-except ImportError:
-	from shiboken2 import wrapInstance
 
-from qtpy import QtGui, QtCore, QtWidgets
+# Core - Qt
+from smks_core.src.qt.utils import get_wrap_instance
+
+# 1. Handle Shiboken (for wrapInstance)
+wrapInstance = get_wrap_instance()
+
+from qtpy import QtWidgets
 import maya
 from maya import OpenMayaUI as mui
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
-filePath  = inspect.getsourcefile(lambda: 0)
-path      = os.path.dirname(os.path.abspath(filePath))
+filePath = inspect.getsourcefile(lambda: 0)
+path = os.path.dirname(os.path.abspath(filePath))
 pathClean = path.replace('\\', '/')
 sys.path.append(os.path.dirname(os.path.abspath(filePath)))
 

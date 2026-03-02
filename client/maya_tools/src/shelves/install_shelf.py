@@ -1,6 +1,7 @@
 # Maya
 from maya import cmds
 
+import smks_core.src.maya.core.nodes.dag.hierarchy
 # Core
 from smks_core.src.maya.ui.shelves.maya_shelf import MayaShelf
 
@@ -51,7 +52,7 @@ maya.utils.executeDeferred(deferred_install)
             if path.name == 'maya_tools':
                 print('\t', path)
                 return path
-            if path.parent == path:
+            if smks_core.src.maya.core.nodes.dag.hierarchy.parent == path:
                 print(f'Reached drive: {path}')
                 break
 
@@ -69,7 +70,7 @@ maya.utils.executeDeferred(deferred_install)
 
             # maya_tools_path = Path(path.parent, 'maya_tools')
             maya_tools_path = self._get_maya_tools_parent_dir_path(path)
-            scripts_path = maya_tools_path.parent
+            scripts_path = smks_core.src.maya.core.nodes.dag.hierarchy.parent
             smks_path = Path(scripts_path, 'smks')
 
             for path_to_add in (maya_tools_path, smks_path):

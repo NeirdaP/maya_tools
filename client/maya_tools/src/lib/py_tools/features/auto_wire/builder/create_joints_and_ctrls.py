@@ -8,7 +8,7 @@ from smks_core.src.maya.core.nodes.utils import connect_items
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.rigging.utils import add_cancel_null
+from smks_core.src.pymel.core.xform_utils import add_cancel_null
 
 # Core - Pymel
 from smks_core.src.pymel.core.utils import create_controller

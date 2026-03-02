@@ -2,14 +2,21 @@
 import traceback
 
 # Maya
-from maya import cmds, OpenMayaUI as omui
-from shiboken2 import wrapInstance
+from maya import OpenMayaUI as omui
+import maya.cmds as cmds
 
+# Qtpy
 from qtpy.QtWidgets import QWidget
 
+# Core - Utils
 from smks_core.src.smks_utils.linguistics.english.enums import Side
-# Core
+
+# Core - Qt
+from smks_core.src.qt.utils import get_wrap_instance
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
+
+# 1. Handle Shiboken (for wrapInstance)
+wrapInstance = get_wrap_instance()
 
 # Maya Tools
 from .registry import ToolboxRegistry
@@ -93,6 +100,11 @@ class MayaToolsController:
         workspace_control = self.workspace_control_name
 
         def _do_tab():
+            # 1. Check if the control still exists before touching it
+            if not cmds.workspaceControl(workspace_control, q=True,
+                                         exists=True):
+                return
+
             # ensure workspace control is tabbed
             tab_workspace(workspace_control)
 
@@ -169,7 +181,8 @@ class MayaToolsController:
         self.view.show(dockable=True, area=Side.RIGHT, floating=False,
                        width=self.TOOL_WIDTH)
 
-        self._view = self._dock_view()
+        # self._view = self._dock_view()
+        self._dock_view()
 
     def _initialize_registry_and_view(self):
         if self._view:

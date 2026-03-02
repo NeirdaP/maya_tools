@@ -1,7 +1,12 @@
 # Import modules
 from qtpy import QtWidgets, QtCore
 from maya import OpenMayaUI as omui
-from shiboken2 import wrapInstance
+
+# Core - Qt
+from smks_core.src.qt.utils import get_wrap_instance
+
+# 1. Handle Shiboken (for wrapInstance)
+wrapInstance = get_wrap_instance()
 
 # Get Maya Main Window
 mayaMainWindowPtr = omui.MQtUtil.mainWindow()

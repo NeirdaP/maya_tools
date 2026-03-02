@@ -88,11 +88,13 @@ class ExportMeshTool(UITool):
     def run(self):
         import maya.OpenMayaUI as omUI
         import maya.cmds as cmds
-        from qtpy import QtWidgets
-        try:
-            import shiboken
-        except ImportError:
-            import shiboken2 as shiboken
+        from qtpy.QtWidgets import QPushButton
+
+        # Core - Qt
+        from smks_core.src.qt.utils import get_wrap_instance
+
+        # 1. Handle Shiboken (for wrapInstance)
+        wrapInstance = get_wrap_instance()
 
         super().run()
 
@@ -120,8 +122,8 @@ class ExportMeshTool(UITool):
             label='Open Folder',
             c=self.open_output_folder, bgc=[0.65, 0.75, 0.8])
 
-        bt = shiboken.wrapInstance(
-            int(omUI.MQtUtil.findControl(abc_button)), QtWidgets.QPushButton)
+        bt = wrapInstance(int(omUI.MQtUtil.findControl(abc_button)),
+                          QPushButton)
         bt.setStyleSheet('QPushButton {color: #789AB6}')
 
         # Show Windows

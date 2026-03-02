@@ -24,8 +24,8 @@ class RibbonTool(AMTool):
 
         # Pymonk
         from pymonk.src.maya.pymonk_maya_facade import PymonkMayaFacade
-        from pymonk.src.maya.build.rig_builders.ribbon_rig_builder import (
-            RibbonRigBuilder)
+        from pymonk.src.maya.build.rig_orchestrators.ribbon import (
+            RibbonRigOrchestrator)
 
         pymonk_controller = PymonkMayaFacade()
         selected_limb_models = pymonk_controller.selected_limb_models
@@ -36,5 +36,5 @@ class RibbonTool(AMTool):
         # limb_settings = pymonk_controller.get_limb_settings_from_pymel_limb(
         #     pymel_limb)
         limb = get_limb()
-        builder = RibbonRigBuilder(limb)
+        builder = RibbonRigOrchestrator(limb)
         builder.execute()

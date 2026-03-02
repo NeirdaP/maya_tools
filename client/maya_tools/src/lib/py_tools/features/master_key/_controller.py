@@ -2,7 +2,7 @@
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.display import set_items_display_type
+from smks_core.src.maya.core.utils import set_items_display_type
 from smks_core.src.maya.history import make_interesting
 from smks_core.src.maya.core.nodes.attributes.constants import DISPLAY_TYPES
 from smks_core.src.maya.core.nodes.lock_utils import lock_nodes

@@ -24,17 +24,19 @@
 # import sys
 import weakref
 import math
+
+from qtpy.QtWidgets import QGraphicsItem, QGraphicsView, QGraphicsScene, QStyle
 from qtpy import QtCore, QtGui
 
 
-class Edge(QtWidgets.QGraphicsItem):
+class Edge(QGraphicsItem):
     Pi = math.pi
     TwoPi = 2.0 * Pi
 
-    Type = QtWidgets.QGraphicsItem.UserType + 2
+    Type = QGraphicsItem.UserType + 2
 
     def __init__(self, sourceNode, destNode):
-        QtWidgets.QGraphicsItem.__init__(self)
+        QGraphicsItem.__init__(self)
 
         self.arrowSize = 10.0
         self.sourcePoint = QtCore.QPointF()
@@ -136,18 +138,21 @@ class Edge(QtWidgets.QGraphicsItem):
             QtGui.QPolygonF([line.p2(), destArrowP1, destArrowP2]))
 
 
-class Node(QtWidgets.QGraphicsItem):
-    Type = QtWidgets.QGraphicsItem.UserType + 1
+class Node(QGraphicsItem):
+    Type = QGraphicsItem.UserType + 1
 
     def __init__(self, graphWidget):
-        QtWidgets.QGraphicsItem.__init__(self)
+        QGraphicsItem.__init__(self)
 
         self.graph = weakref.ref(graphWidget)
         self.edgeList = []
         self.newPos = QtCore.QPointF()
-        self.setFlag(QtWidgets.QGraphicsItem.ItemIsMovable)
-        self.setFlag(QtWidgets.QGraphicsItem.ItemSendsGeometryChanges)
-        self.setCacheMode(self.DeviceCoordinateCache)
+        self.setFlag(QGraphicsItem.ItemIsMovable)
+        self.setFlag(QGraphicsItem.ItemSendsGeometryChanges)
+
+        # self.setCacheMode(self.DeviceCoordinateCache)  # Deprecated PySide2
+        self.setCacheMode(QGraphicsItem.DeviceCoordinateCache)  # PySide6 ready
+
         self.setZValue(-1)
 
     def type(self):
@@ -228,7 +233,7 @@ class Node(QtWidgets.QGraphicsItem):
         painter.drawEllipse(-7, -7, 20, 20)
 
         gradient = QtGui.QRadialGradient(-3, -3, 10)
-        if option.state & QtWidgets.QStyle.State_Sunken:
+        if option.state & QStyle.State_Sunken:
             gradient.setCenter(3, 3)
             gradient.setFocalPoint(3, 3)
             gradient.setColorAt(1, QtGui.QColor(QtCore.Qt.yellow).lighter(120))
@@ -243,36 +248,36 @@ class Node(QtWidgets.QGraphicsItem):
         painter.drawEllipse(-10, -10, 20, 20)
 
     def itemChange(self, change, value):
-        if change == QtWidgets.QGraphicsItem.ItemPositionChange:
+        if change == QGraphicsItem.ItemPositionChange:
             for edge in self.edgeList:
                 edge().adjust()
             self.graph().itemMoved()
 
-        return QtWidgets.QGraphicsItem.itemChange(self, change, value)
+        return QGraphicsItem.itemChange(self, change, value)
 
     def mousePressEvent(self, event):
         self.update()
-        QtWidgets.QGraphicsItem.mousePressEvent(self, event)
+        QGraphicsItem.mousePressEvent(self, event)
 
     def mouseReleaseEvent(self, event):
         self.update()
-        QtWidgets.QGraphicsItem.mouseReleaseEvent(self, event)
+        QGraphicsItem.mouseReleaseEvent(self, event)
 
 
-class GraphWidget(QtWidgets.QGraphicsView):
+class GraphWidget(QGraphicsView):
     def __init__(self):
-        QtWidgets.QGraphicsView.__init__(self)
+        QGraphicsView.__init__(self)
 
         self.timerId = 0
 
-        scene = QtWidgets.QGraphicsScene(self)
-        scene.setItemIndexMethod(QtWidgets.QGraphicsScene.NoIndex)
+        scene = QGraphicsScene(self)
+        scene.setItemIndexMethod(QGraphicsScene.NoIndex)
         scene.setSceneRect(-200, -200, 400, 400)
         self.setScene(scene)
-        self.setCacheMode(QtWidgets.QGraphicsView.CacheBackground)
+        self.setCacheMode(QGraphicsView.CacheBackground)
         self.setRenderHint(QtGui.QPainter.Antialiasing)
-        self.setTransformationAnchor(QtWidgets.QGraphicsView.AnchorUnderMouse)
-        self.setResizeAnchor(QtWidgets.QGraphicsView.AnchorViewCenter)
+        self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
+        self.setResizeAnchor(QGraphicsView.AnchorViewCenter)
 
         node1 = Node(self)
         node2 = Node(self)
@@ -345,7 +350,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
                         -150 + QtCore.qrand() % 300,
                         -150 + QtCore.qrand() % 300)
         else:
-            QtWidgets.QGraphicsView.keyPressEvent(self, event)
+            QGraphicsView.keyPressEvent(self, event)
 
     def timerEvent(self, event):
         nodes = [
