@@ -134,8 +134,3 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
             scroll_area.add_widget(ToolWidget(tool_instance, parent=self))
         return scroll_area
     # endregion
-
-    # region dunders
-    def __del__(self):
-        self.save_ui()
-    # endregion

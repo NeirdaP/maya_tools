@@ -29,27 +29,32 @@ def first_install():
 
 
 def install(session=None, environment_oid=None, kabaret_context_oid=None):
+    print("\nInstalling Maya Tools...")
     try:
         controller = MayaToolsController(session, environment_oid,
                                          kabaret_context_oid)
         controller.install_tools()
+        print("✅ Successfully installed Maya Tools.")
     except Exception:
+        print(f"⚠️ Something went wrong during Maya Tools installation:")
         traceback.print_exc()
         raise
 
 
 def uninstall(session=None, environment_oid=None, kabaret_context_oid=None):
+    print('\nUninstalling Maya Tools...')
     try:
-        print('Uninstalling Maya Tools...')
         controller = MayaToolsController(session, environment_oid,
                                          kabaret_context_oid)
         controller.uninstall_tools()
+        print("✅ Successfully uninstalled Maya Tools.")
     except Exception:
+        print(f"⚠️ Something went wrong during Maya Tools uninstallation:")
         traceback.print_exc()
         raise
 
 def reinstall():
-    print('Reinstalling Maya Tools...')
+    print('\nReinstalling Maya Tools...')
     uninstall()
     install()
 # endregion
@@ -65,14 +70,11 @@ def _create_install_menu():
     icons = {}
     for icon_name, func in settings:
         commands.append(func)
-        print(f"{icon_name=}")
-        print(f"{func=}")
         try:
             icon_path = get_icon_path_from_name(icon_name)
-            print(f"{icon_path=}")
             icons[func] = icon_path
         except MissingResourceError as e:
-            print(f"Warning: {e}")
+            print(f"⚠️ {e}")
 
     create_custom_menu(CORE_NAME, commands, icons)
 # endregion

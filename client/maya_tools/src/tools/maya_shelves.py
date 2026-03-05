@@ -38,6 +38,7 @@ def add_maya_tools_shelf(name=SHELF_NAME):
     # Internal function for the actual creation (deferred)
     # ------------------------------------------------------------
     def _create_shelf():
+        print("\nCreating Shelf...")
         # Make sure main shelf tab layout exists
         main_shelf_layout = "ShelfLayout"
         if not cmds.shelfTabLayout(main_shelf_layout, exists=True):
@@ -55,7 +56,7 @@ def add_maya_tools_shelf(name=SHELF_NAME):
         cmds.shelfButton(parent=shelf, sourceType="python", **INSTALL_KWARGS)
         cmds.shelfButton(parent=shelf, sourceType="python", **UNINSTALL_KWARGS)
 
-        print(f"✅ Shelf created: {shelf}")
+        print(f"✅ Successfully created shelf: {shelf}")
         return shelf
 
     # ------------------------------------------------------------

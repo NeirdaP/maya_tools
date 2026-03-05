@@ -20,7 +20,6 @@ class RunPythonTool(Tool):
         return 'python'
 
     def icon(self) -> Path:
-        LOGGER.info('Returning default icon: \'python\'...')
         return Path(get_icon_path_from_name('python'))
 
     def run(self):

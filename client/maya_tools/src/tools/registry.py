@@ -53,7 +53,8 @@ class ToolboxRegistry:
         try:
             project_path = init_project_tools_directory()
         except NoPipeProjectToolsDirectory as e:
-            self.logger.warning(f'{e} -> Cancelling add_project_toolbox method.')
+            # self.logger.warning(f'{e} -> Cancelling add_project_toolbox method.')
+            print(f"⚠️ Cancelled project_toolbox adding: {e}")
             return None
 
         exceptions = ('_', '.')

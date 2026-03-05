@@ -38,15 +38,17 @@ def retrieve_project_tools_directory_from_pipe() -> Path:
     try:
         return _retrieve_ayon_project_supa_tools_directory()
     except Exception as e:
-        LOGGER.warning(f'Unable to retrieve project path from Ayon: {e}')
+        # LOGGER.warning(f'Unable to retrieve project path from Ayon: {e}')
+        print(f'⚠️ Unable to retrieve project path from Ayon: {e}')
 
     try:
         return _retrieve_kabaret_project_tools_directory()
     except Exception as e:
-        LOGGER.warning(f'Unable to retrieve project path from Kabaret: {e}')
+        # LOGGER.warning(f'Unable to retrieve project path from Kabaret: {e}')
+        print(f'⚠️ Unable to retrieve project path from Kabaret: {e}')
 
-    raise NoPipeProjectToolsDirectory('Unable to retrieve any project concrete '
-                                      'directory from the pipe.')
+    raise NoPipeProjectToolsDirectory('Unable to retrieve any project '
+                                      'concrete directory from the pipe.')
 # endregion
 
 
@@ -93,7 +95,7 @@ def _retrieve_kabaret_project_tools_directory():
     project_path = os.getenv("SMKS_PROJECT_TOOLS_PATH")
     if project_path:
         return Path(project_path, '../../../../../..', '_SCRIPT', '_MAYA')
-    print(f'Unexpected project_path: {project_path}')
-    raise NoPipeProjectToolsDirectory('Unable to retrieve any project concrete '
-                                      'directory from Kabaret')
+    raise NoPipeProjectToolsDirectory(f"Expected project_path from "
+                                      f"os.getenv('SMKS_PROJECT_TOOLS_PATH'), "
+                                      f"got: {project_path=}.")
 # endregion

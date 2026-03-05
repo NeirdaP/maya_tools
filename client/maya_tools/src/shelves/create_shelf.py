@@ -11,5 +11,7 @@ def _reinstall():
 
 
 def create():
+    print("\nCreating shelf...")
     from maya_tools.src.shelves.install_shelf import InstallShelf
-    InstallShelf()
+    shelf = InstallShelf()
+    print(f"✅ Successfully created shelf: {shelf}")

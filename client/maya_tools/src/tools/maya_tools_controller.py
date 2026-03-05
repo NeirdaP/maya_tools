@@ -79,7 +79,6 @@ class MayaToolsController:
 
     # region Public Methods
     def install_tools(self):
-        print('Installing tools...')
         self._initialize_registry_and_view()
 
     def uninstall_tools(self):
@@ -150,19 +149,27 @@ class MayaToolsController:
     def _delete_view(self):
         workspace_control = self.workspace_control_default_name
 
+        # 1. Explicitly save the UI state BEFORE we destroy anything
+        if self._view is not None:
+            try:
+                self._view.save_ui()
+            except Exception as e:
+                print(f"⚠️ Failed to save UI state: {e}")
+
+        # 2. Destroy the Maya Workspace Control
         if cmds.workspaceControl(workspace_control, q=True, exists=True):
             print(f"Deleting dock tab: {workspace_control}")
             cmds.deleteUI(workspace_control, control=True)
 
-        # # Make sure any lingering Qt object is destroyed
-        # if self._view is not None:
-        #     try:
-        #         self._view.setParent(None)
-        #         self._view.deleteLater()
-        #     except Exception as e:
-        #         print(f"⚠️ Failed to delete view safely: {e}")
-        #     finally:
-        #         self._view = None
+        # 3. Destroy the underlying Qt object
+        if self._view is not None:
+            try:
+                self._view.setParent(None)
+                self._view.deleteLater()
+            except Exception as e:
+                print(f"⚠️ Failed to delete view safely: {e}")
+            finally:
+                self._view = None
 
     def _initialize_view(self):
         """
@@ -185,8 +192,10 @@ class MayaToolsController:
         self._dock_view()
 
     def _initialize_registry_and_view(self):
-        if self._view:
-            self._delete_view()
+        # Unconditionally attempt to delete the view.
+        # Maya's UI exists globally, even if self._view is None in this
+        # instance.
+        self._delete_view()
 
         self._registry = ToolboxRegistry()  # Initialize registry
         self._initialize_view()

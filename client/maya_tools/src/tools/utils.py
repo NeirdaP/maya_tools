@@ -10,7 +10,7 @@ from smks_core.src.pipe.api import retrieve_project_name_from_pipe
 from smks_core.src.pipe.exceptions import (NoPipeProjectNameError)
 
 # MayaTools
-from maya_tools.src.tools.constants import ROOT_PACKAGES
+from maya_tools.src.tools.constants import ROOT_PACKAGES, DEFAULT_PROJECT_NAME
 
 
 # region Public Function
@@ -39,8 +39,8 @@ def get_project_tab_name():
     try:
         return retrieve_project_name_from_pipe()
     except NoPipeProjectNameError as e:
-        print(f'Warning: {e} Returning default value: "Project"')
-        return "Project"
+        print(f"⚠️ {e} Returning {DEFAULT_PROJECT_NAME=}")
+        return DEFAULT_PROJECT_NAME
 
 
 def init_project_tools_directory():
