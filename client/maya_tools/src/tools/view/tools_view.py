@@ -102,21 +102,14 @@ class ToolsView(MayaQWidgetDockableMixin, QWidget):
         self.message_box.setStandardButtons(QMessageBox.Ok)
         self.message_box.exec_()
 
-    # def _run_tool(self, tool: Tool):
-    #     print(f'Running tool: {tool}...')
-    #     try:
-    #         tool.run()
-    #     except Exception as e:
-    #         self.error_message(e)
-    #         raise
-    #     self.message_box.hide()
-    #
-    # def run_tool(self, tool: Tool):
-    #     self.wait_message("Processing...")
-    #     QTimer.singleShot(20, lambda _tool=tool: self._run_tool(_tool))
-
     def show_action_dialog(self, action_oid):
         pass
+
+    def get_current_tab(self) -> int:
+        return self._tools_tabs.currentIndex()
+
+    def set_tab_index(self, tab_index: int):
+        self._tools_tabs.setCurrentIndex(tab_index)
     # endregion
 
     # region Private Methods
