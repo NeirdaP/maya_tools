@@ -15,14 +15,13 @@ from smks_core.src.smks_utils.linguistics.english.enums import Side
 from smks_core.src.qt.utils import get_wrap_instance
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 
-# 1. Handle Shiboken (for wrapInstance)
 wrapInstance = get_wrap_instance()
 
 # Maya Tools
 from .registry import ToolboxRegistry
 from .utils import remove_modules_from_packages
 from .view.tools_view import ToolsView
-from .view.workspaces import tab_workspace
+from smks_core.src.maya.ui.utils import tab_workspace
 
 
 class MayaToolsController:
@@ -143,6 +142,9 @@ class MayaToolsController:
                 self.view.refresh_clicked: self._refresh_view}
             connect_signals_to_slots(self._signals_to_slots)
 
+            # set MayaTools tab as active
+            cmds.workspaceControl(workspace_control, edit=True, restore=True)
+
         # schedule the tabbing
         cmds.evalDeferred(_do_tab, lowestPriority=True)
 
@@ -202,9 +204,11 @@ class MayaToolsController:
 
     def _refresh_view(self):
         """"""
+        stored_tab_index = self.view.get_current_tab()
         remove_modules_from_packages(module_exceptions='maya_tools_install')
         try:
             self._initialize_registry_and_view()
+            self.view.set_tab_index(stored_tab_index)
         except Exception as e:
             traceback.print_exc()
             print(f'Unable to refresh view: {e}')
