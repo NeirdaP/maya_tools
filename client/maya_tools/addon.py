@@ -26,14 +26,17 @@ class MayaToolsAddon(AYONAddon):
 
         Args:
             settings (dict[str, Any]): Settings.
-            These settings that were defined in `MyAddonSettings.settings_model` in the server dir.
+            These settings that were defined in
+            `MyAddonSettings.settings_model` in the server dir.
         """
         self.add_startup_directory_to_pythonpath()
 
-    def add_startup_directory_to_pythonpath(self):
+    @staticmethod
+    def add_startup_directory_to_pythonpath():
         """
         Note:
-            On launch, maya scans every folder in the PYTHONPATH looking for a userSetup.py
+            On launch, maya scans every folder in the PYTHONPATH looking for a
+            userSetup.py
             It then executes every userSetup.py found
         """
         new_python_paths = [
