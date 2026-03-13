@@ -10,7 +10,6 @@ from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.blocks.curve_tools_widget import CurveToolsWidget
-# from smks_core.src.qt.blocks import CurveToolsWidget
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -86,6 +85,7 @@ class TabsWidget(QTabWidget):
     rig_curve_clicked = Signal()
     create_chain_from_curve_clicked = Signal()
     create_curve_from_chain_clicked = Signal()
+    joints_amount_changed = Signal(int)
 
     # GenerateItemsFromFfdWidget signals
     auto_skin_ffd_changed = Signal(bool)
