@@ -1,15 +1,18 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QHBoxLayout
 
+from smks_core.src.smks_utils.maths import Vector3
+
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
-from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
+
+# Local Imports
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget\
     .menus_layout import MenusLayout
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget\
