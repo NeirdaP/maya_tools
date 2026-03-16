@@ -37,7 +37,7 @@ class DevDialog(AMTool):
     def run(self):
         """Run tool."""
         super().run()
-        from smks_core.src.qt.dialogs.dev_dialog import DevMayaWidget
+        from maya_tools.src.lib.py_tools.features.dev_dialog import DevMayaWidget
 
         self.ui = DevMayaWidget()
         self.ui.show()
