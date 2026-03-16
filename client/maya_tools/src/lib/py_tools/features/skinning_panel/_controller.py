@@ -12,10 +12,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.nodes.naming.utils import get_base_name
 
 # Core - controllers
-from smks_core.src.shared_controllers.skin_view_controller import (
-    SkinViewController)
 from smks_core.src.user_utils import get_name_from_user
-
 
 # Core - Pymel
 from smks_core.src.pymel.core.utils import (
@@ -27,6 +24,10 @@ from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.signals import ItemChange
 
 # Pymonk
+from pymonk.src.controllers.view_controllers.skin_view_controller import (
+    SkinViewController)
+
+# Pymonk - Maya
 from pymonk.src.maya.limbs.models.utils import get_selected_limb_models
 from pymonk.src.maya.limbs.limb_type_tools import get_selected_limbs
 from pymonk.src.maya.utils import create_asset_and_skin_proxy
