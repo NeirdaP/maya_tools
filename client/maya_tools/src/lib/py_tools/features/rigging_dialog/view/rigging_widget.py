@@ -1,4 +1,6 @@
 from pymel.core.nodetypes import Transform
+
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QWidget
 
@@ -7,15 +9,15 @@ from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
-from smks_core.src.maya.rigging.enums import RigModeName
+from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.signals import ItemChange
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget import (
-    SettingsWidget)
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget import (
-    TabsWidget)
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget\
+    import SettingsWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget\
+    import TabsWidget
 
 
 class RiggingWidget(QWidget):
