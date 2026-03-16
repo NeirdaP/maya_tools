@@ -11,7 +11,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 # Core - Maya - Rigging
-from smks_core.src.maya.rigging.enums import RigModeName
+from smks_core.src.maya.core.enums import RigModeName
 
 # Core - Python
 from smks_core.src.smks_utils.maths import Vector3
