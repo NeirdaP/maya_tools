@@ -1,9 +1,6 @@
 # Maya
 from maya import cmds
 
-# Core - Maya - Core
-import smks_core.src.maya.core.nodes.dag.hierarchy
-
 # Core - Maya - Ui
 from smks_core.src.maya.ui.shelves.maya_shelf import MayaShelf
 
@@ -40,7 +37,7 @@ class InstallShelf(MayaShelf):
             if path.name == 'maya_tools':
                 print('\t', path)
                 return path
-            if smks_core.src.maya.core.nodes.dag.hierarchy.parent == path:
+            if path.parent == path:
                 print(f'Reached drive: {path}')
                 break
 
