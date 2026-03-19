@@ -2,8 +2,6 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QComboBox,
                             QSizePolicy)
 
-import smks_core.src.pymel.core.nodes.dag.xforms.joints
-from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -73,20 +71,3 @@ class DisplayWidget(QWidget):
 
         self.layout().addLayout(h_layout)
         self.layout().addStretch()
-
-    def set_controller(self, controller):
-        raise DeprecationWarning('Please use signals instead')
-        self._controller = controller
-
-        callback = smks_core.src.pymel.core.nodes.dag.xforms.joints.set_draw_style
-        self.draw_style_combo_box.activated.connect(callback)
-        self.draw_style_combo_box.setToolTip(get_tool_tip_from_function(callback))
-
-        self.jo_on_btn.subscribe(controller.show_jo)
-        self.jo_off_btn.subscribe(controller.hide_jo)
-        self.la_on_btn.subscribe(controller.show_laxis)
-        self.la_off_btn.subscribe(controller.hide_laxis)
-        self.ro_btn.subscribe(controller.show_ro)
-        self.normal_display_btn.subscribe(controller.set_normal_display)
-        self.template_display_btn.subscribe(controller.set_template_display)
-        self.reference_display_btn.subscribe(controller.set_reference_display)
