@@ -1,12 +1,20 @@
 """Snape Items Ui."""
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
-import smks_core.src.pymel.core.nodes.dag.utils
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.dag.utils import snap_items
 from smks_core.src.pymel.core.nodes.selection import get_selected_items
+
+# Core - Qt
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
@@ -85,4 +93,4 @@ class SnapItemsWidget(QWidget):
 
     @show_error_dialog
     def _snap_items(self):
-        smks_core.src.pymel.core.nodes.dag.utils.snap_items()
+        snap_items()
