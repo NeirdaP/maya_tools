@@ -1,9 +1,8 @@
 """Sa Dialogs Module."""
-import smks_core.api.shaders_tool._view.dialog
+from smks_core.api.shaders_tool.view.dialog import Dialog
 
 
-class SidesDialog(smks_core.api.shaders_tool._view.dialog.Dialog):
+class SidesDialog(Dialog):
     def __init__(self, parent=None):
-        super(SidesDialog, self).__init__(parent=parent)
-        # super(SidesDialog, self).__init__(message='Salut', *args, **kwargs)
+        super().__init__(parent=parent)
         pass
