@@ -4,10 +4,12 @@ from maya import cmds
 # Pymel
 import pymel.core as pm
 
-# Core
+# Core - Utils
 from smks_core.src.smks_utils.logging import SPACE, get_
 from smks_core.src.smks_utils.python.decorators import try_report
 
+# Core - Pipe
+from smks_core.src.pipe.constants import MSH_GRP
 
 # Core - Maya
 from smks_core.src.maya.core.constants import DEFAULT_SIZE
@@ -383,17 +385,16 @@ class CharacterPatcher(AbstractPatcher):
             RuntimeError: if parenting does not succeed.
         """
         body_msh = 'body_msh'
-        msh_grp = 'msh_grp'
         parent = cmds.listRelatives(body_msh, parent=True)[0]
-        if parent != msh_grp:
-            self.log.warning(f'{body_msh} is not parented to {msh_grp} like '
+        if parent != MSH_GRP:
+            self.log.warning(f'{body_msh} is not parented to {MSH_GRP} like '
                              f'it should. Parenting it...')
-            cmds.parent(body_msh, msh_grp)
+            cmds.parent(body_msh, MSH_GRP)
 
         # check parenting is right.
         parent = cmds.listRelatives(body_msh, parent=True)[0]
-        if parent != msh_grp:
-            raise RuntimeError(f'Unable to parent {body_msh} to {msh_grp}.')
+        if parent != MSH_GRP:
+            raise RuntimeError(f'Unable to parent {body_msh} to {MSH_GRP}.')
 
 
     def run(self):

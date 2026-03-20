@@ -1,5 +1,5 @@
 from maya_tools.src.tools.abstract.ui_tool import UITool
-from smks_core.src.api import compute_export_basename
+from smks_core.src.utils import compute_export_basename
 from smks_core.api._services import (export_fbx, export_abc, export_obj,
                                      compute_export_path)
 

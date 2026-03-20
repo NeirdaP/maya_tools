@@ -1,6 +1,11 @@
-from maya_tools.src.tools.abstract.ui_tool import UITool
-from smks_core.src.api import compute_export_basename
+# Core - Utils
+from smks_core.src.utils import compute_export_basename
+
+# Core - Services
 from smks_core.api._services import compute_export_path
+
+# Maya Tools
+from maya_tools.src.tools.abstract.ui_tool import UITool
 
 
 class UVSnapshotTool(UITool):

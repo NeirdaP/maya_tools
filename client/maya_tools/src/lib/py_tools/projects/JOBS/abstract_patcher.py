@@ -10,19 +10,20 @@ from smks_core.src.smks_utils.files import get_constant_from_file_ast
 from smks_core.src.smks_utils.logging import LOGGER, print_list, get_
 from smks_core.src.smks_utils.python.decorators import try_report
 
-# Core - Maya
-from smks_core.src.maya.rigging.reset_attributes import store_reset_data
-
-# Core - Pymel
-from smks_core.src.pymel.core.nodes.attributes.utils import get_reset_data_dict
-
 # Core - Pipe
+from smks_core.src.pipe.constants import MSH_GRP
 from smks_core.src.pipe.kabaret.burrow.exceptions import BakeOutputError
 from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import(
     JobsKitsuController)
 from smks_core.src.projects.JOBS.patches.config import NAMESPACE, DEFAULT_SIZE
 from smks_core.src.projects.JOBS.patches.exceptions import (
     NoRigCompoundGrpChildrenError, MissingPropsError)
+
+# Core - Maya
+from smks_core.src.maya.rigging.reset_attributes import store_reset_data
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.attributes.utils import get_reset_data_dict
 
 # Pymonk
 from pymonk.src.maya.limbs.utils import delete_limbs
@@ -215,7 +216,7 @@ class AbstractPatcher(HookRigPatcher):
         for member in members:
             self.logger.info(member)
         namespace = ''
-        expected_nodes = [self.msh_grp, self.rig_compound_grp]
+        expected_nodes = [MSH_GRP, self.rig_compound_grp]
         for node_name in expected_nodes:
             item = f'{namespace}{node_name}'
             if item not in members:

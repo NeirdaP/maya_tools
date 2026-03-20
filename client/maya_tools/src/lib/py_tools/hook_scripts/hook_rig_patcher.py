@@ -13,24 +13,24 @@ import pymel.core as pm
 from pymel.core import Attribute
 
 # ─────────────────────────────────────────────────────────────
-# Core
+# Core - Utils
 from smks_core.src.smks_utils.files import get_constant_from_file_ast
 from smks_core.src.smks_utils.logging import LOGGER, Report, get_
+from smks_core.src.smks_utils.python.decorators import try_report
 
 # ─────────────────────────────────────────────────────────────
 # Core - Maya - Nodes
-from smks_core.src.pymel.core.nodes.attributes.utils import (
-    add_attr, get_reset_data_dict)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 
 # ─────────────────────────────────────────────────────────────
 # Core - Maya - Rigging
-from smks_core.src.maya.rigging.reset_attributes import (store_reset_data)
+from smks_core.src.maya.rigging.reset_attributes import store_reset_data
 
 # ─────────────────────────────────────────────────────────────
-# Core - Python
-from smks_core.src.smks_utils.python.decorators import try_report
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.attributes.utils import (
+    add_attr, get_reset_data_dict)
 
 # ─────────────────────────────────────────────────────────────
 # Pymonk - Api
@@ -88,10 +88,6 @@ class HookRigPatcher:
     @property
     def namespace(self):
         return self._namespace
-
-    @property
-    def msh_grp(self) -> str:
-        return 'msh_grp'
 
     @property
     def pymonk_facade(self):
