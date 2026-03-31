@@ -8,6 +8,7 @@ from maya.internal.common.ae.matrix_fields import IDENTITY
 
 # Pymel
 from pymel import core as pm
+from pymel.core.nodetypes import Transform
 
 # Core
 from smks_core.src.smks_utils.logging import LOGGER
@@ -27,6 +28,9 @@ from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.xforms.utils import set_limits
 from smks_core.src.pymel.core.nodes.attributes.utils import set_enum_dv
+
+# Pymonk
+from pymonk.src.core.limbs.enums import RootLimbElement
 
 
 try:
@@ -49,10 +53,11 @@ def constrain_facial(namespace=None, core_name='facial_anim_grp'):
 
 
 def connect_global_scale_into_item_scales(item):
-    global_scale_grp = pm.PyNode('global_scale_grp')
-    global_scale_grp.sy.connect(item.sx)
-    global_scale_grp.sy.connect(item.sy)
-    global_scale_grp.sy.connect(item.sz)
+    system_global_scale_grp = Transform(
+            RootLimbElement.SYSTEM_GLOBAL_SCALE_GRP)
+    system_global_scale_grp.sy.connect(item.sx)
+    system_global_scale_grp.sy.connect(item.sy)
+    system_global_scale_grp.sy.connect(item.sz)
 
 
 def patch_jaw():
