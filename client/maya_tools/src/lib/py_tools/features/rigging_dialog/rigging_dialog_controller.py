@@ -2,10 +2,14 @@
 # Standard Libraries
 import os
 
+from pymel.core.nodetypes import Transform, Joint
+
 # ─────────────────────────────────────────────────────────────
 # Core
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.selection_utils import \
+    get_selected_transforms
 from smks_core.src.pymel.core.nodes.dag.utils import snap_items
 
 # ─────────────────────────────────────────────────────────────
@@ -50,12 +54,13 @@ from smks_core.src.pymel.core.utils import (
     create_curve_from_transforms,
     add_cancel_null_parents_to_selected_transforms)
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import scale_items_shapes
-from smks_core.src.pymel.core.nodes.selection import (get_selected_items,
-                                            get_selected_transforms,
-                                            get_selected_items_of_type,
-                                            get_selected_components,
-                                            get_last_selected_ffd,
-                                            get_selected_curves, select_items)
+from smks_core.src.pymel.core.nodes.selection import (
+    get_selected_items,
+    get_selected_transforms as get_selected_transforms_pm,
+    get_selected_items_of_type,
+    get_selected_components,
+    get_last_selected_ffd,
+    get_selected_curves, select_items)
 from smks_core.src.pymel.core.squash_rig_builder import (
     add_squash_to_selected_transforms)
 from smks_core.src.pymel.core.nodes.utils import (
@@ -64,6 +69,10 @@ from smks_core.src.pymel.core.nodes.utils import (
 # ─────────────────────────────────────────────────────────────
 # Maya - Ui
 from smks_core.src.maya.ui.messages import display_hud_message
+
+# Maya - Models
+from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
+
 
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
@@ -77,30 +86,28 @@ from smks_core.src.user_utils import (get_file_override_user_confirm,
                                       get_creation_mode_from_user,
                                       get_base_name_from_user)
 
-# ─────────────────────────────────────────────────────────────
-# Maya Tools
-from maya_tools.src.lib.py_tools.features.rigging_dialog.controller.\
-    rig_builder_controller import RigBuilderController
 
-from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.\
-    rigging_panel_maya_widget import RiggingPanelMayaWidget
+# ─────────────────────────────────────────────────────────────
+# Local Imports
+from ._rig_builder_controller import RigBuilder
+from .view.maya_widget import RiggingDialogMayaWidget
 
 
 class RiggingDialogController:
 
     def __init__(self,
                  model: RiggingDialogModel,
-                 view: RiggingPanelMayaWidget):
+                 view: RiggingDialogMayaWidget):
         self._model = model
         self._view = view
         self._maya_builder = MayaBuildFacade(model)
-        self._rig_builder = RigBuilderController(model)
+        self._rig_builder = RigBuilder(model)
 
         self._signal_to_slot_dict = {
             # Rigging Dialog
             view.color_clicked: self._set_selected_items_color,
             view.outliner_color_state_changed: model.set_outliner_color_state,
+            view.line_width_changed: self._set_line_width,
             view.shapes_scale_changed: self._set_shapes_scale,
 
             # MenusLayout
@@ -238,7 +245,11 @@ class RiggingDialogController:
         return get_selected_items()
 
     @property
-    def selected_transforms(self):
+    def selected_transforms(self) -> list[Transform, Joint]:
+        return get_selected_transforms_pm()
+
+    @property
+    def selected_transform_names(self) -> list[str]:
         return get_selected_transforms()
 
     @property
@@ -487,7 +498,7 @@ class RiggingDialogController:
         selected_items = get_selected_items()
         if selected_items:
             try:
-                base_name = get_selected_transforms()[0]
+                base_name = get_selected_transforms_pm()[0]
             except Exception:
                 first_selected_item = selected_items[0]
                 # Assuming that first_selected_item is a component
@@ -536,4 +547,7 @@ class RiggingDialogController:
         LOGGER.info(f"{self._model.items_to_snap=}")
         LOGGER.info(f"{self.selected_items=}")
         snap_items(self._model.items_to_snap, self.selected_items)
+
+    def _set_line_width(self, width: float):
+        self._maya_builder.set_line_width(self.selected_transform_names, width)
     # endregion

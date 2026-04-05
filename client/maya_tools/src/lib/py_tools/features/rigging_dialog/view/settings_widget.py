@@ -18,13 +18,9 @@ from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 
-# Maya Tools
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget\
-    .menus_layout import MenusLayout
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget\
-    .item_type_layout import ItemTypeLayout
-
-# Maya Tools - Rigging Dialog
+#Local Imports
+from .menus_layout import MenusLayout
+from .item_type_layout import ItemTypeLayout
 from .scale_and_mirror_plane_widget import ScaleAndMirrorPlaneWidget
 from .parent_and_orient_widget import ParentAndOrientWidget
 
@@ -45,6 +41,7 @@ class SettingsWidget(QWidget):
     mirror_plane_index_changed = Signal(int)
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
+    set_shapes_thickness_clicked = Signal()
 
     # ParentAndOrientLayout
     auto_show_local_axes_changed = Signal(bool)

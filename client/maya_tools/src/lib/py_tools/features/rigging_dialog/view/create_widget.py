@@ -5,12 +5,9 @@ from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
-    .display_widget import DisplayWidget
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
-    .rivets_widget import RivetsWidget
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
-    .snap_items_widget import SnapItemsWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.display_widget import DisplayWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.rivets_widget import RivetsWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.snap_items_widget import SnapItemsWidget
 
 
 class CreateWidget(QWidget):

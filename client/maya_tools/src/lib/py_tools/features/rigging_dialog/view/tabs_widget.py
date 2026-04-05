@@ -14,14 +14,13 @@ from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 # Maya - Tools
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
-    generate_from_ffd_widget import (GenerateItemsFromFfdWidget)
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.generate_from_ffd_widget import (GenerateItemsFromFfdWidget)
 
 # Local Imports
-from .create_from_components_widget import CreateFromComponentsWidget
-from .create_widget import CreateWidget
-from .rig_selected_widget import RigSelectedWidget
-from .update_shape_widget import UpdateShapeWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.create_from_components_widget import CreateFromComponentsWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.create_widget import CreateWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.rig_selected_widget import RigSelectedWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.update_shape_widget import UpdateShapeWidget
 
 
 class TabsWidget(QTabWidget):

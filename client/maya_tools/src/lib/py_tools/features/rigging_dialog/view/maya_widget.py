@@ -5,9 +5,11 @@ from pymel.core.nodetypes import Transform
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
-# Core
+from smks_core.src.qt.dialogs.line_width_dialog import LineWidthDialog
+# Core - Utils
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Maya
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
@@ -18,7 +20,6 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.enums import RigModeName
 
 # Core - Python
-from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 
@@ -33,7 +34,7 @@ from maya_tools.src.lib.py_tools.features.rigging_dialog.view.rigging_widget\
     import RiggingWidget
 
 
-class RiggingPanelMayaWidget(MayaWidget):
+class RiggingDialogMayaWidget(MayaWidget):
     """
     Rigging Dialog
     """
@@ -44,6 +45,9 @@ class RiggingPanelMayaWidget(MayaWidget):
     # ColorDialog
     color_clicked = Signal(Color)
     outliner_color_state_changed = Signal(bool)
+
+    # LineWidthDialog
+    line_width_changed = Signal(float)
 
     # RiggingWidget signals
     transform_type_changed = Signal(MayaXform)
@@ -58,6 +62,7 @@ class RiggingPanelMayaWidget(MayaWidget):
     mirror_plane_index_changed = Signal(int)
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
+    set_shapes_thickness_clicked = Signal()
     auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)
@@ -119,6 +124,7 @@ class RiggingPanelMayaWidget(MayaWidget):
         super().__init__()
         # External Dialogs
         self._shapes_scale_dialog = ResizeDialog(parent=self)
+        self._line_width_dialog = LineWidthDialog(parent=self)
         self._shapes_color_dialog = ColorDialog(parent=self)
 
         # Internal Layouts and Widgets
@@ -128,8 +134,11 @@ class RiggingPanelMayaWidget(MayaWidget):
                 self._handle_shapes_color_clicked)
         self._widget.set_shapes_scale_clicked.connect(
                 self._handle_shapes_scale_clicked)
+        self._widget.set_shapes_thickness_clicked.connect(
+                self._handle_set_shapes_thikness_clicked)
         connect_children_signals_to_parent([
-            self._widget, self._shapes_color_dialog], self)
+            self._widget, self._line_width_dialog,
+            self._shapes_color_dialog], self)
         main_layout.addWidget(self._widget)
         self.setLayout(main_layout)
 
@@ -195,4 +204,7 @@ class RiggingPanelMayaWidget(MayaWidget):
     def _handle_shapes_scale_clicked(self):
         """Show the shapes scale dialog"""
         self._shapes_scale_dialog.show()
+
+    def _handle_set_shapes_thikness_clicked(self):
+        self._line_width_dialog.show()
     # endregion

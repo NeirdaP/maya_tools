@@ -25,7 +25,7 @@ class RiggingTool(AMTool):
     def run(self):
         """Run tool."""
         super().run()
-        from maya_tools.src.lib.py_tools.features.rigging_dialog.rigging_tool import (
+        from maya_tools.src.lib.py_tools.features.rigging_dialog import (
             RiggingToolFacade)
         self.facade = RiggingToolFacade()
         self.facade.run()

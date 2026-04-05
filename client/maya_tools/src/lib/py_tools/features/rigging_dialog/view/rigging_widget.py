@@ -14,8 +14,7 @@ from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.signals import ItemChange
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget\
-    import SettingsWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget import SettingsWidget
 from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget\
     import TabsWidget
 
@@ -34,6 +33,7 @@ class RiggingWidget(QWidget):
     mirror_plane_index_changed = Signal(int)
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
+    set_shapes_thickness_clicked = Signal()
     auto_show_local_axes_changed = Signal(bool)
     auto_parent_changed = Signal(bool)
     auto_orient_changed = Signal(bool)

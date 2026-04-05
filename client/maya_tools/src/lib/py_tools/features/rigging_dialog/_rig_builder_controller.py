@@ -1,9 +1,14 @@
+# Core - Utils
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
+
+# Core - Pymel
 from smks_core.src.pymel.ui.rigging_facade import MayaRiggingFacade
-from smks_core.src.maya.naming_conventions.naming_convention_controller import (
-    NamingConventionController)
+from smks_core.src.maya.naming_conventions.naming_convention_controller import\
+    NamingConventionController
 from smks_core.src.pymel.core.utils import update_with_nurbs
 from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
 from smks_core.src.pymel.core.nodes.selection import (get_selected_edges,
@@ -15,15 +20,20 @@ from smks_core.src.pymel.core.rivet_utils import (create_rivet,
 from smks_core.src.pymel.core.riveted_controllers import (
     create_riveted_controllers)
 from smks_core.src.pymel.core.nodes.dag.utils import snap_items
+
+# Core - Pipe
 from smks_core.src.pipe import retrieve_root_data_directory_from_pipe
+
+# Core - Qt
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
-from maya_tools.src.lib.py_tools.features.rigging_dialog.controller.\
-    model_controller import ModelController
+
+# Local Imports
+from ._model_controller import ModelController
 
 
-class RigBuilderController(ModelController):
+class RigBuilder(ModelController):
     def __init__(self, model):
         super().__init__(model)
 
@@ -93,14 +103,13 @@ class RigBuilderController(ModelController):
 
         if not name_dialog.exec_():
             raise RuntimeError('Aborted by user.')
-        create_riveted_controllers(edges=self.edges,
-                                   transform_type=self.transform_type,
-                                   shape_type=self.shape_type,
-                                   shape_preset=self.shape_preset,
-                                   shape_direction=self.aim_axis,
-                                   ref_position_item=self.ref_position_item_name,
-                                   core_name=name_dialog.textValue(),
-                                   cancel_null=self.cancel_null)
+        create_riveted_controllers(
+                edges=self.edges, transform_type=self.transform_type,
+                shape_type=self.shape_type, shape_preset=self.shape_preset,
+                shape_direction=self.aim_axis,
+                ref_position_item=self.ref_position_item_name,
+                core_name=name_dialog.textValue(),
+                cancel_null=self.cancel_null)
 
     def link_to_rivet_on_plane(self):
         """

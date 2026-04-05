@@ -3,7 +3,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
 
 
-class ModelController(object):
+class ModelController:
 
     def __init__(self, model: RiggingDialogModel):
         super().__init__()

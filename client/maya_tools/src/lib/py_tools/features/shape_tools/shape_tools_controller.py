@@ -13,7 +13,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.exceptions\
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
     import store_curve_script
 
-from smks_core.src.pymel.core.utils import build_curve
+from smks_core.src.pymel.core.utils import build_curve_from_script
 from smks_core.src.pymel.core.nodes.selection import (select_items,
                                                       get_selected_items)
 from smks_core.src.maya.rigging.script_curve import get_curve_script
@@ -100,7 +100,7 @@ class ShapeToolsController(MayaSelectionOrderFacade):
             self._maya_view.display_hud_message(message)
 
     def _create_curve_from_script(self):
-        build_curve(self.curve_script)
+        build_curve_from_script(self.curve_script)
 
     def _select_ghost_shapes(self):
         selected_items = self.selected_items

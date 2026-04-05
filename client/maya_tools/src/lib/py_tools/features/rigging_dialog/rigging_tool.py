@@ -1,14 +1,14 @@
-from maya_tools.src.lib.py_tools.features.rigging_dialog.controller.\
-    rigging_dialog_controller import RiggingDialogController
 from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.rigging_panel_maya_widget import (
-    RiggingPanelMayaWidget)
+
+# Local Imports
+from .rigging_dialog_controller import RiggingDialogController
+from .view.maya_widget import RiggingDialogMayaWidget
 
 
 class RiggingToolFacade:
     def __init__(self):
         self._model = RiggingDialogModel()
-        self._view = RiggingPanelMayaWidget()
+        self._view = RiggingDialogMayaWidget()
         self._controller = RiggingDialogController(self._model, self._view)
 
     def run(self):

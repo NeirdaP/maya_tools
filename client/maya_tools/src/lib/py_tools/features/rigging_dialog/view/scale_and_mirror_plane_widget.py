@@ -3,12 +3,12 @@ from qtpy.QtWidgets import QWidget, QHBoxLayout
 
 from smks_core.src.qt.observer_pattern import (
     connect_child_signals_to_parent_signals)
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.settings_widget.\
-    scale_and_mirror_plane_widget.shape_scale_widget import ShapeScaleWidget
 from smks_core.src.qt.blocks.mirror_plane_buttons import MirrorPlaneButtons
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+
+# Local Imports
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.shape_scale_widget import ShapeScaleWidget
 
 
 class ScaleAndMirrorPlaneWidget(QWidget):
@@ -18,6 +18,7 @@ class ScaleAndMirrorPlaneWidget(QWidget):
 
     set_shapes_color_clicked = Signal()
     set_shapes_scale_clicked = Signal()
+    set_shapes_thickness_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -38,15 +39,15 @@ class ScaleAndMirrorPlaneWidget(QWidget):
                 self.mirror_plane_index_changed.emit)
         self._mirror_plane_widget.setToolTip(tooltip)
 
-        color_icon = SmartIcon('set_color')
-        set_shapes_color_btn = SmartButton(icon=color_icon)
-        set_shapes_color_btn.clicked.connect(
-                self.set_shapes_color_clicked.emit)
+        set_shapes_color_btn = SmartButton(
+                icon='set_color', signal=self.set_shapes_color_clicked)
 
-        scale_icon = SmartIcon('resize')
-        set_shapes_scale_btn = SmartButton(icon=scale_icon)
-        set_shapes_scale_btn.clicked.connect(
-                self.set_shapes_scale_clicked.emit)
+        set_shapes_scale_btn = SmartButton(
+                icon='resize', signal=self.set_shapes_scale_clicked)
+
+        set_shapes_thickness_btn = SmartButton(
+                icon='line_width', signal=self.set_shapes_thickness_clicked)
+
 
         main_layout.addWidget(_shape_scale_widget)
         main_layout.addStretch()
@@ -54,6 +55,7 @@ class ScaleAndMirrorPlaneWidget(QWidget):
         main_layout.addStretch()
         main_layout.addWidget(set_shapes_color_btn)
         main_layout.addWidget(set_shapes_scale_btn)
+        main_layout.addWidget(set_shapes_thickness_btn)
 
         self.setLayout(main_layout)
 
