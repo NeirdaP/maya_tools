@@ -1,6 +1,3 @@
-[submodule "supa/third_party/studiolibrary"]
-	path = supa/third_party/studiolibrary
-	url = https://github.com/krathjen/studiolibrary.git
 [submodule "supa/third_party/stickerface"]
 	path = supa/third_party/stickerface
 	url = https://gitlab.com/SReyn/stickerface.git
@@ -28,3 +25,6 @@
 [submodule "client/maya_tools/src/third_party/mikan"]
 	path = client/maya_tools/src/third_party/mikan
 	url = https://github.com/citrus-software/mikan.git
+[submodule "client/maya_tools/src/third_party/studiolibrary"]
+	path = client/maya_tools/src/third_party/studiolibrary
+	url = https://github.com/krathjen/studiolibrary.git
