@@ -1,4 +1,5 @@
 # Standard Libraries
+import importlib
 import sys
 
 from maya_tools.src.tools.abstract.pipe_directories import (
@@ -74,5 +75,7 @@ def _remove_modules_from_sys_modules(modules_to_remove: list):
     print(f'removing {len(modules_to_remove)} modules from sys.modules...')
     for module_name in modules_to_remove:
         del sys.modules[module_name]
+
+    importlib.invalidate_caches()
 # endregion
 
