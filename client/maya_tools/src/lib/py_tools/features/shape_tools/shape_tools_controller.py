@@ -2,6 +2,7 @@ import pprint
 from typing import List, Dict, Any
 
 from smks_core.src.exceptions import SelectionError
+from smks_core.src.pymel.core.build_pymel_dag_node import BuiltPymelDagNode
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
@@ -99,8 +100,8 @@ class ShapeToolsController(MayaSelectionOrderFacade):
         finally:
             self._maya_view.display_hud_message(message)
 
-    def _create_curve_from_script(self):
-        build_curve_from_script(self.curve_script)
+    def _create_curve_from_script(self) -> BuiltPymelDagNode:
+        return build_curve_from_script(self.curve_script)
 
     def _select_ghost_shapes(self):
         selected_items = self.selected_items
