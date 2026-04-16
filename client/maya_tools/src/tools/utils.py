@@ -62,8 +62,10 @@ def _get_modules_to_remove(root_packages: list | tuple,
         # Iterate over all modules in sys.modules
         for module_name in list(sys.modules.keys()):
             # Check if the module starts with the root package name
-            if module_name.startswith(package_name + '.') \
-                    and module_name not in module_exceptions:
+            if (
+                    (module_name == package_name or
+                     module_name.startswith(package_name + '.'))
+                    and module_name not in module_exceptions):
                 modules_to_remove.append(module_name)
 
     print(f'\tIdentified {len(modules_to_remove)} modules to remove.')

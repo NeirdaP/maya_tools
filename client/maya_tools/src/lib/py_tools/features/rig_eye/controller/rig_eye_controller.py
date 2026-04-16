@@ -21,9 +21,6 @@ class RigEyeController(PymonkViewController):
     Class that deals with User's actions in the view, and updates the UI
     models and the Maya scene accordingly (the models)
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     @property
     def selected_eye_locs(self):
         # selected_eye_locs = get_selected_eye_locs()
@@ -34,25 +31,6 @@ class RigEyeController(PymonkViewController):
             raise EyeLocSelectionError('Select at least one Eye Locator first.')
         return selected_eye_locs
 
-    #  __   __              ___  ___           ___ ___       __   __   __
-    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
-    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _init_radius(self):
-        """
-        set radius
-        """
-        if self.center_item and self.tip_item:
-            LOGGER.debug(
-                "Getting radius and axis from center and tip items...")
-            self.radius = get_distance_between_items(self.center_item,
-                                                     self.tip_item)
-        else:
-            self.radius = self.default_radius
-        LOGGER.debug('{}self.radius: {}'.format(SPACE, self.radius))
-
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def set_center(self, center_item):
         LOGGER.info('Setting self.center_item to: {} ({})'.format(
             center_item, type(center_item)))

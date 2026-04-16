@@ -38,6 +38,7 @@ class EyeModDialogTool(AMTool):
         if not self._model:
             self._model = RigEyeModel()
         self._view = EyeMayaWidget()
-        self._controller = RigEyeController(self._model, self._view)
+        logger = None  # TODO - Define
+        self._controller = RigEyeController(self._model, self._view, logger)
         self._controller.set_controller()
         self._controller.show_view()
