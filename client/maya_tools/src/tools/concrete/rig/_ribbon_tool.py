@@ -26,15 +26,14 @@ class RibbonTool(AMTool):
         from pymonk.src.maya.pymonk_maya_facade import PymonkMayaFacade
         from pymonk.src.maya.build.rig_orchestrators.ribbon import (
             RibbonRigOrchestrator)
+        from pymonk.src.maya.limbs.limb_type_tools import (
+            get_maya_limb_from_model)
 
         pymonk_controller = PymonkMayaFacade()
         selected_limb_models = pymonk_controller.selected_limb_models
         if len(selected_limb_models) > 1:
             raise SelectionError(f'Expected only 1 PymelLimb, got '
                                  f'{len(selected_limb_models)}')
-        pymel_limb = selected_limb_models[0]
-        # limb_settings = pymonk_controller.get_limb_settings_from_pymel_limb(
-        #     pymel_limb)
-        limb = get_limb()
+        limb = get_maya_limb_from_model(selected_limb_models[0])
         builder = RibbonRigOrchestrator(limb)
         builder.execute()
