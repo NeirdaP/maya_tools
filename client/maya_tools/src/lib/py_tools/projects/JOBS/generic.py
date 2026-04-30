@@ -10,6 +10,8 @@ from maya.internal.common.ae.matrix_fields import IDENTITY
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.rigging.naming import get_reset_attr_name
 # Core
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.files import get_latest_file_path_from_directory
@@ -20,7 +22,7 @@ from smks_core.src.pipe.enums import FilExtension
 # Core - Maya
 from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
-from smks_core.src.maya.rigging.reset_attributes import store_reset_data
+from smks_core.src.maya.core.nodes.attributes.utils import store_reset_data
 
 # Core - Projects
 from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
@@ -260,7 +262,8 @@ def set_paws_to_ik():
             switch_anim = f'{side}_{core_name}'
             LOGGER.info(f'reset_data: {reset_data}')
             attr, value = reset_data
-            store_reset_data(switch_anim, {attr: value})
+            reset_attr_name = get_reset_attr_name(DEFAULT_NAMING_CONVENTION)
+            store_reset_data(switch_anim, reset_attr_name, {attr: value})
             cmds.setAttr(f'{switch_anim}.{attr}', value)
 
 def unlock_lineup_size():

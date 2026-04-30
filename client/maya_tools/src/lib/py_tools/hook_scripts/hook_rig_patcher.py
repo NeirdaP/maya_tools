@@ -12,6 +12,8 @@ from maya import cmds
 import pymel.core as pm
 from pymel.core import Attribute
 
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.rigging.naming import get_reset_attr_name
 # ─────────────────────────────────────────────────────────────
 # Core - Utils
 from smks_core.src.smks_utils.files import get_constant_from_file_ast
@@ -25,7 +27,7 @@ from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 
 # ─────────────────────────────────────────────────────────────
 # Core - Maya - Rigging
-from smks_core.src.maya.rigging.reset_attributes import store_reset_data
+from smks_core.src.maya.core.nodes.attributes.utils import store_reset_data
 
 # ─────────────────────────────────────────────────────────────
 # Core - Pymel
@@ -220,7 +222,9 @@ class HookRigPatcher:
         self.logger.info(f'reset_data: {reset_data}')
         reset_data[attr_name] = value
         self.logger.info(f'reset_data: {reset_data}')
-        store_reset_data(f'{node}', reset_data)
+
+        reset_attr_name = get_reset_attr_name(DEFAULT_NAMING_CONVENTION)
+        store_reset_data(f'{node}', reset_attr_name, reset_data)
         self.logger.info(f'Setting attr: {attr} to value: {value}.')
         cmds.setAttr(attr, value)
 

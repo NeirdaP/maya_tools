@@ -5,6 +5,8 @@ from maya import cmds
 # Pymel
 import pymel.core as pm
 
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.rigging.naming import get_reset_attr_name
 # Core - Utils
 from smks_core.src.smks_utils.files import get_constant_from_file_ast
 from smks_core.src.smks_utils.logging import LOGGER, print_list, get_
@@ -20,7 +22,7 @@ from smks_core.src.projects.JOBS.patches.exceptions import (
     NoRigCompoundGrpChildrenError, MissingPropsError)
 
 # Core - Maya
-from smks_core.src.maya.rigging.reset_attributes import store_reset_data
+from smks_core.src.maya.core.nodes.attributes.utils import store_reset_data
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.attributes.utils import get_reset_data_dict
@@ -252,7 +254,8 @@ class AbstractPatcher(HookRigPatcher):
         self.logger.info(f'reset_data: {reset_data}')
         reset_data[attr_name] = value
         self.logger.info(f'reset_data: {reset_data}')
-        store_reset_data(f'{node}', reset_data)
+        reset_attr_name = get_reset_attr_name(DEFAULT_NAMING_CONVENTION)
+        store_reset_data(f'{node}', reset_attr_name, reset_data)
         self.logger.info(f'Setting attr: {attr} to value: {value}.')
         cmds.setAttr(attr, value)
 

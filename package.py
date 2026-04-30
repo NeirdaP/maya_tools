@@ -1,8 +1,8 @@
 name = "maya_tools"
 title = "MayaTools"
-version = "9.0.8"
+version = "9.0.9"
 client_dir = "maya_tools"
 ayon_required_addons = {
-    "smks_core": ">=20.7.2",
-    "pymonk": ">=20.9.5"
+    "smks_core": ">=20.8.0",
+    "pymonk": ">=20.10.1"
 }
