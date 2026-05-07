@@ -10,10 +10,10 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.maya.core.nodes.attributes.enum_utils import (
     reorder_enum_attr)
 from smks_core.src.maya.core.nodes.constraints.enums import ConstraintType
-from smks_core.src.maya.core.nodes.constraints.get.cmds import (
-    get_constraint_leaders)
-from smks_core.src.maya.core.nodes.constraints.get.pymel import (
-    get_incoming_constraint)
+from smks_core.src.maya.core.nodes.constraints.utils import \
+    get_constraint_leaders
+from smks_core.src.pymel.core.nodes.constraint_utils import \
+    get_incoming_constraint
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.set.cmds import (

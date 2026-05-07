@@ -1,4 +1,5 @@
 from maya_tools.src.tools.abstract.am_tool import AMTool
+from smks_core.src.qt.decorators import show_error_dialog
 
 
 class CleanItemsTool(AMTool):
@@ -22,12 +23,16 @@ class CleanItemsTool(AMTool):
     def color(self):
         return self.ToolColor.BLUE
 
+    @show_error_dialog
     def run(self):
         super().run()
-        from smks_core.src.pymel.core.nodes.selection import get_selected_transforms
-        from smks_core.src.qt.dialogs.info_dialog import InfoDialog
+        from smks_core.src.pymel.core.nodes.selection import (
+            get_selected_transforms)
         from smks_core.src.pymel.core.utils import clean_items
 
-        message = clean_items(get_selected_transforms())
-        info_dialog = InfoDialog(message)
-        info_dialog.exec_()
+        # from smks_core.src.qt.dialogs.info_dialog import InfoDialog
+        # message = clean_items(get_selected_transforms())
+        # info_dialog = InfoDialog(message)
+        # info_dialog.exec_()
+
+        clean_items(get_selected_transforms())

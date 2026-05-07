@@ -3,7 +3,7 @@ from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 # Core - Pymel
 from smks_core.src.pymel.ui.rigging_facade import MayaRiggingFacade

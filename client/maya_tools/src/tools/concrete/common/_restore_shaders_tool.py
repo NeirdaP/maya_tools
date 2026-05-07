@@ -1,5 +1,5 @@
 """restore_shaders module."""
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from maya_tools.src.tools.abstract.am_tool import AMTool
 
 
@@ -26,7 +26,7 @@ class RestoreShaders(AMTool):
 
     @undoable
     def restore_shaders(self):
-        from smks_core.src.maya.shaders import restore_shaders
+        from smks_core.src.pymel.core.nodes.shader_utils import restore_shaders
         from smks_core.src.pymel.core.nodes.selection import get_selected_transforms
         restore_shaders(get_selected_transforms())
         print("Done")

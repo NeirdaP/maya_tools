@@ -88,7 +88,7 @@ class ToolWidget(QWidget):
     def wait_message(self, message):
         self.message_box.setIcon(self.message_box.Information)
         self.message_box.setText(message)
-        self.message_box.setStandardButtons(QMessageBox.NoButton)
+        self.message_box.set_standard_buttons(QMessageBox.NoButton)
         self.message_box.resize(100, 40)
         self.message_box.show()
 

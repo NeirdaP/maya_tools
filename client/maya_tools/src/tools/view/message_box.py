@@ -1,6 +1,7 @@
 from __future__ import print_function
 
-from qtpy.QtWidgets import QMessageBox, QVBoxLayout, QHBoxLayout, QLabel, QDialog
+from qtpy.QtWidgets import (QMessageBox, QVBoxLayout, QHBoxLayout, QLabel,
+                            QDialog)
 
 
 class MessageBox(QDialog):
@@ -48,7 +49,7 @@ class MessageBox(QDialog):
         super().showEvent(event)
         self.raise_()
 
-    def setStandardButtons(self, buttons):
+    def set_standard_buttons(self, buttons):
         self._message_box.setStandardButtons(buttons)
         while self.buttons_layout.takeAt(0):
             pass
