@@ -1,6 +1,8 @@
 from qtpy.QtWidgets import QWidget
 from qtpy.QtWidgets import QVBoxLayout
 
+import smks_core.src.pymel.core.nodes.dag.blendshape_utils
+import smks_core.src.pymel.core.nodes.dag.dag_node_utils
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
@@ -21,4 +23,4 @@ class BlendshapesWidget(QWidget):
     def set_controller(self, controller):
         self._controller = controller
         self.connect_blendshape_btn.subscribe(
-            self.controller.add_input_blendshape)
+                smks_core.src.pymel.core.nodes.dag.blendshape_utils.add_input_blendshape)

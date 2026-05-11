@@ -8,7 +8,8 @@ from smks_core.src.smks_utils.python.properties import model_property
 
 from smks_core.other_tests import test_facial_scene
 
-from smks_core.src.maya.core.nodes.blendshape_utils import add_input_blendshape
+from smks_core.src.pymel.core.nodes.dag.blendshape_utils import \
+    add_input_blendshape
 
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.info_dialog import InfoDialog
