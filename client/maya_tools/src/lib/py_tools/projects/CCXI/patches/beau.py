@@ -10,7 +10,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.pymel.core.xform_utils import add_cancel_null
+from smks_core.src.pymel.core.nodes.utils import add_cancel_null
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.attributes.utils import (

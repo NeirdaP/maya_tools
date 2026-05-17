@@ -23,13 +23,13 @@ class ManipHotkeysTool(AMTool):
         super().run()
 
         import pymel.core as pm
-        from smks_core.src.maya.animation import toggleManipTool
+        from smks_core.src.maya.ui.utils import toggle_manip_tool
 
         # Get the module name from the function
-        module_name = toggleManipTool.__module__
+        module_name = toggle_manip_tool.__module__
 
         # Construct an import path using the module name and the function name
-        import_cmd = f'from {module_name} import {toggleManipTool.__name__}'
+        import_cmd = f'from {module_name} import {toggle_manip_tool.__name__}'
 
         print('import_cmd: ', import_cmd)
 

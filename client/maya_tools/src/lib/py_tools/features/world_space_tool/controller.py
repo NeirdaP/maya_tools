@@ -1,5 +1,5 @@
 # Core - Maya
-from smks_core.src.maya.animation.helpers import (remove_world_space_leader)
+from smks_core.src.maya.core.animation.helpers import (remove_world_space_leader)
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 

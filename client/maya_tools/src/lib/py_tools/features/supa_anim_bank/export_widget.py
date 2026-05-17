@@ -6,12 +6,12 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QGroupBox,
                             QLabel)
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.animation.utils import (get_current_frame,
-                                                get_current_time_range_min,
-                                                get_current_time_range_max,
-                                                get_global_time_range_min,
-                                                get_global_time_range_max,
-                                                get_playback_slider)
+from smks_core.src.maya.core.animation import (get_current_frame,
+                                               get_current_time_range_min,
+                                               get_current_time_range_max,
+                                               get_global_time_range_min,
+                                               get_global_time_range_max,
+                                               get_playback_slider)
 from smks_core.src.maya.selection.cmds import get_selection
 from smks_core.src.pymel.core.utils import select_controllers
 
