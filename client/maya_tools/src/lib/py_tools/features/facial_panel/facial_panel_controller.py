@@ -1,30 +1,64 @@
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.rigging.facial.create import base_rig, shape_network
-from smks_core.src.maya.rigging.selection_sets import create_set
-from smks_core.src.pipe.constants import (RESULTS_SET_NAME,
-                                          HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME)
-
 from smks_core.src.smks_utils.python.properties import model_property
 
+# Core - Maya - Rigging
+from smks_core.src.maya.rigging.facial.create import base_rig, shape_network
+from smks_core.src.maya.rigging.selection_sets import create_set
+
+# Core - Pipe
+from smks_core.src.pipe.constants import (RESULTS_SET_NAME,
+                                          HEAD_CHILDREN_SET_NAME,
+                                          HIDE_SET_NAME)
+
+# Core - Tests
 from smks_core.other_tests import test_facial_scene
 
-from smks_core.src.pymel.core.nodes.dag.blendshape_utils import \
-    add_input_blendshape
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.dag.blendshape_utils import (
+    add_input_blendshape)
 
+# Core - Qt
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.info_dialog import InfoDialog
+from smks_core.src.qt.observer_pattern import connect_signals_to_slots
+
+# Third party
 from maya_tools.src.third_party.max_scripts.modrig_duplicate import (
     for_rig_naming)
 from maya_tools.src.third_party.max_scripts.rivet_tool import Facial_Tool
 
+# Local Imports
+from .facial_panel_model import FacialPanelModel
+from .facial_maya_widget import FacialMayaWidget
+
 
 class FacialPanelController:
-    def __init__(self, model, view):
+    def __init__(self, model: FacialPanelModel, view: FacialMayaWidget):
         self._model = model
         self._view = view
         # self.view.set_controller(self)
 
         self.view.show()
+
+        signal_to_slot_dict = {
+            view.create_base_rig_clicked: self.create_base_rig,
+            view.create_shape_network_clicked: self.create_shape_network,
+            # view.modrig_duplicate_clicked: self.modrig_duplicate,
+            # view.rivet_tool_clicked: self.rivet_tool,
+            view.add_to_results_set_clicked: self.add_to_results_set,
+            view.add_to_head_children_set_clicked:
+                self.add_to_head_children_set,
+            view.add_to_hide_set_clicked: self.add_to_hide_set,
+            view.check_scene_clicked: self.check_scene,
+            view.add_to_results_set_state_changed:
+                self.add_to_results_set_check_box_changed,
+            view.add_to_head_children_set_state_changed:
+                self.add_to_head_children_set_check_box_changed,
+            view.add_to_hide_set_state_changed:
+                self.add_to_hide_set_check_box_changed,
+        }
+        connect_signals_to_slots(signal_to_slot_dict)
 
     target_geo = model_property('target_geo')
     base_geo = model_property('base_geo')

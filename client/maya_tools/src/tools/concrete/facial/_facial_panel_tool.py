@@ -13,8 +13,8 @@ class FacialPanelTool(AMTool):
     @property
     def model(self):
         if not self._model:
-            from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_model \
-                import FacialPanelModel
+            from maya_tools.src.lib.py_tools.features.facial_panel.\
+                facial_panel_model import FacialPanelModel
             self._model = FacialPanelModel()
         return self._model
 
@@ -24,10 +24,10 @@ class FacialPanelTool(AMTool):
     def run(self):
         super().run()
         print('Creating FacialPanelDialog() instance...')
-        from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_controller \
-            import FacialPanelController
-        from maya_tools.src.lib.py_tools.features.facial_panel.facial_maya_widget \
-            import FacialMayaWidget
+        from maya_tools.src.lib.py_tools.features.facial_panel.\
+            facial_panel_controller import FacialPanelController
+        from maya_tools.src.lib.py_tools.features.facial_panel.\
+            facial_maya_widget import FacialMayaWidget
         print(FacialMayaWidget)
         model = self.model
         self._view = FacialMayaWidget()

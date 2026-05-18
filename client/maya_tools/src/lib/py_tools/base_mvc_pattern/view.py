@@ -16,6 +16,4 @@ class BaseMVCMayaWidget(MayaWidget):
         self.widget = None
 
 
-class BaseMVCWidget(QWidget):
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
+class BaseMVCWidget(QWidget): pass
