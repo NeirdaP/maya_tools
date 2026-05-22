@@ -56,7 +56,7 @@ def add_maya_tools_shelf(name=SHELF_NAME):
         cmds.shelfButton(parent=shelf, sourceType="python", **INSTALL_KWARGS)
         cmds.shelfButton(parent=shelf, sourceType="python", **UNINSTALL_KWARGS)
 
-        print(f"✅ Successfully created shelf: {shelf}")
+        print(f"[+] Successfully created shelf: {shelf}")
         return shelf
 
     # ------------------------------------------------------------

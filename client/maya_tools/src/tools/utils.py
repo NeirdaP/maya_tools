@@ -40,7 +40,7 @@ def get_project_tab_name():
     try:
         return retrieve_project_name_from_pipe()
     except NoPipeProjectNameError as e:
-        print(f"⚠️ {e} Returning {DEFAULT_PROJECT_NAME=}")
+        print(f"[!] {e} Returning {DEFAULT_PROJECT_NAME=}")
         return DEFAULT_PROJECT_NAME
 
 

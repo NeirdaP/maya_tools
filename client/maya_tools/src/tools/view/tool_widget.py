@@ -97,7 +97,7 @@ class ToolWidget(QWidget):
             # self.pixmap = resources.get_file_path('icons', tool.icon())
             self.pixmap = self.get_pixmap(icon)
         except MissingResourceError as e:
-            print(f'⚠️ {e}')
+            print(f'[!] {e}')
             self.pixmap = self.get_default_pixmap()
         self.button.setIcon(QIcon(self.pixmap))
 

@@ -14,4 +14,4 @@ def create():
     print("\nCreating shelf...")
     from maya_tools.src.shelves.install_shelf import InstallShelf
     shelf = InstallShelf()
-    print(f"✅ Successfully created shelf: {shelf}")
+    print(f"[+] Successfully created shelf: {shelf}")

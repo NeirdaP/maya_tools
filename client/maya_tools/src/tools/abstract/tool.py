@@ -43,7 +43,7 @@ class Tool:
         try:
             return Path(get_icon_path_from_name(self.icon_name))
         except MissingResourceError as e:
-            print(f"⚠️ {e}")
+            print(f"[!] {e}")
         return  Path(get_icon_path_from_name(self.default_icon_name))
 
     def color(self) -> tuple[int, int, int]:

@@ -39,13 +39,13 @@ def retrieve_project_tools_directory_from_pipe() -> Path:
         return _retrieve_ayon_project_supa_tools_directory()
     except Exception as e:
         # LOGGER.warning(f'Unable to retrieve project path from Ayon: {e}')
-        print(f'⚠️ Unable to retrieve project path from Ayon: {e}')
+        print(f'[!] Unable to retrieve project path from Ayon: {e}')
 
     try:
         return _retrieve_kabaret_project_tools_directory()
     except Exception as e:
         # LOGGER.warning(f'Unable to retrieve project path from Kabaret: {e}')
-        print(f'⚠️ Unable to retrieve project path from Kabaret: {e}')
+        print(f'[!] Unable to retrieve project path from Kabaret: {e}')
 
     raise NoPipeProjectToolsDirectory('Unable to retrieve any project '
                                       'concrete directory from the pipe.')

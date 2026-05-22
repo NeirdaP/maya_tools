@@ -156,7 +156,7 @@ class MayaToolsController:
             try:
                 self._view.save_ui()
             except Exception as e:
-                print(f"⚠️ Failed to save UI state: {e}")
+                print(f"[!] Failed to save UI state: {e}")
 
         # 2. Destroy the Maya Workspace Control
         if cmds.workspaceControl(workspace_control, q=True, exists=True):
@@ -169,7 +169,7 @@ class MayaToolsController:
                 self._view.setParent(None)
                 self._view.deleteLater()
             except Exception as e:
-                print(f"⚠️ Failed to delete view safely: {e}")
+                print(f"[!] Failed to delete view safely: {e}")
             finally:
                 self._view = None
 
