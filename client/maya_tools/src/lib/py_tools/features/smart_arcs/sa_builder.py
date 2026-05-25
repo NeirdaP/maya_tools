@@ -3,7 +3,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds as mc
 
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
                                                              break_connections)
 
@@ -35,7 +35,7 @@ class SmartArcsBuilder(object):
 
     def __init__(self):
         """Constructor."""
-        super(SmartArcsBuilder, self).__init__()
+        super().__init__()
 
     def set_base_name(self, base_name):
         self.base_name = base_name
@@ -103,12 +103,12 @@ class SmartArcsBuilder(object):
                 p=[[0, 0, 0], [0, 0, z]],
                 n='_'.join([side, 'ctrl', 'crv']))
             mc.setAttr('.'.join([ctrl_line, 'ry']), base_offset)
-            set_color(ctrl_line, color)
+            set_dag_nod_shape_color(ctrl_line, color)
 
             arc_base_name = '_'.join([side, 'arc', 'crv'])
             arc, node = mc.circle(
                 nr=(0, 1, 0), n='_'.join([arc_base_name, 'crv']))
-            set_color(arc, color)
+            set_dag_nod_shape_color(arc, color)
             mc.parent(arc, ctrl_line, r=True)
 
             arc_joints = self._create_joints_from_arc(arc)
