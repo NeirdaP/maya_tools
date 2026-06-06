@@ -240,7 +240,7 @@ class RigEyeController(PymonkViewController):
         # return asset.structure.add_child_limb(asset.root, eye_limb_settings)
 
         root = self.root  # TODO - Define Later
-        eye_limb = add_child_limb(root.model.name(), eye_limb_settings,
+        eye_limb = add_child_limb(root.model.name, eye_limb_settings,
                                   parent=root)
         return eye_limb
 
