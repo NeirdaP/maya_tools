@@ -1,7 +1,7 @@
 import re
 
 # Core
-from smks_core.src.utils import compute_export_basename
+from smks_core.src.maya.core.file_utils import compute_export_basename
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.api._services import compute_export_path
 
