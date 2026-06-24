@@ -1,6 +1,6 @@
 # ─────────────────────────────────────────────────────────────
 # Standard Libraries
-import os
+import maya.api.OpenMaya as om
 
 from pymel.core.nodetypes import Transform, Joint
 
@@ -8,8 +8,10 @@ from pymel.core.nodetypes import Transform, Joint
 # Core
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.selection_utils import \
-    get_selected_transforms
+from smks_core.src.maya.core.nodes.selection_utils import (
+    get_selected_transforms)
+from smks_core.src.maya.ui.utils import (get_any_file_path_from_user,
+                                         get_existing_file_path_from_user)
 from smks_core.src.pymel.core.nodes.dag.utils import snap_items
 
 # ─────────────────────────────────────────────────────────────
@@ -17,7 +19,6 @@ from smks_core.src.pymel.core.nodes.dag.utils import snap_items
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.files import prepare_directory
 from smks_core.src.smks_utils.maths import Vector3
 
 # ─────────────────────────────────────────────────────────────
@@ -27,7 +28,6 @@ from smks_core.src.pipe import (retrieve_root_data_directory_from_pipe,
 
 # ─────────────────────────────────────────────────────────────
 # Core - Maya
-from smks_core.src.maya.core.file_utils import get_default_file_path
 from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (
     set_node_outliner_color)
 from smks_core.src.maya.core.nodes.utils import set_transforms_shapes_color
@@ -84,7 +84,8 @@ from smks_core.src.qt.signals import ItemChange
 from smks_core.src.user_utils import (get_file_override_user_confirm,
                                       get_user_confirm,
                                       get_creation_mode_from_user,
-                                      get_base_name_from_user)
+                                      get_base_name_from_user,
+                                      get_file_path_from_user)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -338,19 +339,13 @@ class RiggingDialogController:
         if not self._model.check_export_items:  # TODO - remove or implement
             return False
 
-        destination_file_path = get_default_file_path(
-                asset_data_directory=self.asset_data_directory,
-                scene_type=DataType.ANIMS_SHAPE)
-        LOGGER.debug(f'destination_file_path: {destination_file_path}')
+        destination_file_path = get_any_file_path_from_user()
+        if not destination_file_path:
+            om.MGlobal.displayInfo(f"Empty destination_file_path. Export "
+                                   f"cancelled.")
+            return
 
-        # check if directory exists
-        dir_name = os.path.dirname(destination_file_path)
-        prepare_directory(dir_name)
-
-        if os.path.isfile(destination_file_path):
-            get_file_override_user_confirm(destination_file_path)
-
-        progress_dialog = ProgressDialog('Saving animation data...')
+        progress_dialog = ProgressDialog('Exporting shape data...')
         def progress_callback(progress=None, maximum=None, label_text=None,
                               query=None):
             if query:
@@ -387,8 +382,12 @@ class RiggingDialogController:
                    f'selected item {plr}?')
         get_user_confirm(message)
 
-        source_file_path = get_default_file_path(
-                self.asset_data_directory, scene_type=DataType.ANIMS_SHAPE)
+        source_file_path = get_existing_file_path_from_user()
+
+        if not source_file_path:
+            om.MGlobal.displayInfo(f"Empty destination_file_path. Export "
+                                   f"cancelled.")
+            return
 
         progress_dialog = ProgressDialog('Saving animation data...')
         def progress_callback(progress=None, maximum=None, label_text=None,
